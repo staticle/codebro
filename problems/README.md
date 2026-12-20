@@ -22,3 +22,36 @@ companies that ask them, generate cases, verify every language against a referen
 solution, then write the problem JSON. The full
 200-case verified set is written with `ingest --out datasets/leetcode` (ignored);
 `sh scripts/leetcode-finalize.sh` writes both sets and recompiles the app data.
+
+## Verification
+
+[`verified.json`](verified.json) records which language solutions have passed
+verification in the Docker shim. `npm run verify:problems` runs every embedded
+solution against its problem's cases, skips the problem/language pairs already
+recorded, retries failures, and with `--update` rewrites the record and the table
+below. The GitHub Actions workflow runs it for changed problems and commits the
+updated record on `main`.
+
+<!-- verified:start -->
+| Language | Verified | Available | Percentage |
+| --- | --- | --- | --- |
+| python3 | 3349 | 3992 | 83.9% |
+| python | 3349 | 3944 | 84.9% |
+| java | 3339 | 3907 | 85.5% |
+| cpp | 2983 | 3905 | 76.4% |
+| go | 3011 | 3882 | 77.6% |
+| javascript | 3266 | 3876 | 84.3% |
+| csharp | 846 | 3782 | 22.4% |
+| rust | 3095 | 3782 | 81.8% |
+| swift | 2949 | 3770 | 78.2% |
+| c | 2963 | 3746 | 79.1% |
+| kotlin | 3157 | 3742 | 84.4% |
+| ruby | 3069 | 3731 | 82.3% |
+| php | 3163 | 3409 | 92.8% |
+| typescript | 2567 | 3384 | 75.9% |
+| scala | 17 | 637 | 2.7% |
+| dart | 4 | 170 | 2.4% |
+| elixir | 0 | 99 | 0.0% |
+| erlang | 0 | 99 | 0.0% |
+| **all** | **41127** | **53857** | **76.4%** |
+<!-- verified:end -->

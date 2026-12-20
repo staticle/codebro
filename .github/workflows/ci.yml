@@ -1,0 +1,43 @@
+name: CI
+
+# Typecheck, build and the fallow audit. The problem verification runs in
+# verify-problems.yml, and the browser suite stays local because it boots a
+# guest from the gitignored public/vm assets.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The audit compares against the upstream default branch, so the
+          # merge base has to be in the clone.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm run build
+
+      - name: Audit changed code
+        run: npx fallow audit

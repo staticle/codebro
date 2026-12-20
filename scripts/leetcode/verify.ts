@@ -15,44 +15,24 @@
  * neighbours down. Cases that never report a result (a hang, a crash) are
  * retried in small repair chunks before they are treated as failed.
  */
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
-import { outputsMatch } from '../../src/engine/fast/harness';
 import { parseValueType } from '../../src/engine/driver/types';
 import type { LanguageId, Problem, TestCase } from '../../src/types';
+import { balanceWork } from '../balance';
+import { openFixtureRoot, runShard as runDockerShard, writeManifest } from '../docker-shard';
+import {
+  actualMatches,
+  LANGUAGE_WEIGHT,
+  parseResults,
+  RUN_COMMANDS,
+  timeoutFor,
+  type Outcome,
+} from '../harness-run';
 import { adaptSolutions } from './adapt';
 import type { AdaptedSolution, CasesFile, RawProblem, VerifiedCase, VerifiedFile } from './model';
-import { CHECKS, parsedCases, writeProgram } from '../programs';
-
-/** Shell command that compiles and runs one language's program. */
-const RUN_COMMANDS: Partial<Record<LanguageId, string>> = {
-  python3: 'python3 -u Main.py',
-  python: 'python3 -u Main.py',
-  javascript: 'node --max-old-space-size=1024 run.cjs',
-  typescript: 'node --max-old-space-size=1024 run.cjs',
-  java: 'javac -d out Main.java && java -cp out Main',
-  // -O0: the optimizer dominates the compile of a harness with hundreds of
-  // embedded cases, while the cases themselves run in well under a second.
-  cpp: 'clang++ -std=c++20 -O0 Main.cpp -o out.bin && ./out.bin',
-  // -lm: the C prelude includes <math.h>, and clang does not link libm on its
-  // own, so sqrt/sin/etc. fail to resolve without it (glibc 2.39 still needs it).
-  c: 'clang -std=c17 -O0 Main.c -o out.bin -lm && ./out.bin',
-  go: 'go build -o out.bin Main.go && ./out.bin',
-  rust: 'rustc --edition 2021 -C opt-level=0 Main.rs -o out.bin && ./out.bin',
-  ruby: 'ruby run.rb',
-  php: 'php Main.php',
-  swift: 'swiftc -Onone Main.swift -o out.bin -Xlinker -lm && ./out.bin',
-  dart: 'dart run Main.dart',
-  // `dotnet build` writes the assembly and its runtimeconfig into `out`; the
-  // project file `writeProgram` emits names the assembly after itself.
-  csharp: 'dotnet build Main.csproj --nologo -v q -o out && dotnet out/Main.dll',
-  // The Kotlin harness compiles to JS and `run.mjs` imports the result.
-  kotlin: 'kotlinc-js Main.kt -Xuse-deprecated-legacy-compiler -output out.js && node run.mjs',
-  // `scala` puts the Scala libraries on the classpath; plain `java` would not.
-  scala: 'scalac -d out Main.scala && scala -classpath out __CodebroHarness',
-};
+import { CHECKS, parsedCases, writeProgramSafe } from '../programs';
 
 /** Languages whose programs are compiled before they run. */
 const COMPILED: LanguageId[] = [
@@ -117,51 +97,6 @@ const DEFAULT_SHARDS = 4;
  */
 const CONTAINER_MEMORY = process.env.VERIFY_MEMORY ?? '12g';
 
-/** Startup/compile budget per language, in seconds. */
-const TIMEOUTS: Partial<Record<LanguageId, number>> = {
-  python3: 15,
-  python: 15,
-  javascript: 15,
-  typescript: 15,
-  php: 15,
-  ruby: 15,
-  c: 60,
-  cpp: 60,
-  java: 60,
-  go: 60,
-  rust: 90,
-  swift: 120,
-  dart: 90,
-};
-
-/** Per-case run budget, in milliseconds, added to the startup budget. */
-const CASE_BUDGET_MS: Partial<Record<LanguageId, number>> = {
-  python3: 1200,
-  python: 1200,
-  ruby: 800,
-  php: 500,
-  javascript: 100,
-  typescript: 100,
-  c: 150,
-  cpp: 150,
-  java: 200,
-  go: 100,
-  rust: 150,
-  swift: 200,
-  dart: 200,
-};
-
-/** Rough compile cost per program, used to balance shards. */
-const LANGUAGE_WEIGHT: Partial<Record<LanguageId, number>> = {
-  swift: 6,
-  cpp: 5,
-  java: 4,
-  rust: 4,
-  dart: 4,
-  c: 3,
-  go: 2,
-};
-
 /** Languages that support LeetCode node types, in reference preference order. */
 const NODE_REFERENCES: LanguageId[] = [
   'java',
@@ -201,13 +136,6 @@ interface Fixture {
   problem: Problem;
   code: string;
   cases: TestCase[];
-}
-
-/** One case outcome as the harnesses report it. */
-interface Outcome {
-  ok: boolean;
-  actual?: string;
-  error?: string;
 }
 
 /** One fixture's merged results: outcomes plus how many each chunk reported. */
@@ -323,13 +251,6 @@ function resultsRoot(root: string, shard: number): string {
   return path.join(root, 'build/leetcode/results', `shard-${shard}`);
 }
 
-/** A per-program timeout: compile/startup plus a per-case run budget. */
-function timeoutFor(language: LanguageId, caseCount: number): number {
-  const startup = (TIMEOUTS[language] ?? 60) * 1000;
-  const budget = (CASE_BUDGET_MS[language] ?? 200) * caseCount;
-  return Math.max(10, Math.min(600, Math.round((startup + budget) / 1000)));
-}
-
 /** A fixture's rough cost, so shards get similar total work. */
 function fixtureWeight(fixture: Fixture, options: RunOptions): number {
   const chunks = chunksFor(fixture.cases, options.chunkSizeFor(fixture.language)).length;
@@ -338,18 +259,7 @@ function fixtureWeight(fixture: Fixture, options: RunOptions): number {
 
 /** Greedy longest-processing-time split of the fixtures across shards. */
 function balanceFixtures(fixtures: Fixture[], shards: number, options: RunOptions): Fixture[][] {
-  const buckets = Array.from({ length: shards }, () => ({ weight: 0, fixtures: [] as Fixture[] }));
-  const weighted = fixtures
-    .map((fixture) => ({ fixture, weight: fixtureWeight(fixture, options) }))
-    .sort((left, right) => right.weight - left.weight);
-  for (const entry of weighted) {
-    const bucket = buckets.reduce((smallest, candidate) =>
-      candidate.weight < smallest.weight ? candidate : smallest,
-    );
-    bucket.fixtures.push(entry.fixture);
-    bucket.weight += entry.weight;
-  }
-  return buckets.map((bucket) => bucket.fixtures);
+  return balanceWork(fixtures, shards, (fixture) => fixtureWeight(fixture, options));
 }
 
 /**
@@ -365,20 +275,21 @@ function writeFixtures(
 ): Map<string, string> {
   // Kept under build/ so the template shim owns docker/fixtures exclusively
   // (Docker creates root-owned files that the host user cannot remove).
-  rmSync(root, { recursive: true, force: true });
-  mkdirSync(root, { recursive: true });
-  const entries: Record<string, unknown>[] = [];
-  const errors = new Map<string, string>();
+  const { entries, errors } = openFixtureRoot(root);
   for (const fixture of fixtures) {
     const chunks = chunksFor(fixture.cases, options.chunkSizeFor(fixture.language));
     for (const [index, chunk] of chunks.entries()) {
       const slug = chunkSlug(fixture.slug, index);
       const dir = path.join(root, fixture.language, slug);
-      try {
-        mkdirSync(dir, { recursive: true });
-        writeProgram(dir, fixture.language, fixture.problem, fixture.code, parsedCases(fixture.problem, chunk));
-      } catch (error) {
-        errors.set(fixtureKey(fixture), error instanceof Error ? error.message : String(error));
+      const error = writeProgramSafe(
+        dir,
+        fixture.language,
+        fixture.problem,
+        fixture.code,
+        parsedCases(fixture.problem, chunk),
+      );
+      if (error) {
+        errors.set(fixtureKey(fixture), error);
         break;
       }
       entries.push({
@@ -391,145 +302,21 @@ function writeFixtures(
       });
     }
   }
-  writeFileSync(path.join(root, 'manifest.json'), `${JSON.stringify({ entries }, null, 2)}\n`);
+  writeManifest(root, entries);
   return errors;
-}
-
-/**
- * Containers this process owns. `docker run` stays in the foreground, so
- * killing the session without stopping the container leaves it running with
- * nothing to collect its results; the signal handler below removes it.
- */
-const activeShards = new Set<string>();
-let cleanupInstalled = false;
-
-function stopShards(): void {
-  for (const name of activeShards) {
-    spawnSync('docker', ['rm', '-f', name], { stdio: 'ignore' });
-  }
-  activeShards.clear();
-}
-
-/** A killed session must not leave shard containers running on the host. */
-function installCleanup(): void {
-  if (cleanupInstalled) return;
-  cleanupInstalled = true;
-  const stop = (code: number) => () => {
-    stopShards();
-    process.exit(code);
-  };
-  process.once('SIGINT', stop(130));
-  process.once('SIGTERM', stop(143));
-  process.once('exit', stopShards);
 }
 
 /** Runs one shard's Docker container and waits for it. */
 function runShard(root: string, shard: number, jobs: number): Promise<void> {
-  installCleanup();
-  const results = resultsRoot(root, shard);
-  mkdirSync(results, { recursive: true });
-  const name = `codebro-verify-${process.pid}-${shard}`;
-  activeShards.add(name);
-  return new Promise((resolve, reject) => {
-    const child = spawn(
-      'docker',
-      [
-        'run',
-        '--rm',
-        '--name',
-        name,
-        // Bounds the blast radius of a runaway program: the cgroup kills it
-        // before the host OOM killer reaches for the desktop's session.
-        '--memory',
-        CONTAINER_MEMORY,
-        '--memory-swap',
-        CONTAINER_MEMORY,
-        '--pids-limit',
-        '1024',
-        '-e',
-        'MODE=run',
-        '-e',
-        `JOBS=${jobs}`,
-        '-v',
-        `${fixturesRoot(root, shard)}:/fixtures:ro`,
-        '-v',
-        `${results}:/results`,
-        '-v',
-        `${path.join(root, 'docker/run.py')}:/usr/local/bin/run-templates:ro`,
-        'codebro-template-check',
-      ],
-      { stdio: ['ignore', 'pipe', 'pipe'] },
-    );
-    let output = '';
-    child.stdout.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    child.stderr.on('data', (chunk: Buffer) => {
-      output += chunk.toString();
-    });
-    child.on('error', (error) => {
-      activeShards.delete(name);
-      reject(error);
-    });
-    child.on('close', (code) => {
-      activeShards.delete(name);
-      const lines = output.trim().split('\n').filter(Boolean);
-      const summary = lines[lines.length - 1] ?? 'no output';
-      if (code === 0) {
-        console.log(`  shard ${shard}: ${summary}`);
-        resolve();
-      } else {
-        reject(new Error(`docker shard ${shard} exited ${code}: ${summary}`));
-      }
-    });
+  return runDockerShard({
+    name: `codebro-verify-${process.pid}-${shard}`,
+    label: `shard ${shard}`,
+    fixtures: fixturesRoot(root, shard),
+    results: resultsRoot(root, shard),
+    runner: path.join(root, 'docker/run.py'),
+    jobs,
+    memory: CONTAINER_MEMORY,
   });
-}
-
-/** Parses one language's result file into per-case outcomes. */
-function parseResults(language: LanguageId, stdout: string): Map<string, Outcome> {
-  const outcomes = new Map<string, Outcome>();
-  if (language === 'ruby') {
-    const line = stdout
-      .trim()
-      .split('\n')
-      .reverse()
-      .find((entry) => entry.startsWith('['));
-    if (line) {
-      try {
-        for (const record of JSON.parse(line) as { caseId: string; ok: boolean; actual?: unknown; error?: string }[]) {
-          outcomes.set(record.caseId, {
-            ok: record.ok === true,
-            actual: typeof record.actual === 'string' ? record.actual : JSON.stringify(record.actual),
-            error: record.error,
-          });
-        }
-      } catch {
-        /* no results */
-      }
-    }
-    return outcomes;
-  }
-  for (const line of stdout.split('\n')) {
-    const index = line.indexOf('__CODEBRO_RESULT__');
-    if (index < 0) continue;
-    try {
-      const payload = JSON.parse(line.slice(index + '__CODEBRO_RESULT__'.length)) as {
-        caseId?: string;
-        ok?: boolean;
-        actual?: unknown;
-        error?: string;
-      };
-      if (!payload.caseId) continue;
-      outcomes.set(payload.caseId, {
-        ok: payload.ok === true,
-        actual: typeof payload.actual === 'string' ? payload.actual : JSON.stringify(payload.actual),
-        error: payload.error,
-      });
-    } catch {
-      /* malformed line */
-    }
-  }
-  return outcomes;
 }
 
 /** Reads every chunk's results for a fixture and merges them. */
@@ -744,17 +531,6 @@ function caseError(outcomes: (Outcome | undefined)[]): string {
     if (error) return errorTail(error);
   }
   return 'no result';
-}
-
-/**
- * Compares a run's actual output with the reference's expected text. A driver
- * that returns a JSON string hands it over already decoded, so `202` arrives
- * where the expected text says `"202"` and the number/string kinds disagree on
- * every case. Retrying the comparison with the string re-encoded restores the
- * quotes the driver meant; it can only add a match, never remove one.
- */
-function actualMatches(actual: string, expected: string): boolean {
-  return outputsMatch(actual, expected) || outputsMatch(JSON.stringify(actual), expected);
 }
 
 /** Reads the generated cases file. */

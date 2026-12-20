@@ -1,0 +1,113 @@
+name: Deploy to Netlify
+
+# Publishes the static site to Netlify on every merge to main. Netlify can send
+# the COOP/COEP headers the unkernel VM engine needs (GitHub Pages cannot), so
+# this is the full-feature deployment; netlify.toml carries the headers and the
+# SPA redirect.
+#
+# The job also rebuilds the fat VM image (every package of the apt mirror
+# preinstalled in the guest), so the deployed site boots the full toolchain
+# offline. The apt mirror and the image are cached: an app-only merge reuses
+# both and uploads only the changed app files, while a cache miss rebuilds the
+# image in the guest, which takes about an hour.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netlify
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # The host side of the mirror index (Packages/Release) is generated with
+      # dpkg-scanpackages and signed with gpg.
+      - name: Host tools for the apt mirror
+        run: command -v dpkg-scanpackages || (sudo apt-get update && sudo apt-get install -y dpkg-dev)
+
+      # The standard runner guarantees 14 GB free (public repos usually have
+      # ~90 GB); the image build stages a 32 GiB data disk and the packed root
+      # next to the dist copy.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/dotnet /usr/local/share/boost
+          df -h /
+
+      - run: npm ci
+
+      # Kernel and stock distro: the base the fat image installs on top of.
+      - uses: actions/cache@v4
+        id: vm-assets
+        with:
+          path: |
+            public/vm/unkernel.wasm
+            public/vm/debian.erofs
+          key: vm-assets-${{ hashFiles('package-lock.json', 'scripts/fetch-vm-assets.mjs') }}
+
+      - run: npm run fetch:vm
+
+      # The Debian package mirror, rebuilt from the committed package manifest
+      # (the names of the previous mirror's packages) plus the vendored
+      # language-server packages.
+      - uses: actions/cache@v4
+        id: apt-mirror
+        with:
+          path: public/vm/apt
+          key: apt-mirror-${{ hashFiles('.github/vm-packages.txt', 'scripts/fetch-apt-packages.mjs', 'scripts/apt-mirror.mjs', 'scripts/vendored-deb.mjs', 'scripts/deb-package.mjs', 'scripts/*.json', 'package-lock.json') }}
+
+      - name: Build the apt mirror
+        if: steps.apt-mirror.outputs.cache-hit != 'true'
+        run: |
+          npm run fetch:apt -- $(grep -v '^#' .github/vm-packages.txt)
+          npm run fetch:dart
+          npm run fetch:phpactor
+          npm run fetch:ts-lsp
+          npm run fetch:tsgo
+          npm run fetch:ruby-lsp
+          npm run fetch:java-ls
+          npm run fetch:kotlin-lsp
+          npm run fetch:next-ls
+          npm run fetch:erlang-ls
+
+      - name: Mirror index
+        id: mirror
+        run: echo "index=$(sha256sum public/vm/apt/debian/Packages | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      # The fat image: the whole mirror installed in the guest and packed as
+      # one ext4 distro. Keyed by the mirror index, so a mirror change rebuilds.
+      - uses: actions/cache@v4
+        id: vm-image
+        with:
+          path: public/vm/debian-fat.ext4
+          key: vm-image-${{ steps.mirror.outputs.index }}-${{ hashFiles('scripts/build-vm-image.mjs', 'src/engine/vm/lsp.ts', 'package-lock.json') }}
+
+      - name: Build the fat VM image
+        if: steps.vm-image.outputs.cache-hit != 'true'
+        run: npm run build:vm
+
+      - name: Point the distro index at the fat image
+        run: |
+          node -e "const fs=require('fs');const p='public/vm/distros.json';const d=fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):{};d.default='debian-fat';d.files={...(d.files||{}),'debian-fat':'debian-fat.ext4'};fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n')"
+
+      - run: npm run build
+
+      - name: Deploy to Netlify
+        run: npx --yes netlify-cli deploy --dir=dist --prod --no-build --site "$NETLIFY_SITE_ID"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

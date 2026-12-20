@@ -6,7 +6,7 @@
  * compiles (and, for verification, runs) them, so template and driver mistakes
  * surface in seconds instead of after a WASM runtime download.
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { driverSpecFor } from '../src/engine/driver/types';
@@ -278,4 +278,24 @@ export function writeProgram(
 /** The starter template for a problem in one language. */
 export function templateFor(language: LanguageId, problem: Problem): string {
   return functionTemplate(language, driverSpecFor(problem));
+}
+
+/**
+ * Writes one program, turning a builder error into a message instead of
+ * throwing: one broken language must not stop a batch.
+ */
+export function writeProgramSafe(
+  dir: string,
+  language: LanguageId,
+  problem: Problem,
+  code: string,
+  cases: HarnessCase[],
+): string | undefined {
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeProgram(dir, language, problem, code, cases);
+    return undefined;
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
 }

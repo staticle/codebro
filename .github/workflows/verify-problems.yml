@@ -1,0 +1,161 @@
+name: Verify problems
+
+# Re-runs the shipped problems' embedded solutions in the Docker harness shim.
+# A problem/language pair already listed in problems/verified.json is skipped,
+# so a run only spends time on unverified solutions; failed programs are
+# retried inside the verifier. One runner verifies one language in parallel,
+# then a merge job unions the per-language records and commits the result.
+#
+# Manual only: verification is slow and its result is a committed record, so it
+# runs on demand instead of on every commit.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'unverified skips recorded solutions; all re-verifies everything'
+        type: choice
+        options: [unverified, all]
+        default: unverified
+      languages:
+        description: Comma-separated language ids (every language when empty)
+        type: string
+        default: ''
+      retries:
+        description: Retries per failed program
+        type: number
+        default: 2
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-problems-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SCOPE: ${{ inputs.scope || 'unverified' }}
+  LANGUAGES: ${{ inputs.languages }}
+  RETRIES: ${{ inputs.retries || 2 }}
+
+jobs:
+  # Lists the languages that still have work, so the matrix only spends
+  # runners on them.
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      languages: ${{ steps.list.outputs.languages }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - id: list
+        name: List languages with unverified solutions
+        run: |
+          args=()
+          if [ "$SCOPE" = "all" ]; then args+=(--all); fi
+          if [ -n "$LANGUAGES" ]; then args+=(--languages "$LANGUAGES"); fi
+          languages=$(node scripts/verify-problems.mjs --list-languages "${args[@]}")
+          echo "languages: $languages"
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
+
+  # One runner per language: each builds the harness image, verifies only its
+  # language and uploads the record it updated.
+  verify:
+    needs: discover
+    if: needs.discover.outputs.languages != '["none"]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.discover.outputs.languages) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the harness image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker
+          load: true
+          tags: codebro-template-check
+          cache-from: type=gha
+          cache-to: type=gha
+
+      - name: Verify ${{ matrix.language }}
+        run: |
+          args=(--languages "${{ matrix.language }}" --shards 1 --retries "$RETRIES" --no-build --update --no-table)
+          if [ "$SCOPE" = "all" ]; then args+=(--all); fi
+          node scripts/verify-problems.mjs "${args[@]}"
+
+      - name: Upload the language record
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ matrix.language }}
+          path: problems/verified.json
+          retention-days: 7
+
+  # Unions the per-language records into the committed one and updates the
+  # README table. Runs even when some language failed, so the languages that
+  # did verify are still recorded.
+  record:
+    needs: [discover, verify]
+    if: always() && needs.discover.outputs.languages != '["none"]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: verified-*
+          path: records
+
+      - name: Merge the language records
+        run: |
+          mapfile -t files < <(find records -name verified.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no language records were produced"
+            exit 0
+          fi
+          node scripts/verify-problems.mjs --merge-records "${files[@]}"
+
+      - name: Commit the verification record
+        run: |
+          if git diff --quiet -- problems/verified.json problems/README.md; then
+            echo "verification record is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add problems/verified.json problems/README.md
+          git commit -m "chore(problems): record verified solutions"
+          git push

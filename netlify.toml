@@ -1,0 +1,54 @@
+# Netlify configuration for the full-feature deployment.
+#
+# Unlike GitHub Pages, Netlify can send custom headers, which is what makes the
+# unkernel VM engine work: SharedArrayBuffer is only exposed to documents with
+# the COOP/COEP pair below.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: unknown paths render the shell and the router takes over.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+
+# The wasm runtimes are fetched from nested data: workers, whose opaque origin
+# makes even same-host requests cross-origin.
+[[headers]]
+  for = "/wasm/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Cross-Origin-Resource-Policy = "cross-origin"
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Hashed build output never changes under the same name.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The kernel and disk images are multi-GB and change only on a rebuild. Keep
+# them in the browser cache for a year: replacing an image means giving it a
+# new filename (or a ?v= query), since the old URL stays cached.
+[[headers]]
+  for = "/vm/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# distros.json is the mutable pointer to the image names, so it revalidates
+# instead of being cached for a year.
+[[headers]]
+  for = "/vm/distros.json"
+  [headers.values]
+    Cache-Control = "public, max-age=60, must-revalidate"
