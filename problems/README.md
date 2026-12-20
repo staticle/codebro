@@ -53,7 +53,7 @@ merges it into the problem files and records it.
 | typescript | 2567 | 3384 | 75.9% |
 | scala | 17 | 637 | 2.7% |
 | dart | 4 | 170 | 2.4% |
-| elixir | 0 | 99 | 0.0% |
-| erlang | 0 | 99 | 0.0% |
-| **all** | **41127** | **53857** | **76.4%** |
+| elixir | 3 | 99 | 3.0% |
+| erlang | 3 | 99 | 3.0% |
+| **all** | **41133** | **53857** | **76.4%** |
 <!-- verified:end -->
