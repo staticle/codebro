@@ -1,0 +1,148 @@
+name: Ship language solutions
+
+# Runs the doocs pipeline for languages that have upstream solutions but are
+# not shipped yet, merges the verified solutions into problems/leetcode/, then
+# records them with the shipped-problem verifier and commits the result.
+#
+# Manual only: it is heavy (the Docker shim) and it commits to main. The
+# "Verify problems" workflow only re-checks solutions that are already
+# shipped, so this is the workflow that ships a missing language in the first
+# place. A problem/language pair that fails is pruned again, so a rerun retries
+# it instead of leaving broken code in the app.
+
+on:
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: Comma-separated language ids to ship
+        type: string
+        default: elixir,erlang
+      slugs:
+        description: Comma-separated problem slugs (every target when empty)
+        type: string
+        default: ''
+      shards:
+        description: Docker shards
+        type: number
+        default: 2
+      jobs:
+        description: Docker workers in total
+        type: number
+        default: 4
+
+permissions:
+  contents: write
+
+concurrency:
+  # Shared with "Verify problems": both commit to the verification record.
+  group: problems-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  LANGUAGES: ${{ inputs.languages }}
+  SLUGS: ${{ inputs.slugs }}
+  SHARDS: ${{ inputs.shards }}
+  JOBS: ${{ inputs.jobs }}
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: List target problems
+        id: targets
+        run: |
+          slugs=$(node scripts/leetcode.mjs targets --languages "$LANGUAGES")
+          if [ -n "$SLUGS" ]; then
+            keep=",$SLUGS,"
+            filtered=""
+            for slug in ${slugs//,/ }; do
+              case "$keep" in *",$slug,"*) filtered="${filtered:+$filtered,}$slug" ;; esac
+            done
+            slugs="$filtered"
+          fi
+          count=$(printf '%s' "$slugs" | tr ',' '\n' | grep -c . || true)
+          echo "problems: $count"
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+
+      # The candidate cases the reference and target solutions run against.
+      - name: Generate cases
+        if: steps.targets.outputs.slugs != ''
+        run: node scripts/leetcode.mjs generate --slugs "${{ steps.targets.outputs.slugs }}" --count 200
+
+      - name: Free disk space
+        if: steps.targets.outputs.slugs != ''
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.targets.outputs.slugs != ''
+
+      - name: Build the harness image
+        if: steps.targets.outputs.slugs != ''
+        uses: docker/build-push-action@v7
+        with:
+          context: docker
+          load: true
+          tags: codebro-template-check
+          cache-from: type=gha
+          cache-to: type=gha
+
+      # Fresh verified.json: the solutions are judged against the reference on
+      # the generated cases. Only languages that agree are written out.
+      - name: Verify ${{ inputs.languages }}
+        if: steps.targets.outputs.slugs != ''
+        run: |
+          node scripts/leetcode.mjs verify \
+            --languages "$LANGUAGES" \
+            --slugs "${{ steps.targets.outputs.slugs }}" \
+            --no-dispute \
+            --shards "$SHARDS" \
+            --jobs "$JOBS"
+
+      # Adds the verified languages to the shipped problem files and leaves
+      # their statement, cases and other languages alone.
+      - name: Merge the verified solutions
+        if: steps.targets.outputs.slugs != ''
+        run: node scripts/leetcode.mjs ingest --merge --slugs "${{ steps.targets.outputs.slugs }}"
+
+      # The authoritative check: each merged solution runs against the cases
+      # the app actually ships. Passing pairs are recorded in verified.json and
+      # the README table; failing ones are pruned from the problem files.
+      - name: Record the shipped solutions
+        if: steps.targets.outputs.slugs != ''
+        run: |
+          node scripts/verify-problems.mjs \
+            --languages "$LANGUAGES" \
+            --update \
+            --prune-failed \
+            --shards "$SHARDS" \
+            --jobs "$JOBS" \
+            --no-build
+
+      - name: Compile the problem data
+        if: steps.targets.outputs.slugs != ''
+        run: npm run ingest:problems -- problems/leetcode/
+
+      - name: Commit the shipped solutions
+        if: steps.targets.outputs.slugs != ''
+        run: |
+          if git diff --quiet -- problems src/data/problems; then
+            echo "nothing to record"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add problems src/data/problems
+          git commit -m "feat(problems): ship verified $LANGUAGES solutions"
+          git push

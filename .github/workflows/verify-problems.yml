@@ -30,7 +30,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: verify-problems-${{ github.ref }}
+  # Shared with the ship workflow: both commit to the verification record.
+  group: problems-${{ github.ref }}
   cancel-in-progress: false
 
 env:
@@ -65,6 +66,12 @@ jobs:
           languages=$(node scripts/verify-problems.mjs --list-languages "${args[@]}")
           echo "languages: $languages"
           echo "languages=$languages" >> "$GITHUB_OUTPUT"
+
+      - name: Explain an empty scope
+        if: steps.list.outputs.languages == '["none"]'
+        run: |
+          echo "Every shipped solution in this scope is already recorded; nothing to verify." >> "$GITHUB_STEP_SUMMARY"
+          echo "A language the doocs set has but problems/leetcode/ does not is shipped by the **Ship language solutions** workflow." >> "$GITHUB_STEP_SUMMARY"
 
   # One runner per language: each builds the harness image, verifies only its
   # language and uploads the record it updated.
