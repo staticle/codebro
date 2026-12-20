@@ -10,14 +10,20 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { driverSpecFor } from '../src/engine/driver/types';
-import { parseCaseArgs } from '../src/engine/driver/cases';
+import { entryName } from '../src/engine/driver';
+import { parseCaseArgs, vmArgText } from '../src/engine/driver/cases';
 import { functionTemplate } from '../src/engine/driver/templates';
 import { programDocument } from '../src/engine/driver-source';
 import { buildCHarness } from '../src/engine/fast/c-harness';
 import { buildCppHarness } from '../src/engine/fast/cpp-harness';
 import { buildCSharpHarness } from '../src/engine/fast/csharp-harness';
 import { buildDartHarness } from '../src/engine/fast/dart-harness';
-import { buildErlangHarnessCall, normalizeErlangSource } from '../src/engine/fast/erlang-harness';
+import { buildElixirCase, buildElixirSetup } from '../src/engine/fast/elixir-harness';
+import {
+  buildErlangHarnessCall,
+  ERLANG_HARNESS_SOURCE,
+  normalizeErlangSource,
+} from '../src/engine/fast/erlang-harness';
 import { buildGoHarness } from '../src/engine/fast/go-harness';
 import { buildJavaHarness } from '../src/engine/fast/java-harness';
 import { buildJsHarness, buildJsProgram, buildPythonHarness } from '../src/engine/fast/harness';
@@ -218,6 +224,56 @@ import('./out.js').catch((error) => {
 `;
 }
 
+/** Cases file for the Racket harness, in the guest's format. */
+function racketCases(problem: Problem, cases: HarnessCase[]): string {
+  const spec = driverSpecFor(problem);
+  const entries = cases.map((testCase) => ({
+    id: testCase.caseId,
+    args: Object.fromEntries(
+      spec.params.map((param, index) => [param.name, vmArgText(param.type, testCase.args[index])]),
+    ),
+  }));
+  return `${JSON.stringify(
+    {
+      function: entryName('racket', spec.functionName),
+      params: spec.params.map((param) => param.name),
+      returns: spec.returns,
+      cases: entries,
+    },
+    null,
+    2,
+  )}\n`;
+}
+
+/** The worker's setup script plus one script per case, as one Elixir file. */
+function elixirRunner(problem: Problem, code: string, cases: HarnessCase[]): string {
+  const arities = [...new Set(cases.map((testCase) => testCase.args.length))];
+  const scripts = [
+    buildElixirSetup({ code, functionName: problem.functionName, arities }),
+    ...cases.map((testCase) =>
+      buildElixirCase({ testCase, functionName: problem.functionName, modules: [] }),
+    ),
+  ];
+  return scripts.join('\n');
+}
+
+/** The harness module and an escript that invokes it with the embedded cases. */
+function erlangRunner(call: string): { harness: string; runner: string } {
+  const body = call
+    .trim()
+    .split('\n')
+    .map((line) => `    ${line}`)
+    .join('\n');
+  return {
+    harness: ERLANG_HARNESS_SOURCE,
+    runner: `#!/usr/bin/env escript
+main(_) ->
+    code:add_patha("out"),
+${body}
+`,
+  };
+}
+
 /** Writes one language program (and its run helper) into `dir`. */
 export function writeProgram(
   dir: string,
@@ -252,6 +308,8 @@ export function writeProgram(
   writeFileSync(path.join(dir, check.file), program);
   if (language === 'ruby') writeFileSync(path.join(dir, 'run.rb'), rubyRun());
   if (language === 'kotlin') writeFileSync(path.join(dir, 'run.mjs'), kotlinRun());
+  if (language === 'elixir') writeFileSync(path.join(dir, 'run.exs'), elixirRunner(problem, program, cases));
+  if (language === 'racket') writeFileSync(path.join(dir, 'cases.json'), racketCases(problem, cases));
   if (language === 'csharp') {
     writeFileSync(
       path.join(dir, 'Main.csproj'),
@@ -268,10 +326,11 @@ export function writeProgram(
     );
   }
   if (language === 'erlang') {
-    writeFileSync(
-      path.join(dir, 'harness-call.txt'),
+    const runner = erlangRunner(
       buildErlangHarnessCall({ source: program, functionName: problem.functionName, cases }),
     );
+    writeFileSync(path.join(dir, 'codebro_fast_harness.erl'), runner.harness);
+    writeFileSync(path.join(dir, 'run.escript'), runner.runner);
   }
 }
 

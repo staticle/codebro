@@ -8,6 +8,8 @@ Built with Vite, React, TypeScript, MUI, CodeMirror 6 and zustand. The Linux gue
 VM engine, language servers and debugger is [unkernel](https://github.com/pithings/unkernel)
 (Linux in WebAssembly).
 
+**[Try it now →](https://codebro-270.netlify.app)**
+
 ## Quick start
 
 ```bash
@@ -116,7 +118,8 @@ scripts/        runtime asset and Debian mirror fetchers, problem ingestion, git
   <tr><td><img src="docs/attributions/qwen.png" alt="Qwen"></td><td>Qwen 4 35B A3B</td></tr>
   <tr><td><img src="docs/attributions/deepseek.png" alt="DeepSeek"></td><td>DeepSeek V4.1 Flash 1214</td></tr>
   <tr><td><img src="docs/attributions/subq.png" alt="SubQ"></td><td>SubQ Savant 1.4</td></tr>
-  <tr><td><img src="docs/attributions/opencode.png" alt="OpenCode"></td><td><a href="https://opencode.ai">OpenCode</a> (agent harness)</td></tr>
+  <tr><td><img src="docs/attributions/opencode.png" alt="OpenCode"></td><td><a href="https://opencode.ai">OpenCode</a></td></tr>
+  <tr><td><img src="docs/attributions/claude-code.png" alt="OpenCode"></td><td>Claude Code</td></tr>
 </table>
 
-The three models were run through OpenCode; no Claude model was used.
+The three models were run through OpenCode and Claude Code; no Claude model was used.

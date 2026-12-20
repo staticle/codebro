@@ -6,11 +6,16 @@
  * problem verifier share this contract so both interpret a program's output the
  * same way.
  */
+import {
+  ERLANG_RESULT_MARKER,
+  erlangCaseRecords,
+  parseErlangTermPayload,
+} from '../src/engine/fast/erlang-harness';
 import { outputsMatch } from '../src/engine/fast/harness';
 import type { LanguageId } from '../src/types';
 
 /** Shell command that compiles and runs one language's program. */
-export const RUN_COMMANDS: Partial<Record<LanguageId, string>> = {
+export const RUN_COMMANDS: Record<LanguageId, string> = {
   python3: 'python3 -u Main.py',
   python: 'python3 -u Main.py',
   javascript: 'node --max-old-space-size=1024 run.cjs',
@@ -35,6 +40,14 @@ export const RUN_COMMANDS: Partial<Record<LanguageId, string>> = {
   kotlin: 'kotlinc-js Main.kt -Xuse-deprecated-legacy-compiler -output out.js && node run.mjs',
   // `scala` puts the Scala libraries on the classpath; plain `java` would not.
   scala: 'scalac -d out Main.scala && scala -classpath out __CodebroHarness',
+  // `run.exs` is the worker's setup script plus one script per case; Jason is
+  // the one runtime library those scripts expect, compiled into the image.
+  elixir: 'elixir -pa /opt/jason/ebin run.exs',
+  // The harness compiles the user's module itself; `run.escript` puts its beam
+  // on the code path and invokes it.
+  erlang: 'mkdir -p out && erlc -o out codebro_fast_harness.erl && escript run.escript',
+  // The harness reads /work/cases.json, the path the guest uses.
+  racket: 'mkdir -p /work && cp cases.json /work/ && racket Main.rkt',
 };
 
 /** Startup/compile budget per language, in seconds. */
@@ -52,6 +65,9 @@ const TIMEOUTS: Partial<Record<LanguageId, number>> = {
   rust: 90,
   swift: 120,
   dart: 90,
+  elixir: 60,
+  erlang: 60,
+  racket: 60,
 };
 
 /** Per-case run budget, in milliseconds, added to the startup budget. */
@@ -69,6 +85,9 @@ const CASE_BUDGET_MS: Partial<Record<LanguageId, number>> = {
   rust: 150,
   swift: 200,
   dart: 200,
+  elixir: 200,
+  erlang: 200,
+  racket: 200,
 };
 
 /** Rough compile cost per program, used to balance shards. */
@@ -80,6 +99,9 @@ export const LANGUAGE_WEIGHT: Partial<Record<LanguageId, number>> = {
   dart: 4,
   c: 3,
   go: 2,
+  elixir: 2,
+  erlang: 2,
+  racket: 2,
 };
 
 /** A per-program timeout: compile/startup plus a per-case run budget. */
@@ -124,24 +146,35 @@ function parseRubyResults(stdout: string): Map<string, Outcome> {
   return outcomes;
 }
 
+/** Text after a marker, decoded for languages that wrap the JSON. */
+function markerPayload(language: LanguageId, text: string): string {
+  // The Elixir harness base64-encodes its JSON (AtomVM's inspect truncates).
+  return language === 'elixir' ? Buffer.from(text, 'base64').toString('utf8') : text;
+}
+
 /** Every `__CODEBRO_RESULT__<json>` line, as the other harnesses print them. */
-function parseMarkedResults(stdout: string): Map<string, Outcome> {
+function parseMarkedResults(language: LanguageId, stdout: string): Map<string, Outcome> {
   const outcomes = new Map<string, Outcome>();
   for (const line of stdout.split('\n')) {
     const index = line.indexOf('__CODEBRO_RESULT__');
     if (index < 0) continue;
     try {
-      const payload = JSON.parse(line.slice(index + '__CODEBRO_RESULT__'.length)) as {
+      const payload = JSON.parse(
+        markerPayload(language, line.slice(index + '__CODEBRO_RESULT__'.length)),
+      ) as {
         caseId?: string;
         ok?: boolean;
+        status?: string;
         actual?: unknown;
         error?: string;
+        message?: string;
       };
       if (!payload.caseId) continue;
       outcomes.set(payload.caseId, {
-        ok: payload.ok === true,
+        // Racket reports a `status`; the others an `ok` flag.
+        ok: payload.ok === true || payload.status === 'ok',
         actual: typeof payload.actual === 'string' ? payload.actual : JSON.stringify(payload.actual),
-        error: payload.error,
+        error: payload.error ?? payload.message,
       });
     } catch {
       /* malformed line */
@@ -150,9 +183,31 @@ function parseMarkedResults(stdout: string): Map<string, Outcome> {
   return outcomes;
 }
 
+/** Decodes the Erlang harness's external-term payload. */
+function parseErlangResults(stdout: string): Map<string, Outcome> {
+  const outcomes = new Map<string, Outcome>();
+  const index = stdout.lastIndexOf(ERLANG_RESULT_MARKER);
+  if (index < 0) return outcomes;
+  try {
+    const payload = parseErlangTermPayload(stdout.slice(index + ERLANG_RESULT_MARKER.length));
+    for (const record of erlangCaseRecords(payload)) {
+      outcomes.set(record.caseId, {
+        ok: record.ok,
+        actual: typeof record.actual === 'string' ? record.actual : JSON.stringify(record.actual),
+        error: record.error,
+      });
+    }
+  } catch {
+    /* malformed payload */
+  }
+  return outcomes;
+}
+
 /** Parses one language's result file into per-case outcomes. */
 export function parseResults(language: LanguageId, stdout: string): Map<string, Outcome> {
-  return language === 'ruby' ? parseRubyResults(stdout) : parseMarkedResults(stdout);
+  if (language === 'ruby') return parseRubyResults(stdout);
+  if (language === 'erlang') return parseErlangResults(stdout);
+  return parseMarkedResults(language, stdout);
 }
 
 /**

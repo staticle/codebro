@@ -43,5 +43,13 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     GO111MODULE=off \
     PATH="/opt/scala3-3.4.2/bin:/opt/kotlinc/bin:/opt/dart-sdk/bin:/opt/dotnet:${PATH}"
 
+# Jason: the JSON library the Elixir harness scripts call (the browser's
+# AtomVM bundle ships its own copy). Compiled with elixirc so the image needs
+# no Hex; the run command puts the beams on the code path.
+RUN mkdir -p /opt/jason/ebin \
+ && curl -fsSL https://github.com/michalmuskala/jason/archive/refs/tags/v1.4.4.tar.gz \
+      | tar -xz -C /opt/jason --strip-components=1 \
+ && cd /opt/jason && elixirc -o ebin lib/*.ex
+
 COPY run.py /usr/local/bin/run-templates
 ENTRYPOINT ["python3", "/usr/local/bin/run-templates"]
