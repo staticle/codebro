@@ -1,0 +1,111 @@
+{
+ "id": 3749,
+ "slug": "evaluate-valid-expressions",
+ "title": "Evaluate Valid Expressions",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a string `expression` that represents a nested mathematical expression in a simplified form.\n\nA **valid** expression is either an integer ** literal** or follows the format `op(a,b)`, where:\n\n- `op` is one of `\"add\"`, `\"sub\"`, `\"mul\"`, or `\"div\"`.\n- `a` and `b` are each valid expressions.\n\nThe **operations** are defined as follows:\n\n- `add(a,b) = a + b`\n- `sub(a,b) = a - b`\n- `mul(a,b) = a * b`\n- `div(a,b) = a / b`\n\nReturn an integer representing the **result** after fully evaluating the expression.\n\n**Constraints:**\n\n- `1 <= expression.length <= 10^5`\n- `expression` is valid and consists of digits, commas, parentheses, the minus sign `'-'`, and the lowercase strings `\"add\"`, `\"sub\"`, `\"mul\"`, `\"div\"`.\n- All intermediate results fit within the range of a long integer.\n- All divisions result in integer values.",
+ "examples": [
+  {
+   "input": "expression = \"add(2,3)\"",
+   "output": "5"
+  },
+  {
+   "input": "expression = \"-42\"",
+   "output": "-42"
+  },
+  {
+   "input": "expression = \"div(mul(4,sub(9,5)),add(1,1))\"",
+   "output": "8",
+   "explanation": "First, evaluate the inner expression: sub(9,5) = 9 - 5 = 4 Next, multiply the results: mul(4,4) = 4 * 4 = 16 Then, compute the addition on the right: add(1,1) = 1 + 1 = 2 Finally, divide the two main results: div(16,2) = 16 / 2 = 8"
+  }
+ ],
+ "functionName": "evaluateExpression",
+ "params": [
+  {
+   "name": "expression",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "expression": "\"add(2,3)\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "expression": "\"-42\""
+   },
+   "expected": "-42"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "expression": "\"div(mul(4,sub(9,5)),add(1,1))\""
+   },
+   "expected": "8"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def evaluate_expression(self, expression: str) -> int:\n        def parse(i: int) -> (int, int):\n            if expression[i].isdigit() or expression[i] == \"-\":\n                j = i\n                if expression[j] == \"-\":\n                    j += 1\n                while j < len(expression) and expression[j].isdigit():\n                    j += 1\n                return int(expression[i:j]), j\n\n            j = i\n            while expression[j] != \"(\":\n                j += 1\n            op = expression[i:j]\n            j += 1\n            val1, j = parse(j)\n\n            j += 1\n            val2, j = parse(j)\n            j += 1\n            res = 0\n            match op:\n                case \"add\":\n                    res = val1 + val2\n                case \"sub\":\n                    res = val1 - val2\n                case \"mul\":\n                    res = val1 * val2\n                case \"div\":\n                    res = val1 // val2\n            return res, j\n\n        return parse(0)[0]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def evaluate_expression(self, expression: str) -> int:\n        def parse(i: int) -> (int, int):\n            if expression[i].isdigit() or expression[i] == \"-\":\n                j = i\n                if expression[j] == \"-\":\n                    j += 1\n                while j < len(expression) and expression[j].isdigit():\n                    j += 1\n                return int(expression[i:j]), j\n\n            j = i\n            while expression[j] != \"(\":\n                j += 1\n            op = expression[i:j]\n            j += 1\n            val1, j = parse(j)\n\n            j += 1\n            val2, j = parse(j)\n            j += 1\n            res = 0\n            match op:\n                case \"add\":\n                    res = val1 + val2\n                case \"sub\":\n                    res = val1 - val2\n                case \"mul\":\n                    res = val1 * val2\n                case \"div\":\n                    res = val1 // val2\n            return res, j\n\n        return parse(0)[0]"
+  },
+  "java": {
+   "solution": "class Solution {\n    private String expression;\n\n    public long evaluateExpression(String expression) {\n        this.expression = expression;\n        return parse(0)[0];\n    }\n\n    private long[] parse(int i) {\n        if (Character.isDigit(expression.charAt(i)) || expression.charAt(i) == '-') {\n            int j = i;\n            if (expression.charAt(j) == '-') {\n                j++;\n            }\n            while (j < expression.length() && Character.isDigit(expression.charAt(j))) {\n                j++;\n            }\n            long num = Long.parseLong(expression.substring(i, j));\n            return new long[] {num, j};\n        }\n\n        int j = i;\n        while (expression.charAt(j) != '(') {\n            j++;\n        }\n        String op = expression.substring(i, j);\n        j++;\n\n        long[] result1 = parse(j);\n        long val1 = result1[0];\n        j = (int) result1[1];\n        j++;\n\n        long[] result2 = parse(j);\n        long val2 = result2[0];\n        j = (int) result2[1];\n        j++;\n\n        long res = 0;\n        switch (op) {\n        case \"add\":\n            res = val1 + val2;\n            break;\n        case \"sub\":\n            res = val1 - val2;\n            break;\n        case \"mul\":\n            res = val1 * val2;\n            break;\n        case \"div\":\n            res = val1 / val2;\n            break;\n        }\n\n        return new long[] {res, j};\n    }\n}"
+  },
+  "go": {
+   "solution": "func evaluateExpression(expression string) int64 {\n\tvar parse func(int) (int64, int)\n\tparse = func(i int) (int64, int) {\n\t\tif expression[i] >= '0' && expression[i] <= '9' || expression[i] == '-' {\n\t\t\tj := i\n\t\t\tif expression[j] == '-' {\n\t\t\t\tj++\n\t\t\t}\n\t\t\tfor j < len(expression) && expression[j] >= '0' && expression[j] <= '9' {\n\t\t\t\tj++\n\t\t\t}\n\t\t\tnum, _ := strconv.ParseInt(expression[i:j], 10, 64)\n\t\t\treturn num, j\n\t\t}\n\n\t\tj := i\n\t\tfor expression[j] != '(' {\n\t\t\tj++\n\t\t}\n\t\top := expression[i:j]\n\t\tj++\n\n\t\tval1, nextJ1 := parse(j)\n\t\tj = nextJ1 + 1\n\n\t\tval2, nextJ2 := parse(j)\n\t\tj = nextJ2 + 1\n\n\t\tvar res int64\n\t\tswitch op {\n\t\tcase \"add\":\n\t\t\tres = val1 + val2\n\t\tcase \"sub\":\n\t\t\tres = val1 - val2\n\t\tcase \"mul\":\n\t\t\tres = val1 * val2\n\t\tcase \"div\":\n\t\t\tres = val1 / val2\n\t\t}\n\n\t\treturn res, j\n\t}\n\n\tresult, _ := parse(0)\n\treturn result\n}"
+  },
+  "typescript": {
+   "solution": "function evaluateExpression(expression: string): number {\n    function parse(i: number): [number, number] {\n        if (/\\d/.test(expression[i]) || expression[i] === '-') {\n            let j = i;\n            if (expression[j] === '-') {\n                j++;\n            }\n            while (j < expression.length && /\\d/.test(expression[j])) {\n                j++;\n            }\n            const num = +expression.slice(i, j);\n            return [num, j];\n        }\n\n        let j = i;\n        while (expression[j] !== '(') {\n            j++;\n        }\n        const op = expression.slice(i, j);\n        j++;\n\n        const [val1, nextJ1] = parse(j);\n        j = nextJ1 + 1;\n\n        const [val2, nextJ2] = parse(j);\n        j = nextJ2 + 1;\n\n        let res: number;\n        switch (op) {\n            case 'add':\n                res = val1 + val2;\n                break;\n            case 'sub':\n                res = val1 - val2;\n                break;\n            case 'mul':\n                res = val1 * val2;\n                break;\n            case 'div':\n                res = Math.floor(val1 / val2);\n                break;\n            default:\n                res = 0;\n        }\n\n        return [res, j];\n    }\n\n    return parse(0)[0];\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn evaluate_expression(expression: String) -> i32 {\n        fn parse(bytes: &[u8], i: usize) -> (i64, usize) {\n            if bytes[i].is_ascii_digit() || bytes[i] == b'-' {\n                let mut j = i;\n                if bytes[j] == b'-' {\n                    j += 1;\n                }\n                while j < bytes.len() && bytes[j].is_ascii_digit() {\n                    j += 1;\n                }\n\n                let mut num: i64 = 0;\n                let mut k = i;\n                if bytes[k] == b'-' {\n                    k += 1;\n                }\n                while k < j {\n                    num = num * 10 + (bytes[k] - b'0') as i64;\n                    k += 1;\n                }\n                if bytes[i] == b'-' {\n                    num = -num;\n                }\n                return (num, j);\n            }\n\n            let mut j = i;\n            while bytes[j] != b'(' {\n                j += 1;\n            }\n            let op = &bytes[i..j];\n            j += 1;\n\n            let (val1, mut j) = parse(bytes, j);\n            j += 1;\n            let (val2, mut j) = parse(bytes, j);\n            j += 1;\n\n            let res = if op == b\"add\" {\n                val1 + val2\n            } else if op == b\"sub\" {\n                val1 - val2\n            } else if op == b\"mul\" {\n                val1 * val2\n            } else {\n                val1 / val2\n            };\n\n            (res, j)\n        }\n\n        parse(expression.as_bytes(), 0).0 as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction evaluateExpression($expression) {\n    $n = strlen($expression);\n\n    $parse = function (int $i) use (&$parse, $expression, $n): array {\n        $ch = $expression[$i];\n        if (($ch >= '0' && $ch <= '9') || $ch === '-') {\n            $j = $i;\n            if ($expression[$j] === '-') {\n                $j++;\n            }\n            while ($j < $n && $expression[$j] >= '0' && $expression[$j] <= '9') {\n                $j++;\n            }\n            $num = intval(substr($expression, $i, $j - $i));\n            return array($num, $j);\n        }\n\n        $j = $i;\n        while ($expression[$j] !== '(') {\n            $j++;\n        }\n        $op = substr($expression, $i, $j - $i);\n        $j++;\n\n        $result1 = $parse($j);\n        $val1 = $result1[0];\n        $j = $result1[1];\n        $j++;\n\n        $result2 = $parse($j);\n        $val2 = $result2[0];\n        $j = $result2[1];\n        $j++;\n\n        $res = 0;\n        if ($op === 'add') {\n            $res = $val1 + $val2;\n        } elseif ($op === 'sub') {\n            $res = $val1 - $val2;\n        } elseif ($op === 'mul') {\n            $res = $val1 * $val2;\n        } elseif ($op === 'div') {\n            $res = intdiv($val1, $val2);\n        }\n\n        return array($res, $j);\n    };\n\n    $result = $parse(0);\n    return $result[0];\n}"
+  },
+  "ruby": {
+   "solution": "def evaluate_expression(expression)\n  n = expression.length\n\n  parse = lambda do |i|\n    ch = expression[i]\n    if (ch >= \"0\" && ch <= \"9\") || ch == \"-\"\n      j = i\n      j += 1 if expression[j] == \"-\"\n      while j < n && expression[j] >= \"0\" && expression[j] <= \"9\"\n        j += 1\n      end\n      return [expression[i...j].to_i, j]\n    end\n\n    j = i\n    j += 1 while expression[j] != \"(\"\n    op = expression[i...j]\n    j += 1\n\n    val1, j = parse.call(j)\n    j += 1\n    val2, j = parse.call(j)\n    j += 1\n\n    res =\n      case op\n      when \"add\" then val1 + val2\n      when \"sub\" then val1 - val2\n      when \"mul\" then val1 * val2\n      when \"div\" then val1 / val2\n      end\n\n    [res, j]\n  end\n\n  parse.call(0)[0]\nend"
+  },
+  "javascript": {
+   "solution": "function evaluateExpression(expression) {\n    function parse(i) {\n        if (/\\d/.test(expression[i]) || expression[i] === '-') {\n            let j = i;\n            if (expression[j] === '-') {\n                j++;\n            }\n            while (j < expression.length && /\\d/.test(expression[j])) {\n                j++;\n            }\n            const num = +expression.slice(i, j);\n            return [num, j];\n        }\n        let j = i;\n        while (expression[j] !== '(') {\n            j++;\n        }\n        const op = expression.slice(i, j);\n        j++;\n        const [val1, nextJ1] = parse(j);\n        j = nextJ1 + 1;\n        const [val2, nextJ2] = parse(j);\n        j = nextJ2 + 1;\n        let res;\n        switch (op) {\n            case 'add':\n                res = val1 + val2;\n                break;\n            case 'sub':\n                res = val1 - val2;\n                break;\n            case 'mul':\n                res = val1 * val2;\n                break;\n            case 'div':\n                res = Math.floor(val1 / val2);\n                break;\n            default:\n                res = 0;\n        }\n        return [res, j];\n    }\n    return parse(0)[0];\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    long long val;\n    size_t pos;\n} ParseResult;\n\nstatic ParseResult parse_expr(const char* expr, size_t i) {\n    if (isdigit((unsigned char) expr[i]) || expr[i] == '-') {\n        size_t j = i;\n        if (expr[j] == '-') {\n            j++;\n        }\n        while (isdigit((unsigned char) expr[j])) {\n            j++;\n        }\n        long long num = 0;\n        int neg = 0;\n        size_t p = i;\n        if (expr[p] == '-') {\n            neg = 1;\n            p++;\n        }\n        while (p < j) {\n            num = num * 10LL + (long long) (expr[p] - '0');\n            p++;\n        }\n        if (neg) {\n            num = -num;\n        }\n        ParseResult r = {num, j};\n        return r;\n    }\n\n    size_t j = i;\n    while (expr[j] != '(') {\n        j++;\n    }\n    size_t op_len = j - i;\n    char op[8];\n    if (op_len >= sizeof(op)) {\n        op_len = sizeof(op) - 1;\n    }\n    memcpy(op, expr + i, op_len);\n    op[op_len] = '\\0';\n\n    j++;\n    ParseResult r1 = parse_expr(expr, j);\n    long long val1 = r1.val;\n    j = r1.pos;\n    j++;\n\n    ParseResult r2 = parse_expr(expr, j);\n    long long val2 = r2.val;\n    j = r2.pos;\n    j++;\n\n    long long res = 0;\n    if (strcmp(op, \"add\") == 0) {\n        res = val1 + val2;\n    } else if (strcmp(op, \"sub\") == 0) {\n        res = val1 - val2;\n    } else if (strcmp(op, \"mul\") == 0) {\n        res = val1 * val2;\n    } else if (strcmp(op, \"div\") == 0) {\n        res = val1 / val2;\n    }\n\n    ParseResult out = {res, j};\n    return out;\n}\n\nint evaluateExpression(char* expression) {\n    return (int) parse_expr(expression, 0).val;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var expression: String\n\n    fun evaluateExpression(expression: String): Int {\n        this.expression = expression\n        return parse(0).first.toInt()\n    }\n\n    private fun parse(i: Int): Pair<Long, Int> {\n        if (expression[i].isDigit() || expression[i] == '-') {\n            var j = i\n            if (expression[j] == '-') {\n                j++\n            }\n            while (j < expression.length && expression[j].isDigit()) {\n                j++\n            }\n            val num = expression.substring(i, j).toLong()\n            return Pair(num, j)\n        }\n\n        var j = i\n        while (expression[j] != '(') {\n            j++\n        }\n        val op = expression.substring(i, j)\n        j++\n\n        val result1 = parse(j)\n        val val1 = result1.first\n        j = result1.second + 1\n\n        val result2 = parse(j)\n        val val2 = result2.first\n        j = result2.second + 1\n\n        val res = when (op) {\n            \"add\" -> val1 + val2\n            \"sub\" -> val1 - val2\n            \"mul\" -> val1 * val2\n            else -> val1 / val2\n        }\n\n        return Pair(res, j)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "Hash Table",
+  "Math",
+  "String",
+  "Divide and Conquer"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/evaluate-valid-expressions",
+ "premium": true,
+ "constraints": [
+  "1 <= expression.length <= 10^5",
+  "expression is valid and consists of digits, commas, parentheses, the minus sign '-', and the lowercase strings \"add\", \"sub\", \"mul\", \"div\".",
+  "All intermediate results fit within the range of a long integer.",
+  "All divisions result in integer values."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

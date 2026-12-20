@@ -1,0 +1,122 @@
+{
+ "id": 3367,
+ "slug": "maximize-sum-of-weights-after-edge-removals",
+ "title": "Maximize Sum of Weights after Edge Removals",
+ "group": "leetcode",
+ "companies": [
+  "Gameskraft",
+  "Uber",
+  "LinkedIn"
+ ],
+ "difficulty": "Hard",
+ "description": "There exists an **undirected** tree with `n` nodes numbered `0` to `n - 1`. You are given a 2D integer array `edges` of length `n - 1`, where `edges[i] = [u_i, v_i, w_i]` indicates that there is an edge between nodes `u_i` and `v_i` with weight `w_i` in the tree.\n\nYour task is to remove *zero or more* edges such that:\n\n- Each node has an edge with **at most** `k` other nodes, where `k` is given.\n- The sum of the weights of the remaining edges is **maximized**.\n\nReturn the **maximum** possible sum of weights for the remaining edges after making the necessary removals.\n\n**Constraints:**\n\n- `2 <= n <= 10^5`\n- `1 <= k <= n - 1`\n- `edges.length == n - 1`\n- `edges[i].length == 3`\n- `0 <= edges[i][0] <= n - 1`\n- `0 <= edges[i][1] <= n - 1`\n- `1 <= edges[i][2] <= 106`\n- The input is generated such that `edges` form a valid tree.",
+ "examples": [
+  {
+   "input": "edges = [[0,1,4],[0,2,2],[2,3,12],[2,4,6]], k = 2",
+   "output": "22",
+   "explanation": "Node 2 has edges with 3 other nodes. We remove the edge [0, 2, 2], ensuring that no node has edges with more than k = 2 nodes. The sum of weights is 22, and we can't achieve a greater sum. Thus, the answer is 22."
+  },
+  {
+   "input": "edges = [[0,1,5],[1,2,10],[0,3,15],[3,4,20],[3,5,5],[0,6,10]], k = 3",
+   "output": "65",
+   "explanation": "Since no node has edges connecting it to more than k = 3 nodes, we don't remove any edges. The sum of weights is 65. Thus, the answer is 65."
+  }
+ ],
+ "functionName": "maximizeSumOfWeights",
+ "params": [
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "edges": "[[0,1,4],[0,2,2],[2,3,12],[2,4,6]]",
+    "k": "2"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "edges": "[[0,1,5],[1,2,10],[0,3,15],[3,4,20],[3,5,5],[0,6,10]]",
+    "k": "3"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "edges": "[[1,1,106]]",
+    "k": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "edges": "[[1,1,106]]",
+    "k": "100"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\r\n    def maximize_sum_of_weights(self, edges: list[list[int]], k: int) -> int:\r\n        def dfs(u: int, fa: int) -> Tuple[int, int]:\r\n            s = 0\r\n            t = []\r\n            for v, w in g[u]:\r\n                if v == fa:\r\n                    continue\r\n                a, b = dfs(v, u)\r\n                s += a\r\n                if (d := (w + b - a)) > 0:\r\n                    t.append(d)\r\n            t.sort(reverse=True)\r\n            return s + sum(t[:k]), s + sum(t[: k - 1])\r\n\r\n        n = len(edges) + 1\r\n        g: list[list[Tuple[int, int]]] = [[] for _ in range(n)]\r\n        for u, v, w in edges:\r\n            g[u].append((v, w))\r\n            g[v].append((u, w))\r\n        x, y = dfs(0, -1)\r\n        return max(x, y)"
+  },
+  "python": {
+   "solution": "class Solution:\r\n    def maximize_sum_of_weights(self, edges: list[list[int]], k: int) -> int:\r\n        def dfs(u: int, fa: int) -> Tuple[int, int]:\r\n            s = 0\r\n            t = []\r\n            for v, w in g[u]:\r\n                if v == fa:\r\n                    continue\r\n                a, b = dfs(v, u)\r\n                s += a\r\n                if (d := (w + b - a)) > 0:\r\n                    t.append(d)\r\n            t.sort(reverse=True)\r\n            return s + sum(t[:k]), s + sum(t[: k - 1])\r\n\r\n        n = len(edges) + 1\r\n        g: list[list[Tuple[int, int]]] = [[] for _ in range(n)]\r\n        for u, v, w in edges:\r\n            g[u].append((v, w))\r\n            g[v].append((u, w))\r\n        x, y = dfs(0, -1)\r\n        return max(x, y)"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    private List<int[]>[] g;\r\n    private int k;\r\n\r\n    public long maximizeSumOfWeights(int[][] edges, int k) {\r\n        this.k = k;\r\n        int n = edges.length + 1;\r\n        g = new List[n];\r\n        Arrays.setAll(g, i -> new ArrayList<>());\r\n        for (var e : edges) {\r\n            int u = e[0], v = e[1], w = e[2];\r\n            g[u].add(new int[] {v, w});\r\n            g[v].add(new int[] {u, w});\r\n        }\r\n        var ans = dfs(0, -1);\r\n        return Math.max(ans[0], ans[1]);\r\n    }\r\n\r\n    private long[] dfs(int u, int fa) {\r\n        long s = 0;\r\n        List<Long> t = new ArrayList<>();\r\n        for (var e : g[u]) {\r\n            int v = e[0], w = e[1];\r\n            if (v == fa) {\r\n                continue;\r\n            }\r\n            var res = dfs(v, u);\r\n            s += res[0];\r\n            long d = w + res[1] - res[0];\r\n            if (d > 0) {\r\n                t.add(d);\r\n            }\r\n        }\r\n        t.sort(Comparator.reverseOrder());\r\n        for (int i = 0; i < Math.min(t.size(), k - 1); ++i) {\r\n            s += t.get(i);\r\n        }\r\n        return new long[] {s + (t.size() >= k ? t.get(k - 1) : 0), s};\r\n    }\r\n}"
+  },
+  "go": {
+   "solution": "func maximizeSumOfWeights(edges [][]int, k int) int64 {\n\tn := len(edges) + 1\n\tg := make([][][]int, n)\n\tfor _, e := range edges {\n\t\tu, v, w := e[0], e[1], e[2]\n\t\tg[u] = append(g[u], []int{v, w})\n\t\tg[v] = append(g[v], []int{u, w})\n\t}\n\n\tvar dfs func(u, fa int) (int64, int64)\n\tdfs = func(u, fa int) (int64, int64) {\n\t\tvar s int64\n\t\tvar t []int64\n\t\tfor _, e := range g[u] {\n\t\t\tv, w := e[0], e[1]\n\t\t\tif v == fa {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\ta, b := dfs(v, u)\n\t\t\ts += a\n\t\t\td := int64(w) + b - a\n\t\t\tif d > 0 {\n\t\t\t\tt = append(t, d)\n\t\t\t}\n\t\t}\n\t\tsort.Slice(t, func(i, j int) bool {\n\t\t\treturn t[i] > t[j]\n\t\t})\n\t\tfor i := 0; i < min(len(t), k-1); i++ {\n\t\t\ts += t[i]\n\t\t}\n\t\ts2 := s\n\t\tif len(t) >= k {\n\t\t\ts += t[k-1]\n\t\t}\n\t\treturn s, s2\n\t}\n\n\tx, y := dfs(0, -1)\n\treturn max(x, y)\n}"
+  },
+  "typescript": {
+   "solution": "function maximizeSumOfWeights(edges: number[][], k: number): number {\n    const n = edges.length + 1;\n    const g: [number, number][][] = Array.from({ length: n }, () => []);\n    for (const [u, v, w] of edges) {\n        g[u].push([v, w]);\n        g[v].push([u, w]);\n    }\n    const dfs = (u: number, fa: number): [number, number] => {\n        let s = 0;\n        const t: number[] = [];\n\n        for (const [v, w] of g[u]) {\n            if (v === fa) continue;\n\n            const [a, b] = dfs(v, u);\n            s += a;\n            const d = w + b - a;\n            if (d > 0) t.push(d);\n        }\n\n        t.sort((a, b) => b - a);\n        for (let i = 0; i < Math.min(t.length, k - 1); i++) {\n            s += t[i];\n        }\n        const s2 = s;\n        if (t.length >= k) {\n            s += t[k - 1];\n        }\n\n        return [s, s2];\n    };\n\n    const [x, y] = dfs(0, -1);\n    return Math.max(x, y);\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\n\nimpl Solution {\n    pub fn maximize_sum_of_weights(edges: Vec<Vec<i32>>, k: i32) -> i32 {\n        let n = edges.len() + 1;\n        let mut g: Vec<Vec<(usize, i64)>> = vec![Vec::new(); n];\n\n        for e in edges {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            let w = e[2] as i64;\n            g[u].push((v, w));\n            g[v].push((u, w));\n        }\n\n        let k = k as usize;\n        let ans = Self::dfs(0, usize::MAX, &g, k);\n        ans.0.max(ans.1) as i32\n    }\n\n    fn dfs(u: usize, fa: usize, g: &[Vec<(usize, i64)>], k: usize) -> (i64, i64) {\n        let mut s: i64 = 0;\n        let mut t: Vec<Reverse<i64>> = Vec::new();\n\n        for &(v, w) in &g[u] {\n            if v == fa {\n                continue;\n            }\n            let (a, b) = Self::dfs(v, u, g, k);\n            s += a;\n            let d = w + b - a;\n            if d > 0 {\n                t.push(Reverse(d));\n            }\n        }\n\n        t.sort();\n\n        let take = k.saturating_sub(1).min(t.len());\n        for i in 0..take {\n            s += t[i].0;\n        }\n\n        let extra = if t.len() >= k { t[k - 1].0 } else { 0 };\n        (s + extra, s)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maximizeSumOfWeights($edges, $k) {\n    $n = count($edges) + 1;\n    $g = array_fill(0, $n, []);\n\n    foreach ($edges as $e) {\n        $u = $e[0];\n        $v = $e[1];\n        $w = $e[2];\n        $g[$u][] = [$v, $w];\n        $g[$v][] = [$u, $w];\n    }\n\n    $dfs = function(int $u, int $fa) use (&$dfs, &$g, $k): array {\n        $s = 0;\n        $t = [];\n\n        foreach ($g[$u] as $e) {\n            $v = $e[0];\n            $w = $e[1];\n            if ($v === $fa) {\n                continue;\n            }\n\n            $res = $dfs($v, $u);\n            $s += $res[0];\n            $d = $w + $res[1] - $res[0];\n            if ($d > 0) {\n                $t[] = $d;\n            }\n        }\n\n        rsort($t);\n        $limit = min(count($t), $k - 1);\n        for ($i = 0; $i < $limit; ++$i) {\n            $s += $t[$i];\n        }\n\n        $extra = count($t) >= $k ? $t[$k - 1] : 0;\n        return [$s + $extra, $s];\n    };\n\n    $ans = $dfs(0, -1);\n    return max($ans[0], $ans[1]);\n}"
+  },
+  "javascript": {
+   "solution": "function maximizeSumOfWeights(edges, k) {\n    const n = edges.length + 1;\n    const g = Array.from({ length: n }, () => []);\n    for (const [u, v, w] of edges) {\n        g[u].push([v, w]);\n        g[v].push([u, w]);\n    }\n    const dfs = (u, fa) => {\n        let s = 0;\n        const t = [];\n        for (const [v, w] of g[u]) {\n            if (v === fa)\n                continue;\n            const [a, b] = dfs(v, u);\n            s += a;\n            const d = w + b - a;\n            if (d > 0)\n                t.push(d);\n        }\n        t.sort((a, b) => b - a);\n        for (let i = 0; i < Math.min(t.length, k - 1); i++) {\n            s += t[i];\n        }\n        const s2 = s;\n        if (t.length >= k) {\n            s += t[k - 1];\n        }\n        return [s, s2];\n    };\n    const [x, y] = dfs(0, -1);\n    return Math.max(x, y);\n}"
+  },
+  "c": {
+   "solution": "static int cmp_desc_ll(const void* a, const void* b) {\n    long long va = *(const long long*)a;\n    long long vb = *(const long long*)b;\n    if (va > vb) return -1;\n    if (va < vb) return 1;\n    return 0;\n}\n\nint maximizeSumOfWeights(int** edges, int edgesSize, int* edgesColSize, int k) {\n    (void)edgesColSize;\n    int n = edgesSize + 1;\n    int m = edgesSize * 2;\n\n    int* head = (int*)malloc((size_t)n * sizeof(int));\n    int* par = (int*)malloc((size_t)n * sizeof(int));\n    int* order = (int*)malloc((size_t)n * sizeof(int));\n    long long* dp0 = (long long*)malloc((size_t)n * sizeof(long long));\n    long long* dp1 = (long long*)malloc((size_t)n * sizeof(long long));\n    long long* gains = (long long*)malloc((size_t)n * sizeof(long long));\n\n    int* to = (int*)malloc((size_t)m * sizeof(int));\n    int* wt = (int*)malloc((size_t)m * sizeof(int));\n    int* nxt = (int*)malloc((size_t)m * sizeof(int));\n\n    for (int i = 0; i < n; ++i) {\n        head[i] = -1;\n    }\n\n    int eidx = 0;\n    for (int i = 0; i < edgesSize; ++i) {\n        int u = edges[i][0];\n        int v = edges[i][1];\n        int w = edges[i][2];\n\n        to[eidx] = v;\n        wt[eidx] = w;\n        nxt[eidx] = head[u];\n        head[u] = eidx++;\n\n        to[eidx] = u;\n        wt[eidx] = w;\n        nxt[eidx] = head[v];\n        head[v] = eidx++;\n    }\n\n    int top = 0;\n    par[0] = -1;\n    order[top++] = 0;\n    for (int i = 0; i < top; ++i) {\n        int u = order[i];\n        int p = par[u];\n        for (int e = head[u]; e != -1; e = nxt[e]) {\n            int v = to[e];\n            if (v != p) {\n                par[v] = u;\n                order[top++] = v;\n            }\n        }\n    }\n\n    for (int i = n - 1; i >= 0; --i) {\n        int u = order[i];\n        int p = par[u];\n        long long base = 0;\n        int gcnt = 0;\n\n        for (int e = head[u]; e != -1; e = nxt[e]) {\n            int v = to[e];\n            if (v == p) continue;\n            long long a = dp1[v];\n            long long b = dp0[v];\n            base += a;\n            long long diff = (long long)wt[e] + b - a;\n            if (diff > 0) {\n                gains[gcnt++] = diff;\n            }\n        }\n\n        if (gcnt > 1) {\n            qsort(gains, (size_t)gcnt, sizeof(long long), cmp_desc_ll);\n        }\n\n        long long sum_k_minus_1 = 0;\n        int lim1 = gcnt < (k - 1) ? gcnt : (k - 1);\n        for (int j = 0; j < lim1; ++j) {\n            sum_k_minus_1 += gains[j];\n        }\n\n        dp0[u] = base + sum_k_minus_1;\n        if (k <= gcnt) {\n            dp1[u] = base + sum_k_minus_1 + gains[k - 1];\n        } else {\n            dp1[u] = base + sum_k_minus_1;\n        }\n    }\n\n    long long ans = dp0[0] > dp1[0] ? dp0[0] : dp1[0];\n\n    free(head);\n    free(par);\n    free(order);\n    free(dp0);\n    free(dp1);\n    free(gains);\n    free(to);\n    free(wt);\n    free(nxt);\n\n    return (int)ans;\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Dynamic Programming",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximize-sum-of-weights-after-edge-removals",
+ "premium": false,
+ "constraints": [
+  "2 <= n <= 10^5",
+  "1 <= k <= n - 1",
+  "edges.length == n - 1",
+  "edges[i].length == 3",
+  "0 <= edges[i][0] <= n - 1",
+  "0 <= edges[i][1] <= n - 1",
+  "1 <= edges[i][2] <= 106",
+  "The input is generated such that edges form a valid tree."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

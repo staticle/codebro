@@ -1,0 +1,1892 @@
+{
+ "id": 2120,
+ "slug": "execution-of-all-suffix-instructions-staying-in-a-grid",
+ "title": "Execution of All Suffix Instructions Staying in a Grid",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "There is an `n x n` grid, with the top-left cell at `(0, 0)` and the bottom-right cell at `(n - 1, n - 1)`. You are given the integer `n` and an integer array `startPos` where `startPos = [start_row, start_col]` indicates that a robot is initially at cell `(start_row, start_col)`.\n\nYou are also given a **0-indexed** string `s` of length `m` where `s[i]` is the `i^th` instruction for the robot: `'L'` (move left), `'R'` (move right), `'U'` (move up), and `'D'` (move down).\n\nThe robot can begin executing from any `i^th` instruction in `s`. It executes the instructions one by one towards the end of `s` but it stops if either of these conditions is met:\n\n- The next instruction will move the robot off the grid.\n- There are no more instructions left to execute.\n\nReturn *an array* `answer` *of length* `m` *where* `answer[i]` *is **the number of instructions** the robot can execute if the robot ** begins executing from** the* `i^th` *instruction in* `s`.\n\n![](https://assets.leetcode.com/uploads/2021/12/09/1.png) ![](https://assets.leetcode.com/uploads/2021/12/09/2.png) ![](https://assets.leetcode.com/uploads/2021/12/09/3.png)\n\n**Constraints:**\n\n- `m == s.length`\n- `1 <= n, m <= 500`\n- `startPos.length == 2`\n- `0 <= start_row, start_col < n`\n- `s` consists of `'L'`, `'R'`, `'U'`, and `'D'`.",
+ "examples": [
+  {
+   "input": "n = 3, startPos = [0,1], s = \"RRDDLU\"",
+   "output": "[1,5,4,3,1,0]",
+   "explanation": "Starting from startPos and beginning execution from the ith instruction: - 0th: \"RRDDLU\". Only one instruction \"R\" can be executed before it moves off the grid. - 1st:  \"RDDLU\". All five instructions can be executed while it stays in the grid and ends at (1, 1). - 2nd:   \"DDLU\". All four instructions can be executed while it stays in the grid and ends at (1, 0). - 3rd:    \"DLU\". All three instructions can be executed while it stays in the grid and ends at (0, 0). - 4th:     \"LU\". Only one instruction \"L\" can be executed before it moves off the grid. - 5th:      \"U\". If moving up, it would move off the grid."
+  },
+  {
+   "input": "n = 2, startPos = [1,1], s = \"LURD\"",
+   "output": "[4,1,0,0]",
+   "explanation": "- 0th: \"LURD\". - 1st:  \"URD\". - 2nd:   \"RD\". - 3rd:    \"D\"."
+  },
+  {
+   "input": "n = 1, startPos = [0,0], s = \"LRUD\"",
+   "output": "[0,0,0,0]",
+   "explanation": "No matter which instruction the robot begins execution from, it would move off the grid."
+  }
+ ],
+ "functionName": "executeInstructions",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "startPos",
+   "type": "List[int]"
+  },
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "3",
+    "startPos": "[0,1]",
+    "s": "\"RRDDLU\""
+   },
+   "expected": "[1, 5, 4, 3, 1, 0]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "startPos": "[1,1]",
+    "s": "\"LURD\""
+   },
+   "expected": "[4, 1, 0, 0]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "1",
+    "startPos": "[0,0]",
+    "s": "\"LRUD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "1",
+    "startPos": "[100,100]",
+    "s": "\"U\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "85",
+    "startPos": "[71,-96]",
+    "s": "\"UDDD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "64",
+    "startPos": "[-84,83]",
+    "s": "\"RUDLDDUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "86",
+    "startPos": "[89,62]",
+    "s": "\"RRULLUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "39",
+    "startPos": "[68,88]",
+    "s": "\"LL\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "7",
+    "startPos": "[-31,9]",
+    "s": "\"DLUULUDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "19",
+    "startPos": "[44,46]",
+    "s": "\"UUDDLDUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "100",
+    "startPos": "[-100,100]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "68",
+    "startPos": "[1,50]",
+    "s": "\"DRURRL\""
+   },
+   "expected": "[6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "n": "3",
+    "startPos": "[-34,-88]",
+    "s": "\"RUUURLR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "n": "48",
+    "startPos": "[-84,22]",
+    "s": "\"DRLLDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "n": "77",
+    "startPos": "[47,66]",
+    "s": "\"LLRLD\""
+   },
+   "expected": "[5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "n": "56",
+    "startPos": "[76,-65]",
+    "s": "\"UDLDDDLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "n": "19",
+    "startPos": "[5,-51]",
+    "s": "\"UULLLD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "n": "1",
+    "startPos": "[100,100]",
+    "s": "\"DRLUDLRR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "n": "42",
+    "startPos": "[60,-50]",
+    "s": "\"LD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "n": "32",
+    "startPos": "[-40,65]",
+    "s": "\"UR\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "n": "1",
+    "startPos": "[-49,-75]",
+    "s": "\"LLRRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "n": "48",
+    "startPos": "[-58,8]",
+    "s": "\"LL\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "n": "53",
+    "startPos": "[92,56]",
+    "s": "\"RDRRLRLD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "n": "21",
+    "startPos": "[-56,-16]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "n": "1",
+    "startPos": "[100,-100]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "n": "59",
+    "startPos": "[57,94]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "n": "3",
+    "startPos": "[42,-73]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "n": "76",
+    "startPos": "[-24,71]",
+    "s": "\"RURUUUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "n": "28",
+    "startPos": "[83,92]",
+    "s": "\"LRL\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "n": "53",
+    "startPos": "[38,-68]",
+    "s": "\"DLLR\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "n": "28",
+    "startPos": "[66,-23]",
+    "s": "\"UDUR\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "n": "100",
+    "startPos": "[-100,100]",
+    "s": "\"LLRRRULU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "n": "53",
+    "startPos": "[14,9]",
+    "s": "\"UUU\""
+   },
+   "expected": "[3, 2, 1]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "n": "52",
+    "startPos": "[52,59]",
+    "s": "\"U\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "n": "58",
+    "startPos": "[-24,-43]",
+    "s": "\"DD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "n": "68",
+    "startPos": "[90,-17]",
+    "s": "\"RULL\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "n": "30",
+    "startPos": "[34,49]",
+    "s": "\"DDLDUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "n": "69",
+    "startPos": "[-9,-10]",
+    "s": "\"UD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "n": "1",
+    "startPos": "[100,-100]",
+    "s": "\"ULDLUDLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "n": "54",
+    "startPos": "[-45,50]",
+    "s": "\"LDLURUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "n": "16",
+    "startPos": "[-53,14]",
+    "s": "\"LRRRDUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "n": "51",
+    "startPos": "[-52,-10]",
+    "s": "\"UUUDRL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "n": "11",
+    "startPos": "[94,21]",
+    "s": "\"DRR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "n": "53",
+    "startPos": "[72,23]",
+    "s": "\"R\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "n": "3",
+    "startPos": "[56,1]",
+    "s": "\"DLDR\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "n": "100",
+    "startPos": "[-100,-100]",
+    "s": "\"R\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "n": "37",
+    "startPos": "[-61,-72]",
+    "s": "\"ULLD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "n": "52",
+    "startPos": "[51,-64]",
+    "s": "\"RULLDURD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "n": "43",
+    "startPos": "[38,-96]",
+    "s": "\"DDULDRLL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "n": "28",
+    "startPos": "[-89,-26]",
+    "s": "\"U\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "n": "70",
+    "startPos": "[-33,58]",
+    "s": "\"UD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "n": "55",
+    "startPos": "[-73,98]",
+    "s": "\"UR\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "n": "1",
+    "startPos": "[100,-100]",
+    "s": "\"UUUUURUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "n": "90",
+    "startPos": "[98,-90]",
+    "s": "\"LURRLUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "n": "58",
+    "startPos": "[-45,-64]",
+    "s": "\"UUR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "n": "3",
+    "startPos": "[-79,-48]",
+    "s": "\"UD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "n": "17",
+    "startPos": "[16,-27]",
+    "s": "\"LLLL\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "n": "90",
+    "startPos": "[64,-5]",
+    "s": "\"LULLDU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "n": "57",
+    "startPos": "[-16,39]",
+    "s": "\"UUDLL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "n": "100",
+    "startPos": "[-100,-100]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "n": "18",
+    "startPos": "[-96,-80]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "n": "97",
+    "startPos": "[90,-47]",
+    "s": "\"RRLU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "n": "29",
+    "startPos": "[97,14]",
+    "s": "\"URDDULRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "n": "9",
+    "startPos": "[51,-31]",
+    "s": "\"RRDU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "n": "23",
+    "startPos": "[-35,13]",
+    "s": "\"LRL\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "n": "42",
+    "startPos": "[15,65]",
+    "s": "\"DLUDDDLR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "n": "100",
+    "startPos": "[100,-100]",
+    "s": "\"RDULUULD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "n": "87",
+    "startPos": "[-16,26]",
+    "s": "\"UDR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "n": "14",
+    "startPos": "[13,-37]",
+    "s": "\"UDDULL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "n": "27",
+    "startPos": "[18,100]",
+    "s": "\"DRRDUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "n": "6",
+    "startPos": "[-100,-90]",
+    "s": "\"RL\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "n": "31",
+    "startPos": "[-13,79]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "n": "99",
+    "startPos": "[95,35]",
+    "s": "\"DRDDRLRD\""
+   },
+   "expected": "[7, 7, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,-100]",
+    "s": "\"LUDLURLL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "n": "47",
+    "startPos": "[-64,-46]",
+    "s": "\"LU\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "n": "15",
+    "startPos": "[-84,71]",
+    "s": "\"DDRD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "n": "92",
+    "startPos": "[-27,-92]",
+    "s": "\"LURLLLD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "n": "98",
+    "startPos": "[-91,-33]",
+    "s": "\"DLRRUDU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "n": "28",
+    "startPos": "[-35,22]",
+    "s": "\"UURU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "n": "58",
+    "startPos": "[-72,59]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "n": "100",
+    "startPos": "[100,-100]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "n": "1",
+    "startPos": "[47,35]",
+    "s": "\"UUDRR\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "n": "39",
+    "startPos": "[12,-82]",
+    "s": "\"RDRDRU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "n": "29",
+    "startPos": "[-19,62]",
+    "s": "\"LUR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "n": "7",
+    "startPos": "[14,-85]",
+    "s": "\"DDRUL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "n": "92",
+    "startPos": "[72,-11]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "n": "13",
+    "startPos": "[-93,85]",
+    "s": "\"LRUUDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "n": "1",
+    "startPos": "[100,100]",
+    "s": "\"R\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "n": "94",
+    "startPos": "[-13,66]",
+    "s": "\"DLU\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "n": "62",
+    "startPos": "[-89,94]",
+    "s": "\"DUDU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "n": "88",
+    "startPos": "[30,37]",
+    "s": "\"RLU\""
+   },
+   "expected": "[3, 2, 1]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "n": "26",
+    "startPos": "[-28,-73]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "n": "82",
+    "startPos": "[33,74]",
+    "s": "\"RL\""
+   },
+   "expected": "[2, 1]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "n": "60",
+    "startPos": "[92,-8]",
+    "s": "\"D\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,100]",
+    "s": "\"DLDUULUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "n": "17",
+    "startPos": "[-96,-54]",
+    "s": "\"RR\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "n": "99",
+    "startPos": "[-60,-3]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "n": "89",
+    "startPos": "[4,64]",
+    "s": "\"UUDDLLU\""
+   },
+   "expected": "[7, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "n": "12",
+    "startPos": "[-1,-45]",
+    "s": "\"RUU\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "n": "32",
+    "startPos": "[22,93]",
+    "s": "\"DLDRRU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "n": "34",
+    "startPos": "[-43,-91]",
+    "s": "\"RLDRULLR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "n": "100",
+    "startPos": "[-100,100]",
+    "s": "\"DLULULRR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "n": "83",
+    "startPos": "[-16,-63]",
+    "s": "\"RDRRRDRU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "n": "42",
+    "startPos": "[-78,22]",
+    "s": "\"DLR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "n": "30",
+    "startPos": "[71,13]",
+    "s": "\"DRULULL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "n": "47",
+    "startPos": "[22,-82]",
+    "s": "\"URR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "n": "51",
+    "startPos": "[32,30]",
+    "s": "\"ULUU\""
+   },
+   "expected": "[4, 3, 2, 1]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "n": "28",
+    "startPos": "[-29,-56]",
+    "s": "\"URLL\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,-100]",
+    "s": "\"RUDLDULR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "n": "80",
+    "startPos": "[26,8]",
+    "s": "\"D\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "n": "70",
+    "startPos": "[-11,-98]",
+    "s": "\"LU\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "n": "19",
+    "startPos": "[11,95]",
+    "s": "\"RULRURRL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "n": "71",
+    "startPos": "[64,11]",
+    "s": "\"UDRD\""
+   },
+   "expected": "[4, 3, 2, 1]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "n": "85",
+    "startPos": "[-89,74]",
+    "s": "\"DDURLRR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "n": "85",
+    "startPos": "[77,-15]",
+    "s": "\"LLUURDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "n": "59",
+    "startPos": "[-4,-90]",
+    "s": "\"DRURRLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "n": "14",
+    "startPos": "[3,-20]",
+    "s": "\"LLRDR\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "n": "8",
+    "startPos": "[65,-5]",
+    "s": "\"RL\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "n": "1",
+    "startPos": "[30,33]",
+    "s": "\"DLD\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "n": "38",
+    "startPos": "[-3,-94]",
+    "s": "\"UUUDRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "n": "53",
+    "startPos": "[-82,-64]",
+    "s": "\"U\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "n": "1",
+    "startPos": "[100,-100]",
+    "s": "\"LLRDLRLL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "n": "49",
+    "startPos": "[85,63]",
+    "s": "\"RLUDRLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "n": "59",
+    "startPos": "[-92,38]",
+    "s": "\"DRL\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "n": "2",
+    "startPos": "[-28,-72]",
+    "s": "\"URDD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "n": "56",
+    "startPos": "[92,-48]",
+    "s": "\"DDRL\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "n": "24",
+    "startPos": "[81,52]",
+    "s": "\"DURDDLD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "n": "2",
+    "startPos": "[-96,-57]",
+    "s": "\"DLDLLRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "n": "91",
+    "startPos": "[69,28]",
+    "s": "\"RRUDDRRL\""
+   },
+   "expected": "[8, 7, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "n": "30",
+    "startPos": "[-85,47]",
+    "s": "\"DDDDLRDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "n": "85",
+    "startPos": "[23,86]",
+    "s": "\"LUDRRRU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "n": "16",
+    "startPos": "[35,25]",
+    "s": "\"RRDUDLUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "n": "32",
+    "startPos": "[96,-7]",
+    "s": "\"LLDRL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "n": "22",
+    "startPos": "[-83,92]",
+    "s": "\"UDLDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "n": "100",
+    "startPos": "[100,-100]",
+    "s": "\"UDULULUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "n": "33",
+    "startPos": "[93,-98]",
+    "s": "\"RURUDDRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "n": "94",
+    "startPos": "[5,-94]",
+    "s": "\"DRL\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "n": "86",
+    "startPos": "[60,55]",
+    "s": "\"RLL\""
+   },
+   "expected": "[3, 2, 1]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "n": "14",
+    "startPos": "[-15,98]",
+    "s": "\"UL\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "n": "56",
+    "startPos": "[95,24]",
+    "s": "\"RR\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "n": "40",
+    "startPos": "[-85,-56]",
+    "s": "\"RRLRRRL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,100]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "n": "54",
+    "startPos": "[54,96]",
+    "s": "\"LRD\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "n": "68",
+    "startPos": "[66,54]",
+    "s": "\"LDUR\""
+   },
+   "expected": "[4, 3, 2, 1]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "n": "46",
+    "startPos": "[63,-33]",
+    "s": "\"RDLRRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "n": "80",
+    "startPos": "[63,61]",
+    "s": "\"DL\""
+   },
+   "expected": "[2, 1]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "n": "2",
+    "startPos": "[61,86]",
+    "s": "\"RDDDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "n": "67",
+    "startPos": "[35,52]",
+    "s": "\"DLDDURDL\""
+   },
+   "expected": "[8, 7, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,-100]",
+    "s": "\"LLLDRUUL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "n": "14",
+    "startPos": "[-80,44]",
+    "s": "\"LLDU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "n": "87",
+    "startPos": "[-22,-78]",
+    "s": "\"RLR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "n": "67",
+    "startPos": "[64,63]",
+    "s": "\"DLLL\""
+   },
+   "expected": "[4, 3, 2, 1]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "n": "97",
+    "startPos": "[75,-71]",
+    "s": "\"DDUR\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "n": "6",
+    "startPos": "[83,-16]",
+    "s": "\"U\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "n": "69",
+    "startPos": "[3,89]",
+    "s": "\"RRUDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,-100]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "n": "11",
+    "startPos": "[-39,-19]",
+    "s": "\"UURUUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "n": "37",
+    "startPos": "[13,-94]",
+    "s": "\"ULD\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "n": "47",
+    "startPos": "[48,-56]",
+    "s": "\"DRDRRD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "n": "76",
+    "startPos": "[-3,-49]",
+    "s": "\"RRR\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "n": "33",
+    "startPos": "[-11,71]",
+    "s": "\"UDL\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "n": "18",
+    "startPos": "[-61,13]",
+    "s": "\"RR\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "n": "48",
+    "startPos": "[80,-94]",
+    "s": "\"LULRDDU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "n": "97",
+    "startPos": "[24,13]",
+    "s": "\"U\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "n": "31",
+    "startPos": "[34,46]",
+    "s": "\"ULRDDULR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "n": "83",
+    "startPos": "[-48,-77]",
+    "s": "\"LLRU\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "n": "75",
+    "startPos": "[-26,50]",
+    "s": "\"DDUDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "n": "47",
+    "startPos": "[-63,-28]",
+    "s": "\"DRU\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "n": "57",
+    "startPos": "[-88,-77]",
+    "s": "\"LRDRDUL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "n": "89",
+    "startPos": "[-28,-25]",
+    "s": "\"RRDULDDU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "n": "33",
+    "startPos": "[-79,4]",
+    "s": "\"RU\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "n": "78",
+    "startPos": "[0,-29]",
+    "s": "\"RLRRLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "n": "42",
+    "startPos": "[67,89]",
+    "s": "\"DU\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "n": "1",
+    "startPos": "[-55,-7]",
+    "s": "\"ULRD\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "n": "1",
+    "startPos": "[100,-100]",
+    "s": "\"DRDUDURD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "n": "84",
+    "startPos": "[-59,5]",
+    "s": "\"UD\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "n": "78",
+    "startPos": "[1,5]",
+    "s": "\"RRULRL\""
+   },
+   "expected": "[6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "n": "89",
+    "startPos": "[-92,43]",
+    "s": "\"LLLUURU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "n": "86",
+    "startPos": "[18,59]",
+    "s": "\"DR\""
+   },
+   "expected": "[2, 1]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "n": "64",
+    "startPos": "[-8,79]",
+    "s": "\"RUDUDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "n": "64",
+    "startPos": "[35,59]",
+    "s": "\"D\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "n": "1",
+    "startPos": "[100,100]",
+    "s": "\"RDRURDLR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "n": "83",
+    "startPos": "[89,58]",
+    "s": "\"LLRLRDD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "n": "17",
+    "startPos": "[90,-8]",
+    "s": "\"DLURUD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "n": "91",
+    "startPos": "[83,75]",
+    "s": "\"LULRUUR\""
+   },
+   "expected": "[7, 6, 5, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "n": "83",
+    "startPos": "[57,95]",
+    "s": "\"RRUUUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "n": "76",
+    "startPos": "[-45,-16]",
+    "s": "\"ULRLRURU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "n": "90",
+    "startPos": "[100,79]",
+    "s": "\"R\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "n": "1",
+    "startPos": "[100,100]",
+    "s": "\"L\""
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "n": "48",
+    "startPos": "[-31,77]",
+    "s": "\"LLUUDDLR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "n": "99",
+    "startPos": "[-95,39]",
+    "s": "\"DDRR\""
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "n": "14",
+    "startPos": "[76,65]",
+    "s": "\"LU\""
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "n": "48",
+    "startPos": "[16,55]",
+    "s": "\"DRUDLDUU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "n": "57",
+    "startPos": "[-13,-62]",
+    "s": "\"URLRLDL\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "n": "87",
+    "startPos": "[11,-20]",
+    "s": "\"LUD\""
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "n": "1",
+    "startPos": "[-100,-100]",
+    "s": "\"RRULRDLU\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "n": "60",
+    "startPos": "[-5,37]",
+    "s": "\"DRLDDLD\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "n": "39",
+    "startPos": "[-15,83]",
+    "s": "\"LDRLL\""
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "n": "17",
+    "startPos": "[37,51]",
+    "s": "\"DUDRUDUR\""
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "n": "34",
+    "startPos": "[49,19]",
+    "s": "\"DRU\""
+   },
+   "expected": "[0, 0, 0]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def execute_instructions(self, n: int, startPos: list[int], s: str) -> list[int]:\n        ans = []\n        m = len(s)\n        mp = {\"L\": [0, -1], \"R\": [0, 1], \"U\": [-1, 0], \"D\": [1, 0]}\n        for i in range(m):\n            x, y = startPos\n            t = 0\n            for j in range(i, m):\n                a, b = mp[s[j]]\n                if 0 <= x + a < n and 0 <= y + b < n:\n                    x, y, t = x + a, y + b, t + 1\n                else:\n                    break\n            ans.append(t)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def execute_instructions(self, n: int, startPos: list[int], s: str) -> list[int]:\n        ans = []\n        m = len(s)\n        mp = {\"L\": [0, -1], \"R\": [0, 1], \"U\": [-1, 0], \"D\": [1, 0]}\n        for i in range(m):\n            x, y = startPos\n            t = 0\n            for j in range(i, m):\n                a, b = mp[s[j]]\n                if 0 <= x + a < n and 0 <= y + b < n:\n                    x, y, t = x + a, y + b, t + 1\n                else:\n                    break\n            ans.append(t)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] executeInstructions(int n, int[] startPos, String s) {\n        int m = s.length();\n        int[] ans = new int[m];\n        Map<Character, int[]> mp = new HashMap<>(4);\n        mp.put('L', new int[] {0, -1});\n        mp.put('R', new int[] {0, 1});\n        mp.put('U', new int[] {-1, 0});\n        mp.put('D', new int[] {1, 0});\n        for (int i = 0; i < m; ++i) {\n            int x = startPos[0], y = startPos[1];\n            int t = 0;\n            for (int j = i; j < m; ++j) {\n                char c = s.charAt(j);\n                int a = mp.get(c)[0], b = mp.get(c)[1];\n                if (0 <= x + a && x + a < n && 0 <= y + b && y + b < n) {\n                    x += a;\n                    y += b;\n                    ++t;\n                } else {\n                    break;\n                }\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> executeInstructions(int n, vector<int>& startPos, string s) {\n        int m = s.size();\n        vector<int> ans(m);\n        unordered_map<char, vector<int>> mp;\n        mp['L'] = {0, -1};\n        mp['R'] = {0, 1};\n        mp['U'] = {-1, 0};\n        mp['D'] = {1, 0};\n        for (int i = 0; i < m; ++i) {\n            int x = startPos[0], y = startPos[1];\n            int t = 0;\n            for (int j = i; j < m; ++j) {\n                int a = mp[s[j]][0], b = mp[s[j]][1];\n                if (0 <= x + a && x + a < n && 0 <= y + b && y + b < n) {\n                    x += a;\n                    y += b;\n                    ++t;\n                } else\n                    break;\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func executeInstructions(n int, startPos []int, s string) []int {\n\tm := len(s)\n\tmp := make(map[byte][]int)\n\tmp['L'] = []int{0, -1}\n\tmp['R'] = []int{0, 1}\n\tmp['U'] = []int{-1, 0}\n\tmp['D'] = []int{1, 0}\n\tans := make([]int, m)\n\tfor i := 0; i < m; i++ {\n\t\tx, y := startPos[0], startPos[1]\n\t\tt := 0\n\t\tfor j := i; j < m; j++ {\n\t\t\ta, b := mp[s[j]][0], mp[s[j]][1]\n\t\t\tif 0 <= x+a && x+a < n && 0 <= y+b && y+b < n {\n\t\t\t\tx += a\n\t\t\t\ty += b\n\t\t\t\tt++\n\t\t\t} else {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tans[i] = t\n\t}\n\treturn ans\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction executeInstructions($n, $startPos, $s) {\n    $m = strlen($s);\n    $ans = array_fill(0, $m, 0);\n    $mp = array(\n        'L' => array(0, -1),\n        'R' => array(0, 1),\n        'U' => array(-1, 0),\n        'D' => array(1, 0)\n    );\n\n    for ($i = 0; $i < $m; ++$i) {\n        $x = $startPos[0];\n        $y = $startPos[1];\n        $t = 0;\n        for ($j = $i; $j < $m; ++$j) {\n            $c = $s[$j];\n            $a = $mp[$c][0];\n            $b = $mp[$c][1];\n            if (0 <= $x + $a && $x + $a < $n && 0 <= $y + $b && $y + $b < $n) {\n                $x += $a;\n                $y += $b;\n                ++$t;\n            } else {\n                break;\n            }\n        }\n        $ans[$i] = $t;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def execute_instructions(n, startPos, s)\n  ans = []\n  m = s.length\n  mp = {\n    \"L\" => [0, -1],\n    \"R\" => [0, 1],\n    \"U\" => [-1, 0],\n    \"D\" => [1, 0]\n  }\n\n  (0...m).each do |i|\n    x, y = startPos\n    t = 0\n\n    (i...m).each do |j|\n      a, b = mp[s[j]]\n      if 0 <= x + a && x + a < n && 0 <= y + b && y + b < n\n        x += a\n        y += b\n        t += 1\n      else\n        break\n      end\n    end\n\n    ans << t\n  end\n\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] ExecuteInstructions(int n, int[] startPos, string s) {\n        int m = s.Length;\n        int[] ans = new int[m];\n        for (int i = 0; i < m; ++i) {\n            int x = startPos[0];\n            int y = startPos[1];\n            int t = 0;\n            for (int j = i; j < m; ++j) {\n                int dx = 0;\n                int dy = 0;\n                char c = s[j];\n                if (c == 'L') {\n                    dy = -1;\n                } else if (c == 'R') {\n                    dy = 1;\n                } else if (c == 'U') {\n                    dx = -1;\n                } else if (c == 'D') {\n                    dx = 1;\n                }\n                int nx = x + dx;\n                int ny = y + dy;\n                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {\n                    x = nx;\n                    y = ny;\n                    ++t;\n                } else {\n                    break;\n                }\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun executeInstructions(n: Int, startPos: List<Int>, s: String): List<Int> {\n        val ans = mutableListOf<Int>()\n        val m = s.length\n        val mp = mapOf(\n            'L' to intArrayOf(0, -1),\n            'R' to intArrayOf(0, 1),\n            'U' to intArrayOf(-1, 0),\n            'D' to intArrayOf(1, 0)\n        )\n        for (i in 0 until m) {\n            var x = startPos[0]\n            var y = startPos[1]\n            var t = 0\n            for (j in i until m) {\n                val c = s[j]\n                val a = mp[c]!![0]\n                val b = mp[c]!![1]\n                if (0 <= x + a && x + a < n && 0 <= y + b && y + b < n) {\n                    x += a\n                    y += b\n                    t++\n                } else {\n                    break\n                }\n            }\n            ans.add(t)\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func executeInstructions(n: Int, startPos: [Int], s: String) -> [Int] {\n        var ans = [Int]()\n        let m = s.count\n        let chars = Array(s)\n        let mp: [Character: (Int, Int)] = [\"L\": (0, -1), \"R\": (0, 1), \"U\": (-1, 0), \"D\": (1, 0)]\n        for i in 0..<m {\n            var x = startPos[0], y = startPos[1]\n            var t = 0\n            for j in i..<m {\n                let (a, b) = mp[chars[j]]!\n                if 0 <= x + a && x + a < n && 0 <= y + b && y + b < n {\n                    x += a\n                    y += b\n                    t += 1\n                } else {\n                    break\n                }\n            }\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "String",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/execution-of-all-suffix-instructions-staying-in-a-grid",
+ "premium": false,
+ "constraints": [
+  "m == s.length",
+  "1 <= n, m <= 500",
+  "startPos.length == 2",
+  "0 <= start_row, start_col < n",
+  "s consists of 'L', 'R', 'U', and 'D'."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

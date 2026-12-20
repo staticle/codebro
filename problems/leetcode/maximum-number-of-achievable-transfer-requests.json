@@ -1,0 +1,122 @@
+{
+ "id": 1601,
+ "slug": "maximum-number-of-achievable-transfer-requests",
+ "title": "Maximum Number of Achievable Transfer Requests",
+ "group": "leetcode",
+ "companies": [
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "We have `n` buildings numbered from `0` to `n - 1`. Each building has a number of employees. It's transfer season, and some employees want to change the building they reside in.\n\nYou are given an array `requests` where `requests[i] = [from_i, to_i]` represents an employee's request to transfer from building `from_i` to building `to_i`.\n\n**All buildings are full**, so a list of requests is achievable only if for each building, the ** net change in employee transfers is zero**. This means the number of employees ** leaving** is ** equal** to the number of employees ** moving in**. For example if `n = 3` and two employees are leaving building `0`, one is leaving building `1`, and one is leaving building `2`, there should be two employees moving to building `0`, one employee moving to building `1`, and one employee moving to building `2`.\n\nReturn *the maximum number of achievable requests*.\n\n![](https://assets.leetcode.com/uploads/2020/09/10/move1.jpg) ![](https://assets.leetcode.com/uploads/2020/09/10/move2.jpg)\n\n**Constraints:**\n\n- `1 <= n <= 20`\n- `1 <= requests.length <= 16`\n- `requests[i].length == 2`\n- `0 <= from_i, to_i < n`",
+ "examples": [
+  {
+   "input": "n = 5, requests = [[0,1],[1,0],[0,1],[1,2],[2,0],[3,4]]",
+   "output": "5 Explantion: Let's see the requests: From building 0 we have employees x and y and both want to move to building 1. From building 1 we have employees a and b and they want to move to buildings 2 and 0 respectively. From building 2 we have employee z and they want to move to building 0. From building 3 we have employee c and they want to move to building 4. From building 4 we don't have any requests. We can achieve the requests of users x and b by swapping their places. We can achieve the requests of users y, a and z by swapping the places in the 3 buildings."
+  },
+  {
+   "input": "n = 3, requests = [[0,0],[1,2],[2,1]]",
+   "output": "3 Explantion: Let's see the requests: From building 0 we have employee x and they want to stay in the same building 0. From building 1 we have employee y and they want to move to building 2. From building 2 we have employee z and they want to move to building 1. We can achieve all the requests."
+  },
+  {
+   "input": "n = 4, requests = [[0,3],[3,1],[1,2],[2,0]]",
+   "output": "4"
+  }
+ ],
+ "functionName": "maximumRequests",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "requests",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "5",
+    "requests": "[[0,1],[1,0],[0,1],[1,2],[2,0],[3,4]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "3",
+    "requests": "[[0,0],[1,2],[2,1]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "4",
+    "requests": "[[0,3],[3,1],[1,2],[2,0]]"
+   },
+   "expected": "4"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def maximum_requests(self, n: int, requests: list[list[int]]) -> int:\n        def check(mask: int) -> bool:\n            cnt = [0] * n\n            for i, (f, t) in enumerate(requests):\n                if mask >> i & 1:\n                    cnt[f] -= 1\n                    cnt[t] += 1\n            return all(v == 0 for v in cnt)\n\n        ans = 0\n        for mask in range(1 << len(requests)):\n            cnt = mask.bit_count()\n            if ans < cnt and check(mask):\n                ans = cnt\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def maximum_requests(self, n: int, requests: list[list[int]]) -> int:\n        def check(mask: int) -> bool:\n            cnt = [0] * n\n            for i, (f, t) in enumerate(requests):\n                if mask >> i & 1:\n                    cnt[f] -= 1\n                    cnt[t] += 1\n            return all(v == 0 for v in cnt)\n\n        ans = 0\n        for mask in range(1 << len(requests)):\n            cnt = mask.bit_count()\n            if ans < cnt and check(mask):\n                ans = cnt\n        return ans"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maximumRequests(int n, vector<vector<int>>& requests) {\n        int m = requests.size();\n        int ans = 0;\n        auto check = [&](int mask) -> bool {\n            int cnt[n];\n            memset(cnt, 0, sizeof(cnt));\n            for (int i = 0; i < m; ++i) {\n                if (mask >> i & 1) {\n                    int f = requests[i][0], t = requests[i][1];\n                    --cnt[f];\n                    ++cnt[t];\n                }\n            }\n            for (int v : cnt) {\n                if (v) {\n                    return false;\n                }\n            }\n            return true;\n        };\n        for (int mask = 0; mask < 1 << m; ++mask) {\n            int cnt = __builtin_popcount(mask);\n            if (ans < cnt && check(mask)) {\n                ans = cnt;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function maximumRequests(n: number, requests: number[][]): number {\n    const m = requests.length;\n    let ans = 0;\n    const check = (mask: number): boolean => {\n        const cnt = Array(n).fill(0);\n        for (let i = 0; i < m; ++i) {\n            if ((mask >> i) & 1) {\n                const [f, t] = requests[i];\n                --cnt[f];\n                ++cnt[t];\n            }\n        }\n        return cnt.every(v => v === 0);\n    };\n    for (let mask = 0; mask < 1 << m; ++mask) {\n        const cnt = bitCount(mask);\n        if (ans < cnt && check(mask)) {\n            ans = cnt;\n        }\n    }\n    return ans;\n}\n\nfunction bitCount(i: number): number {\n    i = i - ((i >>> 1) & 0x55555555);\n    i = (i & 0x33333333) + ((i >>> 2) & 0x33333333);\n    i = (i + (i >>> 4)) & 0x0f0f0f0f;\n    i = i + (i >>> 8);\n    i = i + (i >>> 16);\n    return i & 0x3f;\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number} n\n * @param {number[][]} requests\n * @return {number}\n */\nvar maximumRequests = function (n, requests) {\n    const m = requests.length;\n    let ans = 0;\n    const check = mask => {\n        const cnt = new Array(n).fill(0);\n        for (let i = 0; i < m; ++i) {\n            if ((mask >> i) & 1) {\n                const [f, t] = requests[i];\n                --cnt[f];\n                ++cnt[t];\n            }\n        }\n        return cnt.every(v => v === 0);\n    };\n    for (let mask = 0; mask < 1 << m; ++mask) {\n        const cnt = bitCount(mask);\n        if (ans < cnt && check(mask)) {\n            ans = cnt;\n        }\n    }\n    return ans;\n};\n\nfunction bitCount(i) {\n    i = i - ((i >>> 1) & 0x55555555);\n    i = (i & 0x33333333) + ((i >>> 2) & 0x33333333);\n    i = (i + (i >>> 4)) & 0x0f0f0f0f;\n    i = i + (i >>> 8);\n    i = i + (i >>> 16);\n    return i & 0x3f;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn maximum_requests(n: i32, requests: Vec<Vec<i32>>) -> i32 {\n        let m = requests.len();\n        let n = n as usize;\n        let mut ans = 0i32;\n\n        for mask in 0..(1usize << m) {\n            let cnt = mask.count_ones() as i32;\n            if ans < cnt && Self::check(n, &requests, mask) {\n                ans = cnt;\n            }\n        }\n\n        ans\n    }\n\n    fn check(n: usize, requests: &[Vec<i32>], mask: usize) -> bool {\n        let mut cnt = vec![0i32; n];\n\n        for i in 0..requests.len() {\n            if (mask >> i) & 1 == 1 {\n                let f = requests[i][0] as usize;\n                let t = requests[i][1] as usize;\n                cnt[f] -= 1;\n                cnt[t] += 1;\n            }\n        }\n\n        cnt.iter().all(|&v| v == 0)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maximumRequests($n, $requests) {\n    $m = count($requests);\n    $ans = 0;\n\n    for ($mask = 0; $mask < (1 << $m); ++$mask) {\n        $cnt = 0;\n        $tmp = $mask;\n        while ($tmp > 0) {\n            $cnt += $tmp & 1;\n            $tmp >>= 1;\n        }\n\n        if ($ans < $cnt && checkRequests($n, $requests, $m, $mask)) {\n            $ans = $cnt;\n        }\n    }\n\n    return $ans;\n}\n\nfunction checkRequests($n, $requests, $m, $mask) {\n    $cnt = array_fill(0, $n, 0);\n\n    for ($i = 0; $i < $m; ++$i) {\n        if ((($mask >> $i) & 1) == 1) {\n            $f = $requests[$i][0];\n            $t = $requests[$i][1];\n            --$cnt[$f];\n            ++$cnt[$t];\n        }\n    }\n\n    for ($i = 0; $i < $n; ++$i) {\n        if ($cnt[$i] != 0) {\n            return false;\n        }\n    }\n\n    return true;\n}"
+  },
+  "ruby": {
+   "solution": "def maximum_requests(n, requests)\n  m = requests.length\n  ans = 0\n\n  (0...(1 << m)).each do |mask|\n    cnt = mask.digits(2).sum\n    next unless ans < cnt\n\n    balance = Array.new(n, 0)\n    i = 0\n    while i < m\n      if ((mask >> i) & 1) == 1\n        from = requests[i][0]\n        to = requests[i][1]\n        balance[from] -= 1\n        balance[to] += 1\n      end\n      i += 1\n    end\n\n    achievable = true\n    j = 0\n    while j < n\n      if balance[j] != 0\n        achievable = false\n        break\n      end\n      j += 1\n    end\n\n    ans = cnt if achievable\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int m;\n    private int n;\n    private int[][] requests;\n\n    public int maximumRequests(int n, int[][] requests) {\n        m = requests.length;\n        this.n = n;\n        this.requests = requests;\n        int ans = 0;\n        for (int mask = 0; mask < 1 << m; ++mask) {\n            int cnt = Integer.bitCount(mask);\n            if (ans < cnt && check(mask)) {\n                ans = cnt;\n            }\n        }\n        return ans;\n    }\n\n    private boolean check(int mask) {\n        int[] cnt = new int[n];\n        for (int i = 0; i < m; ++i) {\n            if ((mask >> i & 1) == 1) {\n                int f = requests[i][0], t = requests[i][1];\n                --cnt[f];\n                ++cnt[t];\n            }\n        }\n        for (int v : cnt) {\n            if (v != 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\r\n    private int m;\r\n    private int n;\r\n    private int[][] requests;\r\n\r\n    public int MaximumRequests(int n, int[][] requests) {\r\n        m = requests.Length;\r\n        this.n = n;\r\n        this.requests = requests;\r\n        int ans = 0;\r\n        for (int mask = 0; mask < (1 << m); ++mask) {\r\n            int cnt = CountBits(mask);\r\n            if (ans < cnt && Check(mask)) {\r\n                ans = cnt;\r\n            }\r\n        }\r\n        return ans;\r\n    }\r\n\r\n    private bool Check(int mask) {\r\n        int[] cnt = new int[n];\r\n        for (int i = 0; i < m; ++i) {\r\n            if (((mask >> i) & 1) == 1) {\r\n                int f = requests[i][0], t = requests[i][1];\r\n                --cnt[f];\r\n                ++cnt[t];\r\n            }\r\n        }\r\n        foreach (int v in cnt) {\r\n            if (v != 0) {\r\n                return false;\r\n            }\r\n        }\r\n        return true;\r\n    }\r\n\r\n    private int CountBits(int n) {\r\n        int count = 0;\r\n        while (n > 0) {\r\n            n -= n & -n;\r\n            ++count;\r\n        }\r\n        return count;\r\n    }\r\n}"
+  },
+  "c": {
+   "solution": "int maximumRequests(int n, int** requests, int requestsSize, int* requestsColSize) {\n    (void)requestsColSize;\n    int ans = 0;\n    int totalMasks = 1 << requestsSize;\n    int* cnt = (int*)malloc((size_t)n * sizeof(int));\n    for (int mask = 0; mask < totalMasks; ++mask) {\n        int cur = __builtin_popcount((unsigned int)mask);\n        if (cur <= ans) {\n            continue;\n        }\n        memset(cnt, 0, (size_t)n * sizeof(int));\n        for (int i = 0; i < requestsSize; ++i) {\n            if ((mask >> i) & 1) {\n                int f = requests[i][0];\n                int t = requests[i][1];\n                --cnt[f];\n                ++cnt[t];\n            }\n        }\n        bool ok = true;\n        for (int i = 0; i < n; ++i) {\n            if (cnt[i] != 0) {\n                ok = false;\n                break;\n            }\n        }\n        if (ok) {\n            ans = cur;\n        }\n    }\n    free(cnt);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maximumRequests(n: Int, requests: List<List<Int>>): Int {\n        fun check(mask: Int): Boolean {\n            val cnt = IntArray(n)\n            for (i in requests.indices) {\n                if (mask shr i and 1 == 1) {\n                    cnt[requests[i][0]]--\n                    cnt[requests[i][1]]++\n                }\n            }\n            return cnt.all { it == 0 }\n        }\n\n        var ans = 0\n        for (mask in 0 until (1 shl requests.size)) {\n            val cnt = mask.countOneBits()\n            if (ans < cnt && check(mask)) {\n                ans = cnt\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maximumRequests(n: Int, requests: [[Int]]) -> Int {\n        let m = requests.count\n        \n        func check(_ mask: Int) -> Bool {\n            var cnt = [Int](repeating: 0, count: n)\n            for i in 0..<m {\n                if (mask >> i) & 1 == 1 {\n                    cnt[requests[i][0]] -= 1\n                    cnt[requests[i][1]] += 1\n                }\n            }\n            return cnt.allSatisfy { $0 == 0 }\n        }\n        \n        var ans = 0\n        for mask in 0..<(1 << m) {\n            let cnt = mask.nonzeroBitCount\n            if ans < cnt && check(mask) {\n                ans = cnt\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Bit Manipulation",
+  "Array",
+  "Backtracking",
+  "Enumeration"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-number-of-achievable-transfer-requests",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 20",
+  "1 <= requests.length <= 16",
+  "requests[i].length == 2",
+  "0 <= from_i, to_i < n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

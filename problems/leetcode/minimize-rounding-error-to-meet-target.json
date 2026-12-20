@@ -1,0 +1,115 @@
+{
+ "id": 1058,
+ "slug": "minimize-rounding-error-to-meet-target",
+ "title": "Minimize Rounding Error to Meet Target",
+ "group": "leetcode",
+ "companies": [
+  "Airbnb"
+ ],
+ "difficulty": "Medium",
+ "description": "Given an array of `prices` `[p_1,p_2...,p_n]` and a `target`, round each price `p_i` to `Round_i(p_i)` so that the rounded array `[Round_1(p_1),Round_2(p_2)...,Round_n(p_n)]` sums to the given `target`. Each operation `Round_i(p_i)` could be either `Floor(p_i)` or `Ceil(p_i)`.\n\nReturn the string `\"-1\"` if the rounded array is impossible to sum to `target`. Otherwise, return the smallest rounding error, which is defined as `Σ |Round_i(p_i) - (p_i)|` for `i` from `1` to `n`, as a string with three places after the decimal.\n\n**Constraints:**\n\n- `1 <= prices.length <= 500`\n- Each string `prices[i]` represents a real number in the range `[0.0, 1000.0]` and has exactly 3 decimal places.\n- `0 <= target <= 10^6`",
+ "examples": [
+  {
+   "input": "prices = [\"0.700\",\"2.800\",\"4.900\"], target = 8",
+   "output": "\"1.000\"",
+   "explanation": "Use Floor, Ceil and Ceil operations to get (0.7 - 0) + (3 - 2.8) + (5 - 4.9) = 0.7 + 0.2 + 0.1 = 1.0 ."
+  },
+  {
+   "input": "prices = [\"1.500\",\"2.500\",\"3.500\"], target = 10",
+   "output": "\"-1\"",
+   "explanation": "It is impossible to meet the target."
+  },
+  {
+   "input": "prices = [\"1.500\",\"2.500\",\"3.500\"], target = 9",
+   "output": "\"1.500\""
+  }
+ ],
+ "functionName": "minimizeError",
+ "params": [
+  {
+   "name": "prices",
+   "type": "List[str]"
+  },
+  {
+   "name": "target",
+   "type": "int"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "prices": "[\"0.700\",\"2.800\",\"4.900\"]",
+    "target": "8"
+   },
+   "expected": "\"1.000\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "prices": "[\"1.500\",\"2.500\",\"3.500\"]",
+    "target": "10"
+   },
+   "expected": "\"-1\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "prices": "[\"1.500\",\"2.500\",\"3.500\"]",
+    "target": "9"
+   },
+   "expected": "\"1.500\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def minimize_error(self, prices: list[str], target: int) -> str:\n        mi = 0\n        arr = []\n        for p in prices:\n            p = float(p)\n            mi += int(p)\n            if d := p - int(p):\n                arr.append(d)\n        if not mi <= target <= mi + len(arr):\n            return \"-1\"\n        d = target - mi\n        arr.sort(reverse=True)\n        ans = d - sum(arr[:d]) + sum(arr[d:])\n        return f'{ans:.3f}'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def minimize_error(self, prices: list[str], target: int) -> str:\n        mi = 0\n        arr = []\n        for p in prices:\n            p = float(p)\n            mi += int(p)\n            if d := p - int(p):\n                arr.append(d)\n        if not mi <= target <= mi + len(arr):\n            return \"-1\"\n        d = target - mi\n        arr.sort(reverse=True)\n        ans = d - sum(arr[:d]) + sum(arr[d:])\n        return f'{ans:.3f}'"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string minimizeError(vector<string>& prices, int target) {\n        int mi = 0;\n        vector<double> arr;\n        for (auto& p : prices) {\n            double price = stod(p);\n            mi += (int) price;\n            double d = price - (int) price;\n            if (d > 0) {\n                arr.push_back(d);\n            }\n        }\n        if (target < mi || target > mi + arr.size()) {\n            return \"-1\";\n        }\n        int d = target - mi;\n        sort(arr.rbegin(), arr.rend());\n        double ans = d;\n        for (int i = 0; i < d; ++i) {\n            ans -= arr[i];\n        }\n        for (int i = d; i < arr.size(); ++i) {\n            ans += arr[i];\n        }\n        string s = to_string(ans);\n        return s.substr(0, s.find('.') + 4);\n    }\n};"
+  },
+  "go": {
+   "solution": "func minimizeError(prices []string, target int) string {\n\tarr := []float64{}\n\tmi := 0\n\tfor _, p := range prices {\n\t\tprice, _ := strconv.ParseFloat(p, 64)\n\t\tmi += int(math.Floor(price))\n\t\td := price - float64(math.Floor(price))\n\t\tif d > 0 {\n\t\t\tarr = append(arr, d)\n\t\t}\n\t}\n\tif target < mi || target > mi+len(arr) {\n\t\treturn \"-1\"\n\t}\n\td := target - mi\n\tsort.Float64s(arr)\n\tans := float64(d)\n\tfor i := 0; i < d; i++ {\n\t\tans -= arr[len(arr)-i-1]\n\t}\n\tfor i := d; i < len(arr); i++ {\n\t\tans += arr[len(arr)-i-1]\n\t}\n\treturn fmt.Sprintf(\"%.3f\", ans)\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn minimize_error(prices: Vec<String>, target: i32) -> String {\n        let mut mi: i32 = 0;\n        let mut arr: Vec<i32> = Vec::new();\n\n        for p in prices.iter() {\n            let bytes = p.as_bytes();\n            let mut integer = 0i32;\n            let mut frac = 0i32;\n            let mut i = 0usize;\n\n            while i < bytes.len() && bytes[i] != b'.' {\n                integer = integer * 10 + (bytes[i] - b'0') as i32;\n                i += 1;\n            }\n\n            if i < bytes.len() && bytes[i] == b'.' {\n                i += 1;\n                let mut multiplier = 100i32;\n                while i < bytes.len() {\n                    frac += (bytes[i] - b'0') as i32 * multiplier;\n                    multiplier /= 10;\n                    i += 1;\n                }\n            }\n\n            mi += integer;\n            if frac > 0 {\n                arr.push(frac);\n            }\n        }\n\n        let arr_len = arr.len() as i32;\n        if target < mi || target > mi + arr_len {\n            return \"-1\".to_string();\n        }\n\n        let d = (target - mi) as usize;\n        arr.sort_by(|a, b| b.cmp(a));\n\n        let mut ans = d as i32 * 1000;\n        for (i, &v) in arr.iter().enumerate() {\n            if i < d {\n                ans -= v;\n            } else {\n                ans += v;\n            }\n        }\n\n        format!(\"{}.{:03}\", ans / 1000, ans % 1000)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minimizeError($prices, $target) {\n    $mi = 0;\n    $arr = [];\n    foreach ($prices as $p) {\n        $price = floatval($p);\n        $floor = (int)$price;\n        $mi += $floor;\n        $d = $price - $floor;\n        if ($d > 0) {\n            $arr[] = $d;\n        }\n    }\n\n    $count = count($arr);\n    if ($target < $mi || $target > $mi + $count) {\n        return \"-1\";\n    }\n\n    $d = $target - $mi;\n    rsort($arr);\n\n    $ans = (float)$d;\n    for ($i = 0; $i < $d; ++$i) {\n        $ans -= $arr[$i];\n    }\n    for ($i = $d; $i < $count; ++$i) {\n        $ans += $arr[$i];\n    }\n\n    return number_format($ans, 3, '.', '');\n}"
+  },
+  "ruby": {
+   "solution": "def minimize_error(prices, target)\n  mi = 0\n  arr = []\n\n  prices.each do |p|\n    price = p.to_f\n    floor = price.to_i\n    mi += floor\n    frac = price - floor\n    if frac > 0\n      arr << frac\n    end\n  end\n\n  if target < mi || target > mi + arr.length\n    return \"-1\"\n  end\n\n  d = target - mi\n  arr.sort!.reverse!\n\n  ans = d.to_f\n  (0...d).each do |i|\n    ans -= arr[i]\n  end\n  (d...arr.length).each do |i|\n    ans += arr[i]\n  end\n\n  format('%.3f', ans)\nend"
+  },
+  "javascript": {
+   "solution": "var minimizeError = function(prices, target) {\n    let mi = 0;\n    const arr = [];\n\n    for (const p of prices) {\n        const price = Number(p);\n        const floorVal = Math.trunc(price);\n        mi += floorVal;\n        const d = price - floorVal;\n        if (d > 0) {\n            arr.push(d);\n        }\n    }\n\n    if (target < mi || target > mi + arr.length) {\n        return \"-1\";\n    }\n\n    const d = target - mi;\n    arr.sort((a, b) => b - a);\n\n    let ans = d;\n    for (let i = 0; i < d; i++) {\n        ans -= arr[i];\n    }\n    for (let i = d; i < arr.length; i++) {\n        ans += arr[i];\n    }\n\n    return ans.toFixed(3);\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string MinimizeError(string[] prices, int target) {\n        long mi = 0;\n        List<double> arr = new List<double>();\n        foreach (string p in prices) {\n            double price = double.Parse(p, System.Globalization.CultureInfo.InvariantCulture);\n            int floorVal = (int)Math.Floor(price);\n            mi += floorVal;\n            double d = price - floorVal;\n            if (d > 1e-9) {\n                arr.Add(d);\n            }\n        }\n        if (target < mi || target > mi + arr.Count) {\n            return \"-1\";\n        }\n        int dCount = (int)(target - mi);\n        arr.Sort((a, b) => b.CompareTo(a));\n        double ans = dCount;\n        for (int i = 0; i < dCount; ++i) {\n            ans -= arr[i];\n        }\n        for (int i = dCount; i < arr.Count; ++i) {\n            ans += arr[i];\n        }\n        return ans.ToString(\"0.000\", System.Globalization.CultureInfo.InvariantCulture);\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func minimizeError(prices: [String], target: Int) -> String {\n        var mi = 0\n        var arr: [Double] = []\n        for p in prices {\n            let price = Double(p)!\n            let intPart = Int(price)\n            mi += intPart\n            let frac = price - Double(intPart)\n            if frac > 0 {\n                arr.append(frac)\n            }\n        }\n        if target < mi || target > mi + arr.count {\n            return \"-1\"\n        }\n        let d = target - mi\n        arr.sort(by: >)\n        var ans = Double(d)\n        for i in 0..<d {\n            ans -= arr[i]\n        }\n        for i in d..<arr.count {\n            ans += arr[i]\n        }\n        return String(format: \"%.3f\", ans)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Array",
+  "Math",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimize-rounding-error-to-meet-target",
+ "premium": true,
+ "constraints": [
+  "1 <= prices.length <= 500",
+  "Each string prices[i] represents a real number in the range [0.0, 1000.0] and has exactly 3 decimal places.",
+  "0 <= target <= 10^6"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

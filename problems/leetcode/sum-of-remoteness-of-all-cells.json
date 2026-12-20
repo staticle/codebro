@@ -1,0 +1,907 @@
+{
+ "id": 2852,
+ "slug": "sum-of-remoteness-of-all-cells",
+ "title": "Sum of Remoteness of All Cells",
+ "group": "leetcode",
+ "companies": [
+  "Media.net"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** matrix `grid` of order `n * n`. Each cell in this matrix has a value `grid[i][j]`, which is either a **positive** integer or `-1` representing a blocked cell.\n\nYou can move from a non-blocked cell to any non-blocked cell that shares an edge.\n\nFor any cell `(i, j)`, we represent its **remoteness** as `R[i][j]` which is defined as the following:\n\n- If the cell `(i, j)` is a **non-blocked** cell, `R[i][j]` is the sum of the values `grid[x][y]` such that there is ** no path** from the ** non-blocked** cell `(x, y)` to the cell `(i, j)`.\n- For blocked cells, `R[i][j] == 0`.\n\nReturn*the sum of*`R[i][j]`*over all cells.*\n\n**Constraints:**\n\n- `1 <= n <= 300`\n- `1 <= grid[i][j] <= 10^6` or `grid[i][j] == -1`",
+ "examples": [
+  {
+   "input": "grid = [[-1,1,-1],[5,-1,4],[-1,3,-1]]",
+   "output": "39",
+   "explanation": "In the picture above, there are four grids. The top-left grid contains the initial values in the grid. Blocked cells are colored black, and other cells get their values as it is in the input. In the top-right grid, you can see the value of R[i][j] for all cells. So the answer would be the sum of them. That is: 0 + 12 + 0 + 8 + 0 + 9 + 0 + 10 + 0 = 39. Let's jump on the bottom-left grid in the above picture and calculate R[0][1] (the target cell is colored green). We should sum up the value of cells that can't be reached by the cell (0, 1). These cells are colored yellow in this grid. So R[0][1] = 5 + 4 + 3 = 12. Now let's jump on the bottom-right grid in the above picture and calculate R[1][2] (the target cell is colored green). We should sum up the value of cells that can't be reached by the cell (1, 2). These cells are colored yellow in this grid. So R[1][2] = 1 + 5 + 3 = 9."
+  },
+  {
+   "input": "grid = [[-1,3,4],[-1,-1,-1],[3,-1,-1]]",
+   "output": "13",
+   "explanation": "In the picture above, there are four grids. The top-left grid contains the initial values in the grid. Blocked cells are colored black, and other cells get their values as it is in the input. In the top-right grid, you can see the value of R[i][j] for all cells. So the answer would be the sum of them. That is: 3 + 3 + 0 + 0 + 0 + 0 + 7 + 0 + 0 = 13. Let's jump on the bottom-left grid in the above picture and calculate R[0][2] (the target cell is colored green). We should sum up the value of cells that can't be reached by the cell (0, 2). This cell is colored yellow in this grid. So R[0][2] = 3. Now let's jump on the bottom-right grid in the above picture and calculate R[2][0] (the target cell is colored green). We should sum up the value of cells that can't be reached by the cell (2, 0). These cells are colored yellow in this grid. So R[2][0] = 3 + 4 = 7."
+  },
+  {
+   "input": "grid = [[1]]",
+   "output": "0",
+   "explanation": "Since there are no other cells than (0, 0), R[0][0] is equal to 0. So the sum of R[i][j] over all cells would be 0."
+  }
+ ],
+ "functionName": "sumRemoteness",
+ "params": [
+  {
+   "name": "grid",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "grid": "[[-1,1,-1],[5,-1,4],[-1,3,-1]]"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "grid": "[[-1,3,4],[-1,-1,-1],[3,-1,-1]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "grid": "[[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "grid": "[[1,1,1,1],[1,100,1,100],[100,1,100,1],[1,100,100,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "grid": "[[99,53]]"
+   },
+   "expected": "152"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "grid": "[[68]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "grid": "[[44,51,94],[90,80,32]]"
+   },
+   "expected": "1160"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "grid": "[[100,1,100,100],[100,1,100,1],[100,1,1,1],[1,100,100,100]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "grid": "[[92,18,96,50],[57,86,40,25],[1,83,36,29]]"
+   },
+   "expected": "2671"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "grid": "[[100]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "grid": "[[96,32,87,73]]"
+   },
+   "expected": "864"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "grid": "[[40,54,88],[87,61,95]]"
+   },
+   "expected": "1399"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "grid": "[[1,1,100]]"
+   },
+   "expected": "204"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "grid": "[[38,99,4,83],[62,16,25,57],[51,38,75,16],[31,9,35,37]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "grid": "[[72,35,72],[79,75,59]]"
+   },
+   "expected": "1177"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "grid": "[[32,97,51,54],[76,24,97,18]]"
+   },
+   "expected": "2456"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "grid": "[[22,93,33],[1,18,22],[15,92,30]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "grid": "[[42,69,73],[23,81,33],[74,83,15]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "grid": "[[31]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "grid": "[[42,84,34,78],[100,45,37,35]]"
+   },
+   "expected": "2372"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "grid": "[[28,97]]"
+   },
+   "expected": "125"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "grid": "[[100,100]]"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "grid": "[[84,76,99,57]]"
+   },
+   "expected": "948"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "grid": "[[92,20],[64,79]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "grid": "[[56,69,57,39]]"
+   },
+   "expected": "663"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "grid": "[[54,15],[87,9]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "grid": "[[100,19]]"
+   },
+   "expected": "119"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "grid": "[[75,22,47,8],[87,46,92,93],[90,23,35,69]]"
+   },
+   "expected": "3421"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "grid": "[[66,50,80,53],[52,42,69,31]]"
+   },
+   "expected": "2471"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "grid": "[[1,1,1,1]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "grid": "[[30,40,45,21],[35,1,37,98],[58,93,10,57],[86,95,96,73]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "grid": "[[14,74]]"
+   },
+   "expected": "88"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "grid": "[[78,60]]"
+   },
+   "expected": "138"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "grid": "[[64,85,66],[52,92,74],[89,66,33]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "grid": "[[28,78,53],[58,50,77]]"
+   },
+   "expected": "1078"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "grid": "[[43,23],[70,66]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "grid": "[[48,43,83,6]]"
+   },
+   "expected": "540"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "grid": "[[71,15,72,58],[15,8,67,33],[24,8,81,55],[32,66,48,83]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "grid": "[[64,99,21,83]]"
+   },
+   "expected": "801"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "grid": "[[44,59,78],[72,47,80],[88,13,17]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "grid": "[[1,1]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "grid": "[[26,99,67],[2,2,49],[60,72,89]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "grid": "[[22,11,65,41],[56,13,56,38]]"
+   },
+   "expected": "1808"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "grid": "[[97,96,14,14],[67,52,79,90]]"
+   },
+   "expected": "2627"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "grid": "[[57,72,11,14]]"
+   },
+   "expected": "462"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "grid": "[[5,2,6,22],[77,72,64,3],[12,100,9,96]]"
+   },
+   "expected": "2372"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "grid": "[[1,100,100,100]]"
+   },
+   "expected": "903"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "grid": "[[62,91,96,37]]"
+   },
+   "expected": "858"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "grid": "[[16,50,20,33]]"
+   },
+   "expected": "357"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "grid": "[[48,66,90],[16,77,81],[75,52,14]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "grid": "[[35,70,46],[42,61,80]]"
+   },
+   "expected": "1046"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "grid": "[[99,39,48,71]]"
+   },
+   "expected": "771"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "grid": "[[29,26,44],[1,39,3]]"
+   },
+   "expected": "425"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "grid": "[[46,16,48,25]]"
+   },
+   "expected": "405"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "grid": "[[40,62,35,72],[39,53,94,32]]"
+   },
+   "expected": "2407"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "grid": "[[45,24]]"
+   },
+   "expected": "69"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "grid": "[[42,49,84]]"
+   },
+   "expected": "350"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "grid": "[[64,88,40],[87,96,23],[92,8,20]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "grid": "[[56,62,90],[45,52,88]]"
+   },
+   "expected": "1320"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "grid": "[[100,1,1]]"
+   },
+   "expected": "204"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "grid": "[[29,26,93],[1,81,50]]"
+   },
+   "expected": "989"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "grid": "[[71,71,51,92],[48,1,67,24],[89,61,3,32]]"
+   },
+   "expected": "3014"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "grid": "[[12,12,38,76],[35,84,84,45],[76,37,50,22]]"
+   },
+   "expected": "2857"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "grid": "[[33,54],[46,36]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "grid": "[[100,1,1,100]]"
+   },
+   "expected": "606"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "grid": "[[95,78,80,86]]"
+   },
+   "expected": "1017"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "grid": "[[31,44,100]]"
+   },
+   "expected": "350"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "grid": "[[1,100,100,1]]"
+   },
+   "expected": "606"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "grid": "[[59,31,76,28],[46,46,28,9]]"
+   },
+   "expected": "1715"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "grid": "[[29,52,22,34]]"
+   },
+   "expected": "411"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "grid": "[[34,19]]"
+   },
+   "expected": "53"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "grid": "[[55,14,89,30],[69,29,18,96]]"
+   },
+   "expected": "2299"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "grid": "[[79,15,25,65],[23,82,78,98],[46,8,27,62],[1,53,54,5]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "grid": "[[31,45,53,23],[53,57,22,94],[4,15,46,63],[61,91,14,56]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "grid": "[[45,67,70,63]]"
+   },
+   "expected": "735"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "grid": "[[85,7]]"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "grid": "[[37,54,55,93],[86,4,89,87],[65,83,43,32],[63,20,79,76]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "grid": "[[47,6,51,73],[70,33,45,11],[51,50,17,37]]"
+   },
+   "expected": "2441"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "grid": "[[67,66,64],[65,3,1]]"
+   },
+   "expected": "727"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "grid": "[[74,52,87,92],[33,22,15,61],[20,9,91,69]]"
+   },
+   "expected": "3651"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "grid": "[[100,1,100,1],[100,100,100,1],[100,1,100,100],[100,100,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "grid": "[[42,70,29],[82,54,81]]"
+   },
+   "expected": "1046"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "grid": "[[38,69,90]]"
+   },
+   "expected": "394"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "grid": "[[44,90,62],[88,61,30]]"
+   },
+   "expected": "1026"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "grid": "[[40,24,75]]"
+   },
+   "expected": "278"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "grid": "[[100,100,100]]"
+   },
+   "expected": "600"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "grid": "[[18,98,66,25],[74,43,37,27]]"
+   },
+   "expected": "2017"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "grid": "[[100,66,59,73],[93,41,8,23],[72,31,18,53],[76,66,3,75]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "grid": "[[36,29,86,97]]"
+   },
+   "expected": "744"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "grid": "[[45,74]]"
+   },
+   "expected": "119"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "grid": "[[78]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "grid": "[[77,6,43,50],[17,8,84,17],[21,58,65,30],[22,15,73,5]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "grid": "[[37,19],[17,31]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "grid": "[[78,85],[96,72]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "grid": "[[100,1,100]]"
+   },
+   "expected": "402"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "grid": "[[3,16,91,71],[17,25,52,84],[89,87,3,56]]"
+   },
+   "expected": "3470"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "grid": "[[56,87,79,84]]"
+   },
+   "expected": "918"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "grid": "[[99,11,82,19]]"
+   },
+   "expected": "633"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "grid": "[[50,63,18,97],[39,46,57,85],[85,6,29,52]]"
+   },
+   "expected": "3753"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "grid": "[[1,100,100]]"
+   },
+   "expected": "402"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "grid": "[[40,7]]"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "grid": "[[48,15,42,9],[43,11,21,98],[79,84,95,14]]"
+   },
+   "expected": "2645"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "grid": "[[13,5]]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "grid": "[[74,52,8,53],[26,76,39,33],[47,37,6,26]]"
+   },
+   "expected": "2327"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "grid": "[[48,53,57],[35,92,37],[98,30,71]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "grid": "[[55,95,28],[13,21,5],[49,74,95]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "grid": "[[60,53,84,10],[8,84,5,72],[5,92,53,62],[50,39,22,9]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "grid": "[[74]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "grid": "[[16,75,64]]"
+   },
+   "expected": "310"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "grid": "[[56,9,95,20],[2,57,73,81],[45,93,49,6],[21,34,34,99]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "grid": "[[38,72,27,33]]"
+   },
+   "expected": "510"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "grid": "[[79,31,27,75]]"
+   },
+   "expected": "636"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "grid": "[[37,57,12],[11,80,38],[69,61,52]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "grid": "[[82,7,80,57]]"
+   },
+   "expected": "678"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "grid": "[[100,100,100,100]]"
+   },
+   "expected": "1200"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "grid": "[[80,34],[6,60]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "grid": "[[42]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "grid": "[[88,3,37,2]]"
+   },
+   "expected": "390"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "grid": "[[93,62,37,37],[43,95,7,96],[42,75,68,38]]"
+   },
+   "expected": "3447"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "grid": "[[12,18,73,27],[93,35,81,83]]"
+   },
+   "expected": "2480"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def sum_remoteness(self, grid: list[list[int]]) -> int:\n        def dfs(i: int, j: int) -> (int, int):\n            s, t = grid[i][j], 1\n            grid[i][j] = 0\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and grid[x][y] > 0:\n                    s1, t1 = dfs(x, y)\n                    s, t = s + s1, t + t1\n            return s, t\n\n        n = len(grid)\n        dirs = (-1, 0, 1, 0, -1)\n        cnt = sum(x > 0 for row in grid for x in row)\n        ans = 0\n        for i, row in enumerate(grid):\n            for j, x in enumerate(row):\n                if x > 0:\n                    s, t = dfs(i, j)\n                    ans += (cnt - t) * s\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def sum_remoteness(self, grid: list[list[int]]) -> int:\n        def dfs(i: int, j: int) -> (int, int):\n            s, t = grid[i][j], 1\n            grid[i][j] = 0\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and grid[x][y] > 0:\n                    s1, t1 = dfs(x, y)\n                    s, t = s + s1, t + t1\n            return s, t\n\n        n = len(grid)\n        dirs = (-1, 0, 1, 0, -1)\n        cnt = sum(x > 0 for row in grid for x in row)\n        ans = 0\n        for i, row in enumerate(grid):\n            for j, x in enumerate(row):\n                if x > 0:\n                    s, t = dfs(i, j)\n                    ans += (cnt - t) * s\n        return ans"
+  },
+  "go": {
+   "solution": "func sumRemoteness(grid [][]int) (ans int64) {\n\tn := len(grid)\n\tcnt := 0\n\tfor _, row := range grid {\n\t\tfor _, x := range row {\n\t\t\tif x > 0 {\n\t\t\t\tcnt++\n\t\t\t}\n\t\t}\n\t}\n\tvar dfs func(i, j int) (int, int)\n\tdfs = func(i, j int) (int, int) {\n\t\ts, t := grid[i][j], 1\n\t\tgrid[i][j] = 0\n\t\tdirs := [5]int{-1, 0, 1, 0, -1}\n\t\tfor k := 0; k < 4; k++ {\n\t\t\tx, y := i+dirs[k], j+dirs[k+1]\n\t\t\tif x >= 0 && x < n && y >= 0 && y < n && grid[x][y] > 0 {\n\t\t\t\tss, tt := dfs(x, y)\n\t\t\t\ts += ss\n\t\t\t\tt += tt\n\t\t\t}\n\t\t}\n\t\treturn s, t\n\t}\n\tfor i := range grid {\n\t\tfor j := range grid[i] {\n\t\t\tif grid[i][j] > 0 {\n\t\t\t\ts, t := dfs(i, j)\n\t\t\t\tans += int64(cnt-t) * int64(s)\n\t\t\t}\n\t\t}\n\t}\n\treturn\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Union Find",
+  "Array",
+  "Hash Table",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/sum-of-remoteness-of-all-cells",
+ "premium": true,
+ "constraints": [
+  "1 <= n <= 300",
+  "1 <= grid[i][j] <= 10^6 or grid[i][j] == -1"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

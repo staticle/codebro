@@ -1,0 +1,439 @@
+{
+ "id": 2138,
+ "slug": "divide-a-string-into-groups-of-size-k",
+ "title": "Divide a String Into Groups of Size k",
+ "group": "leetcode",
+ "companies": [
+  "Canonical",
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Easy",
+ "description": "A string `s` can be partitioned into groups of size `k` using the following procedure:\n\n- The first group consists of the first `k` characters of the string, the second group consists of the next `k` characters of the string, and so on. Each element can be a part of **exactly one** group.\n- For the last group, if the string **does not** have `k` characters remaining, a character `fill` is used to complete the group.\n\nNote that the partition is done so that after removing the `fill` character from the last group (if it exists) and concatenating all the groups in order, the resultant string should be `s`.\n\nGiven the string `s`, the size of each group `k` and the character `fill`, return *a string array denoting the **composition of every group***`s`*has been divided into, using the above procedure*.\n\n**Constraints:**\n\n- `1 <= s.length <= 100`\n- `s` consists of lowercase English letters only.\n- `1 <= k <= 100`\n- `fill` is a lowercase English letter.",
+ "examples": [
+  {
+   "input": "s = \"abcdefghi\", k = 3, fill = \"x\"",
+   "output": "[\"abc\",\"def\",\"ghi\"]",
+   "explanation": "The first 3 characters \"abc\" form the first group. The next 3 characters \"def\" form the second group. The last 3 characters \"ghi\" form the third group. Since all groups can be completely filled by characters from the string, we do not need to use fill. Thus, the groups formed are \"abc\", \"def\", and \"ghi\"."
+  },
+  {
+   "input": "s = \"abcdefghij\", k = 3, fill = \"x\"",
+   "output": "[\"abc\",\"def\",\"ghi\",\"jxx\"]",
+   "explanation": "Similar to the previous example, we are forming the first three groups \"abc\", \"def\", and \"ghi\". For the last group, we can only use the character 'j' from the string. To complete this group, we add 'x' twice. Thus, the 4 groups formed are \"abc\", \"def\", \"ghi\", and \"jxx\"."
+  }
+ ],
+ "functionName": "divideString",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  },
+  {
+   "name": "fill",
+   "type": "str"
+  }
+ ],
+ "returns": "List[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"abcdefghi\"",
+    "k": "3",
+    "fill": "\"x\""
+   },
+   "expected": "[\"abc\", \"def\", \"ghi\"]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"abcdefghij\"",
+    "k": "3",
+    "fill": "\"x\""
+   },
+   "expected": "[\"abc\", \"def\", \"ghi\", \"jxx\"]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"ahlypnlpkxpkwlqdmevcbejqrxhrynjdpdjgeqbu\"",
+    "k": "100",
+    "fill": "\"w\""
+   },
+   "expected": "[\"ahlypnlpkxpkwlqdmevcbejqrxhrynjdpdjgeqbuwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww\"]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"p\"",
+    "k": "48",
+    "fill": "\"m\""
+   },
+   "expected": "[\"pmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm\"]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"cbjwkrcpcwpbdaiftqwugihxzskxczusnfpihska\"",
+    "k": "1",
+    "fill": "\"s\""
+   },
+   "expected": "[\"c\", \"b\", \"j\", \"w\", \"k\", \"r\", \"c\", \"p\", \"c\", \"w\", \"p\", \"b\", \"d\", \"a\", \"i\", \"f\", \"t\", \"q\", \"w\", \"u\", \"g\", \"i\", \"h\", \"x\", \"z\", \"s\", \"k\", \"x\", \"c\", \"z\", \"u\", \"s\", \"n\", \"f\", \"p\", \"i\", \"h\", \"s\", \"k\", \"a\"]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"c\"",
+    "k": "100",
+    "fill": "\"b\""
+   },
+   "expected": "[\"cbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"jryxm\"",
+    "k": "74",
+    "fill": "\"i\""
+   },
+   "expected": "[\"jryxmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"owisltiuag\"",
+    "k": "89",
+    "fill": "\"l\""
+   },
+   "expected": "[\"owisltiuaglllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll\"]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"fmiocakvjybwxpsxgzvtxqedzmkjnrbkasduuxzy\"",
+    "k": "1",
+    "fill": "\"w\""
+   },
+   "expected": "[\"f\", \"m\", \"i\", \"o\", \"c\", \"a\", \"k\", \"v\", \"j\", \"y\", \"b\", \"w\", \"x\", \"p\", \"s\", \"x\", \"g\", \"z\", \"v\", \"t\", \"x\", \"q\", \"e\", \"d\", \"z\", \"m\", \"k\", \"j\", \"n\", \"r\", \"b\", \"k\", \"a\", \"s\", \"d\", \"u\", \"u\", \"x\", \"z\", \"y\"]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"b\"",
+    "k": "1",
+    "fill": "\"k\""
+   },
+   "expected": "[\"b\"]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"jec\"",
+    "k": "42",
+    "fill": "\"c\""
+   },
+   "expected": "[\"jecccccccccccccccccccccccccccccccccccccccc\"]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"o\"",
+    "k": "1",
+    "fill": "\"c\""
+   },
+   "expected": "[\"o\"]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"tiajqajuku\"",
+    "k": "14",
+    "fill": "\"d\""
+   },
+   "expected": "[\"tiajqajukudddd\"]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"vsfaqcljxitgdnqfjdzihlbdedmgfpsrrjiwnckt\"",
+    "k": "100",
+    "fill": "\"h\""
+   },
+   "expected": "[\"vsfaqcljxitgdnqfjdzihlbdedmgfpsrrjiwnckthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\"]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"s\"",
+    "k": "100",
+    "fill": "\"t\""
+   },
+   "expected": "[\"sttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\"]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"qkib\"",
+    "k": "12",
+    "fill": "\"j\""
+   },
+   "expected": "[\"qkibjjjjjjjj\"]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\"wwapozn\"",
+    "k": "65",
+    "fill": "\"l\""
+   },
+   "expected": "[\"wwapoznllllllllllllllllllllllllllllllllllllllllllllllllllllllllll\"]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"f\"",
+    "k": "1",
+    "fill": "\"m\""
+   },
+   "expected": "[\"f\"]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"cfzq\"",
+    "k": "48",
+    "fill": "\"k\""
+   },
+   "expected": "[\"cfzqkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\"]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"x\"",
+    "k": "1",
+    "fill": "\"m\""
+   },
+   "expected": "[\"x\"]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"rllgedwkash\"",
+    "k": "5",
+    "fill": "\"k\""
+   },
+   "expected": "[\"rllge\", \"dwkas\", \"hkkkk\"]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"msbwia\"",
+    "k": "54",
+    "fill": "\"f\""
+   },
+   "expected": "[\"msbwiaffffffffffffffffffffffffffffffffffffffffffffffff\"]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"fguvqvtupxtieskerevfmbiojcqkkpiejapmaqkk\"",
+    "k": "100",
+    "fill": "\"f\""
+   },
+   "expected": "[\"fguvqvtupxtieskerevfmbiojcqkkpiejapmaqkkffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\"gfs\"",
+    "k": "25",
+    "fill": "\"v\""
+   },
+   "expected": "[\"gfsvvvvvvvvvvvvvvvvvvvvvv\"]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"v\"",
+    "k": "1",
+    "fill": "\"g\""
+   },
+   "expected": "[\"v\"]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"qjhztsucheoq\"",
+    "k": "82",
+    "fill": "\"p\""
+   },
+   "expected": "[\"qjhztsucheoqpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\"]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"uipjj\"",
+    "k": "74",
+    "fill": "\"k\""
+   },
+   "expected": "[\"uipjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\"]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"gxddvgdb\"",
+    "k": "69",
+    "fill": "\"y\""
+   },
+   "expected": "[\"gxddvgdbyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\"i\"",
+    "k": "83",
+    "fill": "\"u\""
+   },
+   "expected": "[\"iuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu\"]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"etufedtymze\"",
+    "k": "46",
+    "fill": "\"v\""
+   },
+   "expected": "[\"etufedtymzevvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\"]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"qeni\"",
+    "k": "76",
+    "fill": "\"j\""
+   },
+   "expected": "[\"qenijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj\"]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\"clkcgablcdmcjmlfeaeckixmzetbdvkiqwmhmqvv\"",
+    "k": "100",
+    "fill": "\"g\""
+   },
+   "expected": "[\"clkcgablcdmcjmlfeaeckixmzetbdvkiqwmhmqvvgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg\"]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"yanoyve\"",
+    "k": "58",
+    "fill": "\"q\""
+   },
+   "expected": "[\"yanoyveqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\"]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"yw\"",
+    "k": "31",
+    "fill": "\"c\""
+   },
+   "expected": "[\"ywccccccccccccccccccccccccccccc\"]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"g\"",
+    "k": "100",
+    "fill": "\"h\""
+   },
+   "expected": "[\"ghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\"]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"dsx\"",
+    "k": "95",
+    "fill": "\"i\""
+   },
+   "expected": "[\"dsxiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii\"]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"czzuxove\"",
+    "k": "77",
+    "fill": "\"f\""
+   },
+   "expected": "[\"czzuxovefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\"]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"towbfakoq\"",
+    "k": "60",
+    "fill": "\"b\""
+   },
+   "expected": "[\"towbfakoqbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def divide_string(self, s: str, k: int, fill: str) -> list[str]:\n        return [s[i : i + k].ljust(k, fill) for i in range(0, len(s), k)]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def divide_string(self, s: str, k: int, fill: str) -> list[str]:\n        return [s[i : i + k].ljust(k, fill) for i in range(0, len(s), k)]"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String[] divideString(String s, int k, char fill) {\n        int n = s.length();\n        String[] ans = new String[(n + k - 1) / k];\n        if (n % k != 0) {\n            s += String.valueOf(fill).repeat(k - n % k);\n        }\n        for (int i = 0; i < ans.length; ++i) {\n            ans[i] = s.substring(i * k, (i + 1) * k);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> divideString(string s, int k, char fill) {\n        int n = s.size();\n        if (n % k) {\n            s += string(k - n % k, fill);\n        }\n        vector<string> ans;\n        for (int i = 0; i < s.size() / k; ++i) {\n            ans.push_back(s.substr(i * k, k));\n        }\n        return ans;\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function divideString(s: string, k: number, fill: string): string[] {\n    const ans: string[] = [];\n    for (let i = 0; i < s.length; i += k) {\n        ans.push(s.slice(i, i + k).padEnd(k, fill));\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn divide_string(s: String, k: i32, fill: String) -> Vec<String> {\n        let k = k as usize;\n        let mut chars: Vec<char> = s.chars().collect();\n        let fill_char = fill.chars().next().unwrap();\n\n        let remainder = chars.len() % k;\n        if remainder != 0 {\n            for _ in 0..(k - remainder) {\n                chars.push(fill_char);\n            }\n        }\n\n        chars\n            .chunks(k)\n            .map(|chunk| chunk.iter().collect())\n            .collect()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction divideString($s, $k, $fill) {\n    $n = strlen($s);\n    $ans = array_fill(0, intdiv($n + $k - 1, $k), '');\n    if ($n % $k != 0) {\n        $s .= str_repeat($fill, $k - $n % $k);\n    }\n    for ($i = 0; $i < count($ans); ++$i) {\n        $ans[$i] = substr($s, $i * $k, $k);\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def divide_string(s, k, fill)\n  ans = []\n  i = 0\n  while i < s.length\n    group = s[i, k]\n    group = group.ljust(k, fill) if group.length < k\n    ans << group\n    i += k\n  end\n  ans\nend"
+  },
+  "go": {
+   "solution": "func divideString(s string, k int, fill byte) (ans []string) {\n\tn := len(s)\n\tif n%k != 0 {\n\t\ts += strings.Repeat(string(fill), k-n%k)\n\t}\n\tfor i := 0; i < len(s)/k; i++ {\n\t\tans = append(ans, s[i*k:(i+1)*k])\n\t}\n\treturn\n}"
+  },
+  "javascript": {
+   "solution": "function divideString(s, k, fill) {\n    const ans = [];\n    for (let i = 0; i < s.length; i += k) {\n        ans.push(s.slice(i, i + k).padEnd(k, fill));\n    }\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun divideString(s: String, k: Int, fill: String): List<String> {\n        val result = mutableListOf<String>()\n        var i = 0\n        while (i < s.length) {\n            val end = minOf(i + k, s.length)\n            val group = s.substring(i, end)\n            if (group.length < k) {\n                result.add(group + fill.repeat(k - group.length))\n            } else {\n                result.add(group)\n            }\n            i += k\n        }\n        return result\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func divideString(_ s: String, _ k: Int, _ fill: String) -> [String] {\n        let chars = Array(s)\n        let n = chars.count\n        var result = [String]()\n        var i = 0\n        while i < n {\n            var group = String(chars[i..<min(i + k, n)])\n            while group.count < k {\n                group += fill\n            }\n            result.append(group)\n            i += k\n        }\n        return result\n    }\n}"
+  }
+ },
+ "tags": [
+  "String",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/divide-a-string-into-groups-of-size-k",
+ "premium": false,
+ "constraints": [
+  "1 <= s.length <= 100",
+  "s consists of lowercase English letters only.",
+  "1 <= k <= 100",
+  "fill is a lowercase English letter."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "id": 1152,
+ "slug": "analyze-user-website-visit-pattern",
+ "title": "Analyze User Website Visit Pattern",
+ "group": "leetcode",
+ "companies": [
+  "Spotify",
+  "Whatnot",
+  "Amazon",
+  "Uber",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given two string arrays `username` and `website` and an integer array `timestamp`. All the given arrays are of the same length and the tuple `[username[i], website[i], timestamp[i]]` indicates that the user `username[i]` visited the website `website[i]` at time `timestamp[i]`.\n\nA **pattern** is a list of three websites (not necessarily distinct).\n\n- For example, `[\"home\", \"away\", \"love\"]`, `[\"leetcode\", \"love\", \"leetcode\"]`, and `[\"luffy\", \"luffy\", \"luffy\"]` are all patterns.\n\nThe **score** of a ** pattern** is the number of users that visited all the websites in the pattern in the same order they appeared in the pattern.\n\n- For example, if the pattern is `[\"home\", \"away\", \"love\"]`, the score is the number of users `x` such that `x` visited `\"home\"` then visited `\"away\"` and visited `\"love\"` after that.\n- Similarly, if the pattern is `[\"leetcode\", \"love\", \"leetcode\"]`, the score is the number of users `x` such that `x` visited `\"leetcode\"` then visited `\"love\"` and visited `\"leetcode\"` **one more time** after that.\n- Also, if the pattern is `[\"luffy\", \"luffy\", \"luffy\"]`, the score is the number of users `x` such that `x` visited `\"luffy\"` three different times at different timestamps.\n\nReturn the **pattern** with the largest ** score**. If there is more than one pattern with the same largest score, return the lexicographically smallest such pattern.\n\nNote that the websites in a pattern **do not** need to be visited *contiguously*, they only need to be visited in the order they appeared in the pattern.\n\n**Constraints:**\n\n- `3 <= username.length <= 50`\n- `1 <= username[i].length <= 10`\n- `timestamp.length == username.length`\n- `1 <= timestamp[i] <= 10^9`\n- `website.length == username.length`\n- `1 <= website[i].length <= 10`\n- `username[i]` and `website[i]` consist of lowercase English letters.\n- It is guaranteed that there is at least one user who visited at least three websites.\n- All the tuples `[username[i], timestamp[i], website[i]]` are **unique**.",
+ "examples": [
+  {
+   "input": "username = [\"joe\",\"joe\",\"joe\",\"james\",\"james\",\"james\",\"james\",\"mary\",\"mary\",\"mary\"], timestamp = [1,2,3,4,5,6,7,8,9,10], website = [\"home\",\"about\",\"career\",\"home\",\"cart\",\"maps\",\"home\",\"home\",\"about\",\"career\"]",
+   "output": "[\"home\",\"about\",\"career\"]",
+   "explanation": "The tuples in this example are: [\"joe\",\"home\",1],[\"joe\",\"about\",2],[\"joe\",\"career\",3],[\"james\",\"home\",4],[\"james\",\"cart\",5],[\"james\",\"maps\",6],[\"james\",\"home\",7],[\"mary\",\"home\",8],[\"mary\",\"about\",9], and [\"mary\",\"career\",10]. The pattern (\"home\", \"about\", \"career\") has score 2 (joe and mary). The pattern (\"home\", \"cart\", \"maps\") has score 1 (james). The pattern (\"home\", \"cart\", \"home\") has score 1 (james). The pattern (\"home\", \"maps\", \"home\") has score 1 (james). The pattern (\"cart\", \"maps\", \"home\") has score 1 (james). The pattern (\"home\", \"home\", \"home\") has score 0 (no user visited home 3 times)."
+  },
+  {
+   "input": "username = [\"ua\",\"ua\",\"ua\",\"ub\",\"ub\",\"ub\"], timestamp = [1,2,3,4,5,6], website = [\"a\",\"b\",\"a\",\"a\",\"b\",\"c\"]",
+   "output": "[\"a\",\"b\",\"a\"]"
+  }
+ ],
+ "functionName": "mostVisitedPattern",
+ "params": [
+  {
+   "name": "username",
+   "type": "list[str]"
+  },
+  {
+   "name": "timestamp",
+   "type": "list[int]"
+  },
+  {
+   "name": "website",
+   "type": "list[str]"
+  }
+ ],
+ "returns": "list[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "username": "[\"joe\",\"joe\",\"joe\",\"james\",\"james\",\"james\",\"james\",\"mary\",\"mary\",\"mary\"]",
+    "timestamp": "[1,2,3,4,5,6,7,8,9,10]",
+    "website": "[\"home\",\"about\",\"career\",\"home\",\"cart\",\"maps\",\"home\",\"home\",\"about\",\"career\"]"
+   },
+   "expected": "[\"home\", \"about\", \"career\"]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "username": "[\"ua\",\"ua\",\"ua\",\"ub\",\"ub\",\"ub\"]",
+    "timestamp": "[1,2,3,4,5,6]",
+    "website": "[\"a\",\"b\",\"a\",\"a\",\"b\",\"c\"]"
+   },
+   "expected": "[\"a\", \"b\", \"a\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def most_visited_pattern(\n        self, username: list[str], timestamp: list[int], website: list[str]\n    ) -> list[str]:\n        d = defaultdict(list)\n        for user, _, site in sorted(\n            zip(username, timestamp, website), key=lambda x: x[1]\n        ):\n            d[user].append(site)\n\n        cnt = Counter()\n        for sites in d.values():\n            m = len(sites)\n            s = set()\n            if m > 2:\n                for i in range(m - 2):\n                    for j in range(i + 1, m - 1):\n                        for k in range(j + 1, m):\n                            s.add((sites[i], sites[j], sites[k]))\n            for t in s:\n                cnt[t] += 1\n        return list(sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[0][0])"
+  },
+  "python": {
+   "solution": "class Solution:\n    def most_visited_pattern(\n        self, username: list[str], timestamp: list[int], website: list[str]\n    ) -> list[str]:\n        d = defaultdict(list)\n        for user, _, site in sorted(\n            zip(username, timestamp, website), key=lambda x: x[1]\n        ):\n            d[user].append(site)\n\n        cnt = Counter()\n        for sites in d.values():\n            m = len(sites)\n            s = set()\n            if m > 2:\n                for i in range(m - 2):\n                    for j in range(i + 1, m - 1):\n                        for k in range(j + 1, m):\n                            s.add((sites[i], sites[j], sites[k]))\n            for t in s:\n                cnt[t] += 1\n        return list(sorted(cnt.items(), key=lambda x: (-x[1], x[0]))[0][0])"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<String> mostVisitedPattern(String[] username, int[] timestamp, String[] website) {\n        Map<String, List<Node>> d = new HashMap<>();\n        int n = username.length;\n        for (int i = 0; i < n; ++i) {\n            String user = username[i];\n            int ts = timestamp[i];\n            String site = website[i];\n            d.computeIfAbsent(user, k -> new ArrayList<>()).add(new Node(user, ts, site));\n        }\n        Map<String, Integer> cnt = new HashMap<>();\n        for (var sites : d.values()) {\n            int m = sites.size();\n            Set<String> s = new HashSet<>();\n            if (m > 2) {\n                Collections.sort(sites, (a, b) -> a.ts - b.ts);\n                for (int i = 0; i < m - 2; ++i) {\n                    for (int j = i + 1; j < m - 1; ++j) {\n                        for (int k = j + 1; k < m; ++k) {\n                            s.add(sites.get(i).site + \",\" + sites.get(j).site + \",\"\n                                + sites.get(k).site);\n                        }\n                    }\n                }\n            }\n            for (String t : s) {\n                cnt.put(t, cnt.getOrDefault(t, 0) + 1);\n            }\n        }\n        int mx = 0;\n        String t = \"\";\n        for (var e : cnt.entrySet()) {\n            if (mx < e.getValue() || (mx == e.getValue() && e.getKey().compareTo(t) < 0)) {\n                mx = e.getValue();\n                t = e.getKey();\n            }\n        }\n        return Arrays.asList(t.split(\",\"));\n    }\n}\n\nclass Node {\n    String user;\n    int ts;\n    String site;\n\n    Node(String user, int ts, String site) {\n        this.user = user;\n        this.ts = ts;\n        this.site = site;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> mostVisitedPattern(vector<string>& username, vector<int>& timestamp, vector<string>& website) {\n        unordered_map<string, vector<pair<int, string>>> d;\n        int n = username.size();\n        for (int i = 0; i < n; ++i) {\n            auto user = username[i];\n            int ts = timestamp[i];\n            auto site = website[i];\n            d[user].emplace_back(ts, site);\n        }\n        unordered_map<string, int> cnt;\n        for (auto& [_, sites] : d) {\n            int m = sites.size();\n            unordered_set<string> s;\n            if (m > 2) {\n                sort(sites.begin(), sites.end());\n                for (int i = 0; i < m - 2; ++i) {\n                    for (int j = i + 1; j < m - 1; ++j) {\n                        for (int k = j + 1; k < m; ++k) {\n                            s.insert(sites[i].second + \",\" + sites[j].second + \",\" + sites[k].second);\n                        }\n                    }\n                }\n            }\n            for (auto& t : s) {\n                cnt[t]++;\n            }\n        }\n        int mx = 0;\n        string t;\n        for (auto& [p, v] : cnt) {\n            if (mx < v || (mx == v && t > p)) {\n                mx = v;\n                t = p;\n            }\n        }\n        return split(t, ',');\n    }\n\n    vector<string> split(string& s, char c) {\n        vector<string> res;\n        stringstream ss(s);\n        string t;\n        while (getline(ss, t, c)) {\n            res.push_back(t);\n        }\n        return res;\n    }\n};"
+  },
+  "go": {
+   "solution": "func mostVisitedPattern(username []string, timestamp []int, website []string) []string {\n\td := map[string][]pair{}\n\tfor i, user := range username {\n\t\tts := timestamp[i]\n\t\tsite := website[i]\n\t\td[user] = append(d[user], pair{ts, site})\n\t}\n\tcnt := map[string]int{}\n\tfor _, sites := range d {\n\t\tm := len(sites)\n\t\ts := map[string]bool{}\n\t\tif m > 2 {\n\t\t\tsort.Slice(sites, func(i, j int) bool { return sites[i].ts < sites[j].ts })\n\t\t\tfor i := 0; i < m-2; i++ {\n\t\t\t\tfor j := i + 1; j < m-1; j++ {\n\t\t\t\t\tfor k := j + 1; k < m; k++ {\n\t\t\t\t\t\ts[sites[i].site+\",\"+sites[j].site+\",\"+sites[k].site] = true\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tfor t := range s {\n\t\t\tcnt[t]++\n\t\t}\n\t}\n\tmx, t := 0, \"\"\n\tfor p, v := range cnt {\n\t\tif mx < v || (mx == v && p < t) {\n\t\t\tmx = v\n\t\t\tt = p\n\t\t}\n\t}\n\treturn strings.Split(t, \",\")\n}\n\ntype pair struct {\n\tts   int\n\tsite string\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::{HashMap, HashSet};\n\nimpl Solution {\n    pub fn most_visited_pattern(\n        username: Vec<String>,\n        timestamp: Vec<i32>,\n        website: Vec<String>,\n    ) -> Vec<String> {\n        let n = username.len();\n        let mut records: Vec<(String, i32, String)> = Vec::with_capacity(n);\n        for i in 0..n {\n            records.push((username[i].clone(), timestamp[i], website[i].clone()));\n        }\n        records.sort_by_key(|x| x.1);\n\n        let mut d: HashMap<String, Vec<String>> = HashMap::new();\n        for (user, _, site) in records {\n            d.entry(user).or_default().push(site);\n        }\n\n        let mut cnt: HashMap<(String, String, String), i32> = HashMap::new();\n        for sites in d.values() {\n            let m = sites.len();\n            let mut s: HashSet<(String, String, String)> = HashSet::new();\n            if m > 2 {\n                for i in 0..m - 2 {\n                    for j in i + 1..m - 1 {\n                        for k in j + 1..m {\n                            s.insert((\n                                sites[i].clone(),\n                                sites[j].clone(),\n                                sites[k].clone(),\n                            ));\n                        }\n                    }\n                }\n            }\n            for t in s {\n                *cnt.entry(t).or_insert(0) += 1;\n            }\n        }\n\n        let mut best: Option<((String, String, String), i32)> = None;\n        for (pattern, score) in cnt {\n            match &best {\n                None => best = Some((pattern, score)),\n                Some((best_pattern, best_score)) => {\n                    if score > *best_score\n                        || (score == *best_score && pattern < *best_pattern)\n                    {\n                        best = Some((pattern, score));\n                    }\n                }\n            }\n        }\n\n        match best {\n            Some((pattern, _)) => vec![pattern.0, pattern.1, pattern.2],\n            None => Vec::new(),\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction mostVisitedPattern($username, $timestamp, $website) {\n    $n = count($username);\n    $records = [];\n    for ($i = 0; $i < $n; $i++) {\n        $records[] = [$username[$i], $timestamp[$i], $website[$i]];\n    }\n\n    usort($records, function ($a, $b) {\n        return $a[1] <=> $b[1];\n    });\n\n    $d = [];\n    foreach ($records as $record) {\n        $user = $record[0];\n        $site = $record[2];\n        if (!isset($d[$user])) {\n            $d[$user] = [];\n        }\n        $d[$user][] = $site;\n    }\n\n    $cnt = [];\n    foreach ($d as $sites) {\n        $m = count($sites);\n        $patterns = [];\n        if ($m > 2) {\n            for ($i = 0; $i < $m - 2; $i++) {\n                for ($j = $i + 1; $j < $m - 1; $j++) {\n                    for ($k = $j + 1; $k < $m; $k++) {\n                        $patterns[$sites[$i] . \"\\0\" . $sites[$j] . \"\\0\" . $sites[$k]] = true;\n                    }\n                }\n            }\n        }\n        foreach ($patterns as $pattern => $_) {\n            if (!isset($cnt[$pattern])) {\n                $cnt[$pattern] = 0;\n            }\n            $cnt[$pattern]++;\n        }\n    }\n\n    $bestPattern = \"\";\n    $bestScore = 0;\n    foreach ($cnt as $pattern => $score) {\n        if ($score > $bestScore || ($score == $bestScore && strcmp($pattern, $bestPattern) < 0)) {\n            $bestScore = $score;\n            $bestPattern = $pattern;\n        }\n    }\n\n    return explode(\"\\0\", $bestPattern);\n}"
+  },
+  "javascript": {
+   "solution": "var mostVisitedPattern = function(username, timestamp, website) {\n    const userVisits = new Map();\n    const n = username.length;\n\n    for (let i = 0; i < n; i++) {\n        const user = username[i];\n        if (!userVisits.has(user)) {\n            userVisits.set(user, []);\n        }\n        userVisits.get(user).push({ ts: timestamp[i], site: website[i] });\n    }\n\n    const patternCounts = new Map();\n\n    for (const visits of userVisits.values()) {\n        const m = visits.length;\n        if (m < 3) continue;\n\n        visits.sort((a, b) => a.ts - b.ts);\n        const uniquePatterns = new Set();\n\n        for (let i = 0; i < m - 2; i++) {\n            for (let j = i + 1; j < m - 1; j++) {\n                for (let k = j + 1; k < m; k++) {\n                    const key = `${visits[i].site}\\0${visits[j].site}\\0${visits[k].site}`;\n                    uniquePatterns.add(key);\n                }\n            }\n        }\n\n        for (const key of uniquePatterns) {\n            patternCounts.set(key, (patternCounts.get(key) || 0) + 1);\n        }\n    }\n\n    let bestScore = 0;\n    let bestTuple = null;\n\n    for (const [key, score] of patternCounts.entries()) {\n        const parts = key.split(\"\\0\");\n        if (\n            score > bestScore ||\n            (score === bestScore && compareTuples(parts, bestTuple) < 0)\n        ) {\n            bestScore = score;\n            bestTuple = parts;\n        }\n    }\n\n    return bestTuple || [];\n};\n\nfunction compareTuples(a, b) {\n    if (!b) return -1;\n    for (let i = 0; i < 3; i++) {\n        if (a[i] < b[i]) return -1;\n        if (a[i] > b[i]) return 1;\n    }\n    return 0;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun mostVisitedPattern(username: List<String>, timestamp: List<Int>, website: List<String>): List<String> {\n        val d = mutableMapOf<String, MutableList<Pair<Int, String>>>()\n        val indices = (0 until username.size).sortedBy { timestamp[it] }\n        for (i in indices) {\n            d.getOrPut(username[i]) { mutableListOf() }.add(Pair(timestamp[i], website[i]))\n        }\n\n        val cnt = mutableMapOf<String, Int>()\n        for (sites in d.values) {\n            val m = sites.size\n            val s = mutableSetOf<String>()\n            if (m > 2) {\n                for (i in 0 until m - 2) {\n                    for (j in i + 1 until m - 1) {\n                        for (k in j + 1 until m) {\n                            s.add(sites[i].second + \",\" + sites[j].second + \",\" + sites[k].second)\n                        }\n                    }\n                }\n            }\n            for (t in s) {\n                cnt[t] = (cnt[t] ?: 0) + 1\n            }\n        }\n\n        var mx = 0\n        var best = \"\"\n        for ((key, value) in cnt) {\n            if (value > mx || (value == mx && key < best)) {\n                mx = value\n                best = key\n            }\n        }\n        return best.split(\",\")\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func mostVisitedPattern(username: [String], timestamp: [Int], website: [String]) -> [String] {\n        var d = [String: [(Int, String)]]()\n        let n = username.count\n        var indices = Array(0..<n)\n        indices.sort { timestamp[$0] < timestamp[$1] }\n        for i in indices {\n            let user = username[i]\n            if d[user] == nil {\n                d[user] = []\n            }\n            d[user]!.append((timestamp[i], website[i]))\n        }\n\n        var cnt = [String: Int]()\n        for (_, sites) in d {\n            let m = sites.count\n            var s = Set<String>()\n            if m > 2 {\n                for i in 0..<(m - 2) {\n                    for j in (i + 1)..<(m - 1) {\n                        for k in (j + 1)..<m {\n                            s.insert(\"\\(sites[i].1),\\(sites[j].1),\\(sites[k].1)\")\n                        }\n                    }\n                }\n            }\n            for t in s {\n                cnt[t, default: 0] += 1\n            }\n        }\n\n        var mx = 0\n        var best = \"\"\n        for (key, value) in cnt {\n            if value > mx || (value == mx && key < best) {\n                mx = value\n                best = key\n            }\n        }\n        return best.split(separator: \",\").map(String.init)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/analyze-user-website-visit-pattern",
+ "premium": true,
+ "constraints": [
+  "3 <= username.length <= 50",
+  "1 <= username[i].length <= 10",
+  "timestamp.length == username.length",
+  "1 <= timestamp[i] <= 10^9",
+  "website.length == username.length",
+  "1 <= website[i].length <= 10",
+  "username[i] and website[i] consist of lowercase English letters.",
+  "It is guaranteed that there is at least one user who visited at least three websites.",
+  "All the tuples [username[i], timestamp[i], website[i]] are **unique**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

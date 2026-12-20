@@ -1,0 +1,155 @@
+{
+ "id": 3562,
+ "slug": "maximum-profit-from-trading-stocks-with-discounts",
+ "title": "Maximum Profit from Trading Stocks with Discounts",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Meta"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given an integer `n`, representing the number of employees in a company. Each employee is assigned a unique ID from 1 to `n`, and employee 1 is the CEO, is the direct or indirect boss of every employee. You are given two **1-based** integer arrays, `present` and `future`, each of length `n`, where:\n\n- `present[i]` represents the **current** price at which the `i^th` employee can buy a stock today.\n- `future[i]` represents the **expected** price at which the `i^th` employee can sell the stock tomorrow.\n\nThe company's hierarchy is represented by a 2D integer array `hierarchy`, where `hierarchy[i] = [u_i, v_i]` means that employee `u_i` is the direct boss of employee `v_i`.\n\nAdditionally, you have an integer `budget` representing the total funds available for investment.\n\nHowever, the company has a discount policy: if an employee's direct boss purchases their own stock, then the employee can buy their stock at **half** the original price (`floor(present[v] / 2)`).\n\nReturn the **maximum** profit that can be achieved without exceeding the given budget.\n\n**Constraints:**\n\n- You may buy each stock at most **once**.\n- You **cannot** use any profit earned from future stock prices to fund additional investments and must buy only from `budget`.",
+ "examples": [
+  {
+   "input": "n = 2, present = [1,2], future = [4,3], hierarchy = [[1,2]], budget = 3",
+   "output": "5",
+   "explanation": "Employee 1 buys the stock at price 1 and earns a profit of 4 - 1 = 3. Since Employee 1 is the direct boss of Employee 2, Employee 2 gets a discounted price of floor(2 / 2) = 1. Employee 2 buys the stock at price 1 and earns a profit of 3 - 1 = 2. The total buying cost is 1 + 1 = 2 <= budget. Thus, the maximum total profit achieved is 3 + 2 = 5."
+  },
+  {
+   "input": "n = 2, present = [3,4], future = [5,8], hierarchy = [[1,2]], budget = 4",
+   "output": "4",
+   "explanation": "Employee 2 buys the stock at price 4 and earns a profit of 8 - 4 = 4. Since both employees cannot buy together, the maximum profit is 4."
+  },
+  {
+   "input": "n = 3, present = [4,6,8], future = [7,9,11], hierarchy = [[1,2],[1,3]], budget = 10",
+   "output": "10",
+   "explanation": "Employee 1 buys the stock at price 4 and earns a profit of 7 - 4 = 3. Employee 3 would get a discounted price of floor(8 / 2) = 4 and earns a profit of 11 - 4 = 7. Employee 1 and Employee 3 buy their stocks at a total cost of 4 + 4 = 8 <= budget. Thus, the maximum total profit achieved is 3 + 7 = 10."
+  },
+  {
+   "input": "n = 3, present = [5,2,3], future = [8,5,6], hierarchy = [[1,2],[2,3]], budget = 7",
+   "output": "12",
+   "explanation": "Employee 1 buys the stock at price 5 and earns a profit of 8 - 5 = 3. Employee 2 would get a discounted price of floor(2 / 2) = 1 and earns a profit of 5 - 1 = 4. Employee 3 would get a discounted price of floor(3 / 2) = 1 and earns a profit of 6 - 1 = 5. The total cost becomes 5 + 1 + 1 = 7 <= budget. Thus, the maximum total profit achieved is 3 + 4 + 5 = 12."
+  }
+ ],
+ "functionName": "maxProfit",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "present",
+   "type": "List[int]"
+  },
+  {
+   "name": "future",
+   "type": "List[int]"
+  },
+  {
+   "name": "hierarchy",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "budget",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "2",
+    "present": "[1,2]",
+    "future": "[4,3]",
+    "hierarchy": "[[1,2]]",
+    "budget": "3"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "present": "[3,4]",
+    "future": "[5,8]",
+    "hierarchy": "[[1,2]]",
+    "budget": "4"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "3",
+    "present": "[4,6,8]",
+    "future": "[7,9,11]",
+    "hierarchy": "[[1,2],[1,3]]",
+    "budget": "10"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "3",
+    "present": "[5,2,3]",
+    "future": "[8,5,6]",
+    "hierarchy": "[[1,2],[2,3]]",
+    "budget": "7"
+   },
+   "expected": "12"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_profit(\n        self,\n        n: int,\n        present: list[int],\n        future: list[int],\n        hierarchy: list[list[int]],\n        budget: int,\n    ) -> int:\n        max = lambda a, b: a if a > b else b\n        g = [[] for _ in range(n + 1)]\n        for u, v in hierarchy:\n            g[u].append(v)\n\n        def dfs(u: int):\n            nxt = [[0, 0] for _ in range(budget + 1)]\n            for v in g[u]:\n                fv = dfs(v)\n                for j in range(budget, -1, -1):\n                    for jv in range(j + 1):\n                        for pre in (0, 1):\n                            val = nxt[j - jv][pre] + fv[jv][pre]\n                            if val > nxt[j][pre]:\n                                nxt[j][pre] = val\n\n            f = [[0, 0] for _ in range(budget + 1)]\n            price = future[u - 1]\n\n            for j in range(budget + 1):\n                for pre in (0, 1):\n                    cost = present[u - 1] // (pre + 1)\n                    if j >= cost:\n                        f[j][pre] = max(nxt[j][0], nxt[j - cost][1] + (price - cost))\n                    else:\n                        f[j][pre] = nxt[j][0]\n\n            return f\n\n        return dfs(1)[budget][0]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_profit(\n        self,\n        n: int,\n        present: list[int],\n        future: list[int],\n        hierarchy: list[list[int]],\n        budget: int,\n    ) -> int:\n        max = lambda a, b: a if a > b else b\n        g = [[] for _ in range(n + 1)]\n        for u, v in hierarchy:\n            g[u].append(v)\n\n        def dfs(u: int):\n            nxt = [[0, 0] for _ in range(budget + 1)]\n            for v in g[u]:\n                fv = dfs(v)\n                for j in range(budget, -1, -1):\n                    for jv in range(j + 1):\n                        for pre in (0, 1):\n                            val = nxt[j - jv][pre] + fv[jv][pre]\n                            if val > nxt[j][pre]:\n                                nxt[j][pre] = val\n\n            f = [[0, 0] for _ in range(budget + 1)]\n            price = future[u - 1]\n\n            for j in range(budget + 1):\n                for pre in (0, 1):\n                    cost = present[u - 1] // (pre + 1)\n                    if j >= cost:\n                        f[j][pre] = max(nxt[j][0], nxt[j - cost][1] + (price - cost))\n                    else:\n                        f[j][pre] = nxt[j][0]\n\n            return f\n\n        return dfs(1)[budget][0]"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxProfit(int n, vector<int>& present, vector<int>& future, vector<vector<int>>& hierarchy, int budget) {\n        vector<vector<int>> g(n + 1);\n        for (auto& e : hierarchy) {\n            g[e[0]].push_back(e[1]);\n        }\n\n        auto dfs = [&](const auto& dfs, int u) -> vector<array<int, 2>> {\n            vector<array<int, 2>> nxt(budget + 1);\n            for (int j = 0; j <= budget; j++) nxt[j] = {0, 0};\n\n            for (int v : g[u]) {\n                auto fv = dfs(dfs, v);\n                for (int j = budget; j >= 0; j--) {\n                    for (int jv = 0; jv <= j; jv++) {\n                        for (int pre = 0; pre < 2; pre++) {\n                            int val = nxt[j - jv][pre] + fv[jv][pre];\n                            if (val > nxt[j][pre]) {\n                                nxt[j][pre] = val;\n                            }\n                        }\n                    }\n                }\n            }\n\n            vector<array<int, 2>> f(budget + 1);\n            int price = future[u - 1];\n\n            for (int j = 0; j <= budget; j++) {\n                for (int pre = 0; pre < 2; pre++) {\n                    int cost = present[u - 1] / (pre + 1);\n                    if (j >= cost) {\n                        f[j][pre] = max(nxt[j][0], nxt[j - cost][1] + (price - cost));\n                    } else {\n                        f[j][pre] = nxt[j][0];\n                    }\n                }\n            }\n\n            return f;\n        };\n\n        return dfs(dfs, 1)[budget][0];\n    }\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn max_profit(\n        n: i32,\n        present: Vec<i32>,\n        future: Vec<i32>,\n        hierarchy: Vec<Vec<i32>>,\n        budget: i32,\n    ) -> i32 {\n        let n = n as usize;\n        let budget = budget as usize;\n\n        let mut g = vec![Vec::<usize>::new(); n + 1];\n        for e in hierarchy.iter() {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            g[u].push(v);\n        }\n\n        fn dfs(\n            u: usize,\n            g: &Vec<Vec<usize>>,\n            present: &Vec<i32>,\n            future: &Vec<i32>,\n            budget: usize,\n        ) -> Vec<Vec<i32>> {\n            let mut nxt = vec![vec![0; 2]; budget + 1];\n\n            for &v in g[u].iter() {\n                let fv = dfs(v, g, present, future, budget);\n                for j in (0..=budget).rev() {\n                    for jv in 0..=j {\n                        for pre in 0..2 {\n                            let val = nxt[j - jv][pre] + fv[jv][pre];\n                            if val > nxt[j][pre] {\n                                nxt[j][pre] = val;\n                            }\n                        }\n                    }\n                }\n            }\n\n            let mut f = vec![vec![0; 2]; budget + 1];\n            let price = future[u - 1];\n\n            for j in 0..=budget {\n                for pre in 0..2 {\n                    let cost = present[u - 1] / (pre as i32 + 1);\n                    if j >= cost as usize {\n                        f[j][pre] = nxt[j][0].max(nxt[j - cost as usize][1] + (price - cost));\n                    } else {\n                        f[j][pre] = nxt[j][0];\n                    }\n                }\n            }\n\n            f\n        }\n\n        dfs(1, &g, &present, &future, budget)[budget][0]\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxProfit($n, $present, $future, $hierarchy, $budget) {\n    $g = array_fill(0, $n + 1, []);\n    foreach ($hierarchy as $e) {\n        $g[$e[0]][] = $e[1];\n    }\n\n    $dfs = function ($u) use (&$dfs, &$g, $present, $future, $budget) {\n        $nxt = [];\n        for ($i = 0; $i <= $budget; $i++) {\n            $nxt[$i] = [0, 0];\n        }\n\n        foreach ($g[$u] as $v) {\n            $fv = $dfs($v);\n            for ($j = $budget; $j >= 0; $j--) {\n                for ($jv = 0; $jv <= $j; $jv++) {\n                    for ($pre = 0; $pre < 2; $pre++) {\n                        $val = $nxt[$j - $jv][$pre] + $fv[$jv][$pre];\n                        if ($val > $nxt[$j][$pre]) {\n                            $nxt[$j][$pre] = $val;\n                        }\n                    }\n                }\n            }\n        }\n\n        $f = [];\n        for ($i = 0; $i <= $budget; $i++) {\n            $f[$i] = [0, 0];\n        }\n\n        $price = $future[$u - 1];\n\n        for ($j = 0; $j <= $budget; $j++) {\n            for ($pre = 0; $pre < 2; $pre++) {\n                $cost = intdiv($present[$u - 1], $pre + 1);\n                if ($j >= $cost) {\n                    $a = $nxt[$j][0];\n                    $b = $nxt[$j - $cost][1] + ($price - $cost);\n                    $f[$j][$pre] = $a > $b ? $a : $b;\n                } else {\n                    $f[$j][$pre] = $nxt[$j][0];\n                }\n            }\n        }\n\n        return $f;\n    };\n\n    $ans = $dfs(1);\n    return $ans[$budget][0];\n}"
+  },
+  "ruby": {
+   "solution": "def max_profit(n, present, future, hierarchy, budget)\n  g = Array.new(n + 1) { [] }\n  hierarchy.each do |u, v|\n    g[u] << v\n  end\n\n  dfs = nil\n  dfs = lambda do |u|\n    nxt = Array.new(budget + 1) { [0, 0] }\n\n    g[u].each do |v|\n      fv = dfs.call(v)\n      (budget).downto(0) do |j|\n        (0..j).each do |jv|\n          2.times do |pre|\n            val = nxt[j - jv][pre] + fv[jv][pre]\n            nxt[j][pre] = val if val > nxt[j][pre]\n          end\n        end\n      end\n    end\n\n    f = Array.new(budget + 1) { [0, 0] }\n    price = future[u - 1]\n\n    (0..budget).each do |j|\n      2.times do |pre|\n        cost = present[u - 1] / (pre + 1)\n        if j >= cost\n          a = nxt[j][0]\n          b = nxt[j - cost][1] + (price - cost)\n          f[j][pre] = b > a ? b : a\n        else\n          f[j][pre] = nxt[j][0]\n        end\n      end\n    end\n\n    f\n  end\n\n  dfs.call(1)[budget][0]\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private List<Integer>[] g;\n    private int[] present;\n    private int[] future;\n    private int budget;\n\n    public int maxProfit(int n, int[] present, int[] future, int[][] hierarchy, int budget) {\n        this.present = present;\n        this.future = future;\n        this.budget = budget;\n\n        g = new ArrayList[n + 1];\n        Arrays.setAll(g, k -> new ArrayList<>());\n\n        for (int[] e : hierarchy) {\n            g[e[0]].add(e[1]);\n        }\n\n        return dfs(1)[budget][0];\n    }\n\n    private int[][] dfs(int u) {\n        int[][] nxt = new int[budget + 1][2];\n\n        for (int v : g[u]) {\n            int[][] fv = dfs(v);\n            for (int j = budget; j >= 0; j--) {\n                for (int jv = 0; jv <= j; jv++) {\n                    for (int pre = 0; pre < 2; pre++) {\n                        int val = nxt[j - jv][pre] + fv[jv][pre];\n                        if (val > nxt[j][pre]) {\n                            nxt[j][pre] = val;\n                        }\n                    }\n                }\n            }\n        }\n\n        int[][] f = new int[budget + 1][2];\n        int price = future[u - 1];\n\n        for (int j = 0; j <= budget; j++) {\n            for (int pre = 0; pre < 2; pre++) {\n                int cost = present[u - 1] / (pre + 1);\n                if (j >= cost) {\n                    f[j][pre] = Math.max(nxt[j][0], nxt[j - cost][1] + (price - cost));\n                } else {\n                    f[j][pre] = nxt[j][0];\n                }\n            }\n        }\n\n        return f;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function maxProfit(n, present, future, hierarchy, budget) {\n    const g = Array.from({ length: n + 1 }, () => []);\n    for (const [u, v] of hierarchy) {\n        g[u].push(v);\n    }\n    const dfs = (u) => {\n        const nxt = Array.from({ length: budget + 1 }, () => [0, 0]);\n        for (const v of g[u]) {\n            const fv = dfs(v);\n            for (let j = budget; j >= 0; j--) {\n                for (let jv = 0; jv <= j; jv++) {\n                    for (let pre = 0; pre < 2; pre++) {\n                        nxt[j][pre] = Math.max(nxt[j][pre], nxt[j - jv][pre] + fv[jv][pre]);\n                    }\n                }\n            }\n        }\n        const f = Array.from({ length: budget + 1 }, () => [0, 0]);\n        const price = future[u - 1];\n        for (let j = 0; j <= budget; j++) {\n            for (let pre = 0; pre < 2; pre++) {\n                const cost = Math.floor(present[u - 1] / (pre + 1));\n                if (j >= cost) {\n                    const profitIfBuy = nxt[j - cost][1] + (price - cost);\n                    f[j][pre] = Math.max(nxt[j][0], profitIfBuy);\n                }\n                else {\n                    f[j][pre] = nxt[j][0];\n                }\n            }\n        }\n        return f;\n    };\n    return dfs(1)[budget][0];\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int* to;\n    int size;\n    int cap;\n} AdjList;\n\nstatic int max_int(int a, int b) {\n    return a > b ? a : b;\n}\n\nstatic int** alloc_dp(int rows, int cols) {\n    int** dp = (int**)malloc((size_t)rows * sizeof(int*));\n    for (int i = 0; i < rows; i++) {\n        dp[i] = (int*)calloc((size_t)cols, sizeof(int));\n    }\n    return dp;\n}\n\nstatic void free_dp(int** dp, int rows) {\n    if (!dp) return;\n    for (int i = 0; i < rows; i++) {\n        free(dp[i]);\n    }\n    free(dp);\n}\n\nstatic int** dfs_profit(\n    int u,\n    AdjList* g,\n    const int* present,\n    const int* future,\n    int budget\n) {\n    int cols = 2;\n    int rows = budget + 1;\n    int** nxt = alloc_dp(rows, cols);\n\n    for (int idx = 0; idx < g[u].size; idx++) {\n        int v = g[u].to[idx];\n        int** fv = dfs_profit(v, g, present, future, budget);\n\n        for (int j = budget; j >= 0; j--) {\n            for (int jv = 0; jv <= j; jv++) {\n                for (int pre = 0; pre < 2; pre++) {\n                    long long val = (long long)nxt[j - jv][pre] + (long long)fv[jv][pre];\n                    if (val > (long long)nxt[j][pre]) {\n                        nxt[j][pre] = (int)val;\n                    }\n                }\n            }\n        }\n\n        free_dp(fv, rows);\n    }\n\n    int** f = alloc_dp(rows, cols);\n    int price = future[u - 1];\n\n    for (int j = 0; j <= budget; j++) {\n        for (int pre = 0; pre < 2; pre++) {\n            int cost = present[u - 1] / (pre + 1);\n            if (j >= cost) {\n                int take = nxt[j - cost][1] + (price - cost);\n                f[j][pre] = max_int(nxt[j][0], take);\n            } else {\n                f[j][pre] = nxt[j][0];\n            }\n        }\n    }\n\n    free_dp(nxt, rows);\n    return f;\n}\n\nint maxProfit(int n, int* present, int presentSize, int* future, int futureSize, int** hierarchy, int hierarchySize, int* hierarchyColSize, int budget) {\n    (void)presentSize;\n    (void)futureSize;\n    (void)hierarchyColSize;\n\n    AdjList* g = (AdjList*)calloc((size_t)(n + 1), sizeof(AdjList));\n    for (int i = 0; i < hierarchySize; i++) {\n        int u = hierarchy[i][0];\n        int v = hierarchy[i][1];\n        if (g[u].size == g[u].cap) {\n            int new_cap = g[u].cap == 0 ? 4 : g[u].cap * 2;\n            g[u].to = (int*)realloc(g[u].to, (size_t)new_cap * sizeof(int));\n            g[u].cap = new_cap;\n        }\n        g[u].to[g[u].size++] = v;\n    }\n\n    int** root_dp = dfs_profit(1, g, present, future, budget);\n    int ans = root_dp[budget][0];\n    free_dp(root_dp, budget + 1);\n\n    for (int i = 0; i <= n; i++) {\n        free(g[i].to);\n    }\n    free(g);\n\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var g: Array<MutableList<Int>>\n    private lateinit var present: IntArray\n    private lateinit var future: IntArray\n    private var budget: Int = 0\n\n    fun maxProfit(n: Int, present: List<Int>, future: List<Int>, hierarchy: List<List<Int>>, budget: Int): Int {\n        this.present = IntArray(n) { present[it] }\n        this.future = IntArray(n) { future[it] }\n        this.budget = budget\n\n        g = Array(n + 1) { mutableListOf<Int>() }\n        for (e in hierarchy) {\n            g[e[0]].add(e[1])\n        }\n\n        return dfs(1)[budget][0]\n    }\n\n    private fun dfs(u: Int): Array<IntArray> {\n        val nxt = Array(budget + 1) { IntArray(2) }\n\n        for (v in g[u]) {\n            val fv = dfs(v)\n            for (j in budget downTo 0) {\n                for (jv in 0..j) {\n                    for (pre in 0..1) {\n                        val val_ = nxt[j - jv][pre] + fv[jv][pre]\n                        if (val_ > nxt[j][pre]) {\n                            nxt[j][pre] = val_\n                        }\n                    }\n                }\n            }\n        }\n\n        val f = Array(budget + 1) { IntArray(2) }\n        val price = future[u - 1]\n\n        for (j in 0..budget) {\n            for (pre in 0..1) {\n                val cost = present[u - 1] / (pre + 1)\n                if (j >= cost) {\n                    f[j][pre] = maxOf(nxt[j][0], nxt[j - cost][1] + (price - cost))\n                } else {\n                    f[j][pre] = nxt[j][0]\n                }\n            }\n        }\n\n        return f\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var g: [[Int]] = []\n    private var present: [Int] = []\n    private var future: [Int] = []\n    private var budget: Int = 0\n\n    func maxProfit(n: Int, present: [Int], future: [Int], hierarchy: [[Int]], budget: Int) -> Int {\n        self.present = present\n        self.future = future\n        self.budget = budget\n\n        g = Array(repeating: [], count: n + 1)\n        for e in hierarchy {\n            g[e[0]].append(e[1])\n        }\n\n        return dfs(1)[budget][0]\n    }\n\n    private func dfs(_ u: Int) -> [[Int]] {\n        var nxt = Array(repeating: [0, 0], count: budget + 1)\n\n        for v in g[u] {\n            let fv = dfs(v)\n            for j in stride(from: budget, through: 0, by: -1) {\n                for jv in 0...j {\n                    for pre in 0..<2 {\n                        let val = nxt[j - jv][pre] + fv[jv][pre]\n                        if val > nxt[j][pre] {\n                            nxt[j][pre] = val\n                        }\n                    }\n                }\n            }\n        }\n\n        var f = Array(repeating: [0, 0], count: budget + 1)\n        let price = future[u - 1]\n\n        for j in 0...budget {\n            for pre in 0..<2 {\n                let cost = present[u - 1] / (pre + 1)\n                if j >= cost {\n                    f[j][pre] = Swift.max(nxt[j][0], nxt[j - cost][1] + (price - cost))\n                } else {\n                    f[j][pre] = nxt[j][0]\n                }\n            }\n        }\n\n        return f\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Array",
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-profit-from-trading-stocks-with-discounts",
+ "premium": false,
+ "constraints": [
+  "You may buy each stock at most **once**.",
+  "You **cannot** use any profit earned from future stock prices to fund additional investments and must buy only from budget."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,1326 @@
+{
+ "id": 3237,
+ "slug": "alt-and-tab-simulation",
+ "title": "Alt and Tab Simulation",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "There are `n` windows open numbered from `1` to `n`, we want to simulate using alt + tab to navigate between the windows.\n\nYou are given an array `windows` which contains the initial order of the windows (the first element is at the top and the last one is at the bottom).\n\nYou are also given an array `queries` where for each query, the window `queries[i]` is brought to the top.\n\nReturn the final state of the array `windows`.\n\n**Constraints:**\n\n- `1 <= n == windows.length <= 10^5`\n- `windows` is a permutation of `[1, n]`.\n- `1 <= queries.length <= 10^5`\n- `1 <= queries[i] <= n`",
+ "examples": [
+  {
+   "input": "windows = [1,2,3], queries = [3,3,2]",
+   "output": "[2,3,1]",
+   "explanation": "Initial order: [1,2,3] After the first query: [3,1,2] After the second query: [3,1,2] After the last query: [2,3,1]"
+  },
+  {
+   "input": "windows = [1,4,2,3], queries = [4,1,3]",
+   "output": "[3,1,4,2]",
+   "explanation": "Initial order: [1,4,2,3] After the first query: [4,1,2,3] After the second query: [1,4,2,3] After the last query: [3,1,4,2]"
+  }
+ ],
+ "functionName": "simulationResult",
+ "params": [
+  {
+   "name": "windows",
+   "type": "List[int]"
+  },
+  {
+   "name": "queries",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "windows": "[1,2,3]",
+    "queries": "[3,3,2]"
+   },
+   "expected": "[2, 3, 1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "windows": "[1,4,2,3]",
+    "queries": "[4,1,3]"
+   },
+   "expected": "[3, 1, 4, 2]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "windows": "[1,0,2]",
+    "queries": "[3,2,1,2]"
+   },
+   "expected": "[2, 1, 3, 0]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1,1,1,1,1,1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "windows": "[1,2,3,6,5,0,4]",
+    "queries": "[3,7,7,2,2,4]"
+   },
+   "expected": "[4, 2, 7, 3, 1, 6, 5, 0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2]"
+   },
+   "expected": "[2, 0, 1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,2,1,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "windows": "[2,1,3,0]",
+    "queries": "[3,4,2,1,2,2,2,1]"
+   },
+   "expected": "[1, 2, 4, 3, 0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "windows": "[1,2,0]",
+    "queries": "[3,1,3,2,2,2]"
+   },
+   "expected": "[2, 3, 1, 0]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "windows": "[0,4,3,2,1]",
+    "queries": "[5]"
+   },
+   "expected": "[5, 0, 4, 3, 2, 1]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1,1,1,1,1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "windows": "[0,2,4,1,6,3,5]",
+    "queries": "[2,5,2,2,2,3,5]"
+   },
+   "expected": "[5, 3, 2, 0, 4, 1, 6]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "windows": "[1,6,3,4,2,0,5]",
+    "queries": "[5,4,6,1,7,3,4]"
+   },
+   "expected": "[4, 3, 7, 1, 6, 5, 2, 0]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,2,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "windows": "[1,2,3,0]",
+    "queries": "[1,3,4]"
+   },
+   "expected": "[4, 3, 1, 2, 0]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "windows": "[0,6,5,2,3,4,1]",
+    "queries": "[4,2,6,6,7,5,5]"
+   },
+   "expected": "[5, 7, 6, 2, 4, 0, 3, 1]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "windows": "[4,2,0,1,7,5,6,3]",
+    "queries": "[8,8,1,1,1,1,1,1]"
+   },
+   "expected": "[1, 8, 4, 2, 0, 7, 5, 6, 3]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,2,2,1,1,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "windows": "[2,1,3,0]",
+    "queries": "[4,4]"
+   },
+   "expected": "[4, 2, 1, 3, 0]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "windows": "[2,1,3,4,0]",
+    "queries": "[1,2,5,5,3,4,2]"
+   },
+   "expected": "[2, 4, 3, 5, 1, 0]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "windows": "[3,2,0,1,5,4]",
+    "queries": "[4,6,5,1,1,6,3]"
+   },
+   "expected": "[3, 6, 1, 5, 4, 2, 0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "windows": "[1,0,2]",
+    "queries": "[1,1,3,2,2,1]"
+   },
+   "expected": "[1, 2, 3, 0]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "windows": "[3,0,5,2,1,4]",
+    "queries": "[1,1,5]"
+   },
+   "expected": "[5, 1, 3, 0, 2, 4]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,1,1,1,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "windows": "[4,2,6,5,7,1,3,0]",
+    "queries": "[8,6,4,6,8,7,2,5]"
+   },
+   "expected": "[5, 2, 7, 8, 6, 4, 1, 3, 0]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "windows": "[3,4,1,2,0]",
+    "queries": "[4,4]"
+   },
+   "expected": "[4, 3, 1, 2, 0]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "windows": "[4,5,1,6,3,7,0,2]",
+    "queries": "[3,8,8]"
+   },
+   "expected": "[8, 3, 4, 5, 1, 6, 7, 0, 2]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "windows": "[5,0,1,2,4,3]",
+    "queries": "[3,2,1,3,4,2]"
+   },
+   "expected": "[2, 4, 3, 1, 5, 0]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "windows": "[0,7,5,4,1,6,2,3]",
+    "queries": "[1,1,8,1,8,1,1,1]"
+   },
+   "expected": "[1, 8, 0, 7, 5, 4, 6, 2, 3]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "windows": "[5,1,4,0,2,3]",
+    "queries": "[3,5,6,2,4]"
+   },
+   "expected": "[4, 2, 6, 5, 3, 1, 0]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "windows": "[2,0,5,4,1,3]",
+    "queries": "[1,2,5,6]"
+   },
+   "expected": "[6, 5, 2, 1, 0, 4, 3]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "windows": "[2,5,1,4,0,3]",
+    "queries": "[3,3,6,4,2,5]"
+   },
+   "expected": "[5, 2, 4, 6, 3, 1, 0]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "windows": "[2,5,4,1,3,0]",
+    "queries": "[6,3]"
+   },
+   "expected": "[3, 6, 2, 5, 4, 1, 0]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "windows": "[4,3,7,5,0,1,2,6]",
+    "queries": "[6,4,2,3]"
+   },
+   "expected": "[3, 2, 4, 6, 7, 5, 0, 1]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,1,2,2,1,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "windows": "[1,4,5,0,2,3,6]",
+    "queries": "[4,6,4,7,1]"
+   },
+   "expected": "[1, 7, 4, 6, 5, 0, 2, 3]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "windows": "[5,2,6,0,1,3,4,7]",
+    "queries": "[5,1,5,1,3,3,7]"
+   },
+   "expected": "[7, 3, 1, 5, 2, 6, 0, 4]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "windows": "[2,1,7,4,0,5,3,6]",
+    "queries": "[1,1,8,1,1,1,8,8]"
+   },
+   "expected": "[8, 1, 2, 7, 4, 0, 5, 3, 6]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "windows": "[3,2,1,4,0]",
+    "queries": "[5,3,4,1,4,5,5]"
+   },
+   "expected": "[5, 4, 1, 3, 2, 0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "windows": "[3,4,1,2,0]",
+    "queries": "[4,2]"
+   },
+   "expected": "[2, 4, 3, 1, 0]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "windows": "[3,2,0,4,1]",
+    "queries": "[5]"
+   },
+   "expected": "[5, 3, 2, 0, 4, 1]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "windows": "[6,4,5,2,1,0,3]",
+    "queries": "[5,6,7,3,5,5,7]"
+   },
+   "expected": "[7, 5, 3, 6, 4, 2, 1, 0]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1,1,1,1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "windows": "[3,2,1,4,0]",
+    "queries": "[3,3]"
+   },
+   "expected": "[3, 2, 1, 4, 0]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "windows": "[0,6,4,1,2,7,5,3]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 0, 6, 4, 2, 7, 5, 3]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "windows": "[1,0,2]",
+    "queries": "[2,1,3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "windows": "[3,2,4,0,1]",
+    "queries": "[4,1,4,2,5,1,5]"
+   },
+   "expected": "[5, 1, 2, 4, 3, 0]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[1,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,1,2,2,2,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "windows": "[3,4,1,2,0,5,6,7]",
+    "queries": "[8,8,8,1,8,8,8,8]"
+   },
+   "expected": "[8, 1, 3, 4, 2, 0, 5, 6, 7]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "windows": "[5,1,3,4,0,2]",
+    "queries": "[4]"
+   },
+   "expected": "[4, 5, 1, 3, 0, 2]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "windows": "[0,4,1,5,3,2]",
+    "queries": "[1,2,4,3]"
+   },
+   "expected": "[3, 4, 2, 1, 0, 5]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "windows": "[2,0,1]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "windows": "[4,2,1,5,3,0]",
+    "queries": "[5,3]"
+   },
+   "expected": "[3, 5, 4, 2, 1, 0]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "windows": "[5,3,1,0,4,6,2]",
+    "queries": "[6]"
+   },
+   "expected": "[6, 5, 3, 1, 0, 4, 2]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "windows": "[1,0,5,2,4,3]",
+    "queries": "[6,3,1,6,3]"
+   },
+   "expected": "[3, 6, 1, 0, 5, 2, 4]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "windows": "[1,3,0,4,2]",
+    "queries": "[1,1,4,3]"
+   },
+   "expected": "[3, 4, 1, 0, 2]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "windows": "[3,1,5,0,2,6,4]",
+    "queries": "[6,4,4,2,2,3,2]"
+   },
+   "expected": "[2, 3, 4, 6, 1, 5, 0]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "windows": "[4,1,2,3,0]",
+    "queries": "[2,4]"
+   },
+   "expected": "[4, 2, 1, 3, 0]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2,1,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "windows": "[2,4,5,1,3,0]",
+    "queries": "[6]"
+   },
+   "expected": "[6, 2, 4, 5, 1, 3, 0]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "windows": "[1,2,3,0]",
+    "queries": "[2]"
+   },
+   "expected": "[2, 1, 3, 0]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "windows": "[4,5,3,0,1,2]",
+    "queries": "[1,5]"
+   },
+   "expected": "[5, 1, 4, 3, 0, 2]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "windows": "[0,2,3,4,1]",
+    "queries": "[5,1,4,1,1]"
+   },
+   "expected": "[1, 4, 5, 0, 2, 3]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2,2,2,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "windows": "[2,5,0,4,6,1,3]",
+    "queries": "[2,2,7,3,3,4,2,5]"
+   },
+   "expected": "[5, 2, 4, 3, 7, 0, 6, 1]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "windows": "[6,3,4,1,5,0,2]",
+    "queries": "[4,4,7,1,3]"
+   },
+   "expected": "[3, 1, 7, 4, 6, 5, 0, 2]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "windows": "[0,2,1]",
+    "queries": "[3,1,3,1]"
+   },
+   "expected": "[1, 3, 0, 2]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "windows": "[7,3,0,5,4,1,6,2]",
+    "queries": "[8]"
+   },
+   "expected": "[8, 7, 3, 0, 5, 4, 1, 6, 2]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "windows": "[3,4,1,7,6,0,5,2]",
+    "queries": "[2]"
+   },
+   "expected": "[2, 3, 4, 1, 7, 6, 0, 5]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "windows": "[1,5,4,2,3,0]",
+    "queries": "[6]"
+   },
+   "expected": "[6, 1, 5, 4, 2, 3, 0]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,2,1,2,1,1,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "windows": "[5,4,6,0,7,1,3,2]",
+    "queries": "[6,4,1]"
+   },
+   "expected": "[1, 4, 6, 5, 0, 7, 3, 2]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "windows": "[2,1,3,0]",
+    "queries": "[4,4,2,4,3,2]"
+   },
+   "expected": "[2, 3, 4, 1, 0]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "windows": "[6,5,4,3,0,7,2,1]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 6, 5, 4, 3, 0, 7, 2]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,1,1,1,1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "windows": "[5,1,2,3,0,4,6]",
+    "queries": "[4,3,7,3]"
+   },
+   "expected": "[3, 7, 4, 5, 1, 2, 0, 6]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,2,2,2,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "windows": "[3,6,0,5,4,2,7,1]",
+    "queries": "[2,7,6,4,3,5]"
+   },
+   "expected": "[5, 3, 4, 6, 7, 2, 0, 1]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "windows": "[0,3,1,4,2]",
+    "queries": "[5,5,2,5,2,2]"
+   },
+   "expected": "[2, 5, 0, 3, 1, 4]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "windows": "[3,4,0,6,2,5,1,7]",
+    "queries": "[7,7,7,7]"
+   },
+   "expected": "[7, 3, 4, 0, 6, 2, 5, 1]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "windows": "[2,1,7,4,3,5,6,0]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 2, 7, 4, 3, 5, 6, 0]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "windows": "[2,1,3,4,5,0,6]",
+    "queries": "[5,2,7,2,2,6,7]"
+   },
+   "expected": "[7, 6, 2, 5, 1, 3, 4, 0]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[1,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "windows": "[0,1,3,4,2]",
+    "queries": "[5]"
+   },
+   "expected": "[5, 0, 1, 3, 4, 2]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "windows": "[6,4,3,5,2,0,1]",
+    "queries": "[2]"
+   },
+   "expected": "[2, 6, 4, 3, 5, 0, 1]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,2,2,2,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "windows": "[5,2,0,1,7,4,6,3]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 5, 2, 0, 7, 4, 6, 3]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "windows": "[0,1,7,5,3,2,4,6]",
+    "queries": "[6,4]"
+   },
+   "expected": "[4, 6, 0, 1, 7, 5, 3, 2]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "windows": "[0,1,4,2,5,3,6]",
+    "queries": "[2,7,7]"
+   },
+   "expected": "[7, 2, 0, 1, 4, 5, 3, 6]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,1,1,2,1,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "windows": "[0,2,1]",
+    "queries": "[3,2,3,3,3,1,1]"
+   },
+   "expected": "[1, 3, 2, 0]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "windows": "[2,1,0,3]",
+    "queries": "[2,3,4]"
+   },
+   "expected": "[4, 3, 2, 1, 0]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "windows": "[2,1,3,0,4]",
+    "queries": "[4,3,4,2,4,1]"
+   },
+   "expected": "[1, 4, 2, 3, 0]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "windows": "[3,1,4,5,6,0,2,7]",
+    "queries": "[8,8,8,1,8,8,1,1]"
+   },
+   "expected": "[1, 8, 3, 4, 5, 6, 0, 2, 7]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "windows": "[1,0,2,3]",
+    "queries": "[3,1,2,1]"
+   },
+   "expected": "[1, 2, 3, 0]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "windows": "[3,2,0,1]",
+    "queries": "[2,2,2,4,2,3]"
+   },
+   "expected": "[3, 2, 4, 0, 1]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "windows": "[3,5,4,1,0,2]",
+    "queries": "[5,4,3,1,2,3,5,3]"
+   },
+   "expected": "[3, 5, 2, 1, 4, 0]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "windows": "[0,2,1]",
+    "queries": "[2,2]"
+   },
+   "expected": "[2, 0, 1]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "windows": "[1,3,4,2,0,6,7,5]",
+    "queries": "[8,8,1,1,1,1,1,1]"
+   },
+   "expected": "[1, 8, 3, 4, 2, 0, 6, 7, 5]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "windows": "[3,2,5,0,6,4,1,7]",
+    "queries": "[8,1,5,1,6]"
+   },
+   "expected": "[6, 1, 5, 8, 3, 2, 0, 4, 7]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2,1,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "windows": "[1,4,0,7,2,3,6,5]",
+    "queries": "[8,3,6,7,7,7,5,2]"
+   },
+   "expected": "[2, 5, 7, 6, 3, 8, 1, 4, 0]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "windows": "[0,2,1]",
+    "queries": "[2,1,2,3,1,3,3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "windows": "[2,1,3,6,5,0,7,4]",
+    "queries": "[5,4,6,3]"
+   },
+   "expected": "[3, 6, 4, 5, 2, 1, 0, 7]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "windows": "[7,3,1,0,5,4,6,2]",
+    "queries": "[1,1,8,1,1,8,8,8]"
+   },
+   "expected": "[8, 1, 7, 3, 0, 5, 4, 6, 2]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "windows": "[1,2,4,0,3,5]",
+    "queries": "[6,4,4,1,3,4,2]"
+   },
+   "expected": "[2, 4, 3, 1, 6, 0, 5]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "windows": "[3,0,1,2]",
+    "queries": "[1,1,2,1,2]"
+   },
+   "expected": "[2, 1, 3, 0]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "windows": "[3,1,2,0]",
+    "queries": "[4,3,4,1,4,2,4,3]"
+   },
+   "expected": "[3, 4, 2, 1, 0]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "windows": "[1,5,0,2,4,6,3]",
+    "queries": "[4]"
+   },
+   "expected": "[4, 1, 5, 0, 2, 6, 3]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "windows": "[0,4,1,2,3]",
+    "queries": "[4,4]"
+   },
+   "expected": "[4, 0, 1, 2, 3]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "windows": "[1,0,2,3]",
+    "queries": "[3,4,2,2,4,3,4]"
+   },
+   "expected": "[4, 3, 2, 1, 0]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "windows": "[3,4,2,0,6,1,5]",
+    "queries": "[3,1,4,2,3]"
+   },
+   "expected": "[3, 2, 4, 1, 0, 6, 5]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "windows": "[1,3,0,2]",
+    "queries": "[3,3,3,3,3,1,2]"
+   },
+   "expected": "[2, 1, 3, 0]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "windows": "[0,3,2,1]",
+    "queries": "[2,3,2]"
+   },
+   "expected": "[2, 3, 0, 1]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "windows": "[5,0,7,6,4,1,2,3]",
+    "queries": "[8]"
+   },
+   "expected": "[8, 5, 0, 7, 6, 4, 1, 2, 3]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "windows": "[0,4,2,1,3]",
+    "queries": "[3,1]"
+   },
+   "expected": "[1, 3, 0, 4, 2]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "windows": "[2,0,4,3,1]",
+    "queries": "[1,1,2,4,1,4]"
+   },
+   "expected": "[4, 1, 2, 0, 3]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2,1,2]"
+   },
+   "expected": "[2, 1, 0]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "windows": "[2,0,1]",
+    "queries": "[2,2,1,3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "windows": "[0]",
+    "queries": "[1,1,1,1,1]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "windows": "[1,4,0,2,3]",
+    "queries": "[2,3,1,4,3,3,4,2]"
+   },
+   "expected": "[2, 4, 3, 1, 0]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "windows": "[0,3,6,7,1,4,5,2]",
+    "queries": "[7]"
+   },
+   "expected": "[7, 0, 3, 6, 1, 4, 5, 2]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "windows": "[1,0,2,4,3]",
+    "queries": "[4]"
+   },
+   "expected": "[4, 1, 0, 2, 3]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "windows": "[1,4,3,6,5,0,2]",
+    "queries": "[3,5,5,5,1]"
+   },
+   "expected": "[1, 5, 3, 4, 6, 0, 2]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "windows": "[6,5,0,1,2,4,3]",
+    "queries": "[5,7,1]"
+   },
+   "expected": "[1, 7, 5, 6, 0, 2, 4, 3]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[1,2,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "windows": "[1,4,2,6,0,7,3,5]",
+    "queries": "[8,8,1,8,1,1,8,1]"
+   },
+   "expected": "[1, 8, 4, 2, 6, 0, 7, 3, 5]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "windows": "[4,1,3,0,2,5]",
+    "queries": "[2,6,5,5,3,4,4]"
+   },
+   "expected": "[4, 3, 5, 6, 2, 1, 0]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "windows": "[1,2,0]",
+    "queries": "[1,1,3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,2,2,1,1,2,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "windows": "[0,2,1]",
+    "queries": "[3,2,1,2,2,1,1,3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "windows": "[6,3,1,4,2,5,0,7]",
+    "queries": "[8]"
+   },
+   "expected": "[8, 6, 3, 1, 4, 2, 5, 0, 7]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "windows": "[1,2,6,0,7,3,5,4]",
+    "queries": "[8]"
+   },
+   "expected": "[8, 1, 2, 6, 0, 7, 3, 5, 4]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "windows": "[0,1]",
+    "queries": "[2,2,1,2,1,1,2,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "windows": "[1,0,2]",
+    "queries": "[1,3,2,2,1,1]"
+   },
+   "expected": "[1, 2, 3, 0]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "windows": "[1,2,0]",
+    "queries": "[1,1,2,3,1]"
+   },
+   "expected": "[1, 3, 2, 0]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "windows": "[1,6,3,7,5,4,2,0]",
+    "queries": "[7,6,7,1,2]"
+   },
+   "expected": "[2, 1, 7, 6, 3, 5, 4, 0]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "windows": "[3,5,0,4,1,2]",
+    "queries": "[2,2,3,4,6,1,4]"
+   },
+   "expected": "[4, 1, 6, 3, 2, 5, 0]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "windows": "[6,3,5,2,0,4,7,1]",
+    "queries": "[8,1,1,1,1,1,8,8]"
+   },
+   "expected": "[8, 1, 6, 3, 5, 2, 0, 4, 7]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "windows": "[1,2,0]",
+    "queries": "[3]"
+   },
+   "expected": "[3, 1, 2, 0]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "windows": "[3,0,1,2]",
+    "queries": "[4,2,1,3,4,1,3,1]"
+   },
+   "expected": "[1, 3, 4, 2, 0]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "windows": "[3,2,1,4,0]",
+    "queries": "[1,3]"
+   },
+   "expected": "[3, 1, 2, 4, 0]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "windows": "[1,0]",
+    "queries": "[2,2,1,1,1]"
+   },
+   "expected": "[1, 2, 0]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "windows": "[0,4,3,1,2,5]",
+    "queries": "[6,2,5,4,4]"
+   },
+   "expected": "[4, 5, 2, 6, 0, 3, 1]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "windows": "[4,1,2,0,3,6,5]",
+    "queries": "[1,5]"
+   },
+   "expected": "[5, 1, 4, 2, 0, 3, 6]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "windows": "[4,1,2,3,5,7,0,6]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 4, 2, 3, 5, 7, 0, 6]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "windows": "[4,2,0,3,1]",
+    "queries": "[3,1,3,1,3,3,5]"
+   },
+   "expected": "[5, 3, 1, 4, 2, 0]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "windows": "[2,3,4,0,1]",
+    "queries": "[1,3]"
+   },
+   "expected": "[3, 1, 2, 4, 0]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "windows": "[1,5,3,6,2,7,4,0]",
+    "queries": "[1]"
+   },
+   "expected": "[1, 5, 3, 6, 2, 7, 4, 0]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "windows": "[1,7,5,6,3,4,0,2]",
+    "queries": "[4,5,3]"
+   },
+   "expected": "[3, 5, 4, 1, 7, 6, 0, 2]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def simulation_result(self, windows: list[int], queries: list[int]) -> list[int]:\n        s = set()\n        ans = []\n        for q in queries[::-1]:\n            if q not in s:\n                ans.append(q)\n                s.add(q)\n        for w in windows:\n            if w not in s:\n                ans.append(w)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def simulation_result(self, windows: list[int], queries: list[int]) -> list[int]:\n        s = set()\n        ans = []\n        for q in queries[::-1]:\n            if q not in s:\n                ans.append(q)\n                s.add(q)\n        for w in windows:\n            if w not in s:\n                ans.append(w)\n        return ans"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> simulationResult(vector<int>& windows, vector<int>& queries) {\n        int n = windows.size();\n        vector<bool> s(n + 1);\n        vector<int> ans;\n        for (int i = queries.size() - 1; ~i; --i) {\n            int q = queries[i];\n            if (!s[q]) {\n                s[q] = true;\n                ans.push_back(q);\n            }\n        }\n        for (int w : windows) {\n            if (!s[w]) {\n                ans.push_back(w);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func simulationResult(windows []int, queries []int) (ans []int) {\n\tn := len(windows)\n\ts := make([]bool, n+1)\n\tfor i := len(queries) - 1; i >= 0; i-- {\n\t\tq := queries[i]\n\t\tif !s[q] {\n\t\t\ts[q] = true\n\t\t\tans = append(ans, q)\n\t\t}\n\t}\n\tfor _, w := range windows {\n\t\tif !s[w] {\n\t\t\tans = append(ans, w)\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function simulationResult(windows: number[], queries: number[]): number[] {\n    const n = windows.length;\n    const s: boolean[] = Array(n + 1).fill(false);\n    const ans: number[] = [];\n    for (let i = queries.length - 1; i >= 0; i--) {\n        const q = queries[i];\n        if (!s[q]) {\n            s[q] = true;\n            ans.push(q);\n        }\n    }\n    for (const w of windows) {\n        if (!s[w]) {\n            ans.push(w);\n        }\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function simulationResult(windows, queries) {\n    const n = windows.length;\n    const s = Array(n + 1).fill(false);\n    const ans = [];\n    for (let i = queries.length - 1; i >= 0; i--) {\n        const q = queries[i];\n        if (!s[q]) {\n            s[q] = true;\n            ans.push(q);\n        }\n    }\n    for (const w of windows) {\n        if (!s[w]) {\n            ans.push(w);\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashSet;\n\nimpl Solution {\n    pub fn simulation_result(windows: Vec<i32>, queries: Vec<i32>) -> Vec<i32> {\n        let mut seen = HashSet::new();\n        let mut ans = Vec::with_capacity(windows.len());\n\n        for q in queries.iter().rev() {\n            if seen.insert(*q) {\n                ans.push(*q);\n            }\n        }\n\n        for w in windows {\n            if seen.insert(w) {\n                ans.push(w);\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction simulationResult($windows, $queries) {\n    $n = count($windows);\n    $seen = array_fill(0, $n + 1, false);\n    $ans = array_fill(0, $n, 0);\n    $k = 0;\n\n    for ($i = count($queries) - 1; $i >= 0; --$i) {\n        $q = $queries[$i];\n        if (!$seen[$q]) {\n            $ans[$k++] = $q;\n            $seen[$q] = true;\n        }\n    }\n\n    foreach ($windows as $w) {\n        if (!$seen[$w]) {\n            $ans[$k++] = $w;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def simulation_result(windows, queries)\n  seen = {}\n  ans = []\n\n  i = queries.length - 1\n  while i >= 0\n    q = queries[i]\n    unless seen[q]\n      ans << q\n      seen[q] = true\n    end\n    i -= 1\n  end\n\n  windows.each do |w|\n    unless seen[w]\n      ans << w\n    end\n  end\n\n  ans\nend"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun simulationResult(windows: List<Int>, queries: List<Int>): List<Int> {\n        val n = windows.size\n        val s = BooleanArray(n + 1)\n        val ans = mutableListOf<Int>()\n        for (i in queries.indices.reversed()) {\n            val q = queries[i]\n            if (!s[q]) {\n                ans.add(q)\n                s[q] = true\n            }\n        }\n        for (w in windows) {\n            if (!s[w]) {\n                ans.add(w)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func simulationResult(windows: [Int], queries: [Int]) -> [Int] {\n        let n = windows.count\n        var s = [Bool](repeating: false, count: n + 1)\n        var ans: [Int] = []\n        for i in stride(from: queries.count - 1, through: 0, by: -1) {\n            let q = queries[i]\n            if !s[q] {\n                ans.append(q)\n                s[q] = true\n            }\n        }\n        for w in windows {\n            if !s[w] {\n                ans.append(w)\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/alt-and-tab-simulation",
+ "premium": true,
+ "constraints": [
+  "1 <= n == windows.length <= 10^5",
+  "windows is a permutation of [1, n].",
+  "1 <= queries.length <= 10^5",
+  "1 <= queries[i] <= n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "id": 248,
+ "slug": "strobogrammatic-number-iii",
+ "title": "Strobogrammatic Number III",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "Given two strings low and high that represent two integers `low` and `high` where `low <= high`, return *the number of **strobogrammatic numbers** in the range* `[low, high]`.\n\nA **strobogrammatic number** is a number that looks the same when rotated `180` degrees (looked at upside down).\n\n**Constraints:**\n\n- `1 <= low.length, high.length <= 15`\n- `low` and `high` consist of only digits.\n- `low <= high`\n- `low` and `high` do not contain any leading zeros except for zero itself.",
+ "examples": [
+  {
+   "input": "low = \"50\", high = \"100\"",
+   "output": "3"
+  },
+  {
+   "input": "low = \"0\", high = \"0\"",
+   "output": "1"
+  }
+ ],
+ "functionName": "strobogrammaticInRange",
+ "params": [
+  {
+   "name": "low",
+   "type": "str"
+  },
+  {
+   "name": "high",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "low": "\"50\"",
+    "high": "\"100\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "low": "\"0\"",
+    "high": "\"0\""
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def strobogrammatic_in_range(self, low: str, high: str) -> int:\n        def dfs(u):\n            if u == 0:\n                return ['']\n            if u == 1:\n                return ['0', '1', '8']\n            ans = []\n            for v in dfs(u - 2):\n                for l, r in ('11', '88', '69', '96'):\n                    ans.append(l + v + r)\n                if u != n:\n                    ans.append('0' + v + '0')\n            return ans\n\n        a, b = len(low), len(high)\n        low, high = int(low), int(high)\n        ans = 0\n        for n in range(a, b + 1):\n            for s in dfs(n):\n                if low <= int(s) <= high:\n                    ans += 1\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def strobogrammatic_in_range(self, low: str, high: str) -> int:\n        def dfs(u):\n            if u == 0:\n                return ['']\n            if u == 1:\n                return ['0', '1', '8']\n            ans = []\n            for v in dfs(u - 2):\n                for l, r in ('11', '88', '69', '96'):\n                    ans.append(l + v + r)\n                if u != n:\n                    ans.append('0' + v + '0')\n            return ans\n\n        a, b = len(low), len(high)\n        low, high = int(low), int(high)\n        ans = 0\n        for n in range(a, b + 1):\n            for s in dfs(n):\n                if low <= int(s) <= high:\n                    ans += 1\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    private static final int[][] PAIRS = {{1, 1}, {8, 8}, {6, 9}, {9, 6}};\n    private int n;\n\n    public int strobogrammaticInRange(String low, String high) {\n        int a = low.length(), b = high.length();\n        long l = Long.parseLong(low), r = Long.parseLong(high);\n        int ans = 0;\n        for (n = a; n <= b; ++n) {\n            for (String s : dfs(n)) {\n                long v = Long.parseLong(s);\n                if (l <= v && v <= r) {\n                    ++ans;\n                }\n            }\n        }\n        return ans;\n    }\n\n    private List<String> dfs(int u) {\n        if (u == 0) {\n            return Collections.singletonList(\"\");\n        }\n        if (u == 1) {\n            return Arrays.asList(\"0\", \"1\", \"8\");\n        }\n        List<String> ans = new ArrayList<>();\n        for (String v : dfs(u - 2)) {\n            for (var p : PAIRS) {\n                ans.add(p[0] + v + p[1]);\n            }\n            if (u != n) {\n                ans.add(0 + v + 0);\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "using ll = long long;\n\nclass Solution {\npublic:\n    const vector<pair<char, char>> pairs = {{'1', '1'}, {'8', '8'}, {'6', '9'}, {'9', '6'}};\n\n    int strobogrammaticInRange(string low, string high) {\n        int n;\n        function<vector<string>(int)> dfs = [&](int u) {\n            if (u == 0) return vector<string>{\"\"};\n            if (u == 1) return vector<string>{\"0\", \"1\", \"8\"};\n            vector<string> ans;\n            for (auto& v : dfs(u - 2)) {\n                for (auto& [l, r] : pairs) ans.push_back(l + v + r);\n                if (u != n) ans.push_back('0' + v + '0');\n            }\n            return ans;\n        };\n\n        int a = low.size(), b = high.size();\n        int ans = 0;\n        ll l = stoll(low), r = stoll(high);\n        for (n = a; n <= b; ++n) {\n            for (auto& s : dfs(n)) {\n                ll v = stoll(s);\n                if (l <= v && v <= r) {\n                    ++ans;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func strobogrammaticInRange(low string, high string) int {\n\tn := 0\n\tvar dfs func(int) []string\n\tdfs = func(u int) []string {\n\t\tif u == 0 {\n\t\t\treturn []string{\"\"}\n\t\t}\n\t\tif u == 1 {\n\t\t\treturn []string{\"0\", \"1\", \"8\"}\n\t\t}\n\t\tvar ans []string\n\t\tpairs := [][]string{{\"1\", \"1\"}, {\"8\", \"8\"}, {\"6\", \"9\"}, {\"9\", \"6\"}}\n\t\tfor _, v := range dfs(u - 2) {\n\t\t\tfor _, p := range pairs {\n\t\t\t\tans = append(ans, p[0]+v+p[1])\n\t\t\t}\n\t\t\tif u != n {\n\t\t\t\tans = append(ans, \"0\"+v+\"0\")\n\t\t\t}\n\t\t}\n\t\treturn ans\n\t}\n\ta, b := len(low), len(high)\n\tl, _ := strconv.Atoi(low)\n\tr, _ := strconv.Atoi(high)\n\tans := 0\n\tfor n = a; n <= b; n++ {\n\t\tfor _, s := range dfs(n) {\n\t\t\tv, _ := strconv.Atoi(s)\n\t\t\tif l <= v && v <= r {\n\t\t\t\tans++\n\t\t\t}\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    fn dfs(u: usize, n: usize) -> Vec<String> {\n        if u == 0 {\n            return vec![String::new()];\n        }\n        if u == 1 {\n            return vec![\"0\".to_string(), \"1\".to_string(), \"8\".to_string()];\n        }\n\n        let mut ans = Vec::new();\n        for v in Self::dfs(u - 2, n) {\n            for (l, r) in [('1', '1'), ('8', '8'), ('6', '9'), ('9', '6')] {\n                let mut s = String::new();\n                s.push(l);\n                s.push_str(&v);\n                s.push(r);\n                ans.push(s);\n            }\n            if u != n {\n                let mut s = String::new();\n                s.push('0');\n                s.push_str(&v);\n                s.push('0');\n                ans.push(s);\n            }\n        }\n        ans\n    }\n\n    pub fn strobogrammatic_in_range(low: String, high: String) -> i32 {\n        let a = low.len();\n        let b = high.len();\n        let l: i64 = low.parse().unwrap();\n        let r: i64 = high.parse().unwrap();\n        let mut ans = 0;\n\n        for n in a..=b {\n            for s in Self::dfs(n, n) {\n                let v: i64 = s.parse().unwrap();\n                if l <= v && v <= r {\n                    ans += 1;\n                }\n            }\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction strobogrammaticInRange($low, $high) {\n    $pairs = array(array('1', '1'), array('8', '8'), array('6', '9'), array('9', '6'));\n    $n = 0;\n\n    $dfs = function ($u) use (&$dfs, &$n, $pairs) {\n        if ($u == 0) {\n            return array('');\n        }\n        if ($u == 1) {\n            return array('0', '1', '8');\n        }\n        $ans = array();\n        foreach ($dfs($u - 2) as $v) {\n            foreach ($pairs as $p) {\n                $ans[] = $p[0] . $v . $p[1];\n            }\n            if ($u != $n) {\n                $ans[] = '0' . $v . '0';\n            }\n        }\n        return $ans;\n    };\n\n    $a = strlen($low);\n    $b = strlen($high);\n    $l = intval($low);\n    $r = intval($high);\n    $ans = 0;\n\n    for ($n = $a; $n <= $b; ++$n) {\n        foreach ($dfs($n) as $s) {\n            $v = intval($s);\n            if ($l <= $v && $v <= $r) {\n                ++$ans;\n            }\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def strobogrammatic_in_range(low, high)\n  pairs = [['1', '1'], ['8', '8'], ['6', '9'], ['9', '6']]\n  a = low.length\n  b = high.length\n  l = low.to_i\n  r = high.to_i\n  ans = 0\n\n  dfs = nil\n  dfs = lambda do |u, n|\n    if u == 0\n      return ['']\n    end\n    if u == 1\n      return ['0', '1', '8']\n    end\n\n    result = []\n    dfs.call(u - 2, n).each do |v|\n      pairs.each do |left, right|\n        result << (left + v + right)\n      end\n      if u != n\n        result << ('0' + v + '0')\n      end\n    end\n    result\n  end\n\n  (a..b).each do |n|\n    dfs.call(n, n).each do |s|\n      value = s.to_i\n      ans += 1 if l <= value && value <= r\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static const char* PAIRS[4][2] = {\n    {\"1\", \"1\"},\n    {\"8\", \"8\"},\n    {\"6\", \"9\"},\n    {\"9\", \"6\"}\n};\n\nstatic char** dfs(int u, int target_n, int* out_count) {\n    if (u == 0) {\n        char** res = (char**)malloc(sizeof(char*));\n        if (!res) {\n            *out_count = 0;\n            return NULL;\n        }\n        res[0] = (char*)malloc(1);\n        if (!res[0]) {\n            free(res);\n            *out_count = 0;\n            return NULL;\n        }\n        res[0][0] = '\\0';\n        *out_count = 1;\n        return res;\n    }\n\n    if (u == 1) {\n        const char* singles[3] = {\"0\", \"1\", \"8\"};\n        char** res = (char**)malloc(sizeof(char*) * 3);\n        if (!res) {\n            *out_count = 0;\n            return NULL;\n        }\n        for (int i = 0; i < 3; i++) {\n            res[i] = (char*)malloc(2);\n            if (!res[i]) {\n                for (int j = 0; j < i; j++) {\n                    free(res[j]);\n                }\n                free(res);\n                *out_count = 0;\n                return NULL;\n            }\n            res[i][0] = singles[i][0];\n            res[i][1] = '\\0';\n        }\n        *out_count = 3;\n        return res;\n    }\n\n    int prev_count = 0;\n    char** prev = dfs(u - 2, target_n, &prev_count);\n    if (!prev || prev_count == 0) {\n        *out_count = 0;\n        return NULL;\n    }\n\n    int per_item = (u != target_n) ? 5 : 4;\n    int total = prev_count * per_item;\n    char** ans = (char**)malloc(sizeof(char*) * (size_t)total);\n    if (!ans) {\n        for (int i = 0; i < prev_count; i++) {\n            free(prev[i]);\n        }\n        free(prev);\n        *out_count = 0;\n        return NULL;\n    }\n\n    int idx = 0;\n    size_t prev_len = strlen(prev[0]);\n    for (int i = 0; i < prev_count; i++) {\n        for (int p = 0; p < 4; p++) {\n            char* s = (char*)malloc(prev_len + 3);\n            if (!s) {\n                for (int k = 0; k < idx; k++) {\n                    free(ans[k]);\n                }\n                free(ans);\n                for (int j = 0; j < prev_count; j++) {\n                    free(prev[j]);\n                }\n                free(prev);\n                *out_count = 0;\n                return NULL;\n            }\n            s[0] = PAIRS[p][0][0];\n            memcpy(s + 1, prev[i], prev_len);\n            s[1 + prev_len] = PAIRS[p][1][0];\n            s[2 + prev_len] = '\\0';\n            ans[idx++] = s;\n        }\n        if (u != target_n) {\n            char* s = (char*)malloc(prev_len + 3);\n            if (!s) {\n                for (int k = 0; k < idx; k++) {\n                    free(ans[k]);\n                }\n                free(ans);\n                for (int j = 0; j < prev_count; j++) {\n                    free(prev[j]);\n                }\n                free(prev);\n                *out_count = 0;\n                return NULL;\n            }\n            s[0] = '0';\n            memcpy(s + 1, prev[i], prev_len);\n            s[1 + prev_len] = '0';\n            s[2 + prev_len] = '\\0';\n            ans[idx++] = s;\n        }\n        free(prev[i]);\n    }\n    free(prev);\n\n    *out_count = idx;\n    return ans;\n}\n\nint strobogrammaticInRange(char* low, char* high) {\n    int a = (int)strlen(low);\n    int b = (int)strlen(high);\n    long long l = strtoll(low, NULL, 10);\n    long long r = strtoll(high, NULL, 10);\n    int ans = 0;\n\n    for (int n = a; n <= b; n++) {\n        int count = 0;\n        char** generated = dfs(n, n, &count);\n        if (generated) {\n            for (int i = 0; i < count; i++) {\n                long long v = strtoll(generated[i], NULL, 10);\n                if (l <= v && v <= r) {\n                    ans++;\n                }\n                free(generated[i]);\n            }\n            free(generated);\n        }\n    }\n\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private static readonly (char Left, char Right)[] Pairs = {\n        ('1', '1'),\n        ('8', '8'),\n        ('6', '9'),\n        ('9', '6')\n    };\n    private int n;\n\n    public int StrobogrammaticInRange(string low, string high) {\n        int a = low.Length;\n        int b = high.Length;\n        long l = long.Parse(low);\n        long r = long.Parse(high);\n        int ans = 0;\n\n        for (n = a; n <= b; n++) {\n            foreach (string s in Dfs(n)) {\n                long v = long.Parse(s);\n                if (l <= v && v <= r) {\n                    ans++;\n                }\n            }\n        }\n\n        return ans;\n    }\n\n    private List<string> Dfs(int u) {\n        if (u == 0) {\n            return new List<string> { \"\" };\n        }\n        if (u == 1) {\n            return new List<string> { \"0\", \"1\", \"8\" };\n        }\n        List<string> ans = new List<string>();\n        foreach (string v in Dfs(u - 2)) {\n            foreach (var p in Pairs) {\n                ans.Add(p.Left + v + p.Right);\n            }\n            if (u != n) {\n                ans.Add(\"0\" + v + \"0\");\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "var strobogrammaticInRange = function(low, high) {\n  const pairs = [\n    [\"1\", \"1\"],\n    [\"8\", \"8\"],\n    [\"6\", \"9\"],\n    [\"9\", \"6\"],\n  ];\n  let n = 0;\n\n  function dfs(u) {\n    if (u === 0) {\n      return [\"\"];\n    }\n    if (u === 1) {\n      return [\"0\", \"1\", \"8\"];\n    }\n    const ans = [];\n    for (const v of dfs(u - 2)) {\n      for (const [l, r] of pairs) {\n        ans.push(l + v + r);\n      }\n      if (u !== n) {\n        ans.push(\"0\" + v + \"0\");\n      }\n    }\n    return ans;\n  }\n\n  const a = low.length;\n  const b = high.length;\n  const lowNum = Number(low);\n  const highNum = Number(high);\n  let ans = 0;\n\n  for (n = a; n <= b; n++) {\n    for (const s of dfs(n)) {\n      const val = Number(s);\n      if (lowNum <= val && val <= highNum) {\n        ans++;\n      }\n    }\n  }\n\n  return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private val pairs = listOf(\n        Pair(\"1\", \"1\"),\n        Pair(\"8\", \"8\"),\n        Pair(\"6\", \"9\"),\n        Pair(\"9\", \"6\")\n    )\n    private var n = 0\n\n    fun strobogrammaticInRange(low: String, high: String): Int {\n        val a = low.length\n        val b = high.length\n        val l = low.toLong()\n        val r = high.toLong()\n        var ans = 0\n\n        for (len in a..b) {\n            n = len\n            for (s in dfs(n)) {\n                val v = s.toLong()\n                if (l <= v && v <= r) {\n                    ans++\n                }\n            }\n        }\n\n        return ans\n    }\n\n    private fun dfs(u: Int): List<String> {\n        if (u == 0) {\n            return listOf(\"\")\n        }\n        if (u == 1) {\n            return listOf(\"0\", \"1\", \"8\")\n        }\n        val ans = mutableListOf<String>()\n        for (v in dfs(u - 2)) {\n            for ((left, right) in pairs) {\n                ans.add(left + v + right)\n            }\n            if (u != n) {\n                ans.add(\"0\" + v + \"0\")\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private let pairs: [(String, String)] = [\n        (\"1\", \"1\"),\n        (\"8\", \"8\"),\n        (\"6\", \"9\"),\n        (\"9\", \"6\")\n    ]\n    private var n: Int = 0\n\n    func strobogrammaticInRange(low: String, high: String) -> Int {\n        let a = low.count\n        let b = high.count\n        guard let l = Int64(low), let r = Int64(high) else {\n            return 0\n        }\n        var ans = 0\n\n        if a <= b {\n            for len in a...b {\n                n = len\n                for s in dfs(u: n) {\n                    if let v = Int64(s), l <= v && v <= r {\n                        ans += 1\n                    }\n                }\n            }\n        }\n\n        return ans\n    }\n\n    private func dfs(u: Int) -> [String] {\n        if u == 0 {\n            return [\"\"]\n        }\n        if u == 1 {\n            return [\"0\", \"1\", \"8\"]\n        }\n        var ans: [String] = []\n        for v in dfs(u: u - 2) {\n            for (left, right) in pairs {\n                ans.append(left + v + right)\n            }\n            if u != n {\n                ans.append(\"0\" + v + \"0\")\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Recursion",
+  "Array",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/strobogrammatic-number-iii",
+ "premium": true,
+ "constraints": [
+  "1 <= low.length, high.length <= 15",
+  "low and high consist of only digits.",
+  "low <= high",
+  "low and high do not contain any leading zeros except for zero itself."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

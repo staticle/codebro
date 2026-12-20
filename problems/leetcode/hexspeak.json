@@ -1,0 +1,96 @@
+{
+ "id": 1271,
+ "slug": "hexspeak",
+ "title": "Hexspeak",
+ "group": "leetcode",
+ "companies": [
+  "Virtu Financial"
+ ],
+ "difficulty": "Easy",
+ "description": "A decimal number can be converted to its **Hexspeak representation** by first converting it to an uppercase hexadecimal string, then replacing all occurrences of the digit `'0'` with the letter `'O'`, and the digit `'1'` with the letter `'I'`. Such a representation is valid if and only if it consists only of the letters in the set `{'A', 'B', 'C', 'D', 'E', 'F', 'I', 'O'}`.\n\nGiven a string `num` representing a decimal integer `n`, *return the **Hexspeak representation** of*`n`*if it is valid, otherwise return*`\"ERROR\"`.\n\n**Constraints:**\n\n- `1 <= num.length <= 12`\n- `num` does not contain leading zeros.\n- num represents an integer in the range `[1, 10^12]`.",
+ "examples": [
+  {
+   "input": "num = \"257\"",
+   "output": "\"IOI\"",
+   "explanation": "257 is 101 in hexadecimal."
+  },
+  {
+   "input": "num = \"3\"",
+   "output": "\"ERROR\""
+  }
+ ],
+ "functionName": "toHexspeak",
+ "params": [
+  {
+   "name": "num",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "num": "\"257\""
+   },
+   "expected": "\"IOI\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "num": "\"3\""
+   },
+   "expected": "\"ERROR\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def to_hexspeak(self, num: str) -> str:\n        s = set('ABCDEFIO')\n        t = hex(int(num))[2:].upper().replace('0', 'O').replace('1', 'I')\n        return t if all(c in s for c in t) else 'ERROR'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def to_hexspeak(self, num: str) -> str:\n        s = set('ABCDEFIO')\n        t = hex(int(num))[2:].upper().replace('0', 'O').replace('1', 'I')\n        return t if all(c in s for c in t) else 'ERROR'"
+  },
+  "java": {
+   "solution": "class Solution {\n    private static final Set<Character> S = Set.of('A', 'B', 'C', 'D', 'E', 'F', 'I', 'O');\n\n    public String toHexspeak(String num) {\n        String t\n            = Long.toHexString(Long.valueOf(num)).toUpperCase().replace(\"0\", \"O\").replace(\"1\", \"I\");\n        for (char c : t.toCharArray()) {\n            if (!S.contains(c)) {\n                return \"ERROR\";\n            }\n        }\n        return t;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string toHexspeak(string num) {\n        stringstream ss;\n        ss << hex << stol(num);\n        string t = ss.str();\n        for (int i = 0; i < t.size(); ++i) {\n            if (t[i] >= '2' && t[i] <= '9') return \"ERROR\";\n            if (t[i] == '0')\n                t[i] = 'O';\n            else if (t[i] == '1')\n                t[i] = 'I';\n            else\n                t[i] = t[i] - 32;\n        }\n        return t;\n    }\n};"
+  },
+  "go": {
+   "solution": "func toHexspeak(num string) string {\n\tx, _ := strconv.Atoi(num)\n\tt := strings.ToUpper(fmt.Sprintf(\"%x\", x))\n\tt = strings.ReplaceAll(t, \"0\", \"O\")\n\tt = strings.ReplaceAll(t, \"1\", \"I\")\n\tfor _, c := range t {\n\t\tif c >= '2' && c <= '9' {\n\t\t\treturn \"ERROR\"\n\t\t}\n\t}\n\treturn t\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn to_hexspeak(num: String) -> String {\n        let n: u64 = num.parse::<u64>().unwrap();\n        let t: String = format!(\"{:X}\", n)\n            .chars()\n            .map(|c| match c {\n                '0' => 'O',\n                '1' => 'I',\n                _ => c,\n            })\n            .collect();\n\n        if t.chars().all(|c| matches!(c, 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'I' | 'O')) {\n            t\n        } else {\n            \"ERROR\".to_string()\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction toHexspeak($num) {\n    $valid = array_fill_keys(str_split('ABCDEFIO'), true);\n    $t = strtoupper(dechex((int)$num));\n    $t = str_replace('0', 'O', $t);\n    $t = str_replace('1', 'I', $t);\n\n    for ($i = 0; $i < strlen($t); $i++) {\n        if (!isset($valid[$t[$i]])) {\n            return 'ERROR';\n        }\n    }\n    return $t;\n}"
+  },
+  "c": {
+   "solution": "char* toHexspeak(char* num) {\n    long long n = strtoll(num, NULL, 10);\n    char buf[32];\n    int len = 0;\n    while (n > 0) {\n        int rem = (int)(n % 16LL);\n        n /= 16LL;\n        if (rem == 0) {\n            buf[len++] = 'O';\n        } else if (rem == 1) {\n            buf[len++] = 'I';\n        } else if (rem >= 10 && rem <= 15) {\n            buf[len++] = (char)('A' + (rem - 10));\n        } else {\n            char* err = (char*)malloc(6 * sizeof(char));\n            if (err) {\n                strcpy(err, \"ERROR\");\n            }\n            return err;\n        }\n    }\n\n    char* res = (char*)malloc((size_t)(len + 1) * sizeof(char));\n    if (!res) {\n        return NULL;\n    }\n    for (int i = 0; i < len; ++i) {\n        res[i] = buf[len - 1 - i];\n    }\n    res[len] = '\\0';\n    return res;\n}"
+  },
+  "javascript": {
+   "solution": "var toHexspeak = function(num) {\n    const allowed = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'I', 'O']);\n    const hex = Number(num)\n        .toString(16)\n        .toUpperCase()\n        .replace(/0/g, 'O')\n        .replace(/1/g, 'I');\n    for (const ch of hex) {\n        if (!allowed.has(ch)) {\n            return 'ERROR';\n        }\n    }\n    return hex;\n};"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func toHexspeak(num: String) -> String {\n        let n = UInt64(num)!\n        let hex = String(n, radix: 16).uppercased()\n            .replacingOccurrences(of: \"0\", with: \"O\")\n            .replacingOccurrences(of: \"1\", with: \"I\")\n        let valid = Set(\"ABCDEFIO\")\n        for c in hex {\n            if !valid.contains(c) {\n                return \"ERROR\"\n            }\n        }\n        return hex\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun toHexspeak(num: String): String {\n        val s = setOf('A', 'B', 'C', 'D', 'E', 'F', 'I', 'O')\n        val t = num.toLong().toString(16).uppercase().replace(\"0\", \"O\").replace(\"1\", \"I\")\n        if (t.all { it in s }) return t else \"ERROR\"\n    }\n}"
+  }
+ },
+ "tags": [
+  "Math",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/hexspeak",
+ "premium": true,
+ "constraints": [
+  "1 <= num.length <= 12",
+  "num does not contain leading zeros.",
+  "num represents an integer in the range [1, 10^12]."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

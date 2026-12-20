@@ -1,0 +1,1904 @@
+{
+ "id": 3951,
+ "slug": "minimum-energy-to-maintain-brightness",
+ "title": "Minimum Energy to Maintain Brightness",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "You are given an integer `n`, representing `n` light bulbs arranged in a line and indexed from 0 to `n - 1`.\n\nYou are also given an integer `brightness` and a 2D integer array `intervals`, where `intervals[i] = [start_i, end_i]` represents an **inclusive** time interval during which the lighting requirement ** must** be satisfied.\n\nAt each time unit, every bulb can independently be either on or off. A bulb that is on **illuminates** its own position and its ** adjacent** positions, if they exist.\n\nThe **total illumination** at a time unit is the number of ** illuminated** positions. Each position is counted ** at most once**.\n\nFor every integer time unit covered by **at least** one interval in `intervals`, the ** total illumination** must be ** at least** `brightness`. At time units not covered by any interval, all bulbs may remain off. Each bulb that is on consumes 1 unit of energy for that time unit.\n\nReturn an integer denoting the **minimum** total energy required.\n\n**Constraints:**\n\n- `1 <= n <= 10^6`\n- `1 <= brightness <= n`\n- `1 <= intervals.length <= 10^5`\n- `intervals[i] == [start_i, end_i]`\n- `0 <= start_i <= end_i <= 10^9`",
+ "examples": [
+  {
+   "input": "n = 5, brightness = 5, intervals = [[6,12]]",
+   "output": "14",
+   "explanation": "Turn on the light bulbs at positions 1 and 4. Current state of line: 0 1 0 0 1. All 5 positions are illuminated, so the required brightness is reached. The active interval has length 12 - 6 + 1 = 7, so the total energy is 2 * 7 = 14."
+  },
+  {
+   "input": "n = 2, brightness = 1, intervals = [[0,0],[2,2]]",
+   "output": "2",
+   "explanation": "Turn on one light bulb during each active interval. Each interval has length 1, so the total active time is 1 + 1 = 2. The total energy is 1 * 2 = 2."
+  },
+  {
+   "input": "n = 4, brightness = 2, intervals = [[1,3],[2,4]]",
+   "output": "4",
+   "explanation": "Turn on one light bulb. It can illuminate at least 2 positions. The active intervals overlap, so the total active time is the length of [1,4], which is 4. The total energy is 1 * 4 = 4."
+  }
+ ],
+ "functionName": "minEnergy",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "brightness",
+   "type": "int"
+  },
+  {
+   "name": "intervals",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "5",
+    "brightness": "5",
+    "intervals": "[[6,12]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "brightness": "1",
+    "intervals": "[[0,0],[2,2]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "4",
+    "brightness": "2",
+    "intervals": "[[1,3],[2,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "1",
+    "intervals": "[[18,35],[9,57],[18,99],[71,87]]",
+    "brightness": "1"
+   },
+   "expected": "91"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "64",
+    "intervals": "[[81,84],[37,74],[19,51],[74,87]]",
+    "brightness": "47"
+   },
+   "expected": "1104"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "39",
+    "intervals": "[[66,95],[11,29],[24,67]]",
+    "brightness": "8"
+   },
+   "expected": "255"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "94",
+    "intervals": "[[95,99]]",
+    "brightness": "30"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "84",
+    "intervals": "[[21,87]]",
+    "brightness": "78"
+   },
+   "expected": "1742"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "40",
+    "intervals": "[[21,34],[91,100],[81,98],[66,91]]",
+    "brightness": "37"
+   },
+   "expected": "637"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "16",
+    "intervals": "[[43,91],[62,77],[16,25]]",
+    "brightness": "3"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "1",
+    "intervals": "[[73,96]]",
+    "brightness": "1"
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "94",
+    "intervals": "[[11,43]]",
+    "brightness": "37"
+   },
+   "expected": "429"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "n": "73",
+    "intervals": "[[7,72],[21,28],[8,72]]",
+    "brightness": "67"
+   },
+   "expected": "1518"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "n": "59",
+    "intervals": "[[40,91],[33,64],[20,92],[47,75]]",
+    "brightness": "3"
+   },
+   "expected": "73"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "n": "4",
+    "intervals": "[[86,94],[33,76],[65,97],[58,66]]",
+    "brightness": "1"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "n": "22",
+    "intervals": "[[12,77],[52,75],[98,100]]",
+    "brightness": "10"
+   },
+   "expected": "276"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "n": "48",
+    "intervals": "[[18,53],[66,87]]",
+    "brightness": "23"
+   },
+   "expected": "464"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "n": "100",
+    "intervals": "[[98,99],[10,46],[31,38],[93,94]]",
+    "brightness": "1"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "n": "8",
+    "intervals": "[[38,98],[77,100]]",
+    "brightness": "4"
+   },
+   "expected": "126"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "n": "93",
+    "intervals": "[[22,30],[86,88]]",
+    "brightness": "80"
+   },
+   "expected": "324"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "n": "3",
+    "intervals": "[[58,64],[37,63]]",
+    "brightness": "2"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "n": "11",
+    "intervals": "[[26,51]]",
+    "brightness": "6"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "n": "59",
+    "intervals": "[[64,98],[71,99],[71,73]]",
+    "brightness": "47"
+   },
+   "expected": "576"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "n": "94",
+    "intervals": "[[90,98],[49,91],[89,96]]",
+    "brightness": "68"
+   },
+   "expected": "1150"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "n": "100",
+    "intervals": "[[65,76],[95,100],[66,67],[87,96]]",
+    "brightness": "1"
+   },
+   "expected": "26"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "n": "5",
+    "intervals": "[[6,51],[98,100],[74,81],[14,21]]",
+    "brightness": "1"
+   },
+   "expected": "57"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "n": "59",
+    "intervals": "[[44,55],[93,98]]",
+    "brightness": "28"
+   },
+   "expected": "180"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "n": "54",
+    "intervals": "[[65,81],[23,33],[61,90],[98,99]]",
+    "brightness": "15"
+   },
+   "expected": "215"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "n": "80",
+    "intervals": "[[35,52]]",
+    "brightness": "78"
+   },
+   "expected": "468"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "n": "81",
+    "intervals": "[[37,76],[33,78],[8,19],[97,98]]",
+    "brightness": "49"
+   },
+   "expected": "1020"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "n": "64",
+    "intervals": "[[5,84],[76,85],[82,96]]",
+    "brightness": "10"
+   },
+   "expected": "368"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "n": "1",
+    "intervals": "[[87,100],[1,41],[55,78],[69,87]]",
+    "brightness": "1"
+   },
+   "expected": "87"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "n": "85",
+    "intervals": "[[0,55],[23,37]]",
+    "brightness": "73"
+   },
+   "expected": "1400"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "n": "26",
+    "intervals": "[[75,94],[18,79]]",
+    "brightness": "7"
+   },
+   "expected": "231"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "n": "35",
+    "intervals": "[[20,95]]",
+    "brightness": "25"
+   },
+   "expected": "684"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "n": "48",
+    "intervals": "[[64,65],[88,92],[76,93],[21,24]]",
+    "brightness": "46"
+   },
+   "expected": "384"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "n": "97",
+    "intervals": "[[23,55]]",
+    "brightness": "22"
+   },
+   "expected": "264"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "n": "70",
+    "intervals": "[[4,38],[34,37],[81,86]]",
+    "brightness": "3"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "n": "100",
+    "intervals": "[[93,100],[27,77],[63,69],[29,77]]",
+    "brightness": "1"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "n": "39",
+    "intervals": "[[61,64]]",
+    "brightness": "33"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "n": "81",
+    "intervals": "[[76,92],[52,54],[15,71]]",
+    "brightness": "27"
+   },
+   "expected": "666"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "n": "61",
+    "intervals": "[[63,99],[30,64],[61,66],[87,94]]",
+    "brightness": "49"
+   },
+   "expected": "1190"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "n": "56",
+    "intervals": "[[77,85]]",
+    "brightness": "50"
+   },
+   "expected": "153"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "n": "19",
+    "intervals": "[[58,98],[53,89],[19,86]]",
+    "brightness": "6"
+   },
+   "expected": "160"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "n": "39",
+    "intervals": "[[41,42],[67,73],[56,98]]",
+    "brightness": "6"
+   },
+   "expected": "90"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "n": "100",
+    "intervals": "[[90,92],[12,96],[71,79],[51,82]]",
+    "brightness": "100"
+   },
+   "expected": "2890"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "n": "6",
+    "intervals": "[[42,59],[3,49],[65,84]]",
+    "brightness": "1"
+   },
+   "expected": "77"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "n": "99",
+    "intervals": "[[76,98],[33,86]]",
+    "brightness": "58"
+   },
+   "expected": "1320"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "n": "61",
+    "intervals": "[[59,65]]",
+    "brightness": "7"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "n": "89",
+    "intervals": "[[35,64],[73,95],[88,97],[35,61]]",
+    "brightness": "49"
+   },
+   "expected": "935"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "n": "92",
+    "intervals": "[[85,91],[51,74]]",
+    "brightness": "91"
+   },
+   "expected": "961"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "n": "10",
+    "intervals": "[[84,91],[83,96],[19,51],[12,48]]",
+    "brightness": "1"
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "n": "1",
+    "intervals": "[[43,49]]",
+    "brightness": "1"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "n": "46",
+    "intervals": "[[98,100],[37,94],[73,98]]",
+    "brightness": "6"
+   },
+   "expected": "128"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "n": "95",
+    "intervals": "[[20,24],[29,41],[2,21]]",
+    "brightness": "89"
+   },
+   "expected": "1080"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "n": "30",
+    "intervals": "[[95,99]]",
+    "brightness": "4"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "n": "17",
+    "intervals": "[[48,83],[2,28],[29,85],[2,43]]",
+    "brightness": "17"
+   },
+   "expected": "504"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "n": "70",
+    "intervals": "[[97,99]]",
+    "brightness": "64"
+   },
+   "expected": "66"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "n": "61",
+    "intervals": "[[43,90],[63,85],[55,95],[78,100]]",
+    "brightness": "35"
+   },
+   "expected": "696"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "n": "100",
+    "intervals": "[[16,54]]",
+    "brightness": "1"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "n": "1",
+    "intervals": "[[40,99]]",
+    "brightness": "1"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "n": "80",
+    "intervals": "[[44,92]]",
+    "brightness": "25"
+   },
+   "expected": "441"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "n": "23",
+    "intervals": "[[65,98],[83,94],[93,97],[45,72]]",
+    "brightness": "13"
+   },
+   "expected": "270"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "n": "32",
+    "intervals": "[[92,100],[46,48],[10,87]]",
+    "brightness": "30"
+   },
+   "expected": "870"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "n": "55",
+    "intervals": "[[20,83],[79,93],[25,88]]",
+    "brightness": "10"
+   },
+   "expected": "296"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "n": "82",
+    "intervals": "[[17,50],[95,97],[43,75]]",
+    "brightness": "75"
+   },
+   "expected": "1550"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "n": "100",
+    "intervals": "[[29,87],[20,61],[52,97],[86,91]]",
+    "brightness": "100"
+   },
+   "expected": "2652"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "n": "21",
+    "intervals": "[[81,89],[47,59]]",
+    "brightness": "4"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "n": "32",
+    "intervals": "[[18,94],[65,94],[38,92]]",
+    "brightness": "12"
+   },
+   "expected": "308"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "n": "81",
+    "intervals": "[[99,100]]",
+    "brightness": "8"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "n": "30",
+    "intervals": "[[25,99],[87,95],[37,42]]",
+    "brightness": "28"
+   },
+   "expected": "750"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "n": "89",
+    "intervals": "[[40,73],[55,92],[25,75]]",
+    "brightness": "8"
+   },
+   "expected": "204"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "n": "22",
+    "intervals": "[[28,46],[78,86]]",
+    "brightness": "19"
+   },
+   "expected": "196"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "n": "100",
+    "intervals": "[[70,87],[89,92],[99,100],[50,82]]",
+    "brightness": "100"
+   },
+   "expected": "1496"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "n": "93",
+    "intervals": "[[45,78]]",
+    "brightness": "82"
+   },
+   "expected": "952"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "n": "54",
+    "intervals": "[[30,76],[35,70]]",
+    "brightness": "15"
+   },
+   "expected": "235"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "n": "59",
+    "intervals": "[[6,76],[36,46],[30,91],[79,98]]",
+    "brightness": "43"
+   },
+   "expected": "1395"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "n": "7",
+    "intervals": "[[98,99],[58,69],[41,69]]",
+    "brightness": "7"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "n": "44",
+    "intervals": "[[28,74],[96,99]]",
+    "brightness": "31"
+   },
+   "expected": "561"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "n": "93",
+    "intervals": "[[14,29],[29,79],[55,90]]",
+    "brightness": "64"
+   },
+   "expected": "1694"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "n": "1",
+    "intervals": "[[55,94],[96,97],[38,56],[78,94]]",
+    "brightness": "1"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "n": "54",
+    "intervals": "[[52,56],[23,67],[45,65],[11,91]]",
+    "brightness": "11"
+   },
+   "expected": "324"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "n": "8",
+    "intervals": "[[56,74]]",
+    "brightness": "6"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "n": "47",
+    "intervals": "[[52,97],[40,47],[31,58]]",
+    "brightness": "40"
+   },
+   "expected": "938"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "n": "28",
+    "intervals": "[[7,46]]",
+    "brightness": "12"
+   },
+   "expected": "160"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "n": "39",
+    "intervals": "[[29,46]]",
+    "brightness": "15"
+   },
+   "expected": "90"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "n": "89",
+    "intervals": "[[30,84]]",
+    "brightness": "47"
+   },
+   "expected": "880"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "n": "100",
+    "intervals": "[[70,99],[10,85],[77,90],[6,75]]",
+    "brightness": "1"
+   },
+   "expected": "94"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "n": "36",
+    "intervals": "[[50,77],[57,89],[36,61]]",
+    "brightness": "24"
+   },
+   "expected": "432"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "n": "58",
+    "intervals": "[[75,93]]",
+    "brightness": "7"
+   },
+   "expected": "57"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "n": "12",
+    "intervals": "[[14,97],[53,98],[55,83]]",
+    "brightness": "1"
+   },
+   "expected": "85"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "n": "57",
+    "intervals": "[[25,90],[85,95]]",
+    "brightness": "11"
+   },
+   "expected": "284"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "n": "57",
+    "intervals": "[[55,72]]",
+    "brightness": "10"
+   },
+   "expected": "72"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "n": "19",
+    "intervals": "[[0,93],[85,95],[84,95],[17,76]]",
+    "brightness": "9"
+   },
+   "expected": "288"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "n": "100",
+    "intervals": "[[5,28],[68,86],[97,100],[5,64]]",
+    "brightness": "100"
+   },
+   "expected": "2822"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "n": "64",
+    "intervals": "[[2,65],[90,100],[43,79]]",
+    "brightness": "6"
+   },
+   "expected": "178"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "n": "91",
+    "intervals": "[[39,89],[25,28],[97,100]]",
+    "brightness": "26"
+   },
+   "expected": "531"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "n": "47",
+    "intervals": "[[83,87],[95,100]]",
+    "brightness": "21"
+   },
+   "expected": "77"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "n": "86",
+    "intervals": "[[1,11]]",
+    "brightness": "56"
+   },
+   "expected": "209"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "n": "97",
+    "intervals": "[[89,94],[33,42],[85,93]]",
+    "brightness": "76"
+   },
+   "expected": "520"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "n": "21",
+    "intervals": "[[94,99],[41,86],[12,29]]",
+    "brightness": "11"
+   },
+   "expected": "280"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "n": "1",
+    "intervals": "[[45,83],[48,86],[56,87],[92,96]]",
+    "brightness": "1"
+   },
+   "expected": "48"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "n": "67",
+    "intervals": "[[25,46],[47,55],[73,77]]",
+    "brightness": "58"
+   },
+   "expected": "720"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "n": "10",
+    "intervals": "[[72,91],[15,83],[58,81]]",
+    "brightness": "10"
+   },
+   "expected": "308"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "n": "63",
+    "intervals": "[[86,100],[69,90],[54,87],[22,49]]",
+    "brightness": "25"
+   },
+   "expected": "675"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "n": "74",
+    "intervals": "[[88,94],[95,98],[41,91],[2,76]]",
+    "brightness": "69"
+   },
+   "expected": "2231"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "n": "71",
+    "intervals": "[[27,96],[9,79]]",
+    "brightness": "69"
+   },
+   "expected": "2024"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "n": "37",
+    "intervals": "[[83,94],[27,32],[80,87],[62,71]]",
+    "brightness": "9"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "n": "1",
+    "intervals": "[[9,84],[85,94],[45,68],[16,91]]",
+    "brightness": "1"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "n": "80",
+    "intervals": "[[96,100],[91,96],[93,96]]",
+    "brightness": "34"
+   },
+   "expected": "120"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "n": "94",
+    "intervals": "[[46,64]]",
+    "brightness": "68"
+   },
+   "expected": "437"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "n": "3",
+    "intervals": "[[47,62]]",
+    "brightness": "2"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "n": "61",
+    "intervals": "[[57,90]]",
+    "brightness": "5"
+   },
+   "expected": "68"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "n": "6",
+    "intervals": "[[82,91],[26,49],[2,23]]",
+    "brightness": "5"
+   },
+   "expected": "112"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "n": "44",
+    "intervals": "[[12,25],[89,93],[28,37]]",
+    "brightness": "18"
+   },
+   "expected": "174"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "n": "1",
+    "intervals": "[[82,96]]",
+    "brightness": "1"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "n": "57",
+    "intervals": "[[24,89]]",
+    "brightness": "29"
+   },
+   "expected": "660"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "n": "30",
+    "intervals": "[[62,86]]",
+    "brightness": "3"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "n": "16",
+    "intervals": "[[0,24]]",
+    "brightness": "5"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "n": "7",
+    "intervals": "[[35,82],[4,39],[94,97]]",
+    "brightness": "4"
+   },
+   "expected": "166"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "n": "14",
+    "intervals": "[[30,39],[74,92],[40,76],[51,98]]",
+    "brightness": "7"
+   },
+   "expected": "207"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "n": "94",
+    "intervals": "[[94,99],[75,96],[81,90],[36,51]]",
+    "brightness": "19"
+   },
+   "expected": "287"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "n": "100",
+    "intervals": "[[22,50],[5,71],[53,64],[12,48]]",
+    "brightness": "100"
+   },
+   "expected": "2278"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "n": "47",
+    "intervals": "[[9,48]]",
+    "brightness": "27"
+   },
+   "expected": "360"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "n": "99",
+    "intervals": "[[85,87]]",
+    "brightness": "98"
+   },
+   "expected": "99"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "n": "100",
+    "intervals": "[[51,87],[56,89]]",
+    "brightness": "44"
+   },
+   "expected": "585"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "n": "21",
+    "intervals": "[[32,73],[17,62],[70,76]]",
+    "brightness": "13"
+   },
+   "expected": "300"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "n": "94",
+    "intervals": "[[77,83]]",
+    "brightness": "10"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "n": "88",
+    "intervals": "[[74,81],[53,93]]",
+    "brightness": "51"
+   },
+   "expected": "697"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "n": "100",
+    "intervals": "[[44,93]]",
+    "brightness": "100"
+   },
+   "expected": "1700"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "n": "54",
+    "intervals": "[[53,94]]",
+    "brightness": "18"
+   },
+   "expected": "252"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "n": "16",
+    "intervals": "[[87,88],[71,90],[35,100],[4,36]]",
+    "brightness": "14"
+   },
+   "expected": "485"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "n": "90",
+    "intervals": "[[88,100],[44,90],[14,25],[29,94]]",
+    "brightness": "89"
+   },
+   "expected": "2520"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "n": "91",
+    "intervals": "[[66,73],[75,99],[51,70]]",
+    "brightness": "57"
+   },
+   "expected": "912"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "n": "20",
+    "intervals": "[[88,91],[35,60],[67,89],[70,92]]",
+    "brightness": "8"
+   },
+   "expected": "156"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "n": "36",
+    "intervals": "[[81,93],[47,58],[14,56]]",
+    "brightness": "4"
+   },
+   "expected": "116"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "n": "100",
+    "intervals": "[[58,89],[95,97],[61,89],[4,95]]",
+    "brightness": "1"
+   },
+   "expected": "94"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "n": "14",
+    "intervals": "[[88,95],[82,100],[51,90]]",
+    "brightness": "12"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "n": "3",
+    "intervals": "[[56,89],[78,97],[76,77]]",
+    "brightness": "1"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "n": "63",
+    "intervals": "[[36,40],[90,100],[55,89]]",
+    "brightness": "26"
+   },
+   "expected": "459"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "n": "5",
+    "intervals": "[[68,73],[41,63]]",
+    "brightness": "5"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "n": "1",
+    "intervals": "[[0,83],[81,98],[61,88]]",
+    "brightness": "1"
+   },
+   "expected": "99"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "n": "58",
+    "intervals": "[[43,58]]",
+    "brightness": "43"
+   },
+   "expected": "240"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "n": "100",
+    "intervals": "[[58,61]]",
+    "brightness": "100"
+   },
+   "expected": "136"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "n": "70",
+    "intervals": "[[96,98],[90,94],[75,87],[81,97]]",
+    "brightness": "16"
+   },
+   "expected": "144"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "n": "38",
+    "intervals": "[[34,58],[20,85],[99,100]]",
+    "brightness": "8"
+   },
+   "expected": "204"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "n": "51",
+    "intervals": "[[83,93]]",
+    "brightness": "49"
+   },
+   "expected": "187"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "n": "29",
+    "intervals": "[[43,80]]",
+    "brightness": "11"
+   },
+   "expected": "152"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "n": "19",
+    "intervals": "[[54,84]]",
+    "brightness": "15"
+   },
+   "expected": "155"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "n": "48",
+    "intervals": "[[54,66],[14,64],[48,87],[43,60]]",
+    "brightness": "1"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "n": "100",
+    "intervals": "[[90,97]]",
+    "brightness": "100"
+   },
+   "expected": "272"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "n": "12",
+    "intervals": "[[54,95],[65,76],[73,83]]",
+    "brightness": "11"
+   },
+   "expected": "168"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "n": "86",
+    "intervals": "[[66,67],[23,57]]",
+    "brightness": "81"
+   },
+   "expected": "999"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "n": "69",
+    "intervals": "[[31,98],[16,30]]",
+    "brightness": "55"
+   },
+   "expected": "1577"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "n": "53",
+    "intervals": "[[69,94]]",
+    "brightness": "29"
+   },
+   "expected": "260"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "n": "5",
+    "intervals": "[[52,87],[6,62],[77,83]]",
+    "brightness": "1"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "n": "1",
+    "intervals": "[[11,78],[22,68],[41,81],[78,93]]",
+    "brightness": "1"
+   },
+   "expected": "83"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "n": "1",
+    "intervals": "[[83,99]]",
+    "brightness": "1"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "n": "47",
+    "intervals": "[[7,43],[39,41],[13,59]]",
+    "brightness": "46"
+   },
+   "expected": "848"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "n": "70",
+    "intervals": "[[54,87],[10,75],[49,74],[46,77]]",
+    "brightness": "12"
+   },
+   "expected": "312"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "n": "84",
+    "intervals": "[[12,42]]",
+    "brightness": "51"
+   },
+   "expected": "527"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "n": "14",
+    "intervals": "[[74,99],[51,74],[68,97],[80,94]]",
+    "brightness": "9"
+   },
+   "expected": "147"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "n": "89",
+    "intervals": "[[9,28]]",
+    "brightness": "36"
+   },
+   "expected": "240"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "n": "31",
+    "intervals": "[[14,98],[34,65]]",
+    "brightness": "17"
+   },
+   "expected": "510"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "n": "100",
+    "intervals": "[[70,97]]",
+    "brightness": "1"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "n": "23",
+    "intervals": "[[44,77],[46,54]]",
+    "brightness": "1"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "n": "99",
+    "intervals": "[[57,94],[89,99],[57,85]]",
+    "brightness": "60"
+   },
+   "expected": "860"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "n": "92",
+    "intervals": "[[30,89],[21,96],[20,75],[38,82]]",
+    "brightness": "20"
+   },
+   "expected": "539"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "n": "47",
+    "intervals": "[[13,15],[16,71],[96,98]]",
+    "brightness": "41"
+   },
+   "expected": "868"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "n": "1",
+    "intervals": "[[20,59],[75,94]]",
+    "brightness": "1"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "n": "22",
+    "intervals": "[[90,98]]",
+    "brightness": "4"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "n": "1",
+    "intervals": "[[44,75],[19,84],[54,84],[83,92]]",
+    "brightness": "1"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "n": "72",
+    "intervals": "[[98,99],[74,94],[88,94],[72,89]]",
+    "brightness": "70"
+   },
+   "expected": "600"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "n": "4",
+    "intervals": "[[10,38],[73,89],[94,97],[49,98]]",
+    "brightness": "4"
+   },
+   "expected": "158"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "n": "44",
+    "intervals": "[[7,33]]",
+    "brightness": "26"
+   },
+   "expected": "243"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "n": "80",
+    "intervals": "[[69,81],[63,66]]",
+    "brightness": "49"
+   },
+   "expected": "289"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "n": "89",
+    "intervals": "[[96,98],[89,99]]",
+    "brightness": "67"
+   },
+   "expected": "253"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "n": "79",
+    "intervals": "[[19,74],[86,98],[94,96],[65,90]]",
+    "brightness": "18"
+   },
+   "expected": "480"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "n": "100",
+    "intervals": "[[71,88]]",
+    "brightness": "1"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "n": "90",
+    "intervals": "[[2,66],[29,31],[87,91]]",
+    "brightness": "14"
+   },
+   "expected": "350"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "n": "28",
+    "intervals": "[[46,77]]",
+    "brightness": "24"
+   },
+   "expected": "256"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "n": "12",
+    "intervals": "[[11,12],[18,47],[98,100],[54,67]]",
+    "brightness": "2"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "n": "66",
+    "intervals": "[[92,97]]",
+    "brightness": "14"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "n": "12",
+    "intervals": "[[6,95],[95,98],[16,98],[43,99]]",
+    "brightness": "5"
+   },
+   "expected": "188"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "n": "54",
+    "intervals": "[[87,93],[27,80],[17,50]]",
+    "brightness": "19"
+   },
+   "expected": "497"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "n": "1",
+    "intervals": "[[38,98]]",
+    "brightness": "1"
+   },
+   "expected": "61"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "n": "53",
+    "intervals": "[[97,99],[79,86]]",
+    "brightness": "13"
+   },
+   "expected": "55"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "n": "27",
+    "intervals": "[[5,66],[9,10],[94,95],[43,73]]",
+    "brightness": "21"
+   },
+   "expected": "497"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "n": "71",
+    "intervals": "[[12,20],[81,90]]",
+    "brightness": "64"
+   },
+   "expected": "418"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "n": "1",
+    "intervals": "[[41,66],[6,69],[59,60],[81,91]]",
+    "brightness": "1"
+   },
+   "expected": "75"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "n": "63",
+    "intervals": "[[77,92],[96,99]]",
+    "brightness": "21"
+   },
+   "expected": "140"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "n": "58",
+    "intervals": "[[90,92],[25,33],[41,71]]",
+    "brightness": "23"
+   },
+   "expected": "344"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "n": "1",
+    "intervals": "[[73,82]]",
+    "brightness": "1"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "n": "99",
+    "intervals": "[[32,78],[29,32],[59,80]]",
+    "brightness": "96"
+   },
+   "expected": "1664"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "n": "80",
+    "intervals": "[[83,87],[82,92],[5,38]]",
+    "brightness": "40"
+   },
+   "expected": "630"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "n": "31",
+    "intervals": "[[82,83]]",
+    "brightness": "8"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "n": "74",
+    "intervals": "[[21,68],[24,36]]",
+    "brightness": "56"
+   },
+   "expected": "912"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "n": "55",
+    "intervals": "[[24,89],[77,86],[81,93]]",
+    "brightness": "10"
+   },
+   "expected": "280"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "n": "97",
+    "intervals": "[[62,64],[32,87],[8,72],[90,93]]",
+    "brightness": "92"
+   },
+   "expected": "2604"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "n": "1",
+    "intervals": "[[79,85]]",
+    "brightness": "1"
+   },
+   "expected": "7"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def min_energy(self, n: int, brightness: int, intervals: list[list[int]]) -> int:\n        intervals.sort()\n        merged = [intervals[0]]\n        for x in intervals[1:]:\n            if merged[-1][1] < x[0]:\n                merged.append(x)\n            else:\n                merged[-1][1] = max(merged[-1][1], x[1])\n        ans = 0\n        for start, end in merged:\n            m = end - start + 1\n            ans += (brightness + 2) // 3 * m\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def min_energy(self, n: int, brightness: int, intervals: list[list[int]]) -> int:\n        intervals.sort()\n        merged = [intervals[0]]\n        for x in intervals[1:]:\n            if merged[-1][1] < x[0]:\n                merged.append(x)\n            else:\n                merged[-1][1] = max(merged[-1][1], x[1])\n        ans = 0\n        for start, end in merged:\n            m = end - start + 1\n            ans += (brightness + 2) // 3 * m\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public long minEnergy(int n, int brightness, int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\n        List<int[]> merged = new ArrayList<>();\n        merged.add(intervals[0]);\n        for (int i = 1; i < intervals.length; i++) {\n            int[] x = intervals[i];\n            int[] last = merged.get(merged.size() - 1);\n            if (last[1] < x[0]) {\n                merged.add(x);\n            } else {\n                last[1] = Math.max(last[1], x[1]);\n            }\n        }\n        long ans = 0;\n        for (int[] interval : merged) {\n            int start = interval[0];\n            int end = interval[1];\n            int m = end - start + 1;\n            ans += (brightness + 2L) / 3 * m;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    long long minEnergy(int n, int brightness, vector<vector<int>>& intervals) {\n        sort(intervals.begin(), intervals.end());\n        vector<vector<int>> merged = {intervals[0]};\n        for (int i = 1; i < intervals.size(); ++i) {\n            auto& x = intervals[i];\n            if (merged.back()[1] < x[0]) {\n                merged.push_back(x);\n            } else {\n                merged.back()[1] = max(merged.back()[1], x[1]);\n            }\n        }\n        long long ans = 0;\n        for (const auto& interval : merged) {\n            int start = interval[0];\n            int end = interval[1];\n            int m = end - start + 1;\n            ans += (brightness + 2LL) / 3 * m;\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minEnergy(n int, brightness int, intervals [][]int) int64 {\n\tsort.Slice(intervals, func(i, j int) bool {\n\t\treturn intervals[i][0] < intervals[j][0]\n\t})\n\tmerged := [][]int{intervals[0]}\n\tfor _, x := range intervals[1:] {\n\t\tif merged[len(merged)-1][1] < x[0] {\n\t\t\tmerged = append(merged, x)\n\t\t} else {\n\t\t\tif x[1] > merged[len(merged)-1][1] {\n\t\t\t\tmerged[len(merged)-1][1] = x[1]\n\t\t\t}\n\t\t}\n\t}\n\tans := 0\n\tfor _, interval := range merged {\n\t\tstart := interval[0]\n\t\tend := interval[1]\n\t\tm := end - start + 1\n\t\tans += (brightness + 2) / 3 * m\n\t}\n\treturn int64(ans)\n}"
+  },
+  "typescript": {
+   "solution": "function minEnergy(n: number, brightness: number, intervals: number[][]): number {\n    intervals.sort((a, b) => a[0] - b[0]);\n    const merged: number[][] = [intervals[0]];\n    for (let i = 1; i < intervals.length; i++) {\n        const x = intervals[i];\n        if (merged[merged.length - 1][1] < x[0]) {\n            merged.push(x);\n        } else {\n            merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], x[1]);\n        }\n    }\n    let ans = 0;\n    for (const [start, end] of merged) {\n        const m = end - start + 1;\n        ans += Math.ceil(brightness / 3) * m;\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function minEnergy(n, brightness, intervals) {\n    intervals.sort((a, b) => a[0] - b[0]);\n    const merged = [intervals[0]];\n    for (let i = 1; i < intervals.length; i++) {\n        const x = intervals[i];\n        if (merged[merged.length - 1][1] < x[0]) {\n            merged.push(x);\n        }\n        else {\n            merged[merged.length - 1][1] = Math.max(merged[merged.length - 1][1], x[1]);\n        }\n    }\n    let ans = 0;\n    for (const [start, end] of merged) {\n        const m = end - start + 1;\n        ans += Math.ceil(brightness / 3) * m;\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn min_energy(n: i32, brightness: i32, mut intervals: Vec<Vec<i32>>) -> i32 {\n        intervals.sort_by(|a, b| a[0].cmp(&b[0]));\n\n        let mut merged: Vec<Vec<i32>> = Vec::new();\n        merged.push(intervals[0].clone());\n\n        for x in intervals.iter().skip(1) {\n            let last_idx = merged.len() - 1;\n            if merged[last_idx][1] < x[0] {\n                merged.push(x.clone());\n            } else {\n                merged[last_idx][1] = merged[last_idx][1].max(x[1]);\n            }\n        }\n\n        let mut ans: i64 = 0;\n        for interval in merged {\n            let start = interval[0];\n            let end = interval[1];\n            let m = (end - start + 1) as i64;\n            ans += ((brightness + 2) as i64 / 3) * m;\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minEnergy($n, $brightness, $intervals) {\n    usort($intervals, function($a, $b) {\n        if ($a[0] == $b[0]) {\n            return $a[1] <=> $b[1];\n        }\n        return $a[0] <=> $b[0];\n    });\n\n    $merged = [];\n    $merged[] = $intervals[0];\n    for ($i = 1; $i < count($intervals); $i++) {\n        $x = $intervals[$i];\n        $lastIndex = count($merged) - 1;\n        if ($merged[$lastIndex][1] < $x[0]) {\n            $merged[] = $x;\n        } else {\n            $merged[$lastIndex][1] = max($merged[$lastIndex][1], $x[1]);\n        }\n    }\n\n    $ans = 0;\n    foreach ($merged as $interval) {\n        $start = $interval[0];\n        $end = $interval[1];\n        $m = $end - $start + 1;\n        $ans += intdiv($brightness + 2, 3) * $m;\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def min_energy(n, brightness, intervals)\n  intervals.sort_by! { |x| x[0] }\n\n  merged = [intervals[0]]\n  i = 1\n  while i < intervals.length\n    x = intervals[i]\n    last = merged[-1]\n    if last[1] < x[0]\n      merged << x\n    else\n      last[1] = x[1] if x[1] > last[1]\n    end\n    i += 1\n  end\n\n  ans = 0\n  merged.each do |interval|\n    start = interval[0]\n    finish = interval[1]\n    m = finish - start + 1\n    ans += ((brightness + 2) / 3) * m\n  end\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int cmpInterval(const void* a, const void* b) {\n    const int* x = *(const int* const*)a;\n    const int* y = *(const int* const*)b;\n    if (x[0] != y[0]) {\n        return (x[0] < y[0]) ? -1 : 1;\n    }\n    if (x[1] != y[1]) {\n        return (x[1] < y[1]) ? -1 : 1;\n    }\n    return 0;\n}\n\nint minEnergy(int n, int brightness, int** intervals, int intervalsSize, int* intervalsColSize) {\n    (void)n;\n    (void)intervalsColSize;\n    if (intervalsSize == 0) {\n        return 0;\n    }\n\n    int** sorted = (int**)malloc((size_t)intervalsSize * sizeof(int*));\n    for (int i = 0; i < intervalsSize; i++) {\n        sorted[i] = intervals[i];\n    }\n    qsort(sorted, (size_t)intervalsSize, sizeof(int*), cmpInterval);\n\n    long long curStart = sorted[0][0];\n    long long curEnd = sorted[0][1];\n    long long perUnit = ((long long)brightness + 2LL) / 3LL;\n    long long ans = 0;\n\n    for (int i = 1; i < intervalsSize; i++) {\n        long long s = sorted[i][0];\n        long long e = sorted[i][1];\n        if (curEnd < s) {\n            ans += perUnit * (curEnd - curStart + 1LL);\n            curStart = s;\n            curEnd = e;\n        } else if (e > curEnd) {\n            curEnd = e;\n        }\n    }\n    ans += perUnit * (curEnd - curStart + 1LL);\n\n    free(sorted);\n    return (int)ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinEnergy(int n, int brightness, int[][] intervals) {\n        Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));\n        var merged = new List<int[]> { intervals[0] };\n\n        for (int i = 1; i < intervals.Length; i++) {\n            int[] x = intervals[i];\n            int[] last = merged[merged.Count - 1];\n            if (last[1] < x[0]) {\n                merged.Add(x);\n            } else {\n                last[1] = Math.Max(last[1], x[1]);\n            }\n        }\n\n        long ans = 0;\n        long perUnit = (brightness + 2L) / 3;\n        foreach (int[] interval in merged) {\n            long m = (long)interval[1] - interval[0] + 1L;\n            ans += perUnit * m;\n        }\n\n        return (int)ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minEnergy(n: Int, brightness: Int, intervals: List<List<Int>>): Long {\n        val sorted = intervals.sortedBy { it[0] }\n        val merged = mutableListOf<IntArray>()\n        merged.add(intArrayOf(sorted[0][0], sorted[0][1]))\n        for (i in 1 until sorted.size) {\n            val x = sorted[i]\n            val last = merged[merged.size - 1]\n            if (last[1] < x[0]) {\n                merged.add(intArrayOf(x[0], x[1]))\n            } else {\n                if (x[1] > last[1]) last[1] = x[1]\n            }\n        }\n        var ans = 0L\n        for (interval in merged) {\n            val m = interval[1] - interval[0] + 1\n            ans += ((brightness + 2) / 3).toLong() * m\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minEnergy(n: Int, brightness: Int, intervals: [[Int]]) -> Int {\n        let sorted = intervals.sorted { $0[0] < $1[0] }\n        var merged: [[Int]] = [sorted[0]]\n        for i in 1..<sorted.count {\n            let x = sorted[i]\n            if merged[merged.count - 1][1] < x[0] {\n                merged.append(x)\n            } else {\n                merged[merged.count - 1][1] = max(merged[merged.count - 1][1], x[1])\n            }\n        }\n        var ans = 0\n        for interval in merged {\n            let m = interval[1] - interval[0] + 1\n            ans += (brightness + 2) / 3 * m\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-energy-to-maintain-brightness",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 10^6",
+  "1 <= brightness <= n",
+  "1 <= intervals.length <= 10^5",
+  "intervals[i] == [start_i, end_i]",
+  "0 <= start_i <= end_i <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

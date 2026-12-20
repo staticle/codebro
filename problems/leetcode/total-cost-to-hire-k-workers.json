@@ -1,0 +1,1376 @@
+{
+ "id": 2462,
+ "slug": "total-cost-to-hire-k-workers",
+ "title": "Total Cost to Hire K Workers",
+ "group": "leetcode",
+ "companies": [
+  "MathWorks",
+  "Bloomberg",
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** integer array `costs` where `costs[i]` is the cost of hiring the `i^th` worker.\n\nYou are also given two integers `k` and `candidates`. We want to hire exactly `k` workers according to the following rules:\n\n- You will run `k` sessions and hire exactly one worker in each session.\n- In each hiring session, choose the worker with the lowest cost from either the first `candidates` workers or the last `candidates` workers. Break the tie by the smallest index. - For example, if `costs = [3,2,7,7,1,2]` and `candidates = 2`, then in the first hiring session, we will choose the `4^th` worker because they have the lowest cost `[3,2,7,7,1,2]`. - In the second hiring session, we will choose `1^st` worker because they have the same lowest cost as `4^th` worker but they have the smallest index `[3,2,7,7,2]`. Please note that the indexing may be changed in the process.\n- If there are fewer than candidates workers remaining, choose the worker with the lowest cost among them. Break the tie by the smallest index.\n- A worker can only be chosen once.\n\nReturn *the total cost to hire exactly*`k`*workers.*\n\n**Constraints:**\n\n- `1 <= costs.length <= 10^5`\n- `1 <= costs[i] <= 10^5`\n- `1 <= k, candidates <= costs.length`",
+ "examples": [
+  {
+   "input": "costs = [17,12,10,2,7,2,11,20,8], k = 3, candidates = 4",
+   "output": "11",
+   "explanation": "We hire 3 workers in total. The total cost is initially 0. - In the first hiring round we choose the worker from [17,12,10,2,7,2,11,20,8]. The lowest cost is 2, and we break the tie by the smallest index, which is 3. The total cost = 0 + 2 = 2. - In the second hiring round we choose the worker from [17,12,10,7,2,11,20,8]. The lowest cost is 2 (index 4). The total cost = 2 + 2 = 4. - In the third hiring round we choose the worker from [17,12,10,7,11,20,8]. The lowest cost is 7 (index 3). The total cost = 4 + 7 = 11. Notice that the worker with index 3 was common in the first and last four workers. The total hiring cost is 11."
+  },
+  {
+   "input": "costs = [1,2,4,1], k = 3, candidates = 3",
+   "output": "4",
+   "explanation": "We hire 3 workers in total. The total cost is initially 0. - In the first hiring round we choose the worker from [1,2,4,1]. The lowest cost is 1, and we break the tie by the smallest index, which is 0. The total cost = 0 + 1 = 1. Notice that workers with index 1 and 2 are common in the first and last 3 workers. - In the second hiring round we choose the worker from [2,4,1]. The lowest cost is 1 (index 2). The total cost = 1 + 1 = 2. - In the third hiring round there are less than three candidates. We choose the worker from the remaining workers [2,4]. The lowest cost is 2 (index 0). The total cost = 2 + 2 = 4. The total hiring cost is 4."
+  }
+ ],
+ "functionName": "totalCost",
+ "params": [
+  {
+   "name": "costs",
+   "type": "List[int]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  },
+  {
+   "name": "candidates",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "costs": "[1,2,4,1]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "costs": "[100000]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "100000"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "costs": "[76865,30422,9174,26909,60236,95196,62875]",
+    "k": "6",
+    "candidates": "4"
+   },
+   "expected": "266481"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "costs": "[81403,66885,62179,33898,37607,52355,49491,84380,29192,88161]",
+    "k": "6",
+    "candidates": "8"
+   },
+   "expected": "264722"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "costs": "[68552,11568,4289]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "84409"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "costs": "[69076,69669,51748,33392,94822,90088]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "33392"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "costs": "[29884,77538,35811,3387,477,69096,20606,20740,7691,73319,88937,96775]",
+    "k": "7",
+    "candidates": "11"
+   },
+   "expected": "118596"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "costs": "[1,1,100000,1,1,1,100000,100000,1,1,1,100000,100000,1,1,1,1,100000,1,100000,1,100000,100000,100000,100000,100000,1,1,100000,100000,100000,100000,100000,100000,100000,100000,1,100000,100000,1,1,1,1,1,1,1,1,100000,1,1,1,1,1,1,1,100000,1,1,1,100000]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "costs": "[97700]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "97700"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "costs": "[20435,46711,92365,23390,98707]",
+    "k": "4",
+    "candidates": "4"
+   },
+   "expected": "182901"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "costs": "[73432,43214,89824,51041,42801,93455,47121,64646]",
+    "k": "8",
+    "candidates": "8"
+   },
+   "expected": "505534"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "costs": "[48577]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "48577"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "costs": "[100000,100000,100000,1,100000,100000,1,100000,1,1,100000,100000,1,1,100000,1,1,100000,1,100000,1,100000,100000,1,1,100000,100000,1,100000,1,1,1,1,1,100000,100000,1,100000,100000,1,100000,100000,1,1,100000,1,1,100000,100000,100000,1,100000,100000,1,100000,1,1,100000,100000,1]",
+    "k": "60",
+    "candidates": "60"
+   },
+   "expected": "3100029"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "costs": "[4354,67515,28788,64972,21894,83953,51745]",
+    "k": "7",
+    "candidates": "4"
+   },
+   "expected": "323221"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "costs": "[52283,21331,54225,10421,49036,43222,45533,3046,28677]",
+    "k": "1",
+    "candidates": "7"
+   },
+   "expected": "3046"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "costs": "[34813,62905,77166,1270,39078,69807,13006,63744]",
+    "k": "2",
+    "candidates": "7"
+   },
+   "expected": "14276"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "costs": "[74268,27954,17874,5728,92073,43990,88530,77031]",
+    "k": "7",
+    "candidates": "7"
+   },
+   "expected": "335375"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "costs": "[81224,83591,59999,978,44773,42684,55235,78309,71372]",
+    "k": "7",
+    "candidates": "6"
+   },
+   "expected": "353350"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "costs": "[81771,13768,90507,7690]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "21458"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "costs": "[1,100000,100000,100000,100000,1,1,1,1,100000,100000,1,1,1,100000,1,1,100000,100000,1,1,1,100000,100000,100000,1,100000,1,100000,1,100000,100000,1,100000,1,1,100000,100000,100000,100000,100000,1,100000,100000,1,1,1,100000,1,1,1,100000,1,1,1,100000,1,100000,100000,100000]",
+    "k": "60",
+    "candidates": "60"
+   },
+   "expected": "3000030"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "costs": "[69833,53695,70799,22504]",
+    "k": "1",
+    "candidates": "4"
+   },
+   "expected": "22504"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "costs": "[16938]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "16938"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "costs": "[47710,44224,67847,87566,2773,87041,83251,90267,44450,78747,54665,80120]",
+    "k": "10",
+    "candidates": "7"
+   },
+   "expected": "590828"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "costs": "[6244,31238,53307,73419,87633,24746,3807,12607]",
+    "k": "7",
+    "candidates": "5"
+   },
+   "expected": "205368"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "costs": "[1,100000,1,100000,1,100000,100000,100000,1,100000,100000,100000,100000,1,1,100000,100000,100000,1,1,100000,100000,1,1,100000,100000,1,100000,1,100000,1,100000,1,1,100000,100000,100000,100000,1,100000,1,100000,1,1,100000,1,100000,100000,100000,100000,100000,1,100000,1,1,1,1,100000,100000,100000]",
+    "k": "60",
+    "candidates": "60"
+   },
+   "expected": "3500025"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "costs": "[22169,29686,7951,71028,36981]",
+    "k": "1",
+    "candidates": "5"
+   },
+   "expected": "7951"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "costs": "[95565,95292,9559,91793,82605,53217,21782,46741,36847,63197,98172]",
+    "k": "6",
+    "candidates": "10"
+   },
+   "expected": "231343"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "costs": "[43067,95751,63529,35439]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "35439"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "costs": "[68617,13191,63177,71407,10478,74993,17199]",
+    "k": "5",
+    "candidates": "4"
+   },
+   "expected": "172662"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "costs": "[64637,72213,97356]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "234206"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "costs": "[1]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "costs": "[47705,21778,69478,8513,80861,85658,88864,81691,69986,97112,64792,69671]",
+    "k": "2",
+    "candidates": "11"
+   },
+   "expected": "30291"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "costs": "[21438,96284,48122,87694,29057,24135]",
+    "k": "5",
+    "candidates": "6"
+   },
+   "expected": "210446"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "costs": "[91312]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "91312"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "costs": "[31746,56516,25025,71105,77854,16701]",
+    "k": "5",
+    "candidates": "4"
+   },
+   "expected": "201093"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "costs": "[86085,88378,74736,3610,9617]",
+    "k": "1",
+    "candidates": "4"
+   },
+   "expected": "3610"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "costs": "[52033]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "52033"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "costs": "[38437,74098,13161,35073,78795,86028,1188,55264]",
+    "k": "4",
+    "candidates": "7"
+   },
+   "expected": "87859"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "costs": "[53568,23240,50795,25771,22137]",
+    "k": "3",
+    "candidates": "5"
+   },
+   "expected": "71148"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "costs": "[1,100000,1,100000,100000,100000,1,1,100000,1,100000,100000,1,1,100000,100000,100000,100000,100000,1,1,100000,100000,100000,100000,100000,100000,1,1,100000,100000,100000,1,1,100000,1,1,1,100000,100000,1,1,1,1,1,100000,1,1,100000,1,100000,100000,1,1,100000,100000,100000,100000,100000,1]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "costs": "[43421,50205,80605]",
+    "k": "3",
+    "candidates": "2"
+   },
+   "expected": "174231"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "costs": "[64143,92716,47842,45387,42655]",
+    "k": "2",
+    "candidates": "3"
+   },
+   "expected": "88042"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "costs": "[65501,50531]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "50531"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "costs": "[7310,19579,54133,43391,85356,96346]",
+    "k": "3",
+    "candidates": "5"
+   },
+   "expected": "70280"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "costs": "[100000,100000,1,1,100000,100000,100000,100000,1,100000,100000,1,100000,100000,1,1,1,1,100000,100000,100000,1,1,100000,100000,100000,100000,1,100000,100000,1,1,100000,1,1,100000,100000,1,1,100000,1,100000,100000,100000,1,1,100000,100000,100000,1,1,1,100000,100000,1,100000,100000,1,100000,100000]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "costs": "[12639]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "12639"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "costs": "[25171,33334,46423,76438,13852,50596,29623,25377]",
+    "k": "1",
+    "candidates": "5"
+   },
+   "expected": "13852"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "costs": "[53962,47516]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "47516"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "costs": "[83203,92483,35440,13347,3077,61951,83342]",
+    "k": "3",
+    "candidates": "6"
+   },
+   "expected": "51864"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "costs": "[59984,27242,7143,36358,69099,23175]",
+    "k": "2",
+    "candidates": "4"
+   },
+   "expected": "30318"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "costs": "[78491,9071]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "87562"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "costs": "[81462,53661,87996,70252,5169,15756,16357,49227,7803,79844,14370]",
+    "k": "6",
+    "candidates": "6"
+   },
+   "expected": "108682"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "costs": "[77002,21815,89822]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "98817"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "costs": "[41618,18363,78240,37810,8328,58331,99490,79782,97705]",
+    "k": "4",
+    "candidates": "7"
+   },
+   "expected": "106119"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "costs": "[71555,42939]",
+    "k": "2",
+    "candidates": "1"
+   },
+   "expected": "114494"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "costs": "[82698,80285,51304]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "131589"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "costs": "[49363,93705,58311,77330,97381,25281,96174,77326]",
+    "k": "5",
+    "candidates": "5"
+   },
+   "expected": "287611"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "costs": "[45772,48917,20524,61548,55008,24218,85879,33683]",
+    "k": "6",
+    "candidates": "8"
+   },
+   "expected": "228122"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "costs": "[52052]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "52052"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "costs": "[100000,100000,100000,100000,1,100000,100000,1,1,100000,1,1,1,100000,100000,100000,1,1,100000,100000,1,1,100000,100000,1,100000,1,100000,100000,1,100000,100000,1,1,1,100000,100000,1,100000,100000,1,100000,1,1,1,100000,100000,100000,1,1,1,1,100000,100000,1,100000,100000,100000,1,100000]",
+    "k": "60",
+    "candidates": "60"
+   },
+   "expected": "3300027"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "costs": "[64313,48891,27823]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "141027"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "costs": "[26385,23748,4851,83848,27162,69341]",
+    "k": "1",
+    "candidates": "4"
+   },
+   "expected": "4851"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "costs": "[69619,65591,5957]",
+    "k": "2",
+    "candidates": "3"
+   },
+   "expected": "71548"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "costs": "[3505,20836,62378]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "3505"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "costs": "[1,1,100000,100000,100000,100000,1,1,1,1,100000,1,1,1,100000,1,100000,100000,1,1,1,100000,100000,1,1,100000,1,100000,1,100000,100000,100000,100000,1,1,1,1,1,100000,100000,100000,1,1,100000,100000,100000,1,1,100000,1,100000,1,100000,1,1,100000,1,1,100000,1]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "costs": "[64869,31733,67289,64339,96030,83359]",
+    "k": "4",
+    "candidates": "3"
+   },
+   "expected": "228230"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "costs": "[13736,51081]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "13736"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "costs": "[36847,77161,8544,91189,28007,76487,41647,44657,82337,80889,56242,32032]",
+    "k": "1",
+    "candidates": "9"
+   },
+   "expected": "8544"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "costs": "[96747,67033,69476,77888,30720]",
+    "k": "4",
+    "candidates": "4"
+   },
+   "expected": "245117"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "costs": "[53231]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "53231"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "costs": "[62436]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "62436"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "costs": "[58325,17147,53022]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "17147"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "costs": "[26077]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "26077"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "costs": "[11395,91098,6228,73256,35329,45258,65136,67627,92505,11720,12502,52016]",
+    "k": "6",
+    "candidates": "11"
+   },
+   "expected": "122432"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "costs": "[42412,59868]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "102280"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "costs": "[82614]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "82614"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "costs": "[13991,53066,72604,50551,35847,63498,22517,16218]",
+    "k": "2",
+    "candidates": "8"
+   },
+   "expected": "30209"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "costs": "[1,100000,1,1,1,100000,1,100000,1,1,1,100000,1,1,100000,100000,1,100000,1,100000,100000,100000,1,100000,1,1,1,100000,100000,100000,1,1,1,1,100000,100000,1,100000,1,100000,1,1,1,100000,100000,100000,1,100000,100000,100000,100000,1,100000,100000,100000,100000,1,1,1,1]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "costs": "[23856,35118,74880]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "133854"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "costs": "[36177,57298,35068,58256,8094,49037,68362,27978,84549,58075,6468,55502]",
+    "k": "6",
+    "candidates": "10"
+   },
+   "expected": "162822"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "costs": "[90849]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "90849"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "costs": "[32326]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "32326"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "costs": "[100000,100000,100000,1,1,1,100000,1,100000,100000,100000,100000,100000,1,100000,1,1,100000,1,100000,100000,100000,1,1,1,1,100000,1,1,100000,100000,100000,1,1,100000,100000,100000,1,1,1,100000,100000,100000,100000,100000,1,1,100000,1,100000,100000,100000,1,1,1,100000,1,1,100000,100000]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "costs": "[13999,23950,53025,33712,92046,81309,15377,7851,61313,4046,29917]",
+    "k": "9",
+    "candidates": "6"
+   },
+   "expected": "243190"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "costs": "[54249,78459,31266,45519]",
+    "k": "3",
+    "candidates": "2"
+   },
+   "expected": "131034"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "costs": "[66303,77490,34891,43740,74339,5115,31253,48416]",
+    "k": "6",
+    "candidates": "6"
+   },
+   "expected": "229718"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "costs": "[37000,99172,9761,80231,91144,82843,43041,19819,80600,57832,26973,95249]",
+    "k": "11",
+    "candidates": "9"
+   },
+   "expected": "624493"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "costs": "[51124,3532,5311,21938,75725,22182,61928]",
+    "k": "7",
+    "candidates": "7"
+   },
+   "expected": "241740"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "costs": "[53605,69792,13505,80734,76922,61275,62217,78723,37454]",
+    "k": "1",
+    "candidates": "6"
+   },
+   "expected": "13505"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "costs": "[15164,29871,34499,46973,70384,27057,23193,51848,2675,13291,72430,97849]",
+    "k": "7",
+    "candidates": "8"
+   },
+   "expected": "145750"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "costs": "[55305,86427,30233,45676,37214,10184]",
+    "k": "4",
+    "candidates": "6"
+   },
+   "expected": "123307"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "costs": "[25868,15886,78695,77850,37215,10752,19507]",
+    "k": "6",
+    "candidates": "7"
+   },
+   "expected": "187078"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "costs": "[90449,36150,87485,58154,38177,82763,22631,90253,27690,74931,2230]",
+    "k": "10",
+    "candidates": "6"
+   },
+   "expected": "520464"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "costs": "[56244]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "56244"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "costs": "[100000,1,1,100000,1,1,1,100000,100000,100000,1,1,100000,100000,100000,100000,100000,1,100000,1,1,100000,100000,100000,100000,100000,1,1,100000,1,100000,100000,100000,1,1,100000,1,100000,1,100000,100000,1,100000,100000,1,1,1,1,1,100000,100000,1,100000,100000,1,100000,1,100000,1,100000]",
+    "k": "60",
+    "candidates": "60"
+   },
+   "expected": "3300027"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "costs": "[71529,31909,2942,13508,49179,35952,13443,99907,65374]",
+    "k": "6",
+    "candidates": "9"
+   },
+   "expected": "146933"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "costs": "[68488,64850,63907]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "197245"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "costs": "[10738,33996,71503]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "10738"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "costs": "[46879,87368,23681,80798,39550,4060,24872,32272,98548,67636,98589]",
+    "k": "1",
+    "candidates": "11"
+   },
+   "expected": "4060"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "costs": "[26883,58070,26330,52487,8469,7066,1399,55263,97983,32860]",
+    "k": "9",
+    "candidates": "7"
+   },
+   "expected": "268827"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "costs": "[46463,51685,72212,81327,38865,96161,10305,95389,39462,14674,67738]",
+    "k": "6",
+    "candidates": "7"
+   },
+   "expected": "201454"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "costs": "[78151,13193,42183,28359]",
+    "k": "2",
+    "candidates": "4"
+   },
+   "expected": "41552"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "costs": "[37032,94535,46366,95825,14455,92568,16924,16125,74886]",
+    "k": "7",
+    "candidates": "8"
+   },
+   "expected": "298356"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "costs": "[19995,36929,69000,43645,84452,11170,82244]",
+    "k": "1",
+    "candidates": "5"
+   },
+   "expected": "11170"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "costs": "[23669,64545,32095,77561,39077,82083,54155]",
+    "k": "3",
+    "candidates": "4"
+   },
+   "expected": "94841"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "costs": "[1,1,1,100000,100000,1,1,1,1,100000,100000,1,100000,100000,1,100000,1,1,100000,1,1,1,1,1,1,1,1,1,100000,100000,100000,1,100000,1,100000,100000,100000,1,100000,1,100000,100000,100000,100000,100000,1,1,100000,1,1,100000,100000,100000,1,100000,1,100000,100000,100000,100000]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "costs": "[33298]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "33298"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "costs": "[87466,3052,67215]",
+    "k": "2",
+    "candidates": "3"
+   },
+   "expected": "70267"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "costs": "[34997,17090,32696,1647]",
+    "k": "2",
+    "candidates": "3"
+   },
+   "expected": "18737"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "costs": "[16464,22624,55976,69368,49724,63715,56162,5188]",
+    "k": "4",
+    "candidates": "6"
+   },
+   "expected": "94000"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "costs": "[5786,5990,69726,4696]",
+    "k": "3",
+    "candidates": "4"
+   },
+   "expected": "16472"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "costs": "[9373,94472,80704,59648,95970]",
+    "k": "5",
+    "candidates": "4"
+   },
+   "expected": "340167"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "costs": "[31551,49828,93916,19385,20588]",
+    "k": "1",
+    "candidates": "5"
+   },
+   "expected": "19385"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "costs": "[1,1,1,100000,1,100000,1,100000,100000,100000,1,1,1,1,100000,1,100000,1,100000,100000,100000,100000,100000,1,100000,1,100000,100000,1,100000,1,1,1,1,1,100000,100000,1,100000,100000,100000,1,100000,1,100000,100000,1,100000,1,100000,100000,100000,1,100000,100000,1,100000,100000,100000,100000]",
+    "k": "1",
+    "candidates": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "costs": "[94741,25698,88188,8252,42506,95203,71667,84683,27911,17760]",
+    "k": "4",
+    "candidates": "6"
+   },
+   "expected": "79621"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "costs": "[94428,54397,36594,55877,39310,4567,27783,56670,81537,43006,63838,31578]",
+    "k": "6",
+    "candidates": "8"
+   },
+   "expected": "182838"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "costs": "[29909]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "29909"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "costs": "[37771,92898,93559,11292,61107,22358]",
+    "k": "2",
+    "candidates": "5"
+   },
+   "expected": "33650"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "costs": "[31775,74576,48861,87812,81074,20142]",
+    "k": "5",
+    "candidates": "5"
+   },
+   "expected": "256428"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "costs": "[59219,2492,8596]",
+    "k": "3",
+    "candidates": "2"
+   },
+   "expected": "70307"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "costs": "[38940,72840,60740,93393,5453,7445]",
+    "k": "6",
+    "candidates": "6"
+   },
+   "expected": "278811"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "costs": "[67341,61782,77574]",
+    "k": "3",
+    "candidates": "3"
+   },
+   "expected": "206697"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "costs": "[66430,29737,37642]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "29737"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "costs": "[45096,34850,61732,92963]",
+    "k": "1",
+    "candidates": "4"
+   },
+   "expected": "34850"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "costs": "[82311,758,15686,76733,68046,64257,5522,97715,38254]",
+    "k": "3",
+    "candidates": "9"
+   },
+   "expected": "21966"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "costs": "[25480]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "25480"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "costs": "[45425,8451,13696]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "8451"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "costs": "[91496,75868,21239,56145,80445,5453,4089,25238,29984,96775]",
+    "k": "9",
+    "candidates": "9"
+   },
+   "expected": "389957"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "costs": "[85284,4452,83357,47276,98691,15627,81840,78721,29795]",
+    "k": "6",
+    "candidates": "8"
+   },
+   "expected": "257711"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "costs": "[18496]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "18496"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "costs": "[61822,79079,61873,96993,47963,38907]",
+    "k": "6",
+    "candidates": "6"
+   },
+   "expected": "386637"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "costs": "[18564,23065]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "41629"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "costs": "[2814,27443]",
+    "k": "2",
+    "candidates": "2"
+   },
+   "expected": "30257"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "costs": "[9268]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "9268"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "costs": "[78284,98919,39861,80434,25238]",
+    "k": "3",
+    "candidates": "5"
+   },
+   "expected": "143383"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "costs": "[55726,57875,16735]",
+    "k": "3",
+    "candidates": "2"
+   },
+   "expected": "130336"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "costs": "[64312,34081,49990,65542,23236]",
+    "k": "4",
+    "candidates": "3"
+   },
+   "expected": "171619"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "costs": "[97199,68085,46065]",
+    "k": "1",
+    "candidates": "3"
+   },
+   "expected": "46065"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "costs": "[28887,32143]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "28887"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "costs": "[29456]",
+    "k": "1",
+    "candidates": "1"
+   },
+   "expected": "29456"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "costs": "[56497,99946,44359,63536,46571,82037,12570]",
+    "k": "5",
+    "candidates": "5"
+   },
+   "expected": "223533"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "costs": "[19921,74926]",
+    "k": "1",
+    "candidates": "2"
+   },
+   "expected": "19921"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def total_cost(self, costs: list[int], k: int, candidates: int) -> int:\n        n = len(costs)\n        if candidates * 2 >= n:\n            return sum(sorted(costs)[:k])\n        pq = []\n        for i, c in enumerate(costs[:candidates]):\n            heappush(pq, (c, i))\n        for i in range(n - candidates, n):\n            heappush(pq, (costs[i], i))\n        heapify(pq)\n        l, r = candidates, n - candidates - 1\n        ans = 0\n        for _ in range(k):\n            c, i = heappop(pq)\n            ans += c\n            if l > r:\n                continue\n            if i < l:\n                heappush(pq, (costs[l], l))\n                l += 1\n            else:\n                heappush(pq, (costs[r], r))\n                r -= 1\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def total_cost(self, costs: list[int], k: int, candidates: int) -> int:\n        n = len(costs)\n        if candidates * 2 >= n:\n            return sum(sorted(costs)[:k])\n        pq = []\n        for i, c in enumerate(costs[:candidates]):\n            heappush(pq, (c, i))\n        for i in range(n - candidates, n):\n            heappush(pq, (costs[i], i))\n        heapify(pq)\n        l, r = candidates, n - candidates - 1\n        ans = 0\n        for _ in range(k):\n            c, i = heappop(pq)\n            ans += c\n            if l > r:\n                continue\n            if i < l:\n                heappush(pq, (costs[l], l))\n                l += 1\n            else:\n                heappush(pq, (costs[r], r))\n                r -= 1\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public long totalCost(int[] costs, int k, int candidates) {\n        int n = costs.length;\n        long ans = 0;\n        if (candidates * 2 >= n) {\n            Arrays.sort(costs);\n            for (int i = 0; i < k; ++i) {\n                ans += costs[i];\n            }\n            return ans;\n        }\n        PriorityQueue<int[]> pq\n            = new PriorityQueue<>((a, b) -> a[0] == b[0] ? a[1] - b[1] : a[0] - b[0]);\n        for (int i = 0; i < candidates; ++i) {\n            pq.offer(new int[] {costs[i], i});\n            pq.offer(new int[] {costs[n - i - 1], n - i - 1});\n        }\n        int l = candidates, r = n - candidates - 1;\n        while (k-- > 0) {\n            var p = pq.poll();\n            ans += p[0];\n            if (l > r) {\n                continue;\n            }\n            if (p[1] < l) {\n                pq.offer(new int[] {costs[l], l++});\n            } else {\n                pq.offer(new int[] {costs[r], r--});\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    long long totalCost(vector<int>& costs, int k, int candidates) {\n        int n = costs.size();\n        if (candidates * 2 > n) {\n            sort(costs.begin(), costs.end());\n            return accumulate(costs.begin(), costs.begin() + k, 0LL);\n        }\n        using pii = pair<int, int>;\n        priority_queue<pii, vector<pii>, greater<pii>> pq;\n        for (int i = 0; i < candidates; ++i) {\n            pq.emplace(costs[i], i);\n            pq.emplace(costs[n - i - 1], n - i - 1);\n        }\n        long long ans = 0;\n        int l = candidates, r = n - candidates - 1;\n        while (k--) {\n            auto [cost, i] = pq.top();\n            pq.pop();\n            ans += cost;\n            if (l > r) {\n                continue;\n            }\n            if (i < l) {\n                pq.emplace(costs[l], l++);\n            } else {\n                pq.emplace(costs[r], r--);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func totalCost(costs []int, k int, candidates int) (ans int64) {\n\tn := len(costs)\n\tif candidates*2 > n {\n\t\tsort.Ints(costs)\n\t\tfor _, x := range costs[:k] {\n\t\t\tans += int64(x)\n\t\t}\n\t\treturn\n\t}\n\tpq := hp{}\n\tfor i, x := range costs[:candidates] {\n\t\theap.Push(&pq, pair{x, i})\n\t\theap.Push(&pq, pair{costs[n-i-1], n - i - 1})\n\t}\n\tl, r := candidates, n-candidates-1\n\tfor ; k > 0; k-- {\n\t\tp := heap.Pop(&pq).(pair)\n\t\tans += int64(p.cost)\n\t\tif l > r {\n\t\t\tcontinue\n\t\t}\n\t\tif p.i < l {\n\t\t\theap.Push(&pq, pair{costs[l], l})\n\t\t\tl++\n\t\t} else {\n\t\t\theap.Push(&pq, pair{costs[r], r})\n\t\t\tr--\n\t\t}\n\t}\n\treturn\n}\n\ntype pair struct{ cost, i int }\ntype hp []pair\n\nfunc (h hp) Len() int { return len(h) }\nfunc (h hp) Less(i, j int) bool {\n\treturn h[i].cost < h[j].cost || (h[i].cost == h[j].cost && h[i].i < h[j].i)\n}\nfunc (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }\nfunc (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }\nfunc (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }"
+  },
+  "typescript": {
+   "solution": "function totalCost(costs: number[], k: number, candidates: number): number {\n    const n = costs.length;\n    if (candidates * 2 >= n) {\n        costs.sort((a, b) => a - b);\n        return costs.slice(0, k).reduce((acc, x) => acc + x, 0);\n    }\n    const pq = new PriorityQueue<number[]>((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]));\n    for (let i = 0; i < candidates; ++i) {\n        pq.enqueue([costs[i], i]);\n        pq.enqueue([costs[n - i - 1], n - i - 1]);\n    }\n    let [l, r] = [candidates, n - candidates - 1];\n    let ans = 0;\n    while (k--) {\n        const [cost, i] = pq.dequeue()!;\n        ans += cost;\n        if (l > r) {\n            continue;\n        }\n        if (i < l) {\n            pq.enqueue([costs[l], l++]);\n        } else {\n            pq.enqueue([costs[r], r--]);\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn total_cost(mut costs: Vec<i32>, k: i32, candidates: i32) -> i32 {\n        let n = costs.len();\n        let k = k as usize;\n        let candidates = candidates as usize;\n\n        if candidates * 2 >= n {\n            costs.sort_unstable();\n            let mut ans: i64 = 0;\n            for i in 0..k {\n                ans += costs[i] as i64;\n            }\n            return ans as i32;\n        }\n\n        let mut pq: BinaryHeap<Reverse<(i32, usize)>> = BinaryHeap::new();\n        for i in 0..candidates {\n            pq.push(Reverse((costs[i], i)));\n            pq.push(Reverse((costs[n - i - 1], n - i - 1)));\n        }\n\n        let mut l = candidates;\n        let mut r = n - candidates - 1;\n        let mut ans: i64 = 0;\n\n        for _ in 0..k {\n            let Reverse((c, idx)) = pq.pop().unwrap();\n            ans += c as i64;\n\n            if l > r {\n                continue;\n            }\n\n            if idx < l {\n                pq.push(Reverse((costs[l], l)));\n                l += 1;\n            } else {\n                pq.push(Reverse((costs[r], r)));\n                r -= 1;\n            }\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction totalCost($costs, $k, $candidates) {\n    $n = count($costs);\n    $ans = 0;\n\n    if ($candidates * 2 >= $n) {\n        sort($costs);\n        for ($i = 0; $i < $k; ++$i) {\n            $ans += $costs[$i];\n        }\n        return $ans;\n    }\n\n    $pq = [];\n    for ($i = 0; $i < $candidates; ++$i) {\n        $pq[] = [$costs[$i], $i];\n        $pq[] = [$costs[$n - $i - 1], $n - $i - 1];\n    }\n\n    usort($pq, function ($a, $b) {\n        if ($a[0] === $b[0]) {\n            return $a[1] <=> $b[1];\n        }\n        return $a[0] <=> $b[0];\n    });\n\n    $l = $candidates;\n    $r = $n - $candidates - 1;\n\n    while ($k-- > 0) {\n        $p = array_shift($pq);\n        $ans += $p[0];\n\n        if ($l > $r) {\n            continue;\n        }\n\n        if ($p[1] < $l) {\n            $newItem = [$costs[$l], $l];\n            ++$l;\n        } else {\n            $newItem = [$costs[$r], $r];\n            --$r;\n        }\n\n        $insertIdx = count($pq);\n        for ($i = 0; $i < count($pq); ++$i) {\n            if ($pq[$i][0] > $newItem[0] || ($pq[$i][0] === $newItem[0] && $pq[$i][1] > $newItem[1])) {\n                $insertIdx = $i;\n                break;\n            }\n        }\n        array_splice($pq, $insertIdx, 0, [$newItem]);\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def total_cost(costs, k, candidates)\n  n = costs.length\n  if candidates * 2 >= n\n    return costs.sort.first(k).sum\n  end\n\n  pq = []\n\n  push = lambda do |cost, index|\n    pq << [cost, index]\n    i = pq.length - 1\n    while i > 0\n      parent = (i - 1) / 2\n      break if (pq[parent][0] < pq[i][0]) ||\n               (pq[parent][0] == pq[i][0] && pq[parent][1] <= pq[i][1])\n      pq[parent], pq[i] = pq[i], pq[parent]\n      i = parent\n    end\n  end\n\n  pop = lambda do\n    top = pq[0]\n    last = pq.pop\n    if pq.length > 0\n      pq[0] = last\n      i = 0\n      loop do\n        left = i * 2 + 1\n        right = left + 1\n        smallest = i\n\n        if left < pq.length\n          if pq[left][0] < pq[smallest][0] ||\n             (pq[left][0] == pq[smallest][0] && pq[left][1] < pq[smallest][1])\n            smallest = left\n          end\n        end\n\n        if right < pq.length\n          if pq[right][0] < pq[smallest][0] ||\n             (pq[right][0] == pq[smallest][0] && pq[right][1] < pq[smallest][1])\n            smallest = right\n          end\n        end\n\n        break if smallest == i\n        pq[i], pq[smallest] = pq[smallest], pq[i]\n        i = smallest\n      end\n    end\n    top\n  end\n\n  candidates.times do |i|\n    push.call(costs[i], i)\n    push.call(costs[n - i - 1], n - i - 1)\n  end\n\n  left = candidates\n  right = n - candidates - 1\n  ans = 0\n\n  k.times do\n    cost, index = pop.call\n    ans += cost\n    next if left > right\n\n    if index < left\n      push.call(costs[left], left)\n      left += 1\n    else\n      push.call(costs[right], right)\n      right -= 1\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function totalCost(costs, k, candidates) {\n    const n = costs.length;\n    if (candidates * 2 >= n) {\n        costs.sort((a, b) => a - b);\n        return costs.slice(0, k).reduce((acc, x) => acc + x, 0);\n    }\n    const pq = new PriorityQueue((a, b) => (a[0] === b[0] ? a[1] - b[1] : a[0] - b[0]));\n    for (let i = 0; i < candidates; ++i) {\n        pq.enqueue([costs[i], i]);\n        pq.enqueue([costs[n - i - 1], n - i - 1]);\n    }\n    let [l, r] = [candidates, n - candidates - 1];\n    let ans = 0;\n    while (k--) {\n        const [cost, i] = pq.dequeue();\n        ans += cost;\n        if (l > r) {\n            continue;\n        }\n        if (i < l) {\n            pq.enqueue([costs[l], l++]);\n        }\n        else {\n            pq.enqueue([costs[r], r--]);\n        }\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int cost;\n    int idx;\n} WorkerNode;\n\nstatic int cmpIntAsc(const void* a, const void* b) {\n    int va = *(const int*)a;\n    int vb = *(const int*)b;\n    return (va > vb) - (va < vb);\n}\n\nstatic int nodeLess(WorkerNode a, WorkerNode b) {\n    if (a.cost != b.cost) {\n        return a.cost < b.cost;\n    }\n    return a.idx < b.idx;\n}\n\nstatic void heapPush(WorkerNode* heap, int* size, WorkerNode val) {\n    int i = (*size)++;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (nodeLess(val, heap[parent])) {\n            heap[i] = heap[parent];\n            i = parent;\n        } else {\n            break;\n        }\n    }\n    heap[i] = val;\n}\n\nstatic WorkerNode heapPop(WorkerNode* heap, int* size) {\n    WorkerNode top = heap[0];\n    int n = --(*size);\n    if (n > 0) {\n        WorkerNode last = heap[n];\n        int i = 0;\n        while (true) {\n            int left = i * 2 + 1;\n            int right = left + 1;\n            int smallest = i;\n            if (left < n && nodeLess(heap[left], heap[smallest])) {\n                smallest = left;\n            }\n            if (right < n && nodeLess(heap[right], heap[smallest])) {\n                smallest = right;\n            }\n            if (smallest == i) {\n                break;\n            }\n            heap[i] = heap[smallest];\n            i = smallest;\n        }\n        heap[i] = last;\n    }\n    return top;\n}\n\nint totalCost(int* costs, int costsSize, int k, int candidates) {\n    long long ans = 0;\n\n    if ((long long)candidates * 2 >= (long long)costsSize) {\n        int* sorted = (int*)malloc((size_t)costsSize * sizeof(int));\n        memcpy(sorted, costs, (size_t)costsSize * sizeof(int));\n        qsort(sorted, (size_t)costsSize, sizeof(int), cmpIntAsc);\n        for (int i = 0; i < k; ++i) {\n            ans += sorted[i];\n        }\n        free(sorted);\n        return (int)ans;\n    }\n\n    WorkerNode* heap = (WorkerNode*)malloc((size_t)(candidates * 2 + 2) * sizeof(WorkerNode));\n    int heapSize = 0;\n\n    for (int i = 0; i < candidates; ++i) {\n        WorkerNode leftNode = {costs[i], i};\n        heapPush(heap, &heapSize, leftNode);\n\n        int rIdx = costsSize - 1 - i;\n        WorkerNode rightNode = {costs[rIdx], rIdx};\n        heapPush(heap, &heapSize, rightNode);\n    }\n\n    int l = candidates;\n    int r = costsSize - candidates - 1;\n\n    for (int step = 0; step < k; ++step) {\n        WorkerNode chosen = heapPop(heap, &heapSize);\n        ans += chosen.cost;\n\n        if (l <= r) {\n            if (chosen.idx < l) {\n                WorkerNode nextNode = {costs[l], l};\n                heapPush(heap, &heapSize, nextNode);\n                ++l;\n            } else {\n                WorkerNode nextNode = {costs[r], r};\n                heapPush(heap, &heapSize, nextNode);\n                --r;\n            }\n        }\n    }\n\n    free(heap);\n    return (int)ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func totalCost(costs: [Int], k: Int, candidates: Int) -> Int {\n        let n = costs.count\n        if candidates * 2 >= n {\n            return costs.sorted()[0..<k].reduce(0, +)\n        }\n\n        var leftHeap = MinHeap()\n        var rightHeap = MinHeap()\n\n        for i in 0..<candidates {\n            leftHeap.insert(costs[i], i)\n        }\n        for i in (n - candidates)..<n {\n            rightHeap.insert(costs[i], i)\n        }\n\n        var l = candidates\n        var r = n - candidates - 1\n        var ans = 0\n\n        for _ in 0..<k {\n            let lc = leftHeap.peekCost ?? Int.max\n            let rc = rightHeap.peekCost ?? Int.max\n\n            if lc <= rc {\n                let (cost, idx) = leftHeap.extractMin()!\n                ans += cost\n                if l <= r {\n                    leftHeap.insert(costs[l], l)\n                    l += 1\n                }\n            } else {\n                let (cost, idx) = rightHeap.extractMin()!\n                ans += cost\n                if l <= r {\n                    rightHeap.insert(costs[r], r)\n                    r -= 1\n                }\n            }\n        }\n\n        return ans\n    }\n}\n\nstruct MinHeap {\n    private var heap: [(cost: Int, idx: Int)] = []\n\n    var peekCost: Int? {\n        return heap.first?.cost\n    }\n\n    mutating func insert(_ cost: Int, _ idx: Int) {\n        heap.append((cost, idx))\n        siftUp(heap.count - 1)\n    }\n\n    mutating func extractMin() -> (Int, Int)? {\n        guard !heap.isEmpty else { return nil }\n        let top = heap[0]\n        heap[0] = heap[heap.count - 1]\n        heap.removeLast()\n        if !heap.isEmpty {\n            siftDown(0)\n        }\n        return (top.cost, top.idx)\n    }\n\n    private mutating func siftUp(_ i: Int) {\n        var i = i\n        while i > 0 {\n            let parent = (i - 1) / 2\n            if heap[i].cost < heap[parent].cost || (heap[i].cost == heap[parent].cost && heap[i].idx < heap[parent].idx) {\n                heap.swapAt(i, parent)\n                i = parent\n            } else {\n                break\n            }\n        }\n    }\n\n    private mutating func siftDown(_ i: Int) {\n        var i = i\n        let count = heap.count\n        while true {\n            var smallest = i\n            let left = 2 * i + 1\n            let right = 2 * i + 2\n\n            if left < count {\n                if heap[left].cost < heap[smallest].cost || (heap[left].cost == heap[smallest].cost && heap[left].idx < heap[smallest].idx) {\n                    smallest = left\n                }\n            }\n            if right < count {\n                if heap[right].cost < heap[smallest].cost || (heap[right].cost == heap[smallest].cost && heap[right].idx < heap[smallest].idx) {\n                    smallest = right\n                }\n            }\n            if smallest != i {\n                heap.swapAt(i, smallest)\n                i = smallest\n            } else {\n                break\n            }\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Two Pointers",
+  "Simulation",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/total-cost-to-hire-k-workers",
+ "premium": false,
+ "constraints": [
+  "1 <= costs.length <= 10^5",
+  "1 <= costs[i] <= 10^5",
+  "1 <= k, candidates <= costs.length"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

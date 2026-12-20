@@ -1,0 +1,990 @@
+{
+ "id": 300002,
+ "slug": "lcp-02",
+ "title": "Simplify a Continued Fraction",
+ "displayId": "LCP 02",
+ "group": "lcp",
+ "difficulty": "Easy",
+ "description": "A student is studying fractions and needs to reduce a continued fraction to its simplest form. Can you help?\n\nA continued fraction has the form shown in the figure above. In this problem all coefficients are integers greater than or equal to 0.\n\nThe input `cont` holds the coefficients of the continued fraction (`cont[0]` is `a_0` in the figure, and so on). Return an array `[n, m]` of length 2 such that the value of the continued fraction equals `n / m` and the greatest common divisor of `n` and `m` is 1.\n\n**Constraints:**\n\n- `cont[i] >= 0`\n- `1 <= cont.length <= 10`\n- The last element of `cont` is not 0.\n- Both `n` and `m` in the answer fit in a 32-bit int (that is, neither exceeds `2 ^ 31 - 1`).",
+ "examples": [
+  {
+   "input": "cont = [3, 2, 0, 2]",
+   "output": "[13, 4]",
+   "explanation": "The continued fraction equals 3 + (1 / (2 + (1 / (0 + 1 / 2)))). Note that [26, 8] and [-13, -4] are not correct answers."
+  },
+  {
+   "input": "cont = [0, 0, 3]",
+   "output": "[3, 1]",
+   "explanation": "If the answer is an integer, use a denominator of 1."
+  }
+ ],
+ "functionName": "fraction",
+ "params": [
+  {
+   "name": "cont",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "cont": "[3,2,0,2]"
+   },
+   "expected": "[13, 4]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "cont": "[0,0,3]"
+   },
+   "expected": "[3, 1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "cont": "[100]"
+   },
+   "expected": "[100, 1]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "cont": "[73,8]"
+   },
+   "expected": "[585, 8]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "cont": "[50,26,34]"
+   },
+   "expected": "[44284, 885]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "cont": "[45,74,22,30,64]"
+   },
+   "expected": "[141074351, 3134045]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "cont": "[40]"
+   },
+   "expected": "[40, 1]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "cont": "[100,0,0,0,0,0,100,0]"
+   },
+   "expected": "[1, 0]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "cont": "[70,77,100,11]"
+   },
+   "expected": "[5936261, 84788]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "cont": "[41]"
+   },
+   "expected": "[41, 1]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "cont": "[37,0,50,20]"
+   },
+   "expected": "[1741, 20]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "cont": "[4,65,36,55]"
+   },
+   "expected": "[517261, 128820]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "cont": "[32]"
+   },
+   "expected": "[32, 1]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "cont": "[41,69,57,92,1,2]"
+   },
+   "expected": "[44864068, 1093859]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "cont": "[0,100,0,100,100,0,100,100]"
+   },
+   "expected": "[20001, 4000300]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "cont": "[31,53,99,15]"
+   },
+   "expected": "[2443449, 78773]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "cont": "[63,2,81]"
+   },
+   "expected": "[10350, 163]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "cont": "[38,20,39]"
+   },
+   "expected": "[29717, 781]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "cont": "[29,48,84,29]"
+   },
+   "expected": "[3395582, 117005]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "cont": "[7,4,23]"
+   },
+   "expected": "[674, 93]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "cont": "[34,51,40]"
+   },
+   "expected": "[69434, 2041]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "cont": "[51,15,99]"
+   },
+   "expected": "[75885, 1486]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "cont": "[72,75,15,41,74]"
+   },
+   "expected": "[246498719, 3422960]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "cont": "[34,3,40,63,28]"
+   },
+   "expected": "[7334694, 213649]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "cont": "[93,83,74]"
+   },
+   "expected": "[571373, 6143]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "cont": "[10,34]"
+   },
+   "expected": "[341, 34]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "cont": "[37,11,42,3,12]"
+   },
+   "expected": "[640297, 17263]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "cont": "[100,0,0,100,0,0,0,0]"
+   },
+   "expected": "[10001, 100]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "cont": "[68,5,71,49,13,28]"
+   },
+   "expected": "[435034192, 6378853]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "cont": "[54]"
+   },
+   "expected": "[54, 1]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "cont": "[1]"
+   },
+   "expected": "[1, 1]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "cont": "[67,100,6,29,47,12]"
+   },
+   "expected": "[664142446, 9911097]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "cont": "[0]"
+   },
+   "expected": "[0, 1]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "cont": "[4,58]"
+   },
+   "expected": "[233, 58]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "cont": "[74,77,89]"
+   },
+   "expected": "[507285, 6854]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "cont": "[30]"
+   },
+   "expected": "[30, 1]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "cont": "[96,18,63,15,54]"
+   },
+   "expected": "[88511019, 921457]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "cont": "[100,94,100,2]"
+   },
+   "expected": "[1889801, 18896]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "cont": "[40,77]"
+   },
+   "expected": "[3081, 77]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "cont": "[14,54]"
+   },
+   "expected": "[757, 54]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "cont": "[93]"
+   },
+   "expected": "[93, 1]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "cont": "[100,0,0,100,0,100,0,100]"
+   },
+   "expected": "[30001, 300]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "cont": "[84,1,12]"
+   },
+   "expected": "[1104, 13]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "cont": "[87,3,39,66,56]"
+   },
+   "expected": "[38112257, 436414]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "cont": "[71,61,86]"
+   },
+   "expected": "[372623, 5247]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "cont": "[18,27,94,37]"
+   },
+   "expected": "[1694939, 93970]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "cont": "[32,89,28,31,23]"
+   },
+   "expected": "[57045583, 1782049]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "cont": "[0,100,0,0,100,100,100,0]"
+   },
+   "expected": "[10001, 1000200]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "cont": "[70,49,27,40]"
+   },
+   "expected": "[3711711, 53009]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "cont": "[52,45,85,26]"
+   },
+   "expected": "[5177303, 99521]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "cont": "[13,36,64]"
+   },
+   "expected": "[30029, 2305]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "cont": "[0,100,100,0,0,100,0,100]"
+   },
+   "expected": "[20001, 2000300]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "cont": "[58,19,97,60,94]"
+   },
+   "expected": "[603967091, 10403790]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "cont": "[0,29,38,79]"
+   },
+   "expected": "[3003, 87166]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "cont": "[99,17,59,66]"
+   },
+   "expected": "[6565714, 66281]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "cont": "[100,100,0,100,0,0,0,100]"
+   },
+   "expected": "[30001, 300]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "cont": "[25,60]"
+   },
+   "expected": "[1501, 60]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "cont": "[86,94]"
+   },
+   "expected": "[8085, 94]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "cont": "[84,23,76]"
+   },
+   "expected": "[146992, 1749]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "cont": "[50,90,80,64]"
+   },
+   "expected": "[23052821, 460954]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "cont": "[100,100,0,100,0,0,100,100]"
+   },
+   "expected": "[200040001, 2000300]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "cont": "[83,48,88]"
+   },
+   "expected": "[350763, 4225]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "cont": "[60,81,4]"
+   },
+   "expected": "[19504, 325]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "cont": "[25,39,91,76]"
+   },
+   "expected": "[6752892, 269839]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "cont": "[47,27,75,16,25]"
+   },
+   "expected": "[38245847, 813101]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "cont": "[10,44,84,56,85,4]"
+   },
+   "expected": "[707881781, 70627704]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "cont": "[7,80,5,92]"
+   },
+   "expected": "[259265, 36972]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "cont": "[56]"
+   },
+   "expected": "[56, 1]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "cont": "[87,60]"
+   },
+   "expected": "[5221, 60]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "cont": "[100,0,100,100,100,0,100,0]"
+   },
+   "expected": "[20001, 100]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "cont": "[27,77,56,45]"
+   },
+   "expected": "[5244895, 194162]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "cont": "[65,30,84,41,83]"
+   },
+   "expected": "[558244329, 8583974]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "cont": "[74]"
+   },
+   "expected": "[74, 1]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "cont": "[54,39,63]"
+   },
+   "expected": "[132795, 2458]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "cont": "[100,100,0,0,100,100,100,0]"
+   },
+   "expected": "[100030001, 1000200]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "cont": "[79,89,78]"
+   },
+   "expected": "[548575, 6943]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "cont": "[70,48,72,57,96]"
+   },
+   "expected": "[1325127982, 18924769]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "cont": "[41,64,42,71]"
+   },
+   "expected": "[7833286, 190983]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "cont": "[59]"
+   },
+   "expected": "[59, 1]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "cont": "[92,25,28,81]"
+   },
+   "expected": "[5228421, 56806]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "cont": "[0,0,0,100,0,0,0,100]"
+   },
+   "expected": "[1, 200]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "cont": "[26]"
+   },
+   "expected": "[26, 1]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "cont": "[34,0,86,49,66,83,28]"
+   },
+   "expected": "[902883118, 7522747]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "cont": "[54,73,48,77]"
+   },
+   "expected": "[14581429, 269958]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "cont": "[9,17,8,76,34,54]"
+   },
+   "expected": "[173608404, 19165471]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "cont": "[100,100,100,0,0,0,0,100]"
+   },
+   "expected": "[100030001, 1000200]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "cont": "[98,2,23]"
+   },
+   "expected": "[4629, 47]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "cont": "[45,2,20,27,19,13]"
+   },
+   "expected": "[12534853, 275565]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "cont": "[27,51,16,60]"
+   },
+   "expected": "[1325878, 49071]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "cont": "[0,0,100,0,100,0,100,100]"
+   },
+   "expected": "[30001, 100]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "cont": "[29,21,35]"
+   },
+   "expected": "[21379, 736]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "cont": "[33,11,40,99]"
+   },
+   "expected": "[1445071, 43670]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "cont": "[39,18]"
+   },
+   "expected": "[703, 18]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "cont": "[99,59]"
+   },
+   "expected": "[5842, 59]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "cont": "[65,21,47,37]"
+   },
+   "expected": "[2379245, 36577]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "cont": "[0,92,26,21,16,60]"
+   },
+   "expected": "[527227, 48525125]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "cont": "[12]"
+   },
+   "expected": "[12, 1]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "cont": "[64,3]"
+   },
+   "expected": "[193, 3]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "cont": "[100,0,100,0,100,100,100,0]"
+   },
+   "expected": "[30001, 100]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "cont": "[98,23]"
+   },
+   "expected": "[2255, 23]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "cont": "[72,18,73]"
+   },
+   "expected": "[94753, 1315]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "cont": "[79,20,11,8]"
+   },
+   "expected": "[141341, 1788]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "cont": "[100,0,100,100,0,100,100,0]"
+   },
+   "expected": "[40001, 200]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "cont": "[96,30]"
+   },
+   "expected": "[2881, 30]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "cont": "[64,74]"
+   },
+   "expected": "[4737, 74]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "cont": "[67,2,88,5,2,35,87]"
+   },
+   "expected": "[406327292, 6019915]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "cont": "[32,13,88,14]"
+   },
+   "expected": "[514609, 16043]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "cont": "[0,100,0,100,0,0,0,0]"
+   },
+   "expected": "[1, 200]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "cont": "[20,31,40]"
+   },
+   "expected": "[24860, 1241]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "cont": "[22]"
+   },
+   "expected": "[22, 1]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "cont": "[47,53,34]"
+   },
+   "expected": "[84775, 1803]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "cont": "[59,21,46,55,96]"
+   },
+   "expected": "[301658859, 5108743]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "cont": "[17,19,51,99]"
+   },
+   "expected": "[1637883, 96049]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "cont": "[89,23,36,4,93]"
+   },
+   "expected": "[27724205, 311356]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "cont": "[53,54]"
+   },
+   "expected": "[2863, 54]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "cont": "[18]"
+   },
+   "expected": "[18, 1]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "cont": "[83,60]"
+   },
+   "expected": "[4981, 60]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "cont": "[37]"
+   },
+   "expected": "[37, 1]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "cont": "[80,33,5]"
+   },
+   "expected": "[13285, 166]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "cont": "[100,100,0,0,0,100,100,100]"
+   },
+   "expected": "[200040001, 2000300]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "cont": "[3,9,31,7,72,67,38]"
+   },
+   "expected": "[1125678187, 361871078]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "cont": "[16,4]"
+   },
+   "expected": "[65, 4]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "cont": "[7,68,84]"
+   },
+   "expected": "[40075, 5713]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "cont": "[95,10]"
+   },
+   "expected": "[951, 10]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "cont": "[10,16]"
+   },
+   "expected": "[161, 16]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "cont": "[100,0,0,0,0,100,100,0]"
+   },
+   "expected": "[10001, 100]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "cont": "[3,99,43,60,40]"
+   },
+   "expected": "[30785537, 10227418]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "cont": "[21,100]"
+   },
+   "expected": "[2101, 100]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "cont": "[1,33]"
+   },
+   "expected": "[34, 33]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def fraction(self, cont: list[int]) -> list[int]:\n        def dfs(i: int) -> list[int]:\n            if i == len(cont) - 1:\n                return [cont[i], 1]\n            a, b = dfs(i + 1)\n            x, y = a * cont[i] + b, a\n            g = gcd(x, y)\n            return [x // g, y // g]\n\n        return dfs(0)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def fraction(self, cont: list[int]) -> list[int]:\n        def dfs(i: int) -> list[int]:\n            if i == len(cont) - 1:\n                return [cont[i], 1]\n            a, b = dfs(i + 1)\n            x, y = a * cont[i] + b, a\n            g = gcd(x, y)\n            return [x // g, y // g]\n\n        return dfs(0)"
+  },
+  "go": {
+   "solution": "func fraction(cont []int) []int {\n\tvar dfs func(i int) []int\n\tdfs = func(i int) []int {\n\t\tif i == len(cont)-1 {\n\t\t\treturn []int{cont[i], 1}\n\t\t}\n\t\tans := dfs(i + 1)\n\t\ta, b := ans[0], ans[1]\n\t\treturn []int{a*cont[i] + b, a}\n\t}\n\treturn dfs(0)\n}"
+  },
+  "typescript": {
+   "solution": "function fraction(cont: number[]): number[] {\n    const dfs = (i: number): number[] => {\n        if (i === cont.length - 1) {\n            return [cont[i], 1];\n        }\n        const [a, b] = dfs(i + 1);\n        const [x, y] = [a * cont[i] + b, a];\n        const g = gcd(x, y);\n        return [x / g, y / g];\n    };\n    const gcd = (a: number, b: number): number => {\n        return b === 0 ? a : gcd(b, a % b);\n    };\n    return dfs(0);\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number[]} cont\n * @return {number[]}\n */\nvar fraction = function (cont) {\n    const dfs = i => {\n        if (i === cont.length - 1) {\n            return [cont[i], 1];\n        }\n        const [a, b] = dfs(i + 1);\n        const [x, y] = [a * cont[i] + b, a];\n        const g = gcd(x, y);\n        return [Math.floor(x / g), Math.floor(y / g)];\n    };\n    const gcd = (a, b) => {\n        return b === 0 ? a : gcd(b, a % b);\n    };\n    return dfs(0);\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var cont: [Int] = []\n\n    func fraction(_ cont: [Int]) -> [Int] {\n        self.cont = cont\n        return dfs(0)\n    }\n\n    private func dfs(_ i: Int) -> [Int] {\n        if i == cont.count - 1 {\n            return [cont[i], 1]\n        }\n        let next = dfs(i + 1)\n        let a = next[0]\n        let b = next[1]\n        let x = a * cont[i] + b\n        let y = a\n        let g = gcd(x, y)\n        return [x / g, y / g]\n    }\n\n    private func gcd(_ a: Int, _ b: Int) -> Int {\n        return b == 0 ? a : gcd(b, a % b)\n    }\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn fraction(cont: Vec<i32>) -> Vec<i32> {\n        fn dfs(cont: &[i32], i: usize) -> (i64, i64) {\n            if i == cont.len() - 1 {\n                return (cont[i] as i64, 1);\n            }\n            let (a, b) = dfs(cont, i + 1);\n            let x = a * cont[i] as i64 + b;\n            let y = a;\n            let g = gcd(x, y);\n            (x / g, y / g)\n        }\n\n        fn gcd(mut a: i64, mut b: i64) -> i64 {\n            while b != 0 {\n                let t = a % b;\n                a = b;\n                b = t;\n            }\n            a\n        }\n\n        let (n, m) = dfs(&cont, 0);\n        vec![n as i32, m as i32]\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction fraction($cont) {\n    $n = count($cont);\n\n    $dfs = function ($i) use (&$dfs, $cont, $n) {\n        if ($i == $n - 1) {\n            return [$cont[$i], 1];\n        }\n\n        $next = $dfs($i + 1);\n        $a = $next[0];\n        $b = $next[1];\n\n        $x = $a * $cont[$i] + $b;\n        $y = $a;\n\n        $gcd = function ($a, $b) use (&$gcd) {\n            return $b == 0 ? $a : $gcd($b, $a % $b);\n        };\n\n        $g = $gcd($x, $y);\n        return [intdiv($x, $g), intdiv($y, $g)];\n    };\n\n    return $dfs(0);\n}"
+  },
+  "ruby": {
+   "solution": "def fraction(cont)\n  dfs = lambda do |i|\n    if i == cont.length - 1\n      return [cont[i], 1]\n    end\n\n    a, b = dfs.call(i + 1)\n    x = a * cont[i] + b\n    y = a\n    g = gcd(x, y)\n    [x / g, y / g]\n  end\n\n  dfs.call(0)\nend\n\ndef gcd(a, b)\n  b == 0 ? a : gcd(b, a % b)\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int[] cont;\n\n    public int[] fraction(int[] cont) {\n        this.cont = cont;\n        return dfs(0);\n    }\n\n    private int[] dfs(int i) {\n        if (i == cont.length - 1) {\n            return new int[] {cont[i], 1};\n        }\n        int[] next = dfs(i + 1);\n        int a = next[0], b = next[1];\n        int x = a * cont[i] + b, y = a;\n        int g = gcd(x, y);\n        return new int[] {x / g, y / g};\n    }\n\n    private int gcd(int a, int b) {\n        return b == 0 ? a : gcd(b, a % b);\n    }\n}"
+  },
+  "c": {
+   "solution": "static long long gcdLcp02(long long a, long long b) {\n    while (b != 0) {\n        long long t = a % b;\n        a = b;\n        b = t;\n    }\n    return a < 0 ? -a : a;\n}\n\nstatic void dfsLcp02(int i, const int* cont, int contSize, long long* outNum, long long* outDen) {\n    if (i == contSize - 1) {\n        *outNum = (long long)cont[i];\n        *outDen = 1LL;\n        return;\n    }\n    long long a = 0, b = 0;\n    dfsLcp02(i + 1, cont, contSize, &a, &b);\n    long long x = a * (long long)cont[i] + b;\n    long long y = a;\n    long long g = gcdLcp02(x, y);\n    *outNum = x / g;\n    *outDen = y / g;\n}\n\nint* fraction(int* cont, int contSize, int* returnSize) {\n    if (cont == NULL || contSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n    long long num = 0, den = 1;\n    dfsLcp02(0, cont, contSize, &num, &den);\n    int* res = (int*)malloc(sizeof(int) * 2);\n    if (res == NULL) {\n        *returnSize = 0;\n        return NULL;\n    }\n    res[0] = (int)num;\n    res[1] = (int)den;\n    *returnSize = 2;\n    return res;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private fun gcd(a: Int, b: Int): Int {\n        if (b == 0) return a else gcd(b, a % b)\n    }\n\n    private fun dfs(cont: List<Int>, i: Int): IntArray {\n        if (i == cont.size - 1) {\n            return intArrayOf(cont[i], 1)\n        }\n        val next = dfs(cont, i + 1)\n        val a = next[0]\n        val b = next[1]\n        val x = a * cont[i] + b\n        val y = a\n        val g = gcd(x, y)\n        return intArrayOf(x / g, y / g)\n    }\n\n    fun fraction(cont: List<Int>): List<Int> {\n        val result = dfs(cont, 0)\n        return listOf(result[0], result[1])\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Math",
+  "Number Theory",
+  "Simulation"
+ ],
+ "category": "LeetCode Cup",
+ "url": "https://leetcode.cn/problems/deep-dark-fraction",
+ "premium": false,
+ "constraints": [
+  "cont[i] >= 0",
+  "`1 <= cont.length <= 10`",
+  "The last element of `cont` is not 0.",
+  "Both `n` and `m` in the answer fit in a 32-bit int (that is, neither exceeds `2 ^ 31 - 1`)."
+ ],
+ "extra": {
+  "source": "doocs/lcp"
+ }
+}

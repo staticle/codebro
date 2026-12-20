@@ -1,0 +1,193 @@
+{
+ "id": 2514,
+ "slug": "count-anagrams",
+ "title": "Count Anagrams",
+ "group": "leetcode",
+ "companies": [
+  "MathWorks",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a string `s` containing one or more words. Every consecutive pair of words is separated by a single space `' '`.\n\nA string `t` is an **anagram** of string `s` if the `i^th` word of `t` is a ** permutation** of the `i^th` word of `s`.\n\n- For example, `\"acb dfe\"` is an anagram of `\"abc def\"`, but `\"def cab\"` and `\"adc bef\"` are not.\n\nReturn *the number of **distinct anagrams** of*`s`. Since the answer may be very large, return it **modulo** `10^9 + 7`.\n\n**Constraints:**\n\n- `1 <= s.length <= 10^5`\n- `s` consists of lowercase English letters and spaces `' '`.\n- There is single space between consecutive words.",
+ "examples": [
+  {
+   "input": "s = \"too hot\"",
+   "output": "18",
+   "explanation": "Some of the anagrams of the given string are \"too hot\", \"oot hot\", \"oto toh\", \"too toh\", and \"too oht\"."
+  },
+  {
+   "input": "s = \"aa\"",
+   "output": "1",
+   "explanation": "There is only one anagram possible for the given string."
+  }
+ ],
+ "functionName": "countAnagrams",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"too hot\""
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"aa\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\" \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"       \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"        \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"            \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"      \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"           \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"         \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"                                        \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"   \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"  \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"          \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"    \""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"     \""
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "import java.math.BigInteger;\n\nclass Solution {\n    private static final int MOD = (int) 1e9 + 7;\n\n    public int countAnagrams(String s) {\n        int n = s.length();\n        long[] f = new long[n + 1];\n        f[0] = 1;\n        for (int i = 1; i <= n; ++i) {\n            f[i] = f[i - 1] * i % MOD;\n        }\n        long p = 1;\n        for (String w : s.split(\" \")) {\n            int[] cnt = new int[26];\n            for (int i = 0; i < w.length(); ++i) {\n                ++cnt[w.charAt(i) - 'a'];\n            }\n            p = p * f[w.length()] % MOD;\n            for (int v : cnt) {\n                p = p * BigInteger.valueOf(f[v]).modInverse(BigInteger.valueOf(MOD)).intValue()\n                    % MOD;\n            }\n        }\n        return (int) p;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    const int mod = 1e9 + 7;\n\n    int countAnagrams(string s) {\n        stringstream ss(s);\n        string w;\n        long ans = 1, mul = 1;\n        while (ss >> w) {\n            int cnt[26] = {0};\n            for (int i = 1; i <= w.size(); ++i) {\n                int c = w[i - 1] - 'a';\n                ++cnt[c];\n                ans = ans * i % mod;\n                mul = mul * cnt[c] % mod;\n            }\n        }\n        return ans * pow(mul, mod - 2) % mod;\n    }\n\n    long pow(long x, int n) {\n        long res = 1L;\n        for (; n; n /= 2) {\n            if (n % 2) res = res * x % mod;\n            x = x * x % mod;\n        }\n        return res;\n    }\n};"
+  },
+  "go": {
+   "solution": "const mod int = 1e9 + 7\n\nfunc countAnagrams(s string) int {\n\tans, mul := 1, 1\n\tfor _, w := range strings.Split(s, \" \") {\n\t\tcnt := [26]int{}\n\t\tfor i, c := range w {\n\t\t\ti++\n\t\t\tcnt[c-'a']++\n\t\t\tans = ans * i % mod\n\t\t\tmul = mul * cnt[c-'a'] % mod\n\t\t}\n\t}\n\treturn ans * pow(mul, mod-2) % mod\n}\n\nfunc pow(x, n int) int {\n\tres := 1\n\tfor ; n > 0; n >>= 1 {\n\t\tif n&1 > 0 {\n\t\t\tres = res * x % mod\n\t\t}\n\t\tx = x * x % mod\n\t}\n\treturn res\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    const MOD: i64 = 1_000_000_007;\n\n    fn mod_pow(mut a: i64, mut e: i64) -> i64 {\n        let mut res = 1i64;\n        while e > 0 {\n            if e & 1 == 1 {\n                res = res * a % Self::MOD;\n            }\n            a = a * a % Self::MOD;\n            e >>= 1;\n        }\n        res\n    }\n\n    pub fn count_anagrams(s: String) -> i32 {\n        let n = s.len();\n        let mut fact = vec![1i64; n + 1];\n        for i in 1..=n {\n            fact[i] = fact[i - 1] * (i as i64) % Self::MOD;\n        }\n\n        let mut ans = 1i64;\n        for word in s.split(' ') {\n            let mut cnt = [0i32; 26];\n            for b in word.bytes() {\n                cnt[(b - b'a') as usize] += 1;\n            }\n\n            ans = ans * fact[word.len()] % Self::MOD;\n            for &v in cnt.iter() {\n                ans = ans * Self::mod_pow(fact[v as usize], Self::MOD - 2) % Self::MOD;\n            }\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def count_anagrams(self, s: str) -> int:\n        mod = 10**9 + 7\n        ans = mul = 1\n        for w in s.split():\n            cnt = Counter()\n            for i, c in enumerate(w, 1):\n                cnt[c] += 1\n                mul = mul * cnt[c] % mod\n                ans = ans * i % mod\n        return ans * pow(mul, -1, mod) % mod"
+  },
+  "python": {
+   "solution": "class Solution:\n    def count_anagrams(self, s: str) -> int:\n        mod = 10**9 + 7\n        ans = mul = 1\n        for w in s.split():\n            cnt = Counter()\n            for i, c in enumerate(w, 1):\n                cnt[c] += 1\n                mul = mul * cnt[c] % mod\n                ans = ans * i % mod\n        return ans * pow(mul, -1, mod) % mod"
+  },
+  "php": {
+   "solution": "<?php\nfunction countAnagrams($s) {\n    $mod = 1000000007;\n    $n = strlen($s);\n\n    $f = array_fill(0, $n + 1, 1);\n    for ($i = 1; $i <= $n; ++$i) {\n        $f[$i] = ($f[$i - 1] * $i) % $mod;\n    }\n\n    $ans = 1;\n    $mul = 1;\n\n    $start = 0;\n    while ($start <= $n) {\n        $end = strpos($s, ' ', $start);\n        if ($end === false) {\n            $end = $n;\n        }\n\n        $cnt = array_fill(0, 26, 0);\n        $len = $end - $start;\n        for ($i = 0; $i < $len; ++$i) {\n            $idx = ord($s[$start + $i]) - 97;\n            ++$cnt[$idx];\n            $mul = ($mul * $cnt[$idx]) % $mod;\n            $ans = ($ans * ($i + 1)) % $mod;\n        }\n\n        $start = $end + 1;\n    }\n\n    return (int)(($ans * modPow($mul, $mod - 2, $mod)) % $mod);\n}\n\nfunction modPow($base, $exp, $mod) {\n    $result = 1;\n    $base %= $mod;\n    while ($exp > 0) {\n        if (($exp & 1) === 1) {\n            $result = ($result * $base) % $mod;\n        }\n        $base = ($base * $base) % $mod;\n        $exp >>= 1;\n    }\n    return $result;\n}"
+  },
+  "ruby": {
+   "solution": "def count_anagrams(s)\n  mod = 1_000_000_007\n  n = s.length\n\n  f = Array.new(n + 1, 1)\n  (1..n).each do |i|\n    f[i] = f[i - 1] * i % mod\n  end\n\n  ans = 1\n  s.split(' ').each do |w|\n    cnt = Array.new(26, 0)\n    w.each_byte do |b|\n      cnt[b - 97] += 1\n    end\n\n    ans = ans * f[w.length] % mod\n    cnt.each do |v|\n      ans = ans * f[v].pow(mod - 2, mod) % mod\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static long long mod_pow(long long base, long long exp, long long mod) {\n    long long res = 1;\n    base %= mod;\n    while (exp > 0) {\n        if (exp & 1LL) {\n            res = (res * base) % mod;\n        }\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}\n\nint countAnagrams(char* s) {\n    const long long MOD = 1000000007LL;\n    int n = (int)strlen(s);\n    long long* fact = (long long*)malloc((size_t)(n + 1) * sizeof(long long));\n    fact[0] = 1;\n    for (int i = 1; i <= n; ++i) {\n        fact[i] = (fact[i - 1] * i) % MOD;\n    }\n\n    long long ans = 1;\n    int i = 0;\n    while (i < n) {\n        int cnt[26] = {0};\n        int len = 0;\n        while (i < n && s[i] != ' ') {\n            cnt[s[i] - 'a']++;\n            len++;\n            i++;\n        }\n        ans = (ans * fact[len]) % MOD;\n        long long denom = 1;\n        for (int c = 0; c < 26; ++c) {\n            if (cnt[c] > 1) {\n                denom = (denom * fact[cnt[c]]) % MOD;\n            }\n        }\n        if (denom > 1) {\n            ans = (ans * mod_pow(denom, MOD - 2, MOD)) % MOD;\n        }\n        if (i < n && s[i] == ' ') {\n            i++;\n        }\n    }\n\n    free(fact);\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var countAnagrams = function(s) {\n    const MOD = 1000000007n;\n\n    const modPow = (base, exp, mod) => {\n        let res = 1n;\n        let b = base % mod;\n        let e = exp;\n        while (e > 0n) {\n            if (e & 1n) {\n                res = (res * b) % mod;\n            }\n            b = (b * b) % mod;\n            e >>= 1n;\n        }\n        return res;\n    };\n\n    const modInverse = (n, mod) => modPow(n, mod - 2n, mod);\n\n    let ans = 1n;\n    let mul = 1n;\n\n    for (const w of s.split(\" \")) {\n        const cnt = new Map();\n        for (let i = 0; i < w.length; i++) {\n            const c = w[i];\n            const nextCount = BigInt((cnt.get(c) || 0) + 1);\n            cnt.set(c, Number(nextCount));\n            mul = (mul * nextCount) % MOD;\n            ans = (ans * BigInt(i + 1)) % MOD;\n        }\n    }\n\n    return Number((ans * modInverse(mul, MOD)) % MOD);\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun countAnagrams(s: String): Int {\n        val mod = 1000000007\n        val n = s.length\n        val f = LongArray(n + 1)\n        f[0] = 1\n        for (i in 1..n) {\n            f[i] = f[i - 1] * i % mod\n        }\n        var p = 1L\n        for (w in s.split(\" \")) {\n            val cnt = IntArray(26)\n            for (c in w) {\n                cnt[c - 'a']++\n            }\n            p = p * f[w.length] % mod\n            for (v in cnt) {\n                if (v > 0) {\n                    p = p * modPow(f[v], (mod - 2).toLong(), mod.toLong()) % mod\n                }\n            }\n        }\n        return p.toInt()\n    }\n\n    private fun modPow(base: Long, exp: Long, mod: Long): Long {\n        var result = 1L\n        var b = base % mod\n        var e = exp\n        while (e > 0) {\n            if (e and 1L == 1L) {\n                result = result * b % mod\n            }\n            b = b * b % mod\n            e = e shr 1\n        }\n        return result\n    }\n}"
+  }
+ },
+ "tags": [
+  "Hash Table",
+  "Math",
+  "String",
+  "Combinatorics",
+  "Counting",
+  "Fermat's Little Theorem"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/count-anagrams",
+ "premium": false,
+ "constraints": [
+  "1 <= s.length <= 10^5",
+  "s consists of lowercase English letters and spaces ' '.",
+  "There is single space between consecutive words."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

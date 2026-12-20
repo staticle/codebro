@@ -1,0 +1,1519 @@
+{
+ "id": 1579,
+ "slug": "remove-max-number-of-edges-to-keep-graph-fully-traversable",
+ "title": "Remove Max Number of Edges to Keep Graph Fully Traversable",
+ "group": "leetcode",
+ "companies": [
+  "Uber",
+  "DE Shaw",
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Alice and Bob have an undirected graph of `n` nodes and three types of edges:\n\n- Type 1: Can be traversed by Alice only.\n- Type 2: Can be traversed by Bob only.\n- Type 3: Can be traversed by both Alice and Bob.\n\nGiven an array `edges` where `edges[i] = [type_i, u_i, v_i]` represents a bidirectional edge of type `type_i` between nodes `u_i` and `v_i`, find the maximum number of edges you can remove so that after removing the edges, the graph can still be fully traversed by both Alice and Bob. The graph is fully traversed by Alice and Bob if starting from any node, they can reach all other nodes.\n\nReturn *the maximum number of edges you can remove, or return* `-1` *if Alice and Bob cannot fully traverse the graph.*\n\n**Constraints:**\n\n- `1 <= n <= 10^5`\n- `1 <= edges.length <= min(10^5, 3 * n * (n - 1) / 2)`\n- `edges[i].length == 3`\n- `1 <= type_i <= 3`\n- `1 <= u_i < v_i <= n`\n- All tuples `(type_i, u_i, v_i)` are distinct.",
+ "examples": [
+  {
+   "input": "n = 4, edges = [[3,1,2],[3,2,3],[1,1,3],[1,2,4],[1,1,2],[2,3,4]]",
+   "output": "2",
+   "explanation": "If we remove the 2 edges [1,1,2] and [1,1,3]. The graph will still be fully traversable by Alice and Bob. Removing any additional edge will not make it so. So the maximum number of edges we can remove is 2."
+  },
+  {
+   "input": "n = 4, edges = [[3,1,2],[3,2,3],[1,1,4],[2,1,4]]",
+   "output": "0",
+   "explanation": "Notice that removing any edge will not make the graph fully traversable by Alice and Bob."
+  },
+  {
+   "input": "n = 4, edges = [[3,2,3],[1,1,2],[2,3,4]]",
+   "output": "-1",
+   "explanation": "In the current graph, Alice cannot reach node 4 from the other nodes. Likewise, Bob cannot reach 1. Therefore it's impossible to make the graph fully traversable."
+  }
+ ],
+ "functionName": "maxNumEdgesToRemove",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "4",
+    "edges": "[[3,1,2],[3,2,3],[1,1,3],[1,2,4],[1,1,2],[2,3,4]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "4",
+    "edges": "[[3,1,2],[3,2,3],[1,1,4],[2,1,4]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "4",
+    "edges": "[[3,2,3],[1,1,2],[2,3,4]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,-100,-100],[100,-100,-100],[-100,100,-100],[-100,-100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "92762",
+    "edges": "[[74,-18,60],[-3,69,-73]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "97577",
+    "edges": "[[-81,12,-17],[-13,76,-40],[51,61,17],[15,-99,-32]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "5323",
+    "edges": "[[91,-37,17]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "84302",
+    "edges": "[[-54,67,-44]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "95075",
+    "edges": "[[-41,-52,-57],[98,45,10],[10,-5,-43]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "91216",
+    "edges": "[[59,56,14],[75,30,28],[97,5,-2],[-7,67,-61]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "0",
+    "edges": "[[100,100,100],[-100,100,100],[100,-100,100],[-100,100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "32806",
+    "edges": "[[-26,13,71],[49,-5,42]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "n": "11782",
+    "edges": "[[-72,-96,49],[41,84,-59]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "n": "14615",
+    "edges": "[[-91,37,37],[81,22,55],[40,-66,-85]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "n": "8651",
+    "edges": "[[30,-15,-47],[-91,83,85],[-67,-32,94],[50,58,98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "n": "58339",
+    "edges": "[[13,-66,-11],[28,95,20],[38,57,-69]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "n": "26170",
+    "edges": "[[32,-70,-98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,-100,100],[-100,-100,100],[-100,100,-100],[-100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "n": "17165",
+    "edges": "[[-75,-91,-19],[-36,71,15],[65,55,-15],[-84,1,-56]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "n": "6611",
+    "edges": "[[11,-40,26]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "n": "91417",
+    "edges": "[[-72,-43,76],[71,49,94]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "n": "27434",
+    "edges": "[[-25,69,-31],[-47,-98,-43]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "n": "17538",
+    "edges": "[[52,20,82],[-62,60,11],[58,87,40]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "n": "14967",
+    "edges": "[[-63,89,-78]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "n": "0",
+    "edges": "[[-100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "n": "45475",
+    "edges": "[[77,-98,91],[-34,24,71],[40,0,12]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "n": "49328",
+    "edges": "[[-4,-59,75],[86,-50,-65],[47,81,-89]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "n": "63148",
+    "edges": "[[-38,68,-88],[-59,9,67],[-42,-42,99]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "n": "84277",
+    "edges": "[[49,96,-35],[16,4,4],[50,-17,-27],[46,-50,37]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "n": "35702",
+    "edges": "[[-16,56,-68],[-61,66,-56],[-70,59,-40],[62,-79,71]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "n": "73444",
+    "edges": "[[-39,23,18],[43,-16,28]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "n": "0",
+    "edges": "[[-100,100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "n": "69174",
+    "edges": "[[9,-69,-7],[-4,-45,-56]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "n": "21580",
+    "edges": "[[11,44,77]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "n": "96518",
+    "edges": "[[-74,51,5]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "n": "65259",
+    "edges": "[[30,-31,72],[-94,-22,-23]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "n": "41510",
+    "edges": "[[-56,18,52],[-63,46,43]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "n": "60665",
+    "edges": "[[-46,-58,89]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "n": "0",
+    "edges": "[[100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "n": "87856",
+    "edges": "[[20,41,91],[-34,-53,38]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "n": "27336",
+    "edges": "[[-63,6,-2],[98,-85,22],[-98,33,-27]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "n": "86075",
+    "edges": "[[-67,-83,-12]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "n": "4237",
+    "edges": "[[16,87,-97],[85,52,16],[-82,74,45],[30,62,-83]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "n": "10116",
+    "edges": "[[54,76,23],[58,14,-30]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "n": "76925",
+    "edges": "[[-88,37,78],[16,-1,-69],[-2,-34,6],[-53,11,50]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "n": "82516",
+    "edges": "[[-72,-67,-47],[58,49,16]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "n": "65163",
+    "edges": "[[55,-56,59]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "n": "83467",
+    "edges": "[[46,-20,65],[-60,-68,-66]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "n": "1822",
+    "edges": "[[-32,-27,-38],[94,-97,48],[-34,41,-8]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "n": "7251",
+    "edges": "[[44,-7,96]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "n": "33819",
+    "edges": "[[44,-37,-37],[-85,88,-47],[-71,-65,-42],[-19,65,-4]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,-100,-100],[100,100,-100],[-100,100,100],[100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "n": "72867",
+    "edges": "[[-42,77,12],[-21,-53,-36],[93,-2,1],[49,39,-90]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "n": "96154",
+    "edges": "[[47,35,-41],[95,91,13],[21,78,-38],[-50,41,77]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "n": "31726",
+    "edges": "[[-16,58,-75],[26,-47,-71],[95,96,56]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "n": "95961",
+    "edges": "[[89,-55,-89],[12,-87,-88]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "n": "48425",
+    "edges": "[[14,91,31],[-8,49,-32]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "n": "6766",
+    "edges": "[[6,-90,73],[-30,-83,88],[77,28,-70]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "n": "49736",
+    "edges": "[[-52,62,2],[84,-91,-77],[-55,-33,-70]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "n": "44312",
+    "edges": "[[-7,29,-32],[53,-64,-10],[12,-40,-37]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "n": "2997",
+    "edges": "[[-80,35,-3]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "n": "57875",
+    "edges": "[[54,65,-62]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "n": "19064",
+    "edges": "[[39,31,-46],[-42,-37,14],[77,78,77],[51,5,12]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "n": "31148",
+    "edges": "[[-18,-15,-9]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "n": "18962",
+    "edges": "[[88,-8,17],[71,-68,4],[20,35,22],[-58,-92,57]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "n": "30100",
+    "edges": "[[-71,18,3]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "n": "29801",
+    "edges": "[[94,-2,-44],[49,23,-42]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "n": "31651",
+    "edges": "[[-44,69,33],[36,-53,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "n": "88363",
+    "edges": "[[49,17,-68],[80,62,92]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "n": "58603",
+    "edges": "[[51,-64,99]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "n": "33034",
+    "edges": "[[-92,-6,39]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "n": "88021",
+    "edges": "[[-51,7,-44],[87,-44,-50]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "n": "52759",
+    "edges": "[[-82,60,45]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "n": "84730",
+    "edges": "[[-94,-39,46]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "n": "74117",
+    "edges": "[[88,27,73],[35,19,-79],[-49,67,38]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "n": "72789",
+    "edges": "[[-43,3,-12],[-70,57,-28],[5,27,9]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "n": "28374",
+    "edges": "[[94,24,90]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "n": "65891",
+    "edges": "[[65,67,36],[81,89,-84],[-14,17,53]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "n": "69517",
+    "edges": "[[-93,28,35],[21,57,79]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "n": "77939",
+    "edges": "[[-68,89,36],[-38,-5,42],[-67,-24,63],[-61,-3,-72]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "n": "0",
+    "edges": "[[100,100,100],[100,-100,-100],[-100,100,-100],[100,100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "n": "64161",
+    "edges": "[[-58,-90,-17]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "n": "58462",
+    "edges": "[[-20,26,-98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "n": "93325",
+    "edges": "[[41,95,39],[-36,93,-5]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "n": "72965",
+    "edges": "[[-98,65,35],[-35,-67,32],[54,39,71],[-79,-5,90]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "n": "8499",
+    "edges": "[[42,40,-44],[-86,-87,-35],[97,36,-49],[-52,-95,13]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "n": "0",
+    "edges": "[[-100,100,-100],[100,100,100],[-100,100,100],[100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "n": "5055",
+    "edges": "[[57,-80,-77],[13,-63,11],[81,-46,57],[-19,-4,-68]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "n": "20793",
+    "edges": "[[-100,-66,-74],[-87,40,-95],[-68,90,94]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "n": "55103",
+    "edges": "[[1,35,95],[76,32,91]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "n": "25585",
+    "edges": "[[26,-29,-66],[63,-84,-46]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "n": "51719",
+    "edges": "[[56,-88,2],[-17,51,19],[43,-71,7]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "n": "100000",
+    "edges": "[[-100,-100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "n": "9993",
+    "edges": "[[62,17,-78]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "n": "95582",
+    "edges": "[[33,85,-12],[90,46,-69],[39,74,32]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "n": "39033",
+    "edges": "[[72,51,30],[5,-26,14]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "n": "84481",
+    "edges": "[[83,8,-11],[-90,89,-72],[-69,94,41],[75,93,59]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "n": "30370",
+    "edges": "[[67,-26,-91],[17,86,-52],[78,-23,-61],[-96,7,75]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "n": "81823",
+    "edges": "[[67,47,-45],[-62,-29,-22],[48,-48,64]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "n": "97447",
+    "edges": "[[89,91,-11],[-26,74,93],[-7,62,66]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,-100,100],[-100,-100,-100],[-100,100,-100],[-100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "n": "5285",
+    "edges": "[[-99,-91,-79],[-54,45,-60],[-84,55,98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "n": "6207",
+    "edges": "[[93,-53,10],[6,-62,21],[11,27,-8],[20,-8,-48]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "n": "58717",
+    "edges": "[[-28,89,36]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "n": "96481",
+    "edges": "[[3,44,80],[27,-63,42],[88,65,-3],[23,67,48]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "n": "60427",
+    "edges": "[[-78,-4,-60],[-62,-95,-93],[-95,-68,-88]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "n": "0",
+    "edges": "[[-100,100,-100],[-100,-100,100],[100,-100,100],[100,-100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "n": "27116",
+    "edges": "[[33,22,-17]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "n": "59353",
+    "edges": "[[74,-94,1],[-44,76,-20],[64,-64,-91]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "n": "87071",
+    "edges": "[[-16,-94,-95],[31,64,2]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "n": "49607",
+    "edges": "[[32,80,-13],[-43,74,37],[-5,-50,-7],[57,-55,-99]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "n": "39036",
+    "edges": "[[-79,-49,31],[-8,-67,61]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "n": "34239",
+    "edges": "[[-99,-1,-55],[-72,-4,-54],[48,-85,98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "n": "0",
+    "edges": "[[-100,100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "n": "53292",
+    "edges": "[[-85,-62,-43],[53,64,22],[-98,-24,-5],[50,14,-45]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "n": "4666",
+    "edges": "[[-54,-8,-57]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "n": "73929",
+    "edges": "[[-100,73,27],[-27,65,-8],[85,-71,-73],[-9,47,53]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "n": "72545",
+    "edges": "[[45,98,18],[-56,-42,84],[-48,58,-64]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "n": "15172",
+    "edges": "[[20,35,92],[-28,-9,3],[-10,-42,48],[19,-26,-53]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "n": "2558",
+    "edges": "[[27,-3,24]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "n": "31027",
+    "edges": "[[-84,99,-24],[10,-34,-69],[-15,-68,28],[-11,-29,73]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "n": "4380",
+    "edges": "[[69,47,-19],[-61,-51,83],[-48,-11,-85],[-16,-23,-39]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "n": "67206",
+    "edges": "[[86,-67,4],[85,-96,38]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "n": "13674",
+    "edges": "[[-3,67,-33]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "n": "61542",
+    "edges": "[[43,-82,8]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "n": "62487",
+    "edges": "[[-16,99,-3],[-20,35,36],[73,42,29]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "n": "0",
+    "edges": "[[100,-100,100],[-100,100,100],[-100,-100,-100],[-100,100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "n": "67400",
+    "edges": "[[-9,-78,-72],[-19,8,-24],[84,39,-79],[29,-34,74]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "n": "174",
+    "edges": "[[-89,-14,38],[95,3,56],[-23,-88,-49],[-58,-9,56]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "n": "57791",
+    "edges": "[[72,37,-7]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "n": "74601",
+    "edges": "[[8,4,13]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "n": "45068",
+    "edges": "[[84,77,17],[-84,8,-80],[9,82,-98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "n": "13736",
+    "edges": "[[62,-27,84],[-88,12,20]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "n": "100000",
+    "edges": "[[-100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "n": "18274",
+    "edges": "[[12,55,-30],[47,1,-98],[48,80,-83]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "n": "37085",
+    "edges": "[[-37,16,61]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "n": "50319",
+    "edges": "[[75,-65,-24],[44,-9,-67]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "n": "89542",
+    "edges": "[[-27,45,-50],[-76,-39,15]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "n": "80901",
+    "edges": "[[-72,-79,18],[47,70,85],[-5,-65,-31],[76,92,-80]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "n": "0",
+    "edges": "[[100,100,-100],[-100,-100,100],[100,100,100],[100,100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "n": "61168",
+    "edges": "[[14,-17,-33]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "n": "87204",
+    "edges": "[[-24,-83,40],[-8,39,90],[3,48,43],[65,35,22]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "n": "79854",
+    "edges": "[[6,-9,-94]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "n": "95026",
+    "edges": "[[9,5,-68]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "n": "42546",
+    "edges": "[[52,86,-34],[9,-83,-4],[-63,-23,-3]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "n": "0",
+    "edges": "[[100,-100,100],[100,100,100],[-100,100,100],[100,-100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "n": "71463",
+    "edges": "[[19,62,82],[60,-4,41],[-24,-71,-19],[62,-29,-22]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "n": "90332",
+    "edges": "[[27,-99,-41],[-50,-40,14],[-57,9,11]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "n": "46519",
+    "edges": "[[-36,80,-32],[70,-62,3]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "n": "13924",
+    "edges": "[[-99,39,-32],[-26,78,35],[41,48,37]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "n": "17949",
+    "edges": "[[30,-26,11],[86,-70,33],[-40,32,17],[-67,40,-12]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "n": "40968",
+    "edges": "[[38,71,-77],[-49,-36,-54],[7,-88,47],[-73,5,-76]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "n": "0",
+    "edges": "[[100,100,-100],[100,100,-100],[-100,100,-100],[100,-100,-100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "n": "88751",
+    "edges": "[[-10,-43,99],[-86,-10,6],[78,-15,-29],[-33,-13,67]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "n": "11542",
+    "edges": "[[30,-38,-9]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "n": "85809",
+    "edges": "[[37,84,40],[7,3,-9],[-63,10,-92],[-17,83,-14]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "n": "89298",
+    "edges": "[[-2,-25,33]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "n": "24472",
+    "edges": "[[-72,23,-75],[40,-17,15],[-17,-37,-29],[34,72,-51]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "n": "61415",
+    "edges": "[[-84,89,90],[-54,-30,35],[-41,49,-67]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "n": "52651",
+    "edges": "[[75,-85,74],[76,-98,-66],[77,-25,-74]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "n": "78626",
+    "edges": "[[60,47,52],[-53,-4,-11]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "n": "74587",
+    "edges": "[[42,-22,-37]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "n": "46101",
+    "edges": "[[-89,17,-25],[39,23,-97],[52,2,-80],[-27,40,48]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "n": "46809",
+    "edges": "[[95,8,22]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "n": "0",
+    "edges": "[[100,100,-100],[100,100,-100],[-100,100,-100],[-100,100,100]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "n": "68351",
+    "edges": "[[92,-30,-33],[-27,-52,20],[64,33,46]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "n": "89342",
+    "edges": "[[-32,88,68],[-70,65,-29],[7,-32,-42]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "n": "90510",
+    "edges": "[[71,41,42]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "n": "47121",
+    "edges": "[[98,-18,-84],[-79,-48,79],[62,34,-71]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "n": "18948",
+    "edges": "[[62,38,-23],[-12,-98,-54],[61,-66,67],[-15,87,-27]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "n": "75825",
+    "edges": "[[67,-40,85],[-1,87,-78]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "n": "56654",
+    "edges": "[[-91,-7,-35],[-62,-5,-74],[-69,46,93]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "n": "43086",
+    "edges": "[[-35,76,-40],[62,61,11],[-74,-35,48],[16,-18,0]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "n": "84944",
+    "edges": "[[64,-79,26],[-81,66,28]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "n": "98581",
+    "edges": "[[-16,23,19]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "n": "15985",
+    "edges": "[[32,-4,-6],[-33,64,47]]"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n        self.cnt = n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a - 1), self.find(b - 1)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        self.cnt -= 1\n        return True\n\n\nclass Solution:\n    def max_num_edges_to_remove(self, n: int, edges: list[list[int]]) -> int:\n        ufa = UnionFind(n)\n        ufb = UnionFind(n)\n        ans = 0\n        for t, u, v in edges:\n            if t == 3:\n                if ufa.union(u, v):\n                    ufb.union(u, v)\n                else:\n                    ans += 1\n        for t, u, v in edges:\n            if t == 1:\n                ans += not ufa.union(u, v)\n            if t == 2:\n                ans += not ufb.union(u, v)\n        return ans if ufa.cnt == 1 and ufb.cnt == 1 else -1"
+  },
+  "python": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n        self.cnt = n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a - 1), self.find(b - 1)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        self.cnt -= 1\n        return True\n\n\nclass Solution:\n    def max_num_edges_to_remove(self, n: int, edges: list[list[int]]) -> int:\n        ufa = UnionFind(n)\n        ufb = UnionFind(n)\n        ans = 0\n        for t, u, v in edges:\n            if t == 3:\n                if ufa.union(u, v):\n                    ufb.union(u, v)\n                else:\n                    ans += 1\n        for t, u, v in edges:\n            if t == 1:\n                ans += not ufa.union(u, v)\n            if t == 2:\n                ans += not ufb.union(u, v)\n        return ans if ufa.cnt == 1 and ufb.cnt == 1 else -1"
+  },
+  "rust": {
+   "solution": "struct UnionFind {\n    p: Vec<usize>,\n    size: Vec<usize>,\n    cnt: usize,\n}\n\nimpl UnionFind {\n    fn new(n: usize) -> Self {\n        Self {\n            p: (0..n).collect(),\n            size: vec![1; n],\n            cnt: n,\n        }\n    }\n\n    fn find(&mut self, x: usize) -> usize {\n        if self.p[x] != x {\n            let parent = self.p[x];\n            self.p[x] = self.find(parent);\n        }\n        self.p[x]\n    }\n\n    fn union(&mut self, a: i32, b: i32) -> bool {\n        let mut pa = self.find((a - 1) as usize);\n        let mut pb = self.find((b - 1) as usize);\n        if pa == pb {\n            return false;\n        }\n        if self.size[pa] > self.size[pb] {\n            std::mem::swap(&mut pa, &mut pb);\n        }\n        self.p[pa] = pb;\n        self.size[pb] += self.size[pa];\n        self.cnt -= 1;\n        true\n    }\n}\n\nimpl Solution {\n    pub fn max_num_edges_to_remove(n: i32, edges: Vec<Vec<i32>>) -> i32 {\n        let n = n as usize;\n        let mut ufa = UnionFind::new(n);\n        let mut ufb = UnionFind::new(n);\n        let mut ans = 0;\n\n        for e in edges.iter() {\n            let t = e[0];\n            let u = e[1];\n            let v = e[2];\n            if t == 3 {\n                if ufa.union(u, v) {\n                    ufb.union(u, v);\n                } else {\n                    ans += 1;\n                }\n            }\n        }\n\n        for e in edges.iter() {\n            let t = e[0];\n            let u = e[1];\n            let v = e[2];\n            if t == 1 && !ufa.union(u, v) {\n                ans += 1;\n            }\n            if t == 2 && !ufb.union(u, v) {\n                ans += 1;\n            }\n        }\n\n        if ufa.cnt == 1 && ufb.cnt == 1 {\n            ans\n        } else {\n            -1\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxNumEdgesToRemove($n, $edges) {\n    $pa = array_fill(0, $n, 0);\n    $pb = array_fill(0, $n, 0);\n    $sa = array_fill(0, $n, 1);\n    $sb = array_fill(0, $n, 1);\n    for ($i = 0; $i < $n; ++$i) {\n        $pa[$i] = $i;\n        $pb[$i] = $i;\n    }\n    $cntA = $n;\n    $cntB = $n;\n\n    $findA = function ($x) use (&$pa) {\n        while ($pa[$x] != $x) {\n            $pa[$x] = $pa[$pa[$x]];\n            $x = $pa[$x];\n        }\n        return $x;\n    };\n    $findB = function ($x) use (&$pb) {\n        while ($pb[$x] != $x) {\n            $pb[$x] = $pb[$pb[$x]];\n            $x = $pb[$x];\n        }\n        return $x;\n    };\n\n    $unionA = function ($a, $b) use (&$pa, &$sa, &$cntA, $findA) {\n        $ra = $findA($a - 1);\n        $rb = $findA($b - 1);\n        if ($ra == $rb) {\n            return false;\n        }\n        if ($sa[$ra] > $sa[$rb]) {\n            $pa[$rb] = $ra;\n            $sa[$ra] += $sa[$rb];\n        } else {\n            $pa[$ra] = $rb;\n            $sa[$rb] += $sa[$ra];\n        }\n        --$cntA;\n        return true;\n    };\n    $unionB = function ($a, $b) use (&$pb, &$sb, &$cntB, $findB) {\n        $ra = $findB($a - 1);\n        $rb = $findB($b - 1);\n        if ($ra == $rb) {\n            return false;\n        }\n        if ($sb[$ra] > $sb[$rb]) {\n            $pb[$rb] = $ra;\n            $sb[$ra] += $sb[$rb];\n        } else {\n            $pb[$ra] = $rb;\n            $sb[$rb] += $sb[$ra];\n        }\n        --$cntB;\n        return true;\n    };\n\n    $ans = 0;\n    foreach ($edges as $e) {\n        if ($e[0] == 3) {\n            if ($unionA($e[1], $e[2])) {\n                $unionB($e[1], $e[2]);\n            } else {\n                ++$ans;\n            }\n        }\n    }\n    foreach ($edges as $e) {\n        if ($e[0] == 1 && !$unionA($e[1], $e[2])) {\n            ++$ans;\n        }\n        if ($e[0] == 2 && !$unionB($e[1], $e[2])) {\n            ++$ans;\n        }\n    }\n    return ($cntA == 1 && $cntB == 1) ? $ans : -1;\n}"
+  },
+  "ruby": {
+   "solution": "class UnionFind\n  def initialize(n)\n    @p = Array.new(n) { |i| i }\n    @size = Array.new(n, 1)\n    @cnt = n\n  end\n\n  attr_reader :cnt\n\n  def find(x)\n    while @p[x] != x\n      @p[x] = @p[@p[x]]\n      x = @p[x]\n    end\n    x\n  end\n\n  def union(a, b)\n    pa = find(a - 1)\n    pb = find(b - 1)\n    return false if pa == pb\n\n    if @size[pa] > @size[pb]\n      @p[pb] = pa\n      @size[pa] += @size[pb]\n    else\n      @p[pa] = pb\n      @size[pb] += @size[pa]\n    end\n    @cnt -= 1\n    true\n  end\nend\n\ndef max_num_edges_to_remove(n, edges)\n  ufa = UnionFind.new(n)\n  ufb = UnionFind.new(n)\n  ans = 0\n\n  edges.each do |e|\n    t = e[0]\n    u = e[1]\n    v = e[2]\n    if t == 3\n      if ufa.union(u, v)\n        ufb.union(u, v)\n      else\n        ans += 1\n      end\n    end\n  end\n\n  edges.each do |e|\n    t = e[0]\n    u = e[1]\n    v = e[2]\n    if t == 1 && !ufa.union(u, v)\n      ans += 1\n    end\n    if t == 2 && !ufb.union(u, v)\n      ans += 1\n    end\n  end\n\n  ufa.cnt == 1 && ufb.cnt == 1 ? ans : -1\nend"
+  },
+  "java": {
+   "solution": "class UnionFind {\n    private int[] p;\n    private int[] size;\n    public int cnt;\n\n    public UnionFind(int n) {\n        p = new int[n];\n        size = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n            size[i] = 1;\n        }\n        cnt = n;\n    }\n\n    public int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n\n    public boolean union(int a, int b) {\n        int pa = find(a - 1), pb = find(b - 1);\n        if (pa == pb) {\n            return false;\n        }\n        if (size[pa] > size[pb]) {\n            p[pb] = pa;\n            size[pa] += size[pb];\n        } else {\n            p[pa] = pb;\n            size[pb] += size[pa];\n        }\n        --cnt;\n        return true;\n    }\n}\n\nclass Solution {\n    public int maxNumEdgesToRemove(int n, int[][] edges) {\n        UnionFind ufa = new UnionFind(n);\n        UnionFind ufb = new UnionFind(n);\n        int ans = 0;\n        for (var e : edges) {\n            int t = e[0], u = e[1], v = e[2];\n            if (t == 3) {\n                if (ufa.union(u, v)) {\n                    ufb.union(u, v);\n                } else {\n                    ++ans;\n                }\n            }\n        }\n        for (var e : edges) {\n            int t = e[0], u = e[1], v = e[2];\n            if (t == 1 && !ufa.union(u, v)) {\n                ++ans;\n            }\n            if (t == 2 && !ufb.union(u, v)) {\n                ++ans;\n            }\n        }\n        return ufa.cnt == 1 && ufb.cnt == 1 ? ans : -1;\n    }\n}"
+  },
+  "c": {
+   "solution": "static int ufFind(int* p, int x) {\n    if (p[x] != x) {\n        p[x] = ufFind(p, p[x]);\n    }\n    return p[x];\n}\n\nstatic bool ufUnion(int* p, int* size, int* cnt, int a, int b) {\n    int pa = ufFind(p, a - 1);\n    int pb = ufFind(p, b - 1);\n    if (pa == pb) {\n        return false;\n    }\n    if (size[pa] > size[pb]) {\n        p[pb] = pa;\n        size[pa] += size[pb];\n    } else {\n        p[pa] = pb;\n        size[pb] += size[pa];\n    }\n    (*cnt)--;\n    return true;\n}\n\nint maxNumEdgesToRemove(int n, int** edges, int edgesSize, int* edgesColSize) {\n    int* pA = (int*)malloc((size_t)n * sizeof(int));\n    int* sizeA = (int*)malloc((size_t)n * sizeof(int));\n    int* pB = (int*)malloc((size_t)n * sizeof(int));\n    int* sizeB = (int*)malloc((size_t)n * sizeof(int));\n\n    for (int i = 0; i < n; ++i) {\n        pA[i] = i;\n        sizeA[i] = 1;\n        pB[i] = i;\n        sizeB[i] = 1;\n    }\n\n    int cntA = n;\n    int cntB = n;\n    int ans = 0;\n\n    for (int i = 0; i < edgesSize; ++i) {\n        int t = edges[i][0];\n        int u = edges[i][1];\n        int v = edges[i][2];\n        if (t == 3) {\n            if (ufUnion(pA, sizeA, &cntA, u, v)) {\n                ufUnion(pB, sizeB, &cntB, u, v);\n            } else {\n                ans++;\n            }\n        }\n    }\n\n    for (int i = 0; i < edgesSize; ++i) {\n        int t = edges[i][0];\n        int u = edges[i][1];\n        int v = edges[i][2];\n        if (t == 1 && !ufUnion(pA, sizeA, &cntA, u, v)) {\n            ans++;\n        }\n        if (t == 2 && !ufUnion(pB, sizeB, &cntB, u, v)) {\n            ans++;\n        }\n    }\n\n    int result = (cntA == 1 && cntB == 1) ? ans : -1;\n\n    free(pA);\n    free(sizeA);\n    free(pB);\n    free(sizeB);\n\n    return result;\n}"
+  },
+  "javascript": {
+   "solution": "class UnionFind {\n    constructor(n) {\n        this.p = Array.from({ length: n }, (_, i) => i);\n        this.size = new Array(n).fill(1);\n        this.cnt = n;\n    }\n\n    find(x) {\n        if (this.p[x] !== x) {\n            this.p[x] = this.find(this.p[x]);\n        }\n        return this.p[x];\n    }\n\n    union(a, b) {\n        const pa = this.find(a - 1);\n        const pb = this.find(b - 1);\n        if (pa === pb) {\n            return false;\n        }\n        if (this.size[pa] > this.size[pb]) {\n            this.p[pb] = pa;\n            this.size[pa] += this.size[pb];\n        } else {\n            this.p[pa] = pb;\n            this.size[pb] += this.size[pa];\n        }\n        this.cnt -= 1;\n        return true;\n    }\n}\n\nvar maxNumEdgesToRemove = function(n, edges) {\n    const ufa = new UnionFind(n);\n    const ufb = new UnionFind(n);\n    let ans = 0;\n\n    for (const [t, u, v] of edges) {\n        if (t === 3) {\n            if (ufa.union(u, v)) {\n                ufb.union(u, v);\n            } else {\n                ans += 1;\n            }\n        }\n    }\n\n    for (const [t, u, v] of edges) {\n        if (t === 1 && !ufa.union(u, v)) {\n            ans += 1;\n        }\n        if (t === 2 && !ufb.union(u, v)) {\n            ans += 1;\n        }\n    }\n\n    return ufa.cnt === 1 && ufb.cnt === 1 ? ans : -1;\n};"
+  },
+  "swift": {
+   "solution": "class UnionFind {\n    private var p: [Int]\n    private var size: [Int]\n    var cnt: Int\n\n    init(_ n: Int) {\n        p = Array(0..<n)\n        size = [Int](repeating: 1, count: n)\n        cnt = n\n    }\n\n    func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    @discardableResult\n    func union(_ a: Int, _ b: Int) -> Bool {\n        let pa = find(a - 1), pb = find(b - 1)\n        if pa == pb {\n            return false\n        }\n        if size[pa] > size[pb] {\n            p[pb] = pa\n            size[pa] += size[pb]\n        } else {\n            p[pa] = pb\n            size[pb] += size[pa]\n        }\n        cnt -= 1\n        return true\n    }\n}\n\nclass Solution {\n    func maxNumEdgesToRemove(n: Int, edges: [[Int]]) -> Int {\n        let ufa = UnionFind(n)\n        let ufb = UnionFind(n)\n        var ans = 0\n        for e in edges {\n            let t = e[0], u = e[1], v = e[2]\n            if t == 3 {\n                if ufa.union(u, v) {\n                    ufb.union(u, v)\n                } else {\n                    ans += 1\n                }\n            }\n        }\n        for e in edges {\n            let t = e[0], u = e[1], v = e[2]\n            if t == 1 && !ufa.union(u, v) {\n                ans += 1\n            }\n            if t == 2 && !ufb.union(u, v) {\n                ans += 1\n            }\n        }\n        return ufa.cnt == 1 && ufb.cnt == 1 ? ans : -1\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class UnionFind(n: Int) {\n    private val p = IntArray(n) { it }\n    private val size = IntArray(n) { 1 }\n    var cnt = n\n        private set\n\n    fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    fun union(a: Int, b: Int): Boolean {\n        val pa = find(a - 1)\n        val pb = find(b - 1)\n        if (pa == pb) return false\n        if (size[pa] > size[pb]) {\n            p[pb] = pa\n            size[pa] += size[pb]\n        } else {\n            p[pa] = pb\n            size[pb] += size[pa]\n        }\n        cnt--\n        return true\n    }\n}\n\nclass Solution {\n    fun maxNumEdgesToRemove(n: Int, edges: List<List<Int>>): Int {\n        val ufa = UnionFind(n)\n        val ufb = UnionFind(n)\n        var ans = 0\n        for (e in edges) {\n            val t = e[0]\n            val u = e[1]\n            val v = e[2]\n            if (t == 3) {\n                if (ufa.union(u, v)) {\n                    ufb.union(u, v)\n                } else {\n                    ans++\n                }\n            }\n        }\n        for (e in edges) {\n            val t = e[0]\n            val u = e[1]\n            val v = e[2]\n            if (t == 1 && !ufa.union(u, v)) {\n                ans++\n            }\n            if (t == 2 && !ufb.union(u, v)) {\n                ans++\n            }\n        }\n        if (ufa.cnt == 1 && ufb.cnt == 1) return ans else -1\n    }\n}"
+  }
+ },
+ "tags": [
+  "Union Find",
+  "Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/remove-max-number-of-edges-to-keep-graph-fully-traversable",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 10^5",
+  "1 <= edges.length <= min(10^5, 3 * n * (n - 1) / 2)",
+  "edges[i].length == 3",
+  "1 <= type_i <= 3",
+  "1 <= u_i < v_i <= n",
+  "All tuples (type_i, u_i, v_i) are distinct."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

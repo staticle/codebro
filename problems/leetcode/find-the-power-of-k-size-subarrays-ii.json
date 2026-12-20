@@ -1,0 +1,1696 @@
+{
+ "id": 3255,
+ "slug": "find-the-power-of-k-size-subarrays-ii",
+ "title": "Find the Power of K-Size Subarrays II",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "You are given an array of integers `nums` of length `n` and a *positive* integer `k`.\n\nThe **power** of an array is defined as:\n\n- Its **maximum** element if *all* of its elements are **consecutive** and ** sorted** in ** ascending** order.\n- -1 otherwise.\n\nYou need to find the **power** of all subarrays of `nums` of size `k`.\n\nReturn an integer array `results` of size `n - k + 1`, where `results[i]` is the *power* of `nums[i..(i + k - 1)]`.\n\n**Constraints:**\n\n- `1 <= n == nums.length <= 10^5`\n- `1 <= nums[i] <= 10^6`\n- `1 <= k <= n`",
+ "examples": [
+  {
+   "input": "nums = [1,2,3,4,3,2,5], k = 3",
+   "output": "[3,4,-1,-1,-1]",
+   "explanation": "[1, 2, 3] with the maximum element 3. [2, 3, 4] with the maximum element 4. [3, 4, 3] whose elements are not consecutive. [4, 3, 2] whose elements are not sorted. [3, 2, 5] whose elements are not consecutive."
+  },
+  {
+   "input": "nums = [2,2,2,2,2], k = 4",
+   "output": "[-1,-1]"
+  },
+  {
+   "input": "nums = [3,2,3,2,3,2], k = 2",
+   "output": "[-1,3,-1,3,-1]"
+  }
+ ],
+ "functionName": "resultsArray",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[int]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[1,2,3,4,3,2,5]",
+    "k": "3"
+   },
+   "expected": "[3, 4, -1, -1, -1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[2,2,2,2,2]",
+    "k": "4"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[3,2,3,2,3,2]",
+    "k": "2"
+   },
+   "expected": "[-1, 3, -1, 3, -1]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums": "[100,1,1,100,100,1,1,100]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums": "[9,57,6,8,63,3]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums": "[68]",
+    "k": "1"
+   },
+   "expected": "[68]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums": "[60,12,13,91]",
+    "k": "4"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums": "[30,52,38,83]",
+    "k": "4"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums": "[43,28]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums": "[27,67]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums": "[1,1,1,100,100,100,100,100]",
+    "k": "1"
+   },
+   "expected": "[1, 1, 1, 100, 100, 100, 100, 100]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nums": "[84,79,4,44]",
+    "k": "3"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nums": "[70,34,60,6,67,42]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nums": "[12,68,27,46,48,51,67,17]",
+    "k": "6"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nums": "[16,4,87,10,20]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "nums": "[79]",
+    "k": "1"
+   },
+   "expected": "[79]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "nums": "[73,61,36,59,34,12]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "nums": "[1,1,1,1,1,100,1,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "nums": "[41,93,44,65,34,86,77,23]",
+    "k": "6"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "nums": "[79,90,77]",
+    "k": "1"
+   },
+   "expected": "[79, 90, 77]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "nums": "[23]",
+    "k": "1"
+   },
+   "expected": "[23]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "nums": "[83,78,94,2,50,27,48]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "nums": "[1,84,21,46,17]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "nums": "[79,68,58,58,10,43,2]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "nums": "[1,1,100,1,1,100,100,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "nums": "[39,67,44,74,50,32,93]",
+    "k": "1"
+   },
+   "expected": "[39, 67, 44, 74, 50, 32, 93]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "nums": "[86,34,52]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "nums": "[39,73]",
+    "k": "1"
+   },
+   "expected": "[39, 73]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "nums": "[49,99,61,60,50,92]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "nums": "[62,60,84,49,43,82,96]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "nums": "[53,95,35]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "nums": "[1,100,1,100,1,100,100,100]",
+    "k": "1"
+   },
+   "expected": "[1, 100, 1, 100, 1, 100, 100, 100]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "nums": "[6,45,8]",
+    "k": "1"
+   },
+   "expected": "[6, 45, 8]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "nums": "[98,25]",
+    "k": "1"
+   },
+   "expected": "[98, 25]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "nums": "[4,39,46,15,22]",
+    "k": "5"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "nums": "[96,51,16,96,86,94]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "nums": "[71,53,83,52,46]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "nums": "[50,88,26,86,59]",
+    "k": "4"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "nums": "[1]",
+    "k": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "nums": "[70,32,2]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "nums": "[58,32,80]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "nums": "[6,11,92,70,85,64,17]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "nums": "[27,12,46,15,2,83]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "nums": "[34,7,78,89,26,31,3]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "nums": "[100,1,100,1,100,1,100,100]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "nums": "[23,89,36,96]",
+    "k": "1"
+   },
+   "expected": "[23, 89, 36, 96]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "nums": "[70,10,12,98,47,1,43,3]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "nums": "[22,61,37,97,8,98,45,30]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "nums": "[4,10,85,27]",
+    "k": "1"
+   },
+   "expected": "[4, 10, 85, 27]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "nums": "[67]",
+    "k": "1"
+   },
+   "expected": "[67]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "nums": "[91,24,9,8,36]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "nums": "[100,1,1,100,100,100,100,1]",
+    "k": "1"
+   },
+   "expected": "[100, 1, 1, 100, 100, 100, 100, 1]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "nums": "[27,16]",
+    "k": "1"
+   },
+   "expected": "[27, 16]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "nums": "[33]",
+    "k": "1"
+   },
+   "expected": "[33]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "nums": "[47,40,51,94]",
+    "k": "4"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "nums": "[36]",
+    "k": "1"
+   },
+   "expected": "[36]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "nums": "[94,3,58]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "nums": "[49,89,42,10,62,83,46,21]",
+    "k": "1"
+   },
+   "expected": "[49, 89, 42, 10, 62, 83, 46, 21]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "nums": "[76,43,20,3,47,74]",
+    "k": "1"
+   },
+   "expected": "[76, 43, 20, 3, 47, 74]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "nums": "[39,35,56,13,44,17,86,95]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "nums": "[2,1,20,48]",
+    "k": "3"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "nums": "[23,42,86]",
+    "k": "1"
+   },
+   "expected": "[23, 42, 86]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "nums": "[33,83,1]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "nums": "[44,80,11,86,68]",
+    "k": "4"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "nums": "[1,100,100,100,100,100,100,100]",
+    "k": "1"
+   },
+   "expected": "[1, 100, 100, 100, 100, 100, 100, 100]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "nums": "[7]",
+    "k": "1"
+   },
+   "expected": "[7]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "nums": "[22,21]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "nums": "[32,9,66,50,14]",
+    "k": "5"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "nums": "[66,92,91]",
+    "k": "1"
+   },
+   "expected": "[66, 92, 91]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "nums": "[94,4,46,31]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "nums": "[54,78,14,95,88,62,82]",
+    "k": "7"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "nums": "[100]",
+    "k": "1"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "nums": "[93,39,10,60,39,39]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "nums": "[30,3,12,61]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "nums": "[13,32,34,75]",
+    "k": "1"
+   },
+   "expected": "[13, 32, 34, 75]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "nums": "[17,75,10,44,93,39]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "nums": "[81,94,71,53]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "nums": "[68,51,62,3,90,11,100,70]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "nums": "[66,66,4,54,38,96]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "nums": "[91,82,34,48,75,48,61]",
+    "k": "1"
+   },
+   "expected": "[91, 82, 34, 48, 75, 48, 61]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "nums": "[28,11,41,60,16]",
+    "k": "1"
+   },
+   "expected": "[28, 11, 41, 60, 16]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "nums": "[84,2,33]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "nums": "[62]",
+    "k": "1"
+   },
+   "expected": "[62]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "nums": "[37,69,65,99,59]",
+    "k": "5"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "nums": "[100,100,1,1,100,1,1,100]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "nums": "[1,56,90,95]",
+    "k": "4"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "nums": "[23,30,48,60,80,75,27,55]",
+    "k": "6"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "nums": "[99,32,80,16,87,9]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "nums": "[28,19,72,68,3,96]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "nums": "[8,56,95,32]",
+    "k": "3"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "nums": "[100,50,27]",
+    "k": "1"
+   },
+   "expected": "[100, 50, 27]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "nums": "[100,100,1,1,1,100,1,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "nums": "[87,50,91,56,25,87]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "nums": "[94,43,96,84,36,12]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "nums": "[96,83]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "nums": "[14,42,14]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "nums": "[11,66,21,3,84,56,30]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "nums": "[25,1,1,34,8]",
+    "k": "1"
+   },
+   "expected": "[25, 1, 1, 34, 8]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "nums": "[23,100,2,73,25]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "nums": "[12,72,78]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "nums": "[68,79,1,40,77,82,93]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "nums": "[49,18,53,90,24,40,33]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "nums": "[86,47,98,71,64,64]",
+    "k": "1"
+   },
+   "expected": "[86, 47, 98, 71, 64, 64]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "nums": "[31,69]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "nums": "[36,30,3,77,2]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "nums": "[72]",
+    "k": "1"
+   },
+   "expected": "[72]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "nums": "[24,18,32,40,56,38]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "nums": "[86,87,98,5,31]",
+    "k": "5"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "nums": "[17,98,29,92,63,71,60]",
+    "k": "1"
+   },
+   "expected": "[17, 98, 29, 92, 63, 71, 60]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "nums": "[58]",
+    "k": "1"
+   },
+   "expected": "[58]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "nums": "[100,100,100,100,1,100,100,100]",
+    "k": "1"
+   },
+   "expected": "[100, 100, 100, 100, 1, 100, 100, 100]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "nums": "[34,35,71,94,88,84]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "nums": "[25]",
+    "k": "1"
+   },
+   "expected": "[25]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "nums": "[14,2,98,30,53,23,86]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "nums": "[14,97]",
+    "k": "1"
+   },
+   "expected": "[14, 97]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "nums": "[71,10,1]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "nums": "[1,1,1,100,100,100,100,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "nums": "[51]",
+    "k": "1"
+   },
+   "expected": "[51]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "nums": "[96,57]",
+    "k": "1"
+   },
+   "expected": "[96, 57]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "nums": "[73,83,75,77,13,25,97,16]",
+    "k": "7"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "nums": "[56,32,13,81]",
+    "k": "3"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "nums": "[35,5,4,67,92,31,53,40]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "nums": "[8,49,34,66,57]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "nums": "[32,16,34,92,1,5]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "nums": "[73]",
+    "k": "1"
+   },
+   "expected": "[73]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "nums": "[19,35,87,66,89]",
+    "k": "4"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "nums": "[67,61,92,12,71,19]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "nums": "[8,96,22]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "nums": "[36,71,51,50,81,100]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "nums": "[82,46]",
+    "k": "1"
+   },
+   "expected": "[82, 46]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "nums": "[88,65,96,93]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "nums": "[22,34,63,81,17,74]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "nums": "[67,44]",
+    "k": "1"
+   },
+   "expected": "[67, 44]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "nums": "[61,31,30,69,79,54,11]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "nums": "[68,52,22,96]",
+    "k": "3"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "nums": "[28,83,4,9,54,1,60,97]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "nums": "[50,37,44,56,91,98,7,87]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "nums": "[12,36,51,42,4]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "nums": "[93,93,56]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "nums": "[37]",
+    "k": "1"
+   },
+   "expected": "[37]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "nums": "[1,1,100,100,1,100,100,100]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "nums": "[40,74,88,88,72,87,82,94]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "nums": "[28,73,47,16,91,27]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "nums": "[84]",
+    "k": "1"
+   },
+   "expected": "[84]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "nums": "[65,41,20,79,30,9]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "nums": "[88,5]",
+    "k": "1"
+   },
+   "expected": "[88, 5]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "nums": "[63]",
+    "k": "1"
+   },
+   "expected": "[63]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "nums": "[100,19,72]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "nums": "[8,88]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "nums": "[19,88,76,40,28,78,6]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "nums": "[66,12,6,93,12,86,24]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "nums": "[45]",
+    "k": "1"
+   },
+   "expected": "[45]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "nums": "[64,69,29,65,71,35,26,30]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "nums": "[100,100,1,1,100,100,1,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "nums": "[65,88,46,60,16]",
+    "k": "4"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "nums": "[97,74,84,52,4,47,17,61]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "nums": "[61,15,85,20,46,55,59]",
+    "k": "1"
+   },
+   "expected": "[61, 15, 85, 20, 46, 55, 59]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "nums": "[69,23,44]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "nums": "[55]",
+    "k": "1"
+   },
+   "expected": "[55]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "nums": "[83,41,20,73,8,78]",
+    "k": "5"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "nums": "[100,1,1,100,100,1,100,1]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "nums": "[99,33,38,7,23]",
+    "k": "1"
+   },
+   "expected": "[99, 33, 38, 7, 23]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "nums": "[77,64]",
+    "k": "1"
+   },
+   "expected": "[77, 64]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "nums": "[86,39,50,19,86,33,38]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "nums": "[46,58,95,20,65,88,18,32]",
+    "k": "6"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "nums": "[54]",
+    "k": "1"
+   },
+   "expected": "[54]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "nums": "[59,5,54,90,77,41]",
+    "k": "3"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "nums": "[2,32,37,30]",
+    "k": "4"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "nums": "[27,76]",
+    "k": "2"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "nums": "[56,13,39]",
+    "k": "3"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "nums": "[49,43,63]",
+    "k": "1"
+   },
+   "expected": "[49, 43, 63]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "nums": "[67,99,2]",
+    "k": "1"
+   },
+   "expected": "[67, 99, 2]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "nums": "[11,38,100,83,13,77]",
+    "k": "1"
+   },
+   "expected": "[11, 38, 100, 83, 13, 77]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "nums": "[10,83,41,76,84,88]",
+    "k": "6"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "nums": "[69]",
+    "k": "1"
+   },
+   "expected": "[69]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "nums": "[99,27,20,97]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "nums": "[46,27,93]",
+    "k": "2"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "nums": "[36,65,24,44,39,64]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1, -1]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "nums": "[98,4,93,81,62]",
+    "k": "1"
+   },
+   "expected": "[98, 4, 93, 81, 62]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "nums": "[100,100,100,1,1,100,1,100]",
+    "k": "1"
+   },
+   "expected": "[100, 100, 100, 1, 1, 100, 1, 100]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "nums": "[5,100,83,43,26,42,38,32]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "nums": "[98,2,90,32,74,49,63,20]",
+    "k": "1"
+   },
+   "expected": "[98, 2, 90, 32, 74, 49, 63, 20]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "nums": "[50,22,91,68,37,23,85,74]",
+    "k": "1"
+   },
+   "expected": "[50, 22, 91, 68, 37, 23, 85, 74]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "nums": "[2,40,97,36,36,45,8]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "nums": "[17,39]",
+    "k": "1"
+   },
+   "expected": "[17, 39]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "nums": "[20,25,82,36,21,1,59,7]",
+    "k": "6"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "nums": "[24,66,63,40,90]",
+    "k": "5"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "nums": "[7,81,76,15,92,43,76]",
+    "k": "4"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "nums": "[76]",
+    "k": "1"
+   },
+   "expected": "[76]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "nums": "[45,100,30,10,98]",
+    "k": "1"
+   },
+   "expected": "[45, 100, 30, 10, 98]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "nums": "[57,74,98,25,50,94,9]",
+    "k": "1"
+   },
+   "expected": "[57, 74, 98, 25, 50, 94, 9]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "nums": "[83,18,100,16,95,19,28]",
+    "k": "6"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "nums": "[34,37,61,21,31,64,71,44]",
+    "k": "5"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "nums": "[86,52,33]",
+    "k": "1"
+   },
+   "expected": "[86, 52, 33]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "nums": "[40,79,68,98,21]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "nums": "[52]",
+    "k": "1"
+   },
+   "expected": "[52]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "nums": "[49,20,10,9,55,67,18,35]",
+    "k": "7"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "nums": "[25,79,58,20,31,26,16,45]",
+    "k": "8"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "nums": "[26]",
+    "k": "1"
+   },
+   "expected": "[26]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "nums": "[58,2,29,94,8]",
+    "k": "2"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def results_array(self, nums: list[int], k: int) -> list[int]:\n        n = len(nums)\n        f = [1] * n\n        for i in range(1, n):\n            if nums[i] == nums[i - 1] + 1:\n                f[i] = f[i - 1] + 1\n        return [nums[i] if f[i] >= k else -1 for i in range(k - 1, n)]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def results_array(self, nums: list[int], k: int) -> list[int]:\n        n = len(nums)\n        f = [1] * n\n        for i in range(1, n):\n            if nums[i] == nums[i - 1] + 1:\n                f[i] = f[i - 1] + 1\n        return [nums[i] if f[i] >= k else -1 for i in range(k - 1, n)]"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] resultsArray(int[] nums, int k) {\n        int n = nums.length;\n        int[] f = new int[n];\n        Arrays.fill(f, 1);\n        for (int i = 1; i < n; ++i) {\n            if (nums[i] == nums[i - 1] + 1) {\n                f[i] = f[i - 1] + 1;\n            }\n        }\n        int[] ans = new int[n - k + 1];\n        for (int i = k - 1; i < n; ++i) {\n            ans[i - k + 1] = f[i] >= k ? nums[i] : -1;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> resultsArray(vector<int>& nums, int k) {\n        int n = nums.size();\n        int f[n];\n        f[0] = 1;\n        for (int i = 1; i < n; ++i) {\n            f[i] = nums[i] == nums[i - 1] + 1 ? f[i - 1] + 1 : 1;\n        }\n        vector<int> ans;\n        for (int i = k - 1; i < n; ++i) {\n            ans.push_back(f[i] >= k ? nums[i] : -1);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func resultsArray(nums []int, k int) (ans []int) {\n\tn := len(nums)\n\tf := make([]int, n)\n\tf[0] = 1\n\tfor i := 1; i < n; i++ {\n\t\tif nums[i] == nums[i-1]+1 {\n\t\t\tf[i] = f[i-1] + 1\n\t\t} else {\n\t\t\tf[i] = 1\n\t\t}\n\t}\n\tfor i := k - 1; i < n; i++ {\n\t\tif f[i] >= k {\n\t\t\tans = append(ans, nums[i])\n\t\t} else {\n\t\t\tans = append(ans, -1)\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function resultsArray(nums: number[], k: number): number[] {\n    const n = nums.length;\n    const f: number[] = Array(n).fill(1);\n    for (let i = 1; i < n; ++i) {\n        if (nums[i] === nums[i - 1] + 1) {\n            f[i] = f[i - 1] + 1;\n        }\n    }\n    const ans: number[] = [];\n    for (let i = k - 1; i < n; ++i) {\n        ans.push(f[i] >= k ? nums[i] : -1);\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function resultsArray(nums, k) {\n    const n = nums.length;\n    const f = Array(n).fill(1);\n    for (let i = 1; i < n; ++i) {\n        if (nums[i] === nums[i - 1] + 1) {\n            f[i] = f[i - 1] + 1;\n        }\n    }\n    const ans = [];\n    for (let i = k - 1; i < n; ++i) {\n        ans.push(f[i] >= k ? nums[i] : -1);\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn results_array(nums: Vec<i32>, k: i32) -> Vec<i32> {\n        let n = nums.len();\n        let k = k as usize;\n        let mut f = vec![1usize; n];\n\n        for i in 1..n {\n            if nums[i] == nums[i - 1] + 1 {\n                f[i] = f[i - 1] + 1;\n            }\n        }\n\n        let mut ans = Vec::with_capacity(n - k + 1);\n        for i in (k - 1)..n {\n            if f[i] >= k {\n                ans.push(nums[i]);\n            } else {\n                ans.push(-1);\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction resultsArray($nums, $k) {\n    $n = count($nums);\n    $f = array_fill(0, $n, 1);\n    for ($i = 1; $i < $n; ++$i) {\n        if ($nums[$i] == $nums[$i - 1] + 1) {\n            $f[$i] = $f[$i - 1] + 1;\n        }\n    }\n    $ans = array_fill(0, $n - $k + 1, 0);\n    for ($i = $k - 1; $i < $n; ++$i) {\n        $ans[$i - $k + 1] = $f[$i] >= $k ? $nums[$i] : -1;\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def results_array(nums, k)\n  n = nums.length\n  f = Array.new(n, 1)\n\n  (1...n).each do |i|\n    if nums[i] == nums[i - 1] + 1\n      f[i] = f[i - 1] + 1\n    end\n  end\n\n  ans = []\n  (k - 1...n).each do |i|\n    ans << (f[i] >= k ? nums[i] : -1)\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "int* resultsArray(int* nums, int numsSize, int k, int* returnSize) {\n    int outLen = numsSize - k + 1;\n    *returnSize = outLen;\n    int* ans = (int*)malloc(sizeof(int) * outLen);\n    int* f = (int*)malloc(sizeof(int) * numsSize);\n    f[0] = 1;\n    for (int i = 1; i < numsSize; ++i) {\n        if (nums[i] == nums[i - 1] + 1) {\n            f[i] = f[i - 1] + 1;\n        } else {\n            f[i] = 1;\n        }\n    }\n    for (int i = k - 1; i < numsSize; ++i) {\n        ans[i - k + 1] = (f[i] >= k) ? nums[i] : -1;\n    }\n    free(f);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] ResultsArray(int[] nums, int k) {\n        int n = nums.Length;\n        int[] f = new int[n];\n        Array.Fill(f, 1);\n        for (int i = 1; i < n; i++) {\n            if (nums[i] == nums[i - 1] + 1) {\n                f[i] = f[i - 1] + 1;\n            }\n        }\n        int[] ans = new int[n - k + 1];\n        for (int i = k - 1; i < n; i++) {\n            ans[i - k + 1] = f[i] >= k ? nums[i] : -1;\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun resultsArray(nums: List<Int>, k: Int): List<Int> {\n        val n = nums.size\n        val f = IntArray(n) { 1 }\n        for (i in 1 until n) {\n            if (nums[i] == nums[i - 1] + 1) {\n                f[i] = f[i - 1] + 1\n            }\n        }\n        val ans = ArrayList<Int>(n - k + 1)\n        for (i in k - 1 until n) {\n            ans.add(if (f[i] >= k) nums[i] else -1)\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func resultsArray(nums: [Int], k: Int) -> [Int] {\n        let n = nums.count\n        var f = [Int](repeating: 1, count: n)\n        for i in 1..<n {\n            if nums[i] == nums[i - 1] + 1 {\n                f[i] = f[i - 1] + 1\n            }\n        }\n        var ans = [Int]()\n        for i in (k - 1)..<n {\n            ans.append(f[i] >= k ? nums[i] : -1)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Sliding Window"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-the-power-of-k-size-subarrays-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= n == nums.length <= 10^5",
+  "1 <= nums[i] <= 10^6",
+  "1 <= k <= n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,856 @@
+{
+ "id": 568,
+ "slug": "maximum-vacation-days",
+ "title": "Maximum Vacation Days",
+ "group": "leetcode",
+ "companies": [
+  "Datadog",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "LeetCode wants to give one of its best employees the option to travel among `n` cities to collect algorithm problems. But all work and no play makes Jack a dull boy, you could take vacations in some particular cities and weeks. Your job is to schedule the traveling to maximize the number of vacation days you could take, but there are certain rules and restrictions you need to follow.\n\nRules and restrictions:\n\n1. You can only travel among `n` cities, represented by indexes from `0` to `n - 1`. Initially, you are in the city indexed `0` on **Monday**.\n2. The cities are connected by flights. The flights are represented as an `n x n` matrix (not necessarily symmetrical), called `flights` representing the airline status from the city `i` to the city `j`. If there is no flight from the city `i` to the city `j`, `flights[i][j] == 0`; Otherwise, `flights[i][j] == 1`. Also, `flights[i][i] == 0` for all `i`.\n3. You totally have `k` weeks (each week has **seven days**) to travel. You can only take flights at most once per day and can only take flights on each week's Monday morning. Since flight time is so short, we do not consider the impact of flight time.\n4. For each city, you can only have restricted vacation days in different weeks, given an `n x k` matrix called `days` representing this relationship. For the value of `days[i][j]`, it represents the maximum days you could take a vacation in the city `i` in the week `j`.\n5. You could stay in a city beyond the number of vacation days, but you should work on the extra days, which will not be counted as vacation days.\n6. If you fly from city `A` to city `B` and take the vacation on that day, the deduction towards vacation days will count towards the vacation days of city `B` in that week.\n7. We do not consider the impact of flight hours on the calculation of vacation days.\n\nGiven the two matrices `flights` and `days`, return *the maximum vacation days you could take during*`k`*weeks*.\n\n**Constraints:**\n\n- `n == flights.length`\n- `n == flights[i].length`\n- `n == days.length`\n- `k == days[i].length`\n- `1 <= n, k <= 100`\n- `flights[i][j]` is either `0` or `1`.\n- `0 <= days[i][j] <= 7`",
+ "examples": [
+  {
+   "input": "flights = [[0,1,1],[1,0,1],[1,1,0]], days = [[1,3,1],[6,0,3],[3,3,3]]",
+   "output": "12",
+   "explanation": "One of the best strategies is: 1st week : fly from city 0 to city 1 on Monday, and play 6 days and work 1 day. (Although you start at city 0, we could also fly to and start at other cities since it is Monday.) 2nd week : fly from city 1 to city 2 on Monday, and play 3 days and work 4 days. 3rd week : stay at city 2, and play 3 days and work 4 days. Ans = 6 + 3 + 3 = 12."
+  },
+  {
+   "input": "flights = [[0,0,0],[0,0,0],[0,0,0]], days = [[1,1,1],[7,7,7],[7,7,7]]",
+   "output": "3",
+   "explanation": "Since there are no flights that enable you to move to another city, you have to stay at city 0 for the whole 3 weeks. For each week, you only have one day to play and six days to work. So the maximum number of vacation days is 3. Ans = 1 + 1 + 1 = 3."
+  },
+  {
+   "input": "flights = [[0,1,1],[1,0,1],[1,1,0]], days = [[7,0,0],[0,7,0],[0,0,7]]",
+   "output": "21",
+   "explanation": "One of the best strategies is: 1st week : stay at city 0, and play 7 days. 2nd week : fly from city 0 to city 1 on Monday, and play 7 days. 3rd week : fly from city 1 to city 2 on Monday, and play 7 days. Ans = 7 + 7 + 7 = 21"
+  }
+ ],
+ "functionName": "maxVacationDays",
+ "params": [
+  {
+   "name": "flights",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "days",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "flights": "[[0,1,1],[1,0,1],[1,1,0]]",
+    "days": "[[1,3,1],[6,0,3],[3,3,3]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "flights": "[[0,0,0],[0,0,0],[0,0,0]]",
+    "days": "[[1,1,1],[7,7,7],[7,7,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "flights": "[[0,1,1],[1,0,1],[1,1,0]]",
+    "days": "[[7,0,0],[0,7,0],[0,0,7]]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "flights": "[[1,0,1]]",
+    "days": "[[5,1,7],[0,2,6],[6,0,0],[7,4,7]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[7,4,3],[4,5,7],[2,3,4]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "flights": "[[0,1,1,1]]",
+    "days": "[[1,0],[4,1],[0,7]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "flights": "[[1,0,1,1]]",
+    "days": "[[4],[1]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[5,7,7,4]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "flights": "[[0,1,0,1],[1,0,0,1],[0,1,0,1],[0,0,0,1]]",
+    "days": "[[0,7],[0,7],[0,7],[0,0]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "flights": "[[0,0,0],[1,1,1]]",
+    "days": "[[1],[4],[7]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[7,5,6]]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "flights": "[[1,1,1,0],[1,0,0,0],[1,0,1,1],[1,0,0,0]]",
+    "days": "[[7,7,1,5],[0,4,4,2],[2,2,1,5],[5,6,0,3]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "flights": "[[0,1]]",
+    "days": "[[7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "flights": "[[0,1,1]]",
+    "days": "[[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "flights": "[[1,0]]",
+    "days": "[[1,6]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "flights": "[[0,1,1,0],[0,1,1,0]]",
+    "days": "[[5,3],[4,3]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "flights": "[[0,1]]",
+    "days": "[[1,3,3]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "flights": "[[1,0,1,1],[0,0,0,0]]",
+    "days": "[[3,2,4],[6,7,0],[6,7,7]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "flights": "[[1,1,0,1]]",
+    "days": "[[5],[6]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "flights": "[[0,0,1]]",
+    "days": "[[3,5]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "flights": "[[0,1,1],[1,0,1]]",
+    "days": "[[6,1],[1,1]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[7,5,5],[5,5,1],[0,6,2]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "flights": "[[0,1,1],[0,0,1]]",
+    "days": "[[4,5,7,7],[0,5,6,1]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "flights": "[[1,1,1,1],[0,0,0,1],[0,0,1,0]]",
+    "days": "[[5,1],[5,0],[6,7]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "flights": "[[0,1,1,1]]",
+    "days": "[[5,6,6,1],[0,4,0,1],[3,5,2,3],[6,7,4,3]]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "flights": "[[1,1,1],[0,1,1],[1,0,0]]",
+    "days": "[[2],[2],[1],[7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "flights": "[[0,1,0,0],[1,1,0,0],[0,1,1,1],[0,1,1,1]]",
+    "days": "[[6],[0],[0],[0]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "flights": "[[1,1,0,1]]",
+    "days": "[[0,5],[7,7],[1,2],[7,6]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "flights": "[[1,1,0],[0,1,1]]",
+    "days": "[[3,4,1],[1,7,3]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "flights": "[[1,0,0,1],[0,0,0,1]]",
+    "days": "[[5,4],[1,6],[5,4],[1,3]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[0,7,0,0],[7,0,0,7],[7,7,7,0],[7,7,7,7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "flights": "[[0,0,0,1],[0,0,0,0]]",
+    "days": "[[5,4,1],[1,0,6]]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "flights": "[[0,1,1,1],[1,0,1,1],[1,1,1,1],[0,0,1,0]]",
+    "days": "[[5],[2],[5],[4]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "flights": "[[0,1,1],[1,1,1],[1,1,0]]",
+    "days": "[[3,7],[5,6],[5,6],[7,2]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "flights": "[[0,0,0],[1,0,0],[1,0,0]]",
+    "days": "[[0,7,6,2],[6,7,6,1],[6,5,6,1]]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "flights": "[[0,0,1],[0,1,1],[1,1,1]]",
+    "days": "[[7],[7],[0],[4]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "flights": "[[1,1,1,1]]",
+    "days": "[[2],[0],[0],[2]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "flights": "[[0,0,0,1],[1,1,0,0]]",
+    "days": "[[6],[4]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "flights": "[[0,1,1,1]]",
+    "days": "[[6,1,6,1]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "flights": "[[0,0,1]]",
+    "days": "[[4,2,7,4],[1,1,4,2],[7,3,7,0],[4,0,0,1]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "flights": "[[1,0]]",
+    "days": "[[0,7],[0,7],[7,0],[0,7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "flights": "[[0,1,0]]",
+    "days": "[[3,7,3,0],[2,6,4,4],[5,4,6,7]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "flights": "[[0,0,1]]",
+    "days": "[[7,7]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[3,4],[0,4],[4,7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "flights": "[[0,1,0],[0,1,0]]",
+    "days": "[[7,3,2,2],[1,0,7,2]]"
+   },
+   "expected": "19"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "flights": "[[0,1]]",
+    "days": "[[3,2,2,7],[6,6,6,5]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "flights": "[[0,0,1,0],[0,1,0,1]]",
+    "days": "[[4,3,1],[1,4,7],[6,6,5]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "flights": "[[1,0],[0,0]]",
+    "days": "[[0],[0],[7]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[6,0]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "flights": "[[0,0],[1,0]]",
+    "days": "[[4,5,2,5],[7,2,0,7],[7,7,3,0],[4,2,7,5]]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "flights": "[[0]]",
+    "days": "[[7,4,2]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "flights": "[[0,0,0,1]]",
+    "days": "[[7,3,3,2],[1,6,7,4],[0,4,3,1],[1,5,2,6]]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "flights": "[[1,1,0,0]]",
+    "days": "[[0,7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "flights": "[[1,0]]",
+    "days": "[[7,6,5,4]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "flights": "[[0,1,0,1]]",
+    "days": "[[6,3],[3,0],[1,6],[1,7]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "flights": "[[0,1,0],[0,0,1]]",
+    "days": "[[4,0],[2,6],[0,6]]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "flights": "[[1,1],[0,1]]",
+    "days": "[[4],[2]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "flights": "[[1,0]]",
+    "days": "[[7,0,7],[7,7,7],[0,0,7],[7,7,0]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "flights": "[[1,0,0,0],[0,0,0,1],[0,0,0,0]]",
+    "days": "[[7],[0],[5]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "flights": "[[0,0,0],[1,1,0]]",
+    "days": "[[5],[5],[1]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "flights": "[[0,1,1,1]]",
+    "days": "[[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "flights": "[[1,0,1,1],[1,1,0,0],[1,0,0,0]]",
+    "days": "[[0,1],[6,0],[0,2]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "flights": "[[1,1,0,1],[1,1,1,0]]",
+    "days": "[[7,4,1],[4,3,6],[6,3,0]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "flights": "[[1,1],[1,0]]",
+    "days": "[[1,2,1],[0,1,0],[5,0,5],[2,0,2]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "flights": "[[0,0,1],[1,0,1],[0,0,0]]",
+    "days": "[[1],[2],[3],[5]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "flights": "[[1,0,0,0],[0,0,1,0]]",
+    "days": "[[2,7,0],[5,5,2],[4,7,3],[2,0,0]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "flights": "[[0,1,1,1]]",
+    "days": "[[6,1],[6,1],[4,2],[3,3]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "flights": "[[1,0],[1,1]]",
+    "days": "[[7,5,0,6],[7,6,4,3]]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "flights": "[[0,0],[1,1]]",
+    "days": "[[5,0,0,0],[1,2,7,7]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "flights": "[[0,0],[1,1]]",
+    "days": "[[4],[5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "flights": "[[1,1,1,0]]",
+    "days": "[[0,7,0,0],[0,0,7,0],[7,0,7,7],[7,0,7,0]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[2,0,5,2],[1,1,0,1]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[3,7,4,6]]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "flights": "[[1,0,0]]",
+    "days": "[[6,3,4,6],[4,3,7,0],[3,6,0,2],[6,6,0,5]]"
+   },
+   "expected": "19"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "flights": "[[1,1,1]]",
+    "days": "[[3,3],[0,7],[3,1]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "flights": "[[1]]",
+    "days": "[[0,6,5,3],[4,7,5,0],[7,0,3,7]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "flights": "[[1,0,1],[0,0,1],[1,0,0]]",
+    "days": "[[4,1],[0,6],[0,4],[0,3]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "flights": "[[1,0,1,0],[0,0,0,0],[1,0,0,0],[0,0,0,0]]",
+    "days": "[[7,0],[0,7],[0,0],[0,0]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "flights": "[[0,1],[1,1]]",
+    "days": "[[2,0,2],[3,7,2],[0,0,0]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "flights": "[[0,0,0],[1,1,1]]",
+    "days": "[[3],[6],[1],[0]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "flights": "[[0,1]]",
+    "days": "[[7],[7]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "flights": "[[1,1,1]]",
+    "days": "[[0,7,7],[7,0,0],[0,7,0],[0,0,0]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "flights": "[[0,1]]",
+    "days": "[[2],[2],[0]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "flights": "[[1,1,0],[0,0,0],[1,1,1]]",
+    "days": "[[2],[4],[3]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "flights": "[[1,0,0,1]]",
+    "days": "[[3,0,6,0],[7,5,0,5],[7,3,4,1],[7,1,0,3]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "flights": "[[1,1,1,0]]",
+    "days": "[[7,1]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "flights": "[[0,1,1,0],[0,0,1,1],[1,1,1,0]]",
+    "days": "[[7,1,3,1],[7,7,2,0],[2,1,6,1]]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "flights": "[[1,1],[0,0]]",
+    "days": "[[2],[3],[3]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "flights": "[[0,0,1]]",
+    "days": "[[0,4,7],[5,2,2],[1,5,5],[0,5,2]]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "flights": "[[0,1,0],[1,1,1],[1,1,1]]",
+    "days": "[[4],[3],[2],[5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "flights": "[[1,1]]",
+    "days": "[[4,1,7,0],[0,2,2,4],[2,1,6,5],[4,1,6,3]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "flights": "[[0,1,0,1],[0,1,1,0],[1,0,1,0],[1,1,0,0]]",
+    "days": "[[7],[7],[7],[7]]"
+   },
+   "expected": "7"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_vacation_days(self, flights: list[list[int]], days: list[list[int]]) -> int:\n        n = len(flights)\n        K = len(days[0])\n        f = [[-inf] * n for _ in range(K + 1)]\n        f[0][0] = 0\n        for k in range(1, K + 1):\n            for j in range(n):\n                f[k][j] = f[k - 1][j]\n                for i in range(n):\n                    if flights[i][j]:\n                        f[k][j] = max(f[k][j], f[k - 1][i])\n                f[k][j] += days[j][k - 1]\n        return max(f[-1][j] for j in range(n))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_vacation_days(self, flights: list[list[int]], days: list[list[int]]) -> int:\n        n = len(flights)\n        K = len(days[0])\n        f = [[-inf] * n for _ in range(K + 1)]\n        f[0][0] = 0\n        for k in range(1, K + 1):\n            for j in range(n):\n                f[k][j] = f[k - 1][j]\n                for i in range(n):\n                    if flights[i][j]:\n                        f[k][j] = max(f[k][j], f[k - 1][i])\n                f[k][j] += days[j][k - 1]\n        return max(f[-1][j] for j in range(n))"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maxVacationDays(int[][] flights, int[][] days) {\n        int n = flights.length;\n        int K = days[0].length;\n        final int inf = 1 << 30;\n        int[][] f = new int[K + 1][n];\n        for (var g : f) {\n            Arrays.fill(g, -inf);\n        }\n        f[0][0] = 0;\n        for (int k = 1; k <= K; ++k) {\n            for (int j = 0; j < n; ++j) {\n                f[k][j] = f[k - 1][j];\n                for (int i = 0; i < n; ++i) {\n                    if (flights[i][j] == 1) {\n                        f[k][j] = Math.max(f[k][j], f[k - 1][i]);\n                    }\n                }\n                f[k][j] += days[j][k - 1];\n            }\n        }\n        int ans = 0;\n        for (int j = 0; j < n; ++j) {\n            ans = Math.max(ans, f[K][j]);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxVacationDays(vector<vector<int>>& flights, vector<vector<int>>& days) {\n        int n = flights.size();\n        int K = days[0].size();\n        int f[K + 1][n];\n        memset(f, -0x3f, sizeof(f));\n        f[0][0] = 0;\n        for (int k = 1; k <= K; ++k) {\n            for (int j = 0; j < n; ++j) {\n                f[k][j] = f[k - 1][j];\n                for (int i = 0; i < n; ++i) {\n                    if (flights[i][j] == 1) {\n                        f[k][j] = max(f[k][j], f[k - 1][i]);\n                    }\n                }\n                f[k][j] += days[j][k - 1];\n            }\n        }\n        int ans = 0;\n        for (int j = 0; j < n; ++j) {\n            ans = max(ans, f[K][j]);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxVacationDays(flights [][]int, days [][]int) (ans int) {\n\tn, K := len(flights), len(days[0])\n\tf := make([][]int, K+1)\n\tfor i := range f {\n\t\tf[i] = make([]int, n)\n\t\tfor j := range f[i] {\n\t\t\tf[i][j] = -(1 << 30)\n\t\t}\n\t}\n\tf[0][0] = 0\n\tfor k := 1; k <= K; k++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tf[k][j] = f[k-1][j]\n\t\t\tfor i := 0; i < n; i++ {\n\t\t\t\tif flights[i][j] == 1 {\n\t\t\t\t\tf[k][j] = max(f[k][j], f[k-1][i])\n\t\t\t\t}\n\t\t\t}\n\t\t\tf[k][j] += days[j][k-1]\n\t\t}\n\t}\n\tfor j := 0; j < n; j++ {\n\t\tans = max(ans, f[K][j])\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function maxVacationDays(flights: number[][], days: number[][]): number {\n    const n = flights.length;\n    const K = days[0].length;\n    const inf = Number.NEGATIVE_INFINITY;\n    const f: number[][] = Array.from({ length: K + 1 }, () => Array(n).fill(inf));\n    f[0][0] = 0;\n    for (let k = 1; k <= K; k++) {\n        for (let j = 0; j < n; j++) {\n            f[k][j] = f[k - 1][j];\n            for (let i = 0; i < n; i++) {\n                if (flights[i][j]) {\n                    f[k][j] = Math.max(f[k][j], f[k - 1][i]);\n                }\n            }\n            f[k][j] += days[j][k - 1];\n        }\n    }\n    return Math.max(...f[K]);\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn max_vacation_days(flights: Vec<Vec<i32>>, days: Vec<Vec<i32>>) -> i32 {\n        let n = flights.len();\n        let k = days[0].len();\n        let inf = i32::MIN;\n\n        let mut f = vec![vec![inf; n]; k + 1];\n        f[0][0] = 0;\n\n        for step in 1..=k {\n            for j in 0..n {\n                f[step][j] = f[step - 1][j];\n                for i in 0..n {\n                    if flights[i][j] == 1 {\n                        f[step][j] = f[step][j].max(f[step - 1][i]);\n                    }\n                }\n                f[step][j] += days[j][step - 1];\n            }\n        }\n\n        *f[k].iter().max().unwrap()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxVacationDays($flights, $days) {\n    $n = count($flights);\n    $K = count($days[0]);\n    $inf = 1 << 30;\n\n    $f = [];\n    for ($k = 0; $k <= $K; ++$k) {\n        $f[$k] = array_fill(0, $n, -$inf);\n    }\n    $f[0][0] = 0;\n\n    for ($k = 1; $k <= $K; ++$k) {\n        for ($j = 0; $j < $n; ++$j) {\n            $f[$k][$j] = $f[$k - 1][$j];\n            for ($i = 0; $i < $n; ++$i) {\n                if ($flights[$i][$j] == 1) {\n                    $f[$k][$j] = max($f[$k][$j], $f[$k - 1][$i]);\n                }\n            }\n            $f[$k][$j] += $days[$j][$k - 1];\n        }\n    }\n\n    $ans = 0;\n    for ($j = 0; $j < $n; ++$j) {\n        $ans = max($ans, $f[$K][$j]);\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_vacation_days(flights, days)\n  n = flights.length\n  k = days[0].length\n  neg_inf = -(1 << 30)\n\n  f = Array.new(k + 1) { Array.new(n, neg_inf) }\n  f[0][0] = 0\n\n  (1..k).each do |week|\n    (0...n).each do |j|\n      f[week][j] = f[week - 1][j]\n      (0...n).each do |i|\n        if flights[i][j] == 1\n          f[week][j] = [f[week][j], f[week - 1][i]].max\n        end\n      end\n      f[week][j] += days[j][week - 1]\n    end\n  end\n\n  ans = 0\n  (0...n).each do |j|\n    ans = [ans, f[k][j]].max\n  end\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function maxVacationDays(flights, days) {\n    const n = flights.length;\n    const K = days[0].length;\n    const inf = Number.NEGATIVE_INFINITY;\n    const f = Array.from({ length: K + 1 }, () => Array(n).fill(inf));\n    f[0][0] = 0;\n    for (let k = 1; k <= K; k++) {\n        for (let j = 0; j < n; j++) {\n            f[k][j] = f[k - 1][j];\n            for (let i = 0; i < n; i++) {\n                if (flights[i][j]) {\n                    f[k][j] = Math.max(f[k][j], f[k - 1][i]);\n                }\n            }\n            f[k][j] += days[j][k - 1];\n        }\n    }\n    return Math.max(...f[K]);\n}"
+  },
+  "c": {
+   "solution": "int maxVacationDays(int** flights, int flightsSize, int* flightsColSize, int** days, int daysSize, int* daysColSize) {\n    if (flightsSize <= 0 || days == NULL || daysColSize == NULL || daysColSize[0] <= 0) {\n        return 0;\n    }\n\n    int n = flightsSize;\n    int K = daysColSize[0];\n    const long long negInf = -(1LL << 50);\n\n    long long* prev = (long long*)malloc((size_t)n * sizeof(long long));\n    long long* curr = (long long*)malloc((size_t)n * sizeof(long long));\n    if (prev == NULL || curr == NULL) {\n        free(prev);\n        free(curr);\n        return 0;\n    }\n\n    for (int i = 0; i < n; ++i) {\n        prev[i] = negInf;\n    }\n    prev[0] = 0;\n\n    for (int k = 1; k <= K; ++k) {\n        for (int j = 0; j < n; ++j) {\n            long long best = prev[j];\n            for (int i = 0; i < n; ++i) {\n                if (flights[i][j] == 1 && prev[i] > best) {\n                    best = prev[i];\n                }\n            }\n            curr[j] = best + (long long)days[j][k - 1];\n        }\n        for (int j = 0; j < n; ++j) {\n            prev[j] = curr[j];\n        }\n    }\n\n    long long ans = 0;\n    for (int j = 0; j < n; ++j) {\n        if (prev[j] > ans) {\n            ans = prev[j];\n        }\n    }\n\n    free(prev);\n    free(curr);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxVacationDays(flights: List<List<Int>>, days: List<List<Int>>): Int {\n        val n = flights.size\n        val K = days[0].size\n        val inf = 1 shl 30\n        val f = Array(K + 1) { IntArray(n) { -inf } }\n        f[0][0] = 0\n        for (k in 1..K) {\n            for (j in 0 until n) {\n                f[k][j] = f[k - 1][j]\n                for (i in 0 until n) {\n                    if (flights[i][j] == 1) {\n                        f[k][j] = maxOf(f[k][j], f[k - 1][i])\n                    }\n                }\n                f[k][j] += days[j][k - 1]\n            }\n        }\n        var ans = 0\n        for (j in 0 until n) {\n            ans = maxOf(ans, f[K][j])\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxVacationDays(flights: [[Int]], days: [[Int]]) -> Int {\n        let n = flights.count\n        let K = days[0].count\n        let negInf = Int.min / 2\n        var f = Array(repeating: Array(repeating: negInf, count: n), count: K + 1)\n        f[0][0] = 0\n        for k in 1...K {\n            for j in 0..<n {\n                f[k][j] = f[k - 1][j]\n                for i in 0..<n {\n                    if flights[i][j] == 1 {\n                        f[k][j] = max(f[k][j], f[k - 1][i])\n                    }\n                }\n                f[k][j] += days[j][k - 1]\n            }\n        }\n        var ans = 0\n        for j in 0..<n {\n            ans = max(ans, f[K][j])\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Dynamic Programming",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-vacation-days",
+ "premium": true,
+ "constraints": [
+  "n == flights.length",
+  "n == flights[i].length",
+  "n == days.length",
+  "k == days[i].length",
+  "1 <= n, k <= 100",
+  "flights[i][j] is either 0 or 1.",
+  "0 <= days[i][j] <= 7"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,767 @@
+{
+ "id": 3906,
+ "slug": "count-good-integers-on-a-grid-path",
+ "title": "Count Good Integers on a Grid Path",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "You are given two integers `l` and `r`, and a string `directions` consisting of **exactly** three `'D'` characters and three `'R'` characters.\n\nFor each integer `x` in the range `[l, r]` (inclusive), perform the following steps:\n\n1. If `x` has fewer than 16 digits, pad it on the left with **leading zeros** to obtain a 16-digit string.\n2. Place the 16 digits into a `4 × 4` grid in **row-major** order (the first 4 digits form the first row from left to right, the next 4 digits form the second row, and so on).\n3. Starting at the **top-left** cell (`row = 0`, `column = 0`), apply the 6 characters of `directions` in order: - `'D'` increments the row by 1. - `'R'` increments the column by 1.\n4. Record the sequence of digits visited along the path (including the starting cell), producing a sequence of length 7.\n\nThe integer `x` is considered **good** if the recorded sequence is ** non-decreasing**.\n\nReturn an integer representing the number of good integers in the range `[l, r]`.\n\n**Constraints:**\n\n- `1 <= l <= r <= 9 × 10^15`\n- `directions.length == 6`\n- `directions` consists of **exactly** three `'D'` characters and three `'R'` characters.",
+ "examples": [
+  {
+   "input": "l = 8, r = 10, directions = \"DDDRRR\"",
+   "output": "2",
+   "explanation": "Path: (0,0) → (1,0) → (2,0) → (3,0) → (3,1) → (3,2) → (3,3) The sequence of digits visited is [0, 0, 0, 0, 0, 0, 8]. As the sequence of digits visited is non-decreasing, 8 is a good integer."
+  },
+  {
+   "input": "l = 123456789, r = 123456790, directions = \"DDRRDR\"",
+   "output": "1",
+   "explanation": "Path: (0,0) → (1,0) → (2,0) → (2,1) → (2,2) → (3,2) → (3,3) The sequence of digits visited is [0, 0, 2, 3, 4, 8, 9]. As the sequence of digits visited is non-decreasing, 123456789 is a good integer."
+  },
+  {
+   "input": "l = 1288561398769758, r = 1288561398769758, directions = \"RRRDDD\"",
+   "output": "0",
+   "explanation": "Path: (0,0) → (0,1) → (0,2) → (0,3) → (1,3) → (2,3) → (3,3) The sequence of digits visited is [1, 2, 8, 8, 3, 6, 8]. ​​​​​​​As the sequence of digits visited is not non-decreasing, 1288561398769758 is not a good integer. No numbers are good, giving a total of 0 good integers in the range."
+  }
+ ],
+ "functionName": "countGoodIntegersOnPath",
+ "params": [
+  {
+   "name": "l",
+   "type": "int"
+  },
+  {
+   "name": "r",
+   "type": "int"
+  },
+  {
+   "name": "directions",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "l": "8",
+    "r": "10",
+    "directions": "\"DDDRRR\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "l": "123456789",
+    "r": "123456790",
+    "directions": "\"DDRRDR\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "l": "1288561398769758",
+    "r": "1288561398769758",
+    "directions": "\"RRRDDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "r": "-36",
+    "l": "-81",
+    "directions": "\"DRDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "r": "-62",
+    "l": "-4",
+    "directions": "\"RRRDRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "r": "-64",
+    "l": "31",
+    "directions": "\"RDDDRR\""
+   },
+   "expected": "-27"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "r": "-94",
+    "l": "-45",
+    "directions": "\"DRDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "r": "-85",
+    "l": "-44",
+    "directions": "\"DRDDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "r": "-100",
+    "l": "100",
+    "directions": "\"DRDRDR\""
+   },
+   "expected": "-55"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "r": "-90",
+    "l": "58",
+    "directions": "\"DRRDRD\""
+   },
+   "expected": "-58"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"RRDDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "r": "85",
+    "l": "81",
+    "directions": "\"RRDDDR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "r": "-83",
+    "l": "-56",
+    "directions": "\"RRDRRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "r": "-51",
+    "l": "26",
+    "directions": "\"RRDDRR\""
+   },
+   "expected": "-26"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "r": "-25",
+    "l": "-1",
+    "directions": "\"DDDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "r": "-45",
+    "l": "97",
+    "directions": "\"RRDRRR\""
+   },
+   "expected": "-97"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "r": "-83",
+    "l": "-37",
+    "directions": "\"RDDRDR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "r": "21",
+    "l": "3",
+    "directions": "\"RDRDDR\""
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "r": "52",
+    "l": "37",
+    "directions": "\"DRRDDR\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"RRDRDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "r": "-58",
+    "l": "-44",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "r": "-9",
+    "l": "83",
+    "directions": "\"RDRDRR\""
+   },
+   "expected": "-83"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "r": "100",
+    "l": "1",
+    "directions": "\"DDRDRR\""
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "r": "-63",
+    "l": "-49",
+    "directions": "\"RRDRDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "r": "-72",
+    "l": "-62",
+    "directions": "\"DDRDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "r": "-8",
+    "l": "-93",
+    "directions": "\"DRDRRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"RDRRRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "r": "-48",
+    "l": "50",
+    "directions": "\"DRDRDR\""
+   },
+   "expected": "-40"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "r": "-31",
+    "l": "-21",
+    "directions": "\"RRRDDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "r": "-67",
+    "l": "67",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "-67"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "r": "-9",
+    "l": "17",
+    "directions": "\"DRRRRR\""
+   },
+   "expected": "-17"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "r": "-3",
+    "l": "24",
+    "directions": "\"RDRDDR\""
+   },
+   "expected": "-21"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "r": "-69",
+    "l": "-62",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "r": "-100",
+    "l": "100",
+    "directions": "\"RDRRRD\""
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "r": "-87",
+    "l": "43",
+    "directions": "\"RRRRDR\""
+   },
+   "expected": "-43"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "r": "-31",
+    "l": "-67",
+    "directions": "\"DDDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"RRRDRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "r": "-99",
+    "l": "97",
+    "directions": "\"RRRRRR\""
+   },
+   "expected": "-97"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "r": "53",
+    "l": "7",
+    "directions": "\"DDRDRR\""
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "r": "-36",
+    "l": "-34",
+    "directions": "\"RRRRRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "r": "-94",
+    "l": "-71",
+    "directions": "\"RRDDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "r": "-61",
+    "l": "87",
+    "directions": "\"RRDRRR\""
+   },
+   "expected": "-87"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "r": "63",
+    "l": "9",
+    "directions": "\"RDDRDR\""
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "r": "-9",
+    "l": "-50",
+    "directions": "\"DRRRRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "r": "-72",
+    "l": "-86",
+    "directions": "\"DRRRDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "r": "-85",
+    "l": "-29",
+    "directions": "\"RRRRDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "r": "-17",
+    "l": "81",
+    "directions": "\"DDRRRD\""
+   },
+   "expected": "-81"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "r": "-41",
+    "l": "14",
+    "directions": "\"RRDRDD\""
+   },
+   "expected": "-14"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "r": "-60",
+    "l": "40",
+    "directions": "\"RDRDRD\""
+   },
+   "expected": "-40"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "r": "-35",
+    "l": "10",
+    "directions": "\"RRRRRR\""
+   },
+   "expected": "-10"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "r": "-48",
+    "l": "-79",
+    "directions": "\"RDRRDD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "r": "-85",
+    "l": "15",
+    "directions": "\"RRRRRD\""
+   },
+   "expected": "-15"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "r": "-18",
+    "l": "34",
+    "directions": "\"DRDRRD\""
+   },
+   "expected": "-34"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "r": "-29",
+    "l": "56",
+    "directions": "\"RRDRRD\""
+   },
+   "expected": "-56"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "r": "-90",
+    "l": "-32",
+    "directions": "\"RRDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "r": "-40",
+    "l": "-33",
+    "directions": "\"DRRDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"DDDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "r": "-38",
+    "l": "51",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "-51"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "r": "32",
+    "l": "19",
+    "directions": "\"DDRDRR\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "r": "-40",
+    "l": "79",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "-79"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "r": "-100",
+    "l": "100",
+    "directions": "\"DDRRRR\""
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "r": "21",
+    "l": "3",
+    "directions": "\"DRDRDR\""
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "r": "-99",
+    "l": "62",
+    "directions": "\"RDDDRR\""
+   },
+   "expected": "-45"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "r": "-100",
+    "l": "100",
+    "directions": "\"RRRRDD\""
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "r": "65",
+    "l": "54",
+    "directions": "\"RDRDDR\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "r": "-23",
+    "l": "55",
+    "directions": "\"RDRDRR\""
+   },
+   "expected": "-55"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "r": "-27",
+    "l": "22",
+    "directions": "\"DDRDRR\""
+   },
+   "expected": "-19"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "r": "-7",
+    "l": "71",
+    "directions": "\"RRDRDR\""
+   },
+   "expected": "-71"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "r": "-17",
+    "l": "53",
+    "directions": "\"RRRRDR\""
+   },
+   "expected": "-53"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "r": "-58",
+    "l": "-58",
+    "directions": "\"DDDRRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "r": "-40",
+    "l": "-55",
+    "directions": "\"RRRDRR\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "r": "-100",
+    "l": "-100",
+    "directions": "\"RDRDRD\""
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "r": "-42",
+    "l": "55",
+    "directions": "\"RRDRRR\""
+   },
+   "expected": "-55"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "r": "-24",
+    "l": "14",
+    "directions": "\"RRRDDR\""
+   },
+   "expected": "-14"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "r": "-64",
+    "l": "-71",
+    "directions": "\"DDRRDR\""
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def count_good_integers_on_path(self, l: int, r: int, directions: str) -> int:\n        key = [False] * 16\n        row, col = 0, 0\n        key[0] = True\n        for c in directions:\n            if c == \"D\":\n                row += 1\n            else:\n                col += 1\n            key[row * 4 + col] = True\n\n        s = \"\"\n\n        @cache\n        def dfs(pos, last, lim):\n            if pos == 16:\n                return 1\n\n            res = 0\n            start = last if key[pos] else 0\n            end = int(s[pos]) if lim else 9\n\n            for i in range(start, end + 1):\n                res += dfs(pos + 1, i if key[pos] else last, lim and (i == end))\n\n            return res\n\n        def calc(x):\n            nonlocal s\n            if x < 0:\n                return 0\n            s = str(x).zfill(16)\n            dfs.cache_clear()\n            return dfs(0, 0, True)\n\n        return calc(r) - calc(l - 1)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def count_good_integers_on_path(self, l: int, r: int, directions: str) -> int:\n        key = [False] * 16\n        row, col = 0, 0\n        key[0] = True\n        for c in directions:\n            if c == \"D\":\n                row += 1\n            else:\n                col += 1\n            key[row * 4 + col] = True\n\n        s = \"\"\n\n        @cache\n        def dfs(pos, last, lim):\n            if pos == 16:\n                return 1\n\n            res = 0\n            start = last if key[pos] else 0\n            end = int(s[pos]) if lim else 9\n\n            for i in range(start, end + 1):\n                res += dfs(pos + 1, i if key[pos] else last, lim and (i == end))\n\n            return res\n\n        def calc(x):\n            nonlocal s\n            if x < 0:\n                return 0\n            s = str(x).zfill(16)\n            dfs.cache_clear()\n            return dfs(0, 0, True)\n\n        return calc(r) - calc(l - 1)"
+  },
+  "java": {
+   "solution": "class Solution {\n    private boolean[] key;\n    private long[][] f;\n    private String s;\n\n    public long countGoodIntegersOnPath(long l, long r, String directions) {\n        key = new boolean[16];\n        int row = 0, col = 0;\n        key[0] = true;\n        for (char c : directions.toCharArray()) {\n            if (c == 'D') {\n                row++;\n            } else {\n                col++;\n            }\n            key[row * 4 + col] = true;\n        }\n\n        return calc(r) - calc(l - 1);\n    }\n\n    private long dfs(int pos, int last, boolean lim) {\n        if (pos == 16) {\n            return 1;\n        }\n        if (!lim && f[pos][last] != -1) {\n            return f[pos][last];\n        }\n\n        long res = 0;\n        int start = key[pos] ? last : 0;\n        int end = lim ? (s.charAt(pos) - '0') : 9;\n\n        for (int i = start; i <= end; i++) {\n            res += dfs(pos + 1, key[pos] ? i : last, lim && (i == end));\n        }\n\n        if (!lim) {\n            f[pos][last] = res;\n        }\n        return res;\n    }\n\n    private long calc(long x) {\n        if (x < 0) {\n            return 0;\n        }\n        String t = String.valueOf(x);\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < 16 - t.length(); i++) {\n            sb.append('0');\n        }\n        s = sb.append(t).toString();\n        f = new long[16][10];\n        for (long[] row : f) {\n            Arrays.fill(row, -1);\n        }\n        return dfs(0, 0, true);\n    }\n}"
+  },
+  "go": {
+   "solution": "func countGoodIntegersOnPath(l int64, r int64, directions string) int64 {\n\tkey := make([]bool, 16)\n\trow, col := 0, 0\n\tkey[0] = true\n\tfor _, c := range directions {\n\t\tif c == 'D' {\n\t\t\trow++\n\t\t} else {\n\t\t\tcol++\n\t\t}\n\t\tkey[row*4+col] = true\n\t}\n\n\tvar s string\n\tvar f [16][10]int64\n\n\tvar dfs func(int, int, bool) int64\n\tdfs = func(pos int, last int, lim bool) int64 {\n\t\tif pos == 16 {\n\t\t\treturn 1\n\t\t}\n\t\tif !lim && f[pos][last] != -1 {\n\t\t\treturn f[pos][last]\n\t\t}\n\n\t\tvar res int64 = 0\n\t\tstart := 0\n\t\tif key[pos] {\n\t\t\tstart = last\n\t\t}\n\t\tend := 9\n\t\tif lim {\n\t\t\tend = int(s[pos] - '0')\n\t\t}\n\n\t\tfor i := start; i <= end; i++ {\n\t\t\tnextLast := last\n\t\t\tif key[pos] {\n\t\t\t\tnextLast = i\n\t\t\t}\n\t\t\tres += dfs(pos+1, nextLast, lim && (i == end))\n\t\t}\n\n\t\tif !lim {\n\t\t\tf[pos][last] = res\n\t\t}\n\t\treturn res\n\t}\n\n\tcalc := func(x int64) int64 {\n\t\tif x < 0 {\n\t\t\treturn 0\n\t\t}\n\t\tt := strconv.FormatInt(x, 10)\n\t\ts = fmt.Sprintf(\"%016s\", t)\n\t\tfor i := 0; i < 16; i++ {\n\t\t\tfor j := 0; j < 10; j++ {\n\t\t\t\tf[i][j] = -1\n\t\t\t}\n\t\t}\n\t\treturn dfs(0, 0, true)\n\t}\n\n\treturn calc(r) - calc(l-1)\n}"
+  },
+  "typescript": {
+   "solution": "function countGoodIntegersOnPath(l: number, r: number, directions: string): number {\n    const key = new Array(16).fill(false);\n    let row = 0,\n        col = 0;\n    key[0] = true;\n    for (const c of directions) {\n        if (c === 'D') {\n            row++;\n        } else {\n            col++;\n        }\n        key[row * 4 + col] = true;\n    }\n\n    let s: string;\n    let f: number[][];\n\n    const dfs = (pos: number, last: number, lim: boolean): number => {\n        if (pos === 16) {\n            return 1;\n        }\n        if (!lim && f[pos][last] !== -1) {\n            return f[pos][last];\n        }\n\n        let res = 0;\n        const start = key[pos] ? last : 0;\n        const end = lim ? parseInt(s[pos]) : 9;\n\n        for (let i = start; i <= end; i++) {\n            res += dfs(pos + 1, key[pos] ? i : last, lim && i === end);\n        }\n\n        if (!lim) {\n            f[pos][last] = res;\n        }\n        return res;\n    };\n\n    const calc = (x: number): number => {\n        if (x < 0) {\n            return 0;\n        }\n        s = x.toString().padStart(16, '0');\n        f = Array.from({ length: 16 }, () => {\n            return new Array(10).fill(-1);\n        });\n        return dfs(0, 0, true);\n    };\n\n    return calc(r) - calc(l - 1);\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    fn dfs(pos: usize, last: i32, lim: bool, key: &[bool; 16], s: &[u8], f: &mut [[i64; 10]; 16]) -> i64 {\n        if pos == 16 {\n            return 1;\n        }\n        if !lim && f[pos][last as usize] != -1 {\n            return f[pos][last as usize];\n        }\n\n        let mut res: i64 = 0;\n        let start = if key[pos] { last } else { 0 };\n        let end = if lim { (s[pos] - b'0') as i32 } else { 9 };\n\n        let mut i = start;\n        while i <= end {\n            let next_last = if key[pos] { i } else { last };\n            res += Self::dfs(pos + 1, next_last, lim && i == end, key, s, f);\n            i += 1;\n        }\n\n        if !lim {\n            f[pos][last as usize] = res;\n        }\n        res\n    }\n\n    fn calc(x: i64, key: &[bool; 16]) -> i64 {\n        if x < 0 {\n            return 0;\n        }\n\n        let t = x.to_string();\n        let mut s = [b'0'; 16];\n        let pad = 16 - t.len();\n        for (i, b) in t.bytes().enumerate() {\n            s[pad + i] = b;\n        }\n\n        let mut f = [[-1_i64; 10]; 16];\n        Self::dfs(0, 0, true, key, &s, &mut f)\n    }\n\n    pub fn count_good_integers_on_path(l: i32, r: i32, directions: String) -> i32 {\n        let mut key = [false; 16];\n        let mut row: usize = 0;\n        let mut col: usize = 0;\n        key[0] = true;\n\n        for c in directions.bytes() {\n            if c == b'D' {\n                row += 1;\n            } else {\n                col += 1;\n            }\n            key[row * 4 + col] = true;\n        }\n\n        let ans = Self::calc(r as i64, &key) - Self::calc(l as i64 - 1, &key);\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction countGoodIntegersOnPath($l, $r, $directions) {\n    $key = array_fill(0, 16, false);\n    $row = 0;\n    $col = 0;\n    $key[0] = true;\n    $n = strlen($directions);\n    for ($i = 0; $i < $n; $i++) {\n        if ($directions[$i] === 'D') {\n            $row++;\n        } else {\n            $col++;\n        }\n        $key[$row * 4 + $col] = true;\n    }\n\n    $s = '';\n    $f = [];\n\n    $dfs = function($pos, $last, $lim) use (&$dfs, &$s, &$f, $key) {\n        if ($pos === 16) {\n            return 1;\n        }\n        if (!$lim && $f[$pos][$last] !== -1) {\n            return $f[$pos][$last];\n        }\n\n        $res = 0;\n        $start = $key[$pos] ? $last : 0;\n        $end = $lim ? (ord($s[$pos]) - 48) : 9;\n\n        for ($i = $start; $i <= $end; $i++) {\n            $res += $dfs($pos + 1, $key[$pos] ? $i : $last, $lim && ($i === $end));\n        }\n\n        if (!$lim) {\n            $f[$pos][$last] = $res;\n        }\n        return $res;\n    };\n\n    $calc = function($x) use (&$s, &$f, &$dfs) {\n        if ($x < 0) {\n            return 0;\n        }\n        $t = (string)$x;\n        $s = str_pad($t, 16, '0', STR_PAD_LEFT);\n        $f = [];\n        for ($i = 0; $i < 16; $i++) {\n            $f[$i] = array_fill(0, 10, -1);\n        }\n        return $dfs(0, 0, true);\n    };\n\n    return $calc($r) - $calc($l - 1);\n}"
+  },
+  "ruby": {
+   "solution": "def count_good_integers_on_path(l, r, directions)\n  key = Array.new(16, false)\n  row = 0\n  col = 0\n  key[0] = true\n  directions.each_char do |c|\n    if c == 'D'\n      row += 1\n    else\n      col += 1\n    end\n    key[row * 4 + col] = true\n  end\n\n  calc = lambda do |x|\n    return 0 if x < 0\n\n    s = x.to_s.rjust(16, '0')\n    memo = Array.new(16) { Array.new(10, nil) }\n\n    dfs = nil\n    dfs = lambda do |pos, last, lim|\n      return 1 if pos == 16\n      return memo[pos][last] if !lim && !memo[pos][last].nil?\n\n      res = 0\n      start = key[pos] ? last : 0\n      ending = lim ? s.getbyte(pos) - 48 : 9\n\n      i = start\n      while i <= ending\n        res += dfs.call(pos + 1, key[pos] ? i : last, lim && i == ending)\n        i += 1\n      end\n\n      memo[pos][last] = res unless lim\n      res\n    end\n\n    dfs.call(0, 0, true)\n  end\n\n  calc.call(r) - calc.call(l - 1)\nend"
+  },
+  "javascript": {
+   "solution": "function countGoodIntegersOnPath(l, r, directions) {\n    const key = new Array(16).fill(false);\n    let row = 0, col = 0;\n    key[0] = true;\n    for (const c of directions) {\n        if (c === 'D') {\n            row++;\n        }\n        else {\n            col++;\n        }\n        key[row * 4 + col] = true;\n    }\n    let s;\n    let f;\n    const dfs = (pos, last, lim) => {\n        if (pos === 16) {\n            return 1;\n        }\n        if (!lim && f[pos][last] !== -1) {\n            return f[pos][last];\n        }\n        let res = 0;\n        const start = key[pos] ? last : 0;\n        const end = lim ? parseInt(s[pos]) : 9;\n        for (let i = start; i <= end; i++) {\n            res += dfs(pos + 1, key[pos] ? i : last, lim && i === end);\n        }\n        if (!lim) {\n            f[pos][last] = res;\n        }\n        return res;\n    };\n    const calc = (x) => {\n        if (x < 0) {\n            return 0;\n        }\n        s = x.toString().padStart(16, '0');\n        f = Array.from({ length: 16 }, () => {\n            return new Array(10).fill(-1);\n        });\n        return dfs(0, 0, true);\n    };\n    return calc(r) - calc(l - 1);\n}"
+  },
+  "c": {
+   "solution": "static bool cg_key[16];\nstatic long long cg_f[16][10];\nstatic char cg_s[17];\n\nstatic long long cg_dfs(int pos, int last, bool lim) {\n    if (pos == 16) {\n        return 1;\n    }\n    if (!lim && cg_f[pos][last] != -1) {\n        return cg_f[pos][last];\n    }\n    long long res = 0;\n    int start = cg_key[pos] ? last : 0;\n    int end = lim ? (cg_s[pos] - '0') : 9;\n    for (int i = start; i <= end; i++) {\n        res += cg_dfs(pos + 1, cg_key[pos] ? i : last, lim && (i == end));\n    }\n    if (!lim) {\n        cg_f[pos][last] = res;\n    }\n    return res;\n}\n\nstatic long long cg_calc(long long x) {\n    if (x < 0) {\n        return 0;\n    }\n    snprintf(cg_s, sizeof(cg_s), \"%016lld\", x);\n    for (int i = 0; i < 16; i++) {\n        for (int j = 0; j < 10; j++) {\n            cg_f[i][j] = -1;\n        }\n    }\n    return cg_dfs(0, 0, true);\n}\n\nint countGoodIntegersOnPath(int l, int r, char* directions) {\n    memset(cg_key, 0, sizeof(cg_key));\n    int row = 0, col = 0;\n    cg_key[0] = true;\n    for (int i = 0; directions[i] != '\\0'; i++) {\n        if (directions[i] == 'D') {\n            row++;\n        } else {\n            col++;\n        }\n        cg_key[row * 4 + col] = true;\n    }\n    long long ll = (long long)l;\n    long long rr = (long long)r;\n    return (int)(cg_calc(rr) - cg_calc(ll - 1));\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private var key = BooleanArray(16)\n    private var f = Array(16) { LongArray(10) }\n    private var s = \"\"\n\n    fun countGoodIntegersOnPath(l: Int, r: Int, directions: String): Int {\n        key = BooleanArray(16)\n        var row = 0\n        var col = 0\n        key[0] = true\n        for (c in directions) {\n            if (c == 'D') {\n                row++\n            } else {\n                col++\n            }\n            key[row * 4 + col] = true\n        }\n\n        return (calc(r.toLong()) - calc((l - 1).toLong())).toInt()\n    }\n\n    private fun dfs(pos: Int, last: Int, lim: Boolean): Long {\n        if (pos == 16) {\n            return 1L\n        }\n        if (!lim && f[pos][last] != -1L) {\n            return f[pos][last]\n        }\n\n        var res = 0L\n        val start = if (key[pos]) last else 0\n        val end = if (lim) (s[pos] - '0') else 9\n\n        for (i in start..end) {\n            res += dfs(pos + 1, if (key[pos]) i else last, lim && (i == end))\n        }\n\n        if (!lim) {\n            f[pos][last] = res\n        }\n        return res\n    }\n\n    private fun calc(x: Long): Long {\n        if (x < 0L) {\n            return 0L\n        }\n        val t = x.toString()\n        val sb = StringBuilder()\n        for (i in 0 until 16 - t.length) {\n            sb.append('0')\n        }\n        s = sb.append(t).toString()\n        f = Array(16) { LongArray(10) { -1L } }\n        return dfs(0, 0, true)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/count-good-integers-on-a-grid-path",
+ "premium": false,
+ "constraints": [
+  "1 <= l <= r <= 9 × 10^15",
+  "directions.length == 6",
+  "directions consists of **exactly** three 'D' characters and three 'R' characters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

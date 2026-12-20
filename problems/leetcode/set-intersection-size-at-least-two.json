@@ -1,0 +1,1502 @@
+{
+ "id": 757,
+ "slug": "set-intersection-size-at-least-two",
+ "title": "Set Intersection Size At Least Two",
+ "group": "leetcode",
+ "companies": [
+  "DP world",
+  "Microsoft",
+  "Amazon",
+  "Google",
+  "Meta"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a 2D integer array `intervals` where `intervals[i] = [start_i, end_i]` represents all the integers from `start_i` to `end_i` inclusively.\n\nA **containing set** is an array `nums` where each interval from `intervals` has ** at least two** integers in `nums`.\n\n- For example, if `intervals = [[1,3], [3,7], [8,9]]`, then `[1,2,4,7,8,9]` and `[2,3,4,8,9]` are **containing sets**.\n\nReturn *the minimum possible size of a containing set*.\n\n**Constraints:**\n\n- `1 <= intervals.length <= 3000`\n- `intervals[i].length == 2`\n- `0 <= start_i < end_i <= 10^8`",
+ "examples": [
+  {
+   "input": "intervals = [[1,3],[3,7],[8,9]]",
+   "output": "5",
+   "explanation": "let nums = [2, 3, 4, 8, 9]. It can be shown that there cannot be any containing array of size 4."
+  },
+  {
+   "input": "intervals = [[1,3],[1,4],[2,5],[3,5]]",
+   "output": "3",
+   "explanation": "let nums = [2, 3, 4]. It can be shown that there cannot be any containing array of size 2."
+  },
+  {
+   "input": "intervals = [[1,2],[2,3],[2,4],[4,5]]",
+   "output": "5",
+   "explanation": "let nums = [1, 2, 3, 4, 5]. It can be shown that there cannot be any containing array of size 4."
+  }
+ ],
+ "functionName": "intersectionSizeTwo",
+ "params": [
+  {
+   "name": "intervals",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "intervals": "[[1,3],[3,7],[8,9]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "intervals": "[[1,3],[1,4],[2,5],[3,5]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "intervals": "[[1,2],[2,3],[2,4],[4,5]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "intervals": "[[2,7],[6,8],[2,8],[1,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "intervals": "[[2,9],[9,10],[1,10]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "intervals": "[[6,10],[6,9],[7,8],[8,9]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "intervals": "[[1,2],[9,10],[6,9]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "intervals": "[[5,10],[6,9],[7,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "intervals": "[[1,2]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "intervals": "[[5,10],[5,10],[6,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "intervals": "[[4,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "intervals": "[[3,5]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "intervals": "[[3,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "intervals": "[[3,9],[0,9],[9,10],[9,10]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "intervals": "[[7,8],[3,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "intervals": "[[8,10],[7,10],[2,4],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "intervals": "[[6,9],[4,10],[9,10]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "intervals": "[[2,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "intervals": "[[6,10],[0,4],[2,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "intervals": "[[1,9],[2,7],[0,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "intervals": "[[6,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "intervals": "[[9,10],[3,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "intervals": "[[8,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "intervals": "[[6,9],[3,9],[4,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "intervals": "[[1,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "intervals": "[[2,7],[5,6],[0,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "intervals": "[[1,6],[5,6],[4,6],[7,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "intervals": "[[4,10],[4,5],[6,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "intervals": "[[0,4],[5,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "intervals": "[[1,3],[1,7],[6,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "intervals": "[[1,3]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "intervals": "[[5,7],[4,7],[6,9],[5,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "intervals": "[[5,7],[4,8],[3,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "intervals": "[[2,5],[0,7],[0,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "intervals": "[[6,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "intervals": "[[1,10],[5,7],[5,6],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "intervals": "[[0,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "intervals": "[[4,9],[5,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "intervals": "[[6,9],[6,9],[3,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "intervals": "[[7,10],[0,6],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "intervals": "[[1,5],[6,9],[5,9],[1,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "intervals": "[[1,5],[6,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "intervals": "[[5,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "intervals": "[[5,9],[9,10],[4,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "intervals": "[[8,9],[0,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "intervals": "[[0,5],[8,9],[7,10],[5,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "intervals": "[[7,8],[1,6],[9,10],[2,5]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "intervals": "[[2,9],[3,10],[3,9],[3,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "intervals": "[[2,4]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "intervals": "[[3,9],[2,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "intervals": "[[8,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "intervals": "[[6,10],[2,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "intervals": "[[9,10],[8,10],[2,6],[2,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "intervals": "[[2,3],[0,1],[8,9]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "intervals": "[[7,9],[2,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "intervals": "[[3,4],[9,10],[2,9],[2,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "intervals": "[[5,7],[1,2],[8,9]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "intervals": "[[6,10],[5,10],[0,6],[3,10]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "intervals": "[[2,5],[1,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "intervals": "[[2,6],[7,9],[3,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "intervals": "[[8,9],[7,8],[9,10],[0,5]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "intervals": "[[0,5]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "intervals": "[[5,6],[1,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "intervals": "[[4,7],[3,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "intervals": "[[1,9],[3,7],[7,9]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "intervals": "[[1,3],[3,7],[2,3],[3,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "intervals": "[[4,7],[5,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "intervals": "[[4,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "intervals": "[[3,5],[5,7],[9,10],[0,9]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "intervals": "[[1,4],[4,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "intervals": "[[8,9],[1,4],[9,10]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "intervals": "[[0,4]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "intervals": "[[3,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "intervals": "[[4,5],[0,9],[6,8],[4,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "intervals": "[[6,8],[2,8],[0,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "intervals": "[[5,6],[9,10],[5,10],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "intervals": "[[5,7],[5,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "intervals": "[[4,6],[1,6],[9,10],[7,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "intervals": "[[7,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "intervals": "[[9,10],[0,3],[0,7]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "intervals": "[[3,7],[0,7],[0,4],[4,8]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "intervals": "[[3,6],[5,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "intervals": "[[1,10],[3,5],[7,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "intervals": "[[2,8],[6,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "intervals": "[[0,6],[7,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "intervals": "[[5,6],[8,10],[0,1],[5,10]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "intervals": "[[0,1],[6,10],[3,5]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "intervals": "[[1,2],[6,10],[3,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "intervals": "[[3,8],[4,5],[7,9],[4,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "intervals": "[[2,3],[5,7]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "intervals": "[[9,10],[7,10],[5,9],[4,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "intervals": "[[2,10],[6,7],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "intervals": "[[7,9],[4,5],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "intervals": "[[7,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "intervals": "[[6,7],[1,5],[0,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "intervals": "[[5,8],[0,9],[4,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "intervals": "[[9,10],[2,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "intervals": "[[9,10],[6,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "intervals": "[[2,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "intervals": "[[3,7],[0,7],[6,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "intervals": "[[1,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "intervals": "[[5,6],[1,3]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "intervals": "[[0,10],[0,7],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "intervals": "[[5,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "intervals": "[[1,10],[0,3],[3,10],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "intervals": "[[2,7],[4,8],[5,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "intervals": "[[5,6],[8,10],[7,10],[3,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "intervals": "[[8,10],[9,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "intervals": "[[4,6],[1,2]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "intervals": "[[5,9],[5,6],[0,3]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "intervals": "[[5,8],[2,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "intervals": "[[1,3],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "intervals": "[[0,7],[7,8],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "intervals": "[[2,7],[2,6],[7,9],[0,2]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "intervals": "[[1,8],[9,10],[5,7],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "intervals": "[[7,10],[0,6],[8,10],[2,7]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "intervals": "[[0,10],[4,9],[8,9],[4,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "intervals": "[[9,10],[6,10],[6,8],[7,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "intervals": "[[9,10],[8,10],[0,8],[3,6]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "intervals": "[[2,10],[8,10],[8,10],[8,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "intervals": "[[7,8],[4,9],[6,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "intervals": "[[1,3],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "intervals": "[[4,6],[9,10],[1,7],[3,7]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "intervals": "[[4,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "intervals": "[[8,10],[1,7],[8,10],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "intervals": "[[4,9],[3,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "intervals": "[[3,10],[8,10],[4,9],[7,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "intervals": "[[2,6],[3,10],[9,10],[0,6]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "intervals": "[[4,10],[4,10],[7,8],[3,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "intervals": "[[2,7],[8,9],[6,10],[7,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "intervals": "[[1,8],[1,3]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "intervals": "[[3,5],[3,7],[3,9],[5,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "intervals": "[[6,10],[0,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "intervals": "[[9,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "intervals": "[[2,3],[7,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "intervals": "[[3,4]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "intervals": "[[0,2],[1,6],[4,9],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "intervals": "[[2,8],[3,7],[3,8],[7,9]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "intervals": "[[4,10],[5,10],[9,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "intervals": "[[0,6],[2,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "intervals": "[[3,9],[4,7],[3,9],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "intervals": "[[2,3],[3,6],[9,10],[7,8]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "intervals": "[[4,5]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "intervals": "[[8,10],[0,8]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "intervals": "[[4,6],[4,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "intervals": "[[4,9],[8,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "intervals": "[[4,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "intervals": "[[8,10],[0,10],[9,10],[3,8]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "intervals": "[[4,8],[7,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "intervals": "[[2,10],[2,4],[1,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "intervals": "[[0,10],[6,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "intervals": "[[2,5],[2,6],[2,8],[7,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "intervals": "[[6,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "intervals": "[[0,6]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "intervals": "[[9,10],[6,9]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "intervals": "[[9,10],[0,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "intervals": "[[6,10],[4,10],[7,8],[3,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "intervals": "[[0,6],[2,4],[0,7]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "intervals": "[[0,3]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "intervals": "[[6,7],[1,5],[7,8]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "intervals": "[[5,8],[5,6],[2,4],[1,6]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "intervals": "[[2,4],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "intervals": "[[3,9],[4,9],[7,8],[5,6]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "intervals": "[[7,8],[3,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "intervals": "[[3,9],[6,7],[0,8],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "intervals": "[[4,9],[7,10],[6,8]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "intervals": "[[4,9],[7,8],[5,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "intervals": "[[8,10],[9,10],[0,7]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "intervals": "[[6,7],[7,8]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "intervals": "[[7,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "intervals": "[[6,7],[9,10],[1,9],[2,4]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "intervals": "[[4,9],[1,6],[8,9],[8,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "intervals": "[[8,9],[6,8]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "intervals": "[[2,5]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "intervals": "[[2,6],[2,3],[7,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "intervals": "[[5,6],[5,7],[2,5],[6,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "intervals": "[[6,10],[1,6],[9,10],[4,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "intervals": "[[7,8],[6,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "intervals": "[[0,7],[9,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "intervals": "[[7,9],[8,10],[6,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "intervals": "[[4,9],[9,10],[2,6],[0,10]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "intervals": "[[2,8],[0,6],[4,9],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "intervals": "[[3,9],[9,10],[9,10]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "intervals": "[[5,8],[4,9],[3,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "intervals": "[[6,7],[7,9],[1,3]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "intervals": "[[1,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "intervals": "[[8,10],[0,2],[0,10],[1,2]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "intervals": "[[6,9],[6,8],[5,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "intervals": "[[3,10],[7,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "intervals": "[[2,9],[1,3],[9,10],[6,9]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "intervals": "[[6,9],[8,9]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "intervals": "[[7,10],[9,10]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "intervals": "[[4,8],[8,9],[2,4]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "intervals": "[[7,9],[0,3],[1,5],[8,9]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "intervals": "[[3,5],[9,10],[8,9],[5,10]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "intervals": "[[5,7],[3,5],[5,8],[9,10]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "intervals": "[[6,10],[5,6]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "intervals": "[[3,7],[1,4]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "intervals": "[[7,10],[6,9],[6,8],[1,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "intervals": "[[0,4],[4,6]]"
+   },
+   "expected": "3"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def intersection_size_two(self, intervals: list[list[int]]) -> int:\n        intervals.sort(key=lambda x: (x[1], -x[0]))\n        s = e = -1\n        ans = 0\n        for a, b in intervals:\n            if a <= s:\n                continue\n            if a > e:\n                ans += 2\n                s, e = b - 1, b\n            else:\n                ans += 1\n                s, e = e, b\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def intersection_size_two(self, intervals: list[list[int]]) -> int:\n        intervals.sort(key=lambda x: (x[1], -x[0]))\n        s = e = -1\n        ans = 0\n        for a, b in intervals:\n            if a <= s:\n                continue\n            if a > e:\n                ans += 2\n                s, e = b - 1, b\n            else:\n                ans += 1\n                s, e = e, b\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int intersectionSizeTwo(int[][] intervals) {\n        Arrays.sort(intervals, (a, b) -> a[1] == b[1] ? b[0] - a[0] : a[1] - b[1]);\n        int ans = 0;\n        int s = -1, e = -1;\n        for (int[] v : intervals) {\n            int a = v[0], b = v[1];\n            if (a <= s) {\n                continue;\n            }\n            if (a > e) {\n                ans += 2;\n                s = b - 1;\n                e = b;\n            } else {\n                ans += 1;\n                s = e;\n                e = b;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int intersectionSizeTwo(vector<vector<int>>& intervals) {\n        sort(intervals.begin(), intervals.end(), [&](vector<int>& a, vector<int>& b) {\n            return a[1] == b[1] ? a[0] > b[0] : a[1] < b[1];\n        });\n        int ans = 0;\n        int s = -1, e = -1;\n        for (auto& v : intervals) {\n            int a = v[0], b = v[1];\n            if (a <= s) continue;\n            if (a > e) {\n                ans += 2;\n                s = b - 1;\n                e = b;\n            } else {\n                ans += 1;\n                s = e;\n                e = b;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func intersectionSizeTwo(intervals [][]int) int {\n\tsort.Slice(intervals, func(i, j int) bool {\n\t\ta, b := intervals[i], intervals[j]\n\t\tif a[1] == b[1] {\n\t\t\treturn a[0] > b[0]\n\t\t}\n\t\treturn a[1] < b[1]\n\t})\n\tans := 0\n\ts, e := -1, -1\n\tfor _, v := range intervals {\n\t\ta, b := v[0], v[1]\n\t\tif a <= s {\n\t\t\tcontinue\n\t\t}\n\t\tif a > e {\n\t\t\tans += 2\n\t\t\ts, e = b-1, b\n\t\t} else {\n\t\t\tans += 1\n\t\t\ts, e = e, b\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function intersectionSizeTwo(intervals: number[][]): number {\n    intervals.sort((a, b) => (a[1] !== b[1] ? a[1] - b[1] : b[0] - a[0]));\n    let s = -1;\n    let e = -1;\n    let ans = 0;\n    for (const [a, b] of intervals) {\n        if (a <= s) {\n            continue;\n        }\n        if (a > e) {\n            ans += 2;\n            s = b - 1;\n            e = b;\n        } else {\n            ans += 1;\n            s = e;\n            e = b;\n        }\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function intersectionSizeTwo(intervals) {\n    intervals.sort((a, b) => (a[1] !== b[1] ? a[1] - b[1] : b[0] - a[0]));\n    let s = -1;\n    let e = -1;\n    let ans = 0;\n    for (const [a, b] of intervals) {\n        if (a <= s) {\n            continue;\n        }\n        if (a > e) {\n            ans += 2;\n            s = b - 1;\n            e = b;\n        }\n        else {\n            ans += 1;\n            s = e;\n            e = b;\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn intersection_size_two(mut intervals: Vec<Vec<i32>>) -> i32 {\n        intervals.sort_by(|x, y| {\n            if x[1] != y[1] {\n                x[1].cmp(&y[1])\n            } else {\n                y[0].cmp(&x[0])\n            }\n        });\n\n        let mut s: i32 = -1;\n        let mut e: i32 = -1;\n        let mut ans: i32 = 0;\n\n        for v in intervals.iter() {\n            let a = v[0];\n            let b = v[1];\n\n            if a <= s {\n                continue;\n            }\n            if a > e {\n                ans += 2;\n                s = b - 1;\n                e = b;\n            } else {\n                ans += 1;\n                s = e;\n                e = b;\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction intersectionSizeTwo($intervals) {\n    usort($intervals, function ($x, $y) {\n        if ($x[1] === $y[1]) {\n            return $y[0] - $x[0];\n        }\n        return $x[1] - $y[1];\n    });\n\n    $s = -1;\n    $e = -1;\n    $ans = 0;\n\n    foreach ($intervals as $v) {\n        $a = $v[0];\n        $b = $v[1];\n\n        if ($a <= $s) {\n            continue;\n        }\n        if ($a > $e) {\n            $ans += 2;\n            $s = $b - 1;\n            $e = $b;\n        } else {\n            $ans += 1;\n            $s = $e;\n            $e = $b;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def intersection_size_two(intervals)\n  intervals.sort_by! { |x| [x[1], -x[0]] }\n  s = -1\n  e = -1\n  ans = 0\n\n  intervals.each do |v|\n    a = v[0]\n    b = v[1]\n    if a <= s\n      next\n    elsif a > e\n      ans += 2\n      s = b - 1\n      e = b\n    else\n      ans += 1\n      s = e\n      e = b\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int cmpIntervals(const void* pa, const void* pb) {\n    const int* a = *(const int* const*)pa;\n    const int* b = *(const int* const*)pb;\n    if (a[1] != b[1]) {\n        return (a[1] > b[1]) ? 1 : -1;\n    }\n    if (b[0] != a[0]) {\n        return (b[0] > a[0]) ? 1 : -1;\n    }\n    return 0;\n}\n\nint intersectionSizeTwo(int** intervals, int intervalsSize, int* intervalsColSize) {\n    (void)intervalsColSize;\n    qsort(intervals, (size_t)intervalsSize, sizeof(int*), cmpIntervals);\n\n    long long ans = 0;\n    int s = -1;\n    int e = -1;\n\n    for (int i = 0; i < intervalsSize; i++) {\n        int a = intervals[i][0];\n        int b = intervals[i][1];\n        if (a <= s) {\n            continue;\n        }\n        if (a > e) {\n            ans += 2;\n            s = b - 1;\n            e = b;\n        } else {\n            ans += 1;\n            s = e;\n            e = b;\n        }\n    }\n\n    return (int)ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int IntersectionSizeTwo(int[][] intervals) {\n        Array.Sort(intervals, (a, b) => a[1] == b[1] ? b[0].CompareTo(a[0]) : a[1].CompareTo(b[1]));\n        int ans = 0;\n        int s = -1;\n        int e = -1;\n        foreach (int[] iv in intervals) {\n            int a = iv[0];\n            int b = iv[1];\n            if (a <= s) {\n                continue;\n            }\n            if (a > e) {\n                ans += 2;\n                s = b - 1;\n                e = b;\n            } else {\n                ans += 1;\n                s = e;\n                e = b;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun intersectionSizeTwo(intervals: List<List<Int>>): Int {\n        val sorted = intervals.sortedWith { a, b ->\n            if (a[1] == b[1]) b[0] - a[0] else a[1] - b[1]\n        }\n        var ans = 0\n        var s = -1\n        var e = -1\n        for (v in sorted) {\n            val a = v[0]\n            val b = v[1]\n            if (a <= s) {\n                continue\n            }\n            if (a > e) {\n                ans += 2\n                s = b - 1\n                e = b\n            } else {\n                ans += 1\n                s = e\n                e = b\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func intersectionSizeTwo(intervals: [[Int]]) -> Int {\n        let sorted = intervals.sorted { a, b in\n            a[1] == b[1] ? a[0] > b[0] : a[1] < b[1]\n        }\n        var s = -1, e = -1\n        var ans = 0\n        for v in sorted {\n            let a = v[0], b = v[1]\n            if a <= s {\n                continue\n            }\n            if a > e {\n                ans += 2\n                s = b - 1\n                e = b\n            } else {\n                ans += 1\n                s = e\n                e = b\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Array",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/set-intersection-size-at-least-two",
+ "premium": false,
+ "constraints": [
+  "1 <= intervals.length <= 3000",
+  "intervals[i].length == 2",
+  "0 <= start_i < end_i <= 10^8"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

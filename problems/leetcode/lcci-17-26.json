@@ -1,0 +1,1276 @@
+{
+ "id": 1000051,
+ "slug": "lcci-17-26",
+ "title": "Sparse Similarity",
+ "displayId": "Interview 17.26",
+ "group": "lcci",
+ "difficulty": "Hard",
+ "description": "The similarity of two documents (each with distinct words) is defined to be the size of the intersection divided by the size of the union. For example, if the documents consist of integers, the similarity of {1, 5, 3} and {1, 7, 2, 3} is 0.4, because the intersection has size 2 and the union has size 5. We have a long list of documents (with distinct values and each with an associated ID) where the similarity is believed to be \"sparse\". That is, any two arbitrarily selected documents are very likely to have similarity 0. Design an algorithm that returns a list of pairs of document IDs and the associated similarity.\n\nInput is a 2D array `docs`, where `docs[i]` is the document with id `i`. Return an array of strings, where each string represents a pair of documents with similarity greater than 0. The string should be formatted as `{id1},{id2}: {similarity}`, where `id1` is the smaller id in the two documents, and `similarity` is the similarity rounded to four decimal places. You can return the array in any order.\n\n**Example:**\n\n**Constraints:**\n\n- `docs.length <= 500`\n- `docs[i].length <= 500`\n- The number of document pairs with similarity greater than 0 will not exceed 1000.",
+ "examples": [
+  {
+   "input": "[ [14, 15, 100, 9, 3], [32, 1, 9, 3, 5], [15, 29, 2, 6, 8, 7], [7, 10] ]",
+   "output": "[ \"0,1: 0.2500\", \"0,2: 0.1000\", \"2,3: 0.1429\" ]"
+  }
+ ],
+ "functionName": "computeSimilarities",
+ "params": [
+  {
+   "name": "docs",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "docs": "[[92,-26],[91,89],[32,37]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "docs": "[[-76,-58,-53,48],[-24,32,-58,-63],[-96,-93,46,8],[-99,58,-38,-18]]"
+   },
+   "expected": "[\"0,1: 0.1429\"]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "docs": "[[-65,-9],[-48,-50]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "docs": "[[41,-23],[88,-70],[26,63],[84,13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "docs": "[[-77,82,98,-95]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "docs": "[[100,-100,-100,-100,100,100]]"
+   },
+   "expected": "[\"0,0: 1.0000\"]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "docs": "[[82,-44],[-82,92],[81,-58],[51,-4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "docs": "[[-19,16,-1,-47,67,-2],[90,48,13,44,26,-9],[-90,64,-43,0,-67,-35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "docs": "[[-11,-4,29,31],[-16,11,-65,15],[30,-29,-93,86]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "docs": "[[-17,60,50,-10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "docs": "[[78,-51,46],[-44,-51,-54]]"
+   },
+   "expected": "[\"0,1: 0.2000\"]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "docs": "[[-91,22,42,80,57,19],[-82,-20,-73,-16,47,35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "docs": "[[-42,52,70,-71,27],[72,59,29,94,28],[67,30,-93,91,-83]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "docs": "[[58,20,74,-25,-25,-66]]"
+   },
+   "expected": "[\"0,0: 0.0909\"]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "docs": "[[81,47,48,61,-30,37,-28,-21],[-10,33,-32,58,-55,27,-72,19],[-47,7,54,-57,-74,-56,41,-71]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "docs": "[[47,-14],[-50,-27],[52,57],[-46,-9]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "docs": "[[93,-95,-63],[-99,95,-82],[-91,47,82]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "docs": "[[-100,-100,100]]"
+   },
+   "expected": "[\"0,0: 0.2000\"]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "docs": "[[-73,-74,-58,-44,-54,82,-29],[-86,89,13,10,-58,43,40]]"
+   },
+   "expected": "[\"0,1: 0.0769\"]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "docs": "[[13,78]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "docs": "[[-25],[-43],[-88],[80]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "docs": "[[94,-67,-23,3,-99],[15,46,-57,6,22],[36,16,41,-7,4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "docs": "[[-41,-99,12],[-19,-53,-24],[6,70,-5],[17,92,-95]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "docs": "[[17,-70,-36,-51,10],[-86,-64,65,51,-97],[-27,94,-43,-5,62]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "docs": "[[100,-25,-16,-15,46,77,-87]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "docs": "[[24,-70],[74,-45]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "docs": "[[-38,-98,55,-51,48],[-85,39,-65,-54,-7],[93,87,-34,-29,-25]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "docs": "[[4,-43,59,-28],[-78,-75,75,48],[69,2,18,72],[86,44,48,37]]"
+   },
+   "expected": "[\"1,3: 0.1429\"]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "docs": "[[93,92,51],[-41,10,-57]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "docs": "[[53,-65,36,81],[-9,-7,-63,-14],[-36,58,-100,-11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "docs": "[[-19,-90,-36,96,88,-14,57,-70],[-50,26,85,-71,10,18,-43,-8],[-100,-26,-2,33,90,-20,85,-1]]"
+   },
+   "expected": "[\"1,2: 0.0667\"]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "docs": "[[8,86,11],[38,-52,-19],[69,83,-85],[24,-76,35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "docs": "[[-6,-65,-2,80,-28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "docs": "[[-29,24,45,-75]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "docs": "[[-100,100,100,100,100,-100,-100,-100]]"
+   },
+   "expected": "[\"0,0: 3.0000\"]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "docs": "[[29],[-42],[-22]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "docs": "[[91,88,-77],[-41,34,-22],[-17,20,86]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "docs": "[[94,84,-76,-69]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "docs": "[[-1,-11,-71],[-79,-4,86],[-58,-9,-40]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "docs": "[[-19,-78,-44,41,100],[26,-77,-99,71,82],[41,11,52,7,-25]]"
+   },
+   "expected": "[\"0,2: 0.1111\"]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "docs": "[[59,61,88],[-72,21,13],[-3,49,-97]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "docs": "[[100,-100,100,-100,100]]"
+   },
+   "expected": "[\"0,0: 0.6667\"]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "docs": "[[22,22,38,84],[-30,54,-91,-52],[14,-94,73,-63],[-41,42,78,-70]]"
+   },
+   "expected": "[\"0,0: 0.1429\"]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "docs": "[[-93,-18,-77,37,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "docs": "[[10,61,74,93,-23,-37,-10,34]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "docs": "[[53,-100,14,64,81,-21],[42,55,-79,60,44,72],[11,95,-24,-50,14,-22]]"
+   },
+   "expected": "[\"0,2: 0.0909\"]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "docs": "[[17,-83,27,42,-61,57,33],[30,6,-68,47,-2,-39,-95],[-89,-19,-18,61,-64,-75,-33]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "docs": "[[6,-45,-5,89,-43,-9],[-81,23,-35,18,-9,-28]]"
+   },
+   "expected": "[\"0,1: 0.0909\"]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "docs": "[[-100]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "docs": "[[11,93,-34,-98,-5,-90],[-29,34,-77,-97,-98,-5],[-56,58,-60,-57,89,36],[-52,-89,-92,13,-78,81]]"
+   },
+   "expected": "[\"0,1: 0.2000\"]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "docs": "[[26,-19],[-41,-23]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "docs": "[[45,-92,66],[-97,16,-93],[43,-27,-92]]"
+   },
+   "expected": "[\"0,2: 0.2000\"]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "docs": "[[100,-53,5,-88,57,37],[64,61,2,18,12,-90],[-39,28,-78,-31,27,-81]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "docs": "[[96,81,-86,-80,27,-81,-15,75],[-78,93,39,79,-61,92,63,-82]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "docs": "[[71],[13],[-94],[12]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "docs": "[[-100,100,-100,100,100,-100,-100]]"
+   },
+   "expected": "[\"0,0: 1.8000\"]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "docs": "[[100,89,-22,-67]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "docs": "[[38,70,24,-47]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "docs": "[[31],[-7],[-72]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "docs": "[[83,-49,-47,94,-59,-11,-65],[-80,-65,11,-37,86,8,-72]]"
+   },
+   "expected": "[\"0,1: 0.0769\"]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "docs": "[[-77,20,-29,-65,-66,59]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "docs": "[[-1],[28],[-13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "docs": "[[62,-27,-26,-65,-8,61,-87],[-97,-4,-83,50,65,70,36],[64,20,-33,-91,-5,-46,-32]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "docs": "[[-28,44],[63,25],[87,-18],[-93,96]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "docs": "[[-21,72,-100,-76,13,90,98,94]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "docs": "[[19,-54],[-29,-41],[-52,-25],[-10,-71]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "docs": "[[57,-26,-90,41,-11],[71,-81,86,81,-16]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "docs": "[[11,-60,85,-43,-26],[74,-2,-47,-57,52]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "docs": "[[-83,59],[51,63]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "docs": "[[-21],[19],[-66],[47]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "docs": "[[53,44,-96,84,-53,91,-93,92],[4,-9,-66,22,-13,-60,94,80]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "docs": "[[7,80,24,35,91,-39,-30,1],[-68,-61,-24,-20,-86,-53,19,-68]]"
+   },
+   "expected": "[\"1,1: 0.0667\"]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "docs": "[[97,43,-48],[54,62,59],[70,-84,97]]"
+   },
+   "expected": "[\"0,2: 0.2000\"]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "docs": "[[87,57,80,-63],[-57,34,59,55],[19,15,-3,-60]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "docs": "[[-75,13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "docs": "[[70,-65,-2,68]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "docs": "[[99,-88,13,-8,16,74],[53,-18,-35,91,44,-56],[92,-28,71,-96,-68,-74]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "docs": "[[83,-44,-31,79,-99],[-55,-63,97,-29,36],[-64,-37,26,-35,39],[-49,86,-80,80,65]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "docs": "[[14,-68,87,49,-19],[66,-90,50,-73,80]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "docs": "[[16,-71,11,-33],[-27,-89,32,-1],[62,-71,-85,-16],[-51,69,-73,-36]]"
+   },
+   "expected": "[\"0,2: 0.1429\"]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "docs": "[[86,-42,10,-18,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "docs": "[[62,6,7,-76,-100,-62,-13],[56,49,72,12,64,71,-43],[21,41,-91,84,-88,99,84],[47,69,-79,8,98,-85,55]]"
+   },
+   "expected": "[\"2,2: 0.0769\"]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "docs": "[[-48,-88],[86,-53],[-85,81],[-86,92]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "docs": "[[43,43,68,-17,-67,-62,50,1],[-25,-41,-40,-4,14,64,18,-2]]"
+   },
+   "expected": "[\"0,0: 0.0667\"]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "docs": "[[-69],[30],[85]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "docs": "[[36,-40,-80]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "docs": "[[-100,100,-100,-100,-100]]"
+   },
+   "expected": "[\"0,0: 1.5000\"]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "docs": "[[-98,-61,26,85,-17,-30,-93,-80],[13,64,44,-38,50,-40,-100,13]]"
+   },
+   "expected": "[\"1,1: 0.0667\"]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "docs": "[[-12],[-33]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "docs": "[[74,19,-91,13,-13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "docs": "[[-64,-96,9,31],[-67,41,69,-11],[-41,24,39,24]]"
+   },
+   "expected": "[\"2,2: 0.1429\"]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "docs": "[[14],[16]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "docs": "[[-100,-100,-100,100,-100,-100]]"
+   },
+   "expected": "[\"0,0: 5.0000\"]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "docs": "[[-33,68],[30,67]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "docs": "[[-90,40],[-14,44]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "docs": "[[17,78,79,14,1,8,29,99]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "docs": "[[-55,4,39,48],[40,-9,62,-46],[-82,-61,-11,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "docs": "[[91,27,-70,29,88]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "docs": "[[25,-67,-6,-81],[40,15,75,88],[12,-30,22,45],[-61,97,54,-41]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "docs": "[[100,100]]"
+   },
+   "expected": "[\"0,0: 0.3333\"]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "docs": "[[-50,38,94,-46,34,-9,29,48],[81,-54,53,27,-28,-23,-96,-45],[3,-62,16,91,-8,-32,-92,38]]"
+   },
+   "expected": "[\"0,2: 0.0667\"]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "docs": "[[19,-63,60,-46,-10],[-99,31,-84,21,29]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "docs": "[[99,-8,-60,-11,90,66,-14,-39],[-11,-48,15,-30,-28,-5,-65,-35]]"
+   },
+   "expected": "[\"0,1: 0.0667\"]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "docs": "[[-49,-55,-18]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "docs": "[[37,62,35,-94,-79,85,84],[-35,81,68,43,7,85,-20],[53,13,96,28,-45,-22,-41]]"
+   },
+   "expected": "[\"0,1: 0.0769\"]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "docs": "[[-89,100,-14,-57,-8]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "docs": "[[100,-100,100]]"
+   },
+   "expected": "[\"0,0: 0.2000\"]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "docs": "[[29,-29],[71,-16]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "docs": "[[-33,81,65]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "docs": "[[7,14,65,-57,-38,82,-46],[-80,87,-54,-1,-90,-55,-25],[-94,-62,-96,23,60,-89,-10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "docs": "[[-94,30,42,21,41,-41,-66,-79]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "docs": "[[99,-69],[-8,60],[-15,22]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "docs": "[[75,-68,29,-3,-94],[17,25,15,5,-52],[79,-34,-84,10,-94]]"
+   },
+   "expected": "[\"0,2: 0.1111\"]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "docs": "[[-42],[98],[-97],[6]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "docs": "[[-31,40,92,74,-22,-55],[34,41,20,-71,-92,-63],[23,78,96,23,89,90]]"
+   },
+   "expected": "[\"2,2: 0.0909\"]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "docs": "[[37],[-85]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "docs": "[[-42,-34,-25,6],[42,-2,14,-99]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "docs": "[[63,-66,36,65],[93,-65,80,-47],[96,59,72,-88],[-15,57,87,-13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "docs": "[[-35,-12,24,38],[-39,0,-44,-62],[75,55,-75,-97],[-9,62,76,-67]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "docs": "[[-34,80,37,13,-2,-82,67]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "docs": "[[-18,-34,78]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "docs": "[[-64,56,5,-22,-72,15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "docs": "[[65,70,81,45],[63,28,-79,-44]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "docs": "[[-71,-25,-47,-67,10,-1,61]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "docs": "[[-34,-82,8,-59,96,-16,56]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "docs": "[[-21],[-2]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "docs": "[[-77,-11],[-65,-49],[-77,-33]]"
+   },
+   "expected": "[\"0,2: 0.3333\"]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "docs": "[[75,92,-31,-8,12,27],[29,-29,-58,-32,-54,-19],[84,-56,-9,51,8,-70]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "docs": "[[42,37,62,-69,68,28,-78],[58,-26,-74,-77,-30,16,-38],[-88,-7,-18,59,49,-47,10],[51,39,-90,-30,-77,-98,72]]"
+   },
+   "expected": "[\"1,3: 0.1667\"]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "docs": "[[-58,-61,6,-90],[35,100,-28,-44],[-56,-2,77,-77],[-9,19,-17,-36]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "docs": "[[-32,-81,34,-64,59]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "docs": "[[-39,-48,-9,35,83,-72],[30,94,-88,0,-10,-46],[-70,-29,-61,82,19,-8]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "docs": "[[55,64,-63,-75,63,-12]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "docs": "[[-35,20,-97,-13,-1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "docs": "[[21,98,62,90,-45],[-83,75,-13,93,25],[-33,16,83,98,40],[-65,67,44,-26,23]]"
+   },
+   "expected": "[\"0,2: 0.1111\"]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "docs": "[[100,-100,-100,100,100,-100]]"
+   },
+   "expected": "[\"0,0: 1.0000\"]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "docs": "[[-55,99,-13,87,-94,-68,52,56],[61,-61,-80,63,76,28,-17,-79]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "docs": "[[-42,90,-64,11],[92,-71,-30,-6],[60,23,-30,-73]]"
+   },
+   "expected": "[\"1,2: 0.1429\"]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "docs": "[[-62,-5,-13],[-62,0,69],[18,75,12],[93,-24,-76]]"
+   },
+   "expected": "[\"0,1: 0.2000\"]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "docs": "[[90,30,-41,-37,24,39,-55,-99]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "docs": "[[10],[92],[97],[48]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "docs": "[[11,17,26,81,98]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "docs": "[[38,57,24,19,82,52,16],[49,97,-48,-72,-9,60,-68],[-41,-45,-32,4,-68,-18,-63],[11,69,39,73,98,-66,-54]]"
+   },
+   "expected": "[\"1,2: 0.0769\"]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "docs": "[[-31,78,55,-40],[-64,-96,52,-51],[-43,-28,-69,-99],[84,6,-82,55]]"
+   },
+   "expected": "[\"0,3: 0.1429\"]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "docs": "[[-9,58,-44,92],[-4,-17,-96,-43],[-6,58,97,22]]"
+   },
+   "expected": "[\"0,2: 0.1429\"]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "docs": "[[-28,-68,-27,9]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "docs": "[[17,-10,-1,-79,88,46,-74],[84,20,-58,67,-20,43,31]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "docs": "[[93,51,85],[-28,49,-56],[-11,-84,-40]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "docs": "[[-23,-30,-37],[75,67,-52],[-88,-44,-16],[-89,66,-72]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "docs": "[[-63,3,-90,23,-32]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "docs": "[[-6,43],[-77,-3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "docs": "[[-66,26,-3,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "docs": "[[100,-100,100,100,-100]]"
+   },
+   "expected": "[\"0,0: 0.6667\"]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "docs": "[[-51],[6],[-24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "docs": "[[-62,-52,-87,79,-11,98]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "docs": "[[-51,-34],[-16,-69],[-12,-72],[-41,-46]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "docs": "[[-47,-19,42,-57,-90,32],[91,-84,99,-45,3,-92],[-56,53,12,24,54,85]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "docs": "[[54,13,-39,-5,-18,33],[-39,46,-58,-53,76,-90]]"
+   },
+   "expected": "[\"0,1: 0.0909\"]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "docs": "[[100,100,-100,-100,-100,100]]"
+   },
+   "expected": "[\"0,0: 1.0000\"]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "docs": "[[-18,74,-22],[-21,48,-63]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "docs": "[[97,-72,85,-57,-50,31,-30]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "docs": "[[9,-7],[5,-52],[44,-79]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "docs": "[[53,50,32],[90,-6,2],[-4,-68,47]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "docs": "[[65,71,-22,-64,-9,-50,-92]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "docs": "[[51,-56,37,-38,-89,22],[-43,86,75,-79,56,-2],[-38,49,-85,24,81,9]]"
+   },
+   "expected": "[\"0,2: 0.0909\"]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "docs": "[[-2,-54,-49],[2,16,12],[67,22,14]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "docs": "[[15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "docs": "[[-17,-71,31],[-66,15,58]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "docs": "[[-6,-70,-66,-26],[-46,18,36,34],[68,80,-10,-73],[-87,-63,-32,9]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "docs": "[[100]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "docs": "[[-65,40,-45,73,-43],[-40,-93,11,-81,82],[25,82,61,-55,-6]]"
+   },
+   "expected": "[\"1,2: 0.1111\"]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "docs": "[[-35,64,-86],[60,-56,-90]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "docs": "[[-48,52],[-98,-96]]"
+   },
+   "expected": "[]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def compute_similarities(self, docs: list[list[int]]) -> list[str]:\n        eps = 1e-9\n        d = defaultdict(list)\n        for i, v in enumerate(docs):\n            for x in v:\n                d[x].append(i)\n        cnt = Counter()\n        for ids in d.values():\n            n = len(ids)\n            for i in range(n):\n                for j in range(i + 1, n):\n                    cnt[(ids[i], ids[j])] += 1\n        ans = []\n        for (i, j), v in cnt.items():\n            tot = len(docs[i]) + len(docs[j]) - v\n            x = v / tot + eps\n            ans.append(f'{i},{j}: {x:.4f}')\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def compute_similarities(self, docs: list[list[int]]) -> list[str]:\n        eps = 1e-9\n        d = defaultdict(list)\n        for i, v in enumerate(docs):\n            for x in v:\n                d[x].append(i)\n        cnt = Counter()\n        for ids in d.values():\n            n = len(ids)\n            for i in range(n):\n                for j in range(i + 1, n):\n                    cnt[(ids[i], ids[j])] += 1\n        ans = []\n        for (i, j), v in cnt.items():\n            tot = len(docs[i]) + len(docs[j]) - v\n            x = v / tot + eps\n            ans.append(f'{i},{j}: {x:.4f}')\n        return ans"
+  },
+  "typescript": {
+   "solution": "function computeSimilarities(docs: number[][]): string[] {\n    const n = docs.length;\n    const d = new Map<number, number[]>();\n    for (let i = 0; i < n; ++i) {\n        for (const x of docs[i]) {\n            if (!d.has(x)) {\n                d.set(x, []);\n            }\n            d.get(x)!.push(i);\n        }\n    }\n    const cnt = new Map<number, number>();\n    for (const ids of d.values()) {\n        const m = ids.length;\n        for (let i = 0; i < m; ++i) {\n            for (let j = i + 1; j < m; ++j) {\n                const key = ids[i] * n + ids[j];\n                cnt.set(key, (cnt.get(key) ?? 0) + 1);\n            }\n        }\n    }\n    const ans: string[] = [];\n    for (const [key, v] of cnt) {\n        const i = Math.floor(key / n);\n        const j = key % n;\n        const tot = docs[i].length + docs[j].length - v;\n        const x = v / tot + 1e-9;\n        ans.push(`${i},${j}: ${x.toFixed(4)}`);\n    }\n    return ans;\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction computeSimilarities($docs) {\n    $n = count($docs);\n    $d = [];\n\n    for ($i = 0; $i < $n; ++$i) {\n        foreach ($docs[$i] as $x) {\n            if (!isset($d[$x])) {\n                $d[$x] = [];\n            }\n            $d[$x][] = $i;\n        }\n    }\n\n    $cnt = [];\n    foreach ($d as $ids) {\n        $m = count($ids);\n        for ($i = 0; $i < $m; ++$i) {\n            for ($j = $i + 1; $j < $m; ++$j) {\n                $key = $ids[$i] . ',' . $ids[$j];\n                if (!isset($cnt[$key])) {\n                    $cnt[$key] = 0;\n                }\n                $cnt[$key]++;\n            }\n        }\n    }\n\n    $ans = [];\n    foreach ($cnt as $key => $v) {\n        $pos = strpos($key, ',');\n        $i = (int) substr($key, 0, $pos);\n        $j = (int) substr($key, $pos + 1);\n        $tot = count($docs[$i]) + count($docs[$j]) - $v;\n        $x = $v / $tot + 1e-9;\n        $ans[] = sprintf('%d,%d: %.4f', $i, $j, $x);\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def compute_similarities(docs)\n  eps = 1e-9\n  d = Hash.new { |h, k| h[k] = [] }\n\n  docs.each_with_index do |doc, i|\n    doc.each do |x|\n      d[x] << i\n    end\n  end\n\n  cnt = Hash.new(0)\n  d.each_value do |ids|\n    m = ids.length\n    (0...m).each do |i|\n      ((i + 1)...m).each do |j|\n        cnt[[ids[i], ids[j]]] += 1\n      end\n    end\n  end\n\n  ans = []\n  cnt.each do |(i, j), v|\n    tot = docs[i].length + docs[j].length - v\n    x = v.to_f / tot + eps\n    ans << format(\"%d,%d: %.4f\", i, j, x)\n  end\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<String> computeSimilarities(int[][] docs) {\n        int n = docs.length;\n        Map<Integer, List<Integer>> d = new HashMap<>();\n        for (int i = 0; i < n; ++i) {\n            for (int x : docs[i]) {\n                d.computeIfAbsent(x, k -> new ArrayList<>()).add(i);\n            }\n        }\n        Map<Long, Integer> cnt = new HashMap<>();\n        for (List<Integer> ids : d.values()) {\n            int m = ids.size();\n            for (int i = 0; i < m; ++i) {\n                for (int j = i + 1; j < m; ++j) {\n                    long key = 1L * ids.get(i) * n + ids.get(j);\n                    cnt.merge(key, 1, Integer::sum);\n                }\n            }\n        }\n        List<String> ans = new ArrayList<>();\n        for (var e : cnt.entrySet()) {\n            long key = e.getKey();\n            int v = e.getValue();\n            int i = (int) (key / n), j = (int) (key % n);\n            int tot = docs[i].length + docs[j].length - v;\n            double x = (double) v / tot + 1e-9;\n            ans.add(String.format(\"%d,%d: %.4f\", i, j, x));\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function computeSimilarities(docs) {\n    const n = docs.length;\n    const d = new Map();\n    for (let i = 0; i < n; ++i) {\n        for (const x of docs[i]) {\n            if (!d.has(x)) {\n                d.set(x, []);\n            }\n            d.get(x).push(i);\n        }\n    }\n    const cnt = new Map();\n    for (const ids of d.values()) {\n        const m = ids.length;\n        for (let i = 0; i < m; ++i) {\n            for (let j = i + 1; j < m; ++j) {\n                const key = ids[i] * n + ids[j];\n                cnt.set(key, (cnt.get(key) ?? 0) + 1);\n            }\n        }\n    }\n    const ans = [];\n    for (const [key, v] of cnt) {\n        const i = Math.floor(key / n);\n        const j = key % n;\n        const tot = docs[i].length + docs[j].length - v;\n        const x = v / tot + 1e-9;\n        ans.push(`${i},${j}: ${x.toFixed(4)}`);\n    }\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func computeSimilarities(docs: [[Int]]) -> [String] {\n        let eps = 1e-9\n        let n = docs.count\n        var d = [Int: [Int]]()\n        for i in 0..<n {\n            for x in docs[i] {\n                if d[x] == nil {\n                    d[x] = []\n                }\n                d[x]!.append(i)\n            }\n        }\n        var cnt = [Int: Int]()\n        for ids in d.values {\n            let m = ids.count\n            for i in 0..<m {\n                for j in (i + 1)..<m {\n                    let key = ids[i] * n + ids[j]\n                    cnt[key, default: 0] += 1\n                }\n            }\n        }\n        var ans = [String]()\n        for (key, v) in cnt {\n            let i = key / n\n            let j = key % n\n            let tot = docs[i].count + docs[j].count - v\n            let x = Double(v) / Double(tot) + eps\n            ans.append(String(format: \"%d,%d: %.4f\", i, j, x))\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Hash Table"
+ ],
+ "category": "Cracking the Coding Interview",
+ "url": "https://leetcode.cn/problems/sparse-similarity-lcci",
+ "premium": false,
+ "constraints": [
+  "docs.length <= 500",
+  "docs[i].length <= 500",
+  "The number of document pairs with similarity greater than 0 will not exceed 1000."
+ ],
+ "extra": {
+  "source": "doocs/lcci"
+ }
+}

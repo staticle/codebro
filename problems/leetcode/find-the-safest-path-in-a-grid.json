@@ -1,0 +1,1107 @@
+{
+ "id": 2812,
+ "slug": "find-the-safest-path-in-a-grid",
+ "title": "Find the Safest Path in a Grid",
+ "group": "leetcode",
+ "companies": [
+  "Zomato",
+  "Intuit",
+  "Uber",
+  "Google",
+  "Meta",
+  "Amazon",
+  "Bloomberg",
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** 2D matrix `grid` of size `n x n`, where `(r, c)` represents:\n\n- A cell containing a thief if `grid[r][c] = 1`\n- An empty cell if `grid[r][c] = 0`\n\nYou are initially positioned at cell `(0, 0)`. In one move, you can move to any adjacent cell in the grid, including cells containing thieves.\n\nThe **safeness factor** of a path on the grid is defined as the ** minimum** manhattan distance from any cell in the path to any thief in the grid.\n\nReturn *the **maximum safeness factor** of all paths leading to cell*`(n - 1, n - 1)`*.*\n\nAn **adjacent** cell of cell `(r, c)`, is one of the cells `(r, c + 1)`, `(r, c - 1)`, `(r + 1, c)` and `(r - 1, c)` if it exists.\n\nThe **Manhattan distance** between two cells `(a, b)` and `(x, y)` is equal to `|a - x| + |b - y|`, where `|val|` denotes the absolute value of val.\n\n![](https://assets.leetcode.com/uploads/2023/07/02/example1.png) ![](https://assets.leetcode.com/uploads/2023/07/02/example2.png) ![](https://assets.leetcode.com/uploads/2023/07/02/example3.png)\n\n**Constraints:**\n\n- `1 <= grid.length == n <= 400`\n- `grid[i].length == n`\n- `grid[i][j]` is either `0` or `1`.\n- There is at least one thief in the `grid`.",
+ "examples": [
+  {
+   "input": "grid = [[1,0,0],[0,0,0],[0,0,1]]",
+   "output": "0",
+   "explanation": "All paths from (0, 0) to (n - 1, n - 1) go through the thieves in cells (0, 0) and (n - 1, n - 1)."
+  },
+  {
+   "input": "grid = [[0,0,1],[0,0,0],[0,0,0]]",
+   "output": "2",
+   "explanation": "The path depicted in the picture above has a safeness factor of 2 since: - The closest cell of the path to the thief at cell (0, 2) is cell (0, 0). The distance between them is | 0 - 0 | + | 0 - 2 | = 2. It can be shown that there are no other paths with a higher safeness factor."
+  },
+  {
+   "input": "grid = [[0,0,0,1],[0,0,0,0],[0,0,0,0],[1,0,0,0]]",
+   "output": "2",
+   "explanation": "The path depicted in the picture above has a safeness factor of 2 since: - The closest cell of the path to the thief at cell (0, 3) is cell (1, 2). The distance between them is | 0 - 1 | + | 3 - 2 | = 2. - The closest cell of the path to the thief at cell (3, 0) is cell (3, 2). The distance between them is | 3 - 3 | + | 0 - 2 | = 2. It can be shown that there are no other paths with a higher safeness factor."
+  }
+ ],
+ "functionName": "maximumSafenessFactor",
+ "params": [
+  {
+   "name": "grid",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "grid": "[[1,0,0],[0,0,0],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "grid": "[[0,0,1],[0,0,0],[0,0,0]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "grid": "[[0,0,0,1],[0,0,0,0],[0,0,0,0],[1,0,0,0]]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "grid": "[[0,0,1,1],[0,0,0,0],[1,0,0,1]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "grid": "[[1,0],[0,1],[1,0],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "grid": "[[0,1],[0,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "grid": "[[1],[0],[0],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "grid": "[[0,0,0],[1,0,1]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "grid": "[[1,1],[0,1],[1,1],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "grid": "[[1,0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "grid": "[[0,1,0,0],[1,0,0,0],[1,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "grid": "[[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "grid": "[[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "grid": "[[1,1,0,0],[1,0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "grid": "[[1,1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "grid": "[[0,1,1],[0,0,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "grid": "[[1],[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "grid": "[[0,1,1],[1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "grid": "[[0,0,0],[1,0,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "grid": "[[1,1],[1,1],[0,1],[0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "grid": "[[1],[1],[1],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "grid": "[[1],[1],[1],[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "grid": "[[0,0],[1,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "grid": "[[0,0,0,1],[1,0,0,0],[1,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "grid": "[[0,1,0],[0,0,1]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "grid": "[[0,1,0],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "grid": "[[1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "grid": "[[0,1],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "grid": "[[1,1,0,1],[1,0,0,1],[0,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "grid": "[[0,0,0],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "grid": "[[1,0,1],[0,1,0],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "grid": "[[0,1,1],[0,0,0],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "grid": "[[0,0,1,1],[1,0,1,1],[1,1,1,0],[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "grid": "[[0,0,0,1],[0,0,0,1],[1,1,0,1],[0,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "grid": "[[1,1,1,1],[0,0,1,0],[1,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "grid": "[[1,1,1],[0,1,1],[1,0,1],[1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "grid": "[[0,1,0,0],[0,1,1,1],[1,0,0,1],[0,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "grid": "[[1],[0],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "grid": "[[1,0,1],[1,0,1],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "grid": "[[1],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "grid": "[[0,1,0],[0,0,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "grid": "[[1,1,0],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "grid": "[[1,1,1],[0,1,1],[1,1,0],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "grid": "[[1],[1],[0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "grid": "[[1,1,1],[0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "grid": "[[0,0,0,1],[0,1,1,1],[1,1,0,0],[0,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "grid": "[[1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "grid": "[[0,0,0,1],[1,0,0,0]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "grid": "[[0,0,0],[1,1,1],[1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "grid": "[[0,1,0,0],[0,1,0,1],[1,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "grid": "[[1,1,1],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "grid": "[[1,1,1],[1,1,0],[0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "grid": "[[1,0,0],[1,1,0],[1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "grid": "[[1,0],[0,0],[0,1],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "grid": "[[1,1,1,1],[0,1,1,1],[0,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "grid": "[[1,1],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "grid": "[[0,0,0,1],[0,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "grid": "[[0,0,1],[0,0,1],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "grid": "[[0,1,0,1],[1,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "grid": "[[1,1,1,1],[1,1,0,0],[1,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "grid": "[[1,1,0,0],[0,0,0,1],[0,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "grid": "[[1,0],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "grid": "[[0,1,1,0],[1,1,1,0],[0,0,1,0],[0,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "grid": "[[1,0,1],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "grid": "[[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "grid": "[[0,1,0,0],[0,1,1,1],[1,1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "grid": "[[1,0],[1,0],[0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "grid": "[[0,1,0,1],[1,0,0,0],[0,0,0,1],[0,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "grid": "[[1,0],[1,0],[1,0],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "grid": "[[1,0,1],[0,1,1],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "grid": "[[1,1],[1,1],[1,1],[1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "grid": "[[0,0,1,1],[0,1,0,0],[1,1,0,0],[0,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "grid": "[[0,1,1,1],[1,0,1,1],[0,0,0,1],[0,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "grid": "[[1,1,0],[0,0,0],[1,0,1],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "grid": "[[1],[1],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "grid": "[[0,0,0,1],[0,1,0,1],[0,1,1,0],[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "grid": "[[1,1,0],[1,1,0],[0,1,1],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "grid": "[[0,1,1,1],[0,1,0,0],[1,0,0,1],[1,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "grid": "[[1,1,1],[0,0,0],[0,1,0],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "grid": "[[0,0],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "grid": "[[1,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "grid": "[[0,1,0,0],[0,1,1,1],[0,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "grid": "[[0,1,1,1],[0,0,0,1],[1,1,0,1]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "grid": "[[0,1,1,1],[1,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "grid": "[[1,0,0,1],[0,0,1,1],[0,1,0,1],[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "grid": "[[1,0,0,0],[0,0,0,0],[0,0,0,0],[0,1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "grid": "[[1,0],[1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "grid": "[[1,0,0],[1,0,0],[0,0,1],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "grid": "[[1,1],[0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "grid": "[[1,0],[1,0],[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "grid": "[[1,1,1],[0,0,1],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "grid": "[[1,0],[0,0],[1,0],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "grid": "[[1,1,0],[1,0,0],[0,0,0],[1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "grid": "[[1,0],[0,1],[0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "grid": "[[1,0,1,1],[0,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "grid": "[[1,0],[1,1],[1,0],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "grid": "[[0,0,0],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "grid": "[[1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "grid": "[[1,1],[1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "grid": "[[1,0],[0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "grid": "[[1,0,0],[1,1,1],[1,1,0],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "grid": "[[1,1,0],[1,1,1],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "grid": "[[0,1,1],[1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "grid": "[[1,0,1],[1,0,0],[1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "grid": "[[1,1,0,0],[0,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "grid": "[[1,0,1],[0,0,0],[1,1,1],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "grid": "[[1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "grid": "[[0,1,1],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "grid": "[[1,1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "grid": "[[1,0,1,1],[0,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "grid": "[[1,1],[1,0],[0,0],[0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "grid": "[[1,1,0],[0,0,0],[1,1,1],[0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "grid": "[[0,1,0,1],[0,0,0,0],[1,1,1,1],[0,0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "grid": "[[0,0,1,1],[0,1,1,0],[1,1,1,1],[1,0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "grid": "[[1,1,0,1],[1,1,0,1],[0,0,1,0],[0,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "grid": "[[1,0,0,0],[1,0,0,0],[0,0,1,0],[1,0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "grid": "[[0,0,1],[1,0,1],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "grid": "[[1,0,0,0],[1,1,0,1],[1,1,1,0],[0,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "grid": "[[1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "grid": "[[0,1,0,1],[0,1,1,1],[0,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "grid": "[[0,0,1],[1,0,1],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "grid": "[[1,0,1],[1,1,1],[1,0,0],[0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "grid": "[[1,0,1],[1,0,1],[0,0,1],[1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "grid": "[[1,0,0,1],[1,1,0,1],[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "grid": "[[0,0,0,1],[1,0,0,0],[0,1,0,1]]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "grid": "[[0,0,0],[0,1,0],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "grid": "[[0,0,1,0],[1,1,1,1],[1,0,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "grid": "[[0,0,1,1],[0,0,1,0],[0,0,1,0],[1,1,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "grid": "[[0,0,0],[0,1,1],[1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "grid": "[[0,0,1,0],[1,0,0,1],[1,0,1,1],[1,1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "grid": "[[1,0,1,0],[0,0,1,0],[1,0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "grid": "[[1,1],[1,1],[1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "grid": "[[1,0,0],[1,1,0],[0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "grid": "[[0,1,1],[0,1,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "grid": "[[0,1,1,0],[0,0,0,1],[0,0,1,0],[1,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "grid": "[[0,1,0],[1,1,1],[0,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "grid": "[[0,1,0,1],[0,1,0,0],[0,0,1,1],[1,1,0,1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "grid": "[[0,0,1,0],[0,1,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "grid": "[[0,1,0],[1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "grid": "[[1,0,1,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "grid": "[[1],[0],[1],[1]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "grid": "[[0,1,0,1],[1,0,0,0],[0,0,0,1],[1,1,0,0]]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "grid": "[[0,1,1,0],[0,0,0,0]]"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a), self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def maximum_safeness_factor(self, grid: list[list[int]]) -> int:\n        n = len(grid)\n        if grid[0][0] or grid[n - 1][n - 1]:\n            return 0\n        q = deque()\n        dist = [[inf] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(n):\n                if grid[i][j]:\n                    q.append((i, j))\n                    dist[i][j] = 0\n        dirs = (-1, 0, 1, 0, -1)\n        while q:\n            i, j = q.popleft()\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and dist[x][y] == inf:\n                    dist[x][y] = dist[i][j] + 1\n                    q.append((x, y))\n\n        q = ((dist[i][j], i, j) for i in range(n) for j in range(n))\n        q = sorted(q, reverse=True)\n        uf = UnionFind(n * n)\n        for d, i, j in q:\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and dist[x][y] >= d:\n                    uf.union(i * n + j, x * n + y)\n            if uf.find(0) == uf.find(n * n - 1):\n                return int(d)\n        return 0"
+  },
+  "python": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a), self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def maximum_safeness_factor(self, grid: list[list[int]]) -> int:\n        n = len(grid)\n        if grid[0][0] or grid[n - 1][n - 1]:\n            return 0\n        q = deque()\n        dist = [[inf] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(n):\n                if grid[i][j]:\n                    q.append((i, j))\n                    dist[i][j] = 0\n        dirs = (-1, 0, 1, 0, -1)\n        while q:\n            i, j = q.popleft()\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and dist[x][y] == inf:\n                    dist[x][y] = dist[i][j] + 1\n                    q.append((x, y))\n\n        q = ((dist[i][j], i, j) for i in range(n) for j in range(n))\n        q = sorted(q, reverse=True)\n        uf = UnionFind(n * n)\n        for d, i, j in q:\n            for a, b in pairwise(dirs):\n                x, y = i + a, j + b\n                if 0 <= x < n and 0 <= y < n and dist[x][y] >= d:\n                    uf.union(i * n + j, x * n + y)\n            if uf.find(0) == uf.find(n * n - 1):\n                return int(d)\n        return 0"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maximumSafenessFactor(List<List<Integer>> grid) {\n        int n = grid.size();\n        if (grid.get(0).get(0) == 1 || grid.get(n - 1).get(n - 1) == 1) {\n            return 0;\n        }\n        Deque<int[]> q = new ArrayDeque<>();\n        int[][] dist = new int[n][n];\n        final int inf = 1 << 30;\n        for (int[] d : dist) {\n            Arrays.fill(d, inf);\n        }\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                if (grid.get(i).get(j) == 1) {\n                    dist[i][j] = 0;\n                    q.offer(new int[] {i, j});\n                }\n            }\n        }\n        int[] dirs = {-1, 0, 1, 0, -1};\n        while (!q.isEmpty()) {\n            int[] p = q.poll();\n            int i = p[0], j = p[1];\n            for (int k = 0; k < 4; ++k) {\n                int x = i + dirs[k], y = j + dirs[k + 1];\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] == inf) {\n                    dist[x][y] = dist[i][j] + 1;\n                    q.offer(new int[] {x, y});\n                }\n            }\n        }\n        List<int[]> t = new ArrayList<>();\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                t.add(new int[] {dist[i][j], i, j});\n            }\n        }\n        t.sort((a, b) -> Integer.compare(b[0], a[0]));\n        UnionFind uf = new UnionFind(n * n);\n        for (int[] p : t) {\n            int d = p[0], i = p[1], j = p[2];\n            for (int k = 0; k < 4; ++k) {\n                int x = i + dirs[k], y = j + dirs[k + 1];\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d) {\n                    uf.union(i * n + j, x * n + y);\n                }\n            }\n            if (uf.find(0) == uf.find(n * n - 1)) {\n                return d;\n            }\n        }\n        return 0;\n    }\n}\n\nclass UnionFind {\n    public int[] p;\n    public int n;\n\n    public UnionFind(int n) {\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n        }\n        this.n = n;\n    }\n\n    public boolean union(int a, int b) {\n        int pa = find(a);\n        int pb = find(b);\n        if (pa == pb) {\n            return false;\n        }\n        p[pa] = pb;\n        --n;\n        return true;\n    }\n\n    public int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class UnionFind {\npublic:\n    vector<int> p;\n    int n;\n\n    UnionFind(int _n)\n        : n(_n)\n        , p(_n) {\n        iota(p.begin(), p.end(), 0);\n    }\n\n    bool unite(int a, int b) {\n        int pa = find(a), pb = find(b);\n        if (pa == pb) return false;\n        p[pa] = pb;\n        --n;\n        return true;\n    }\n\n    int find(int x) {\n        if (p[x] != x) p[x] = find(p[x]);\n        return p[x];\n    }\n};\n\nclass Solution {\npublic:\n    int maximumSafenessFactor(vector<vector<int>>& grid) {\n        int n = grid.size();\n        if (grid[0][0] || grid[n - 1][n - 1]) {\n            return 0;\n        }\n        queue<pair<int, int>> q;\n        int dist[n][n];\n        memset(dist, 0x3f, sizeof(dist));\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                if (grid[i][j]) {\n                    dist[i][j] = 0;\n                    q.emplace(i, j);\n                }\n            }\n        }\n        int dirs[5] = {-1, 0, 1, 0, -1};\n        while (!q.empty()) {\n            auto [i, j] = q.front();\n            q.pop();\n            for (int k = 0; k < 4; ++k) {\n                int x = i + dirs[k], y = j + dirs[k + 1];\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] == 0x3f3f3f3f) {\n                    dist[x][y] = dist[i][j] + 1;\n                    q.emplace(x, y);\n                }\n            }\n        }\n        vector<tuple<int, int, int>> t;\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                t.emplace_back(dist[i][j], i, j);\n            }\n        }\n        sort(t.begin(), t.end());\n        reverse(t.begin(), t.end());\n        UnionFind uf(n * n);\n        for (auto [d, i, j] : t) {\n            for (int k = 0; k < 4; ++k) {\n                int x = i + dirs[k], y = j + dirs[k + 1];\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d) {\n                    uf.unite(i * n + j, x * n + y);\n                }\n            }\n            if (uf.find(0) == uf.find(n * n - 1)) {\n                return d;\n            }\n        }\n        return 0;\n    }\n};"
+  },
+  "go": {
+   "solution": "type unionFind struct {\n\tp []int\n\tn int\n}\n\nfunc newUnionFind(n int) *unionFind {\n\tp := make([]int, n)\n\tfor i := range p {\n\t\tp[i] = i\n\t}\n\treturn &unionFind{p, n}\n}\n\nfunc (uf *unionFind) find(x int) int {\n\tif uf.p[x] != x {\n\t\tuf.p[x] = uf.find(uf.p[x])\n\t}\n\treturn uf.p[x]\n}\n\nfunc (uf *unionFind) union(a, b int) bool {\n\tif uf.find(a) == uf.find(b) {\n\t\treturn false\n\t}\n\tuf.p[uf.find(a)] = uf.find(b)\n\tuf.n--\n\treturn true\n}\n\nfunc maximumSafenessFactor(grid [][]int) int {\n\tn := len(grid)\n\tif grid[0][0] == 1 || grid[n-1][n-1] == 1 {\n\t\treturn 0\n\t}\n\tq := [][2]int{}\n\tdist := make([][]int, n)\n\tconst inf = 1 << 30\n\tfor i := range dist {\n\t\tdist[i] = make([]int, n)\n\t\tfor j := range dist[i] {\n\t\t\tdist[i][j] = inf\n\t\t}\n\t}\n\tfor i := 0; i < n; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tif grid[i][j] == 1 {\n\t\t\t\tdist[i][j] = 0\n\t\t\t\tq = append(q, [2]int{i, j})\n\t\t\t}\n\t\t}\n\t}\n\tdirs := [5]int{-1, 0, 1, 0, -1}\n\tfor len(q) > 0 {\n\t\tp := q[0]\n\t\tq = q[1:]\n\t\ti, j := p[0], p[1]\n\t\tfor k := 0; k < 4; k++ {\n\t\t\tx, y := i+dirs[k], j+dirs[k+1]\n\t\t\tif x >= 0 && x < n && y >= 0 && y < n && dist[x][y] == inf {\n\t\t\t\tdist[x][y] = dist[i][j] + 1\n\t\t\t\tq = append(q, [2]int{x, y})\n\t\t\t}\n\t\t}\n\t}\n\tt := [][3]int{}\n\tfor i := 0; i < n; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tt = append(t, [3]int{dist[i][j], i, j})\n\t\t}\n\t}\n\tsort.Slice(t, func(i, j int) bool {\n\t\treturn t[i][0] > t[j][0]\n\t})\n\tuf := newUnionFind(n * n)\n\tfor _, p := range t {\n\t\td, i, j := p[0], p[1], p[2]\n\t\tfor k := 0; k < 4; k++ {\n\t\t\tx, y := i+dirs[k], j+dirs[k+1]\n\t\t\tif x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d {\n\t\t\t\tuf.union(i*n+j, x*n+y)\n\t\t\t}\n\t\t}\n\t\tif uf.find(0) == uf.find(n*n-1) {\n\t\t\treturn d\n\t\t}\n\t}\n\treturn 0\n}"
+  },
+  "typescript": {
+   "solution": "class UnionFind {\n    private p: number[];\n    private n: number;\n\n    constructor(n: number) {\n        this.n = n;\n        this.p = Array(n)\n            .fill(0)\n            .map((_, i) => i);\n    }\n\n    find(x: number): number {\n        if (this.p[x] !== x) {\n            this.p[x] = this.find(this.p[x]);\n        }\n        return this.p[x];\n    }\n\n    union(a: number, b: number): boolean {\n        const pa = this.find(a);\n        const pb = this.find(b);\n        if (pa !== pb) {\n            this.p[pa] = pb;\n            this.n--;\n            return true;\n        }\n        return false;\n    }\n}\n\nfunction maximumSafenessFactor(grid: number[][]): number {\n    const n = grid.length;\n    if (grid[0][0] === 1 || grid[n - 1][n - 1] === 1) {\n        return 0;\n    }\n    const q: number[][] = [];\n    const inf = 1 << 30;\n    const dist: number[][] = Array(n)\n        .fill(0)\n        .map(() => Array(n).fill(inf));\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < n; ++j) {\n            if (grid[i][j] === 1) {\n                dist[i][j] = 0;\n                q.push([i, j]);\n            }\n        }\n    }\n    const dirs = [-1, 0, 1, 0, -1];\n    while (q.length) {\n        const [i, j] = q.shift()!;\n        for (let k = 0; k < 4; ++k) {\n            const [x, y] = [i + dirs[k], j + dirs[k + 1]];\n            if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] === inf) {\n                dist[x][y] = dist[i][j] + 1;\n                q.push([x, y]);\n            }\n        }\n    }\n    const t: number[][] = [];\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < n; ++j) {\n            t.push([dist[i][j], i, j]);\n        }\n    }\n    t.sort((a, b) => b[0] - a[0]);\n    const uf = new UnionFind(n * n);\n    for (const [d, i, j] of t) {\n        for (let k = 0; k < 4; ++k) {\n            const [x, y] = [i + dirs[k], j + dirs[k + 1]];\n            if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d) {\n                uf.union(i * n + j, x * n + y);\n            }\n        }\n        if (uf.find(0) == uf.find(n * n - 1)) {\n            return d;\n        }\n    }\n    return 0;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn maximum_safeness_factor(grid: Vec<Vec<i32>>) -> i32 {\n        let n = grid.len();\n        if grid[0][0] == 1 || grid[n - 1][n - 1] == 1 {\n            return 0;\n        }\n\n        let inf: i32 = 1 << 30;\n        let mut dist = vec![vec![inf; n]; n];\n        let mut q = VecDeque::new();\n\n        for i in 0..n {\n            for j in 0..n {\n                if grid[i][j] == 1 {\n                    dist[i][j] = 0;\n                    q.push_back((i as i32, j as i32));\n                }\n            }\n        }\n\n        let dirs = [-1, 0, 1, 0, -1];\n\n        while let Some((i, j)) = q.pop_front() {\n            for k in 0..4 {\n                let x = i + dirs[k];\n                let y = j + dirs[k + 1];\n                if x >= 0 && x < n as i32 && y >= 0 && y < n as i32 {\n                    let (x, y) = (x as usize, y as usize);\n                    let (i, j) = (i as usize, j as usize);\n                    if dist[x][y] == inf {\n                        dist[x][y] = dist[i][j] + 1;\n                        q.push_back((x as i32, y as i32));\n                    }\n                }\n            }\n        }\n\n        let mut t: Vec<(i32, usize, usize)> = Vec::new();\n        for i in 0..n {\n            for j in 0..n {\n                t.push((dist[i][j], i, j));\n            }\n        }\n\n        t.sort_by(|a, b| b.0.cmp(&a.0));\n\n        let mut uf = UnionFind::new(n * n);\n        let dirs = [-1, 0, 1, 0, -1];\n\n        for (d, i, j) in t {\n            for k in 0..4 {\n                let x = i as i32 + dirs[k];\n                let y = j as i32 + dirs[k + 1];\n                if x >= 0 && x < n as i32 && y >= 0 && y < n as i32 {\n                    let (x, y) = (x as usize, y as usize);\n                    if dist[x][y] >= d {\n                        uf.union(i * n + j, x * n + y);\n                    }\n                }\n            }\n\n            if uf.find(0) == uf.find(n * n - 1) {\n                return d;\n            }\n        }\n\n        0\n    }\n}\n\nstruct UnionFind {\n    p: Vec<usize>,\n}\n\nimpl UnionFind {\n    fn new(n: usize) -> Self {\n        let mut p = vec![0; n];\n        for i in 0..n {\n            p[i] = i;\n        }\n        Self { p }\n    }\n\n    fn find(&mut self, x: usize) -> usize {\n        if self.p[x] != x {\n            self.p[x] = self.find(self.p[x]);\n        }\n        self.p[x]\n    }\n\n    fn union(&mut self, a: usize, b: usize) -> bool {\n        let pa = self.find(a);\n        let pb = self.find(b);\n        if pa == pb {\n            return false;\n        }\n        self.p[pa] = pb;\n        true\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maximumSafenessFactor($grid) {\n    $n = count($grid);\n    if ($grid[0][0] == 1 || $grid[$n - 1][$n - 1] == 1) {\n        return 0;\n    }\n\n    $inf = 1 << 30;\n    $dist = [];\n    for ($i = 0; $i < $n; ++$i) {\n        $dist[$i] = array_fill(0, $n, $inf);\n    }\n\n    $q = [];\n    $head = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        for ($j = 0; $j < $n; ++$j) {\n            if ($grid[$i][$j] == 1) {\n                $dist[$i][$j] = 0;\n                $q[] = [$i, $j];\n            }\n        }\n    }\n\n    $dirs = [-1, 0, 1, 0, -1];\n    while ($head < count($q)) {\n        $p = $q[$head++];\n        $i = $p[0];\n        $j = $p[1];\n        for ($k = 0; $k < 4; ++$k) {\n            $x = $i + $dirs[$k];\n            $y = $j + $dirs[$k + 1];\n            if ($x >= 0 && $x < $n && $y >= 0 && $y < $n && $dist[$x][$y] == $inf) {\n                $dist[$x][$y] = $dist[$i][$j] + 1;\n                $q[] = [$x, $y];\n            }\n        }\n    }\n\n    $cells = [];\n    for ($i = 0; $i < $n; ++$i) {\n        for ($j = 0; $j < $n; ++$j) {\n            $cells[] = [$dist[$i][$j], $i, $j];\n        }\n    }\n    usort($cells, function($a, $b) {\n        if ($a[0] == $b[0]) {\n            return 0;\n        }\n        return $a[0] > $b[0] ? -1 : 1;\n    });\n\n    $total = $n * $n;\n    $parent = range(0, $total - 1);\n    $size = array_fill(0, $total, 1);\n\n    $find = function($x) use (&$parent, &$find) {\n        if ($parent[$x] != $x) {\n            $parent[$x] = $find($parent[$x]);\n        }\n        return $parent[$x];\n    };\n\n    $union = function($a, $b) use (&$parent, &$size, $find) {\n        $pa = $find($a);\n        $pb = $find($b);\n        if ($pa == $pb) {\n            return false;\n        }\n        if ($size[$pa] > $size[$pb]) {\n            $parent[$pb] = $pa;\n            $size[$pa] += $size[$pb];\n        } else {\n            $parent[$pa] = $pb;\n            $size[$pb] += $size[$pa];\n        }\n        return true;\n    };\n\n    foreach ($cells as $p) {\n        $d = $p[0];\n        $i = $p[1];\n        $j = $p[2];\n        for ($k = 0; $k < 4; ++$k) {\n            $x = $i + $dirs[$k];\n            $y = $j + $dirs[$k + 1];\n            if ($x >= 0 && $x < $n && $y >= 0 && $y < $n && $dist[$x][$y] >= $d) {\n                $union($i * $n + $j, $x * $n + $y);\n            }\n        }\n        if ($find(0) == $find($total - 1)) {\n            return $d;\n        }\n    }\n\n    return 0;\n}"
+  },
+  "ruby": {
+   "solution": "def maximum_safeness_factor(grid)\n  n = grid.length\n  return 0 if grid[0][0] == 1 || grid[n - 1][n - 1] == 1\n\n  inf = 1 << 30\n  dist = Array.new(n) { Array.new(n, inf) }\n  queue = []\n  head = 0\n\n  (0...n).each do |i|\n    (0...n).each do |j|\n      if grid[i][j] == 1\n        dist[i][j] = 0\n        queue << [i, j]\n      end\n    end\n  end\n\n  dirs = [-1, 0, 1, 0, -1]\n  while head < queue.length\n    i, j = queue[head]\n    head += 1\n    (0...4).each do |k|\n      x = i + dirs[k]\n      y = j + dirs[k + 1]\n      if x >= 0 && x < n && y >= 0 && y < n && dist[x][y] == inf\n        dist[x][y] = dist[i][j] + 1\n        queue << [x, y]\n      end\n    end\n  end\n\n  cells = []\n  (0...n).each do |i|\n    (0...n).each do |j|\n      cells << [dist[i][j], i, j]\n    end\n  end\n  cells.sort_by! { |d, _i, _j| -d }\n\n  parent = Array.new(n * n) { |idx| idx }\n  size = Array.new(n * n, 1)\n\n  find = lambda do |x|\n    while parent[x] != x\n      parent[x] = parent[parent[x]]\n      x = parent[x]\n    end\n    x\n  end\n\n  union = lambda do |a, b|\n    pa = find.call(a)\n    pb = find.call(b)\n    return false if pa == pb\n    if size[pa] > size[pb]\n      parent[pb] = pa\n      size[pa] += size[pb]\n    else\n      parent[pa] = pb\n      size[pb] += size[pa]\n    end\n    true\n  end\n\n  cells.each do |d, i, j|\n    (0...4).each do |k|\n      x = i + dirs[k]\n      y = j + dirs[k + 1]\n      if x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d\n        union.call(i * n + j, x * n + y)\n      end\n    end\n    return d if find.call(0) == find.call(n * n - 1)\n  end\n\n  0\nend"
+  },
+  "javascript": {
+   "solution": "class UnionFind {\n    constructor(n) {\n        this.n = n;\n        this.p = Array(n)\n            .fill(0)\n            .map((_, i) => i);\n    }\n    find(x) {\n        if (this.p[x] !== x) {\n            this.p[x] = this.find(this.p[x]);\n        }\n        return this.p[x];\n    }\n    union(a, b) {\n        const pa = this.find(a);\n        const pb = this.find(b);\n        if (pa !== pb) {\n            this.p[pa] = pb;\n            this.n--;\n            return true;\n        }\n        return false;\n    }\n}\nfunction maximumSafenessFactor(grid) {\n    const n = grid.length;\n    if (grid[0][0] === 1 || grid[n - 1][n - 1] === 1) {\n        return 0;\n    }\n    const q = [];\n    const inf = 1 << 30;\n    const dist = Array(n)\n        .fill(0)\n        .map(() => Array(n).fill(inf));\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < n; ++j) {\n            if (grid[i][j] === 1) {\n                dist[i][j] = 0;\n                q.push([i, j]);\n            }\n        }\n    }\n    const dirs = [-1, 0, 1, 0, -1];\n    while (q.length) {\n        const [i, j] = q.shift();\n        for (let k = 0; k < 4; ++k) {\n            const [x, y] = [i + dirs[k], j + dirs[k + 1]];\n            if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] === inf) {\n                dist[x][y] = dist[i][j] + 1;\n                q.push([x, y]);\n            }\n        }\n    }\n    const t = [];\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < n; ++j) {\n            t.push([dist[i][j], i, j]);\n        }\n    }\n    t.sort((a, b) => b[0] - a[0]);\n    const uf = new UnionFind(n * n);\n    for (const [d, i, j] of t) {\n        for (let k = 0; k < 4; ++k) {\n            const [x, y] = [i + dirs[k], j + dirs[k + 1]];\n            if (x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d) {\n                uf.union(i * n + j, x * n + y);\n            }\n        }\n        if (uf.find(0) == uf.find(n * n - 1)) {\n            return d;\n        }\n    }\n    return 0;\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int d;\n    int idx;\n} Cell;\n\nstatic int cmp_cell_desc(const void* a, const void* b) {\n    const Cell* ca = (const Cell*)a;\n    const Cell* cb = (const Cell*)b;\n    if (ca->d != cb->d) {\n        return cb->d - ca->d;\n    }\n    return ca->idx - cb->idx;\n}\n\nstatic int uf_find(int* p, int x) {\n    while (p[x] != x) {\n        p[x] = p[p[x]];\n        x = p[x];\n    }\n    return x;\n}\n\nstatic void uf_union(int* p, int* sz, int a, int b) {\n    int pa = uf_find(p, a);\n    int pb = uf_find(p, b);\n    if (pa == pb) {\n        return;\n    }\n    if (sz[pa] > sz[pb]) {\n        p[pb] = pa;\n        sz[pa] += sz[pb];\n    } else {\n        p[pa] = pb;\n        sz[pb] += sz[pa];\n    }\n}\n\nint maximumSafenessFactor(int** grid, int gridSize, int* gridColSize) {\n    (void)gridColSize;\n    int n = gridSize;\n    if (n <= 0 || grid[0][0] == 1 || grid[n - 1][n - 1] == 1) {\n        return 0;\n    }\n    int total = n * n;\n    const int inf = 1000000000;\n    int* dist = (int*)malloc((size_t)total * sizeof(int));\n    int* queue = (int*)malloc((size_t)total * sizeof(int));\n    for (int i = 0; i < total; ++i) {\n        dist[i] = inf;\n    }\n\n    int head = 0, tail = 0;\n    for (int r = 0; r < n; ++r) {\n        for (int c = 0; c < n; ++c) {\n            if (grid[r][c] == 1) {\n                int idx = r * n + c;\n                dist[idx] = 0;\n                queue[tail++] = idx;\n            }\n        }\n    }\n\n    const int dr[4] = {-1, 0, 1, 0};\n    const int dc[4] = {0, 1, 0, -1};\n\n    while (head < tail) {\n        int cur = queue[head++];\n        int r = cur / n;\n        int c = cur % n;\n        for (int k = 0; k < 4; ++k) {\n            int nr = r + dr[k];\n            int nc = c + dc[k];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < n) {\n                int nidx = nr * n + nc;\n                if (dist[nidx] == inf) {\n                    dist[nidx] = dist[cur] + 1;\n                    queue[tail++] = nidx;\n                }\n            }\n        }\n    }\n    free(queue);\n\n    Cell* cells = (Cell*)malloc((size_t)total * sizeof(Cell));\n    for (int i = 0; i < total; ++i) {\n        cells[i].d = dist[i];\n        cells[i].idx = i;\n    }\n    qsort(cells, (size_t)total, sizeof(Cell), cmp_cell_desc);\n\n    int* p = (int*)malloc((size_t)total * sizeof(int));\n    int* sz = (int*)malloc((size_t)total * sizeof(int));\n    bool* active = (bool*)calloc((size_t)total, sizeof(bool));\n    for (int i = 0; i < total; ++i) {\n        p[i] = i;\n        sz[i] = 1;\n    }\n\n    int ans = 0;\n    int start = 0;\n    int target = total - 1;\n\n    for (int i = 0; i < total; ++i) {\n        int d = cells[i].d;\n        int idx = cells[i].idx;\n        int r = idx / n;\n        int c = idx % n;\n        active[idx] = true;\n        for (int k = 0; k < 4; ++k) {\n            int nr = r + dr[k];\n            int nc = c + dc[k];\n            if (nr >= 0 && nr < n && nc >= 0 && nc < n) {\n                int nidx = nr * n + nc;\n                if (active[nidx]) {\n                    uf_union(p, sz, idx, nidx);\n                }\n            }\n        }\n        if (active[start] && active[target] && uf_find(p, start) == uf_find(p, target)) {\n            ans = d;\n            break;\n        }\n    }\n\n    free(dist);\n    free(cells);\n    free(p);\n    free(sz);\n    free(active);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaximumSafenessFactor(IList<IList<int>> grid) {\n        int n = grid.Count;\n        if (grid[0][0] == 1 || grid[n - 1][n - 1] == 1) {\n            return 0;\n        }\n\n        int inf = 1 << 30;\n        int[,] dist = new int[n, n];\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                dist[i, j] = inf;\n            }\n        }\n\n        Queue<(int x, int y)> q = new Queue<(int x, int y)>();\n\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (grid[i][j] == 1) {\n                    dist[i, j] = 0;\n                    q.Enqueue((i, j));\n                }\n            }\n        }\n\n        int[] dirs = new int[] { -1, 0, 1, 0, -1 };\n\n        while (q.Count > 0) {\n            var (i, j) = q.Dequeue();\n\n            for (int k = 0; k < 4; k++) {\n                int x = i + dirs[k];\n                int y = j + dirs[k + 1];\n\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x, y] == inf) {\n                    dist[x, y] = dist[i, j] + 1;\n                    q.Enqueue((x, y));\n                }\n            }\n        }\n\n        List<(int d, int i, int j)> t = new List<(int d, int i, int j)>();\n\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                t.Add((dist[i, j], i, j));\n            }\n        }\n\n        t.Sort((a, b) => b.d.CompareTo(a.d));\n\n        UnionFind uf = new UnionFind(n * n);\n\n        foreach (var (d, i, j) in t) {\n            for (int k = 0; k < 4; k++) {\n                int x = i + dirs[k];\n                int y = j + dirs[k + 1];\n\n                if (x >= 0 && x < n && y >= 0 && y < n && dist[x, y] >= d) {\n                    uf.Union(i * n + j, x * n + y);\n                }\n            }\n\n            if (uf.Find(0) == uf.Find(n * n - 1)) {\n                return d;\n            }\n        }\n\n        return 0;\n    }\n}\n\npublic class UnionFind {\n    public int[] p;\n\n    public UnionFind(int n) {\n        p = new int[n];\n        for (int i = 0; i < n; i++) {\n            p[i] = i;\n        }\n    }\n\n    public int Find(int x) {\n        if (p[x] != x) {\n            p[x] = Find(p[x]);\n        }\n        return p[x];\n    }\n\n    public bool Union(int a, int b) {\n        int pa = Find(a);\n        int pb = Find(b);\n        if (pa == pb) {\n            return false;\n        }\n        p[pa] = pb;\n        return true;\n    }\n}"
+  },
+  "swift": {
+   "solution": "class UnionFind {\n    var p: [Int]\n    var size: [Int]\n\n    init(_ n: Int) {\n        p = Array(0..<n)\n        size = Array(repeating: 1, count: n)\n    }\n\n    func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func union(_ a: Int, _ b: Int) -> Bool {\n        let pa = find(a), pb = find(b)\n        if pa == pb { return false }\n        if size[pa] > size[pb] {\n            p[pb] = pa\n            size[pa] += size[pb]\n        } else {\n            p[pa] = pb\n            size[pb] += size[pa]\n        }\n        return true\n    }\n}\n\nclass Solution {\n    func maximumSafenessFactor(grid: [[Int]]) -> Int {\n        let n = grid.count\n        if grid[0][0] == 1 || grid[n - 1][n - 1] == 1 {\n            return 0\n        }\n\n        let inf = Int.max / 2\n        var dist = Array(repeating: Array(repeating: inf, count: n), count: n)\n        var queue: [(Int, Int)] = []\n\n        for i in 0..<n {\n            for j in 0..<n {\n                if grid[i][j] == 1 {\n                    dist[i][j] = 0\n                    queue.append((i, j))\n                }\n            }\n        }\n\n        let dirs = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n        var head = 0\n        while head < queue.count {\n            let (i, j) = queue[head]\n            head += 1\n            for (di, dj) in dirs {\n                let x = i + di, y = j + dj\n                if x >= 0 && x < n && y >= 0 && y < n && dist[x][y] == inf {\n                    dist[x][y] = dist[i][j] + 1\n                    queue.append((x, y))\n                }\n            }\n        }\n\n        var cells: [(Int, Int, Int)] = []\n        for i in 0..<n {\n            for j in 0..<n {\n                cells.append((dist[i][j], i, j))\n            }\n        }\n        cells.sort { $0.0 > $1.0 }\n\n        let uf = UnionFind(n * n)\n        for (d, i, j) in cells {\n            for (di, dj) in dirs {\n                let x = i + di, y = j + dj\n                if x >= 0 && x < n && y >= 0 && y < n && dist[x][y] >= d {\n                    uf.union(i * n + j, x * n + y)\n                }\n            }\n            if uf.find(0) == uf.find(n * n - 1) {\n                return d\n            }\n        }\n        return 0\n    }\n}"
+  }
+ },
+ "tags": [
+  "Breadth-First Search",
+  "Union Find",
+  "Array",
+  "Binary Search",
+  "Matrix",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-the-safest-path-in-a-grid",
+ "premium": false,
+ "constraints": [
+  "1 <= grid.length == n <= 400",
+  "grid[i].length == n",
+  "grid[i][j] is either 0 or 1.",
+  "There is at least one thief in the grid."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

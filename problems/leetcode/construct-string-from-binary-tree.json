@@ -1,0 +1,1214 @@
+{
+ "id": 606,
+ "slug": "construct-string-from-binary-tree",
+ "title": "Construct String from Binary Tree",
+ "group": "leetcode",
+ "companies": [
+  "Amazon",
+  "Meta"
+ ],
+ "difficulty": "Medium",
+ "description": "Given the `root` node of a binary tree, your task is to create a string representation of the tree following a specific set of formatting rules. The representation should be based on a preorder traversal of the binary tree and must adhere to the following guidelines:\n\n- **Node Representation**: Each node in the tree should be represented by its integer value.\n- **Parentheses for Children**: If a node has at least one child (either left or right), its children should be represented inside parentheses. Specifically: - If a node has a left child, the value of the left child should be enclosed in parentheses immediately following the node's value. - If a node has a right child, the value of the right child should also be enclosed in parentheses. The parentheses for the right child should follow those of the left child.\n- **Omitting Empty Parentheses**: Any empty parentheses pairs (i.e., `()`) should be omitted from the final string representation of the tree, with one specific exception: when a node has a right child but no left child. In such cases, you must include an empty pair of parentheses to indicate the absence of the left child. This ensures that the one-to-one mapping between the string representation and the original binary tree structure is maintained. In summary, empty parentheses pairs should be omitted when a node has only a left child or no children. However, when a node has a right child but no left child, an empty pair of parentheses must precede the representation of the right child to reflect the tree's structure accurately.\n\n![](https://assets.leetcode.com/uploads/2021/05/03/cons1-tree.jpg) ![](https://assets.leetcode.com/uploads/2021/05/03/cons2-tree.jpg)\n\n**Constraints:**\n\n- The number of nodes in the tree is in the range `[1, 10^4]`.\n- `-1000 <= Node.val <= 1000`",
+ "examples": [
+  {
+   "input": "root = [1,2,3,4]",
+   "output": "\"1(2(4))(3)\"",
+   "explanation": "Originally, it needs to be \"1(2(4)())(3()())\", but you need to omit all the empty parenthesis pairs. And it will be \"1(2(4))(3)\"."
+  },
+  {
+   "input": "root = [1,2,3,null,4]",
+   "output": "\"1(2()(4))(3)\"",
+   "explanation": "Almost the same as the first example, except the () after 2 is necessary to indicate the absence of a left child for 2 and the presence of a right child."
+  }
+ ],
+ "functionName": "tree2str",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[1,2,3,4]"
+   },
+   "expected": "\"1(2(4))(3)\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[1,2,3,null,4]"
+   },
+   "expected": "\"1(2()(4))(3)\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "root": "[611,null,182,93,null,28,null,null,960]"
+   },
+   "expected": "\"611()(182(93(28()(960))))\""
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "root": "[9,583,null,null,-49,null,-95,null,-342]"
+   },
+   "expected": "\"9(583()(-49()(-95()(-342))))\""
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "root": "[-55,null,-739,109,null,-715,82,null,null,413,null,null,-621]"
+   },
+   "expected": "\"-55()(-739(109(-715)(82(413()(-621)))))\""
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "root": "[-174,407,null,null,916,-377,null,null,132]"
+   },
+   "expected": "\"-174(407()(916(-377()(132))))\""
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "root": "[923,-664,null,429,null,775,486,null,-241,null,null,269,null,null,156]"
+   },
+   "expected": "\"923(-664(429(775()(-241(269()(156))))(486)))\""
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "root": "[-14,-776,null,813,276,null,null,-211,null,null,298,null,415,null,768]"
+   },
+   "expected": "\"-14(-776(813)(276(-211()(298()(415()(768))))))\""
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "root": "[-822,887,null,null,826,null,-777]"
+   },
+   "expected": "\"-822(887()(826()(-777)))\""
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "root": "[416,-733,null,-428,null,null,214]"
+   },
+   "expected": "\"416(-733(-428()(214)))\""
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "root": "[-806,899,null,653,701,null,null,537,236,null,null,415,null,null,-128]"
+   },
+   "expected": "\"-806(899(653)(701(537)(236(415()(-128)))))\""
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "root": "[-75,-638,null,21,-834,null,null,431,185,null,null,-212,null,null,991]"
+   },
+   "expected": "\"-75(-638(21)(-834(431)(185(-212()(991)))))\""
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "root": "[668,-67,null,null,813,null,371,null,265,null,744]"
+   },
+   "expected": "\"668(-67()(813()(371()(265()(744)))))\""
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "root": "[769,null,100,null,-629,null,730]"
+   },
+   "expected": "\"769()(100()(-629()(730)))\""
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "root": "[98,709,null,null,-418]"
+   },
+   "expected": "\"98(709()(-418))\""
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "root": "[-534,622,null,null,68,null,-331]"
+   },
+   "expected": "\"-534(622()(68()(-331)))\""
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "root": "[642,-253,null,566,null,null,-381,null,77]"
+   },
+   "expected": "\"642(-253(566()(-381()(77))))\""
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "root": "[-452,null,795,null,-617,-580,null,null,331,null,627]"
+   },
+   "expected": "\"-452()(795()(-617(-580()(331()(627)))))\""
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "root": "[-550,-592,null,null,-628]"
+   },
+   "expected": "\"-550(-592()(-628))\""
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "root": "[-946,-332,null,-245,null,null,-800,null,-526]"
+   },
+   "expected": "\"-946(-332(-245()(-800()(-526))))\""
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "root": "[116,null,-423]"
+   },
+   "expected": "\"116()(-423)\""
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "root": "[-101,900,null,66,null,null,277]"
+   },
+   "expected": "\"-101(900(66()(277)))\""
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "root": "[-733,547,null,null,497]"
+   },
+   "expected": "\"-733(547()(497))\""
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "root": "[-440,null,-156,null,-25]"
+   },
+   "expected": "\"-440()(-156()(-25))\""
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "root": "[827,-835,null,17,null,null,843,61,null,null,33,null,-946]"
+   },
+   "expected": "\"827(-835(17()(843(61()(33()(-946))))))\""
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "root": "[-751,291,null,-659,751,null,null,218,-366,null,null,-482,null,null,-80]"
+   },
+   "expected": "\"-751(291(-659)(751(218)(-366(-482()(-80)))))\""
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "root": "[-873,671,25,null,462,null,null,855,null,691,null,null,-363]"
+   },
+   "expected": "\"-873(671()(462(855(691()(-363)))))(25)\""
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "root": "[-815,null,-319,null,436]"
+   },
+   "expected": "\"-815()(-319()(436))\""
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "root": "[-292,null,414,null,346,null,925]"
+   },
+   "expected": "\"-292()(414()(346()(925)))\""
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "root": "[-104,-398,null,null,955]"
+   },
+   "expected": "\"-104(-398()(955))\""
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "root": "[-444,null,69]"
+   },
+   "expected": "\"-444()(69)\""
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "root": "[-488,948,718,null,-819,null,18,null,null,576,null,null,411,null,104]"
+   },
+   "expected": "\"-488(948()(-819))(718()(18(576()(411()(104)))))\""
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "root": "[573,473,null,832,null,-527,null,750,null,-569,null,-524,null,null,317]"
+   },
+   "expected": "\"573(473(832(-527(750(-569(-524()(317)))))))\""
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "root": "[669,357,null,null,77]"
+   },
+   "expected": "\"669(357()(77))\""
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "root": "[774,803,758,null,270,null,204,null,null,-971,null,906,null,null,-345]"
+   },
+   "expected": "\"774(803()(270))(758()(204(-971(906()(-345)))))\""
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "root": "[-889,null,-489,904,958,null,null,-363,null,null,604]"
+   },
+   "expected": "\"-889()(-489(904)(958(-363()(604))))\""
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "root": "[175,-425,-807,null,null,452,null,-908,null,-440,null,59,null,null,487]"
+   },
+   "expected": "\"175(-425)(-807(452(-908(-440(59()(487))))))\""
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "root": "[-81,-386,null,null,-942,null,301,null,-197,null,-438]"
+   },
+   "expected": "\"-81(-386()(-942()(301()(-197()(-438)))))\""
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "root": "[-43,null,-183,null,-106,-852,null,null,336,null,36]"
+   },
+   "expected": "\"-43()(-183()(-106(-852()(336()(36)))))\""
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "root": "[-852,-581,null,null,-149,195,null,-853,null,null,-823]"
+   },
+   "expected": "\"-852(-581()(-149(195(-853()(-823)))))\""
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "root": "[112,236,null,null,-763,null,-627]"
+   },
+   "expected": "\"112(236()(-763()(-627)))\""
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "root": "[972,580,-224,null,295,-975,null,null,595,null,null,-253,null,null,-842]"
+   },
+   "expected": "\"972(580()(295()(595(-253()(-842)))))(-224(-975))\""
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "root": "[362,948,-395,null,675,null,null,-826,null,null,376]"
+   },
+   "expected": "\"362(948()(675(-826()(376))))(-395)\""
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "root": "[855,-910,null,991,null,null,-79,-251,null,299,null,null,-259]"
+   },
+   "expected": "\"855(-910(991()(-79(-251(299()(-259))))))\""
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "root": "[-248,297,null,null,392,null,459]"
+   },
+   "expected": "\"-248(297()(392()(459)))\""
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "root": "[539,-474,null,-481,-769,null,null,-723,null,-475,null,null,-718,null,93]"
+   },
+   "expected": "\"539(-474(-481)(-769(-723(-475()(-718()(93))))))\""
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "root": "[-598,719,-868,110,null,null,-17,null,null,-539,null,null,-169]"
+   },
+   "expected": "\"-598(719(110))(-868()(-17(-539()(-169))))\""
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "root": "[60,null,271,763,null,null,-190,null,-208]"
+   },
+   "expected": "\"60()(271(763()(-190()(-208))))\""
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "root": "[-897,218,null,-422,null,-887,null,null,212,84,null,null,-364]"
+   },
+   "expected": "\"-897(218(-422(-887()(212(84()(-364))))))\""
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "root": "[-871,null,614,null,-588]"
+   },
+   "expected": "\"-871()(614()(-588))\""
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "root": "[686,639,null,null,-974,null,-196,null,-332]"
+   },
+   "expected": "\"686(639()(-974()(-196()(-332))))\""
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "root": "[-653,-813,-933,null,133,null,169,null,null,340,null,-631,null,null,802]"
+   },
+   "expected": "\"-653(-813()(133))(-933()(169(340(-631()(802)))))\""
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "root": "[-480,136,-293,null,null,-724,null,null,547,null,-671]"
+   },
+   "expected": "\"-480(136)(-293(-724()(547()(-671))))\""
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "root": "[-921,-868,-595,-631,null,null,149,null,null,-302,null,null,909,null,530]"
+   },
+   "expected": "\"-921(-868(-631))(-595()(149(-302()(909()(530)))))\""
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "root": "[114,213,null,-57,null,null,952]"
+   },
+   "expected": "\"114(213(-57()(952)))\""
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "root": "[-954,807,null,94,597,-892,null,null,-484,null,null,-14,null,null,267]"
+   },
+   "expected": "\"-954(807(94(-892))(597()(-484(-14()(267)))))\""
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "root": "[61,null,-812,null,-170]"
+   },
+   "expected": "\"61()(-812()(-170))\""
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "root": "[-276,-658,599,null,-9,null,null,345,null,630,null,951,null,null,-53]"
+   },
+   "expected": "\"-276(-658()(-9(345(630(951()(-53))))))(599)\""
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "root": "[513,771,null,null,763,-291,null,608,null,147,null,null,491]"
+   },
+   "expected": "\"513(771()(763(-291(608(147()(491))))))\""
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "root": "[-881,356,null,null,-751,null,-227,null,-55]"
+   },
+   "expected": "\"-881(356()(-751()(-227()(-55))))\""
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "root": "[718,-975,null,-724,-348,null,-278,null,null,794,null,null,725]"
+   },
+   "expected": "\"718(-975(-724()(-278(794()(725))))(-348))\""
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "root": "[-917,null,839]"
+   },
+   "expected": "\"-917()(839)\""
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "root": "[118,null,-296,null,47]"
+   },
+   "expected": "\"118()(-296()(47))\""
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "root": "[4,198,null,813,738,null,-42,null,null,-573,null,-515,null,null,-864]"
+   },
+   "expected": "\"4(198(813()(-42(-573(-515()(-864)))))(738))\""
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "root": "[579,null,-323]"
+   },
+   "expected": "\"579()(-323)\""
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "root": "[509,null,597]"
+   },
+   "expected": "\"509()(597)\""
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "root": "[-159,247,830,null,null,736,null,null,-165]"
+   },
+   "expected": "\"-159(247)(830(736()(-165)))\""
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "root": "[-15,763,-952,null,-978,null,null,398,null,null,-20]"
+   },
+   "expected": "\"-15(763()(-978(398()(-20))))(-952)\""
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "root": "[337,138,null,-39,629,null,null,-154,null,null,596,90,null,null,57]"
+   },
+   "expected": "\"337(138(-39)(629(-154()(596(90()(57))))))\""
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "root": "[642,-753,null,773,null,null,641]"
+   },
+   "expected": "\"642(-753(773()(641)))\""
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "root": "[684,-974,null,997,346,null,null,92,null,null,-655]"
+   },
+   "expected": "\"684(-974(997)(346(92()(-655))))\""
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "root": "[427,-155,null,null,113]"
+   },
+   "expected": "\"427(-155()(113))\""
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "root": "[250,-169,null,null,184,null,-378,null,8]"
+   },
+   "expected": "\"250(-169()(184()(-378()(8))))\""
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "root": "[-611,104,null,null,-160,320,null,null,276]"
+   },
+   "expected": "\"-611(104()(-160(320()(276))))\""
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "root": "[975,497,null,843,-178,null,null,555,null,null,373]"
+   },
+   "expected": "\"975(497(843)(-178(555()(373))))\""
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "root": "[110,-362,null,null,-308,-554,null,null,-17,-71,null,-290,null,null,-671]"
+   },
+   "expected": "\"110(-362()(-308(-554()(-17(-71(-290()(-671)))))))\""
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "root": "[-334,null,266,-413,null,null,881]"
+   },
+   "expected": "\"-334()(266(-413()(881)))\""
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "root": "[-172,318,707,610,null,null,864,null,null,585,null,null,864]"
+   },
+   "expected": "\"-172(318(610))(707()(864(585()(864))))\""
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "root": "[254,885,null,null,745,600,null,null,749,null,-383]"
+   },
+   "expected": "\"254(885()(745(600()(749()(-383)))))\""
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "root": "[869,-543,null,345,null,null,720,null,-614]"
+   },
+   "expected": "\"869(-543(345()(720()(-614))))\""
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "root": "[-92,-147,-920,null,-726,null,null,363,null,-988,null,null,16,null,38]"
+   },
+   "expected": "\"-92(-147()(-726(363(-988()(16()(38))))))(-920)\""
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "root": "[-406,null,336,null,888,null,400,null,345]"
+   },
+   "expected": "\"-406()(336()(888()(400()(345))))\""
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "root": "[92,-383,null,807,null,null,506]"
+   },
+   "expected": "\"92(-383(807()(506)))\""
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "root": "[111,null,-495,null,599]"
+   },
+   "expected": "\"111()(-495()(599))\""
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "root": "[745,587,-956,null,null,258,null,365,null,null,-751]"
+   },
+   "expected": "\"745(587)(-956(258(365()(-751))))\""
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "root": "[447,703,null,null,884]"
+   },
+   "expected": "\"447(703()(884))\""
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "root": "[-749,602,888,null,null,272,null,-503,null,null,545,533,null,null,271]"
+   },
+   "expected": "\"-749(602)(888(272(-503()(545(533()(271))))))\""
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "root": "[-354,216,null,null,-821,null,-549]"
+   },
+   "expected": "\"-354(216()(-821()(-549)))\""
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "root": "[-545,null,103]"
+   },
+   "expected": "\"-545()(103)\""
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "root": "[604,777,null,null,-576]"
+   },
+   "expected": "\"604(777()(-576))\""
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "root": "[231,-940,-887,null,null,-166,null,-660,null,null,-426,null,329]"
+   },
+   "expected": "\"231(-940)(-887(-166(-660()(-426()(329)))))\""
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "root": "[-366,321,null,null,-251]"
+   },
+   "expected": "\"-366(321()(-251))\""
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "root": "[-467,null,472,855,null,758,null,742,null,null,-183,735,null,null,-688]"
+   },
+   "expected": "\"-467()(472(855(758(742()(-183(735()(-688)))))))\""
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "root": "[-843,null,-895,-204,null,-252,null,907,null,944,null,null,-354]"
+   },
+   "expected": "\"-843()(-895(-204(-252(907(944()(-354))))))\""
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "root": "[968,null,-480,-80,null,null,-377,null,20,null,351]"
+   },
+   "expected": "\"968()(-480(-80()(-377()(20()(351)))))\""
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "root": "[-386,-120,null,-994,null,-725,null,238,null,null,116]"
+   },
+   "expected": "\"-386(-120(-994(-725(238()(116)))))\""
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "root": "[269,-174,null,null,-145,643,null,null,-771]"
+   },
+   "expected": "\"269(-174()(-145(643()(-771))))\""
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "root": "[-255,363,null,null,-574,-688,null,null,-846]"
+   },
+   "expected": "\"-255(363()(-574(-688()(-846))))\""
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "root": "[-34,-944,null,-686,null,500,null,-365,null,null,256]"
+   },
+   "expected": "\"-34(-944(-686(500(-365()(256)))))\""
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "root": "[105,640,-121,null,-6,null,null,-816,null,null,-687,null,-13,null,731]"
+   },
+   "expected": "\"105(640()(-6(-816()(-687()(-13()(731))))))(-121)\""
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "root": "[340,null,359,-689,null,null,-381]"
+   },
+   "expected": "\"340()(359(-689()(-381)))\""
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "root": "[-510,-27,null,null,778,-234,-255,null,null,-212,null,976,null,null,-373]"
+   },
+   "expected": "\"-510(-27()(778(-234)(-255(-212(976()(-373))))))\""
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "root": "[498,null,-682]"
+   },
+   "expected": "\"498()(-682)\""
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "root": "[394,-319,null,746,null,-635,null,950,null,null,-572,null,-250]"
+   },
+   "expected": "\"394(-319(746(-635(950()(-572()(-250))))))\""
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "root": "[921,null,984]"
+   },
+   "expected": "\"921()(984)\""
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "root": "[-840,null,543,null,-525,null,-495]"
+   },
+   "expected": "\"-840()(543()(-525()(-495)))\""
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "root": "[194,-466,null,-703,715,null,-671,null,null,-554,null,-824,null,null,-170]"
+   },
+   "expected": "\"194(-466(-703()(-671(-554(-824()(-170)))))(715))\""
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "root": "[-80,null,-515]"
+   },
+   "expected": "\"-80()(-515)\""
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "root": "[-486,729,-773,null,null,-582,896,null,359,null,null,889,null,null,310]"
+   },
+   "expected": "\"-486(729)(-773(-582()(359(889()(310))))(896))\""
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "root": "[832,null,-119]"
+   },
+   "expected": "\"832()(-119)\""
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "root": "[684,-284,null,-457,857,null,-483,null,null,-888,null,-243,null,null,928]"
+   },
+   "expected": "\"684(-284(-457()(-483(-888(-243()(928)))))(857))\""
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "root": "[-857,53,null,null,237,null,-409,565,null,null,818,43,null,null,56]"
+   },
+   "expected": "\"-857(53()(237()(-409(565()(818(43()(56)))))))\""
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "root": "[408,350,-327,null,null,-331,null,null,956,null,178]"
+   },
+   "expected": "\"408(350)(-327(-331()(956()(178))))\""
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "root": "[-103,-559,null,null,-107]"
+   },
+   "expected": "\"-103(-559()(-107))\""
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "root": "[-611,null,-53,null,924]"
+   },
+   "expected": "\"-611()(-53()(924))\""
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "root": "[688,-847,-422,null,null,-39,null,-951,null,null,908,-728,null,null,105]"
+   },
+   "expected": "\"688(-847)(-422(-39(-951()(908(-728()(105))))))\""
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "root": "[762,-848,900,-379,null,-702,null,null,-485,null,null,-828,null,null,-19]"
+   },
+   "expected": "\"762(-848(-379()(-485(-828()(-19)))))(900(-702))\""
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "root": "[-9,447,-225,null,182,null,null,887,null,null,450,null,55,null,499]"
+   },
+   "expected": "\"-9(447()(182(887()(450()(55()(499))))))(-225)\""
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "root": "[817,118,983,null,null,690,null,198,612,null,null,668,null,null,428]"
+   },
+   "expected": "\"817(118)(983(690(198)(612(668()(428)))))\""
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "root": "[139,null,-928,-306,null,null,419]"
+   },
+   "expected": "\"139()(-928(-306()(419)))\""
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "root": "[252,445,985,null,-33,null,null,231,null,395,null,-398,null,null,669]"
+   },
+   "expected": "\"252(445()(-33(231(395(-398()(669))))))(985)\""
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "root": "[879,null,-137]"
+   },
+   "expected": "\"879()(-137)\""
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "root": "[-133,-885,null,-993,null,706,null,86,null,null,408,null,748]"
+   },
+   "expected": "\"-133(-885(-993(706(86()(408()(748))))))\""
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "root": "[-992,-533,-840,null,null,597,null,null,503]"
+   },
+   "expected": "\"-992(-533)(-840(597()(503)))\""
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "root": "[665,null,182,472,null,null,680]"
+   },
+   "expected": "\"665()(182(472()(680)))\""
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "root": "[-636,626,-594,null,526,null,-332,null,-586,null,null,359,null,null,-537]"
+   },
+   "expected": "\"-636(626()(526()(-586(359()(-537)))))(-594()(-332))\""
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "root": "[-756,null,799]"
+   },
+   "expected": "\"-756()(799)\""
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "root": "[753,null,451,-640,null,-517,487,null,-737,null,null,-917,null,null,388]"
+   },
+   "expected": "\"753()(451(-640(-517()(-737(-917()(388))))(487)))\""
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "root": "[-827,null,-622]"
+   },
+   "expected": "\"-827()(-622)\""
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "root": "[-304,null,-99,492,null,84,null,null,185,null,-247]"
+   },
+   "expected": "\"-304()(-99(492(84()(185()(-247)))))\""
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "root": "[836,-162,null,-499,null,-949,null,null,318]"
+   },
+   "expected": "\"836(-162(-499(-949()(318))))\""
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "root": "[-168,189,null,null,409]"
+   },
+   "expected": "\"-168(189()(409))\""
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "root": "[726,null,848,337,null,null,-14,null,357]"
+   },
+   "expected": "\"726()(848(337()(-14()(357))))\""
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "root": "[685,null,557,321,null,null,763,373,null,null,280,null,811,null,794]"
+   },
+   "expected": "\"685()(557(321()(763(373()(280()(811()(794)))))))\""
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "root": "[152,-634,null,-321,null,null,-103,-40,null,381,null,null,-627,null,-864]"
+   },
+   "expected": "\"152(-634(-321()(-103(-40(381()(-627()(-864)))))))\""
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "root": "[-551,-400,null,null,968,470,null,null,360]"
+   },
+   "expected": "\"-551(-400()(968(470()(360))))\""
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "root": "[863,null,638,-137,null,null,-388,null,-317,null,-645]"
+   },
+   "expected": "\"863()(638(-137()(-388()(-317()(-645)))))\""
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "root": "[296,-254,null,-951,null,-83,null,null,757]"
+   },
+   "expected": "\"296(-254(-951(-83()(757))))\""
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "root": "[-506,null,-688]"
+   },
+   "expected": "\"-506()(-688)\""
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "root": "[505,-34,null,26,null,-329,313,null,null,146,null,null,-781,null,-501]"
+   },
+   "expected": "\"505(-34(26(-329)(313(146()(-781()(-501))))))\""
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "root": "[745,null,116]"
+   },
+   "expected": "\"745()(116)\""
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "root": "[-963,934,null,-787,694,null,null,976,null,null,-507,null,-586]"
+   },
+   "expected": "\"-963(934(-787)(694(976()(-507()(-586)))))\""
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "root": "[757,188,null,null,-211,null,-212]"
+   },
+   "expected": "\"757(188()(-211()(-212)))\""
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "root": "[844,783,null,null,417,null,725,null,485]"
+   },
+   "expected": "\"844(783()(417()(725()(485))))\""
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "root": "[340,133,null,null,683,null,657]"
+   },
+   "expected": "\"340(133()(683()(657)))\""
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "root": "[535,800,null,null,-729]"
+   },
+   "expected": "\"535(800()(-729))\""
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "root": "[328,-944,null,581,null,null,-216,-756,null,null,-880]"
+   },
+   "expected": "\"328(-944(581()(-216(-756()(-880)))))\""
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "root": "[101,-153,null,null,-421,422,null,null,893]"
+   },
+   "expected": "\"101(-153()(-421(422()(893))))\""
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "root": "[419,273,null,452,null,847,null,null,283,732,null,-348,null,null,-23]"
+   },
+   "expected": "\"419(273(452(847()(283(732(-348()(-23)))))))\""
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "root": "[-23,-95,null,-87,null,null,115,null,-980]"
+   },
+   "expected": "\"-23(-95(-87()(115()(-980))))\""
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "root": "[857,845,-628,228,null,null,469,null,null,73,null,null,-148,null,-786]"
+   },
+   "expected": "\"857(845(228))(-628()(469(73()(-148()(-786)))))\""
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "root": "[75,565,132,51,null,null,634,null,null,-661,null,null,863]"
+   },
+   "expected": "\"75(565(51))(132()(634(-661()(863))))\""
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "root": "[434,6,null,478,null,-648,null,null,-528,null,945]"
+   },
+   "expected": "\"434(6(478(-648()(-528()(945)))))\""
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "root": "[-540,436,281,null,null,450,null,null,-635]"
+   },
+   "expected": "\"-540(436)(281(450()(-635)))\""
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "root": "[-977,602,null,null,274]"
+   },
+   "expected": "\"-977(602()(274))\""
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "root": "[-996,-869,null,null,436,34,null,null,910]"
+   },
+   "expected": "\"-996(-869()(436(34()(910))))\""
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "root": "[-461,null,-50,-320,null,362,970,null,628,null,null,-200,null,null,675]"
+   },
+   "expected": "\"-461()(-50(-320(362()(628(-200()(675))))(970)))\""
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "root": "[124,null,-853,null,-885]"
+   },
+   "expected": "\"124()(-853()(-885))\""
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "root": "[-961,-544,null,193,null,-808,null,-898,null,null,-575]"
+   },
+   "expected": "\"-961(-544(193(-808(-898()(-575)))))\""
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "root": "[686,-568,null,null,343,null,940,null,-902]"
+   },
+   "expected": "\"686(-568()(343()(940()(-902))))\""
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "root": "[-791,null,-585]"
+   },
+   "expected": "\"-791()(-585)\""
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "root": "[367,null,-113,null,-693]"
+   },
+   "expected": "\"367()(-113()(-693))\""
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "root": "[-161,null,-393,null,854]"
+   },
+   "expected": "\"-161()(-393()(854))\""
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    public String tree2str(TreeNode root) {\n        if (root == null) {\n            return \"\";\n        }\n        if (root.left == null && root.right == null) {\n            return root.val + \"\";\n        }\n        if (root.right == null) {\n            return root.val + \"(\" + tree2str(root.left) + \")\";\n        }\n        return root.val + \"(\" + tree2str(root.left) + \")(\" + tree2str(root.right) + \")\";\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    string tree2str(TreeNode* root) {\n        if (!root) return \"\";\n        if (!root->left && !root->right) return to_string(root->val);\n        if (!root->right) return to_string(root->val) + \"(\" + tree2str(root->left) + \")\";\n        return to_string(root->val) + \"(\" + tree2str(root->left) + \")(\" + tree2str(root->right) + \")\";\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc tree2str(root *TreeNode) string {\n\tif root == nil {\n\t\treturn \"\"\n\t}\n\tif root.Left == nil && root.Right == nil {\n\t\treturn strconv.Itoa(root.Val)\n\t}\n\tif root.Right == nil {\n\t\treturn strconv.Itoa(root.Val) + \"(\" + tree2str(root.Left) + \")\"\n\t}\n\treturn strconv.Itoa(root.Val) + \"(\" + tree2str(root.Left) + \")(\" + tree2str(root.Right) + \")\"\n}"
+  },
+  "rust": {
+   "solution": "\nimpl Solution {\n    fn dfs(root: &Option<Rc<RefCell<TreeNode>>>, res: &mut String) {\n        if let Some(node) = root {\n            let node = node.borrow();\n            res.push_str(node.val.to_string().as_str());\n\n            if node.left.is_none() && node.right.is_none() {\n                return;\n            }\n            res.push('(');\n            if node.left.is_some() {\n                Self::dfs(&node.left, res);\n            }\n            res.push(')');\n            if node.right.is_some() {\n                res.push('(');\n                Self::dfs(&node.right, res);\n                res.push(')');\n            }\n        }\n    }\n\n    pub fn tree2str(root: Option<Rc<RefCell<TreeNode>>>) -> String {\n        let mut res = String::new();\n        Self::dfs(&root, &mut res);\n        res\n    }\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    char* data;\n    size_t len;\n    size_t cap;\n} StrBuf;\n\nstatic void buf_init(StrBuf* b) {\n    b->cap = 64;\n    b->len = 0;\n    b->data = (char*)malloc(b->cap);\n    if (b->data) {\n        b->data[0] = '\\0';\n    }\n}\n\nstatic void buf_ensure(StrBuf* b, size_t extra) {\n    if (!b->data) {\n        return;\n    }\n    if (b->len + extra + 1 > b->cap) {\n        size_t next_cap = b->cap * 2;\n        while (next_cap < b->len + extra + 1) {\n            next_cap *= 2;\n        }\n        char* next_data = (char*)realloc(b->data, next_cap);\n        if (!next_data) {\n            return;\n        }\n        b->data = next_data;\n        b->cap = next_cap;\n    }\n}\n\nstatic void buf_append_char(StrBuf* b, char c) {\n    buf_ensure(b, 1);\n    if (!b->data) {\n        return;\n    }\n    b->data[b->len++] = c;\n    b->data[b->len] = '\\0';\n}\n\nstatic void buf_append_str(StrBuf* b, const char* s) {\n    size_t n = strlen(s);\n    buf_ensure(b, n);\n    if (!b->data) {\n        return;\n    }\n    memcpy(b->data + b->len, s, n);\n    b->len += n;\n    b->data[b->len] = '\\0';\n}\n\nstatic void dfs_build(struct TreeNode* node, StrBuf* b) {\n    if (!node) {\n        return;\n    }\n    char num[16];\n    int written = snprintf(num, sizeof(num), \"%d\", node->val);\n    if (written > 0) {\n        buf_ensure(b, (size_t)written);\n        if (b->data) {\n            memcpy(b->data + b->len, num, (size_t)written);\n            b->len += (size_t)written;\n            b->data[b->len] = '\\0';\n        }\n    }\n\n    if (node->left) {\n        buf_append_char(b, '(');\n        dfs_build(node->left, b);\n        buf_append_char(b, ')');\n    } else if (node->right) {\n        buf_append_str(b, \"()\");\n    }\n\n    if (node->right) {\n        buf_append_char(b, '(');\n        dfs_build(node->right, b);\n        buf_append_char(b, ')');\n    }\n}\n\nchar* tree2str(struct TreeNode* root) {\n    StrBuf b;\n    buf_init(&b);\n    if (!root) {\n        return b.data;\n    }\n    dfs_build(root, &b);\n    return b.data;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func tree2str(_ root: TreeNode?) -> String {\n        guard let root = root else { return \"\" }\n        if root.left == nil && root.right == nil {\n            return \"\\(root.val)\"\n        }\n        if root.right == nil {\n            return \"\\(root.val)(\\(tree2str(root.left)))\"\n        }\n        return \"\\(root.val)(\\(tree2str(root.left)))(\\(tree2str(root.right)))\"\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun tree2str(root: TreeNode?): String {\n        if (root == null) return \"\"\n        if (root.left == null && root.right == null) return root.`val`.toString()\n        if (root.right == null) return \"${root.`val`}(${tree2str(root.left)})\"\n        return \"${root.`val`}(${tree2str(root.left)})(${tree2str(root.right)})\"\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "String",
+  "Binary Tree"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/construct-string-from-binary-tree",
+ "premium": false,
+ "constraints": [
+  "The number of nodes in the tree is in the range [1, 10^4].",
+  "-1000 <= Node.val <= 1000"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

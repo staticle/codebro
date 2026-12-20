@@ -1,0 +1,1272 @@
+{
+ "id": 2977,
+ "slug": "minimum-cost-to-convert-string-ii",
+ "title": "Minimum Cost to Convert String II",
+ "group": "leetcode",
+ "companies": [
+  "Atlassian",
+  "Microsoft",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given two **0-indexed** strings `source` and `target`, both of length `n` and consisting of ** lowercase** English characters. You are also given two **0-indexed** string arrays `original` and `changed`, and an integer array `cost`, where `cost[i]` represents the cost of converting the string `original[i]` to the string `changed[i]`.\n\nYou start with the string `source`. In one operation, you can pick a **substring** `x` from the string, and change it to `y` at a cost of `z` ** if** there exists ** any** index `j` such that `cost[j] == z`, `original[j] == x`, and `changed[j] == y`. You are allowed to do ** any** number of operations, but any pair of operations must satisfy ** either** of these two conditions:\n\n- The substrings picked in the operations are `source[a..b]` and `source[c..d]` with either `b < c` **or** `d < a`. In other words, the indices picked in both operations are ** disjoint**.\n- The substrings picked in the operations are `source[a..b]` and `source[c..d]` with `a == c` **and** `b == d`. In other words, the indices picked in both operations are ** identical**.\n\nReturn *the **minimum** cost to convert the string*`source`*to the string*`target`*using **any** number of operations*. *If it is impossible to convert* `source` *to* `target`,*return* `-1`.\n\n**Note** that there may exist indices `i`, `j` such that `original[j] == original[i]` and `changed[j] == changed[i]`.\n\n**Constraints:**\n\n- `1 <= source.length == target.length <= 1000`\n- `source`, `target` consist only of lowercase English characters.\n- `1 <= cost.length == original.length == changed.length <= 100`\n- `1 <= original[i].length == changed[i].length <= source.length`\n- `original[i]`, `changed[i]` consist only of lowercase English characters.\n- `original[i] != changed[i]`\n- `1 <= cost[i] <= 10^6`",
+ "examples": [
+  {
+   "input": "source = \"abcd\", target = \"acbe\", original = [\"a\",\"b\",\"c\",\"c\",\"e\",\"d\"], changed = [\"b\",\"c\",\"b\",\"e\",\"b\",\"e\"], cost = [2,5,5,1,2,20]",
+   "output": "28",
+   "explanation": "To convert \"abcd\" to \"acbe\", do the following operations: - Change substring source[1..1] from \"b\" to \"c\" at a cost of 5. - Change substring source[2..2] from \"c\" to \"e\" at a cost of 1. - Change substring source[2..2] from \"e\" to \"b\" at a cost of 2. - Change substring source[3..3] from \"d\" to \"e\" at a cost of 20. The total cost incurred is 5 + 1 + 2 + 20 = 28. It can be shown that this is the minimum possible cost."
+  },
+  {
+   "input": "source = \"abcdefgh\", target = \"acdeeghh\", original = [\"bcd\",\"fgh\",\"thh\"], changed = [\"cde\",\"thh\",\"ghh\"], cost = [1,3,5]",
+   "output": "9",
+   "explanation": "To convert \"abcdefgh\" to \"acdeeghh\", do the following operations: - Change substring source[1..3] from \"bcd\" to \"cde\" at a cost of 1. - Change substring source[5..7] from \"fgh\" to \"thh\" at a cost of 3. We can do this operation because indices [5,7] are disjoint with indices picked in the first operation. - Change substring source[5..7] from \"thh\" to \"ghh\" at a cost of 5. We can do this operation because indices [5,7] are disjoint with indices picked in the first operation, and identical with indices picked in the second operation. The total cost incurred is 1 + 3 + 5 = 9. It can be shown that this is the minimum possible cost."
+  },
+  {
+   "input": "source = \"abcdefgh\", target = \"addddddd\", original = [\"bcd\",\"defgh\"], changed = [\"ddd\",\"ddddd\"], cost = [100,1578]",
+   "output": "-1",
+   "explanation": "It is impossible to convert \"abcdefgh\" to \"addddddd\". If you select substring source[1..3] as the first operation to change \"abcdefgh\" to \"adddefgh\", you cannot select substring source[3..7] as the second operation because it has a common index, 3, with the first operation. If you select substring source[3..7] as the first operation to change \"abcdefgh\" to \"abcddddd\", you cannot select substring source[1..3] as the second operation because it has a common index, 3, with the first operation."
+  }
+ ],
+ "functionName": "minimumCost",
+ "params": [
+  {
+   "name": "source",
+   "type": "str"
+  },
+  {
+   "name": "target",
+   "type": "str"
+  },
+  {
+   "name": "original",
+   "type": "List[str]"
+  },
+  {
+   "name": "changed",
+   "type": "List[str]"
+  },
+  {
+   "name": "cost",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "source": "\"abcd\"",
+    "target": "\"acbe\"",
+    "original": "[\"a\",\"b\",\"c\",\"c\",\"e\",\"d\"]",
+    "changed": "[\"b\",\"c\",\"b\",\"e\",\"b\",\"e\"]",
+    "cost": "[2,5,5,1,2,20]"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "source": "\"abcdefgh\"",
+    "target": "\"acdeeghh\"",
+    "original": "[\"bcd\",\"fgh\",\"thh\"]",
+    "changed": "[\"cde\",\"thh\",\"ghh\"]",
+    "cost": "[1,3,5]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "source": "\"abcdefgh\"",
+    "target": "\"addddddd\"",
+    "original": "[\"bcd\",\"defgh\"]",
+    "changed": "[\"ddd\",\"ddddd\"]",
+    "cost": "[100,1578]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "changed": "[\"u\",\"j\",\"v\",\"u\",\"b\",\"t\",\"l\"]",
+    "source": "\"a\"",
+    "target": "\"xscjlfqbiqn\"",
+    "original": "[\"bsnueyz\",\"iptj\",\"kwew\",\"b\",\"irzptkwe\",\"lcsbjg\",\"eh\",\"euaxhgjecx\"]",
+    "cost": "[418905,836299,214036,548127,263251,792240,351289]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "changed": "[\"h\",\"r\",\"j\",\"j\",\"s\",\"p\",\"n\",\"o\",\"n\",\"g\",\"t\",\"i\"]",
+    "source": "\"n\"",
+    "target": "\"wn\"",
+    "original": "[\"wo\",\"dpqpzjlklt\",\"nqgkbupq\",\"ddqcsbfp\",\"ytegdw\",\"dzdhatacrq\",\"rpxofiwuuter\"]",
+    "cost": "[91912,259778,952690,896658,69337,788435]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "changed": "[\"y\",\"y\",\"k\",\"c\",\"m\",\"b\",\"g\",\"v\",\"b\",\"n\"]",
+    "source": "\"kv\"",
+    "target": "\"boljeq\"",
+    "original": "[\"ivmkfihmtob\",\"wexygot\",\"zqlmezqpn\",\"qchdbibt\",\"boeg\"]",
+    "cost": "[211305,317549,458285]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "changed": "[\"z\",\"h\",\"v\",\"t\"]",
+    "source": "\"ivicx\"",
+    "target": "\"tlrx\"",
+    "original": "[\"lgrcktmm\",\"nxgetg\",\"zyxfhbizw\"]",
+    "cost": "[219714]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "changed": "[\"t\",\"l\",\"i\",\"m\"]",
+    "source": "\"dqyqgik\"",
+    "target": "\"rayyhu\"",
+    "original": "[\"jdpxijzj\",\"gbdf\"]",
+    "cost": "[123092]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "changed": "[\"d\",\"n\",\"r\",\"z\",\"a\"]",
+    "source": "\"sclbkb\"",
+    "target": "\"tcijezdzv\"",
+    "original": "[\"u\"]",
+    "cost": "[506229]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "changed": "[\"t\",\"k\",\"n\",\"c\",\"g\",\"d\"]",
+    "source": "\"abahjcgu\"",
+    "target": "\"qjd\"",
+    "original": "[\"okpswubjxt\",\"bfitxh\",\"tqkve\",\"jyw\",\"ezyhmuqnfy\",\"rmb\",\"mxkaabgoyqf\",\"jehiiwa\"]",
+    "cost": "[343660,149373,569315,990443,676846,613077]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "changed": "[\"l\",\"d\",\"y\",\"l\"]",
+    "source": "\"xldqp\"",
+    "target": "\"ngqwcbshjh\"",
+    "original": "[\"ihyodwps\",\"tfdh\",\"hmuym\",\"qqzjck\",\"kahzvbewj\",\"trhrqbcvl\",\"fceobfh\",\"cvvulrzirczf\"]",
+    "cost": "[140773,229725,223602]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "changed": "[\"z\",\"r\"]",
+    "source": "\"qgyvkxwb\"",
+    "target": "\"sopkohhvdp\"",
+    "original": "[\"gmjovp\",\"lxsdtqt\"]",
+    "cost": "[917375]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "changed": "[\"n\"]",
+    "source": "\"\"",
+    "target": "\"awabbbwaklyrdrxqzxplgdszgkdhwbywuyytszxu\"",
+    "original": "[\"r\",\"dbuwtzrdjjeyonmxpdhr\",\"m\",\"q\",\"c\",\"o\",\"tojvilypduktrumixpvr\",\"sjqatyivvseckprqeytk\"]",
+    "cost": "[1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "changed": "[\"o\",\"y\",\"d\",\"f\",\"f\",\"k\",\"q\",\"n\",\"k\"]",
+    "source": "\"\"",
+    "target": "\"lgbwowlj\"",
+    "original": "[\"jondxmyf\",\"ktfks\",\"xccalmthpq\",\"nz\",\"azorkr\",\"dxujqemcot\",\"qrkjdqgepry\",\"juqaameth\"]",
+    "cost": "[289565,437485,634718,593126,683004,20023,14786,754719]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "changed": "[\"n\",\"z\",\"u\",\"n\",\"a\",\"a\",\"r\",\"x\",\"k\",\"x\",\"z\",\"q\"]",
+    "source": "\"\"",
+    "target": "\"deaokk\"",
+    "original": "[\"eahdyfpv\",\"uvoe\",\"amrldcf\",\"b\"]",
+    "cost": "[740841,491039]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "changed": "[\"m\",\"t\",\"q\",\"s\",\"d\",\"k\",\"v\",\"d\",\"j\",\"j\"]",
+    "source": "\"ecwdhyc\"",
+    "target": "\"gb\"",
+    "original": "[\"h\",\"izasvtrpcehv\",\"pylyevtrrpq\",\"bqrbqsgpl\",\"umtzndprpnxf\",\"wcbzmlc\",\"rbydycftbulq\"]",
+    "cost": "[29232]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "changed": "[\"f\",\"d\",\"o\",\"f\",\"s\",\"q\",\"p\",\"x\",\"i\",\"o\",\"b\",\"b\",\"b\",\"y\",\"z\",\"n\",\"q\",\"z\",\"i\",\"p\",\"y\",\"a\",\"y\",\"v\",\"o\",\"m\",\"l\",\"h\",\"c\",\"p\",\"m\",\"r\",\"p\",\"m\",\"y\",\"s\",\"c\",\"j\",\"s\",\"y\",\"m\",\"z\",\"w\",\"u\",\"r\",\"n\",\"x\",\"e\",\"u\",\"y\",\"u\",\"x\",\"l\",\"s\",\"k\",\"r\",\"y\",\"x\",\"j\",\"z\"]",
+    "source": "\"cdwxykxw\"",
+    "target": "\"s\"",
+    "original": "[\"bdilobwfifyphnbiehsz\",\"y\",\"q\",\"clltcquugiuxwavqibkt\",\"flcyryqyzpkfpmlwfumg\",\"upomowlsgjgbvjynnuin\",\"jeehlpmvhzqcnxncmahq\",\"l\"]",
+    "cost": "[1]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "changed": "[\"n\",\"i\",\"u\",\"q\",\"l\",\"a\",\"e\",\"i\",\"q\",\"o\",\"n\"]",
+    "source": "\"fxf\"",
+    "target": "\"kjdpuytdrc\"",
+    "original": "[\"wajxypyqvlt\",\"ryadxc\",\"nhqtdqwxoj\",\"zswdoe\",\"wknpj\",\"qkbvln\",\"bqhoornntn\",\"tfvwtcx\"]",
+    "cost": "[188957,488372,244872,479660,21075,946159,355529]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "changed": "[\"c\",\"z\",\"q\",\"e\",\"s\",\"x\",\"m\",\"z\",\"h\",\"r\",\"k\"]",
+    "source": "\"mv\"",
+    "target": "\"amwrkyfcfz\"",
+    "original": "[\"shigff\",\"onykunajfxg\",\"f\",\"lgzsbwbfgs\",\"yfoirhwxvkib\",\"gjyfsnahzoy\"]",
+    "cost": "[795067,439489,560052,24201,904648]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "changed": "[\"z\",\"z\",\"r\",\"l\",\"y\",\"l\",\"m\",\"e\",\"g\",\"f\"]",
+    "source": "\"ssmx\"",
+    "target": "\"rs\"",
+    "original": "[\"frmwsioidv\",\"crcrwg\",\"rnfhyzrrlkm\",\"juimvwszwd\",\"rguzgfd\",\"uzvdrgizfpg\",\"qoyylso\",\"fnmss\"]",
+    "cost": "[963443,831801,869187]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "changed": "[\"p\",\"w\",\"d\",\"q\",\"j\",\"n\",\"g\",\"k\",\"e\"]",
+    "source": "\"jybyb\"",
+    "target": "\"wicisym\"",
+    "original": "[\"xiyqymk\",\"jipn\",\"uaytyqw\",\"otjbvsvfcm\"]",
+    "cost": "[742973]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "changed": "[\"a\",\"g\",\"n\",\"s\",\"x\",\"v\",\"d\",\"n\",\"j\"]",
+    "source": "\"roex\"",
+    "target": "\"pm\"",
+    "original": "[\"qaiowr\",\"uzeokvhnwln\",\"kdduyxd\",\"lkv\",\"vsxdz\"]",
+    "cost": "[238334,149576,910264,977179,646569]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "changed": "[\"j\",\"k\",\"b\",\"j\",\"v\",\"f\",\"p\"]",
+    "source": "\"mwl\"",
+    "target": "\"mvc\"",
+    "original": "[\"vgve\",\"xeolqpjbqod\",\"n\",\"ycgxv\",\"cpjdfzhkuw\"]",
+    "cost": "[610141,360931,500208]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "changed": "[\"h\",\"j\",\"q\",\"w\",\"s\",\"c\",\"o\",\"e\"]",
+    "source": "\"xj\"",
+    "target": "\"y\"",
+    "original": "[\"kz\",\"hxisc\"]",
+    "cost": "[605101]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "changed": "[\"y\",\"n\",\"f\"]",
+    "source": "\"qkhau\"",
+    "target": "\"blzz\"",
+    "original": "[\"s\",\"rrc\",\"bga\",\"ppheagvbjwj\",\"cgvj\",\"whbpvnkdah\",\"trsg\"]",
+    "cost": "[989534]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "changed": "[\"r\",\"c\",\"o\",\"f\",\"q\",\"c\",\"m\",\"u\",\"j\",\"z\"]",
+    "source": "\"kg\"",
+    "target": "\"pladpjg\"",
+    "original": "[\"yzqkurnsmime\",\"kup\",\"rzqa\"]",
+    "cost": "[685398]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "changed": "[\"w\",\"r\",\"u\",\"m\",\"v\",\"n\",\"z\",\"h\",\"i\"]",
+    "source": "\"npn\"",
+    "target": "\"gjpevm\"",
+    "original": "[\"u\",\"cbkh\",\"jwaerl\",\"m\",\"evcgeonshgxy\"]",
+    "cost": "[203926,30860,141620,801551,389003]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "changed": "[\"x\",\"v\",\"d\",\"c\",\"s\",\"y\",\"n\",\"x\"]",
+    "source": "\"dyonv\"",
+    "target": "\"lhvtcfbn\"",
+    "original": "[\"iaclobgmh\",\"tyl\",\"xomndaqj\",\"ubmzsdchrp\",\"tkuc\",\"apepwo\",\"yh\",\"hbanrjqwai\"]",
+    "cost": "[685849,789059,65668,624435,82646]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "changed": "[\"o\",\"u\",\"c\",\"v\",\"v\",\"h\",\"s\",\"j\"]",
+    "source": "\"\"",
+    "target": "\"icaqe\"",
+    "original": "[\"gkfnef\",\"oudsnhutqxg\",\"jm\",\"mlm\"]",
+    "cost": "[110165]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "changed": "[\"s\",\"u\",\"k\",\"b\",\"s\",\"r\",\"m\",\"l\",\"j\",\"s\",\"c\",\"h\"]",
+    "source": "\"ncmyqdcr\"",
+    "target": "\"wqjmntohqj\"",
+    "original": "[\"kicwwhc\",\"cjvyn\",\"bvomixawz\",\"lteqwnepxyea\",\"v\"]",
+    "cost": "[907758,123931]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "changed": "[\"a\",\"r\",\"f\",\"y\",\"c\",\"o\",\"k\",\"w\",\"p\",\"g\",\"j\",\"j\",\"x\",\"h\",\"k\",\"r\",\"r\",\"m\",\"e\",\"q\",\"b\",\"q\",\"p\",\"g\",\"v\",\"e\",\"g\",\"c\",\"h\",\"c\",\"o\",\"s\",\"w\",\"e\",\"u\",\"w\",\"b\",\"v\",\"f\",\"w\",\"j\",\"v\",\"o\",\"x\",\"d\",\"s\",\"v\",\"m\",\"i\",\"m\",\"g\",\"i\",\"y\",\"i\",\"r\",\"b\",\"k\",\"c\",\"d\",\"i\"]",
+    "source": "\"lefzibxp\"",
+    "target": "\"hlsmafnrhugeqaetsohgbitqvmbrcwaboiokdvqr\"",
+    "original": "[\"v\"]",
+    "cost": "[1000000]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "changed": "[\"u\",\"z\",\"b\",\"e\",\"i\",\"g\",\"i\",\"l\",\"z\",\"d\",\"n\"]",
+    "source": "\"davyj\"",
+    "target": "\"m\"",
+    "original": "[\"glfpgipzsl\",\"zkucbzfj\",\"knpbmzw\",\"kseteehn\",\"knortlvuk\",\"sff\"]",
+    "cost": "[266999,206056,906313,338895,388899]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "changed": "[\"h\",\"v\",\"g\",\"h\",\"b\",\"u\",\"v\",\"i\",\"p\",\"n\"]",
+    "source": "\"lfvxx\"",
+    "target": "\"zihhytf\"",
+    "original": "[\"nemcce\",\"ckbyzcld\",\"uodyjzyr\",\"khgoj\",\"xm\",\"jnykip\",\"gsvukqo\",\"leqpuxdog\"]",
+    "cost": "[858352,484666,744483,308723,2350]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "changed": "[\"u\",\"g\",\"w\",\"d\"]",
+    "source": "\"wjo\"",
+    "target": "\"kmkijzlphcgj\"",
+    "original": "[\"rdsicowxa\",\"hzjywia\",\"cbtktglags\",\"nibfyiyacunb\",\"y\"]",
+    "cost": "[606990]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "changed": "[\"l\",\"i\",\"j\",\"e\",\"s\",\"o\",\"f\",\"f\",\"d\",\"w\",\"r\"]",
+    "source": "\"\"",
+    "target": "\"lxhremtt\"",
+    "original": "[\"gla\",\"zoo\",\"yosmzc\",\"nfxlxntmway\",\"dsdyjbeyrc\"]",
+    "cost": "[347543]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "changed": "[\"i\",\"h\",\"z\"]",
+    "source": "\"ulbe\"",
+    "target": "\"atilvba\"",
+    "original": "[\"cccvqc\",\"oftbm\",\"uawzoplplrml\",\"abjusuaohno\"]",
+    "cost": "[84743,496732,827296]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "changed": "[\"m\",\"o\"]",
+    "source": "\"zplkeojp\"",
+    "target": "\"csjnnfff\"",
+    "original": "[\"ixnyccdlhup\",\"wcvskvv\",\"ygymcf\",\"nruokofav\"]",
+    "cost": "[100656]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "changed": "[\"y\",\"h\",\"e\",\"h\",\"d\",\"z\",\"o\",\"d\",\"t\",\"r\",\"s\",\"d\",\"s\",\"x\",\"b\",\"a\",\"n\",\"y\",\"d\",\"b\",\"q\",\"o\",\"b\",\"c\",\"w\",\"l\",\"k\",\"j\",\"w\",\"w\",\"w\",\"a\",\"x\",\"d\",\"u\",\"y\",\"m\",\"s\",\"a\",\"h\",\"o\",\"v\",\"q\",\"m\",\"h\",\"p\",\"b\",\"f\",\"a\",\"k\",\"s\",\"r\",\"c\",\"o\",\"x\",\"u\",\"e\",\"i\",\"f\",\"s\"]",
+    "source": "\"\"",
+    "target": "\"bdveqgvpjpzalozqgtdrvfaskercgxwbvshnisiy\"",
+    "original": "[\"l\",\"b\",\"m\",\"l\",\"lagnbyxsulewtgeabeuj\",\"bgromrxdfenkfmprfxwi\",\"sanepywfncebodrlbgqs\",\"j\"]",
+    "cost": "[1000000,1,1,1,1,1000000,1000000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "changed": "[\"d\",\"b\",\"v\",\"c\",\"o\",\"b\",\"g\",\"s\",\"c\",\"a\"]",
+    "source": "\"elp\"",
+    "target": "\"xeaitldrdl\"",
+    "original": "[\"p\",\"kzjmm\",\"ej\",\"tmgm\",\"pusstfh\",\"gd\"]",
+    "cost": "[547811,399680,872283,750609]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "changed": "[\"i\",\"e\",\"b\",\"j\",\"r\",\"f\",\"a\",\"w\",\"q\",\"v\"]",
+    "source": "\"\"",
+    "target": "\"xatkn\"",
+    "original": "[\"muqiszoz\",\"vhrv\"]",
+    "cost": "[238744,886114]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "changed": "[\"w\",\"e\",\"n\",\"i\",\"j\",\"d\",\"v\",\"c\",\"u\",\"f\",\"f\",\"z\"]",
+    "source": "\"vnrtbhd\"",
+    "target": "\"wneeuhlp\"",
+    "original": "[\"lcnm\",\"vbrhdurf\",\"hqkf\",\"vttot\",\"ox\",\"xwbvwbko\"]",
+    "cost": "[407735,680154]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "changed": "[\"l\",\"h\",\"z\",\"s\",\"c\",\"c\",\"a\",\"g\",\"l\",\"x\",\"z\"]",
+    "source": "\"fiy\"",
+    "target": "\"batwpgxzllul\"",
+    "original": "[\"xtcyflc\",\"eguhzbtl\",\"mn\",\"cbv\",\"nyjnvuzxrqz\",\"zcvajjj\",\"akcwekw\",\"bdee\"]",
+    "cost": "[354120,681514,28509,432201]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "changed": "[\"c\",\"w\"]",
+    "source": "\"prmulnki\"",
+    "target": "\"o\"",
+    "original": "[\"eqxyyilb\",\"dvwcdmrf\",\"joke\"]",
+    "cost": "[283673]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "changed": "[\"e\"]",
+    "source": "\"hbifvuqu\"",
+    "target": "\"ymkiuixnkkssjsxaydwarkbdyrpywpciwazizujo\"",
+    "original": "[\"z\"]",
+    "cost": "[1000000]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "changed": "[\"g\",\"v\",\"c\",\"p\"]",
+    "source": "\"bopits\"",
+    "target": "\"ruelfh\"",
+    "original": "[\"nghyzkz\",\"ber\",\"fuawa\"]",
+    "cost": "[690655]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "changed": "[\"r\",\"n\",\"p\",\"b\",\"i\",\"t\",\"v\",\"p\",\"f\"]",
+    "source": "\"g\"",
+    "target": "\"cbsfeze\"",
+    "original": "[\"syhfadp\",\"wvfbowa\",\"rqecejhxqhus\",\"ryrgxajsxlca\",\"uzhg\"]",
+    "cost": "[70011,369242,597510,321950]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "changed": "[\"u\",\"l\",\"p\",\"x\",\"l\",\"e\",\"e\",\"l\",\"h\"]",
+    "source": "\"pilcn\"",
+    "target": "\"jhnoyoghtt\"",
+    "original": "[\"cadhbkv\",\"senfd\",\"lc\",\"znljdako\",\"e\",\"zaqvmcghaqs\"]",
+    "cost": "[523322,209778,793697,87419,587941,33025]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "changed": "[\"o\",\"w\",\"s\",\"j\",\"o\",\"x\",\"t\",\"k\",\"m\",\"t\",\"t\",\"k\",\"n\",\"k\",\"j\",\"n\",\"i\",\"b\",\"x\",\"c\",\"b\",\"r\",\"u\",\"v\",\"h\",\"k\",\"f\",\"s\",\"d\",\"w\",\"c\",\"w\",\"v\",\"d\",\"f\",\"d\",\"f\",\"f\",\"w\",\"g\",\"h\",\"v\",\"q\",\"p\",\"i\",\"f\",\"v\",\"g\",\"c\",\"u\",\"w\",\"m\",\"g\",\"v\",\"a\",\"c\",\"t\",\"x\",\"n\",\"s\"]",
+    "source": "\"wnxehyot\"",
+    "target": "\"z\"",
+    "original": "[\"x\",\"k\",\"tozgupxzouxcfrosiejr\",\"c\",\"y\",\"rkfsjqefmhaelngexjvv\",\"utcoklrlqlfdrlvjecrz\",\"unxjujjwzattxovvlxil\"]",
+    "cost": "[1,1,1000000,1000000,1,1,1,1]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "changed": "[\"h\",\"r\",\"j\",\"j\",\"y\",\"l\",\"n\",\"a\",\"q\",\"g\",\"i\"]",
+    "source": "\"i\"",
+    "target": "\"ubvligiutd\"",
+    "original": "[\"pslrvgo\",\"riixy\",\"izcjxqtkqyix\",\"scvdga\",\"hn\",\"a\",\"szmaf\"]",
+    "cost": "[377247,195159]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "changed": "[\"d\",\"f\",\"k\",\"j\",\"w\",\"z\",\"f\",\"a\",\"f\",\"j\",\"r\",\"h\"]",
+    "source": "\"choy\"",
+    "target": "\"neefjr\"",
+    "original": "[\"rmvgixcfmirc\",\"mjvcoalfgzns\",\"dpzkdrd\",\"ggw\"]",
+    "cost": "[876605,796660]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "changed": "[\"d\",\"u\",\"e\",\"g\",\"l\",\"z\",\"d\",\"d\",\"z\",\"q\"]",
+    "source": "\"p\"",
+    "target": "\"b\"",
+    "original": "[\"viyycm\",\"c\",\"rc\"]",
+    "cost": "[249932,631370,393757]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "changed": "[\"k\",\"f\",\"s\",\"z\",\"u\",\"z\"]",
+    "source": "\"g\"",
+    "target": "\"yc\"",
+    "original": "[\"wmypbr\",\"xvt\",\"gqdajeqvojn\",\"uggiygcqhb\"]",
+    "cost": "[781377,934787,452881]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "changed": "[\"f\",\"h\",\"s\",\"s\",\"v\",\"a\",\"k\",\"h\",\"h\",\"i\"]",
+    "source": "\"iuotv\"",
+    "target": "\"kjhtaxaitp\"",
+    "original": "[\"noyxvcrgm\",\"uuypjdt\",\"balqd\",\"kqxhxardcnuq\",\"ayauilb\",\"stglsfxgj\",\"xbkdnpwbta\",\"vgueovpku\"]",
+    "cost": "[190793,129898,657575,482650,856844,654783]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "changed": "[\"c\",\"e\",\"i\",\"a\",\"t\",\"i\",\"b\",\"k\"]",
+    "source": "\"pi\"",
+    "target": "\"fssjc\"",
+    "original": "[\"oxwwsh\",\"z\",\"wosmeqrifdl\",\"lmpkzvep\",\"uwxxlpmdka\",\"uw\",\"ybxsht\"]",
+    "cost": "[813605,454968,433250,759390]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "changed": "[\"v\"]",
+    "source": "\"jjbda\"",
+    "target": "\"pzcqhkzygmfs\"",
+    "original": "[\"trph\",\"bvdiyuwqlzmb\"]",
+    "cost": "[273116]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "changed": "[\"k\",\"c\",\"v\",\"v\",\"p\",\"k\"]",
+    "source": "\"y\"",
+    "target": "\"zmnbo\"",
+    "original": "[\"yuufwlj\",\"eqlygbgat\",\"lyyirz\"]",
+    "cost": "[240232]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "changed": "[\"b\",\"q\",\"p\",\"f\",\"n\",\"i\",\"i\",\"k\",\"v\",\"l\",\"y\",\"x\"]",
+    "source": "\"huvd\"",
+    "target": "\"pdux\"",
+    "original": "[\"bpjfapdlhxe\",\"mdn\"]",
+    "cost": "[863221]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "changed": "[\"t\",\"m\",\"n\",\"j\",\"q\",\"q\",\"f\",\"v\",\"y\",\"w\",\"l\",\"o\",\"q\",\"n\",\"o\",\"a\",\"j\",\"g\",\"h\",\"b\",\"e\",\"n\",\"x\",\"i\",\"c\",\"x\",\"y\",\"y\",\"u\",\"k\",\"m\",\"w\",\"g\",\"o\",\"c\",\"q\",\"c\",\"j\",\"n\",\"p\",\"c\",\"d\",\"b\",\"i\",\"q\",\"v\",\"h\",\"m\",\"z\",\"q\",\"t\",\"e\",\"p\",\"t\",\"n\",\"g\",\"t\",\"r\",\"s\",\"f\"]",
+    "source": "\"\"",
+    "target": "\"uinhgigqvpddiknnwotjrjdtdcwrjtwndjpkuvna\"",
+    "original": "[\"r\"]",
+    "cost": "[1000000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "changed": "[\"r\",\"v\",\"f\"]",
+    "source": "\"p\"",
+    "target": "\"dpayqwfuyylf\"",
+    "original": "[\"nucyobcsxb\"]",
+    "cost": "[539283]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "changed": "[\"k\",\"y\",\"g\",\"c\"]",
+    "source": "\"mbu\"",
+    "target": "\"xfconxerfi\"",
+    "original": "[\"lxbepwzmqom\",\"yomyhcky\",\"oxhen\"]",
+    "cost": "[558824,347686,715287]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "changed": "[\"j\",\"t\",\"m\",\"l\"]",
+    "source": "\"hvxeslum\"",
+    "target": "\"exwbnoe\"",
+    "original": "[\"vvkybvb\",\"qes\",\"hfasmnkidscv\",\"j\",\"agwvzbkosc\",\"fo\",\"bbqb\"]",
+    "cost": "[411017,585168,45320]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "changed": "[\"t\",\"j\",\"g\",\"b\",\"o\",\"w\",\"k\",\"s\",\"b\",\"e\",\"u\",\"h\",\"u\",\"s\",\"t\",\"s\",\"y\",\"n\",\"j\",\"a\",\"r\",\"b\",\"d\",\"z\",\"x\",\"m\",\"t\",\"m\",\"t\",\"m\",\"b\",\"i\",\"n\",\"w\",\"h\",\"v\",\"y\",\"i\",\"g\",\"n\",\"y\",\"m\",\"h\",\"c\",\"p\",\"a\",\"m\",\"e\",\"h\",\"t\",\"x\",\"s\",\"y\",\"o\",\"g\",\"c\",\"s\",\"m\",\"w\",\"s\"]",
+    "source": "\"dgegvoye\"",
+    "target": "\"kotmubwsaqbyjekhesmynzdigfndxcxexkqipnaa\"",
+    "original": "[\"devlmhougpoqvaqtrvpa\",\"eywvebywjxvueqclqqis\",\"bqlzjhhrmdxelgfgjfok\",\"r\",\"zolkevydmpwjoqfsouov\",\"e\",\"x\",\"d\"]",
+    "cost": "[1,1,1000000,1,1000000,1,1000000,1000000]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "changed": "[\"m\",\"c\",\"m\",\"v\"]",
+    "source": "\"urpcoqax\"",
+    "target": "\"mxzs\"",
+    "original": "[\"jek\",\"qtwzmpfjbt\"]",
+    "cost": "[624110,425363]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "changed": "[\"w\",\"f\",\"u\",\"z\",\"w\",\"j\",\"e\",\"r\",\"j\",\"l\",\"v\"]",
+    "source": "\"laydil\"",
+    "target": "\"cjmfk\"",
+    "original": "[\"hpszmdwh\",\"gi\",\"necw\",\"h\",\"csv\",\"xudssiedjn\",\"dnnufvzw\",\"sdlmq\"]",
+    "cost": "[715045,316990,753589,669532]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "changed": "[\"l\",\"n\",\"k\",\"p\",\"g\",\"l\",\"y\",\"b\"]",
+    "source": "\"aqbu\"",
+    "target": "\"yizsasoae\"",
+    "original": "[\"wsk\",\"trqglvxgyg\",\"qkmh\",\"oost\",\"sgs\",\"ivb\",\"nokkhtodb\"]",
+    "cost": "[608923,570257,181881,104912,855822]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "changed": "[\"m\",\"d\",\"e\",\"u\",\"i\"]",
+    "source": "\"th\"",
+    "target": "\"mxbog\"",
+    "original": "[\"prjlkfxb\",\"cwnv\",\"qm\",\"j\",\"wq\",\"sj\",\"lmywrkxkkl\"]",
+    "cost": "[908377]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "changed": "[\"s\",\"t\",\"v\",\"w\",\"t\"]",
+    "source": "\"jxcuovx\"",
+    "target": "\"pbsptarnth\"",
+    "original": "[\"hs\",\"b\"]",
+    "cost": "[948062,290384]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "changed": "[\"e\",\"x\",\"d\",\"z\",\"q\",\"n\",\"s\",\"j\",\"s\",\"e\",\"y\",\"u\",\"d\",\"a\",\"f\",\"n\",\"q\",\"m\",\"m\",\"m\",\"v\",\"s\",\"q\",\"d\",\"q\",\"p\",\"f\",\"h\",\"b\",\"y\",\"p\",\"u\",\"e\",\"b\",\"h\",\"i\",\"q\",\"h\",\"n\",\"r\",\"t\",\"y\",\"u\",\"r\",\"x\",\"r\",\"i\",\"m\",\"c\",\"d\",\"t\",\"d\",\"c\",\"h\",\"j\",\"h\",\"c\",\"f\",\"r\",\"r\"]",
+    "source": "\"\"",
+    "target": "\"f\"",
+    "original": "[\"m\",\"s\",\"rwgkenurtdlzzfgffucg\",\"t\",\"b\",\"rdqnzrnwlnodyqthizjx\",\"r\",\"fibcexmasnpliglzbesw\"]",
+    "cost": "[1000000,1000000,1000000,1000000,1000000,1,1,1000000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "changed": "[\"e\",\"b\",\"k\",\"r\",\"s\",\"t\",\"g\",\"n\",\"c\",\"w\",\"x\",\"j\"]",
+    "source": "\"bmho\"",
+    "target": "\"una\"",
+    "original": "[\"ftdci\",\"osuusqo\",\"ayykzcbsl\",\"omyhpcq\",\"w\"]",
+    "cost": "[84886,284771,494683,145920]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "changed": "[\"y\",\"s\",\"r\",\"u\",\"f\",\"j\",\"q\",\"c\",\"s\",\"b\",\"v\",\"q\"]",
+    "source": "\"yys\"",
+    "target": "\"z\"",
+    "original": "[\"svzjxnr\",\"ghmzsshos\",\"ufuwcpzcjk\",\"srpsicdjnzpj\"]",
+    "cost": "[718870,226001,774942]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "changed": "[\"g\",\"c\",\"m\",\"b\",\"n\"]",
+    "source": "\"ttrxgzd\"",
+    "target": "\"jsjae\"",
+    "original": "[\"dwweevp\",\"c\",\"x\",\"iyv\",\"besgganpsy\",\"l\",\"bi\"]",
+    "cost": "[821307,235284,572157,902127]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "changed": "[\"z\",\"z\",\"b\",\"p\",\"g\",\"f\",\"c\",\"s\",\"u\",\"h\"]",
+    "source": "\"nokadxye\"",
+    "target": "\"w\"",
+    "original": "[\"pvgkafk\",\"euncj\",\"ubqqckcloyfn\",\"nmieng\",\"gvogd\",\"wjsn\",\"ygwefmsxasg\"]",
+    "cost": "[869405,355249,81499,595266,446627]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "changed": "[\"g\",\"t\",\"d\",\"e\"]",
+    "source": "\"\"",
+    "target": "\"a\"",
+    "original": "[\"q\"]",
+    "cost": "[70121]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "changed": "[\"f\",\"w\",\"o\",\"z\",\"f\",\"g\",\"o\",\"l\",\"x\",\"i\",\"k\",\"s\"]",
+    "source": "\"iacfbci\"",
+    "target": "\"terzohl\"",
+    "original": "[\"yvymbxdnw\",\"t\",\"vkmau\",\"wodqy\",\"paobs\",\"mpzsw\",\"itfkir\"]",
+    "cost": "[596406,734379,879826,222507,850481,70312,738656]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "changed": "[\"s\",\"z\",\"r\",\"i\",\"p\",\"k\",\"u\",\"s\",\"i\",\"s\",\"r\",\"w\",\"h\",\"x\",\"x\",\"l\",\"j\",\"c\",\"u\",\"u\",\"v\",\"f\",\"m\",\"t\",\"b\",\"l\",\"n\",\"n\",\"n\",\"m\",\"m\",\"a\",\"j\",\"y\",\"r\",\"z\",\"o\",\"e\",\"f\",\"d\",\"l\",\"n\",\"o\",\"t\",\"j\",\"i\",\"x\",\"n\",\"w\",\"w\",\"q\",\"g\",\"b\",\"u\",\"x\",\"z\",\"y\",\"q\",\"j\",\"y\"]",
+    "source": "\"zmryhtao\"",
+    "target": "\"edizhmbbngbmdsipipyittshqeimanfohqgqyhme\"",
+    "original": "[\"lqwsngszzkqbyfahlycw\"]",
+    "cost": "[1]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "changed": "[\"j\",\"l\",\"l\",\"m\",\"z\",\"p\",\"a\",\"y\",\"s\",\"d\",\"t\"]",
+    "source": "\"u\"",
+    "target": "\"ocgtx\"",
+    "original": "[\"urhbcvxmrvbe\",\"rw\",\"qcy\",\"vprbkbjxafur\",\"lfkavc\",\"nwnkfeoaumju\",\"qcwz\"]",
+    "cost": "[652108]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "changed": "[\"t\",\"u\",\"z\",\"x\",\"y\",\"k\"]",
+    "source": "\"shz\"",
+    "target": "\"jpr\"",
+    "original": "[\"pxvxohm\",\"opi\",\"qydyjegcwr\",\"hmcrzgyav\",\"irdzxafxi\"]",
+    "cost": "[866770,166939,178951,286391,528394]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "changed": "[\"q\",\"p\",\"m\"]",
+    "source": "\"kxbcs\"",
+    "target": "\"smrt\"",
+    "original": "[\"pq\",\"oioklfkeh\",\"ptvxkepsrjd\",\"oqyavvnscr\"]",
+    "cost": "[271119]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "changed": "[\"p\",\"i\",\"r\",\"j\",\"r\",\"j\",\"g\",\"f\"]",
+    "source": "\"nk\"",
+    "target": "\"nktshbccm\"",
+    "original": "[\"ywmq\",\"yktwope\",\"npcknc\",\"arrq\",\"noqcteqpsd\"]",
+    "cost": "[905323]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "changed": "[\"g\",\"c\",\"c\",\"n\",\"v\",\"v\",\"k\",\"u\"]",
+    "source": "\"utedoiph\"",
+    "target": "\"ktwngstqmsh\"",
+    "original": "[\"oiqgyxlctk\",\"ws\",\"i\"]",
+    "cost": "[18188,117346]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "changed": "[\"k\",\"v\",\"x\",\"h\",\"g\",\"m\",\"z\",\"f\",\"f\",\"k\",\"q\",\"x\",\"d\",\"j\",\"g\",\"v\",\"o\",\"x\",\"w\",\"u\",\"q\",\"h\",\"r\",\"v\",\"o\",\"s\",\"a\",\"z\",\"p\",\"o\",\"g\",\"v\",\"s\",\"i\",\"t\",\"a\",\"w\",\"k\",\"a\",\"b\",\"h\",\"a\",\"r\",\"y\",\"j\",\"r\",\"a\",\"t\",\"s\",\"t\",\"h\",\"p\",\"f\",\"s\",\"v\",\"b\",\"g\",\"a\",\"k\",\"q\"]",
+    "source": "\"prjfjirw\"",
+    "target": "\"wsnjhzssuldekwgqisaqfshgnadixwictgfgrfem\"",
+    "original": "[\"rotrvkspmaabthfnjxdo\",\"x\",\"tzzgsmkxtlznpdzajaja\",\"buzmbtgemfqacpnxxmpm\",\"x\",\"m\",\"p\",\"q\"]",
+    "cost": "[1,1,1,1,1000000,1,1,1000000]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "changed": "[\"q\",\"k\",\"u\",\"n\",\"o\",\"e\",\"s\",\"n\",\"t\",\"u\",\"e\",\"z\"]",
+    "source": "\"kfipxq\"",
+    "target": "\"ejujxbqdg\"",
+    "original": "[\"tlskjcetv\",\"ptpctyof\",\"fqjzicfrzi\",\"tpbs\",\"jmfhlleb\",\"clycffnuzye\",\"edn\"]",
+    "cost": "[80854,292007,765684,768956,634266,525098,989768]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "changed": "[\"g\",\"k\",\"e\",\"x\",\"q\",\"j\",\"w\"]",
+    "source": "\"sqyhclcr\"",
+    "target": "\"nuuoz\"",
+    "original": "[\"ouu\",\"mwvw\",\"cr\",\"vn\"]",
+    "cost": "[820905]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "changed": "[\"r\"]",
+    "source": "\"\"",
+    "target": "\"r\"",
+    "original": "[\"zlxsqzxpbtlbjblvqxba\",\"lormtxsaompbgzlzbeya\",\"x\",\"h\",\"k\",\"nedhvphyefioqxsnrtxe\",\"yhmflnvdqzomsrinhilw\",\"wkimvtzerpwevcevsdhr\"]",
+    "cost": "[1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "changed": "[\"q\",\"o\",\"f\",\"n\"]",
+    "source": "\"zi\"",
+    "target": "\"qzrxez\"",
+    "original": "[\"tvq\",\"sweqdclzilfc\",\"p\",\"vsfajfuqqlr\",\"bdhsw\",\"mb\"]",
+    "cost": "[232585,387224,675053]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "changed": "[\"d\",\"l\"]",
+    "source": "\"nphlbo\"",
+    "target": "\"cwznpzbjpy\"",
+    "original": "[\"hvk\",\"dsxupkqdxknr\",\"zdfmdyjbucu\",\"gmtagpifcqn\"]",
+    "cost": "[997587,218035]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "changed": "[\"z\",\"c\",\"l\",\"s\",\"x\",\"t\",\"k\"]",
+    "source": "\"jemkodk\"",
+    "target": "\"erafaxuoxfx\"",
+    "original": "[\"vziapbl\"]",
+    "cost": "[226334]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "changed": "[\"l\",\"u\",\"x\",\"c\",\"w\",\"i\",\"k\",\"y\",\"t\"]",
+    "source": "\"jai\"",
+    "target": "\"p\"",
+    "original": "[\"gfztfmgvnhs\",\"gwawfbhohs\",\"qqikdcag\",\"lyjwivxtihf\",\"nbdmtc\",\"y\"]",
+    "cost": "[18860,706502,755087,196102,703895]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "changed": "[\"f\",\"u\",\"t\",\"v\",\"v\",\"j\",\"r\",\"k\"]",
+    "source": "\"hgqwlje\"",
+    "target": "\"iqsop\"",
+    "original": "[\"diw\",\"olbjfvsz\",\"riswkwo\",\"tdk\",\"h\"]",
+    "cost": "[343376,619020,682020,481978]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "changed": "[\"j\",\"t\",\"e\",\"j\",\"n\",\"l\"]",
+    "source": "\"nfhffe\"",
+    "target": "\"mbwtnzuvhpan\"",
+    "original": "[\"mtwnmjyy\",\"qbwelpyur\",\"gfp\",\"loezigk\",\"vssq\",\"cehdyxpja\"]",
+    "cost": "[364439,153647]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "changed": "[\"h\"]",
+    "source": "\"\"",
+    "target": "\"bcbhilukhvlefwrosrxcnbcvewjmczvvhaeituhr\"",
+    "original": "[\"s\",\"i\",\"c\",\"k\",\"gwxuklezsptmlixhttug\",\"d\",\"p\",\"lxxxbyprmyciimyqsknh\"]",
+    "cost": "[1000000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "changed": "[\"m\"]",
+    "source": "\"ag\"",
+    "target": "\"gxjtgn\"",
+    "original": "[\"ulypuc\"]",
+    "cost": "[318596]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "changed": "[\"c\",\"b\",\"r\",\"c\",\"u\",\"m\"]",
+    "source": "\"rbu\"",
+    "target": "\"mww\"",
+    "original": "[\"di\",\"ushkazq\",\"qyraqdvfxxkg\",\"zqwulhl\"]",
+    "cost": "[122944,330558]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "changed": "[\"p\",\"z\",\"h\",\"u\",\"d\",\"l\",\"u\",\"o\",\"e\",\"m\",\"q\",\"m\"]",
+    "source": "\"pvkahh\"",
+    "target": "\"xthgxfzz\"",
+    "original": "[\"jvozhx\",\"lnfgceejerj\",\"xiygxeymvbb\",\"eakzdvs\",\"dpwnve\"]",
+    "cost": "[662176,734495,429925]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "changed": "[\"l\",\"v\",\"q\",\"j\",\"o\",\"y\",\"d\"]",
+    "source": "\"si\"",
+    "target": "\"raggrhf\"",
+    "original": "[\"ufyxavbyiq\",\"hymfxshswbu\",\"fjelxm\",\"xmdj\",\"ew\",\"ylserdaq\"]",
+    "cost": "[256883,387197,579797,432298,355670,940666]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "changed": "[\"u\",\"u\",\"k\",\"s\",\"v\",\"v\",\"z\",\"a\",\"r\",\"z\",\"p\",\"b\",\"j\",\"p\",\"w\",\"g\",\"h\",\"o\",\"z\",\"p\",\"i\",\"u\",\"g\",\"u\",\"m\",\"a\",\"k\",\"j\",\"x\",\"s\",\"b\",\"y\",\"h\",\"x\",\"a\",\"g\",\"u\",\"o\",\"p\",\"l\",\"c\",\"h\",\"s\",\"u\",\"z\",\"b\",\"c\",\"v\",\"b\",\"w\",\"u\",\"j\",\"n\",\"x\",\"a\",\"u\",\"s\",\"t\",\"c\",\"r\"]",
+    "source": "\"\"",
+    "target": "\"dfuffuwckwfropdiybdqlucgsfdhkyqhjucgznxl\"",
+    "original": "[\"g\",\"acowhcndqzofzayuqsxm\",\"b\",\"c\",\"yxiympsttegkkkgtasqq\",\"rorcwpbfpizpwdmsekal\",\"wjjmikvncpvvjxzrzdpw\",\"g\"]",
+    "cost": "[1,1000000,1,1,1000000,1,1000000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "changed": "[\"u\",\"f\",\"c\",\"a\",\"b\",\"v\",\"a\",\"b\",\"u\",\"w\",\"c\"]",
+    "source": "\"\"",
+    "target": "\"moscccmb\"",
+    "original": "[\"woqiag\",\"tugg\",\"paui\",\"sqljpkkbwwoe\",\"ojtshawi\",\"yoopvdgcct\",\"xdjfo\",\"gsxp\"]",
+    "cost": "[215153,78220,109417,682359,985036,244126,821637,127071]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "changed": "[\"h\",\"h\",\"w\",\"n\",\"m\",\"w\",\"j\",\"i\"]",
+    "source": "\"flgb\"",
+    "target": "\"agvyjwlbkk\"",
+    "original": "[\"nyuqu\",\"q\",\"bugetdk\",\"oaipifmz\",\"loibyaath\",\"runolrwp\"]",
+    "cost": "[49754,266749,118463,123800]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "changed": "[\"y\",\"c\",\"e\",\"k\",\"d\",\"u\",\"g\",\"a\",\"q\"]",
+    "source": "\"cwu\"",
+    "target": "\"q\"",
+    "original": "[\"nyk\",\"oagbls\",\"ysq\",\"oyezvry\"]",
+    "cost": "[888819]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "changed": "[\"n\",\"c\",\"t\",\"h\",\"g\",\"e\",\"r\",\"r\",\"s\",\"d\",\"v\",\"w\",\"f\",\"o\",\"k\",\"p\",\"z\",\"i\",\"z\",\"r\",\"i\",\"q\",\"c\",\"v\",\"f\",\"q\",\"t\",\"o\",\"b\",\"r\",\"r\",\"j\",\"g\",\"r\",\"s\",\"w\",\"r\",\"w\",\"x\",\"a\",\"n\",\"q\",\"c\",\"s\",\"h\",\"r\",\"i\",\"t\",\"c\",\"g\",\"w\",\"n\",\"t\",\"l\",\"f\",\"k\",\"f\",\"q\",\"e\",\"f\"]",
+    "source": "\"\"",
+    "target": "\"fnsvhtuiktaozhdhclhbmrndrvmeboxftdxzmjxt\"",
+    "original": "[\"yxhjjgdmtpsxwhjmxzfq\",\"x\",\"k\",\"hkuypdchnmixkbditqwm\",\"c\",\"fupkrrgrmevzwjyqrsbn\",\"t\",\"j\"]",
+    "cost": "[1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "changed": "[\"f\",\"s\",\"c\",\"c\",\"x\",\"y\",\"w\",\"p\"]",
+    "source": "\"m\"",
+    "target": "\"ilnjldigd\"",
+    "original": "[\"qkdpsoc\",\"tdvbnbau\",\"fursndrpxovs\",\"jhfn\",\"rrbsdrhxvpc\",\"idwpivkq\",\"mopytxgmtj\"]",
+    "cost": "[840980,594891,195916,523860,55701,15169]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "changed": "[\"j\",\"l\"]",
+    "source": "\"t\"",
+    "target": "\"rotrhkbag\"",
+    "original": "[\"yfhoslh\",\"hnaic\",\"xeehdfu\",\"sxhfpqpeeo\",\"xdarf\",\"m\",\"fgxcm\"]",
+    "cost": "[207947,523100]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "changed": "[\"o\",\"e\",\"s\",\"f\",\"g\",\"w\",\"n\",\"w\"]",
+    "source": "\"euvsnlya\"",
+    "target": "\"mz\"",
+    "original": "[\"aipzaqnif\",\"dulhifeceopn\",\"bwvkpm\",\"elmma\"]",
+    "cost": "[850767,999439,829675]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "changed": "[\"v\",\"a\",\"p\",\"r\",\"g\",\"e\",\"h\",\"w\",\"b\",\"j\",\"d\"]",
+    "source": "\"\"",
+    "target": "\"ni\"",
+    "original": "[\"vlcdh\",\"uozcblkn\",\"sd\",\"nqogxoid\",\"stthlzwc\",\"hdjhg\"]",
+    "cost": "[692782,538660,798694,536542,166807,853189]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "changed": "[\"p\",\"g\",\"n\"]",
+    "source": "\"apv\"",
+    "target": "\"yjyyh\"",
+    "original": "[\"rtkujyc\",\"xuxl\",\"umqszzo\",\"cjed\",\"djuvtxpvkdmc\",\"oy\"]",
+    "cost": "[472341,102594,325216]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "changed": "[\"c\",\"f\",\"i\",\"n\",\"j\",\"x\",\"k\",\"b\",\"q\",\"k\"]",
+    "source": "\"bfotbog\"",
+    "target": "\"nwfuxxewuzde\"",
+    "original": "[\"tqtpdpv\",\"vvhauxv\",\"jsxbfjkhp\",\"tp\",\"hcez\",\"mcdsxweloprv\",\"yhayijflj\"]",
+    "cost": "[973100,979783,208151,167570]"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Node:\n    __slots__ = [\"children\", \"v\"]\n\n    def __init__(self):\n        self.children: list[Node | None] = [None] * 26\n        self.v = -1\n\n\nclass Solution:\n    def minimum_cost(\n        self,\n        source: str,\n        target: str,\n        original: list[str],\n        changed: list[str],\n        cost: list[int],\n    ) -> int:\n        m = len(cost)\n        g = [[inf] * (m << 1) for _ in range(m << 1)]\n        for i in range(m << 1):\n            g[i][i] = 0\n        root = Node()\n        idx = 0\n\n        def insert(w: str) -> int:\n            node = root\n            for c in w:\n                i = ord(c) - ord(\"a\")\n                if node.children[i] is None:\n                    node.children[i] = Node()\n                node = node.children[i]\n            if node.v < 0:\n                nonlocal idx\n                node.v = idx\n                idx += 1\n            return node.v\n\n        @cache\n        def dfs(i: int) -> int:\n            if i >= len(source):\n                return 0\n            res = dfs(i + 1) if source[i] == target[i] else inf\n            p = q = root\n            for j in range(i, len(source)):\n                p = p.children[ord(source[j]) - ord(\"a\")]\n                q = q.children[ord(target[j]) - ord(\"a\")]\n                if p is None or q is None:\n                    break\n                if p.v < 0 or q.v < 0:\n                    continue\n                res = min(res, dfs(j + 1) + g[p.v][q.v])\n            return res\n\n        for x, y, z in zip(original, changed, cost):\n            x = insert(x)\n            y = insert(y)\n            g[x][y] = min(g[x][y], z)\n        for k in range(idx):\n            for i in range(idx):\n                if g[i][k] >= inf:\n                    continue\n                for j in range(idx):\n                    # g[i][j] = min(g[i][j], g[i][k] + g[k][j])\n                    if g[i][k] + g[k][j] < g[i][j]:\n                        g[i][j] = g[i][k] + g[k][j]\n\n        ans = dfs(0)\n        return -1 if ans >= inf else ans"
+  },
+  "python": {
+   "solution": "class Node:\n    __slots__ = [\"children\", \"v\"]\n\n    def __init__(self):\n        self.children: list[Node | None] = [None] * 26\n        self.v = -1\n\n\nclass Solution:\n    def minimum_cost(\n        self,\n        source: str,\n        target: str,\n        original: list[str],\n        changed: list[str],\n        cost: list[int],\n    ) -> int:\n        m = len(cost)\n        g = [[inf] * (m << 1) for _ in range(m << 1)]\n        for i in range(m << 1):\n            g[i][i] = 0\n        root = Node()\n        idx = 0\n\n        def insert(w: str) -> int:\n            node = root\n            for c in w:\n                i = ord(c) - ord(\"a\")\n                if node.children[i] is None:\n                    node.children[i] = Node()\n                node = node.children[i]\n            if node.v < 0:\n                nonlocal idx\n                node.v = idx\n                idx += 1\n            return node.v\n\n        @cache\n        def dfs(i: int) -> int:\n            if i >= len(source):\n                return 0\n            res = dfs(i + 1) if source[i] == target[i] else inf\n            p = q = root\n            for j in range(i, len(source)):\n                p = p.children[ord(source[j]) - ord(\"a\")]\n                q = q.children[ord(target[j]) - ord(\"a\")]\n                if p is None or q is None:\n                    break\n                if p.v < 0 or q.v < 0:\n                    continue\n                res = min(res, dfs(j + 1) + g[p.v][q.v])\n            return res\n\n        for x, y, z in zip(original, changed, cost):\n            x = insert(x)\n            y = insert(y)\n            g[x][y] = min(g[x][y], z)\n        for k in range(idx):\n            for i in range(idx):\n                if g[i][k] >= inf:\n                    continue\n                for j in range(idx):\n                    # g[i][j] = min(g[i][j], g[i][k] + g[k][j])\n                    if g[i][k] + g[k][j] < g[i][j]:\n                        g[i][j] = g[i][k] + g[k][j]\n\n        ans = dfs(0)\n        return -1 if ans >= inf else ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction minimumCost($source, $target, $original, $changed, $cost) {\n    $m = count($cost);\n    $size = $m << 1;\n    $inf = 1 << 60;\n\n    $g = [];\n    for ($i = 0; $i < $size; $i++) {\n        $g[$i] = array_fill(0, $size, $inf);\n        $g[$i][$i] = 0;\n    }\n\n    $children = [];\n    $v = [];\n    $children[] = array_fill(0, 26, -1);\n    $v[] = -1;\n    $root = 0;\n    $idx = 0;\n\n    $insert = function ($word) use (&$children, &$v, &$idx, $root) {\n        $node = $root;\n        $len = strlen($word);\n        for ($i = 0; $i < $len; $i++) {\n            $c = ord($word[$i]) - 97;\n            $next = $children[$node][$c];\n            if ($next === -1) {\n                $next = count($children);\n                $children[$node][$c] = $next;\n                $children[] = array_fill(0, 26, -1);\n                $v[] = -1;\n            }\n            $node = $next;\n        }\n        if ($v[$node] < 0) {\n            $v[$node] = $idx;\n            $idx++;\n        }\n        return $v[$node];\n    };\n\n    for ($i = 0; $i < $m; $i++) {\n        $x = $insert($original[$i]);\n        $y = $insert($changed[$i]);\n        if ($cost[$i] < $g[$x][$y]) {\n            $g[$x][$y] = $cost[$i];\n        }\n    }\n\n    for ($k = 0; $k < $idx; $k++) {\n        for ($i = 0; $i < $idx; $i++) {\n            if ($g[$i][$k] >= $inf) {\n                continue;\n            }\n            for ($j = 0; $j < $idx; $j++) {\n                $newCost = $g[$i][$k] + $g[$k][$j];\n                if ($newCost < $g[$i][$j]) {\n                    $g[$i][$j] = $newCost;\n                }\n            }\n        }\n    }\n\n    $n = strlen($source);\n    $memo = array_fill(0, $n + 1, -1);\n\n    $dfs = function ($i) use (&$dfs, &$memo, $source, $target, $n, &$children, &$v, &$g, $root, $inf) {\n        if ($i >= $n) {\n            return 0;\n        }\n        if ($memo[$i] !== -1) {\n            return $memo[$i];\n        }\n\n        $res = $source[$i] === $target[$i] ? $dfs($i + 1) : $inf;\n        $p = $root;\n        $q = $root;\n\n        for ($j = $i; $j < $n; $j++) {\n            $p = $children[$p][ord($source[$j]) - 97];\n            $q = $children[$q][ord($target[$j]) - 97];\n            if ($p === -1 || $q === -1) {\n                break;\n            }\n            if ($v[$p] < 0 || $v[$q] < 0) {\n                continue;\n            }\n            $c = $g[$v[$p]][$v[$q]];\n            if ($c < $inf) {\n                $candidate = $c + $dfs($j + 1);\n                if ($candidate < $res) {\n                    $res = $candidate;\n                }\n            }\n        }\n\n        $memo[$i] = $res;\n        return $res;\n    };\n\n    $ans = $dfs(0);\n    return $ans >= $inf ? -1 : $ans;\n}"
+  },
+  "java": {
+   "solution": "class Node {\n    Node[] children = new Node[26];\n    int v = -1;\n}\n\nclass Solution {\n    private final long inf = 1L << 60;\n    private Node root = new Node();\n    private int idx;\n\n    private long[][] g;\n    private char[] s;\n    private char[] t;\n    private Long[] f;\n\n    public long minimumCost(\n        String source, String target, String[] original, String[] changed, int[] cost) {\n        int m = cost.length;\n        g = new long[m << 1][m << 1];\n        s = source.toCharArray();\n        t = target.toCharArray();\n        for (int i = 0; i < g.length; ++i) {\n            Arrays.fill(g[i], inf);\n            g[i][i] = 0;\n        }\n        for (int i = 0; i < m; ++i) {\n            int x = insert(original[i]);\n            int y = insert(changed[i]);\n            g[x][y] = Math.min(g[x][y], cost[i]);\n        }\n        for (int k = 0; k < idx; ++k) {\n            for (int i = 0; i < idx; ++i) {\n                if (g[i][k] >= inf) {\n                    continue;\n                }\n                for (int j = 0; j < idx; ++j) {\n                    g[i][j] = Math.min(g[i][j], g[i][k] + g[k][j]);\n                }\n            }\n        }\n        f = new Long[s.length];\n        long ans = dfs(0);\n        return ans >= inf ? -1 : ans;\n    }\n\n    private int insert(String w) {\n        Node node = root;\n        for (char c : w.toCharArray()) {\n            int i = c - 'a';\n            if (node.children[i] == null) {\n                node.children[i] = new Node();\n            }\n            node = node.children[i];\n        }\n        if (node.v < 0) {\n            node.v = idx++;\n        }\n        return node.v;\n    }\n\n    private long dfs(int i) {\n        if (i >= s.length) {\n            return 0;\n        }\n        if (f[i] != null) {\n            return f[i];\n        }\n        long res = s[i] == t[i] ? dfs(i + 1) : inf;\n        Node p = root, q = root;\n        for (int j = i; j < s.length; ++j) {\n            p = p.children[s[j] - 'a'];\n            q = q.children[t[j] - 'a'];\n            if (p == null || q == null) {\n                break;\n            }\n            if (p.v < 0 || q.v < 0) {\n                continue;\n            }\n            long t = g[p.v][q.v];\n            if (t < inf) {\n                res = Math.min(res, t + dfs(j + 1));\n            }\n        }\n        return f[i] = res;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "class Node {\n    constructor() {\n        this.children = Array(26).fill(null);\n        this.v = -1;\n    }\n}\nfunction minimumCost(source, target, original, changed, cost) {\n    const m = cost.length;\n    const n = source.length;\n    const g = Array.from({ length: m << 1 }, () => Array(m << 1).fill(Infinity));\n    const root = new Node();\n    let idx = 0;\n    const f = Array(n).fill(-1);\n    const insert = (w) => {\n        let node = root;\n        for (const c of w) {\n            const i = c.charCodeAt(0) - 'a'.charCodeAt(0);\n            if (node.children[i] === null) {\n                node.children[i] = new Node();\n            }\n            node = node.children[i];\n        }\n        if (node.v < 0) {\n            node.v = idx++;\n        }\n        return node.v;\n    };\n    const dfs = (i) => {\n        if (i >= n) {\n            return 0;\n        }\n        if (f[i] !== -1) {\n            return f[i];\n        }\n        let res = source[i] === target[i] ? dfs(i + 1) : Infinity;\n        let p = root;\n        let q = root;\n        for (let j = i; j < source.length; ++j) {\n            p = p.children[source[j].charCodeAt(0) - 'a'.charCodeAt(0)];\n            q = q.children[target[j].charCodeAt(0) - 'a'.charCodeAt(0)];\n            if (p === null || q === null) {\n                break;\n            }\n            if (p.v < 0 || q.v < 0) {\n                continue;\n            }\n            const t = g[p.v][q.v];\n            res = Math.min(res, t + dfs(j + 1));\n        }\n        return (f[i] = res);\n    };\n    for (let i = 0; i < m; ++i) {\n        const x = insert(original[i]);\n        const y = insert(changed[i]);\n        g[x][y] = Math.min(g[x][y], cost[i]);\n    }\n    for (let k = 0; k < idx; ++k) {\n        for (let i = 0; i < idx; ++i) {\n            if (g[i][k] >= Infinity) {\n                continue;\n            }\n            for (let j = 0; j < idx; ++j) {\n                g[i][j] = Math.min(g[i][j], g[i][k] + g[k][j]);\n            }\n        }\n    }\n    const ans = dfs(0);\n    return ans >= Infinity ? -1 : ans;\n}"
+  },
+  "c": {
+   "solution": "typedef struct TrieNode {\n    struct TrieNode* children[26];\n    int v;\n} TrieNode;\n\nstatic TrieNode* new_node(void) {\n    TrieNode* node = (TrieNode*)calloc(1, sizeof(TrieNode));\n    node->v = -1;\n    return node;\n}\n\nstatic int trie_insert(TrieNode* root, const char* w, int* idx) {\n    TrieNode* node = root;\n    for (int k = 0; w[k]; ++k) {\n        int c = w[k] - 'a';\n        if (!node->children[c]) {\n            node->children[c] = new_node();\n        }\n        node = node->children[c];\n    }\n    if (node->v < 0) {\n        node->v = (*idx)++;\n    }\n    return node->v;\n}\n\nstatic void free_trie(TrieNode* node) {\n    if (!node) return;\n    for (int i = 0; i < 26; ++i) {\n        free_trie(node->children[i]);\n    }\n    free(node);\n}\n\nstatic long long dfs_cost(\n    int i,\n    int n,\n    const char* source,\n    const char* target,\n    TrieNode* root,\n    long long* g,\n    int maxNodes,\n    long long* memo,\n    long long inf\n) {\n    if (i >= n) return 0;\n    if (memo[i] != -1) return memo[i];\n\n    long long res = (source[i] == target[i]) ? dfs_cost(i + 1, n, source, target, root, g, maxNodes, memo, inf) : inf;\n    TrieNode* p = root;\n    TrieNode* q = root;\n    for (int j = i; j < n; ++j) {\n        p = p->children[source[j] - 'a'];\n        q = q->children[target[j] - 'a'];\n        if (!p || !q) break;\n        if (p->v < 0 || q->v < 0) continue;\n        long long edge = g[(long long)p->v * maxNodes + q->v];\n        if (edge < inf) {\n            long long nxt = dfs_cost(j + 1, n, source, target, root, g, maxNodes, memo, inf);\n            if (nxt < inf && edge + nxt < res) {\n                res = edge + nxt;\n            }\n        }\n    }\n    memo[i] = res;\n    return res;\n}\n\nint minimumCost(char* source, char* target, char** original, int originalSize, char** changed, int changedSize, int* cost, int costSize) {\n    (void)originalSize;\n    (void)changedSize;\n    int n = (int)strlen(source);\n    int m = costSize;\n    int maxNodes = m * 2;\n    const long long inf = 1LL << 60;\n\n    long long* g = (long long*)malloc((size_t)maxNodes * (size_t)maxNodes * sizeof(long long));\n    for (int i = 0; i < maxNodes; ++i) {\n        for (int j = 0; j < maxNodes; ++j) {\n            g[(long long)i * maxNodes + j] = (i == j) ? 0 : inf;\n        }\n    }\n\n    TrieNode* root = new_node();\n    int idx = 0;\n    for (int i = 0; i < m; ++i) {\n        int x = trie_insert(root, original[i], &idx);\n        int y = trie_insert(root, changed[i], &idx);\n        long long c = cost[i];\n        if (c < g[(long long)x * maxNodes + y]) {\n            g[(long long)x * maxNodes + y] = c;\n        }\n    }\n\n    for (int k = 0; k < idx; ++k) {\n        for (int i = 0; i < idx; ++i) {\n            long long ik = g[(long long)i * maxNodes + k];\n            if (ik >= inf) continue;\n            for (int j = 0; j < idx; ++j) {\n                long long kj = g[(long long)k * maxNodes + j];\n                if (kj < inf && ik + kj < g[(long long)i * maxNodes + j]) {\n                    g[(long long)i * maxNodes + j] = ik + kj;\n                }\n            }\n        }\n    }\n\n    long long* memo = (long long*)malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; ++i) memo[i] = -1;\n\n    long long ans = dfs_cost(0, n, source, target, root, g, maxNodes, memo, inf);\n\n    free(memo);\n    free_trie(root);\n    free(g);\n\n    return ans >= inf ? -1 : (int)ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    class Node {\n        var children: [Node?]\n        var v: Int\n        init() {\n            children = Array(repeating: nil, count: 26)\n            v = -1\n        }\n    }\n\n    func minimumCost(_ source: String, _ target: String, _ original: [String], _ changed: [String], _ cost: [Int]) -> Int {\n        let s = Array(source)\n        let t = Array(target)\n        let n = s.count\n        let m = cost.count\n        let inf = Int.max / 2\n\n        var root = Node()\n        var idx = 0\n\n        func insert(_ w: [Character]) -> Int {\n            var node = root\n            for c in w {\n                let ci = Int(c.asciiValue! - Character(\"a\").asciiValue!)\n                if node.children[ci] == nil {\n                    node.children[ci] = Node()\n                }\n                node = node.children[ci]!\n            }\n            if node.v < 0 {\n                node.v = idx\n                idx += 1\n            }\n            return node.v\n        }\n\n        var g = Array(repeating: Array(repeating: inf, count: 2 * m), count: 2 * m)\n        for i in 0..<(2 * m) {\n            g[i][i] = 0\n        }\n\n        for i in 0..<m {\n            let x = insert(Array(original[i]))\n            let y = insert(Array(changed[i]))\n            g[x][y] = min(g[x][y], cost[i])\n        }\n\n        for k in 0..<idx {\n            for i in 0..<idx {\n                if g[i][k] >= inf { continue }\n                for j in 0..<idx {\n                    if g[i][k] + g[k][j] < g[i][j] {\n                        g[i][j] = g[i][k] + g[k][j]\n                    }\n                }\n            }\n        }\n\n        var memo = Array(repeating: -1, count: n)\n\n        func dfs(_ i: Int) -> Int {\n            if i >= n { return 0 }\n            if memo[i] >= 0 { return memo[i] }\n\n            var res = s[i] == t[i] ? dfs(i + 1) : inf\n            var p = root\n            var q = root\n            for j in i..<n {\n                let pi = Int(s[j].asciiValue! - Character(\"a\").asciiValue!)\n                let qi = Int(t[j].asciiValue! - Character(\"a\").asciiValue!)\n                if let pn = p.children[pi] {\n                    p = pn\n                } else {\n                    break\n                }\n                if let qn = q.children[qi] {\n                    q = qn\n                } else {\n                    break\n                }\n                if p.v < 0 || q.v < 0 { continue }\n                let c = g[p.v][q.v]\n                if c < inf {\n                    res = min(res, c + dfs(j + 1))\n                }\n            }\n            memo[i] = res\n            return res\n        }\n\n        let ans = dfs(0)\n        return ans >= inf ? -1 : ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Node {\n    val children = arrayOfNulls<Node>(26)\n    var v = -1\n}\n\nclass Solution {\n    private val inf = Long.MAX_VALUE / 2\n    private val root = Node()\n    private var idx = 0\n    private lateinit var g: Array<LongArray>\n    private lateinit var s: CharArray\n    private lateinit var t: CharArray\n    private lateinit var f: Array<Long?>\n\n    fun minimumCost(\n        source: String,\n        target: String,\n        original: List<String>,\n        changed: List<String>,\n        cost: List<Int>\n    ): Int {\n        val m = cost.size\n        g = Array(m * 2) { LongArray(m * 2) { inf } }\n        s = source.toCharArray()\n        t = target.toCharArray()\n        for (i in 0 until g.size) {\n            g[i][i] = 0\n        }\n        for (i in 0 until m) {\n            val x = insert(original[i])\n            val y = insert(changed[i])\n            if (cost[i].toLong() < g[x][y]) {\n                g[x][y] = cost[i].toLong()\n            }\n        }\n        for (k in 0 until idx) {\n            for (i in 0 until idx) {\n                if (g[i][k] >= inf) continue\n                for (j in 0 until idx) {\n                    if (g[i][k] + g[k][j] < g[i][j]) {\n                        g[i][j] = g[i][k] + g[k][j]\n                    }\n                }\n            }\n        }\n        f = arrayOfNulls(s.size)\n        val ans = dfs(0)\n        if (ans >= inf) return -1 else ans.toInt()\n    }\n\n    private fun insert(w: String): Int {\n        var node = root\n        for (c in w) {\n            val i = c - 'a'\n            if (node.children[i] == null) {\n                node.children[i] = Node()\n            }\n            node = node.children[i]!!\n        }\n        if (node.v < 0) {\n            node.v = idx++\n        }\n        return node.v\n    }\n\n    private fun dfs(i: Int): Long {\n        if (i >= s.size) return 0\n        f[i]?.let { return it }\n        var res = if (s[i] == t[i]) dfs(i + 1) else inf\n        var p = root\n        var q = root\n        for (j in i until s.size) {\n            p = p.children[s[j] - 'a'] ?: break\n            q = q.children[t[j] - 'a'] ?: break\n            if (p.v < 0 || q.v < 0) continue\n            val cost = g[p.v][q.v]\n            if (cost < inf) {\n                val candidate = cost + dfs(j + 1)\n                if (candidate < res) {\n                    res = candidate\n                }\n            }\n        }\n        f[i] = res\n        return res\n    }\n}"
+  }
+ },
+ "tags": [
+  "Graph",
+  "Trie",
+  "Array",
+  "String",
+  "Dynamic Programming",
+  "Shortest Path"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-cost-to-convert-string-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= source.length == target.length <= 1000",
+  "source, target consist only of lowercase English characters.",
+  "1 <= cost.length == original.length == changed.length <= 100",
+  "1 <= original[i].length == changed[i].length <= source.length",
+  "original[i], changed[i] consist only of lowercase English characters.",
+  "original[i] != changed[i]",
+  "1 <= cost[i] <= 10^6"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "id": 2224,
+ "slug": "minimum-number-of-operations-to-convert-time",
+ "title": "Minimum Number of Operations to Convert Time",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Easy",
+ "description": "You are given two strings `current` and `correct` representing two **24-hour times**.\n\n24-hour times are formatted as `\"HH:MM\"`, where `HH` is between `00` and `23`, and `MM` is between `00` and `59`. The earliest 24-hour time is `00:00`, and the latest is `23:59`.\n\nIn one operation you can increase the time `current` by `1`, `5`, `15`, or `60` minutes. You can perform this operation **any** number of times.\n\nReturn *the **minimum number of operations** needed to convert*`current`*to*`correct`.\n\n**Constraints:**\n\n- `current` and `correct` are in the format `\"HH:MM\"`\n- `current <= correct`",
+ "examples": [
+  {
+   "input": "current = \"02:30\", correct = \"04:35\"",
+   "output": "3",
+   "explanation": "We can convert current to correct in 3 operations as follows: - Add 60 minutes to current. current becomes \"03:30\". - Add 60 minutes to current. current becomes \"04:30\". - Add 5 minutes to current. current becomes \"04:35\". It can be proven that it is not possible to convert current to correct in fewer than 3 operations."
+  },
+  {
+   "input": "current = \"11:00\", correct = \"11:01\"",
+   "output": "1",
+   "explanation": "We only have to add one minute to current, so the minimum number of operations needed is 1."
+  }
+ ],
+ "functionName": "convertTime",
+ "params": [
+  {
+   "name": "current",
+   "type": "str"
+  },
+  {
+   "name": "correct",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "current": "\"02:30\"",
+    "correct": "\"04:35\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "current": "\"11:00\"",
+    "correct": "\"11:01\""
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def convert_time(self, current: str, correct: str) -> int:\n        a = int(current[:2]) * 60 + int(current[3:])\n        b = int(correct[:2]) * 60 + int(correct[3:])\n        ans, d = 0, b - a\n        for i in [60, 15, 5, 1]:\n            ans += d // i\n            d %= i\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def convert_time(self, current: str, correct: str) -> int:\n        a = int(current[:2]) * 60 + int(current[3:])\n        b = int(correct[:2]) * 60 + int(correct[3:])\n        ans, d = 0, b - a\n        for i in [60, 15, 5, 1]:\n            ans += d // i\n            d %= i\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int convertTime(String current, String correct) {\n        int a = Integer.parseInt(current.substring(0, 2)) * 60\n            + Integer.parseInt(current.substring(3));\n        int b = Integer.parseInt(correct.substring(0, 2)) * 60\n            + Integer.parseInt(correct.substring(3));\n        int ans = 0, d = b - a;\n        for (int i : Arrays.asList(60, 15, 5, 1)) {\n            ans += d / i;\n            d %= i;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int convertTime(string current, string correct) {\n        int a = stoi(current.substr(0, 2)) * 60 + stoi(current.substr(3, 2));\n        int b = stoi(correct.substr(0, 2)) * 60 + stoi(correct.substr(3, 2));\n        int ans = 0, d = b - a;\n        vector<int> inc = {60, 15, 5, 1};\n        for (int i : inc) {\n            ans += d / i;\n            d %= i;\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func convertTime(current string, correct string) int {\n\tparse := func(s string) int {\n\t\th := int(s[0]-'0')*10 + int(s[1]-'0')\n\t\tm := int(s[3]-'0')*10 + int(s[4]-'0')\n\t\treturn h*60 + m\n\t}\n\ta, b := parse(current), parse(correct)\n\tans, d := 0, b-a\n\tfor _, i := range []int{60, 15, 5, 1} {\n\t\tans += d / i\n\t\td %= i\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn convert_time(current: String, correct: String) -> i32 {\n        let cur_bytes = current.as_bytes();\n        let cor_bytes = correct.as_bytes();\n\n        let a = (cur_bytes[0] - b'0') as i32 * 10 * 60\n            + (cur_bytes[1] - b'0') as i32 * 60\n            + (cur_bytes[3] - b'0') as i32 * 10\n            + (cur_bytes[4] - b'0') as i32;\n        let b = (cor_bytes[0] - b'0') as i32 * 10 * 60\n            + (cor_bytes[1] - b'0') as i32 * 60\n            + (cor_bytes[3] - b'0') as i32 * 10\n            + (cor_bytes[4] - b'0') as i32;\n\n        let mut ans = 0;\n        let mut d = b - a;\n        for i in [60, 15, 5, 1] {\n            ans += d / i;\n            d %= i;\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction convertTime($current, $correct) {\n    $a = intval(substr($current, 0, 2)) * 60 + intval(substr($current, 3));\n    $b = intval(substr($correct, 0, 2)) * 60 + intval(substr($correct, 3));\n    $ans = 0;\n    $d = $b - $a;\n    foreach ([60, 15, 5, 1] as $i) {\n        $ans += intdiv($d, $i);\n        $d %= $i;\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def convert_time(current, correct)\n  a = current[0, 2].to_i * 60 + current[3, 2].to_i\n  b = correct[0, 2].to_i * 60 + correct[3, 2].to_i\n  ans = 0\n  d = b - a\n  [60, 15, 5, 1].each do |i|\n    ans += d / i\n    d %= i\n  end\n  ans\nend"
+  },
+  "c": {
+   "solution": "int convertTime(char* current, char* correct) {\n    long long a = ((long long)(current[0] - '0') * 10 + (current[1] - '0')) * 60\n                + ((long long)(current[3] - '0') * 10 + (current[4] - '0'));\n    long long b = ((long long)(correct[0] - '0') * 10 + (correct[1] - '0')) * 60\n                + ((long long)(correct[3] - '0') * 10 + (correct[4] - '0'));\n    long long ans = 0;\n    long long d = b - a;\n    int ops[4] = {60, 15, 5, 1};\n    for (int i = 0; i < 4; i++) {\n        ans += d / ops[i];\n        d %= ops[i];\n    }\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var convertTime = function(current, correct) {\n    const a = Number(current.slice(0, 2)) * 60 + Number(current.slice(3));\n    const b = Number(correct.slice(0, 2)) * 60 + Number(correct.slice(3));\n    let ans = 0;\n    let d = b - a;\n    for (const step of [60, 15, 5, 1]) {\n        ans += Math.floor(d / step);\n        d %= step;\n    }\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun convertTime(current: String, correct: String): Int {\n        val a = current.substring(0, 2).toInt() * 60 + current.substring(3).toInt()\n        val b = correct.substring(0, 2).toInt() * 60 + correct.substring(3).toInt()\n        var ans = 0\n        var d = b - a\n        for (i in listOf(60, 15, 5, 1)) {\n            ans += d / i\n            d %= i\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func convertTime(current: String, correct: String) -> Int {\n        let a = Int(String(current[current.index(current.startIndex, offsetBy: 0)...current.index(current.startIndex, offsetBy: 1)]))! * 60\n            + Int(String(current[current.index(current.startIndex, offsetBy: 3)...]))!\n        let b = Int(String(correct[correct.index(correct.startIndex, offsetBy: 0)...correct.index(correct.startIndex, offsetBy: 1)]))! * 60\n            + Int(String(correct[correct.index(correct.startIndex, offsetBy: 3)...]))!\n        var ans = 0, d = b - a\n        for i in [60, 15, 5, 1] {\n            ans += d / i\n            d %= i\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-number-of-operations-to-convert-time",
+ "premium": false,
+ "constraints": [
+  "current and correct are in the format \"HH:MM\"",
+  "current <= correct"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

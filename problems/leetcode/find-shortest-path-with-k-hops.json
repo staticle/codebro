@@ -1,0 +1,146 @@
+{
+ "id": 2714,
+ "slug": "find-shortest-path-with-k-hops",
+ "title": "Find Shortest Path with K Hops",
+ "group": "leetcode",
+ "companies": [
+  "Goldman Sachs"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a positive integer `n` which is the number of nodes of a **0-indexed undirected weighted connected** graph and a **0-indexed** **2D array** `edges` where `edges[i] = [u_i, v_i, w_i]` indicates that there is an edge between nodes `u_i` and `v_i` with weight `w_i`.\n\nYou are also given two nodes `s` and `d`, and a positive integer `k`, your task is to find the **shortest** path from `s` to `d`, but you can hop over ** at most** `k` edges. In other words, make the weight of ** at most** `k` edges `0` and then find the ** shortest** path from `s` to `d`.\n\nReturn *the length of the **shortest** path from*`s`*to*`d`*with the given condition*.\n\n**Constraints:**\n\n- `2 <= n <= 500`\n- `n - 1 <= edges.length <= min(10^4, n * (n - 1) / 2)`\n- `edges[i].length = 3`\n- `0 <= edges[i][0], edges[i][1] <= n - 1`\n- `1 <= edges[i][2] <= 10^6`\n- `0 <= s, d, k <= n - 1`\n- `s != d`\n- The input is generated such that the graph is **connected** and has ** no** ** repeated edges** or ** self-loops**",
+ "examples": [
+  {
+   "input": "n = 4, edges = [[0,1,4],[0,2,2],[2,3,6]], s = 1, d = 3, k = 2",
+   "output": "2",
+   "explanation": "In this example there is only one path from node 1 (the green node) to node 3 (the red node), which is (1->0->2->3) and the length of it is 4 + 2 + 6 = 12. Now we can make weight of two edges 0, we make weight of the blue edges 0, then we have 0 + 2 + 0 = 2. It can be shown that 2 is the minimum length of a path we can achieve with the given condition."
+  },
+  {
+   "input": "n = 7, edges = [[3,1,9],[3,2,4],[4,0,9],[0,5,6],[3,6,2],[6,0,4],[1,2,4]], s = 4, d = 1, k = 2",
+   "output": "6",
+   "explanation": "In this example there are 2 paths from node 4 (the green node) to node 1 (the red node), which are (4->0->6->3->2->1) and (4->0->6->3->1). The first one has the length 9 + 4 + 2 + 4 + 4 = 23, and the second one has the length 9 + 4 + 2 + 9 = 24. Now if we make weight of the blue edges 0, we get the shortest path with the length 0 + 4 + 2 + 0 = 6. It can be shown that 6 is the minimum length of a path we can achieve with the given condition."
+  },
+  {
+   "input": "n = 5, edges = [[0,4,2],[0,1,3],[0,2,1],[2,1,4],[1,3,4],[3,4,7]], s = 2, d = 3, k = 1",
+   "output": "3",
+   "explanation": "In this example there are 4 paths from node 2 (the green node) to node 3 (the red node), which are (2->1->3), (2->0->1->3), (2->1->0->4->3) and (2->0->4->3). The first two have the length 4 + 4 = 1 + 3 + 4 = 8, the third one has the length 4 + 3 + 2 + 7 = 16 and the last one has the length 1 + 2 + 7 = 10. Now if we make weight of the blue edge 0, we get the shortest path with the length 1 + 2 + 0 = 3. It can be shown that 3 is the minimum length of a path we can achieve with the given condition."
+  }
+ ],
+ "functionName": "shortestPathWithHops",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "s",
+   "type": "int"
+  },
+  {
+   "name": "d",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "4",
+    "edges": "[[0,1,4],[0,2,2],[2,3,6]]",
+    "s": "1",
+    "d": "3",
+    "k": "2"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "7",
+    "edges": "[[3,1,9],[3,2,4],[4,0,9],[0,5,6],[3,6,2],[6,0,4],[1,2,4]]",
+    "s": "4",
+    "d": "1",
+    "k": "2"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "5",
+    "edges": "[[0,4,2],[0,1,3],[0,2,1],[2,1,4],[1,3,4],[3,4,7]]",
+    "s": "2",
+    "d": "3",
+    "k": "1"
+   },
+   "expected": "3"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "class Solution {\n    public int shortestPathWithHops(int n, int[][] edges, int s, int d, int k) {\n        List<int[]>[] g = new List[n];\n        Arrays.setAll(g, i -> new ArrayList<>());\n        for (int[] e : edges) {\n            int u = e[0], v = e[1], w = e[2];\n            g[u].add(new int[] {v, w});\n            g[v].add(new int[] {u, w});\n        }\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n        pq.offer(new int[] {0, s, 0});\n        int[][] dist = new int[n][k + 1];\n        final int inf = 1 << 30;\n        for (int[] e : dist) {\n            Arrays.fill(e, inf);\n        }\n        dist[s][0] = 0;\n        while (!pq.isEmpty()) {\n            int[] p = pq.poll();\n            int dis = p[0], u = p[1], t = p[2];\n            for (int[] e : g[u]) {\n                int v = e[0], w = e[1];\n                if (t + 1 <= k && dist[v][t + 1] > dis) {\n                    dist[v][t + 1] = dis;\n                    pq.offer(new int[] {dis, v, t + 1});\n                }\n                if (dist[v][t] > dis + w) {\n                    dist[v][t] = dis + w;\n                    pq.offer(new int[] {dis + w, v, t});\n                }\n            }\n        }\n        int ans = inf;\n        for (int i = 0; i <= k; ++i) {\n            ans = Math.min(ans, dist[d][i]);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int shortestPathWithHops(int n, vector<vector<int>>& edges, int s, int d, int k) {\n        vector<pair<int, int>> g[n];\n        for (auto& e : edges) {\n            int u = e[0], v = e[1], w = e[2];\n            g[u].emplace_back(v, w);\n            g[v].emplace_back(u, w);\n        }\n        priority_queue<tuple<int, int, int>, vector<tuple<int, int, int>>, greater<tuple<int, int, int>>> pq;\n        pq.emplace(0, s, 0);\n        int dist[n][k + 1];\n        memset(dist, 0x3f, sizeof(dist));\n        dist[s][0] = 0;\n        while (!pq.empty()) {\n            auto [dis, u, t] = pq.top();\n            pq.pop();\n            for (auto [v, w] : g[u]) {\n                if (t + 1 <= k && dist[v][t + 1] > dis) {\n                    dist[v][t + 1] = dis;\n                    pq.emplace(dis, v, t + 1);\n                }\n                if (dist[v][t] > dis + w) {\n                    dist[v][t] = dis + w;\n                    pq.emplace(dis + w, v, t);\n                }\n            }\n        }\n        return *min_element(dist[d], dist[d] + k + 1);\n    }\n};"
+  },
+  "go": {
+   "solution": "func shortestPathWithHops(n int, edges [][]int, s int, d int, k int) int {\n\tg := make([][][2]int, n)\n\tfor _, e := range edges {\n\t\tu, v, w := e[0], e[1], e[2]\n\t\tg[u] = append(g[u], [2]int{v, w})\n\t\tg[v] = append(g[v], [2]int{u, w})\n\t}\n\tpq := hp{{0, s, 0}}\n\tdist := make([][]int, n)\n\tfor i := range dist {\n\t\tdist[i] = make([]int, k+1)\n\t\tfor j := range dist[i] {\n\t\t\tdist[i][j] = math.MaxInt32\n\t\t}\n\t}\n\tdist[s][0] = 0\n\tfor len(pq) > 0 {\n\t\tp := heap.Pop(&pq).(tuple)\n\t\tdis, u, t := p.dis, p.u, p.t\n\t\tfor _, e := range g[u] {\n\t\t\tv, w := e[0], e[1]\n\t\t\tif t+1 <= k && dist[v][t+1] > dis {\n\t\t\t\tdist[v][t+1] = dis\n\t\t\t\theap.Push(&pq, tuple{dis, v, t + 1})\n\t\t\t}\n\t\t\tif dist[v][t] > dis+w {\n\t\t\t\tdist[v][t] = dis + w\n\t\t\t\theap.Push(&pq, tuple{dis + w, v, t})\n\t\t\t}\n\t\t}\n\t}\n\treturn slices.Min(dist[d])\n}\n\ntype tuple struct{ dis, u, t int }\ntype hp []tuple\n\nfunc (h hp) Len() int           { return len(h) }\nfunc (h hp) Less(i, j int) bool { return h[i].dis < h[j].dis }\nfunc (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }\nfunc (h *hp) Push(v any)        { *h = append(*h, v.(tuple)) }\nfunc (h *hp) Pop() any          { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn shortest_path_with_hops(\n        n: i32,\n        edges: Vec<Vec<i32>>,\n        s: i32,\n        d: i32,\n        k: i32,\n    ) -> i32 {\n        let n = n as usize;\n        let s = s as usize;\n        let d = d as usize;\n        let k = k as usize;\n\n        let mut g = vec![Vec::<(usize, i64)>::new(); n];\n        for e in edges {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            let w = e[2] as i64;\n            g[u].push((v, w));\n            g[v].push((u, w));\n        }\n\n        let inf = i64::MAX / 4;\n        let mut dist = vec![vec![inf; k + 1]; n];\n        dist[s][0] = 0;\n\n        let mut pq = BinaryHeap::new();\n        pq.push(Reverse((0_i64, s, 0_usize)));\n\n        while let Some(Reverse((dis, u, t))) = pq.pop() {\n            for &(v, w) in &g[u] {\n                if t + 1 <= k && dist[v][t + 1] > dis {\n                    dist[v][t + 1] = dis;\n                    pq.push(Reverse((dis, v, t + 1)));\n                }\n                if dist[v][t] > dis + w {\n                    dist[v][t] = dis + w;\n                    pq.push(Reverse((dis + w, v, t)));\n                }\n            }\n        }\n\n        let mut ans = inf;\n        for i in 0..=k {\n            ans = ans.min(dist[d][i]);\n        }\n        ans as i32\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def shortest_path_with_hops(\n        self, n: int, edges: list[list[int]], s: int, d: int, k: int\n    ) -> int:\n        g = [[] for _ in range(n)]\n        for u, v, w in edges:\n            g[u].append((v, w))\n            g[v].append((u, w))\n        dist = [[inf] * (k + 1) for _ in range(n)]\n        dist[s][0] = 0\n        pq = [(0, s, 0)]\n        while pq:\n            dis, u, t = heappop(pq)\n            for v, w in g[u]:\n                if t + 1 <= k and dist[v][t + 1] > dis:\n                    dist[v][t + 1] = dis\n                    heappush(pq, (dis, v, t + 1))\n                if dist[v][t] > dis + w:\n                    dist[v][t] = dis + w\n                    heappush(pq, (dis + w, v, t))\n        return int(min(dist[d]))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def shortest_path_with_hops(\n        self, n: int, edges: list[list[int]], s: int, d: int, k: int\n    ) -> int:\n        g = [[] for _ in range(n)]\n        for u, v, w in edges:\n            g[u].append((v, w))\n            g[v].append((u, w))\n        dist = [[inf] * (k + 1) for _ in range(n)]\n        dist[s][0] = 0\n        pq = [(0, s, 0)]\n        while pq:\n            dis, u, t = heappop(pq)\n            for v, w in g[u]:\n                if t + 1 <= k and dist[v][t + 1] > dis:\n                    dist[v][t + 1] = dis\n                    heappush(pq, (dis, v, t + 1))\n                if dist[v][t] > dis + w:\n                    dist[v][t] = dis + w\n                    heappush(pq, (dis + w, v, t))\n        return int(min(dist[d]))"
+  },
+  "php": {
+   "solution": "<?php\nfunction shortestPathWithHops($n, $edges, $s, $d, $k) {\n    $g = array_fill(0, $n, []);\n    foreach ($edges as $e) {\n        $u = $e[0];\n        $v = $e[1];\n        $w = $e[2];\n        $g[$u][] = [$v, $w];\n        $g[$v][] = [$u, $w];\n    }\n\n    $inf = 1 << 30;\n    $dist = [];\n    for ($i = 0; $i < $n; $i++) {\n        $dist[$i] = array_fill(0, $k + 1, $inf);\n    }\n    $dist[$s][0] = 0;\n\n    $pq = new SplPriorityQueue();\n    $pq->setExtractFlags(SplPriorityQueue::EXTR_BOTH);\n    $pq->insert([0, $s, 0], 0);\n\n    while (!$pq->isEmpty()) {\n        $item = $pq->extract();\n        $p = $item['data'];\n        $dis = $p[0];\n        $u = $p[1];\n        $t = $p[2];\n\n        if ($dis > $dist[$u][$t]) {\n            continue;\n        }\n\n        foreach ($g[$u] as $edge) {\n            $v = $edge[0];\n            $w = $edge[1];\n\n            if ($t + 1 <= $k && $dist[$v][$t + 1] > $dis) {\n                $dist[$v][$t + 1] = $dis;\n                $pq->insert([$dis, $v, $t + 1], -$dis);\n            }\n            if ($dist[$v][$t] > $dis + $w) {\n                $dist[$v][$t] = $dis + $w;\n                $pq->insert([$dis + $w, $v, $t], -($dis + $w));\n            }\n        }\n    }\n\n    $ans = $inf;\n    for ($i = 0; $i <= $k; $i++) {\n        if ($dist[$d][$i] < $ans) {\n            $ans = $dist[$d][$i];\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def shortest_path_with_hops(n, edges, s, d, k)\n  g = Array.new(n) { [] }\n  edges.each do |e|\n    u = e[0]\n    v = e[1]\n    w = e[2]\n    g[u] << [v, w]\n    g[v] << [u, w]\n  end\n\n  inf = 1 << 60\n  dist = Array.new(n) { Array.new(k + 1, inf) }\n  dist[s][0] = 0\n\n  pq = [[0, s, 0]]\n  until pq.empty?\n    dis, u, t = pq.shift\n    next if dis > dist[u][t]\n\n    g[u].each do |v, w|\n      if t + 1 <= k && dist[v][t + 1] > dis\n        dist[v][t + 1] = dis\n        pq << [dis, v, t + 1]\n        pq.sort_by! { |x| x[0] }\n      end\n      if dist[v][t] > dis + w\n        dist[v][t] = dis + w\n        pq << [dis + w, v, t]\n        pq.sort_by! { |x| x[0] }\n      end\n    end\n  end\n\n  ans = inf\n  (0..k).each do |i|\n    ans = [ans, dist[d][i]].min\n  end\n  ans\nend"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int to;\n    int w;\n} Edge;\n\ntypedef struct {\n    long long dis;\n    int u;\n    int t;\n} HeapNode;\n\nint shortestPathWithHops(int n, int** edges, int edgesSize, int* edgesColSize, int s, int d, int k) {\n    (void)edgesColSize;\n    int* deg = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < edgesSize; ++i) {\n        int u = edges[i][0];\n        int v = edges[i][1];\n        deg[u]++;\n        deg[v]++;\n    }\n\n    Edge** adj = (Edge**)malloc((size_t)n * sizeof(Edge*));\n    int* curDeg = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        adj[i] = deg[i] > 0 ? (Edge*)malloc((size_t)deg[i] * sizeof(Edge)) : NULL;\n    }\n\n    for (int i = 0; i < edgesSize; ++i) {\n        int u = edges[i][0];\n        int v = edges[i][1];\n        int w = edges[i][2];\n        adj[u][curDeg[u]].to = v;\n        adj[u][curDeg[u]].w = w;\n        curDeg[u]++;\n        adj[v][curDeg[v]].to = u;\n        adj[v][curDeg[v]].w = w;\n        curDeg[v]++;\n    }\n\n    const long long INF = (long long)4e18;\n    int cols = k + 1;\n    long long* dist = (long long*)malloc((size_t)n * (size_t)cols * sizeof(long long));\n    for (int i = 0; i < n * cols; ++i) {\n        dist[i] = INF;\n    }\n    dist[s * cols + 0] = 0;\n\n    int cap = edgesSize * 2 * cols + 16;\n    if (cap < 64) cap = 64;\n    HeapNode* heap = (HeapNode*)malloc((size_t)cap * sizeof(HeapNode));\n    int heapSize = 0;\n\n    heap[heapSize++] = (HeapNode){0, s, 0};\n\n    while (heapSize > 0) {\n        HeapNode top = heap[0];\n        heapSize--;\n        if (heapSize > 0) {\n            HeapNode last = heap[heapSize];\n            int idx = 0;\n            while (1) {\n                int left = idx * 2 + 1;\n                int right = left + 1;\n                int smallest = idx;\n                if (left < heapSize && heap[left].dis < heap[smallest].dis) {\n                    smallest = left;\n                }\n                if (right < heapSize && heap[right].dis < heap[smallest].dis) {\n                    smallest = right;\n                }\n                if (smallest == idx) break;\n                heap[idx] = heap[smallest];\n                idx = smallest;\n            }\n            heap[idx] = last;\n        }\n\n        long long dis = top.dis;\n        int u = top.u;\n        int t = top.t;\n\n        if (dis > dist[u * cols + t]) {\n            continue;\n        }\n\n        for (int i = 0; i < deg[u]; ++i) {\n            int v = adj[u][i].to;\n            long long w = (long long)adj[u][i].w;\n\n            if (t + 1 <= k && dist[v * cols + (t + 1)] > dis) {\n                dist[v * cols + (t + 1)] = dis;\n                if (heapSize == cap) {\n                    cap *= 2;\n                    heap = (HeapNode*)realloc(heap, (size_t)cap * sizeof(HeapNode));\n                }\n                int idx = heapSize++;\n                while (idx > 0) {\n                    int parent = (idx - 1) / 2;\n                    if (heap[parent].dis <= dis) break;\n                    heap[idx] = heap[parent];\n                    idx = parent;\n                }\n                heap[idx] = (HeapNode){dis, v, t + 1};\n            }\n\n            if (dist[v * cols + t] > dis + w) {\n                long long nd = dis + w;\n                dist[v * cols + t] = nd;\n                if (heapSize == cap) {\n                    cap *= 2;\n                    heap = (HeapNode*)realloc(heap, (size_t)cap * sizeof(HeapNode));\n                }\n                int idx = heapSize++;\n                while (idx > 0) {\n                    int parent = (idx - 1) / 2;\n                    if (heap[parent].dis <= nd) break;\n                    heap[idx] = heap[parent];\n                    idx = parent;\n                }\n                heap[idx] = (HeapNode){nd, v, t};\n            }\n        }\n    }\n\n    long long ans = INF;\n    for (int i = 0; i <= k; ++i) {\n        if (dist[d * cols + i] < ans) {\n            ans = dist[d * cols + i];\n        }\n    }\n\n    for (int i = 0; i < n; ++i) {\n        free(adj[i]);\n    }\n    free(adj);\n    free(deg);\n    free(curDeg);\n    free(dist);\n    free(heap);\n\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var shortestPathWithHops = function(n, edges, s, d, k) {\n    const g = Array.from({ length: n }, () => []);\n    for (const [u, v, w] of edges) {\n        g[u].push([v, w]);\n        g[v].push([u, w]);\n    }\n\n    const inf = Infinity;\n    const dist = Array.from({ length: n }, () => Array(k + 1).fill(inf));\n    dist[s][0] = 0;\n\n    // Min-heap storing [cost, node, hopsUsed]\n    const pq = [[0, s, 0]];\n\n    const push = (item) => {\n        pq.push(item);\n        let idx = pq.length - 1;\n        while (idx > 0) {\n            const parent = (idx - 1) >> 1;\n            if (pq[parent][0] <= pq[idx][0]) break;\n            [pq[parent], pq[idx]] = [pq[idx], pq[parent]];\n            idx = parent;\n        }\n    };\n\n    const pop = () => {\n        const top = pq[0];\n        const last = pq.pop();\n        if (pq.length > 0) {\n            pq[0] = last;\n            let idx = 0;\n            const len = pq.length;\n            while (true) {\n                let smallest = idx;\n                const left = (idx << 1) + 1;\n                const right = left + 1;\n                if (left < len && pq[left][0] < pq[smallest][0]) {\n                    smallest = left;\n                }\n                if (right < len && pq[right][0] < pq[smallest][0]) {\n                    smallest = right;\n                }\n                if (smallest === idx) break;\n                [pq[idx], pq[smallest]] = [pq[smallest], pq[idx]];\n                idx = smallest;\n            }\n        }\n        return top;\n    };\n\n    while (pq.length > 0) {\n        const [dis, u, t] = pop();\n        if (dis > dist[u][t]) continue;\n\n        for (const [v, w] of g[u]) {\n            if (t + 1 <= k && dist[v][t + 1] > dis) {\n                dist[v][t + 1] = dis;\n                push([dis, v, t + 1]);\n            }\n            if (dist[v][t] > dis + w) {\n                dist[v][t] = dis + w;\n                push([dis + w, v, t]);\n            }\n        }\n    }\n\n    return Math.min(...dist[d]);\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func shortestPathWithHops(_ n: Int, _ edges: [[Int]], _ s: Int, _ d: Int, _ k: Int) -> Int {\n        var g: [[(Int, Int)]] = Array(repeating: [], count: n)\n        for e in edges {\n            let u = e[0], v = e[1], w = e[2]\n            g[u].append((v, w))\n            g[v].append((u, w))\n        }\n        let inf = Int.max / 2\n        var dist = Array(repeating: Array(repeating: inf, count: k + 1), count: n)\n        dist[s][0] = 0\n\n        // Min-heap using a simple array-based priority queue\n        // Each element: (distance, node, hops_used)\n        var pq: [(Int, Int, Int)] = [(0, s, 0)]\n\n        while !pq.isEmpty {\n            // Extract minimum\n            var minIdx = 0\n            for i in 1..<pq.count {\n                if pq[i].0 < pq[minIdx].0 {\n                    minIdx = i\n                }\n            }\n            let (dis, u, t) = pq[minIdx]\n            pq[minIdx] = pq[pq.count - 1]\n            pq.removeLast()\n\n            for (v, w) in g[u] {\n                // Hop: make this edge weight 0\n                if t + 1 <= k && dist[v][t + 1] > dis {\n                    dist[v][t + 1] = dis\n                    pq.append((dis, v, t + 1))\n                }\n                // Normal traversal\n                if dist[v][t] > dis + w {\n                    dist[v][t] = dis + w\n                    pq.append((dis + w, v, t))\n                }\n            }\n        }\n\n        var ans = inf\n        for i in 0...k {\n            ans = min(ans, dist[d][i])\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "\nclass Solution {\n    fun shortestPathWithHops(n: Int, edges: List<List<Int>>, s: Int, d: Int, k: Int): Int {\n        val g = Array(n) { mutableListOf<Pair<Int, Int>>() }\n        for (e in edges) {\n            val u = e[0]; val v = e[1]; val w = e[2]\n            g[u].add(Pair(v, w))\n            g[v].add(Pair(u, w))\n        }\n        val inf = Int.MAX_VALUE\n        val dist = Array(n) { IntArray(k + 1) { inf } }\n        dist[s][0] = 0\n        val pq = mutableListOf(Triple(0, s, 0))\n        while (pq.isNotEmpty()) {\n            var minIdx = 0\n            for (i in 1 until pq.size) {\n                if (pq[i].first < pq[minIdx].first) minIdx = i\n            }\n            val (dis, u, t) = pq[minIdx]\n            pq.removeAt(minIdx)\n            if (dis > dist[u][t]) continue\n            for ((v, w) in g[u]) {\n                if (t + 1 <= k && dist[v][t + 1] > dis) {\n                    dist[v][t + 1] = dis\n                    pq.add(Triple(dis, v, t + 1))\n                }\n                if (dist[v][t] > dis + w) {\n                    dist[v][t] = dis + w\n                    pq.add(Triple(dis + w, v, t))\n                }\n            }\n        }\n        var ans = inf\n        for (i in 0..k) {\n            ans = kotlin.math.min(ans, dist[d][i])\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Graph",
+  "Shortest Path",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-shortest-path-with-k-hops",
+ "premium": true,
+ "constraints": [
+  "2 <= n <= 500",
+  "n - 1 <= edges.length <= min(10^4, n * (n - 1) / 2)",
+  "edges[i].length = 3",
+  "0 <= edges[i][0], edges[i][1] <= n - 1",
+  "1 <= edges[i][2] <= 10^6",
+  "0 <= s, d, k <= n - 1",
+  "s != d",
+  "The input is generated such that the graph is **connected** and has **no** **repeated edges** or **self-loops**"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

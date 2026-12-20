@@ -1,0 +1,105 @@
+{
+ "id": 1859,
+ "slug": "sorting-the-sentence",
+ "title": "Sorting the Sentence",
+ "group": "leetcode",
+ "companies": [
+  "Microsoft",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Easy",
+ "description": "A **sentence** is a list of words that are separated by a single space with no leading or trailing spaces. Each word consists of lowercase and uppercase English letters.\n\nA sentence can be **shuffled** by appending the **1-indexed word position** to each word then rearranging the words in the sentence.\n\n- For example, the sentence `\"This is a sentence\"` can be shuffled as `\"sentence4 a3 is2 This1\"` or `\"is2 sentence4 This1 a3\"`.\n\nGiven a **shuffled sentence** `s` containing no more than `9` words, reconstruct and return *the original sentence*.\n\n**Constraints:**\n\n- `2 <= s.length <= 200`\n- `s` consists of lowercase and uppercase English letters, spaces, and digits from `1` to `9`.\n- The number of words in `s` is between `1` and `9`.\n- The words in `s` are separated by a single space.\n- `s` contains no leading or trailing spaces.",
+ "examples": [
+  {
+   "input": "s = \"is2 sentence4 This1 a3\"",
+   "output": "\"This is a sentence\"",
+   "explanation": "Sort the words in s to their original positions \"This1 is2 a3 sentence4\", then remove the numbers."
+  },
+  {
+   "input": "s = \"Myself2 Me1 I4 and3\"",
+   "output": "\"Me Myself and I\"",
+   "explanation": "Sort the words in s to their original positions \"Me1 Myself2 and3 I4\", then remove the numbers."
+  }
+ ],
+ "functionName": "sortSentence",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"is2 sentence4 This1 a3\""
+   },
+   "expected": "\"This is a sentence\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"Myself2 Me1 I4 and3\""
+   },
+   "expected": "\"Me Myself and I\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def sort_sentence(self, s: str) -> str:\n        ws = s.split()\n        ans = [None] * len(ws)\n        for w in ws:\n            ans[int(w[-1]) - 1] = w[:-1]\n        return \" \".join(ans)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def sort_sentence(self, s: str) -> str:\n        ws = s.split()\n        ans = [None] * len(ws)\n        for w in ws:\n            ans[int(w[-1]) - 1] = w[:-1]\n        return \" \".join(ans)"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String sortSentence(String s) {\n        String[] ws = s.split(\" \");\n        int n = ws.length;\n        String[] ans = new String[n];\n        for (int i = 0; i < n; ++i) {\n            String w = ws[i];\n            ans[w.charAt(w.length() - 1) - '1'] = w.substring(0, w.length() - 1);\n        }\n        return String.join(\" \", ans);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string sortSentence(string s) {\n        istringstream iss(s);\n        string w;\n        vector<string> ws;\n        while (iss >> w) {\n            ws.push_back(w);\n        }\n        vector<string> ss(ws.size());\n        for (auto& w : ws) {\n            ss[w.back() - '1'] = w.substr(0, w.size() - 1);\n        }\n        string ans;\n        for (auto& w : ss) {\n            ans += w + \" \";\n        }\n        ans.pop_back();\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func sortSentence(s string) string {\n\tws := strings.Split(s, \" \")\n\tans := make([]string, len(ws))\n\tfor _, w := range ws {\n\t\tans[w[len(w)-1]-'1'] = w[:len(w)-1]\n\t}\n\treturn strings.Join(ans, \" \")\n}"
+  },
+  "typescript": {
+   "solution": "function sortSentence(s: string): string {\n    const ws = s.split(' ');\n    const ans = Array(ws.length);\n    for (const w of ws) {\n        ans[w.charCodeAt(w.length - 1) - '1'.charCodeAt(0)] = w.slice(0, -1);\n    }\n    return ans.join(' ');\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {string} s\n * @return {string}\n */\nvar sortSentence = function (s) {\n    const ws = s.split(' ');\n    const ans = Array(ws.length);\n    for (const w of ws) {\n        ans[w.charCodeAt(w.length - 1) - '1'.charCodeAt(0)] = w.slice(0, -1);\n    }\n    return ans.join(' ');\n};"
+  },
+  "php": {
+   "solution": "<?php\nfunction sortSentence($s) {\n    $ws = explode(\" \", $s);\n    $n = count($ws);\n    $ans = array_fill(0, $n, '');\n    for ($i = 0; $i < $n; ++$i) {\n        $w = $ws[$i];\n        $pos = ord($w[strlen($w) - 1]) - ord('1');\n        $ans[$pos] = substr($w, 0, strlen($w) - 1);\n    }\n    return implode(\" \", $ans);\n}"
+  },
+  "ruby": {
+   "solution": "def sort_sentence(s)\n  ws = s.split\n  ans = Array.new(ws.length)\n  ws.each do |w|\n    ans[w[-1].ord - '1'.ord] = w[0...-1]\n  end\n  ans.join(' ')\nend"
+  },
+  "c": {
+   "solution": "char* sortSentence(char* s) {\n    int len = (int)strlen(s);\n    char* words[9] = {NULL};\n    int wordLens[9] = {0};\n    int count = 0;\n\n    int start = 0;\n    for (int i = 0; i <= len; ++i) {\n        if (s[i] == ' ' || s[i] == '\\0') {\n            int pos = s[i - 1] - '1';\n            int wLen = (i - 1) - start;\n            char* w = (char*)malloc((size_t)wLen + 1);\n            memcpy(w, s + start, (size_t)wLen);\n            w[wLen] = '\\0';\n            words[pos] = w;\n            wordLens[pos] = wLen;\n            count++;\n            start = i + 1;\n        }\n    }\n\n    int outLen = 0;\n    for (int i = 0; i < count; ++i) {\n        outLen += wordLens[i];\n        if (i + 1 < count) {\n            outLen += 1;\n        }\n    }\n\n    char* ans = (char*)malloc((size_t)outLen + 1);\n    int idx = 0;\n    for (int i = 0; i < count; ++i) {\n        memcpy(ans + idx, words[i], (size_t)wordLens[i]);\n        idx += wordLens[i];\n        if (i + 1 < count) {\n            ans[idx++] = ' ';\n        }\n        free(words[i]);\n    }\n    ans[idx] = '\\0';\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun sortSentence(s: String): String {\n        val ws = s.split(\" \")\n        val ans = arrayOfNulls<String>(ws.size)\n        for (w in ws) {\n            ans[w.last() - '0' - 1] = w.substring(0, w.length - 1)\n        }\n        return ans.joinToString(\" \")\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func sortSentence(s: String) -> String {\n        let ws = s.split(separator: \" \").map(String.init)\n        var ans = [String?](repeating: nil, count: ws.count)\n        for w in ws {\n            let idx = Int(String(w.last!))! - 1\n            ans[idx] = String(w.dropLast())\n        }\n        return ans.map { $0! }.joined(separator: \" \")\n    }\n}"
+  }
+ },
+ "tags": [
+  "String",
+  "Bubble Sort",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/sorting-the-sentence",
+ "premium": false,
+ "constraints": [
+  "2 <= s.length <= 200",
+  "s consists of lowercase and uppercase English letters, spaces, and digits from 1 to 9.",
+  "The number of words in s is between 1 and 9.",
+  "The words in s are separated by a single space.",
+  "s contains no leading or trailing spaces."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

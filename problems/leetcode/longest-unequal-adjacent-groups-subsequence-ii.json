@@ -1,0 +1,851 @@
+{
+ "id": 2901,
+ "slug": "longest-unequal-adjacent-groups-subsequence-ii",
+ "title": "Longest Unequal Adjacent Groups Subsequence II",
+ "group": "leetcode",
+ "companies": [
+  "fourkites",
+  "Meta"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a string array `words`, and an array `groups`, both arrays having length `n`.\n\nThe **hamming distance** between two strings of equal length is the number of positions at which the corresponding characters are ** different**.\n\nYou need to select the **longest** subsequence from an array of indices `[0, 1, ..., n - 1]`, such that for the subsequence denoted as `[i_0, i_1, ..., i_k-1]` having length `k`, the following holds:\n\n- For **adjacent** indices in the subsequence, their corresponding groups are ** unequal**, i.e., `groups[i_j] != groups[i_j+1]`, for each `j` where `0 < j + 1 < k`.\n- `words[i_j]` and `words[i_j+1]` are **equal** in length, and the ** hamming distance** between them is `1`, where `0 < j + 1 < k`, for all indices in the subsequence.\n\nReturn *a string array containing the words corresponding to the indices **(in order)** in the selected subsequence*. If there are multiple answers, return *any of them*.\n\n**Note:** strings in `words` may be ** unequal** in length.\n\n**Constraints:**\n\n- `1 <= n == words.length == groups.length <= 1000`\n- `1 <= words[i].length <= 10`\n- `1 <= groups[i] <= n`\n- `words` consists of **distinct** strings.\n- `words[i]` consists of lowercase English letters.",
+ "examples": [
+  {
+   "input": "words = [\"bab\",\"dab\",\"cab\"], groups = [1,2,2]",
+   "output": "[\"bab\",\"cab\"]",
+   "explanation": "A subsequence that can be selected is [0,2]."
+  },
+  {
+   "input": "words = [\"a\",\"b\",\"c\",\"d\"], groups = [1,2,3,4]",
+   "output": "[\"a\",\"b\",\"c\",\"d\"]",
+   "explanation": "We can select the subsequence [0,1,2,3]."
+  }
+ ],
+ "functionName": "getWordsInLongestSubsequence",
+ "params": [
+  {
+   "name": "words",
+   "type": "List[str]"
+  },
+  {
+   "name": "groups",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "List[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "words": "[\"bab\",\"dab\",\"cab\"]",
+    "groups": "[1,2,2]"
+   },
+   "expected": "[\"bab\", \"dab\"]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "words": "[\"a\",\"b\",\"c\",\"d\"]",
+    "groups": "[1,2,3,4]"
+   },
+   "expected": "[\"a\", \"b\", \"c\", \"d\"]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "words": "[\"p\",\"lowfmyamqr\",\"gatszpecpo\",\"o\",\"ohvhwrqhlr\",\"x\",\"e\",\"v\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"p\"]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "words": "[\"wnggzt\",\"vgh\",\"qylbecesir\",\"tw\",\"hsmrel\",\"kwsmhdi\"]",
+    "groups": "[39,20,79,-92,-39]"
+   },
+   "expected": "[\"wnggzt\"]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "words": "[\"t\",\"b\",\"nobekkcj\"]",
+    "groups": "[-6]"
+   },
+   "expected": "[\"t\"]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "words": "[\"mhqtzr\",\"aeqsa\",\"mmq\",\"son\",\"bh\",\"mpvq\",\"ksqeqy\"]",
+    "groups": "[8,43,-89]"
+   },
+   "expected": "[\"mhqtzr\"]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "words": "[\"uxzfwmcqtv\",\"y\",\"l\",\"k\",\"rfmsxlnibo\",\"l\",\"ugpnxegqoc\",\"qsrnhvmcnk\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"uxzfwmcqtv\"]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "words": "[\"tp\",\"bl\",\"hlylrhhqa\",\"gdg\",\"afevllno\",\"zz\"]",
+    "groups": "[-13,-37,93,-60,10]"
+   },
+   "expected": "[\"tp\"]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "words": "[\"c\",\"opqu\",\"kyeedl\",\"zwkz\",\"jqhmylb\"]",
+    "groups": "[3,48,-90,-61]"
+   },
+   "expected": "[\"c\"]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "words": "[\"hwvmgbaj\",\"cndirdw\",\"amkobwxm\",\"qwzxztndf\",\"tqzvnlpofd\",\"fjp\"]",
+    "groups": "[12,80,-28,-86,-68,-71]"
+   },
+   "expected": "[\"hwvmgbaj\"]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "words": "[\"ncepzc\",\"yjmj\",\"yhfqgix\",\"qppnky\",\"ib\",\"xpddwpce\"]",
+    "groups": "[1,-16,52]"
+   },
+   "expected": "[\"ncepzc\"]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "words": "[\"beasamaoxy\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"beasamaoxy\"]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "words": "[\"fcsti\",\"yfrhtrmy\",\"kmbrsqbud\",\"gxfpatxi\",\"blfztnkil\",\"toi\",\"fntralgo\"]",
+    "groups": "[47,16]"
+   },
+   "expected": "[\"fcsti\"]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "words": "[\"wbouk\",\"ryqg\",\"pleqrj\",\"tgs\",\"tdpudxza\",\"u\",\"s\"]",
+    "groups": "[-89,-3,0,32,-73,-51,-97]"
+   },
+   "expected": "[\"u\", \"s\"]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "words": "[\"nfdlmjkv\",\"hec\",\"e\",\"a\",\"f\",\"kbidwktm\"]",
+    "groups": "[45,83,-79,26,97,17]"
+   },
+   "expected": "[\"e\", \"a\", \"f\"]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "words": "[\"wh\",\"scahucymto\",\"wordpwpcmw\",\"kwietcsw\",\"y\",\"yib\",\"vgbi\",\"rxuowcvxlm\"]",
+    "groups": "[-77]"
+   },
+   "expected": "[\"wh\"]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "words": "[\"lewflryjsz\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"lewflryjsz\"]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "words": "[\"nv\",\"lusomzrioc\",\"tspoeyfh\",\"zokmm\",\"gxqbs\",\"o\",\"lbh\"]",
+    "groups": "[58,59]"
+   },
+   "expected": "[\"nv\"]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "words": "[\"fykzjdzbnv\",\"pkcfpfwobp\",\"m\",\"wbniloftua\",\"uqiitbcjhs\",\"m\",\"xhvudsembm\",\"q\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"fykzjdzbnv\"]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "words": "[\"pnvmfyw\"]",
+    "groups": "[86]"
+   },
+   "expected": "[\"pnvmfyw\"]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "words": "[\"nm\",\"lqrowni\",\"muhw\",\"ejfadx\",\"ewmcpkymha\",\"zvscuyvftm\"]",
+    "groups": "[8,24,-51,-90]"
+   },
+   "expected": "[\"nm\"]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "words": "[\"ceqglfkh\",\"qxngmpt\",\"ssbl\",\"et\"]",
+    "groups": "[-28,-20,39]"
+   },
+   "expected": "[\"ceqglfkh\"]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "words": "[\"cg\",\"amdhe\",\"jwnfis\"]",
+    "groups": "[60]"
+   },
+   "expected": "[\"cg\"]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "words": "[\"nvgynaczsj\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"nvgynaczsj\"]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "words": "[\"ztxjymki\"]",
+    "groups": "[-94]"
+   },
+   "expected": "[\"ztxjymki\"]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "words": "[\"dn\",\"hl\",\"oyxqb\",\"gybxmvqdhy\",\"f\",\"gtsiwwds\",\"lfiuu\"]",
+    "groups": "[77,79,-43,-16]"
+   },
+   "expected": "[\"dn\"]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "words": "[\"yxdkgqaulu\",\"sp\",\"yoxnezim\",\"tuubjbvaz\",\"xmdtp\",\"oj\",\"d\"]",
+    "groups": "[26,34,21,-29,-70,-52]"
+   },
+   "expected": "[\"yxdkgqaulu\"]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "words": "[\"d\",\"luyu\",\"cj\",\"a\",\"tftzdlrokt\",\"tppp\"]",
+    "groups": "[59,-97,94,78,70,-83]"
+   },
+   "expected": "[\"d\", \"a\"]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "words": "[\"u\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"u\"]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "words": "[\"qtiyhivsey\",\"xihtdgii\",\"lsmcdirq\",\"jdiqd\"]",
+    "groups": "[-5,31,82,22]"
+   },
+   "expected": "[\"qtiyhivsey\"]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "words": "[\"pyxcmx\",\"cauzm\",\"zwxjpfxxqy\",\"aprezoere\",\"bip\",\"r\",\"uncfwqbd\"]",
+    "groups": "[14,86,6]"
+   },
+   "expected": "[\"pyxcmx\"]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "words": "[\"zcrizjyz\",\"iulrzlr\",\"pdgk\",\"tpguudzpo\",\"fxqxh\"]",
+    "groups": "[-83,-43,-62,37]"
+   },
+   "expected": "[\"zcrizjyz\"]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "words": "[\"pjwev\",\"qwyoj\",\"wixiolwx\",\"fopfw\",\"xp\",\"qq\"]",
+    "groups": "[-67,-30]"
+   },
+   "expected": "[\"pjwev\"]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "words": "[\"nrlmmaw\",\"ccxqly\",\"nugxsnoq\",\"dh\",\"edybfxrv\",\"corzev\"]",
+    "groups": "[43,-13,-84,-94,60]"
+   },
+   "expected": "[\"nrlmmaw\"]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "words": "[\"bgeycdr\",\"ixmlmlg\",\"ebydz\",\"phdszfykrm\",\"xe\",\"jp\",\"olqudar\"]",
+    "groups": "[70,71]"
+   },
+   "expected": "[\"bgeycdr\"]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "words": "[\"rddzhokqvx\",\"s\",\"eeguvvmzvq\",\"v\",\"wlsfhrxzgd\",\"t\",\"sofqlzcykc\",\"lxdkccxooq\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"rddzhokqvx\"]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "words": "[\"zg\",\"t\",\"jafa\",\"fawz\",\"ccdclynzxi\",\"lrx\",\"x\",\"rl\"]",
+    "groups": "[36,100,79,-71,-100]"
+   },
+   "expected": "[\"zg\"]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "words": "[\"cdhtyhucie\",\"hqx\",\"kyxzqbv\",\"omfl\",\"dvixvce\",\"mdjp\",\"mpa\",\"st\"]",
+    "groups": "[-17]"
+   },
+   "expected": "[\"cdhtyhucie\"]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "words": "[\"qqv\",\"yix\",\"qsixyzxexb\",\"dvaqd\",\"lzrgdt\",\"kngbwni\",\"czrumwviv\",\"wymb\"]",
+    "groups": "[-17,-39,44,-79,-70,-35]"
+   },
+   "expected": "[\"qqv\"]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "words": "[\"azoh\",\"fr\",\"qbgwhupzh\",\"fuy\",\"anvgxbkxmf\",\"wispyanbel\",\"wyselebbr\",\"tjbdeipo\"]",
+    "groups": "[88,53,-55,13,-8]"
+   },
+   "expected": "[\"azoh\"]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "words": "[\"aybnhwxicg\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"aybnhwxicg\"]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "words": "[\"jey\",\"u\",\"vxyxovnlr\",\"nvwe\",\"bo\",\"h\"]",
+    "groups": "[-20,-85,-68,23,-82,-70]"
+   },
+   "expected": "[\"u\", \"h\"]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "words": "[\"y\",\"ms\",\"cxcjewoml\"]",
+    "groups": "[-35]"
+   },
+   "expected": "[\"y\"]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "words": "[\"ey\",\"u\"]",
+    "groups": "[-3]"
+   },
+   "expected": "[\"ey\"]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "words": "[\"gdasigtit\",\"beon\",\"ufuoc\",\"hvawiz\",\"pvet\"]",
+    "groups": "[24,-68,79,25,-82]"
+   },
+   "expected": "[\"gdasigtit\"]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "words": "[\"zilg\",\"rm\",\"pjbr\",\"rsvcoxwkx\",\"nbfkiq\"]",
+    "groups": "[99,-60]"
+   },
+   "expected": "[\"zilg\"]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "words": "[\"j\",\"pnbvwljawt\",\"hlwpfmdhnn\",\"v\",\"u\",\"qupyirjjvh\",\"csvegwecpk\",\"q\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"j\"]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "words": "[\"xaee\",\"pfes\",\"hcpsufegqv\",\"wqcvckfmt\",\"rpsnow\",\"msrutuka\"]",
+    "groups": "[-77,-78,72,65]"
+   },
+   "expected": "[\"xaee\"]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "words": "[\"mtjnfv\",\"kvtehhr\",\"toqd\",\"ibxh\",\"hezv\"]",
+    "groups": "[-74]"
+   },
+   "expected": "[\"mtjnfv\"]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "words": "[\"gcvo\",\"zma\"]",
+    "groups": "[52,17]"
+   },
+   "expected": "[\"gcvo\"]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "words": "[\"ipvx\",\"de\",\"srlwk\",\"mq\",\"ucxxyudf\",\"ry\"]",
+    "groups": "[-14,83,-79]"
+   },
+   "expected": "[\"ipvx\"]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "words": "[\"ysy\",\"dtvf\",\"asjfcd\",\"lf\"]",
+    "groups": "[73,-52]"
+   },
+   "expected": "[\"ysy\"]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "words": "[\"eyqsxu\",\"dpbgtip\",\"ckjko\",\"ppc\",\"koeguz\",\"xqoz\"]",
+    "groups": "[-37,50,-100]"
+   },
+   "expected": "[\"eyqsxu\"]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "words": "[\"inxgejzj\",\"rcjwgtkg\",\"xrkhcmfe\",\"rmprtvq\",\"rutiw\"]",
+    "groups": "[46,31,-9,-87]"
+   },
+   "expected": "[\"inxgejzj\"]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "words": "[\"uvfuowxutc\",\"hx\",\"hwp\",\"oa\",\"alzeqtg\"]",
+    "groups": "[64]"
+   },
+   "expected": "[\"uvfuowxutc\"]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "words": "[\"hcebab\",\"edpn\",\"jvewcmly\",\"gcjycoaf\",\"wncvqhnqs\",\"bphxiemxac\",\"pjwqvnbon\",\"k\"]",
+    "groups": "[58,-3,-15]"
+   },
+   "expected": "[\"hcebab\"]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "words": "[\"ojgtdv\",\"tkhdlk\",\"upsew\",\"fip\",\"wnidt\",\"xqqxentby\",\"qrrzxzznpo\",\"yk\"]",
+    "groups": "[93,25,26,26,-74,-14]"
+   },
+   "expected": "[\"ojgtdv\"]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "words": "[\"jra\",\"nua\",\"bdwogqlh\"]",
+    "groups": "[42,-57,-4]"
+   },
+   "expected": "[\"jra\"]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "words": "[\"kfmuznumor\",\"vsdqo\",\"x\",\"ir\",\"bpbgixltas\",\"xspr\"]",
+    "groups": "[76,30,-78,91,-16]"
+   },
+   "expected": "[\"kfmuznumor\"]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "words": "[\"w\",\"qanehzscfs\",\"n\",\"nvfttzrcgx\",\"kmiaxssqip\",\"t\",\"h\",\"i\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"w\"]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "words": "[\"a\",\"aineumzr\",\"izo\",\"uvfllappb\",\"hcwzodkve\",\"pppwoj\"]",
+    "groups": "[41,53,-28,99,14]"
+   },
+   "expected": "[\"a\"]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "words": "[\"isds\",\"wp\",\"vyadwpsm\",\"e\",\"gfsnl\",\"sad\",\"ptb\"]",
+    "groups": "[-38,9,83]"
+   },
+   "expected": "[\"isds\"]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "words": "[\"o\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"o\"]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "words": "[\"kufui\",\"qm\",\"q\"]",
+    "groups": "[46,81,19]"
+   },
+   "expected": "[\"kufui\"]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "words": "[\"l\",\"pyjpkn\",\"pcirra\",\"o\",\"m\",\"cfufaby\"]",
+    "groups": "[34,61,12,54]"
+   },
+   "expected": "[\"l\", \"o\"]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "words": "[\"rktfjzz\",\"pln\",\"s\",\"n\"]",
+    "groups": "[-89,-48,31]"
+   },
+   "expected": "[\"rktfjzz\"]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "words": "[\"iemeewrg\",\"q\",\"mzuyhiw\",\"aaax\"]",
+    "groups": "[-92,-75,33]"
+   },
+   "expected": "[\"iemeewrg\"]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "words": "[\"qtosjtu\",\"skwwl\",\"lsd\",\"okwbxg\",\"pa\",\"rq\",\"gef\"]",
+    "groups": "[-97,41,97]"
+   },
+   "expected": "[\"qtosjtu\"]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "words": "[\"r\",\"c\",\"e\",\"l\",\"j\",\"g\",\"curdstkfmr\",\"nxwgkzobuv\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"r\"]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "words": "[\"pwzw\",\"garjijhq\",\"wzslcottxd\",\"sh\",\"gi\"]",
+    "groups": "[-75,-60,34,100,90]"
+   },
+   "expected": "[\"pwzw\"]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "words": "[\"c\",\"r\",\"h\",\"kddgumpfwz\",\"a\",\"b\",\"wcaqmmtwtp\",\"o\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"c\"]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "words": "[\"hlwdfhuzj\",\"aajusk\",\"dauttqh\",\"bomjr\"]",
+    "groups": "[98,63]"
+   },
+   "expected": "[\"hlwdfhuzj\"]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "words": "[\"vkjb\",\"q\"]",
+    "groups": "[-4]"
+   },
+   "expected": "[\"vkjb\"]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "words": "[\"wbpsei\",\"i\",\"mimlfwb\",\"etlx\",\"rpwzuhhm\",\"kadxjjltte\",\"vc\",\"nafqpdyn\"]",
+    "groups": "[14,-74,-80,51,-62]"
+   },
+   "expected": "[\"wbpsei\"]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "words": "[\"oaatbgig\",\"leut\",\"q\",\"lbhjjo\"]",
+    "groups": "[-47,64,58,-13]"
+   },
+   "expected": "[\"oaatbgig\"]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "words": "[\"smrrroffj\",\"at\",\"j\",\"gcgknkarfl\",\"jjbbhwylp\",\"nhjkhh\",\"fnl\"]",
+    "groups": "[53,42,30,-99,-56,-21]"
+   },
+   "expected": "[\"smrrroffj\"]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "words": "[\"qfirmpbvy\",\"ukff\",\"linzi\",\"kxdvk\",\"twdout\",\"rdeb\",\"wvxnudq\",\"fkacctmfx\"]",
+    "groups": "[70,-34,60,4,-38]"
+   },
+   "expected": "[\"qfirmpbvy\"]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "words": "[\"lcmb\",\"zexldmyil\",\"fujofqgq\",\"xhzkfjy\",\"v\",\"icbxksvdnt\"]",
+    "groups": "[-32,-99,-2,93,-11,47]"
+   },
+   "expected": "[\"lcmb\"]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "words": "[\"pxtfplrffs\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"pxtfplrffs\"]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "words": "[\"cwfyrvot\",\"fsomal\",\"evnbsnjma\",\"gfjs\",\"diwug\",\"nqh\",\"ywh\",\"lloxhu\"]",
+    "groups": "[-77,-84,82]"
+   },
+   "expected": "[\"cwfyrvot\"]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "words": "[\"qwzmvereyl\",\"dmkvqqjy\",\"stru\",\"kkq\",\"lyaq\",\"ttbmhcllde\"]",
+    "groups": "[-35]"
+   },
+   "expected": "[\"qwzmvereyl\"]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "words": "[\"hbfzpoppim\",\"u\",\"mftyfr\",\"mu\",\"pdpuwulsmn\",\"mwli\",\"pml\",\"xjvte\"]",
+    "groups": "[-92,-59,98,40,88,80,-84,10]"
+   },
+   "expected": "[\"hbfzpoppim\"]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "words": "[\"t\",\"s\",\"krmlhghtzf\",\"vxjviwlejz\",\"w\",\"x\",\"i\",\"ongqcqbkso\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"t\"]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "words": "[\"tmnvbf\",\"zgmbjku\",\"ngbsnza\",\"tyspuswgq\",\"htzbrknwh\"]",
+    "groups": "[59,-6,59,45,-43]"
+   },
+   "expected": "[\"tmnvbf\"]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "words": "[\"t\",\"tu\",\"g\",\"gbtucm\",\"tuim\",\"o\",\"fnnjxezolc\"]",
+    "groups": "[65]"
+   },
+   "expected": "[\"t\"]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "words": "[\"mwdz\",\"yq\",\"pjyzp\",\"qnsd\",\"lq\",\"dntujpsqt\",\"u\"]",
+    "groups": "[-88]"
+   },
+   "expected": "[\"mwdz\"]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "words": "[\"adeskt\",\"irzoyrq\",\"ys\",\"rpbhskpthn\",\"jmnzvrkn\",\"ijswol\"]",
+    "groups": "[81,17,47,88,84]"
+   },
+   "expected": "[\"adeskt\"]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "words": "[\"bdvhnwpzax\",\"i\",\"ebfxgj\",\"puvqdkmbzv\",\"rmkd\",\"evtn\"]",
+    "groups": "[89,-17,97,3,-7,98]"
+   },
+   "expected": "[\"bdvhnwpzax\"]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "words": "[\"dtd\",\"indoyuqzhy\",\"tkov\",\"vgabjuw\",\"hqqlocfsgt\"]",
+    "groups": "[76]"
+   },
+   "expected": "[\"dtd\"]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "words": "[\"q\",\"x\",\"e\",\"vaizfliygu\",\"jlmlansaum\",\"f\",\"wdcqiugzfk\",\"kfaitvejgo\"]",
+    "groups": "[-100]"
+   },
+   "expected": "[\"q\"]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "words": "[\"sheulm\",\"pgjot\",\"r\",\"xjyqzdx\",\"wgujvf\",\"nvrcomggq\",\"hcnahdr\"]",
+    "groups": "[60,-86,-20]"
+   },
+   "expected": "[\"sheulm\"]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "words": "[\"part\",\"glhktrqwdd\",\"smthev\"]",
+    "groups": "[79]"
+   },
+   "expected": "[\"part\"]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "words": "[\"eaxlttrcij\",\"javgdyl\",\"oawvxc\",\"ghealqaz\",\"jrrejzbpn\"]",
+    "groups": "[-92,69]"
+   },
+   "expected": "[\"eaxlttrcij\"]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "words": "[\"m\",\"aslnfnsvxf\",\"s\",\"g\",\"i\",\"j\",\"dzzsfadekj\",\"edwrhldhwz\"]",
+    "groups": "[100]"
+   },
+   "expected": "[\"m\"]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "words": "[\"kqgowb\",\"sfcqtzleuq\",\"xgbmmksmbf\",\"af\",\"nthmwj\",\"d\"]",
+    "groups": "[-32,30,92]"
+   },
+   "expected": "[\"kqgowb\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def get_words_in_longest_subsequence(\n        self, words: list[str], groups: list[int]\n    ) -> list[str]:\n        def check(s: str, t: str) -> bool:\n            return len(s) == len(t) and sum(a != b for a, b in zip(s, t)) == 1\n\n        n = len(groups)\n        f = [1] * n\n        g = [-1] * n\n        mx = 1\n        for i, x in enumerate(groups):\n            for j, y in enumerate(groups[:i]):\n                if x != y and f[i] < f[j] + 1 and check(words[i], words[j]):\n                    f[i] = f[j] + 1\n                    g[i] = j\n                    mx = max(mx, f[i])\n        ans = []\n        for i in range(n):\n            if f[i] == mx:\n                j = i\n                while j >= 0:\n                    ans.append(words[j])\n                    j = g[j]\n                break\n        return ans[::-1]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def get_words_in_longest_subsequence(\n        self, words: list[str], groups: list[int]\n    ) -> list[str]:\n        def check(s: str, t: str) -> bool:\n            return len(s) == len(t) and sum(a != b for a, b in zip(s, t)) == 1\n\n        n = len(groups)\n        f = [1] * n\n        g = [-1] * n\n        mx = 1\n        for i, x in enumerate(groups):\n            for j, y in enumerate(groups[:i]):\n                if x != y and f[i] < f[j] + 1 and check(words[i], words[j]):\n                    f[i] = f[j] + 1\n                    g[i] = j\n                    mx = max(mx, f[i])\n        ans = []\n        for i in range(n):\n            if f[i] == mx:\n                j = i\n                while j >= 0:\n                    ans.append(words[j])\n                    j = g[j]\n                break\n        return ans[::-1]"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<String> getWordsInLongestSubsequence(String[] words, int[] groups) {\n        int n = groups.length;\n        int[] f = new int[n];\n        int[] g = new int[n];\n        Arrays.fill(f, 1);\n        Arrays.fill(g, -1);\n        int mx = 1;\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (groups[i] != groups[j] && f[i] < f[j] + 1 && check(words[i], words[j])) {\n                    f[i] = f[j] + 1;\n                    g[i] = j;\n                    mx = Math.max(mx, f[i]);\n                }\n            }\n        }\n        List<String> ans = new ArrayList<>();\n        for (int i = 0; i < n; ++i) {\n            if (f[i] == mx) {\n                for (int j = i; j >= 0; j = g[j]) {\n                    ans.add(words[j]);\n                }\n                break;\n            }\n        }\n        Collections.reverse(ans);\n        return ans;\n    }\n\n    private boolean check(String s, String t) {\n        if (s.length() != t.length()) {\n            return false;\n        }\n        int cnt = 0;\n        for (int i = 0; i < s.length(); ++i) {\n            if (s.charAt(i) != t.charAt(i)) {\n                ++cnt;\n            }\n        }\n        return cnt == 1;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> getWordsInLongestSubsequence(vector<string>& words, vector<int>& groups) {\n        auto check = [](string& s, string& t) {\n            if (s.size() != t.size()) {\n                return false;\n            }\n            int cnt = 0;\n            for (int i = 0; i < s.size(); ++i) {\n                cnt += s[i] != t[i];\n            }\n            return cnt == 1;\n        };\n        int n = groups.size();\n        vector<int> f(n, 1);\n        vector<int> g(n, -1);\n        int mx = 1;\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (groups[i] != groups[j] && f[i] < f[j] + 1 && check(words[i], words[j])) {\n                    f[i] = f[j] + 1;\n                    g[i] = j;\n                    mx = max(mx, f[i]);\n                }\n            }\n        }\n        vector<string> ans;\n        for (int i = 0; i < n; ++i) {\n            if (f[i] == mx) {\n                for (int j = i; ~j; j = g[j]) {\n                    ans.emplace_back(words[j]);\n                }\n                break;\n            }\n        }\n        reverse(ans.begin(), ans.end());\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func getWordsInLongestSubsequence(words []string, groups []int) []string {\n\tcheck := func(s, t string) bool {\n\t\tif len(s) != len(t) {\n\t\t\treturn false\n\t\t}\n\t\tcnt := 0\n\t\tfor i := range s {\n\t\t\tif s[i] != t[i] {\n\t\t\t\tcnt++\n\t\t\t}\n\t\t}\n\t\treturn cnt == 1\n\t}\n\tn := len(groups)\n\tf := make([]int, n)\n\tg := make([]int, n)\n\tfor i := range f {\n\t\tf[i] = 1\n\t\tg[i] = -1\n\t}\n\tmx := 1\n\tfor i, x := range groups {\n\t\tfor j, y := range groups[:i] {\n\t\t\tif x != y && f[i] < f[j]+1 && check(words[i], words[j]) {\n\t\t\t\tf[i] = f[j] + 1\n\t\t\t\tg[i] = j\n\t\t\t\tif mx < f[i] {\n\t\t\t\t\tmx = f[i]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tans := make([]string, 0, mx)\n\tfor i, x := range f {\n\t\tif x == mx {\n\t\t\tfor j := i; j >= 0; j = g[j] {\n\t\t\t\tans = append(ans, words[j])\n\t\t\t}\n\t\t\tbreak\n\t\t}\n\t}\n\tslices.Reverse(ans)\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function getWordsInLongestSubsequence(words: string[], groups: number[]): string[] {\n    const n = groups.length;\n    const f: number[] = Array(n).fill(1);\n    const g: number[] = Array(n).fill(-1);\n    let mx = 1;\n    const check = (s: string, t: string) => {\n        if (s.length !== t.length) {\n            return false;\n        }\n        let cnt = 0;\n        for (let i = 0; i < s.length; ++i) {\n            if (s[i] !== t[i]) {\n                ++cnt;\n            }\n        }\n        return cnt === 1;\n    };\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < i; ++j) {\n            if (groups[i] !== groups[j] && f[i] < f[j] + 1 && check(words[i], words[j])) {\n                f[i] = f[j] + 1;\n                g[i] = j;\n                mx = Math.max(mx, f[i]);\n            }\n        }\n    }\n    const ans: string[] = [];\n    for (let i = 0; i < n; ++i) {\n        if (f[i] === mx) {\n            for (let j = i; ~j; j = g[j]) {\n                ans.push(words[j]);\n            }\n            break;\n        }\n    }\n    return ans.reverse();\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction getWordsInLongestSubsequence($words, $groups) {\n    $n = count($groups);\n    $f = array_fill(0, $n, 1);\n    $g = array_fill(0, $n, -1);\n    $mx = 1;\n\n    for ($i = 0; $i < $n; ++$i) {\n        for ($j = 0; $j < $i; ++$j) {\n            if ($groups[$i] != $groups[$j] && $f[$i] < $f[$j] + 1 && checkWords($words[$i], $words[$j])) {\n                $f[$i] = $f[$j] + 1;\n                $g[$i] = $j;\n                $mx = max($mx, $f[$i]);\n            }\n        }\n    }\n\n    $ans = [];\n    for ($i = 0; $i < $n; ++$i) {\n        if ($f[$i] == $mx) {\n            for ($j = $i; $j >= 0; $j = $g[$j]) {\n                $ans[] = $words[$j];\n            }\n            break;\n        }\n    }\n    return array_reverse($ans);\n}\n\nfunction checkWords($s, $t) {\n    if (strlen($s) != strlen($t)) {\n        return false;\n    }\n    $cnt = 0;\n    $len = strlen($s);\n    for ($i = 0; $i < $len; ++$i) {\n        if ($s[$i] != $t[$i]) {\n            ++$cnt;\n        }\n    }\n    return $cnt == 1;\n}"
+  },
+  "ruby": {
+   "solution": "def get_words_in_longest_subsequence(words, groups)\n  n = groups.length\n  f = Array.new(n, 1)\n  g = Array.new(n, -1)\n  mx = 1\n\n  check = lambda do |s, t|\n    return false unless s.length == t.length\n\n    cnt = 0\n    i = 0\n    while i < s.length\n      cnt += 1 if s[i] != t[i]\n      i += 1\n    end\n    cnt == 1\n  end\n\n  i = 0\n  while i < n\n    j = 0\n    while j < i\n      if groups[i] != groups[j] && f[i] < f[j] + 1 && check.call(words[i], words[j])\n        f[i] = f[j] + 1\n        g[i] = j\n        mx = f[i] if mx < f[i]\n      end\n      j += 1\n    end\n    i += 1\n  end\n\n  ans = []\n  i = 0\n  while i < n\n    if f[i] == mx\n      j = i\n      while j >= 0\n        ans << words[j]\n        j = g[j]\n      end\n      break\n    end\n    i += 1\n  end\n\n  ans.reverse\nend"
+  },
+  "javascript": {
+   "solution": "function getWordsInLongestSubsequence(words, groups) {\n    const n = groups.length;\n    const f = Array(n).fill(1);\n    const g = Array(n).fill(-1);\n    let mx = 1;\n    const check = (s, t) => {\n        if (s.length !== t.length) {\n            return false;\n        }\n        let cnt = 0;\n        for (let i = 0; i < s.length; ++i) {\n            if (s[i] !== t[i]) {\n                ++cnt;\n            }\n        }\n        return cnt === 1;\n    };\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < i; ++j) {\n            if (groups[i] !== groups[j] && f[i] < f[j] + 1 && check(words[i], words[j])) {\n                f[i] = f[j] + 1;\n                g[i] = j;\n                mx = Math.max(mx, f[i]);\n            }\n        }\n    }\n    const ans = [];\n    for (let i = 0; i < n; ++i) {\n        if (f[i] === mx) {\n            for (let j = i; ~j; j = g[j]) {\n                ans.push(words[j]);\n            }\n            break;\n        }\n    }\n    return ans.reverse();\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun getWordsInLongestSubsequence(words: List<String>, groups: List<Int>): List<String> {\n        val n = groups.size\n        val f = IntArray(n) { 1 }\n        val g = IntArray(n) { -1 }\n        var mx = 1\n        for (i in 0 until n) {\n            for (j in 0 until i) {\n                if (groups[i] != groups[j] && f[i] < f[j] + 1 && check(words[i], words[j])) {\n                    f[i] = f[j] + 1\n                    g[i] = j\n                    mx = maxOf(mx, f[i])\n                }\n            }\n        }\n        val ans = mutableListOf<String>()\n        for (i in 0 until n) {\n            if (f[i] == mx) {\n                var j = i\n                while (j >= 0) {\n                    ans.add(words[j])\n                    j = g[j]\n                }\n                break\n            }\n        }\n        ans.reverse()\n        return ans\n    }\n\n    private fun check(s: String, t: String): Boolean {\n        if (s.length != t.length) return false\n        var cnt = 0\n        for (i in s.indices) {\n            if (s[i] != t[i]) cnt++\n        }\n        return cnt == 1\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func getWordsInLongestSubsequence(words: [String], groups: [Int]) -> [String] {\n        let n = groups.count\n        var f = [Int](repeating: 1, count: n)\n        var g = [Int](repeating: -1, count: n)\n        var mx = 1\n        for i in 0..<n {\n            for j in 0..<i {\n                if groups[i] != groups[j] && f[i] < f[j] + 1 && check(words[i], words[j]) {\n                    f[i] = f[j] + 1\n                    g[i] = j\n                    mx = max(mx, f[i])\n                }\n            }\n        }\n        var ans: [String] = []\n        for i in 0..<n {\n            if f[i] == mx {\n                var j = i\n                while j >= 0 {\n                    ans.append(words[j])\n                    j = g[j]\n                }\n                break\n            }\n        }\n        return ans.reversed()\n    }\n\n    private func check(_ s: String, _ t: String) -> Bool {\n        let sc = Array(s)\n        let tc = Array(t)\n        if sc.count != tc.count { return false }\n        var cnt = 0\n        for i in 0..<sc.count {\n            if sc[i] != tc[i] { cnt += 1 }\n        }\n        return cnt == 1\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "String",
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/longest-unequal-adjacent-groups-subsequence-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= n == words.length == groups.length <= 1000",
+  "1 <= words[i].length <= 10",
+  "1 <= groups[i] <= n",
+  "words consists of **distinct** strings.",
+  "words[i] consists of lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

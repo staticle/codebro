@@ -1,0 +1,2320 @@
+{
+ "id": 2512,
+ "slug": "reward-top-k-students",
+ "title": "Reward Top K Students",
+ "group": "leetcode",
+ "companies": [
+  "Booking.com"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given two string arrays `positive_feedback` and `negative_feedback`, containing the words denoting positive and negative feedback, respectively. Note that **no** word is both positive and negative.\n\nInitially every student has `0` points. Each positive word in a feedback report **increases** the points of a student by `3`, whereas each negative word ** decreases** the points by `1`.\n\nYou are given `n` feedback reports, represented by a **0-indexed** string array `report` and a **0-indexed** integer array `student_id`, where `student_id[i]` represents the ID of the student who has received the feedback report `report[i]`. The ID of each student is ** unique**.\n\nGiven an integer `k`, return *the top*`k`*students after ranking them in **non-increasing** order by their points*. In case more than one student has the same points, the one with the lower ID ranks higher.\n\n**Constraints:**\n\n- `1 <= positive_feedback.length, negative_feedback.length <= 10^4`\n- `1 <= positive_feedback[i].length, negative_feedback[j].length <= 100`\n- Both `positive_feedback[i]` and `negative_feedback[j]` consists of lowercase English letters.\n- No word is present in both `positive_feedback` and `negative_feedback`.\n- `n == report.length == student_id.length`\n- `1 <= n <= 10^4`\n- `report[i]` consists of lowercase English letters and spaces `' '`.\n- There is a single space between consecutive words of `report[i]`.\n- `1 <= report[i].length <= 100`\n- `1 <= student_id[i] <= 10^9`\n- All the values of `student_id[i]` are **unique**.\n- `1 <= k <= n`",
+ "examples": [
+  {
+   "input": "positive_feedback = [\"smart\",\"brilliant\",\"studious\"], negative_feedback = [\"not\"], report = [\"this student is studious\",\"the student is smart\"], student_id = [1,2], k = 2",
+   "output": "[1,2]",
+   "explanation": "Both the students have 1 positive feedback and 3 points but since student 1 has a lower ID he ranks higher."
+  },
+  {
+   "input": "positive_feedback = [\"smart\",\"brilliant\",\"studious\"], negative_feedback = [\"not\"], report = [\"this student is not studious\",\"the student is smart\"], student_id = [1,2], k = 2",
+   "output": "[2,1]",
+   "explanation": "- The student with ID 1 has 1 positive feedback and 1 negative feedback, so he has 3-1=2 points. - The student with ID 2 has 1 positive feedback, so he has 3 points. Since student 2 has more points, [2,1] is returned."
+  }
+ ],
+ "functionName": "topStudents",
+ "params": [
+  {
+   "name": "positive_feedback",
+   "type": "list[str]"
+  },
+  {
+   "name": "negative_feedback",
+   "type": "list[str]"
+  },
+  {
+   "name": "report",
+   "type": "list[str]"
+  },
+  {
+   "name": "student_id",
+   "type": "list[int]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "positive_feedback": "[\"smart\",\"brilliant\",\"studious\"]",
+    "negative_feedback": "[\"not\"]",
+    "report": "[\"this student is studious\",\"the student is smart\"]",
+    "student_id": "[1,2]",
+    "k": "2"
+   },
+   "expected": "[1, 2]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "positive_feedback": "[\"smart\",\"brilliant\",\"studious\"]",
+    "negative_feedback": "[\"not\"]",
+    "report": "[\"this student is not studious\",\"the student is smart\"]",
+    "student_id": "[1,2]",
+    "k": "2"
+   },
+   "expected": "[2, 1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "positive_feedback": "[\"x\"]",
+    "negative_feedback": "[\"f\"]",
+    "report": "[\" \"]",
+    "student_id": "[14]",
+    "k": "1"
+   },
+   "expected": "[14]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "positive_feedback": "[\"uko\"]",
+    "negative_feedback": "[\"nbrd\",\"sgijm\",\"aigrv\",\"rrxzbtdubs\",\"dtugprrso\",\"weeggyqrmmhb\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[60,62,36]",
+    "k": "2"
+   },
+   "expected": "[36, 60]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "positive_feedback": "[\"ynf\",\"qjndrqnz\",\"nhggdr\"]",
+    "negative_feedback": "[\"wz\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,79,34,19,76,58,65,89]",
+    "k": "1"
+   },
+   "expected": "[19]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "positive_feedback": "[\"ntpqyds\",\"xssjw\",\"gtfmkpsvk\"]",
+    "negative_feedback": "[\"rdxuw\",\"mvlhfyaah\",\"dps\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[33,94,68,67,37,63]",
+    "k": "4"
+   },
+   "expected": "[33, 37, 63, 67]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "positive_feedback": "[\"upfnbfc\",\"b\",\"hzt\",\"q\",\"geqlkvbrq\",\"qjm\"]",
+    "negative_feedback": "[\"iogrnex\",\"cthiuzwxh\",\"lgsvfluiqsro\",\"ko\",\"tuz\",\"zcn\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[83,52,59,75,58,8,66,3]",
+    "k": "7"
+   },
+   "expected": "[3, 8, 52, 58, 59, 66, 75]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "positive_feedback": "[\"onlim\",\"chosy\",\"db\"]",
+    "negative_feedback": "[\"hemrxba\",\"dzabysw\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[54,57]",
+    "k": "2"
+   },
+   "expected": "[54, 57]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "positive_feedback": "[\"zuxkpyvghp\",\"sscbvaedcya\",\"katgam\",\"updsrwuti\"]",
+    "negative_feedback": "[\"ybcxyhuogil\",\"xzse\",\"deoiyk\",\"jpqnzclq\",\"prxcfc\",\"yazqmhrotp\",\"jptbxhzb\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[78,4,1,80,93,40]",
+    "k": "4"
+   },
+   "expected": "[1, 4, 40, 78]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "positive_feedback": "[\"oucoiashqjyduhieibpm\",\"xxlpetudrhugtsmvqxeg\",\"n\",\"o\",\"w\",\"s\",\"nlnfwxqyqckvmiarqlia\",\"pxaixqumtnmqfeiozoxy\"]",
+    "negative_feedback": "[\"hduzsdklxhzzndddcfrz\",\"esdieikjggwnnhjgvtcb\",\"meqevgcrbaotvqypvsiw\",\"g\",\"i\",\"psmmkcrouwkgviqimfxe\",\"miipzlztfocfwndmdwdy\",\"kwbmpxzkatpbaghouepp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[87,100,96,39,71,81,68,82]",
+    "k": "8"
+   },
+   "expected": "[39, 68, 71, 81, 82, 87, 96, 100]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "positive_feedback": "[\"uo\"]",
+    "negative_feedback": "[\"fk\",\"vkq\",\"aakgsyuk\",\"itlbuiioy\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[80,53,54]",
+    "k": "2"
+   },
+   "expected": "[53, 54]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "positive_feedback": "[\"wknlduheklrk\",\"fgxxpwnyu\",\"jvvxk\"]",
+    "negative_feedback": "[\"encfet\",\"suwzxu\",\"wqezdq\",\"psimg\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[30,44]",
+    "k": "2"
+   },
+   "expected": "[30, 44]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "positive_feedback": "[\"armftvx\",\"mtnhxcu\",\"pwbjvwvbam\",\"ucuupcjz\",\"a\",\"wtkiop\",\"jfbpc\"]",
+    "negative_feedback": "[\"clfzwyfbhu\",\"kphmtvueh\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[14,81,22,95,1,57]",
+    "k": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "positive_feedback": "[\"c\"]",
+    "negative_feedback": "[\"wxvlybvlganv\",\"zhp\",\"slqjn\",\"bpkoolqzmsrg\",\"mvzcynkpmgj\",\"yrqayyp\",\"mttpdbhtesca\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[53,35,87,7,19,76,62,65]",
+    "k": "8"
+   },
+   "expected": "[7, 19, 35, 53, 62, 65, 76, 87]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "positive_feedback": "[\"wv\",\"lyjtmxkxwo\"]",
+    "negative_feedback": "[\"trmjanufdzgg\",\"phm\",\"ykv\",\"dwyiyyql\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[74,24,1,18]",
+    "k": "3"
+   },
+   "expected": "[1, 18, 24]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "positive_feedback": "[\"luggvyvqiiw\",\"qjaflvymv\",\"hxjdwzp\"]",
+    "negative_feedback": "[\"spotdwb\",\"yanwsha\",\"tbbphbp\",\"wupizsbp\",\"zamiptnu\",\"lfdfiknfd\",\"upmmix\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[100,79,3,43,90,51]",
+    "k": "4"
+   },
+   "expected": "[3, 43, 51, 79]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "positive_feedback": "[\"w\"]",
+    "negative_feedback": "[\"udeukkpahavckxjelwrg\"]",
+    "report": "[\" \"]",
+    "student_id": "[28]",
+    "k": "1"
+   },
+   "expected": "[28]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "positive_feedback": "[\"ififtfe\",\"pyf\",\"bxnjebgamwow\",\"f\",\"cwxnaeuwwbu\",\"xgivhadj\"]",
+    "negative_feedback": "[\"jonaf\",\"pouvyhxllh\",\"mcywnnshbe\",\"ddipxtwcevae\",\"k\",\"daylgdqyb\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[92,27,30,95,46]",
+    "k": "5"
+   },
+   "expected": "[27, 30, 46, 92, 95]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "positive_feedback": "[\"cgdbd\",\"yokivznz\",\"dbonzguyobz\",\"icwvjnomydp\",\"rpvg\"]",
+    "negative_feedback": "[\"zm\",\"uomzmhvpvx\",\"sjj\",\"q\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[62,22,98,45]",
+    "k": "1"
+   },
+   "expected": "[22]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "positive_feedback": "[\"bqa\",\"lpysrkcwahdm\",\"qlv\"]",
+    "negative_feedback": "[\"cshtvqojfrdn\",\"ajutre\",\"isuzfpel\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[79,87,66,33,6,35]",
+    "k": "2"
+   },
+   "expected": "[6, 33]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "positive_feedback": "[\"hln\",\"wixilj\",\"bynkreat\",\"dqrvgesrlpzo\"]",
+    "negative_feedback": "[\"ldezp\",\"sjjgkwfi\"]",
+    "report": "[\" \"]",
+    "student_id": "[34]",
+    "k": "1"
+   },
+   "expected": "[34]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "positive_feedback": "[\"ee\",\"wtjdkcfyqwnz\",\"usriek\"]",
+    "negative_feedback": "[\"jqapdrvbgmte\",\"hnocs\",\"go\",\"sfeetukhljmx\",\"xxpawbgyh\",\"bizxossfpnyb\",\"papzeboeaq\",\"lxlssp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[99,50,18,14,2,81,72,66]",
+    "k": "3"
+   },
+   "expected": "[2, 14, 18]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "positive_feedback": "[\"mqqfk\",\"odmkyfdluw\",\"ycxdc\",\"tdbzud\",\"wnbnbnl\",\"lef\",\"edsb\"]",
+    "negative_feedback": "[\"osrhtl\",\"mz\",\"cnjbmzw\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[68,79,26,88]",
+    "k": "3"
+   },
+   "expected": "[26, 68, 79]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "positive_feedback": "[\"kzhxvcnxfxxuaxpyztbh\"]",
+    "negative_feedback": "[\"m\",\"paqtxfoordlryicizokb\",\"qetxfrbohsxptlixfztc\",\"fvavjspazfolzgxmtmem\",\"w\",\"mketzumdiavloalpcfjk\",\"zlvkgigzufhlijtpwtki\",\"vyquqhpbrfdodvyluxdx\"]",
+    "report": "[\" \"]",
+    "student_id": "[86]",
+    "k": "1"
+   },
+   "expected": "[86]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "positive_feedback": "[\"hrnxctne\",\"vfdqdgrny\",\"dnwtoitqtj\",\"ocwicqhhn\"]",
+    "negative_feedback": "[\"lycbusf\",\"lqhqkbmahw\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[31,23,4]",
+    "k": "2"
+   },
+   "expected": "[4, 23]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "positive_feedback": "[\"aoyeyhtudpw\",\"wqakvyunodbl\",\"tjbwjyi\",\"tynvrigfdyr\"]",
+    "negative_feedback": "[\"zjd\",\"uchvegrobqac\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[71,34,88,6,46,35]",
+    "k": "6"
+   },
+   "expected": "[6, 34, 35, 46, 71, 88]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "positive_feedback": "[\"bfq\",\"fmliz\",\"wyknjbuse\",\"xbjorz\",\"upakkg\",\"cbawpld\"]",
+    "negative_feedback": "[\"dikqxymla\",\"tflj\",\"cplgkkz\",\"ewewn\",\"tfgevdfffers\",\"okqo\",\"ytd\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[13,20,53]",
+    "k": "1"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "positive_feedback": "[\"zh\",\"srzx\",\"cp\"]",
+    "negative_feedback": "[\"auuoyznwm\",\"yr\",\"td\",\"zpg\",\"dkz\",\"tptygerdqa\",\"ym\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[52,23,40]",
+    "k": "2"
+   },
+   "expected": "[23, 40]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "positive_feedback": "[\"ridetwvabo\",\"vfshldwqnftn\",\"keugklciszy\"]",
+    "negative_feedback": "[\"ejuqvlcy\",\"xepuxitxi\",\"fmmcqmnycg\",\"cjszbkas\",\"iwinfjo\",\"jrna\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[81,55,63,41,72]",
+    "k": "5"
+   },
+   "expected": "[41, 55, 63, 72, 81]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "positive_feedback": "[\"eqvjptislgo\",\"lqrjyhmv\",\"lbk\",\"hrdzcphx\",\"y\",\"uqwwlwxehlao\"]",
+    "negative_feedback": "[\"slftwzottgrp\",\"swnbwg\",\"dwqhpob\",\"wfobmotrckyv\",\"mwojyt\",\"qhxl\",\"ypnpeogetv\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[93,36,39,12,94,50,83]",
+    "k": "2"
+   },
+   "expected": "[12, 36]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "positive_feedback": "[\"k\"]",
+    "negative_feedback": "[\"lratjkfhtpjytspjppnm\"]",
+    "report": "[\" \"]",
+    "student_id": "[84]",
+    "k": "1"
+   },
+   "expected": "[84]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "positive_feedback": "[\"e\",\"abmzcycctn\",\"lrtsdglzyfot\",\"cxsdpoecrq\",\"fhjptpudoe\"]",
+    "negative_feedback": "[\"yqmiypefepeu\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[14,43,83]",
+    "k": "1"
+   },
+   "expected": "[14]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "positive_feedback": "[\"hhgk\"]",
+    "negative_feedback": "[\"bincku\",\"frjqvbgb\",\"ta\",\"uokvl\",\"yxnubknyxl\",\"pymekewloh\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[10,24,92]",
+    "k": "2"
+   },
+   "expected": "[10, 24]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "positive_feedback": "[\"a\",\"emlhwyekpi\",\"lhgpvkpufr\",\"wyqa\",\"w\"]",
+    "negative_feedback": "[\"hidxzoxj\",\"hakryrpai\",\"stqjhvbcotci\",\"fgnryshm\",\"pywljzruskhd\",\"z\",\"qcuac\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[77,81,11,85,98,19,32]",
+    "k": "7"
+   },
+   "expected": "[11, 19, 32, 77, 81, 85, 98]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "positive_feedback": "[\"tkzvnwwblu\",\"bmvnatwa\",\"dilxp\",\"bnecdr\",\"rie\",\"ycoaqwuedu\",\"nbknozsvwx\"]",
+    "negative_feedback": "[\"ihwx\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[25,77,47,31,46,5]",
+    "k": "1"
+   },
+   "expected": "[5]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "positive_feedback": "[\"bjvdb\",\"lusnymfwoh\"]",
+    "negative_feedback": "[\"cbpgkrffftm\",\"uxmzgcg\",\"jpa\",\"lxdszwjwvdpl\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[24,100,29,53,88,74,73]",
+    "k": "6"
+   },
+   "expected": "[24, 29, 53, 73, 74, 88]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "positive_feedback": "[\"hpnq\",\"moslcfuz\"]",
+    "negative_feedback": "[\"dkxbihmkdd\",\"igrl\",\"iaexeldmuk\",\"ttjhto\",\"ug\",\"ypicjchndpus\",\"ptkuwa\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[5,9,6,16,36,10,27,62]",
+    "k": "4"
+   },
+   "expected": "[5, 6, 9, 10]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "positive_feedback": "[\"g\",\"c\",\"mmvyfwwbesgksfminvbp\",\"ooyybhwicjvtkampaudq\",\"u\",\"j\",\"h\",\"ogyvcxnhoudnjzvaimmq\"]",
+    "negative_feedback": "[\"l\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[45,66,93,19,74,6,36,69]",
+    "k": "8"
+   },
+   "expected": "[6, 19, 36, 45, 66, 69, 74, 93]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "positive_feedback": "[\"vcjevqslx\",\"g\",\"hpy\",\"kajpdudwisbz\",\"xis\"]",
+    "negative_feedback": "[\"eszgrg\",\"spzw\",\"dvxpbyi\",\"kmfsw\",\"ssljkwdi\",\"buaiy\",\"inhizdwhf\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[50,98,29,93,39]",
+    "k": "2"
+   },
+   "expected": "[29, 39]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "positive_feedback": "[\"mduyrjrz\",\"eygsju\",\"qccwlsvnw\"]",
+    "negative_feedback": "[\"gnbbuevffi\",\"jlvvi\",\"kvwqbyayh\",\"whs\",\"uhrd\",\"jdanux\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[3,31,94,56,17,10]",
+    "k": "2"
+   },
+   "expected": "[3, 10]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "positive_feedback": "[\"spvyfexfevx\"]",
+    "negative_feedback": "[\"vfzhpxjk\",\"tctwebnbiywu\",\"cbsr\",\"levaoxyb\",\"aizdgatlwd\",\"xvwqek\",\"oaz\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[72,68,96,22,26,7,66]",
+    "k": "5"
+   },
+   "expected": "[7, 22, 26, 66, 68]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "positive_feedback": "[\"wcvutszyor\"]",
+    "negative_feedback": "[\"d\",\"smmjuobpbxy\",\"esck\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[40,86,37,84,25,45]",
+    "k": "5"
+   },
+   "expected": "[25, 37, 40, 45, 84]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "positive_feedback": "[\"rrqrvmzvkk\",\"nykusyx\"]",
+    "negative_feedback": "[\"motto\",\"hhrdvqowxw\",\"hgh\",\"zvuyijc\",\"kyqmzwr\",\"bw\",\"lujepoksqtms\",\"rtngrmpg\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[55,46,96,18]",
+    "k": "4"
+   },
+   "expected": "[18, 46, 55, 96]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "positive_feedback": "[\"v\",\"btpqardfuyz\",\"t\",\"p\",\"cvakmnnr\",\"sgawstmwx\",\"wnswthpqtyti\",\"wj\"]",
+    "negative_feedback": "[\"joivkxtfx\",\"nxrp\",\"cutfbrug\",\"iyeadvtqyz\",\"pazcbv\",\"o\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[57,91,99]",
+    "k": "3"
+   },
+   "expected": "[57, 91, 99]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "positive_feedback": "[\"rasmxqscwsnjeusxvdkm\",\"uzbzagsjmfyygxndqgvr\",\"ictybanlbmxnohcelsry\",\"f\",\"q\",\"c\",\"otnxsmfymtvvqlukcxxi\",\"b\"]",
+    "negative_feedback": "[\"ovwaxdaemqhixtecqwrm\",\"h\",\"l\",\"s\",\"r\",\"v\",\"s\",\"uuwdeltmmyokovfuqwxs\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[53,50,72,40,39,62,94,92]",
+    "k": "8"
+   },
+   "expected": "[39, 40, 50, 53, 62, 72, 92, 94]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "positive_feedback": "[\"e\",\"xoleszo\",\"bmskwe\",\"dktskxyson\",\"prhopfrzpwtx\",\"vfwu\",\"emivfstgrxv\",\"okztz\"]",
+    "negative_feedback": "[\"q\",\"u\",\"iuuk\",\"ssrp\",\"nxrwottrxryb\",\"eerldxt\",\"qdyvtjjs\",\"skhxcfehnxbv\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[93,36,22,55,42,77]",
+    "k": "6"
+   },
+   "expected": "[22, 36, 42, 55, 77, 93]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "positive_feedback": "[\"qw\",\"khxsbatlltsn\",\"tetwqkqtpdp\"]",
+    "negative_feedback": "[\"bapv\",\"atyiokexy\",\"emnttpv\",\"bfesjrtir\",\"znmebzvtta\",\"fetatod\",\"myzievtqa\",\"bcfmmq\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[34,40,84]",
+    "k": "3"
+   },
+   "expected": "[34, 40, 84]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "positive_feedback": "[\"zkypxngfu\",\"x\",\"fzhhzrdgr\"]",
+    "negative_feedback": "[\"hfuqe\"]",
+    "report": "[\" \"]",
+    "student_id": "[46]",
+    "k": "1"
+   },
+   "expected": "[46]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "positive_feedback": "[\"jqg\",\"qjjjahhzatc\"]",
+    "negative_feedback": "[\"lmqxsvutqlvf\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[86,82]",
+    "k": "1"
+   },
+   "expected": "[82]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "positive_feedback": "[\"paeuqp\"]",
+    "negative_feedback": "[\"rbrjjejms\",\"pqmgawayd\",\"wpsur\",\"de\",\"x\",\"sbjvsn\",\"nzjjhpaqjyf\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[6,92,21,77,11,14,63,42]",
+    "k": "1"
+   },
+   "expected": "[6]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "positive_feedback": "[\"uema\",\"eavmshnp\",\"fgdlt\",\"lcxooxudd\",\"tgcldep\",\"ogwnjheg\",\"otsh\",\"o\"]",
+    "negative_feedback": "[\"yyalkzd\",\"otmwlzwoi\",\"amgyobdd\",\"lxhuujigw\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[81,18,39,48,10,31]",
+    "k": "5"
+   },
+   "expected": "[10, 18, 31, 39, 48]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "positive_feedback": "[\"gvjgfxuanyhgwmszecka\"]",
+    "negative_feedback": "[\"m\"]",
+    "report": "[\" \"]",
+    "student_id": "[17]",
+    "k": "1"
+   },
+   "expected": "[17]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "positive_feedback": "[\"si\",\"rbihbktnnplt\"]",
+    "negative_feedback": "[\"m\",\"syrmwkckj\",\"ljxl\",\"hloyscc\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[9,78,94,12,95,54]",
+    "k": "1"
+   },
+   "expected": "[9]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "positive_feedback": "[\"ovmrhkms\",\"uu\",\"zqqyqjtky\",\"qba\",\"xbdfy\"]",
+    "negative_feedback": "[\"ezisckqci\",\"arsdrl\",\"sovziuisk\",\"iwsywk\",\"mggxtwdgwgg\",\"kpytyfikivn\",\"f\",\"wzkbosdrosot\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[32,67,14]",
+    "k": "3"
+   },
+   "expected": "[14, 32, 67]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "positive_feedback": "[\"bfstggn\",\"gzowadqdoi\",\"zsvtohj\",\"upygxf\",\"sjhlxxxnoi\",\"jsu\",\"qqkewzuinz\"]",
+    "negative_feedback": "[\"gvnzylmhgo\",\"ozifmzluhhac\",\"zjflrz\",\"veqw\",\"mtqxuizd\",\"wuc\",\"w\"]",
+    "report": "[\" \"]",
+    "student_id": "[16]",
+    "k": "1"
+   },
+   "expected": "[16]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "positive_feedback": "[\"ecwdnit\",\"vpjqxn\",\"ot\"]",
+    "negative_feedback": "[\"ikrzn\",\"opld\",\"bilm\",\"kbnadt\",\"qkqql\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[69,18,89,61,6,96]",
+    "k": "1"
+   },
+   "expected": "[6]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "positive_feedback": "[\"gzdwnhzjntiz\",\"cm\",\"geat\"]",
+    "negative_feedback": "[\"yqwrh\",\"milwvxzbrr\",\"ppapssldpprs\"]",
+    "report": "[\" \"]",
+    "student_id": "[49]",
+    "k": "1"
+   },
+   "expected": "[49]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "positive_feedback": "[\"fwz\"]",
+    "negative_feedback": "[\"yikuubp\",\"x\",\"ozlivyy\",\"tmtjybmowglv\",\"pfbwqh\",\"emq\",\"grjplnm\",\"n\"]",
+    "report": "[\" \"]",
+    "student_id": "[77]",
+    "k": "1"
+   },
+   "expected": "[77]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "positive_feedback": "[\"h\",\"c\",\"g\",\"x\",\"bhehxomnsoipihfsufzq\",\"fqodreuqrcygiqlapdrg\",\"cigfbthkxhqyqbfuglqo\",\"n\"]",
+    "negative_feedback": "[\"f\",\"h\",\"u\",\"xtoiauqgerkokoccwvnr\",\"fmgblcflaodppuuwddbv\",\"x\",\"hwiaciiwbqnvtduyilce\",\"s\"]",
+    "report": "[\" \"]",
+    "student_id": "[51]",
+    "k": "1"
+   },
+   "expected": "[51]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "positive_feedback": "[\"qnpjbjkzoj\",\"hond\",\"fnoq\",\"rtmcy\",\"iipl\",\"ffriuasgjebf\"]",
+    "negative_feedback": "[\"ydesiykbgts\",\"b\",\"kaznzzqkkbe\",\"qlm\",\"ake\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[52,18,70]",
+    "k": "2"
+   },
+   "expected": "[18, 52]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "positive_feedback": "[\"e\",\"crfalwlsmq\",\"ov\",\"p\"]",
+    "negative_feedback": "[\"bbqkw\",\"rtzdov\",\"etdtkjt\",\"xl\",\"px\",\"yye\"]",
+    "report": "[\" \"]",
+    "student_id": "[47]",
+    "k": "1"
+   },
+   "expected": "[47]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "positive_feedback": "[\"fheelrevul\",\"s\",\"lzqffp\",\"cd\",\"uzhlbiuxbguk\",\"uph\"]",
+    "negative_feedback": "[\"xc\",\"zp\",\"ki\",\"kbabpb\",\"ooenbnnkdbd\",\"kunfwzphg\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[15,18,11,53]",
+    "k": "2"
+   },
+   "expected": "[11, 15]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "positive_feedback": "[\"rwgbhods\",\"roq\",\"mzxmdcspzk\",\"tvumygmhgmxk\",\"atmai\"]",
+    "negative_feedback": "[\"wrpl\",\"jouxkoronft\",\"tmosrtfcq\",\"s\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[60,92,98,94,99,70,46,47]",
+    "k": "1"
+   },
+   "expected": "[46]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "positive_feedback": "[\"fjaf\",\"npkvsvt\",\"nhvdc\",\"wvxktmbka\",\"crcnydzsqzc\",\"sqosprx\",\"h\",\"kbztegfvij\"]",
+    "negative_feedback": "[\"boevmylmgq\",\"cnlqatp\",\"hqyua\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[35,19,41,72,29,76]",
+    "k": "1"
+   },
+   "expected": "[19]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "positive_feedback": "[\"d\",\"d\",\"zwit\"]",
+    "negative_feedback": "[\"ib\",\"je\",\"pvhpnjjw\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[5,93,34,64,83]",
+    "k": "2"
+   },
+   "expected": "[5, 34]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "positive_feedback": "[\"ublkmjdyounrbwlcemqc\",\"tqflukwiosovmrfdhpnw\",\"k\",\"odvnzcdngojbtmfnxqbr\",\"q\",\"veteobphpcixqjthfjbe\",\"k\",\"gdhvauoaaycoacaziubq\"]",
+    "negative_feedback": "[\"y\",\"cpctzgfyhmwkxdvbvowk\",\"otjqesmizjijygyllkwl\",\"kyzmkjchuvcsuodslqlp\",\"nygnfhmzbgmjojfhvung\",\"z\",\"f\",\"a\"]",
+    "report": "[\" \"]",
+    "student_id": "[64]",
+    "k": "1"
+   },
+   "expected": "[64]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "positive_feedback": "[\"h\"]",
+    "negative_feedback": "[\"sataqebp\",\"ueins\",\"jufofvds\",\"x\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[97,67,24,98,68,4,58,8]",
+    "k": "2"
+   },
+   "expected": "[4, 8]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "positive_feedback": "[\"pbvbroo\",\"vni\",\"pwkapqvrkqa\",\"dmfvx\",\"nxd\"]",
+    "negative_feedback": "[\"ydufj\",\"lwilfbfo\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[13,45,55]",
+    "k": "1"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "positive_feedback": "[\"rsmfebgayfvg\",\"kybuoul\",\"ydm\",\"uzuzbcln\"]",
+    "negative_feedback": "[\"xuampashyaxx\",\"gr\",\"rvnholoiyhzu\",\"cmq\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[99,6,89,100,57,14,74,88]",
+    "k": "6"
+   },
+   "expected": "[6, 14, 57, 74, 88, 89]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "positive_feedback": "[\"lwuepkye\"]",
+    "negative_feedback": "[\"zao\",\"eo\",\"syhal\",\"hyjyi\",\"wldyed\",\"hxszous\"]",
+    "report": "[\" \"]",
+    "student_id": "[62]",
+    "k": "1"
+   },
+   "expected": "[62]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "positive_feedback": "[\"asdjiwyj\",\"xfxiwesfdway\"]",
+    "negative_feedback": "[\"efipujhm\",\"cfeeusszvvh\",\"gbjb\",\"lpxqeetsnppm\",\"efcxvpljgyy\",\"sfn\",\"zcdxejcc\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[29,34,97,16,60,23]",
+    "k": "3"
+   },
+   "expected": "[16, 23, 29]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "positive_feedback": "[\"sxtgp\",\"yemiabekpfjt\",\"vndazauvjj\",\"pbmmg\",\"fbnomh\",\"bgax\"]",
+    "negative_feedback": "[\"wezk\",\"jgihvb\",\"gkgwdf\",\"ojckdqeo\",\"xkrokfafttf\",\"ylx\",\"jm\"]",
+    "report": "[\" \"]",
+    "student_id": "[98]",
+    "k": "1"
+   },
+   "expected": "[98]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "positive_feedback": "[\"t\"]",
+    "negative_feedback": "[\"gurfkgboxvqakkjxtawi\",\"h\",\"i\",\"a\",\"zkqkkzndpbjjwdkwspkk\",\"a\",\"tcjckypkvblppevehlbx\",\"ywpukzqfcidaccmnhwuw\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[11,31,10,33,55,19,99,72]",
+    "k": "8"
+   },
+   "expected": "[10, 11, 19, 31, 33, 55, 72, 99]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "positive_feedback": "[\"rjwoy\",\"zsapvsu\",\"a\",\"e\",\"ekpvwtwvrug\",\"rxav\",\"ksfzbdpdvauq\",\"ilgsvv\"]",
+    "negative_feedback": "[\"ezxepmeskkr\",\"vmfqxhinwz\",\"qsvltj\",\"m\",\"ctugffdhs\",\"vaaqvbaimvq\",\"ddswb\",\"vfdrmrbhgb\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[35,96,91,53,87]",
+    "k": "1"
+   },
+   "expected": "[35]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "positive_feedback": "[\"piy\",\"kqbrfcndbup\",\"rhzchrij\"]",
+    "negative_feedback": "[\"wbdnqvq\",\"h\",\"brrvpelaelt\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[78,37]",
+    "k": "2"
+   },
+   "expected": "[37, 78]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "positive_feedback": "[\"zi\",\"mnze\",\"kuituswqm\",\"airqos\",\"jlylxaymhwny\",\"idoqlit\",\"gxioojtebojf\"]",
+    "negative_feedback": "[\"qa\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,90,8,69,30,46,97]",
+    "k": "5"
+   },
+   "expected": "[8, 30, 46, 69, 88]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "positive_feedback": "[\"pkubyxvlqau\"]",
+    "negative_feedback": "[\"rgrrmnpc\",\"zq\",\"fojz\"]",
+    "report": "[\" \"]",
+    "student_id": "[9]",
+    "k": "1"
+   },
+   "expected": "[9]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "positive_feedback": "[\"sxojexhij\"]",
+    "negative_feedback": "[\"hqqwdeds\",\"qgbwpd\",\"cjfygj\",\"if\",\"tseje\",\"yqidwp\",\"ghzenl\",\"qzzkxksyd\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[11,96,24,98,55,54,78,75]",
+    "k": "2"
+   },
+   "expected": "[11, 24]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "positive_feedback": "[\"nkxfcivvafti\",\"fwwuimky\",\"bygosvdukbkx\",\"gefejourhwv\",\"ace\",\"za\",\"expfy\"]",
+    "negative_feedback": "[\"mmnlrvfmbf\",\"kvhbdvqt\",\"bgbeprujhqq\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[88,10]",
+    "k": "2"
+   },
+   "expected": "[10, 88]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "positive_feedback": "[\"o\"]",
+    "negative_feedback": "[\"fwaffidfaojkmuvhrvdn\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[79,89,80,67,59,83,18,75]",
+    "k": "1"
+   },
+   "expected": "[18]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "positive_feedback": "[\"gyyqexw\",\"zxle\"]",
+    "negative_feedback": "[\"gion\",\"aevvy\",\"ejr\",\"izwvjgmfeytg\",\"wjroubdxt\",\"bup\",\"ljrbszrw\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[80,87,9]",
+    "k": "1"
+   },
+   "expected": "[9]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "positive_feedback": "[\"jgv\",\"hpcxuxr\",\"dldiccbjpnu\",\"nh\",\"uqq\",\"pymythookg\",\"mxh\",\"ulcgkoheec\"]",
+    "negative_feedback": "[\"gn\",\"wdmthcc\",\"pvdtycersa\"]",
+    "report": "[\" \"]",
+    "student_id": "[49]",
+    "k": "1"
+   },
+   "expected": "[49]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "positive_feedback": "[\"zheoen\",\"lnuqvnqbyeco\",\"vptmmb\",\"p\",\"wjjl\",\"ve\",\"jllmtqzeyg\",\"qtqq\"]",
+    "negative_feedback": "[\"trpr\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[58,25,52]",
+    "k": "2"
+   },
+   "expected": "[25, 52]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "positive_feedback": "[\"rgkaflb\",\"rgljsstrvvo\",\"hejby\",\"enqim\",\"zdxzzvqki\"]",
+    "negative_feedback": "[\"vvqsyhtenl\",\"ukkdrti\",\"mzsdjomv\",\"wwopps\",\"scesqaq\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[38,50,12,8,32,46,55]",
+    "k": "1"
+   },
+   "expected": "[8]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "positive_feedback": "[\"dyxronckmtoj\",\"rhicy\",\"c\",\"osenxzt\",\"qwoxfxjhsl\",\"ghf\",\"fshdtulxpup\",\"ageshfdiqlq\"]",
+    "negative_feedback": "[\"uwq\",\"zzauszwevlv\"]",
+    "report": "[\" \"]",
+    "student_id": "[70]",
+    "k": "1"
+   },
+   "expected": "[70]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "positive_feedback": "[\"gr\",\"ymkcghf\",\"nuzgqszx\",\"lug\",\"swivs\"]",
+    "negative_feedback": "[\"nhzhhhew\",\"hdfdhty\",\"xbmwjdxhk\",\"bxtulwf\",\"gkc\",\"upyhurm\",\"gccifmt\",\"ximtrkwbi\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[13,88,100,50,48,80,63]",
+    "k": "6"
+   },
+   "expected": "[13, 48, 50, 63, 80, 88]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "positive_feedback": "[\"jvxhiizlrfhrceoaixdo\",\"mfwrlqbfqxoziqzuraoy\",\"mohvkeifytxchtjochel\",\"o\",\"bfuxcefrfdzachatjdcb\",\"m\",\"xavlbuzbtgtbhygbprsb\",\"uoymsfmasztbqecvffym\"]",
+    "negative_feedback": "[\"dahuytqsovsriewuzqjt\",\"cmcapaubricuunxeqdfl\",\"b\",\"pmxmtilkhmjmtpoulljd\",\"r\",\"c\",\"c\",\"i\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[63,53,41,55,36,80,12,14]",
+    "k": "1"
+   },
+   "expected": "[12]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "positive_feedback": "[\"wdkttiiq\",\"xmiztfgzxn\",\"sdolcepiz\",\"msaeb\",\"attawum\",\"kyhykbszt\"]",
+    "negative_feedback": "[\"kaqw\",\"heovvbrrtv\",\"vpfnlyjfzp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,69,36,78,47,81]",
+    "k": "3"
+   },
+   "expected": "[36, 47, 69]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "positive_feedback": "[\"dxicfcvg\"]",
+    "negative_feedback": "[\"qeyaqnaidq\",\"jpjtihuhog\",\"wfevqoeeyp\",\"qaixcqkdtdb\",\"uwjkrk\",\"irtbyseyph\",\"eye\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[33,24,51,54,63]",
+    "k": "1"
+   },
+   "expected": "[24]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "positive_feedback": "[\"vphcjor\",\"trwaqdgcmfab\",\"ebxdtjus\",\"nuruldvim\",\"pgca\"]",
+    "negative_feedback": "[\"fognvoyfejl\",\"rtomhyggnha\",\"hszz\",\"qgxyzdx\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[39,51,67,100,61,22,96]",
+    "k": "5"
+   },
+   "expected": "[22, 39, 51, 61, 67]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "positive_feedback": "[\"xf\",\"aizoplr\",\"kxtbeuu\",\"vwprxrta\",\"mpy\",\"walzrqa\"]",
+    "negative_feedback": "[\"trcdeaos\",\"toap\",\"fhyerhodz\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[44,34,81,31,15,59,11,84]",
+    "k": "5"
+   },
+   "expected": "[11, 15, 31, 34, 44]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "positive_feedback": "[\"my\"]",
+    "negative_feedback": "[\"dqvrr\",\"sc\",\"mjt\",\"bstryzlm\",\"jfe\",\"fpsvj\",\"qlsvjeoy\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[100,41,52,11,40,13,53]",
+    "k": "4"
+   },
+   "expected": "[11, 13, 40, 41]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "positive_feedback": "[\"uacvdlhiuifj\",\"eaeqidqg\"]",
+    "negative_feedback": "[\"yqobxgcpeav\",\"sc\",\"qgstgdmfh\",\"qz\",\"vhtfmxq\",\"ai\"]",
+    "report": "[\" \"]",
+    "student_id": "[76]",
+    "k": "1"
+   },
+   "expected": "[76]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "positive_feedback": "[\"rfjqdntvmbpeswuueero\"]",
+    "negative_feedback": "[\"cwuvzhqjhrbpmnmlvirh\",\"a\",\"vgskphixmekdyqgvotiq\",\"vwybyepimykumpasscnm\",\"ymsaxjqmjvylamemfydn\",\"q\",\"nbpcmguegkdymbpxfjex\",\"jtxjlfjgnqdshgpvbdlt\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[47,5,64,21,55,14,10,87]",
+    "k": "8"
+   },
+   "expected": "[5, 10, 14, 21, 47, 55, 64, 87]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "positive_feedback": "[\"r\",\"dinaiiwse\",\"mncam\",\"jqlmqogoow\",\"rnsojeoen\",\"igzrqexmhypr\",\"zxtm\"]",
+    "negative_feedback": "[\"qad\",\"groudci\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[7,14,31]",
+    "k": "2"
+   },
+   "expected": "[7, 14]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "positive_feedback": "[\"d\",\"rtwugbkcyltk\",\"rk\",\"lrjgevanr\",\"zrgem\",\"vne\",\"yks\"]",
+    "negative_feedback": "[\"wzxvhrzowq\",\"izexzryf\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[4,14,57,1,78,7]",
+    "k": "5"
+   },
+   "expected": "[1, 4, 7, 14, 57]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "positive_feedback": "[\"nlclgikf\",\"o\",\"u\",\"sgk\",\"xwrlis\",\"bpxmjakmlsr\",\"rynrldnfpp\"]",
+    "negative_feedback": "[\"d\",\"hlxlzp\",\"cfekyqqf\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[94,65,27,1,46,20,56,43]",
+    "k": "8"
+   },
+   "expected": "[1, 20, 27, 43, 46, 56, 65, 94]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "positive_feedback": "[\"dm\",\"qfigmimnsl\"]",
+    "negative_feedback": "[\"bofwemkfw\",\"ikgeerjq\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[61,45]",
+    "k": "1"
+   },
+   "expected": "[45]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "positive_feedback": "[\"yeh\",\"olgmucebqibj\",\"zddnp\",\"lvff\",\"geietolgr\",\"ajetw\",\"xp\",\"vjov\"]",
+    "negative_feedback": "[\"zwvugpugzc\",\"mp\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[75,5]",
+    "k": "1"
+   },
+   "expected": "[5]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "positive_feedback": "[\"rfvt\",\"iwwqxtnbilo\",\"wcutsozuji\",\"smvgk\",\"ygdnyn\"]",
+    "negative_feedback": "[\"utxer\",\"nawtelcp\",\"ae\",\"tohgdxfvqcy\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[48,34,79,31]",
+    "k": "3"
+   },
+   "expected": "[31, 34, 48]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "positive_feedback": "[\"l\",\"oxjtpwlopoxlayfawtcp\",\"atzqddumbsrumtycehwd\",\"i\",\"mohvxuisxneogwfawals\",\"qrbwrheifnbrrkshabcd\",\"vvebofjnxbnoiwauwnkn\",\"ggucqwtnbykqaaiquzgq\"]",
+    "negative_feedback": "[\"adkwgcdpquzqvfihqitn\",\"r\",\"h\",\"k\",\"n\",\"a\",\"dmfmushceravcplrkedo\",\"zpwzthtxxfvammynykqq\"]",
+    "report": "[\" \"]",
+    "student_id": "[54]",
+    "k": "1"
+   },
+   "expected": "[54]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "positive_feedback": "[\"gcvaowsije\",\"cprsvygayrb\",\"d\"]",
+    "negative_feedback": "[\"iixidqhhva\",\"sq\",\"gsc\",\"texx\",\"f\",\"zo\",\"vzluw\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[76,33,45,10,25,12,31]",
+    "k": "3"
+   },
+   "expected": "[10, 12, 25]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "positive_feedback": "[\"bbcdp\"]",
+    "negative_feedback": "[\"idqlnocjk\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[89,57,51,23,41,32,88]",
+    "k": "6"
+   },
+   "expected": "[23, 32, 41, 51, 57, 88]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "positive_feedback": "[\"yvodoct\",\"g\",\"wdfciilxzs\"]",
+    "negative_feedback": "[\"hmezxldxvo\",\"rxbegjuoekb\",\"dknyg\",\"rkbju\",\"naqwcexkcnyg\",\"mmqzhshnzea\",\"ipiqrbg\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[56,48,66,17,79,8]",
+    "k": "2"
+   },
+   "expected": "[8, 17]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "positive_feedback": "[\"zi\",\"zewveted\",\"ogih\",\"ygryjbxzzg\",\"hissivwen\",\"gtbjvxeldt\"]",
+    "negative_feedback": "[\"wshchcylt\",\"xxprnam\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[13,16,95,90,8,52,27,24]",
+    "k": "6"
+   },
+   "expected": "[8, 13, 16, 24, 27, 52]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "positive_feedback": "[\"dgecu\",\"zrijbvfrj\"]",
+    "negative_feedback": "[\"j\",\"offfms\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[76,49,36,75]",
+    "k": "1"
+   },
+   "expected": "[36]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "positive_feedback": "[\"kmayiavx\",\"ox\",\"vojhxr\",\"vqih\"]",
+    "negative_feedback": "[\"aaq\",\"zegou\",\"bsg\",\"uuqgmdoglo\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[13,89,52,61]",
+    "k": "1"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "positive_feedback": "[\"s\",\"iqejasjuyibmhyxgxnuc\",\"s\",\"macdhxfdymkfkskyhinc\",\"y\",\"p\",\"a\",\"x\"]",
+    "negative_feedback": "[\"z\",\"ptntyoxkjxbhuyrgqfnv\",\"nrzivzoqnduqvtxsiauo\",\"z\",\"fsjxtitfvezhebawxvwi\",\"snwiiagurtqtrttkugno\",\"ufsajemtfitdkrfefrps\",\"imguchihvgovonowoqqa\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[97,99,72,20,39,70,41,29]",
+    "k": "1"
+   },
+   "expected": "[20]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "positive_feedback": "[\"sw\",\"vnppxzmx\",\"fovccfbma\",\"kaclxizbiq\",\"ckvhz\"]",
+    "negative_feedback": "[\"dqlsrv\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[99,78,83,61,23]",
+    "k": "5"
+   },
+   "expected": "[23, 61, 78, 83, 99]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "positive_feedback": "[\"oqwbsljamm\",\"vwme\"]",
+    "negative_feedback": "[\"ey\",\"nugaekoogmkr\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[28,79,38,44,2,50,97]",
+    "k": "5"
+   },
+   "expected": "[2, 28, 38, 44, 50]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "positive_feedback": "[\"yiej\",\"yk\"]",
+    "negative_feedback": "[\"ptqfhbhrnl\",\"gfd\",\"gtpyk\",\"vin\",\"wpoqfikmtzdh\",\"ik\",\"w\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[28,13,31,79,62]",
+    "k": "3"
+   },
+   "expected": "[13, 28, 31]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "positive_feedback": "[\"oijlwqjchx\",\"etv\",\"rod\",\"tpwaaqsc\",\"dz\",\"jsrwmk\"]",
+    "negative_feedback": "[\"qcxegsdmea\",\"mc\",\"zl\",\"n\",\"jspxlmw\",\"jklztnu\",\"jkepcbizo\",\"mfaylqvnf\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[71,61,9,26]",
+    "k": "4"
+   },
+   "expected": "[9, 26, 61, 71]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "positive_feedback": "[\"lugnv\",\"vjvax\",\"uwqkqsw\",\"avbyap\",\"xqei\",\"bhjjpesovu\",\"waqaz\",\"zttelcwk\"]",
+    "negative_feedback": "[\"gaep\",\"cngbtjxnw\",\"scmupgitgdei\",\"pnfumtxl\",\"nrdaqen\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[30,25,81,53,74,78,40]",
+    "k": "1"
+   },
+   "expected": "[25]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "positive_feedback": "[\"hxsaggjidbbn\",\"tqremwlwyssz\",\"amgi\"]",
+    "negative_feedback": "[\"cckkvqkar\",\"ikwoydxvdrq\",\"qadssl\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[56,26,58,18,74,13,93]",
+    "k": "1"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "positive_feedback": "[\"b\"]",
+    "negative_feedback": "[\"n\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[4,20,98,32,51,57,7,35]",
+    "k": "1"
+   },
+   "expected": "[4]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "positive_feedback": "[\"njtohpp\",\"ud\",\"kepxqudrr\",\"ldjnhrpydbhr\",\"fmhksfgethd\",\"gvwkrocjgd\",\"hypindsg\"]",
+    "negative_feedback": "[\"es\",\"tqjro\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[36,90,41,4,66,83]",
+    "k": "6"
+   },
+   "expected": "[4, 36, 41, 66, 83, 90]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "positive_feedback": "[\"iwbmdrxku\",\"puvhstpvyvfi\",\"lhsdskvevqij\",\"leo\",\"ylho\",\"agyze\",\"weph\"]",
+    "negative_feedback": "[\"hldunxav\",\"tulxldxbiqa\",\"ddfmfazq\",\"de\"]",
+    "report": "[\" \"]",
+    "student_id": "[75]",
+    "k": "1"
+   },
+   "expected": "[75]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "positive_feedback": "[\"jnvfwyedfb\",\"vpmcary\"]",
+    "negative_feedback": "[\"fsabprfibmiy\",\"dm\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[9,88,7,92,66,57,78]",
+    "k": "6"
+   },
+   "expected": "[7, 9, 57, 66, 78, 88]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "positive_feedback": "[\"zpqqkzb\",\"dwbvh\",\"ireuw\",\"jzn\",\"fcvp\",\"tsvwyt\",\"g\"]",
+    "negative_feedback": "[\"stvlovgtmpxp\",\"ezhrtzv\",\"rv\",\"uaqsucqfv\",\"kglk\",\"vma\",\"oln\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[97,95]",
+    "k": "2"
+   },
+   "expected": "[95, 97]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "positive_feedback": "[\"bllm\",\"dpszvhsrm\",\"bnkaxscf\",\"rfsrmabvpkk\",\"phwgz\",\"rutjcbhozfwg\",\"tetyfkkc\"]",
+    "negative_feedback": "[\"vljjnmuuuwx\",\"ixjzvugkj\",\"jrbbtsaomn\",\"dagwrlwuvpo\",\"ck\",\"j\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[39,46,86]",
+    "k": "1"
+   },
+   "expected": "[39]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "positive_feedback": "[\"bqkrvtvlmm\"]",
+    "negative_feedback": "[\"bsrmscvkxhk\",\"pymrtybm\",\"daknb\",\"fhelmpyrjkil\",\"nnp\",\"n\",\"lwt\",\"vxjxu\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[20,46]",
+    "k": "2"
+   },
+   "expected": "[20, 46]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "positive_feedback": "[\"fuqdievjwiazslwgnuyw\"]",
+    "negative_feedback": "[\"n\",\"s\",\"xofvwwnqpzxzrdruxmvt\",\"g\",\"mzmkxbazcokopqwbcqoi\",\"p\",\"r\",\"b\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[73,48,74,98,86,72,71,6]",
+    "k": "1"
+   },
+   "expected": "[6]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "positive_feedback": "[\"sgdebamaaq\",\"suiqjqbeqcw\",\"vh\",\"u\",\"tonrdywloo\",\"ybx\"]",
+    "negative_feedback": "[\"pnehvpcdoens\",\"olzzqt\",\"frsgny\",\"xckd\",\"jsdcb\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[92,26,61,12,13]",
+    "k": "3"
+   },
+   "expected": "[12, 13, 26]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "positive_feedback": "[\"vbiotrijnqas\",\"c\"]",
+    "negative_feedback": "[\"oebsjypacfh\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[13,1,4]",
+    "k": "3"
+   },
+   "expected": "[1, 4, 13]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "positive_feedback": "[\"cfis\",\"pyscztqud\"]",
+    "negative_feedback": "[\"diug\",\"wrbdmswdw\",\"xyr\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[66,99,89,40,15,57]",
+    "k": "1"
+   },
+   "expected": "[15]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "positive_feedback": "[\"kbw\",\"k\",\"bcmaa\",\"abfqjuwvza\",\"bn\",\"glycvys\",\"ynmzmwqxsr\",\"qvabcn\"]",
+    "negative_feedback": "[\"snutakkxwp\",\"yyoijlihs\",\"gkuj\",\"jef\",\"cxxmncv\",\"nlpvsytv\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[18,79,41,84,44,31,16]",
+    "k": "2"
+   },
+   "expected": "[16, 18]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "positive_feedback": "[\"grpblmc\",\"gz\"]",
+    "negative_feedback": "[\"eow\",\"putl\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[4,76]",
+    "k": "2"
+   },
+   "expected": "[4, 76]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "positive_feedback": "[\"hckg\",\"uzqvb\",\"cbuigt\",\"veykbyv\",\"uzd\"]",
+    "negative_feedback": "[\"d\",\"nnftxgwtesgy\",\"lljabtz\",\"puwqqznj\",\"uhvilhi\"]",
+    "report": "[\" \"]",
+    "student_id": "[88]",
+    "k": "1"
+   },
+   "expected": "[88]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "positive_feedback": "[\"ilmnxkxkfvbkbouppnch\"]",
+    "negative_feedback": "[\"vsqdbystewyeumzpddkr\",\"tjahbklqhqgouoxrlcjg\",\"qfssiqxorciakouficju\",\"e\",\"o\",\"zurnyaadtdyekjlzljra\",\"o\",\"b\"]",
+    "report": "[\" \"]",
+    "student_id": "[17]",
+    "k": "1"
+   },
+   "expected": "[17]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "positive_feedback": "[\"fpbwhzecvcd\",\"cl\",\"ihtpwmw\",\"hqzghfic\",\"isjotnyz\",\"rhiczsfcq\",\"ka\",\"ghyhzsko\"]",
+    "negative_feedback": "[\"lnzzmkcrdeq\",\"utsldskub\",\"sogmpopkwwtw\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[1,9,71,79,60,99,16,76]",
+    "k": "6"
+   },
+   "expected": "[1, 9, 16, 60, 71, 76]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "positive_feedback": "[\"i\",\"kiuda\",\"gfjngwjfqebo\",\"ih\"]",
+    "negative_feedback": "[\"qzle\",\"abkxxvlfvcal\",\"runhehb\",\"qgcgbi\",\"q\",\"hke\",\"ibicke\",\"qrat\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[71,43,30,8]",
+    "k": "1"
+   },
+   "expected": "[8]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "positive_feedback": "[\"n\",\"uda\",\"qdtatcvdymfz\",\"bzhxmcr\",\"ixhjbx\"]",
+    "negative_feedback": "[\"qyuopezo\",\"frarwlndbj\",\"zr\",\"c\",\"csufyt\",\"dxe\",\"axs\",\"w\"]",
+    "report": "[\" \"]",
+    "student_id": "[40]",
+    "k": "1"
+   },
+   "expected": "[40]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "positive_feedback": "[\"ak\",\"bwmfdljbthdd\",\"pdaptpd\",\"wsluk\",\"flktfcbgk\",\"aa\",\"ehytvewwucwo\"]",
+    "negative_feedback": "[\"x\",\"yjzcys\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[81,77,67,40,24]",
+    "k": "1"
+   },
+   "expected": "[24]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "positive_feedback": "[\"mj\",\"jcncwz\",\"evshgcebya\",\"t\"]",
+    "negative_feedback": "[\"xbwxgcmw\",\"bbegfztuolc\",\"szugcey\",\"fr\",\"jpmxmj\",\"ntkote\",\"jzbhcklox\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[57,53,56,70,72,36]",
+    "k": "6"
+   },
+   "expected": "[36, 53, 56, 57, 70, 72]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "positive_feedback": "[\"kcubfxqxg\",\"gqyvtdu\",\"azfnoee\",\"hnlay\",\"qhlmnnzib\"]",
+    "negative_feedback": "[\"pqcy\",\"mkhrgkukujl\",\"oucmdeljr\",\"vdlfafbba\",\"di\",\"wsvnmjfoqj\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[43,86,48]",
+    "k": "2"
+   },
+   "expected": "[43, 48]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "positive_feedback": "[\"nhuafsizdrrjsziqinhr\"]",
+    "negative_feedback": "[\"ftraqrspmojffchuahbr\",\"mmvqmjodprxfjntssgsj\",\"krbjlbibvlzakthnhqsy\",\"cmecbaivglctaiezmhpa\",\"c\",\"i\",\"klgeavkoeiicjfihrfvn\",\"ijghbfzfxueeowfhmvdw\"]",
+    "report": "[\" \"]",
+    "student_id": "[49]",
+    "k": "1"
+   },
+   "expected": "[49]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "positive_feedback": "[\"qbn\",\"j\"]",
+    "negative_feedback": "[\"eihhnubymk\",\"jfolxo\",\"kst\",\"pnlmmqo\",\"ezt\",\"gouhj\",\"ga\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[99,60,79,44,22]",
+    "k": "5"
+   },
+   "expected": "[22, 44, 60, 79, 99]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "positive_feedback": "[\"hn\",\"glmqb\",\"disln\"]",
+    "negative_feedback": "[\"hdkwtnwsk\",\"clcxqriqow\",\"fxjzhv\",\"noyy\",\"zgyyhjmopojr\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[53,91,3]",
+    "k": "3"
+   },
+   "expected": "[3, 53, 91]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "positive_feedback": "[\"pgpmgw\",\"xyvkajjh\",\"jb\",\"jwk\",\"grqe\",\"apn\",\"lppuijo\"]",
+    "negative_feedback": "[\"fztcpm\",\"pqsvmluz\",\"ddrgoghpvyq\",\"zggce\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[40,98,24,97]",
+    "k": "3"
+   },
+   "expected": "[24, 40, 97]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "positive_feedback": "[\"b\",\"jbhf\",\"bdukeh\",\"szch\",\"fyltvkert\",\"noijqj\",\"ttvelhjzskg\",\"ybuycevymlz\"]",
+    "negative_feedback": "[\"msgh\",\"w\",\"lllzj\",\"mqcriqqct\",\"ogtkyxapx\",\"qhfachsrbojx\",\"axfvr\",\"n\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[99,55,39,93,45,4]",
+    "k": "3"
+   },
+   "expected": "[4, 39, 45]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "positive_feedback": "[\"utnkolsmkec\",\"roncddw\",\"vjx\",\"renupnvwy\",\"swblpa\",\"abtuemdghfw\"]",
+    "negative_feedback": "[\"rsdvsim\",\"ketxkq\",\"ly\",\"bwaa\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[40,6,28,87,66,99,75,17]",
+    "k": "4"
+   },
+   "expected": "[6, 17, 28, 40]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "positive_feedback": "[\"a\",\"tjrdxaosj\",\"ylukvra\",\"lapwjfmox\"]",
+    "negative_feedback": "[\"tfket\",\"nmdxjw\",\"lk\",\"mwnfdy\",\"sobc\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[41,47]",
+    "k": "2"
+   },
+   "expected": "[41, 47]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "positive_feedback": "[\"vggnbagckliedcqopyqt\"]",
+    "negative_feedback": "[\"z\",\"byeasskadbkomapeoxqr\",\"k\",\"w\",\"g\",\"oiwjqjqwyishvqdsjhxy\",\"x\",\"p\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[90,92,72,44,2,84,13,67]",
+    "k": "1"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "positive_feedback": "[\"lsskc\",\"qdl\",\"fuwvvonlxhc\",\"mvwcgajqqow\",\"hodudwvmrp\"]",
+    "negative_feedback": "[\"jgzuozmsjmhl\",\"dhydri\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[2,37,94,96,40,58,33]",
+    "k": "6"
+   },
+   "expected": "[2, 33, 37, 40, 58, 94]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "positive_feedback": "[\"xdwwtp\",\"ieajhn\",\"s\",\"p\",\"rx\",\"vttyywzy\"]",
+    "negative_feedback": "[\"lhdl\",\"geqyrpcxzeln\",\"cy\",\"qetnnwcheh\",\"iribpeqhqk\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[30,3,24,60,55,47,52,7]",
+    "k": "8"
+   },
+   "expected": "[3, 7, 24, 30, 47, 52, 55, 60]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "positive_feedback": "[\"kuyxsslz\"]",
+    "negative_feedback": "[\"ypsp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[49,19,59,65,73,22]",
+    "k": "1"
+   },
+   "expected": "[19]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "positive_feedback": "[\"tzgfohqvtj\"]",
+    "negative_feedback": "[\"tpdjxyxdjn\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[10,80,1,5,9]",
+    "k": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "positive_feedback": "[\"vegzntvvn\",\"llcs\",\"tvfsf\",\"xhephitfggjj\"]",
+    "negative_feedback": "[\"qvgldgwhgz\",\"ponm\",\"bzvkkefp\",\"lzoruwudkzc\",\"dmenlpns\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,26,56,93,54,36,74,78]",
+    "k": "5"
+   },
+   "expected": "[26, 36, 54, 56, 74]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "positive_feedback": "[\"za\",\"cgqtgeoqu\",\"qshjk\",\"pubjdelcjog\",\"mjbbnevdkj\"]",
+    "negative_feedback": "[\"clkjuwudcwon\",\"ugh\",\"dw\",\"iyftts\",\"xfth\",\"uw\",\"yxkyrerngdmt\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[34,60,15,40]",
+    "k": "1"
+   },
+   "expected": "[15]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "positive_feedback": "[\"eugmgvjvamejkpsjvjbl\"]",
+    "negative_feedback": "[\"rccqyzmgvqnkbbntfsef\",\"s\",\"yubctxtftqqajxewfmyi\",\"lncchhilgvzlfamqbpgf\",\"yqbyjsbdxdmdwspwracp\",\"hquvjexolwgvtxoxqamt\",\"uhywggxdlpmksmofjhij\",\"vhfeivzobuuyshuhwhdi\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[16,69,58,27,88,2,22,66]",
+    "k": "8"
+   },
+   "expected": "[2, 16, 22, 27, 58, 66, 69, 88]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "positive_feedback": "[\"jlyr\",\"vauqxr\",\"raqivh\",\"muzsudaeo\",\"wui\",\"qejgyllgcu\"]",
+    "negative_feedback": "[\"ams\",\"obuzwq\",\"zzfzdhhrfhik\",\"hqafzyphtag\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[34,26,82,64,23,43,58]",
+    "k": "5"
+   },
+   "expected": "[23, 26, 34, 43, 58]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "positive_feedback": "[\"qv\",\"jjivuzh\",\"mlmgrnfdnwng\"]",
+    "negative_feedback": "[\"nvfi\",\"wghbbd\",\"slynvbeaw\",\"ukyfbwnyycw\",\"fxdpxnkgx\",\"hugucdj\",\"xhkdghnqbyy\",\"q\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[84,54,76,99,88,29]",
+    "k": "1"
+   },
+   "expected": "[29]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "positive_feedback": "[\"xkgughxthavs\",\"xaywgoijuy\",\"ooglfghnsgrq\",\"yazuhtfyvofc\",\"dokijipggh\",\"kuinolopk\",\"r\"]",
+    "negative_feedback": "[\"eylyjghh\",\"bxi\",\"ecas\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[5,77,87]",
+    "k": "2"
+   },
+   "expected": "[5, 77]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "positive_feedback": "[\"eaft\",\"q\",\"zvg\",\"ovnh\",\"jyhhwthcoz\",\"wwhmovq\",\"fzwmirzfvq\"]",
+    "negative_feedback": "[\"smbdcz\",\"zjfh\",\"abarbn\",\"vgdsszezkr\",\"acxgqdpnnqss\",\"zduia\",\"sedlwtpwcf\",\"hrew\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[60,22,19,5,7,87,29,35]",
+    "k": "6"
+   },
+   "expected": "[5, 7, 19, 22, 29, 35]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "positive_feedback": "[\"tqnxxuv\",\"nzoygdhivqa\",\"tdhojtd\",\"kryfqzdk\"]",
+    "negative_feedback": "[\"bxrvhmrlikug\",\"h\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[4,100,3,55,26,63,22,67]",
+    "k": "5"
+   },
+   "expected": "[3, 4, 22, 26, 55]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "positive_feedback": "[\"vrkxyr\",\"lrcqd\",\"djlkzrfhps\",\"xq\",\"fcdckwgffw\",\"vioiwrm\",\"xdn\"]",
+    "negative_feedback": "[\"lvyh\",\"abcvjwep\",\"gmlbizrfvfz\",\"o\",\"leei\",\"d\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[76,32,37,51,77,55,81,56]",
+    "k": "2"
+   },
+   "expected": "[32, 37]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "positive_feedback": "[\"a\"]",
+    "negative_feedback": "[\"eoxzuqqhhmomskvtkskm\"]",
+    "report": "[\" \"]",
+    "student_id": "[55]",
+    "k": "1"
+   },
+   "expected": "[55]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "positive_feedback": "[\"ycrmmylmlnjs\",\"fipysiy\",\"oo\",\"uvqotxqbmh\",\"toiinda\"]",
+    "negative_feedback": "[\"u\"]",
+    "report": "[\" \"]",
+    "student_id": "[78]",
+    "k": "1"
+   },
+   "expected": "[78]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "positive_feedback": "[\"b\",\"hncdljmf\",\"reo\"]",
+    "negative_feedback": "[\"nfqypweztlcp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[43,22,64,58,78,23]",
+    "k": "2"
+   },
+   "expected": "[22, 23]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "positive_feedback": "[\"ubm\"]",
+    "negative_feedback": "[\"nqf\",\"pfxuzeqcszj\",\"shx\",\"x\",\"ezipwmxcru\",\"zvixadvi\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[65,60,20,39,72,17,37,25]",
+    "k": "5"
+   },
+   "expected": "[17, 20, 25, 37, 39]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "positive_feedback": "[\"ue\",\"glgtr\"]",
+    "negative_feedback": "[\"uplk\",\"moxqotp\",\"nxtytvwgrn\",\"sqhfaieze\",\"zttlrbm\",\"lpbcw\",\"lfaxf\"]",
+    "report": "[\" \"]",
+    "student_id": "[75]",
+    "k": "1"
+   },
+   "expected": "[75]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "positive_feedback": "[\"dsrapjmjku\",\"yuflmeco\",\"xqlnjds\"]",
+    "negative_feedback": "[\"rcrix\",\"jpbxnjzdzh\",\"t\",\"mhtu\",\"mulhfifexmrs\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[100,63]",
+    "k": "2"
+   },
+   "expected": "[63, 100]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "positive_feedback": "[\"nhibqcxpowh\",\"gzlpou\",\"rzcmury\"]",
+    "negative_feedback": "[\"bmcyroh\",\"fpmkaclbmutg\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[85,3,79,60]",
+    "k": "1"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "positive_feedback": "[\"fjpwqbxkjlnxlmtsqlpk\",\"ienxeehcqiobmcxagjce\",\"y\",\"l\",\"dsxgsvidsmvddifwlsfd\",\"q\",\"u\",\"ndosjtmxeovcmwcshwze\"]",
+    "negative_feedback": "[\"driravfyxlkzpxcsdyhj\"]",
+    "report": "[\" \"]",
+    "student_id": "[28]",
+    "k": "1"
+   },
+   "expected": "[28]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "positive_feedback": "[\"h\",\"zhnvgqlggg\",\"hovgzkhtogx\",\"lurlougb\"]",
+    "negative_feedback": "[\"apsdpegohpo\",\"gezurcadnh\",\"uknksseuz\",\"iqguvbwcxrz\",\"oueapny\",\"rvlhucfr\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[47,49]",
+    "k": "2"
+   },
+   "expected": "[47, 49]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "positive_feedback": "[\"ijkv\",\"qvm\",\"qr\",\"kue\",\"lllppdntj\",\"nvl\",\"seeoqlmuk\",\"jydau\"]",
+    "negative_feedback": "[\"lzoalqy\",\"qrrmreztwts\",\"rdcrdkev\",\"mq\",\"zd\",\"illlro\",\"isvzdhkfnis\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[36,53,44,19]",
+    "k": "2"
+   },
+   "expected": "[19, 36]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "positive_feedback": "[\"vtpdy\",\"utpcpl\",\"rrervjfeiko\",\"aothcqdindh\"]",
+    "negative_feedback": "[\"xz\",\"itvo\",\"ynbv\",\"agzm\",\"zfm\",\"qdzpdodo\"]",
+    "report": "[\" \"]",
+    "student_id": "[79]",
+    "k": "1"
+   },
+   "expected": "[79]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "positive_feedback": "[\"dgkgoonyf\",\"ogp\",\"turrvxvxtgy\",\"i\"]",
+    "negative_feedback": "[\"ujoxpyis\",\"jmbkkhsmfks\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[22,19,45,40]",
+    "k": "1"
+   },
+   "expected": "[19]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "positive_feedback": "[\"fccxcbpczn\",\"qs\",\"gsfjhzvqk\",\"jlmqpzyrbxah\",\"kxzjxe\",\"xnqtflws\",\"iluljbwznq\"]",
+    "negative_feedback": "[\"ypx\",\"vjamyiuitaoi\",\"hu\",\"q\",\"fcmu\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,55,47,3]",
+    "k": "2"
+   },
+   "expected": "[3, 47]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "positive_feedback": "[\"srihzkcdjo\"]",
+    "negative_feedback": "[\"bzcjvggbanpy\",\"wmftksfycoy\",\"ygvdfnml\",\"unizzbblfhzu\",\"nyxpvsn\",\"wyslelaiim\",\"ekvkrnwnzic\",\"tnpxp\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[61,62,84,47,5,9]",
+    "k": "5"
+   },
+   "expected": "[5, 9, 47, 61, 62]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "positive_feedback": "[\"mkedjljnuxveaqjnafyi\",\"d\",\"e\",\"lagntnplrtvwehunjcbr\",\"sqvfmwvyfrjqhhsekqfi\",\"p\",\"hpchxkzkfluvkducojam\",\"x\"]",
+    "negative_feedback": "[\"a\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[24,80,44,95,84,28,63,15]",
+    "k": "8"
+   },
+   "expected": "[15, 24, 28, 44, 63, 80, 84, 95]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "positive_feedback": "[\"et\",\"avpkuklrahc\",\"djzxwogos\",\"roqmkmria\",\"ucbjbgmpruz\",\"kgyhnrhxcwu\",\"pgcq\",\"ak\"]",
+    "negative_feedback": "[\"dduhdim\",\"gjlkymp\",\"onvoqjrv\",\"srywvmj\",\"heiezmjcvob\",\"yzrtk\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[84,18,77,39,100,12]",
+    "k": "6"
+   },
+   "expected": "[12, 18, 39, 77, 84, 100]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "positive_feedback": "[\"nbprv\",\"knaixpkgxpi\",\"bk\",\"thk\"]",
+    "negative_feedback": "[\"mfuhvhc\",\"nyg\",\"yqeig\"]",
+    "report": "[\" \"]",
+    "student_id": "[22]",
+    "k": "1"
+   },
+   "expected": "[22]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "positive_feedback": "[\"ox\",\"edjg\",\"flr\",\"bdx\",\"yyxqdxvde\",\"iuekhljhihw\"]",
+    "negative_feedback": "[\"auzngjl\",\"cavvsju\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[72,80]",
+    "k": "2"
+   },
+   "expected": "[72, 80]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "positive_feedback": "[\"h\",\"moanocxkxwlv\"]",
+    "negative_feedback": "[\"jtxrknbgor\",\"urkpgmpg\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[54,73]",
+    "k": "1"
+   },
+   "expected": "[54]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "positive_feedback": "[\"dl\",\"zjgxbpw\",\"jxpapd\",\"cygjppmhd\",\"kuqds\",\"fd\",\"bwagirnkq\",\"dzukgefeuv\"]",
+    "negative_feedback": "[\"lfpfkelzy\",\"edbjpywphuk\",\"jrc\",\"qznyt\"]",
+    "report": "[\" \"]",
+    "student_id": "[13]",
+    "k": "1"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "positive_feedback": "[\"d\",\"qircglfic\",\"hghvotxkgaw\"]",
+    "negative_feedback": "[\"sbvvg\",\"lfxx\",\"xhl\",\"ronjwwc\",\"psfuknnl\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[28,89,13,24,22,35,55]",
+    "k": "7"
+   },
+   "expected": "[13, 22, 24, 28, 35, 55, 89]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "positive_feedback": "[\"nlxzqnlfgfvsokwfxzzk\"]",
+    "negative_feedback": "[\"gfmsuhxqakbzfpdbyxzr\"]",
+    "report": "[\" \"]",
+    "student_id": "[100]",
+    "k": "1"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "positive_feedback": "[\"a\",\"dfnsqflhxmw\",\"upqzsz\"]",
+    "negative_feedback": "[\"mwijfsrbknkq\",\"tmv\",\"xcphiu\",\"ivjr\",\"hnvpi\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[6,57,5]",
+    "k": "3"
+   },
+   "expected": "[5, 6, 57]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "positive_feedback": "[\"k\",\"rynwt\",\"pghwugfynv\"]",
+    "negative_feedback": "[\"wxizk\",\"xgzhuibvavk\",\"cdtwovhja\",\"xcjhrxjlg\",\"mgkqpf\",\"mijtgfwy\",\"vulcsbivwjcx\",\"g\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[36,49,41,10,97]",
+    "k": "4"
+   },
+   "expected": "[10, 36, 41, 49]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "positive_feedback": "[\"zx\",\"cznwe\",\"hrkgoxyeso\",\"szwrsvgbd\",\"ybhehsli\",\"udnr\",\"oeq\"]",
+    "negative_feedback": "[\"vbognuedb\",\"doterdcrx\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[64,69,39,74,48,87,81,92]",
+    "k": "2"
+   },
+   "expected": "[39, 48]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "positive_feedback": "[\"chkauvkg\",\"uxjnnkbqihkd\",\"ruyalxh\"]",
+    "negative_feedback": "[\"ccxuqoajqil\",\"phvo\",\"wmeizmxhysf\",\"ao\",\"wotcviej\",\"nlqcocinacgx\"]",
+    "report": "[\" \"]",
+    "student_id": "[46]",
+    "k": "1"
+   },
+   "expected": "[46]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "positive_feedback": "[\"tgwcbtwouhso\",\"bdom\",\"dfvesm\",\"mibfv\",\"pnlnkqseinbz\",\"uzzxkrzhzyn\",\"ys\"]",
+    "negative_feedback": "[\"o\",\"qujns\",\"dczekjugn\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[11,96,34,88]",
+    "k": "1"
+   },
+   "expected": "[11]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "positive_feedback": "[\"ffs\",\"mxqbkaqs\",\"e\",\"bwoxwca\"]",
+    "negative_feedback": "[\"g\",\"jztcjh\",\"lwvzo\",\"jwgcgnkfmidm\",\"mxorpiv\",\"eehiewkmhw\",\"d\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[50,9,12,97,98,72,6,41]",
+    "k": "2"
+   },
+   "expected": "[6, 9]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "positive_feedback": "[\"k\",\"sikyxetxvdmrryahjslk\",\"nrheosfulxrsmzrleinr\",\"pzxtugzhrikasrxsvkju\",\"t\",\"kgspxwtjioyncnavywui\",\"q\",\"yxqlabjkzibkowplkryw\"]",
+    "negative_feedback": "[\"fhterfbqshgkducnzpbr\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[71,19,40,96,30,94,52,69]",
+    "k": "8"
+   },
+   "expected": "[19, 30, 40, 52, 69, 71, 94, 96]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "positive_feedback": "[\"uwtmkmbtszi\",\"wmqzlhgixr\",\"aoaulduie\",\"a\",\"rykqsthkdyt\",\"defpuighxah\",\"znxcbmpimnq\"]",
+    "negative_feedback": "[\"towmr\",\"graqtwuoo\",\"lhpzjzacvhr\",\"jlx\",\"altddhny\"]",
+    "report": "[\" \",\" \"]",
+    "student_id": "[91,88]",
+    "k": "2"
+   },
+   "expected": "[88, 91]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "positive_feedback": "[\"iwsgzisx\",\"fygqzefmuehs\",\"azgsfxcyr\",\"bostrym\",\"txqaq\",\"xjxmtv\",\"mlkhuk\",\"zulpf\"]",
+    "negative_feedback": "[\"jtmiudob\",\"xvivugvotpi\",\"zakhfpacstlh\",\"p\",\"unzodpeks\",\"e\",\"yvdbvjfuoa\",\"zxyyquvx\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[74,23,56,95,7,57,9]",
+    "k": "6"
+   },
+   "expected": "[7, 9, 23, 56, 57, 74]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "positive_feedback": "[\"ogfxtlh\",\"kq\",\"ttigomwnbz\",\"eqli\",\"hsmzpo\"]",
+    "negative_feedback": "[\"spsy\",\"wfirt\",\"f\",\"eimvvui\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[48,20,81,85,3]",
+    "k": "4"
+   },
+   "expected": "[3, 20, 48, 81]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "positive_feedback": "[\"c\",\"oijatsundnod\",\"msxzbtehh\",\"wwskx\",\"bjbhdqahn\",\"kocgbdvjt\"]",
+    "negative_feedback": "[\"arz\",\"zfre\",\"xmtsvsfmr\",\"aphzbss\",\"i\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,67,56,47,36]",
+    "k": "2"
+   },
+   "expected": "[36, 47]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "positive_feedback": "[\"ghmczonbh\",\"dvplccddid\",\"twnen\",\"rsfqy\",\"lpeclp\",\"qmdfcf\",\"ycmjz\",\"qk\"]",
+    "negative_feedback": "[\"sfrmbfpje\",\"zhjwqepf\",\"rwbhjvs\",\"xa\",\"v\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[75,24,66,2]",
+    "k": "1"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "positive_feedback": "[\"ftv\",\"cs\",\"huenv\"]",
+    "negative_feedback": "[\"ybszvwtd\",\"olpnnn\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[25,35,16,58,27,67,86]",
+    "k": "6"
+   },
+   "expected": "[16, 25, 27, 35, 58, 67]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "positive_feedback": "[\"d\"]",
+    "negative_feedback": "[\"mhsyrpavtdwizyhujgjz\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[62,66,19,25,56,61,27,59]",
+    "k": "8"
+   },
+   "expected": "[19, 25, 27, 56, 59, 61, 62, 66]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "positive_feedback": "[\"karl\",\"rm\",\"vdmd\",\"yhefq\",\"vpyjctoyci\",\"uuetyotudbn\",\"dhahefxr\",\"tofmxvtsdvid\"]",
+    "negative_feedback": "[\"kbxflc\",\"pkiuhny\",\"hodmcnyal\",\"hynnzzukdq\",\"ec\",\"h\",\"acfexvvdvowl\",\"olwrgsclx\"]",
+    "report": "[\" \",\" \",\" \",\" \"]",
+    "student_id": "[88,13,25,53]",
+    "k": "2"
+   },
+   "expected": "[13, 25]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "positive_feedback": "[\"uiz\",\"dxbudnzbcz\",\"fxvzfwribpit\",\"xhawnoxbpqj\",\"lhnreuiwy\"]",
+    "negative_feedback": "[\"sqgozbq\",\"zsbkqskpxfl\",\"fumr\",\"yyeshutpjk\",\"pjzhuc\",\"oyrhptfqmncj\"]",
+    "report": "[\" \",\" \",\" \"]",
+    "student_id": "[54,78,62]",
+    "k": "3"
+   },
+   "expected": "[54, 62, 78]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "positive_feedback": "[\"fkuzfdeio\",\"zigeafkxz\"]",
+    "negative_feedback": "[\"jnfc\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[68,13,79,7,61]",
+    "k": "1"
+   },
+   "expected": "[7]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "positive_feedback": "[\"yse\",\"vwfeme\",\"oampgsuqwsy\",\"blby\",\"ybydvilrzw\"]",
+    "negative_feedback": "[\"qmhwlikvp\",\"xgwtueo\",\"nd\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[65,27,17,23,70,18]",
+    "k": "5"
+   },
+   "expected": "[17, 18, 23, 27, 65]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "positive_feedback": "[\"x\",\"gnsrznqsrnv\"]",
+    "negative_feedback": "[\"nhcknwpanf\",\"goreopyblow\",\"axec\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[38,82,56,27,23,79,43,73]",
+    "k": "2"
+   },
+   "expected": "[23, 27]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "positive_feedback": "[\"dnkxbgs\",\"akvzuufatyeh\",\"ycqrrvitbobi\",\"eraxew\",\"mlffyny\"]",
+    "negative_feedback": "[\"rf\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[79,64,71,36,35,14]",
+    "k": "5"
+   },
+   "expected": "[14, 35, 36, 64, 71]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "positive_feedback": "[\"r\"]",
+    "negative_feedback": "[\"d\"]",
+    "report": "[\" \"]",
+    "student_id": "[94]",
+    "k": "1"
+   },
+   "expected": "[94]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "positive_feedback": "[\"qqcu\",\"qhpyflzfo\",\"zziritpfpu\",\"hjwnrzy\",\"snfl\"]",
+    "negative_feedback": "[\"mcklgotknipd\",\"ky\",\"ugufkccew\",\"zlnl\",\"nno\",\"lo\",\"iqzhaewtofwj\"]",
+    "report": "[\" \",\" \",\" \",\" \",\" \",\" \"]",
+    "student_id": "[35,87,19,39,2,65]",
+    "k": "2"
+   },
+   "expected": "[2, 19]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def top_students(\n        self,\n        positive_feedback: list[str],\n        negative_feedback: list[str],\n        report: list[str],\n        student_id: list[int],\n        k: int,\n    ) -> list[int]:\n        ps = set(positive_feedback)\n        ns = set(negative_feedback)\n        arr = []\n        for sid, r in zip(student_id, report):\n            t = 0\n            for w in r.split():\n                if w in ps:\n                    t += 3\n                elif w in ns:\n                    t -= 1\n            arr.append((t, sid))\n        arr.sort(key=lambda x: (-x[0], x[1]))\n        return [v[1] for v in arr[:k]]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def top_students(\n        self,\n        positive_feedback: list[str],\n        negative_feedback: list[str],\n        report: list[str],\n        student_id: list[int],\n        k: int,\n    ) -> list[int]:\n        ps = set(positive_feedback)\n        ns = set(negative_feedback)\n        arr = []\n        for sid, r in zip(student_id, report):\n            t = 0\n            for w in r.split():\n                if w in ps:\n                    t += 3\n                elif w in ns:\n                    t -= 1\n            arr.append((t, sid))\n        arr.sort(key=lambda x: (-x[0], x[1]))\n        return [v[1] for v in arr[:k]]"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<Integer> topStudents(String[] positive_feedback, String[] negative_feedback,\n        String[] report, int[] student_id, int k) {\n        Set<String> ps = new HashSet<>();\n        Set<String> ns = new HashSet<>();\n        for (var s : positive_feedback) {\n            ps.add(s);\n        }\n        for (var s : negative_feedback) {\n            ns.add(s);\n        }\n        int n = report.length;\n        int[][] arr = new int[n][0];\n        for (int i = 0; i < n; ++i) {\n            int sid = student_id[i];\n            int t = 0;\n            for (var s : report[i].split(\" \")) {\n                if (ps.contains(s)) {\n                    t += 3;\n                } else if (ns.contains(s)) {\n                    t -= 1;\n                }\n            }\n            arr[i] = new int[] {t, sid};\n        }\n        Arrays.sort(arr, (a, b) -> a[0] == b[0] ? a[1] - b[1] : b[0] - a[0]);\n        List<Integer> ans = new ArrayList<>();\n        for (int i = 0; i < k; ++i) {\n            ans.add(arr[i][1]);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> topStudents(vector<string>& positive_feedback, vector<string>& negative_feedback, vector<string>& report, vector<int>& student_id, int k) {\n        unordered_set<string> ps(positive_feedback.begin(), positive_feedback.end());\n        unordered_set<string> ns(negative_feedback.begin(), negative_feedback.end());\n        vector<pair<int, int>> arr;\n        int n = report.size();\n        for (int i = 0; i < n; ++i) {\n            int sid = student_id[i];\n            vector<string> ws = split(report[i], ' ');\n            int t = 0;\n            for (auto& w : ws) {\n                if (ps.count(w)) {\n                    t += 3;\n                } else if (ns.count(w)) {\n                    t -= 1;\n                }\n            }\n            arr.push_back({-t, sid});\n        }\n        sort(arr.begin(), arr.end());\n        vector<int> ans;\n        for (int i = 0; i < k; ++i) {\n            ans.emplace_back(arr[i].second);\n        }\n        return ans;\n    }\n\n    vector<string> split(string& s, char delim) {\n        stringstream ss(s);\n        string item;\n        vector<string> res;\n        while (getline(ss, item, delim)) {\n            res.emplace_back(item);\n        }\n        return res;\n    }\n};"
+  },
+  "go": {
+   "solution": "func topStudents(positive_feedback []string, negative_feedback []string, report []string, student_id []int, k int) (ans []int) {\n\tps := map[string]bool{}\n\tns := map[string]bool{}\n\tfor _, s := range positive_feedback {\n\t\tps[s] = true\n\t}\n\tfor _, s := range negative_feedback {\n\t\tns[s] = true\n\t}\n\tarr := [][2]int{}\n\tfor i, sid := range student_id {\n\t\tt := 0\n\t\tfor _, w := range strings.Split(report[i], \" \") {\n\t\t\tif ps[w] {\n\t\t\t\tt += 3\n\t\t\t} else if ns[w] {\n\t\t\t\tt -= 1\n\t\t\t}\n\t\t}\n\t\tarr = append(arr, [2]int{t, sid})\n\t}\n\tsort.Slice(arr, func(i, j int) bool { return arr[i][0] > arr[j][0] || (arr[i][0] == arr[j][0] && arr[i][1] < arr[j][1]) })\n\tfor _, v := range arr[:k] {\n\t\tans = append(ans, v[1])\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function topStudents(\n    positive_feedback: string[],\n    negative_feedback: string[],\n    report: string[],\n    student_id: number[],\n    k: number,\n): number[] {\n    const n = student_id.length;\n    const map = new Map<number, number>();\n    const ps = new Set(positive_feedback);\n    const ns = new Set(negative_feedback);\n    for (let i = 0; i < n; i++) {\n        map.set(\n            student_id[i],\n            report[i].split(' ').reduce((r, s) => {\n                if (ps.has(s)) {\n                    return r + 3;\n                }\n                if (ns.has(s)) {\n                    return r - 1;\n                }\n                return r;\n            }, 0),\n        );\n    }\n    return [...map.entries()]\n        .sort((a, b) => {\n            if (a[1] === b[1]) {\n                return a[0] - b[0];\n            }\n            return b[1] - a[1];\n        })\n        .map(v => v[0])\n        .slice(0, k);\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::{HashMap, HashSet};\nimpl Solution {\n    pub fn top_students(\n        positive_feedback: Vec<String>,\n        negative_feedback: Vec<String>,\n        report: Vec<String>,\n        student_id: Vec<i32>,\n        k: i32,\n    ) -> Vec<i32> {\n        let n = student_id.len();\n        let ps = positive_feedback.iter().collect::<HashSet<&String>>();\n        let ns = negative_feedback.iter().collect::<HashSet<&String>>();\n        let mut map = HashMap::new();\n        for i in 0..n {\n            let id = student_id[i];\n            let mut count = 0;\n            for s in report[i].split(' ') {\n                let s = &s.to_string();\n                if ps.contains(s) {\n                    count += 3;\n                } else if ns.contains(s) {\n                    count -= 1;\n                }\n            }\n            map.insert(id, count);\n        }\n        let mut t = map.into_iter().collect::<Vec<(i32, i32)>>();\n        t.sort_by(|a, b| {\n            if a.1 == b.1 {\n                return a.0.cmp(&b.0);\n            }\n            b.1.cmp(&a.1)\n        });\n        t.iter().map(|v| v.0).collect::<Vec<i32>>()[0..k as usize].to_vec()\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function topStudents(positive_feedback, negative_feedback, report, student_id, k) {\n    const n = student_id.length;\n    const map = new Map();\n    const ps = new Set(positive_feedback);\n    const ns = new Set(negative_feedback);\n    for (let i = 0; i < n; i++) {\n        map.set(student_id[i], report[i].split(' ').reduce((r, s) => {\n            if (ps.has(s)) {\n                return r + 3;\n            }\n            if (ns.has(s)) {\n                return r - 1;\n            }\n            return r;\n        }, 0));\n    }\n    return [...map.entries()]\n        .sort((a, b) => {\n        if (a[1] === b[1]) {\n            return a[0] - b[0];\n        }\n        return b[1] - a[1];\n    })\n        .map(v => v[0])\n        .slice(0, k);\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction topStudents($positive_feedback, $negative_feedback, $report, $student_id, $k) {\n    $ps = array_fill_keys($positive_feedback, true);\n    $ns = array_fill_keys($negative_feedback, true);\n\n    $arr = [];\n    $n = count($report);\n    for ($i = 0; $i < $n; ++$i) {\n        $sid = $student_id[$i];\n        $t = 0;\n        foreach (explode(' ', $report[$i]) as $s) {\n            if (isset($ps[$s])) {\n                $t += 3;\n            } elseif (isset($ns[$s])) {\n                $t -= 1;\n            }\n        }\n        $arr[] = [$t, $sid];\n    }\n\n    usort($arr, function ($a, $b) {\n        if ($a[0] === $b[0]) {\n            return $a[1] <=> $b[1];\n        }\n        return $b[0] <=> $a[0];\n    });\n\n    $ans = array_fill(0, $k, 0);\n    for ($i = 0; $i < $k; ++$i) {\n        $ans[$i] = $arr[$i][1];\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def top_students(positive_feedback, negative_feedback, report, student_id, k)\n  ps = {}\n  positive_feedback.each do |s|\n    ps[s] = true\n  end\n\n  ns = {}\n  negative_feedback.each do |s|\n    ns[s] = true\n  end\n\n  arr = []\n  n = report.length\n  (0...n).each do |i|\n    sid = student_id[i]\n    t = 0\n    report[i].split(\" \").each do |s|\n      if ps.key?(s)\n        t += 3\n      elsif ns.key?(s)\n        t -= 1\n      end\n    end\n    arr << [t, sid]\n  end\n\n  arr.sort! do |a, b|\n    if a[0] == b[0]\n      a[1] <=> b[1]\n    else\n      b[0] <=> a[0]\n    end\n  end\n\n  ans = []\n  (0...k).each do |i|\n    ans << arr[i][1]\n  end\n  ans\nend"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int score;\n    int id;\n} StudentScore;\n\nstatic int cmpStrPtr(const void* a, const void* b) {\n    const char* sa = *(const char* const*)a;\n    const char* sb = *(const char* const*)b;\n    return strcmp(sa, sb);\n}\n\nstatic int hasWord(char* const* dict, int dictSize, const char* word) {\n    int lo = 0, hi = dictSize - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        int cmp = strcmp(dict[mid], word);\n        if (cmp == 0) {\n            return 1;\n        } else if (cmp < 0) {\n            lo = mid + 1;\n        } else {\n            hi = mid - 1;\n        }\n    }\n    return 0;\n}\n\nstatic int cmpStudent(const void* a, const void* b) {\n    const StudentScore* sa = (const StudentScore*)a;\n    const StudentScore* sb = (const StudentScore*)b;\n    if (sa->score != sb->score) {\n        return (sb->score > sa->score) - (sb->score < sa->score);\n    }\n    return (sa->id > sb->id) - (sa->id < sb->id);\n}\n\nint* topStudents(char** positive_feedback, int positive_feedbackSize, char** negative_feedback, int negative_feedbackSize, char** report, int reportSize, int* student_id, int student_idSize, int k, int* returnSize) {\n    (void)student_idSize;\n    if (k <= 0 || reportSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    const char** pos = (const char**)malloc((size_t)positive_feedbackSize * sizeof(const char*));\n    for (int i = 0; i < positive_feedbackSize; ++i) {\n        pos[i] = positive_feedback[i];\n    }\n    qsort(pos, (size_t)positive_feedbackSize, sizeof(const char*), cmpStrPtr);\n\n    const char** neg = (const char**)malloc((size_t)negative_feedbackSize * sizeof(const char*));\n    for (int i = 0; i < negative_feedbackSize; ++i) {\n        neg[i] = negative_feedback[i];\n    }\n    qsort(neg, (size_t)negative_feedbackSize, sizeof(const char*), cmpStrPtr);\n\n    StudentScore* arr = (StudentScore*)malloc((size_t)reportSize * sizeof(StudentScore));\n    for (int i = 0; i < reportSize; ++i) {\n        size_t len = strlen(report[i]);\n        char* buf = (char*)malloc(len + 1);\n        memcpy(buf, report[i], len + 1);\n\n        long long pts = 0;\n        char* tok = strtok(buf, \" \");\n        while (tok != NULL) {\n            if (hasWord((char* const*)pos, positive_feedbackSize, tok)) {\n                pts += 3;\n            } else if (hasWord((char* const*)neg, negative_feedbackSize, tok)) {\n                pts -= 1;\n            }\n            tok = strtok(NULL, \" \");\n        }\n        free(buf);\n\n        arr[i].score = (int)pts;\n        arr[i].id = student_id[i];\n    }\n\n    qsort(arr, (size_t)reportSize, sizeof(StudentScore), cmpStudent);\n\n    int outLen = k < reportSize ? k : reportSize;\n    int* ans = (int*)malloc((size_t)outLen * sizeof(int));\n    for (int i = 0; i < outLen; ++i) {\n        ans[i] = arr[i].id;\n    }\n\n    free((void*)pos);\n    free((void*)neg);\n    free(arr);\n\n    *returnSize = outLen;\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] TopStudents(string[] positive_feedback, string[] negative_feedback, string[] report, int[] student_id, int k) {\n        var ps = new HashSet<string>(positive_feedback);\n        var ns = new HashSet<string>(negative_feedback);\n        int n = report.Length;\n        var arr = new (int points, int id)[n];\n\n        for (int i = 0; i < n; ++i) {\n            int pts = 0;\n            foreach (var w in report[i].Split(' ')) {\n                if (ps.Contains(w)) {\n                    pts += 3;\n                } else if (ns.Contains(w)) {\n                    pts -= 1;\n                }\n            }\n            arr[i] = (pts, student_id[i]);\n        }\n\n        Array.Sort(arr, (a, b) => a.points != b.points ? b.points.CompareTo(a.points) : a.id.CompareTo(b.id));\n\n        var ans = new int[k];\n        for (int i = 0; i < k; ++i) {\n            ans[i] = arr[i].id;\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun topStudents(positive_feedback: List<String>, negative_feedback: List<String>, report: List<String>, student_id: List<Int>, k: Int): List<Int> {\n        val ps = positive_feedback.toHashSet()\n        val ns = negative_feedback.toHashSet()\n        val arr = mutableListOf<Pair<Int, Int>>()\n        for (i in report.indices) {\n            var t = 0\n            for (w in report[i].split(\" \")) {\n                if (w in ps) t += 3\n                else if (w in ns) t -= 1\n            }\n            arr.add(Pair(t, student_id[i]))\n        }\n        arr.sortWith(compareByDescending<Pair<Int, Int>> { it.first }.thenBy { it.second })\n        return arr.take(k).map { it.second }\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func topStudents(positive_feedback: [String], negative_feedback: [String], report: [String], student_id: [Int], k: Int) -> [Int] {\n        let ps = Set(positive_feedback)\n        let ns = Set(negative_feedback)\n        var arr: [(Int, Int)] = []\n        for i in 0..<report.count {\n            let sid = student_id[i]\n            var t = 0\n            for w in report[i].split(separator: \" \") {\n                let word = String(w)\n                if ps.contains(word) {\n                    t += 3\n                } else if ns.contains(word) {\n                    t -= 1\n                }\n            }\n            arr.append((t, sid))\n        }\n        arr.sort { a, b in\n            if a.0 == b.0 {\n                return a.1 < b.1\n            }\n            return a.0 > b.0\n        }\n        return Array(arr.prefix(k).map { $0.1 })\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "String",
+  "Sorting",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/reward-top-k-students",
+ "premium": false,
+ "constraints": [
+  "1 <= positive_feedback.length, negative_feedback.length <= 10^4",
+  "1 <= positive_feedback[i].length, negative_feedback[j].length <= 100",
+  "Both positive_feedback[i] and negative_feedback[j] consists of lowercase English letters.",
+  "No word is present in both positive_feedback and negative_feedback.",
+  "n == report.length == student_id.length",
+  "1 <= n <= 10^4",
+  "report[i] consists of lowercase English letters and spaces ' '.",
+  "There is a single space between consecutive words of report[i].",
+  "1 <= report[i].length <= 100",
+  "1 <= student_id[i] <= 10^9",
+  "All the values of student_id[i] are **unique**.",
+  "1 <= k <= n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

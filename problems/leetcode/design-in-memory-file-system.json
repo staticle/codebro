@@ -1,0 +1,1482 @@
+{
+ "id": 588,
+ "slug": "design-in-memory-file-system",
+ "title": "Design In-Memory File System",
+ "group": "leetcode",
+ "companies": [
+  "Baidu",
+  "Netskope",
+  "Snowflake",
+  "Coinbase",
+  "Coupang",
+  "DoorDash",
+  "Uber",
+  "Citadel",
+  "Oracle",
+  "TikTok",
+  "Amazon",
+  "Microsoft",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Design a data structure that simulates an in-memory file system.\n\nImplement the FileSystem class:\n\n- `FileSystem()` Initializes the object of the system.\n- `List<String> ls(String path)` - If `path` is a file path, returns a list that only contains this file's name. - If `path` is a directory path, returns the list of file and directory names **in this directory**. The answer should in ** lexicographic order**.\n- `void mkdir(String path)` Makes a new directory according to the given `path`. The given directory path does not exist. If the middle directories in the path do not exist, you should create them as well.\n- `void addContentToFile(String filePath, String content)` - If `filePath` does not exist, creates that file containing given `content`. - If `filePath` already exists, appends the given `content` to original content.\n- `String readContentFromFile(String filePath)` Returns the content in the file at `filePath`.\n\n![](https://assets.leetcode.com/uploads/2021/04/28/filesystem.png)\n\n**Constraints:**\n\n- `1 <= path.length, filePath.length <= 100`\n- `path` and `filePath` are absolute paths which begin with `'/'` and do not end with `'/'` except that the path is just `\"/\"`.\n- You can assume that all directory names and file names only contain lowercase letters, and the same names will not exist in the same directory.\n- You can assume that all operations will be passed valid parameters, and users will not attempt to retrieve file content or list a directory or file that does not exist.\n- You can assume that the parent directory for the file in `addContentToFile` will exist.\n- `1 <= content.length <= 50`\n- At most `300` calls will be made to `ls`, `mkdir`, `addContentToFile`, and `readContentFromFile`.",
+ "examples": [
+  {
+   "input": "[\"FileSystem\", \"ls\", \"mkdir\", \"addContentToFile\", \"ls\", \"readContentFromFile\"] [[], [\"/\"], [\"/a/b/c\"], [\"/a/b/c/d\", \"hello\"], [\"/\"], [\"/a/b/c/d\"]]",
+   "output": "[null, [], null, null, [\"a\"], \"hello\"]",
+   "explanation": "FileSystem fileSystem = new FileSystem(); fileSystem.ls(\"/\");                         // return [] fileSystem.mkdir(\"/a/b/c\"); fileSystem.addContentToFile(\"/a/b/c/d\", \"hello\"); fileSystem.ls(\"/\");                         // return [\"a\"] fileSystem.readContentFromFile(\"/a/b/c/d\"); // return \"hello\""
+  }
+ ],
+ "functionName": "ls",
+ "params": [
+  {
+   "name": "path",
+   "type": "String"
+  }
+ ],
+ "returns": "List<String>",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "path": "\"t\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "path": "\" hhdd  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "path": "\"onn  hh d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "path": "\"diadwa ddnto\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "path": "\"oa aw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "path": "\"hnadn dnat \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "path": "\" hn \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "path": "\"d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "path": "\"e \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "path": "\" dt  n io\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "path": "\"o oe \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "path": "\"nh oniid n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "path": "\"d at   dhon\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "path": "\"add e\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "path": "\"w iwdn o h\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "path": "\"nn dddt \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "path": "\"dtone en de\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "path": "\"nan\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "path": "\"dtohae o wo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "path": "\" ow dd tiwtn tnoid ha eotnt oeei d  nnoa\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "path": "\" n \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "path": "\"oo   natoh n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "path": "\"aoa annoo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "path": "\" nwan\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "path": "\" \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "path": "\"tod n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "path": "\"d nw  h d ta idt      en wnd  ho   ode  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "path": "\"hedhe\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "path": "\"  nt\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "path": "\"nowiew a ihd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "path": "\"t  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "path": "\"wwe\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "path": "\"twdde  wodh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "path": "\"n ndtnoowtndiin   i  inadda tandoo dow  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "path": "\"nwnd nwan\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "path": "\"hte henao\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "path": "\"aan dndo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "path": "\" d   d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "path": "\"dn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "path": "\"nt \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "path": "\" a w  ad\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "path": "\"diadnd hdh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "path": "\"o\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "path": "\"d neo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "path": "\"nt\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "path": "\" no \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "path": "\"ddo d \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "path": "\"onwtndd e id\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "path": "\" d e on nwnh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "path": "\"tn nd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "path": "\"n   tnoedon ntddd dwad i  d   d anihtddh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "path": "\" n ondod \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "path": "\"dwd onwtaewd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "path": "\"in\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "path": "\"wnandodn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "path": "\"  nntdw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "path": "\" nwn io\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "path": "\"w woo \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "path": "\"do tonitani\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "path": "\"ohda  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "path": "\"t n iii\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "path": "\"n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "path": "\"ewdw non\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "path": "\"itoo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "path": "\"d  wad  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "path": "\" tio\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "path": "\"otd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "path": "\"wo tohdtt   \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "path": "\"d a  do tah   oi  ht nooih ttod awin dot\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "path": "\"aitton  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "path": "\"dwdde n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "path": "\"nod nd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "path": "\"  n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "path": "\"  hoeaet  w\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "path": "\"  h ttdad  ndnotinwtonho o etd i ano  w \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "path": "\"ddndodoh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "path": "\"wnhdndn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "path": "\"ita dne  tn \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "path": "\"nt  t\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "path": "\"tto o\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "path": "\" detno nneto\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "path": "\"ewi\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "path": "\"od ndhwn td\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "path": "\"d dd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "path": "\" ade \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "path": "\"  w\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "path": "\"  hhent awnn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "path": "\"td\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "path": "\"h\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "path": "\" n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "path": "\" n dd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "path": "\"heddon\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "path": "\"i\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "path": "\"dn  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "path": "\" w   n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "path": "\"dhind t dddn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "path": "\"n  nht \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "path": "\"tdd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "path": "\"d   \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "path": "\" e nd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "path": "\" deh o   a\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "path": "\" d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "path": "\"edd dd n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "path": "\" noa o o no net ddt enn tn w  hda  da d \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "path": "\"i  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "path": "\"a\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "path": "\"dto oedt\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "path": "\"w  daodd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "path": "\"dnodto nn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "path": "\" add\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "path": "\"ow\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "path": "\"tdhe\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "path": "\" taid\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "path": "\"nn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "path": "\"n dotntotoo nttwddo t toi daw wno no    \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "path": "\"i \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "path": "\"di  n w a a \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "path": "\"  tni w  woo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "path": "\"  dtt  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "path": "\"ho\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "path": "\" t odhnao \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "path": "\"te\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "path": "\"oant tdi  d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "path": "\"ddn \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "path": "\"  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "path": "\"  noanneohtt t h nwd w  t en owd aan anw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "path": "\"h awn \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "path": "\"  dt dndh\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "path": "\"dd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "path": "\"tdniin tn \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "path": "\"o  ntnt\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "path": "\" w    dw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "path": "\" od\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "path": "\" detn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "path": "\" wnda\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "path": "\"httohd  e d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "path": "\"honeidttwt  d den d  odat oto dow t d n \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "path": "\"nd h\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "path": "\"nd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "path": "\"tnann  h\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "path": "\"wtn dda odo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "path": "\"n  nh donnn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "path": "\"ww n o n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "path": "\"   \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "path": "\"t dnnw  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "path": "\"ndw d  ino\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "path": "\"oo di\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "path": "\" o ao ndwo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "path": "\"tadi ddttohonetwdnoht aadnnedhd n n nono\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "path": "\"dondnnd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "path": "\"we \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "path": "\"nwo o  hwi\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "path": "\"etndto  a\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "path": "\"dt t\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "path": "\" innn th\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "path": "\"  iad\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "path": "\"hat oohnn  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "path": "\"  dhttdt\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "path": "\"hd\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "path": "\"hia  oad n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "path": "\"  hon\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "path": "\"taid\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "path": "\"  ddoo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "path": "\"in  et\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "path": "\"woda nntnid\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "path": "\"ww d a\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "path": "\" i  \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "path": "\"dtdtn  d d o noon  ioh  td  onnhttoned n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "path": "\"aton nw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "path": "\" wdo   aa\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "path": "\"h wh wnddn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "path": "\" ni td\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "path": "\"  wwd nhed\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "path": "\"dd nw hta a\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "path": "\"ti  ddwd h   dd  dndw     tno d i  n  ed\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "path": "\"aiwtnh \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "path": "\"hn dt \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "path": "\"taend \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "path": "\"tw\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "path": "\"ntd \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "path": "\"deinnednndn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "path": "\"ohn w\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "path": "\"  d o\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "path": "\"e\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "path": "\"ewadindnh \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "path": "\"wn tnottdonn\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "path": "\"  n \""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "path": "\"d hh t\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "path": "\"owwotdo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "path": "\"h d\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "path": "\"dno tn eweo o    nd dnnnhad t nhonw do n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "path": "\"et\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "path": "\"no dwnot  n\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "path": "\" n ednt do\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "path": "\" dn de\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "path": "\" edhnndo\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "path": "\" w\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "path": "\"daa nwt wata etoi die weewn   an t n  on\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "path": "\"od  adad\""
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "path": "\"eehedn in n\""
+   },
+   "expected": "[]"
+  }
+ ],
+ "languages": {
+  "ruby": {
+   "solution": "class Trie\n  attr_accessor :name, :is_file, :content, :children\n\n  def initialize\n    @name = nil\n    @is_file = false\n    @content = []\n    @children = {}\n  end\n\n  def insert(path, is_file)\n    node = self\n    ps = path.split('/')\n    ps[1..]&.each do |p|\n      node.children[p] ||= Trie.new\n      node = node.children[p]\n    end\n    node.is_file = is_file\n    node.name = ps[-1] if is_file\n    node\n  end\n\n  def search(path)\n    node = self\n    return node if path == '/'\n\n    ps = path.split('/')\n    ps[1..]&.each do |p|\n      return nil unless node.children.key?(p)\n      node = node.children[p]\n    end\n    node\n  end\nend\n\nclass FileSystemClass\n  attr_reader :root\n\n  def initialize\n    @root = Trie.new\n  end\n\n  def ls(path)\n    node = @root.search(path)\n    return [] if node.nil?\n    return [node.name] if node.is_file\n\n    node.children.keys.sort\n  end\n\n  def mkdir(path)\n    @root.insert(path, false)\n    nil\n  end\n\n  def add_content_to_file(file_path, content)\n    node = @root.insert(file_path, true)\n    node.content << content\n    nil\n  end\n\n  def read_content_from_file(file_path)\n    node = @root.search(file_path)\n    node.content.join\n  end\nend\n\nFS = FileSystemClass.new\n\ndef ls(path)\n  FS.ls(path)\nend\n\ndef mkdir(path)\n  FS.mkdir(path)\nend\n\ndef addContentToFile(filePath, content)\n  FS.add_content_to_file(filePath, content)\nend\n\ndef readContentFromFile(filePath)\n  FS.read_content_from_file(filePath)\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    struct Trie {\n        string name;\n        bool isFile;\n        string content;\n        map<string, Trie*> children;\n\n        Trie() : name(), isFile(false), content() {}\n\n        static vector<string> splitPath(const string& path) {\n            vector<string> ps;\n            string cur;\n            for (size_t i = 0; i < path.size(); ++i) {\n                if (path[i] == '/') {\n                    if (!cur.empty()) {\n                        ps.push_back(cur);\n                        cur.clear();\n                    }\n                } else {\n                    cur.push_back(path[i]);\n                }\n            }\n            if (!cur.empty()) {\n                ps.push_back(cur);\n            }\n            return ps;\n        }\n\n        Trie* insert(const string& path, bool isFileFlag) {\n            Trie* node = this;\n            vector<string> ps = splitPath(path);\n            for (size_t i = 0; i < ps.size(); ++i) {\n                const string& p = ps[i];\n                map<string, Trie*>::iterator it = node->children.find(p);\n                if (it == node->children.end()) {\n                    it = node->children.insert(make_pair(p, (Trie*)NULL)).first;\n                    it->second = new Trie();\n                }\n                node = it->second;\n            }\n            node->isFile = isFileFlag;\n            if (isFileFlag) {\n                if (!ps.empty()) {\n                    node->name = ps[ps.size() - 1];\n                }\n            }\n            return node;\n        }\n\n        Trie* search(const string& path) {\n            Trie* node = this;\n            vector<string> ps = splitPath(path);\n            for (size_t i = 0; i < ps.size(); ++i) {\n                map<string, Trie*>::iterator it = node->children.find(ps[i]);\n                if (it == node->children.end()) {\n                    return NULL;\n                }\n                node = it->second;\n            }\n            return node;\n        }\n    };\n\n    Trie root;\n\n    Solution() {}\n\n    vector<string> ls(string path) {\n        vector<string> ans;\n        Trie* node = root.search(path);\n        if (node == NULL) {\n            return ans;\n        }\n        if (node->isFile) {\n            ans.push_back(node->name);\n            return ans;\n        }\n        for (map<string, Trie*>::iterator it = node->children.begin();\n             it != node->children.end(); ++it) {\n            ans.push_back(it->first);\n        }\n        return ans;\n    }\n\n    void mkdir(string path) {\n        root.insert(path, false);\n    }\n\n    void addContentToFile(string filePath, string content) {\n        Trie* node = root.insert(filePath, true);\n        node->content += content;\n    }\n\n    string readContentFromFile(string filePath) {\n        Trie* node = root.search(filePath);\n        if (node == NULL) {\n            return string();\n        }\n        return node->content;\n    }\n};"
+  },
+  "javascript": {
+   "solution": "function TrieNode() {\n    this.name = null;\n    this.isFile = false;\n    this.content = [];\n    this.children = new Map();\n}\n\nTrieNode.prototype.insert = function(path, isFile) {\n    var node = this;\n    var ps = path.split(\"/\");\n    for (var i = 1; i < ps.length; i++) {\n        var p = ps[i];\n        if (!node.children.has(p)) {\n            node.children.set(p, new TrieNode());\n        }\n        node = node.children.get(p);\n    }\n    node.isFile = isFile;\n    if (isFile) {\n        node.name = ps[ps.length - 1];\n    }\n    return node;\n};\n\nTrieNode.prototype.search = function(path) {\n    var node = this;\n    if (path === \"/\") {\n        return node;\n    }\n    var ps = path.split(\"/\");\n    for (var i = 1; i < ps.length; i++) {\n        var p = ps[i];\n        if (!node.children.has(p)) {\n            return null;\n        }\n        node = node.children.get(p);\n    }\n    return node;\n};\n\nvar ls = function(path) {\n    var root = new TrieNode();\n    var node = root.search(path);\n    if (node === null) {\n        return [];\n    }\n    if (node.isFile) {\n        return node.name !== null ? [node.name] : [];\n    }\n    return Array.from(node.children.keys()).sort();\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private class TrieNode {\n        public string Name;\n        public bool IsFile;\n        public StringBuilder Content = new StringBuilder();\n        public Dictionary<string, TrieNode> Children = new Dictionary<string, TrieNode>();\n\n        public TrieNode Insert(string path, bool isFile) {\n            TrieNode node = this;\n            string[] ps = path.Split('/');\n            for (int i = 1; i < ps.Length; i++) {\n                string p = ps[i];\n                if (!node.Children.TryGetValue(p, out TrieNode next)) {\n                    next = new TrieNode();\n                    node.Children[p] = next;\n                }\n                node = next;\n            }\n            node.IsFile = isFile;\n            if (isFile) {\n                node.Name = ps[ps.Length - 1];\n            }\n            return node;\n        }\n\n        public TrieNode Search(string path) {\n            TrieNode node = this;\n            if (path == \"/\") {\n                return node;\n            }\n            string[] ps = path.Split('/');\n            for (int i = 1; i < ps.Length; i++) {\n                string p = ps[i];\n                if (!node.Children.TryGetValue(p, out TrieNode next)) {\n                    return null;\n                }\n                node = next;\n            }\n            return node;\n        }\n    }\n\n    public string[] Ls(string path) {\n        TrieNode root = new TrieNode();\n        TrieNode node = root.Search(path);\n        if (node == null) {\n            return Array.Empty<string>();\n        }\n        if (node.IsFile) {\n            return node.Name != null ? new string[] { node.Name } : Array.Empty<string>();\n        }\n        List<string> ans = new List<string>(node.Children.Keys);\n        ans.Sort(StringComparer.Ordinal);\n        return ans.ToArray();\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private final class TrieNode {\n        var name: String? = nil\n        var isFile: Bool = false\n        var content: [String] = []\n        var children: [String: TrieNode] = [:]\n\n        @discardableResult\n        func insert(_ path: String, isFile: Bool) -> TrieNode {\n            var node: TrieNode = self\n            let ps = path.split(separator: \"/\", omittingEmptySubsequences: false).map(String.init)\n            var i = 1\n            while i < ps.count {\n                let p = ps[i]\n                if let existing = node.children[p] {\n                    node = existing\n                } else {\n                    let created = TrieNode()\n                    node.children[p] = created\n                    node = created\n                }\n                i += 1\n            }\n            node.isFile = isFile\n            if isFile, let last = ps.last {\n                node.name = last\n            }\n            return node\n        }\n\n        func search(_ path: String) -> TrieNode? {\n            var node: TrieNode = self\n            if path == \"/\" {\n                return node\n            }\n            let ps = path.split(separator: \"/\", omittingEmptySubsequences: false).map(String.init)\n            var i = 1\n            while i < ps.count {\n                let p = ps[i]\n                guard let next = node.children[p] else {\n                    return nil\n                }\n                node = next\n                i += 1\n            }\n            return node\n        }\n    }\n\n    func ls(path: String) -> [String] {\n        let root = TrieNode()\n        guard let node = root.search(path) else {\n            return []\n        }\n        if node.isFile {\n            if let fileName = node.name {\n                return [fileName]\n            }\n            return []\n        }\n        return node.children.keys.sorted()\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private class TrieNode {\n        var name: String? = null\n        var isFile: Boolean = false\n        val content: StringBuilder = StringBuilder()\n        val children: MutableMap<String, TrieNode> = HashMap()\n\n        fun insert(path: String, isFile: Boolean): TrieNode {\n            var node = this\n            val ps = path.split(\"/\")\n            for (i in 1 until ps.size) {\n                val p = ps[i]\n                var next = node.children[p]\n                if (next == null) {\n                    next = TrieNode()\n                    node.children[p] = next\n                }\n                node = next\n            }\n            node.isFile = isFile\n            if (isFile) {\n                node.name = ps[ps.size - 1]\n            }\n            return node\n        }\n\n        fun search(path: String): TrieNode? {\n            var node = this\n            if (path == \"/\") {\n                return node\n            }\n            val ps = path.split(\"/\")\n            for (i in 1 until ps.size) {\n                val p = ps[i]\n                val next = node.children[p] ?: return null\n                node = next\n            }\n            return node\n        }\n    }\n\n    fun ls(path: String): List<String> {\n        val root = TrieNode()\n        val node = root.search(path) ?: return emptyList()\n        if (node.isFile) {\n            val fileName = node.name\n            if (fileName != null) return listOf(fileName) else emptyList()\n        }\n        return node.children.keys.sorted()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Design",
+  "Trie",
+  "Hash Table",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/design-in-memory-file-system",
+ "premium": true,
+ "constraints": [
+  "1 <= path.length, filePath.length <= 100",
+  "path and filePath are absolute paths which begin with '/' and do not end with '/' except that the path is just \"/\".",
+  "You can assume that all directory names and file names only contain lowercase letters, and the same names will not exist in the same directory.",
+  "You can assume that all operations will be passed valid parameters, and users will not attempt to retrieve file content or list a directory or file that does not exist.",
+  "You can assume that the parent directory for the file in addContentToFile will exist.",
+  "1 <= content.length <= 50",
+  "At most 300 calls will be made to ls, mkdir, addContentToFile, and readContentFromFile."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

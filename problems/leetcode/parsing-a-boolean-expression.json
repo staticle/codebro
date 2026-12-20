@@ -1,0 +1,594 @@
+{
+ "id": 1106,
+ "slug": "parsing-a-boolean-expression",
+ "title": "Parsing A Boolean Expression",
+ "group": "leetcode",
+ "companies": [
+  "Amazon",
+  "Goldman Sachs",
+  "Google",
+  "Microsoft",
+  "Meta",
+  "Bloomberg"
+ ],
+ "difficulty": "Hard",
+ "description": "A **boolean expression** is an expression that evaluates to either `true` or `false`. It can be in one of the following shapes:\n\n- `'t'` that evaluates to `true`.\n- `'f'` that evaluates to `false`.\n- `'!(subExpr)'` that evaluates to **the logical NOT** of the inner expression `subExpr`.\n- `'&(subExpr_1, subExpr_2, ..., subExpr_n)'` that evaluates to **the logical AND** of the inner expressions `subExpr_1, subExpr_2, ..., subExpr_n` where `n >= 1`.\n- `'|(subExpr_1, subExpr_2, ..., subExpr_n)'` that evaluates to **the logical OR** of the inner expressions `subExpr_1, subExpr_2, ..., subExpr_n` where `n >= 1`.\n\nGiven a string `expression` that represents a **boolean expression**, return *the evaluation of that expression*.\n\nIt is **guaranteed** that the given expression is valid and follows the given rules.\n\n**Constraints:**\n\n- `1 <= expression.length <= 2 * 10^4`\n- expression[i] is one following characters: `'('`, `')'`, `'&'`, `'|'`, `'!'`, `'t'`, `'f'`, and `','`.",
+ "examples": [
+  {
+   "input": "expression = \"&(|(f))\"",
+   "output": "false",
+   "explanation": "First, evaluate |(f) --> f. The expression is now \"&(f)\". Then, evaluate &(f) --> f. The expression is now \"f\". Finally, return false."
+  },
+  {
+   "input": "expression = \"|(f,f,f,t)\"",
+   "output": "true",
+   "explanation": "The evaluation of (false OR false OR false OR true) is true."
+  },
+  {
+   "input": "expression = \"!(&(f,t))\"",
+   "output": "true",
+   "explanation": "First, evaluate &(f,t) --> (false AND true) --> false --> f. The expression is now \"!(f)\". Then, evaluate !(f) --> NOT false --> true. We return true."
+  }
+ ],
+ "functionName": "parseBoolExpr",
+ "params": [
+  {
+   "name": "expression",
+   "type": "str"
+  }
+ ],
+ "returns": "bool",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "expression": "\"&(|(f))\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "expression": "\"|(f,f,f,t)\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "expression": "\"!(&(f,t))\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "expression": "\"t|)t(&)!&t((\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "expression": "\"!||)|f(&!f(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "expression": "\"|\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "expression": "\"f!,tt,!)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "expression": "\"t(,\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "expression": "\"|)ttt||\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "expression": "\"tt\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "expression": "\"!(t&,))(t(f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "expression": "\"f,|!||!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "expression": "\",|\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "expression": "\",ft,|!f,&|f&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "expression": "\"|)t!!(!f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "expression": "\"((&!t,||&&|\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "expression": "\"!(|!f,\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "expression": "\"ttf&!(f(t\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "expression": "\"ttt\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "expression": "\",f,(||)!tf(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "expression": "\"(,!!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "expression": "\"&(&tf\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "expression": "\"|)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "expression": "\"|)(&!),\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "expression": "\"(f(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "expression": "\"f(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "expression": "\"ft,&&f|!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "expression": "\"|&t!&&!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "expression": "\"!,ff)!f)\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "expression": "\"(|f()!!f|(|)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "expression": "\"|&(ff\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "expression": "\"|,\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "expression": "\"&)\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "expression": "\"|!t&&&(&!|\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "expression": "\"&|)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "expression": "\",f,f!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "expression": "\"(!(!f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "expression": "\"|),||\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "expression": "\"&!,!|)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "expression": "\"f&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "expression": "\"f|&(&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "expression": "\"(,!&!(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "expression": "\"!,t)\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "expression": "\"t\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "expression": "\"|)t|&!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "expression": "\"f!!,))f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "expression": "\"!t)tf,tf&t!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "expression": "\"(|)!!,&!(f&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "expression": "\"|()(|(&ft&&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "expression": "\"|f,!,t,|)!f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "expression": "\"(|f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "expression": "\"|)||!)),\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "expression": "\"t((\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "expression": "\"f&!)||&)ff\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "expression": "\"f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "expression": "\"t&)\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "expression": "\"ff\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "expression": "\"ff&&|\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "expression": "\"((tf!t\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "expression": "\"f!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "expression": "\"|!|(ft!(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "expression": "\"&()\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "expression": "\"(&f,t!,,(f(ff,!!f!&&)!&&ff,||&t(ttf)!,,f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "expression": "\"f|)((&\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "expression": "\"f(!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "expression": "\"f,f(!!|,t!!|&)t)),(|,)(t))!)&)|&||f)(f!(\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "expression": "\"(&)(\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "expression": "\"tftt&)|&t)t,\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "expression": "\"||f\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "expression": "\"!(&,,)||\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "expression": "\"&)&tt|f(t),t\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "expression": "\",,&f|)\""
+   },
+   "expected": "false"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def parse_bool_expr(self, expression: str) -> bool:\n        stk = []\n        for c in expression:\n            if c in 'tf!&|':\n                stk.append(c)\n            elif c == ')':\n                t = f = 0\n                while stk[-1] in 'tf':\n                    t += stk[-1] == 't'\n                    f += stk[-1] == 'f'\n                    stk.pop()\n                match stk.pop():\n                    case '!':\n                        c = 't' if f else 'f'\n                    case '&':\n                        c = 'f' if f else 't'\n                    case '|':\n                        c = 't' if t else 'f'\n                stk.append(c)\n        return stk[0] == 't'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def parse_bool_expr(self, expression: str) -> bool:\n        stk = []\n        for c in expression:\n            if c in 'tf!&|':\n                stk.append(c)\n            elif c == ')':\n                t = f = 0\n                while stk[-1] in 'tf':\n                    t += stk[-1] == 't'\n                    f += stk[-1] == 'f'\n                    stk.pop()\n                match stk.pop():\n                    case '!':\n                        c = 't' if f else 'f'\n                    case '&':\n                        c = 'f' if f else 't'\n                    case '|':\n                        c = 't' if t else 'f'\n                stk.append(c)\n        return stk[0] == 't'"
+  },
+  "go": {
+   "solution": "func parseBoolExpr(expression string) bool {\n\tstk := []rune{}\n\tfor _, c := range expression {\n\t\tif c != '(' && c != ')' && c != ',' {\n\t\t\tstk = append(stk, c)\n\t\t} else if c == ')' {\n\t\t\tvar t, f int\n\t\t\tfor stk[len(stk)-1] == 't' || stk[len(stk)-1] == 'f' {\n\t\t\t\tif stk[len(stk)-1] == 't' {\n\t\t\t\t\tt++\n\t\t\t\t} else {\n\t\t\t\t\tf++\n\t\t\t\t}\n\t\t\t\tstk = stk[:len(stk)-1]\n\t\t\t}\n\t\t\top := stk[len(stk)-1]\n\t\t\tstk = stk[:len(stk)-1]\n\t\t\tc = 'f'\n\t\t\tif (op == '!' && f > 0) || (op == '&' && f == 0) || (op == '|' && t > 0) {\n\t\t\t\tc = 't'\n\t\t\t}\n\t\t\tstk = append(stk, c)\n\t\t}\n\t}\n\treturn stk[0] == 't'\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction parseBoolExpr($expression) {\n    $stk = [];\n    $n = strlen($expression);\n    for ($i = 0; $i < $n; $i++) {\n        $c = $expression[$i];\n        if ($c !== '(' && $c !== ')' && $c !== ',') {\n            $stk[] = $c;\n        } elseif ($c === ')') {\n            $t = 0;\n            $f = 0;\n            while (end($stk) === 't' || end($stk) === 'f') {\n                $top = array_pop($stk);\n                if ($top === 't') {\n                    $t++;\n                } else {\n                    $f++;\n                }\n            }\n            $op = array_pop($stk);\n            $c = 'f';\n            if (($op === '!' && $f > 0) || ($op === '&' && $f === 0) || ($op === '|' && $t > 0)) {\n                $c = 't';\n            }\n            $stk[] = $c;\n        }\n    }\n    return end($stk) === 't';\n}"
+  },
+  "ruby": {
+   "solution": "def parse_bool_expr(expression)\n  stk = []\n  expression.each_char do |c|\n    if c != '(' && c != ')' && c != ','\n      stk << c\n    elsif c == ')'\n      t = 0\n      f = 0\n      while stk[-1] == 't' || stk[-1] == 'f'\n        if stk[-1] == 't'\n          t += 1\n        else\n          f += 1\n        end\n        stk.pop\n      end\n      op = stk.pop\n      c = 'f'\n      if (op == '!' && f > 0) || (op == '&' && f == 0) || (op == '|' && t > 0)\n        c = 't'\n      end\n      stk << c\n    end\n  end\n  stk[-1] == 't'\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public boolean parseBoolExpr(String expression) {\n        Deque<Character> stk = new ArrayDeque<>();\n        for (char c : expression.toCharArray()) {\n            if (c != '(' && c != ')' && c != ',') {\n                stk.push(c);\n            } else if (c == ')') {\n                int t = 0, f = 0;\n                while (stk.peek() == 't' || stk.peek() == 'f') {\n                    t += stk.peek() == 't' ? 1 : 0;\n                    f += stk.peek() == 'f' ? 1 : 0;\n                    stk.pop();\n                }\n                char op = stk.pop();\n                c = 'f';\n                if ((op == '!' && f > 0) || (op == '&' && f == 0) || (op == '|' && t > 0)) {\n                    c = 't';\n                }\n                stk.push(c);\n            }\n        }\n        return stk.peek() == 't';\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function parseBoolExpr(expression) {\n    const expr = expression;\n    const n = expr.length;\n    let i = 0;\n    const dfs = () => {\n        let res = [];\n        while (i < n) {\n            const c = expr[i++];\n            if (c === ')') {\n                break;\n            }\n            if (c === '!') {\n                res.push(!dfs()[0]);\n            }\n            else if (c === '|') {\n                res.push(dfs().some(v => v));\n            }\n            else if (c === '&') {\n                res.push(dfs().every(v => v));\n            }\n            else if (c === 't') {\n                res.push(true);\n            }\n            else if (c === 'f') {\n                res.push(false);\n            }\n        }\n        return res;\n    };\n    return dfs()[0];\n}"
+  },
+  "c": {
+   "solution": "bool parseBoolExpr(char* expression) {\n    int len = (int)strlen(expression);\n    char* stk = (char*)malloc((size_t)(len + 1));\n    int top = 0;\n\n    for (int i = 0; i < len; i++) {\n        char c = expression[i];\n        if (c != '(' && c != ')' && c != ',') {\n            stk[top++] = c;\n        } else if (c == ')') {\n            int t = 0;\n            int f = 0;\n            while (top > 0 && (stk[top - 1] == 't' || stk[top - 1] == 'f')) {\n                char val = stk[--top];\n                if (val == 't') {\n                    t++;\n                } else {\n                    f++;\n                }\n            }\n            char op = stk[--top];\n            char res = 'f';\n            if ((op == '!' && f > 0) || (op == '&' && f == 0) || (op == '|' && t > 0)) {\n                res = 't';\n            }\n            stk[top++] = res;\n        }\n    }\n\n    bool ans = (top > 0 && stk[0] == 't');\n    free(stk);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun parseBoolExpr(expression: String): Boolean {\n        val stk = mutableListOf<Char>()\n        for (c in expression) {\n            if (c == 't' || c == 'f' || c == '!' || c == '&' || c == '|') {\n                stk.add(c)\n            } else if (c == ')') {\n                var t = 0\n                var f = 0\n                while (stk.isNotEmpty() && (stk.last() == 't' || stk.last() == 'f')) {\n                    if (stk.last() == 't') t++ else f++\n                    stk.removeAt(stk.size - 1)\n                }\n                val op = stk.removeAt(stk.size - 1)\n                val result = when (op) {\n                    '!' -> if (f > 0) 't' else 'f'\n                    '&' -> if (f > 0) 'f' else 't'\n                    '|' -> if (t > 0) 't' else 'f'\n                    else -> 'f'\n                }\n                stk.add(result)\n            }\n        }\n        return stk[0] == 't'\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func parseBoolExpr(expression: String) -> Bool {\n        var stk: [Character] = []\n        for c in expression {\n            if c == \"t\" || c == \"f\" || c == \"!\" || c == \"&\" || c == \"|\" {\n                stk.append(c)\n            } else if c == \")\" {\n                var t = 0, f = 0\n                while let top = stk.last, top == \"t\" || top == \"f\" {\n                    if top == \"t\" { t += 1 }\n                    if top == \"f\" { f += 1 }\n                    stk.removeLast()\n                }\n                let op = stk.removeLast()\n                var result: Character = \"f\"\n                if (op == \"!\" && f > 0) || (op == \"&\" && f == 0) || (op == \"|\" && t > 0) {\n                    result = \"t\"\n                }\n                stk.append(result)\n            }\n        }\n        return stk[0] == \"t\"\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "Recursion",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/parsing-a-boolean-expression",
+ "premium": false,
+ "constraints": [
+  "1 <= expression.length <= 2 * 10^4",
+  "expression[i] is one following characters: '(', ')', '&', '|', '!', 't', 'f', and ','."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

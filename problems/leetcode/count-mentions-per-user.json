@@ -1,0 +1,125 @@
+{
+ "id": 3433,
+ "slug": "count-mentions-per-user",
+ "title": "Count Mentions Per User",
+ "group": "leetcode",
+ "companies": [
+  "Visa",
+  "Microsoft",
+  "Bloomberg"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an integer `numberOfUsers` representing the total number of users and an array `events` of size `n x 3`.\n\nEach `events[i]` can be either of the following two types:\n\n1. **Message Event:** `[\"MESSAGE\", \"timestamp_i\", \"mentions_string_i\"]` - This event indicates that a set of users was mentioned in a message at `timestamp_i`. - The `mentions_string_i` string can contain one of the following tokens: - `id<number>`: where `<number>` is an integer in range `[0,numberOfUsers - 1]`. There can be ** multiple** ids separated by a single whitespace and may contain duplicates. This can mention even the offline users. - `ALL`: mentions ** all** users. - `HERE`: mentions all ** online** users.\n2. **Offline Event:** `[\"OFFLINE\", \"timestamp_i\", \"id_i\"]` - This event indicates that the user `id_i` had become offline at `timestamp_i` for **60 time units**. The user will automatically be online again at time `timestamp_i + 60`.\n\nReturn an array `mentions` where `mentions[i]` represents the number of mentions the user with id `i` has across all `MESSAGE` events.\n\nAll users are initially online, and if a user goes offline or comes back online, their status change is processed *before* handling any message event that occurs at the same timestamp.\n\n**Note** that a user can be mentioned **multiple** times in a ** single** message event, and each mention should be counted ** separately**.\n\n**Constraints:**\n\n- `1 <= numberOfUsers <= 100`\n- `1 <= events.length <= 100`\n- `events[i].length == 3`\n- `events[i][0]` will be one of `MESSAGE` or `OFFLINE`.\n- `1 <= int(events[i][1]) <= 10^5`\n- The number of `id<number>` mentions in any `\"MESSAGE\"` event is between `1` and `100`.\n- `0 <= <number> <= numberOfUsers - 1`\n- It is **guaranteed** that the user id referenced in the `OFFLINE` event is ** online** at the time the event occurs.",
+ "examples": [
+  {
+   "input": "numberOfUsers = 2, events = [[\"MESSAGE\",\"10\",\"id1 id0\"],[\"OFFLINE\",\"11\",\"0\"],[\"MESSAGE\",\"71\",\"HERE\"]]",
+   "output": "[2,2]"
+  },
+  {
+   "input": "numberOfUsers = 2, events = [[\"MESSAGE\",\"10\",\"id1 id0\"],[\"OFFLINE\",\"11\",\"0\"],[\"MESSAGE\",\"12\",\"ALL\"]]",
+   "output": "[2,2]"
+  },
+  {
+   "input": "numberOfUsers = 2, events = [[\"OFFLINE\",\"10\",\"0\"],[\"MESSAGE\",\"12\",\"HERE\"]]",
+   "output": "[0,1]"
+  }
+ ],
+ "functionName": "countMentions",
+ "params": [
+  {
+   "name": "numberOfUsers",
+   "type": "int"
+  },
+  {
+   "name": "events",
+   "type": "List[List[str]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "numberOfUsers": "2",
+    "events": "[[\"MESSAGE\",\"10\",\"id1 id0\"],[\"OFFLINE\",\"11\",\"0\"],[\"MESSAGE\",\"71\",\"HERE\"]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "numberOfUsers": "2",
+    "events": "[[\"MESSAGE\",\"10\",\"id1 id0\"],[\"OFFLINE\",\"11\",\"0\"],[\"MESSAGE\",\"12\",\"ALL\"]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "numberOfUsers": "2",
+    "events": "[[\"OFFLINE\",\"10\",\"0\"],[\"MESSAGE\",\"12\",\"HERE\"]]"
+   },
+   "expected": "[0, 1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def count_mentions(self, numberOfUsers: int, events: list[list[str]]) -> list[int]:\n        events.sort(key=lambda e: (int(e[1]), e[0][2]))\n        ans = [0] * numberOfUsers\n        online_t = [0] * numberOfUsers\n        lazy = 0\n        for etype, ts, s in events:\n            cur = int(ts)\n            if etype[0] == \"O\":\n                online_t[int(s)] = cur + 60\n            elif s[0] == \"A\":\n                lazy += 1\n            elif s[0] == \"H\":\n                for i, t in enumerate(online_t):\n                    if t <= cur:\n                        ans[i] += 1\n            else:\n                for a in s.split():\n                    ans[int(a[2:])] += 1\n        if lazy:\n            for i in range(numberOfUsers):\n                ans[i] += lazy\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def count_mentions(self, numberOfUsers: int, events: list[list[str]]) -> list[int]:\n        events.sort(key=lambda e: (int(e[1]), e[0][2]))\n        ans = [0] * numberOfUsers\n        online_t = [0] * numberOfUsers\n        lazy = 0\n        for etype, ts, s in events:\n            cur = int(ts)\n            if etype[0] == \"O\":\n                online_t[int(s)] = cur + 60\n            elif s[0] == \"A\":\n                lazy += 1\n            elif s[0] == \"H\":\n                for i, t in enumerate(online_t):\n                    if t <= cur:\n                        ans[i] += 1\n            else:\n                for a in s.split():\n                    ans[int(a[2:])] += 1\n        if lazy:\n            for i in range(numberOfUsers):\n                ans[i] += lazy\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] countMentions(int numberOfUsers, List<List<String>> events) {\n        events.sort((a, b) -> {\n            int x = Integer.parseInt(a.get(1));\n            int y = Integer.parseInt(b.get(1));\n            if (x == y) {\n                return a.get(0).charAt(2) - b.get(0).charAt(2);\n            }\n            return x - y;\n        });\n        int[] ans = new int[numberOfUsers];\n        int[] onlineT = new int[numberOfUsers];\n        int lazy = 0;\n        for (var e : events) {\n            String etype = e.get(0);\n            int cur = Integer.parseInt(e.get(1));\n            String s = e.get(2);\n            if (etype.charAt(0) == 'O') {\n                onlineT[Integer.parseInt(s)] = cur + 60;\n            } else if (s.charAt(0) == 'A') {\n                ++lazy;\n            } else if (s.charAt(0) == 'H') {\n                for (int i = 0; i < numberOfUsers; ++i) {\n                    if (onlineT[i] <= cur) {\n                        ++ans[i];\n                    }\n                }\n            } else {\n                for (var a : s.split(\" \")) {\n                    ++ans[Integer.parseInt(a.substring(2))];\n                }\n            }\n        }\n        if (lazy > 0) {\n            for (int i = 0; i < numberOfUsers; ++i) {\n                ans[i] += lazy;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> countMentions(int numberOfUsers, vector<vector<string>>& events) {\n        ranges::sort(events, [](const vector<string>& a, const vector<string>& b) {\n            int x = stoi(a[1]);\n            int y = stoi(b[1]);\n            if (x == y) {\n                return a[0][2] < b[0][2];\n            }\n            return x < y;\n        });\n\n        vector<int> ans(numberOfUsers, 0);\n        vector<int> onlineT(numberOfUsers, 0);\n        int lazy = 0;\n\n        for (const auto& e : events) {\n            string etype = e[0];\n            int cur = stoi(e[1]);\n            string s = e[2];\n\n            if (etype[0] == 'O') {\n                onlineT[stoi(s)] = cur + 60;\n            } else if (s[0] == 'A') {\n                lazy++;\n            } else if (s[0] == 'H') {\n                for (int i = 0; i < numberOfUsers; ++i) {\n                    if (onlineT[i] <= cur) {\n                        ++ans[i];\n                    }\n                }\n            } else {\n                stringstream ss(s);\n                string token;\n                while (ss >> token) {\n                    ans[stoi(token.substr(2))]++;\n                }\n            }\n        }\n\n        if (lazy > 0) {\n            for (int i = 0; i < numberOfUsers; ++i) {\n                ans[i] += lazy;\n            }\n        }\n\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func countMentions(numberOfUsers int, events [][]string) []int {\n\tsort.Slice(events, func(i, j int) bool {\n\t\tx, _ := strconv.Atoi(events[i][1])\n\t\ty, _ := strconv.Atoi(events[j][1])\n\t\tif x == y {\n\t\t\treturn events[i][0][2] < events[j][0][2]\n\t\t}\n\t\treturn x < y\n\t})\n\n\tans := make([]int, numberOfUsers)\n\tonlineT := make([]int, numberOfUsers)\n\tlazy := 0\n\n\tfor _, e := range events {\n\t\tetype := e[0]\n\t\tcur, _ := strconv.Atoi(e[1])\n\t\ts := e[2]\n\n\t\tif etype[0] == 'O' {\n\t\t\tuserID, _ := strconv.Atoi(s)\n\t\t\tonlineT[userID] = cur + 60\n\t\t} else if s[0] == 'A' {\n\t\t\tlazy++\n\t\t} else if s[0] == 'H' {\n\t\t\tfor i := 0; i < numberOfUsers; i++ {\n\t\t\t\tif onlineT[i] <= cur {\n\t\t\t\t\tans[i]++\n\t\t\t\t}\n\t\t\t}\n\t\t} else {\n\t\t\tmentions := strings.Split(s, \" \")\n\t\t\tfor _, m := range mentions {\n\t\t\t\tuserID, _ := strconv.Atoi(m[2:])\n\t\t\t\tans[userID]++\n\t\t\t}\n\t\t}\n\t}\n\n\tif lazy > 0 {\n\t\tfor i := 0; i < numberOfUsers; i++ {\n\t\t\tans[i] += lazy\n\t\t}\n\t}\n\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function countMentions(numberOfUsers: number, events: string[][]): number[] {\n    events.sort((a, b) => {\n        const x = +a[1];\n        const y = +b[1];\n        if (x === y) {\n            return a[0].charAt(2) < b[0].charAt(2) ? -1 : 1;\n        }\n        return x - y;\n    });\n\n    const ans: number[] = Array(numberOfUsers).fill(0);\n    const onlineT: number[] = Array(numberOfUsers).fill(0);\n    let lazy = 0;\n\n    for (const [etype, ts, s] of events) {\n        const cur = +ts;\n        if (etype.charAt(0) === 'O') {\n            const userID = +s;\n            onlineT[userID] = cur + 60;\n        } else if (s.charAt(0) === 'A') {\n            lazy++;\n        } else if (s.charAt(0) === 'H') {\n            for (let i = 0; i < numberOfUsers; i++) {\n                if (onlineT[i] <= cur) {\n                    ans[i]++;\n                }\n            }\n        } else {\n            const mentions = s.split(' ');\n            for (const m of mentions) {\n                const userID = +m.slice(2);\n                ans[userID]++;\n            }\n        }\n    }\n\n    if (lazy > 0) {\n        for (let i = 0; i < numberOfUsers; i++) {\n            ans[i] += lazy;\n        }\n    }\n\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn count_mentions(number_of_users: i32, mut events: Vec<Vec<String>>) -> Vec<i32> {\n        let n = number_of_users as usize;\n\n        events.sort_by(|a, b| {\n            let x: i32 = a[1].parse().unwrap();\n            let y: i32 = b[1].parse().unwrap();\n            if x == y {\n                a[0].as_bytes()[2].cmp(&b[0].as_bytes()[2])\n            } else {\n                x.cmp(&y)\n            }\n        });\n\n        let mut ans = vec![0_i32; n];\n        let mut online_t = vec![0_i32; n];\n        let mut lazy = 0_i32;\n\n        for e in events {\n            let etype = &e[0];\n            let cur: i32 = e[1].parse().unwrap();\n            let s = &e[2];\n\n            let c0 = etype.as_bytes()[0] as char;\n\n            if c0 == 'O' {\n                let uid: usize = s.parse().unwrap();\n                online_t[uid] = cur + 60;\n            } else if s.as_bytes()[0] as char == 'A' {\n                lazy += 1;\n            } else if s.as_bytes()[0] as char == 'H' {\n                for i in 0..n {\n                    if online_t[i] <= cur {\n                        ans[i] += 1;\n                    }\n                }\n            } else {\n                for a in s.split(' ') {\n                    let uid: usize = a[2..].parse().unwrap();\n                    ans[uid] += 1;\n                }\n            }\n        }\n\n        if lazy > 0 {\n            for i in 0..n {\n                ans[i] += lazy;\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction countMentions($numberOfUsers, $events) {\n    usort($events, function ($a, $b) {\n        $x = (int)$a[1];\n        $y = (int)$b[1];\n        if ($x === $y) {\n            return strcmp(substr($a[0], 2, 1), substr($b[0], 2, 1));\n        }\n        return $x <=> $y;\n    });\n\n    $ans = array_fill(0, $numberOfUsers, 0);\n    $onlineT = array_fill(0, $numberOfUsers, 0);\n    $lazy = 0;\n\n    foreach ($events as $e) {\n        $etype = $e[0];\n        $cur = (int)$e[1];\n        $s = $e[2];\n\n        if ($etype[0] === 'O') {\n            $onlineT[(int)$s] = $cur + 60;\n        } elseif ($s[0] === 'A') {\n            ++$lazy;\n        } elseif ($s[0] === 'H') {\n            for ($i = 0; $i < $numberOfUsers; ++$i) {\n                if ($onlineT[$i] <= $cur) {\n                    ++$ans[$i];\n                }\n            }\n        } else {\n            foreach (explode(' ', $s) as $a) {\n                ++$ans[(int)substr($a, 2)];\n            }\n        }\n    }\n\n    if ($lazy > 0) {\n        for ($i = 0; $i < $numberOfUsers; ++$i) {\n            $ans[$i] += $lazy;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def count_mentions(numberOfUsers, events)\n  events.sort_by! { |e| [e[1].to_i, e[0][2]] }\n\n  ans = Array.new(numberOfUsers, 0)\n  online_t = Array.new(numberOfUsers, 0)\n  lazy = 0\n\n  events.each do |etype, ts, s|\n    cur = ts.to_i\n\n    if etype[0] == \"O\"\n      online_t[s.to_i] = cur + 60\n    elsif s[0] == \"A\"\n      lazy += 1\n    elsif s[0] == \"H\"\n      numberOfUsers.times do |i|\n        ans[i] += 1 if online_t[i] <= cur\n      end\n    else\n      s.split(\" \").each do |a|\n        ans[a[2..].to_i] += 1\n      end\n    end\n  end\n\n  if lazy > 0\n    numberOfUsers.times do |i|\n      ans[i] += lazy\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function countMentions(numberOfUsers, events) {\n    events.sort((a, b) => {\n        const x = +a[1];\n        const y = +b[1];\n        if (x === y) {\n            return a[0].charAt(2) < b[0].charAt(2) ? -1 : 1;\n        }\n        return x - y;\n    });\n    const ans = Array(numberOfUsers).fill(0);\n    const onlineT = Array(numberOfUsers).fill(0);\n    let lazy = 0;\n    for (const [etype, ts, s] of events) {\n        const cur = +ts;\n        if (etype.charAt(0) === 'O') {\n            const userID = +s;\n            onlineT[userID] = cur + 60;\n        }\n        else if (s.charAt(0) === 'A') {\n            lazy++;\n        }\n        else if (s.charAt(0) === 'H') {\n            for (let i = 0; i < numberOfUsers; i++) {\n                if (onlineT[i] <= cur) {\n                    ans[i]++;\n                }\n            }\n        }\n        else {\n            const mentions = s.split(' ');\n            for (const m of mentions) {\n                const userID = +m.slice(2);\n                ans[userID]++;\n            }\n        }\n    }\n    if (lazy > 0) {\n        for (let i = 0; i < numberOfUsers; i++) {\n            ans[i] += lazy;\n        }\n    }\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func countMentions(numberOfUsers: Int, events: [[String]]) -> [Int] {\n        let sorted = events.sorted { a, b in\n            let ta = Int(a[1])!\n            let tb = Int(b[1])!\n            if ta == tb {\n                return a[0][a[0].index(after: a[0].startIndex)] < b[0][b[0].index(after: b[0].startIndex)]\n            }\n            return ta < tb\n        }\n        var ans = [Int](repeating: 0, count: numberOfUsers)\n        var onlineT = [Int](repeating: 0, count: numberOfUsers)\n        var lazy = 0\n        for e in sorted {\n            let etype = e[0]\n            let cur = Int(e[1])!\n            let s = e[2]\n            let secondChar = etype[etype.index(after: etype.startIndex)]\n            if secondChar == \"F\" {\n                onlineT[Int(s)!] = cur + 60\n            } else if s[s.startIndex] == \"A\" {\n                lazy += 1\n            } else if s[s.startIndex] == \"H\" {\n                for i in 0..<numberOfUsers {\n                    if onlineT[i] <= cur {\n                        ans[i] += 1\n                    }\n                }\n            } else {\n                for token in s.split(separator: \" \") {\n                    let idStr = token.dropFirst(2)\n                    ans[Int(idStr)!] += 1\n                }\n            }\n        }\n        if lazy > 0 {\n            for i in 0..<numberOfUsers {\n                ans[i] += lazy\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun countMentions(numberOfUsers: Int, events: List<List<String>>): List<Int> {\n        val sorted = events.sortedWith { a, b ->\n            val x = a[1].toInt()\n            val y = b[1].toInt()\n            if (x == y) {\n                a[0][2] - b[0][2]\n            } else {\n                x - y\n            }\n        }\n        val ans = IntArray(numberOfUsers)\n        val onlineT = IntArray(numberOfUsers)\n        var lazy = 0\n        for (e in sorted) {\n            val etype = e[0]\n            val cur = e[1].toInt()\n            val s = e[2]\n            if (etype[0] == 'O') {\n                onlineT[s.toInt()] = cur + 60\n            } else if (s[0] == 'A') {\n                lazy++\n            } else if (s[0] == 'H') {\n                for (i in 0 until numberOfUsers) {\n                    if (onlineT[i] <= cur) {\n                        ans[i]++\n                    }\n                }\n            } else {\n                for (a in s.split(\" \")) {\n                    ans[a.substring(2).toInt()]++\n                }\n            }\n        }\n        if (lazy > 0) {\n            for (i in 0 until numberOfUsers) {\n                ans[i] += lazy\n            }\n        }\n        return ans.toList()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Math",
+  "Sorting",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/count-mentions-per-user",
+ "premium": false,
+ "constraints": [
+  "1 <= numberOfUsers <= 100",
+  "1 <= events.length <= 100",
+  "events[i].length == 3",
+  "events[i][0] will be one of MESSAGE or OFFLINE.",
+  "1 <= int(events[i][1]) <= 10^5",
+  "The number of id<number> mentions in any \"MESSAGE\" event is between 1 and 100.",
+  "0 <= <number> <= numberOfUsers - 1",
+  "It is **guaranteed** that the user id referenced in the OFFLINE event is **online** at the time the event occurs."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

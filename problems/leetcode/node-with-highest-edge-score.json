@@ -1,0 +1,157 @@
+{
+ "id": 2374,
+ "slug": "node-with-highest-edge-score",
+ "title": "Node With Highest Edge Score",
+ "group": "leetcode",
+ "companies": [
+  "Juspay"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a directed graph with `n` nodes labeled from `0` to `n - 1`, where each node has **exactly one** outgoing edge.\n\nThe graph is represented by a given **0-indexed** integer array `edges` of length `n`, where `edges[i]` indicates that there is a ** directed** edge from node `i` to node `edges[i]`.\n\nThe **edge score** of a node `i` is defined as the sum of the ** labels** of all the nodes that have an edge pointing to `i`.\n\nReturn *the node with the highest **edge score***. If multiple nodes have the same ** edge score**, return the node with the ** smallest** index.\n\n![](https://assets.leetcode.com/uploads/2022/06/20/image-20220620195403-1.png) ![](https://assets.leetcode.com/uploads/2022/06/20/image-20220620200212-3.png)\n\n**Constraints:**\n\n- `n == edges.length`\n- `2 <= n <= 10^5`\n- `0 <= edges[i] < n`\n- `edges[i] != i`",
+ "examples": [
+  {
+   "input": "edges = [1,0,0,0,0,7,7,5]",
+   "output": "7",
+   "explanation": "- The nodes 1, 2, 3 and 4 have an edge pointing to node 0. The edge score of node 0 is 1 + 2 + 3 + 4 = 10. - The node 0 has an edge pointing to node 1. The edge score of node 1 is 0. - The node 7 has an edge pointing to node 5. The edge score of node 5 is 7. - The nodes 5 and 6 have an edge pointing to node 7. The edge score of node 7 is 5 + 6 = 11. Node 7 has the highest edge score so return 7."
+  },
+  {
+   "input": "edges = [2,0,0,2]",
+   "output": "0",
+   "explanation": "- The nodes 1 and 2 have an edge pointing to node 0. The edge score of node 0 is 1 + 2 = 3. - The nodes 0 and 3 have an edge pointing to node 2. The edge score of node 2 is 0 + 3 = 3. Nodes 0 and 2 both have an edge score of 3. Since node 0 has a smaller index, we return 0."
+  }
+ ],
+ "functionName": "edgeScore",
+ "params": [
+  {
+   "name": "edges",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "edges": "[1,0,0,0,0,7,7,5]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "edges": "[2,0,0,2]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "edges": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "edges": "[0,0,0,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "edges": "[0,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "edges": "[0,0,0,0,0,0,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "edges": "[0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "edges": "[0,0,0,0,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "edges": "[0,0,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "edges": "[0,0,0,0,0,0,0]"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def edge_score(self, edges: list[int]) -> int:\n        ans = 0\n        cnt = [0] * len(edges)\n        for i, j in enumerate(edges):\n            cnt[j] += i\n            if cnt[ans] < cnt[j] or (cnt[ans] == cnt[j] and j < ans):\n                ans = j\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def edge_score(self, edges: list[int]) -> int:\n        ans = 0\n        cnt = [0] * len(edges)\n        for i, j in enumerate(edges):\n            cnt[j] += i\n            if cnt[ans] < cnt[j] or (cnt[ans] == cnt[j] and j < ans):\n                ans = j\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction edgeScore($edges) {\n    $n = count($edges);\n    $cnt = array_fill(0, $n, 0);\n    $ans = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        $j = $edges[$i];\n        $cnt[$j] += $i;\n        if ($cnt[$ans] < $cnt[$j] || ($cnt[$ans] == $cnt[$j] && $j < $ans)) {\n            $ans = $j;\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def edge_score(edges)\n  n = edges.length\n  cnt = Array.new(n, 0)\n  ans = 0\n\n  edges.each_with_index do |j, i|\n    cnt[j] += i\n    if cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans)\n      ans = j\n    end\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int edgeScore(int[] edges) {\n        int n = edges.length;\n        long[] cnt = new long[n];\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            int j = edges[i];\n            cnt[j] += i;\n            if (cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans)) {\n                ans = j;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int edgeScore(vector<int>& edges) {\n        int n = edges.size();\n        vector<long long> cnt(n);\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            int j = edges[i];\n            cnt[j] += i;\n            if (cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans)) {\n                ans = j;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func edgeScore(edges []int) (ans int) {\n\tcnt := make([]int, len(edges))\n\tfor i, j := range edges {\n\t\tcnt[j] += i\n\t\tif cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans) {\n\t\t\tans = j\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "javascript": {
+   "solution": "function edgeScore(edges) {\n    const n = edges.length;\n    const cnt = Array(n).fill(0);\n    let ans = 0;\n    for (let i = 0; i < n; ++i) {\n        const j = edges[i];\n        cnt[j] += i;\n        if (cnt[ans] < cnt[j] || (cnt[ans] === cnt[j] && j < ans)) {\n            ans = j;\n        }\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int edgeScore(int* edges, int edgesSize) {\n    if (edges == NULL || edgesSize <= 0) {\n        return 0;\n    }\n\n    long long* cnt = (long long*)calloc((size_t)edgesSize, sizeof(long long));\n    int ans = 0;\n\n    for (int i = 0; i < edgesSize; ++i) {\n        int j = edges[i];\n        cnt[j] += (long long)i;\n        if (cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans)) {\n            ans = j;\n        }\n    }\n\n    free(cnt);\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func edgeScore(edges: [Int]) -> Int {\n        let n = edges.count\n        var cnt = [Int](repeating: 0, count: n)\n        var ans = 0\n        for i in 0..<n {\n            let j = edges[i]\n            cnt[j] += i\n            if cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans) {\n                ans = j\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun edgeScore(edges: List<Int>): Int {\n        val n = edges.size\n        val cnt = LongArray(n)\n        var ans = 0\n        for (i in 0 until n) {\n            val j = edges[i]\n            cnt[j] = cnt[j] + i\n            if (cnt[ans] < cnt[j] || (cnt[ans] == cnt[j] && j < ans)) {\n                ans = j\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function edgeScore(edges: number[]): number {\n    const n = edges.length;\n    const cnt: number[] = Array(n).fill(0);\n    let ans: number = 0;\n    for (let i = 0; i < n; ++i) {\n        const j = edges[i];\n        cnt[j] += i;\n        if (cnt[ans] < cnt[j] || (cnt[ans] === cnt[j] && j < ans)) {\n            ans = j;\n        }\n    }\n    return ans;\n}"
+  }
+ },
+ "tags": [
+  "Graph",
+  "Hash Table"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/node-with-highest-edge-score",
+ "premium": false,
+ "constraints": [
+  "n == edges.length",
+  "2 <= n <= 10^5",
+  "0 <= edges[i] < n",
+  "edges[i] != i"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

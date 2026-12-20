@@ -1,0 +1,85 @@
+{
+  "id": "pro:arrays-ii/merge-two-sorted-arrays-without-extra-space",
+  "topic": "Arrays II",
+  "topicSlug": "arrays-ii",
+  "slug": "merge-two-sorted-arrays-without-extra-space",
+  "title": "Merge two Sorted Arrays Without Extra Space",
+  "markdown": "You are given two integer arrays `nums1` and `nums2`, sorted in **non-decreasing order**, and two integers `m` and `n`, representing the number of elements in `nums1` and `nums2` respectively.\n\n**Merge** `nums1` and `nums2` into a single array sorted in **non-decreasing order**.\n\nThe final sorted array should not be returned by the function, but instead be *stored inside the array*`nums1`. To accommodate this, `nums1` has a length of `m + n`, where the first `m` elements denote the elements that should be merged, and the last `n` elements are set to `0` and should be ignored. `nums2` has a length of `n`.\n\n**Example 1:**\n\n```\nInput: nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3\nOutput: [1,2,2,3,5,6]\nExplanation: The arrays we are merging are [1,2,3] and [2,5,6].\nThe result of the merge is [1,2,2,3,5,6] with the underlined elements coming from nums1.\n```\n\n**Example 2:**\n\n```\nInput: nums1 = [1], m = 1, nums2 = [], n = 0\nOutput: [1]\nExplanation: The arrays we are merging are [1] and [].\nThe result of the merge is [1].\n```\n\n**Example 3:**\n\n```\nInput: nums1 = [0], m = 0, nums2 = [1], n = 1\nOutput: [1]\nExplanation: The arrays we are merging are [] and [1].\nThe result of the merge is [1].\nNote that because m = 0, there are no elements in nums1. The 0 is only there to ensure the merge result can fit in nums1.\n```\n\n**Constraints:**\n\n- `nums1.length == m + n`\n- `nums2.length == n`\n- `0 <= m, n <= 200`\n- `1 <= m + n <= 200`\n- `-10^9 <= nums1[i], nums2[j] <= 10^9`\n\n**Follow up:**Can you come up with an algorithm that runs in `O(m + n)` time?\n\n### Solution\n\nIntuition\n\nWe are given two sorted arrays nums1 and nums2 of sizes m and n, respectively. We need to merge these two arrays into a single sorted array, and the result should be stored inside nums1. Since nums1 is of size m+n, we can use this extra space to store the merged array. We can iterate through the arrays from the end and place the larger element in the end of nums1.\n\n---\n\n Approach : ***Using STL***\n\n1. Traverse through nums2 and append its elements to the end of nums1 starting from index m.\n2. Sort the entire nums1 array using sort() function.\n\n Complexity\n\n- Time complexity: O((m+n)log(m+n))\n\n*due to the sort() function*\n\n- Space complexity: O(1)\n\n*We are not using any extra space, so the space complexity is O(1).*\n\n Code\n\n```cpp\nclass Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        for (int j = 0, i = m; j<n; j++){\n            nums1[i] = nums2[j];\n            i++;\n        }\n        sort(nums1.begin(),nums1.end());\n    }\n};\n```\n\n---\n\n Approach : ***Two Pointer***\n\nWe can start with two pointers i and j, initialized to m-1 and n-1, respectively. We will also have another pointer k initialized to m+n-1, which will be used to keep track of the position in nums1 where we will be placing the larger element. Then we can start iterating from the end of the arrays i and j, and compare the elements at these positions. We will place the larger element in nums1 at position k, and decrement the corresponding pointer i or j accordingly. We will continue doing this until we have iterated through all the elements in nums2. If there are still elements left in nums1, we don't need to do anything because they are already in their correct place.\n\n Complexity\n\n- Time complexity: O(m+n)\n\n*We are iterating through both arrays once, so the time complexity is O(m+n).*\n\n- Space complexity: O(1)\n\n*We are not using any extra space, so the space complexity is O(1).*\n\n Code\n\n```cpp\nclass Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        int i = m - 1;\n        int j = n - 1;\n        int k = m + n - 1;\n        \n        while (j >= 0) {\n            if (i >= 0 && nums1[i] > nums2[j]) {\n                nums1[k--] = nums1[i--];\n            } else {\n                nums1[k--] = nums2[j--];\n            }\n        }\n    }\n};\n```",
+  "lessonProblem": {
+    "id": 900005,
+    "slug": "learn-merge-two-sorted-arrays-without-extra-space",
+    "title": "Merge two Sorted Arrays Without Extra Space",
+    "difficulty": "Medium",
+    "description": "You are given two integer arrays `nums1` and `nums2`, sorted in **non-decreasing order**, and two integers `m` and `n`, representing the number of elements in `nums1` and `nums2` respectively.\n\n**Merge** `nums1` and `nums2` into a single array sorted in **non-decreasing order**.\n\nThe final sorted array should not be returned by the function, but instead be *stored inside the array*`nums1`. To accommodate this, `nums1` has a length of `m + n`, where the first `m` elements denote the elements that should be merged, and the last `n` elements are set to `0` and should be ignored. `nums2` has a length of `n`.\n\n**Example 1:**\n\n```\nInput: nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3\nOutput: [1,2,2,3,5,6]\nExplanation: The arrays we are merging are [1,2,3] and [2,5,6].\nThe result of the merge is [1,2,2,3,5,6] with the underlined elements coming from nums1.\n```\n\n**Example 2:**\n\n```\nInput: nums1 = [1], m = 1, nums2 = [], n = 0\nOutput: [1]\nExplanation: The arrays we are merging are [1] and [].\nThe result of the merge is [1].\n```\n\n**Example 3:**\n\n```\nInput: nums1 = [0], m = 0, nums2 = [1], n = 1\nOutput: [1]\nExplanation: The arrays we are merging are [] and [1].\nThe result of the merge is [1].\nNote that because m = 0, there are no elements in nums1. The 0 is only there to ensure the merge result can fit in nums1.\n```\n\n**Constraints:**\n\n- `nums1.length == m + n`\n- `nums2.length == n`\n- `0 <= m, n <= 200`\n- `1 <= m + n <= 200`\n- `-10^9 <= nums1[i], nums2[j] <= 10^9`\n\n**Follow up:**Can you come up with an algorithm that runs in `O(m + n)` time?\n\n### Solution\n\nIntuition\n\nWe are given two sorted arrays nums1 and nums2 of sizes m and n, respectively. We need to merge these two arrays into a single sorted array, and the result should be stored inside nums1. Since nums1 is of size m+n, we can use this extra space to store the merged array. We can iterate through the arrays from the end and place the larger element in the end of nums1.\n\n---\n\n Approach : ***Using STL***\n\n1. Traverse through nums2 and append its elements to the end of nums1 starting from index m.\n2. Sort the entire nums1 array using sort() function.\n\n Complexity\n\n- Time complexity: O((m+n)log(m+n))\n\n*due to the sort() function*\n\n- Space complexity: O(1)\n\n*We are not using any extra space, so the space complexity is O(1).*\n\n Code\n\n```cpp\nclass Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        for (int j = 0, i = m; j<n; j++){\n            nums1[i] = nums2[j];\n            i++;\n        }\n        sort(nums1.begin(),nums1.end());\n    }\n};\n```\n\n---\n\n Approach : ***Two Pointer***\n\nWe can start with two pointers i and j, initialized to m-1 and n-1, respectively. We will also have another pointer k initialized to m+n-1, which will be used to keep track of the position in nums1 where we will be placing the larger element. Then we can start iterating from the end of the arrays i and j, and compare the elements at these positions. We will place the larger element in nums1 at position k, and decrement the corresponding pointer i or j accordingly. We will continue doing this until we have iterated through all the elements in nums2. If there are still elements left in nums1, we don't need to do anything because they are already in their correct place.\n\n Complexity\n\n- Time complexity: O(m+n)\n\n*We are iterating through both arrays once, so the time complexity is O(m+n).*\n\n- Space complexity: O(1)\n\n*We are not using any extra space, so the space complexity is O(1).*\n\n Code\n\n```cpp\nclass Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        int i = m - 1;\n        int j = n - 1;\n        int k = m + n - 1;\n        \n        while (j >= 0) {\n            if (i >= 0 && nums1[i] > nums2[j]) {\n                nums1[k--] = nums1[i--];\n            } else {\n                nums1[k--] = nums2[j--];\n            }\n        }\n    }\n};\n```",
+    "examples": [
+      {
+        "input": "nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3",
+        "output": "[1,2,2,3,5,6]"
+      },
+      {
+        "input": "nums1 = [1], m = 1, nums2 = [], n = 0",
+        "output": "[1]"
+      },
+      {
+        "input": "nums1 = [0], m = 0, nums2 = [1], n = 1",
+        "output": "[1]"
+      }
+    ],
+    "functionName": "merge",
+    "params": [
+      {
+        "name": "nums1",
+        "type": "int[]"
+      },
+      {
+        "name": "m",
+        "type": "int"
+      },
+      {
+        "name": "nums2",
+        "type": "int[]"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int[]",
+    "testCases": [
+      {
+        "id": "case-1",
+        "args": {
+          "nums1": "[1,2,3,0,0,0]",
+          "m": "3",
+          "nums2": "[2,5,6]",
+          "n": "3"
+        },
+        "expected": "[1,2,2,3,5,6]"
+      },
+      {
+        "id": "case-2",
+        "args": {
+          "nums1": "[1]",
+          "m": "1",
+          "nums2": "[]",
+          "n": "0"
+        },
+        "expected": "[1]"
+      },
+      {
+        "id": "case-3",
+        "args": {
+          "nums1": "[0]",
+          "m": "0",
+          "nums2": "[1]",
+          "n": "1"
+        },
+        "expected": "[1]"
+      }
+    ],
+    "starter": {
+      "cpp": "class Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        for (int j = 0, i = m; j<n; j++){\n            nums1[i] = nums2[j];\n            i++;\n        }\n        sort(nums1.begin(),nums1.end());\n    }\n};"
+    }
+  },
+  "images": 0
+}

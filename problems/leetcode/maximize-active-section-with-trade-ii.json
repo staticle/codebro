@@ -1,0 +1,1705 @@
+{
+ "id": 3501,
+ "slug": "maximize-active-section-with-trade-ii",
+ "title": "Maximize Active Section with Trade II",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Bloomberg",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a binary string `s` of length `n`, where:\n\n- `'1'` represents an **active** section.\n- `'0'` represents an **inactive** section.\n\nYou can perform **at most one trade** to maximize the number of active sections in `s`. In a trade, you:\n\n- Convert a contiguous block of `'1'`s that is surrounded by `'0'`s to all `'0'`s.\n- Afterward, convert a contiguous block of `'0'`s that is surrounded by `'1'`s to all `'1'`s.\n\nAdditionally, you are given a **2D array** `queries`, where `queries[i] = [l_i, r_i]` represents a substring `s[l_i...r_i]`.\n\nFor each query, determine the **maximum** possible number of active sections in `s` after making the optimal trade on the substring `s[l_i...r_i]`.\n\nReturn an array `answer`, where `answer[i]` is the result for `queries[i]`.\n\n**Constraints:**\n\n- For each query, treat `s[l_i...r_i]` as if it is **augmented** with a `'1'` at both ends, forming `t = '1' + s[l_i...r_i] + '1'`. The augmented `'1'`s ** do not** contribute to the final count.\n- The queries are independent of each other.",
+ "examples": [
+  {
+   "input": "s = \"01\", queries = [[0,1]]",
+   "output": "[1]"
+  },
+  {
+   "input": "s = \"0100\", queries = [[0,3],[0,2],[1,3],[2,3]]",
+   "output": "[4,3,1,1]",
+   "explanation": "Query [0, 3] → Substring \"0100\" → Augmented to \"101001\" Choose \"0100\", convert \"0100\" → \"0000\" → \"1111\". The final string without augmentation is \"1111\". The maximum number of active sections is 4. Query [0, 2] → Substring \"010\" → Augmented to \"10101\" Choose \"010\", convert \"010\" → \"000\" → \"111\". The final string without augmentation is \"1110\". The maximum number of active sections is 3. Query [1, 3] → Substring \"100\" → Augmented to \"11001\" Because there is no block of '1's surrounded by '0's, no valid trade is possible. The maximum number of active sections is 1. Query [2, 3] → Substring \"00\" → Augmented to \"1001\" Because there is no block of '1's surrounded by '0's, no valid trade is possible. The maximum number of active sections is 1."
+  },
+  {
+   "input": "s = \"1000100\", queries = [[1,5],[0,6],[0,4]]",
+   "output": "[6,7,2]",
+   "explanation": "Query [1, 5] → Substring \"00010\" → Augmented to \"1000101\" Choose \"00010\", convert \"00010\" → \"00000\" → \"11111\". The final string without augmentation is \"1111110\". The maximum number of active sections is 6. Query [0, 6] → Substring \"1000100\" → Augmented to \"110001001\" Choose \"000100\", convert \"000100\" → \"000000\" → \"111111\". The final string without augmentation is \"1111111\". The maximum number of active sections is 7. Query [0, 4] → Substring \"10001\" → Augmented to \"1100011\" Because there is no block of '1's surrounded by '0's, no valid trade is possible. The maximum number of active sections is 2."
+  },
+  {
+   "input": "s = \"01010\", queries = [[0,3],[1,4],[1,3]]",
+   "output": "[4,4,2]",
+   "explanation": "Query [0, 3] → Substring \"0101\" → Augmented to \"101011\" Choose \"010\", convert \"010\" → \"000\" → \"111\". The final string without augmentation is \"11110\". The maximum number of active sections is 4. Query [1, 4] → Substring \"1010\" → Augmented to \"110101\" Choose \"010\", convert \"010\" → \"000\" → \"111\". The final string without augmentation is \"01111\". The maximum number of active sections is 4. Query [1, 3] → Substring \"101\" → Augmented to \"11011\" Because there is no block of '1's surrounded by '0's, no valid trade is possible. The maximum number of active sections is 2."
+  }
+ ],
+ "functionName": "maxActiveSectionsAfterTrade",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"01\"",
+    "queries": "[[0,1]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"0100\"",
+    "queries": "[[0,3],[0,2],[1,3],[2,3]]"
+   },
+   "expected": "[4, 3, 1, 1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"1000100\"",
+    "queries": "[[1,5],[0,6],[0,4]]"
+   },
+   "expected": "[6, 7, 2]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"01010\"",
+    "queries": "[[0,3],[1,4],[1,3]]"
+   },
+   "expected": "[4, 4, 2]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"e\"",
+    "queries": "[[-100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"dvud\"",
+    "queries": "[[55,86,-30],[-33,86,92],[45,-6,-69]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"l\"",
+    "queries": "[[-50,-82,-71],[-94,-18,-69],[-5,27,-74],[78,70,90]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"dpijtpj\"",
+    "queries": "[[-30,-91,-71,21],[-11,-40,5,-10],[-93,-56,-69,-40]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"uri\"",
+    "queries": "[[73]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"hxsd\"",
+    "queries": "[[61,-100,-13],[-100,72,37],[75,77,-60],[-8,-12,-20]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"g\"",
+    "queries": "[[-28,6,-21,79]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"tgsunphc\"",
+    "queries": "[[100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"rbviy\"",
+    "queries": "[[-86,33,-51]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"kmsqvln\"",
+    "queries": "[[-36,-10,-93,59],[77,-77,50,82]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"p\"",
+    "queries": "[[81],[-52]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"maq\"",
+    "queries": "[[-31,-24],[13,-87],[-96,97],[53,19]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\"moueaj\"",
+    "queries": "[[61,32],[-68,-20],[97,-41],[-44,14]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"lifpguh\"",
+    "queries": "[[39,-37],[96,62],[49,87],[-16,-56]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"pxllvrgw\"",
+    "queries": "[[-100,100,-100,100],[100,-100,100,-100],[100,100,100,-100],[100,-100,-100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"zx\"",
+    "queries": "[[93,46,-39,81],[64,77,-23,84]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"hofdt\"",
+    "queries": "[[-45,49],[51,-59],[-94,85],[62,-36]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"jiylzhq\"",
+    "queries": "[[82,-3,13,59]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"biuwxs\"",
+    "queries": "[[32,-26,3],[-20,-43,-31],[-62,67,61]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\"ogh\"",
+    "queries": "[[-4,76],[-70,-72],[97,59]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"at\"",
+    "queries": "[[-57],[-9],[-46]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"x\"",
+    "queries": "[[100],[-100],[100],[100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"cexcplks\"",
+    "queries": "[[27,41,-26,73]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"lua\"",
+    "queries": "[[74],[-3]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\"derrbz\"",
+    "queries": "[[-49,-72],[-5,3],[11,29],[-9,-75]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"idpgz\"",
+    "queries": "[[41,31],[-12,21],[99,-69]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"k\"",
+    "queries": "[[75],[-75],[11]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\"tzc\"",
+    "queries": "[[11]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"z\"",
+    "queries": "[[-100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"wkkzl\"",
+    "queries": "[[28,-77,51],[-66,19,50],[-97,-56,11]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"uoecdoof\"",
+    "queries": "[[63],[1],[-99],[-86]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"ejcygm\"",
+    "queries": "[[45,68,65],[-94,63,77]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"fyuui\"",
+    "queries": "[[0,-86],[56,-3],[-18,-17],[40,-29]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"kh\"",
+    "queries": "[[9],[-78]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "s": "\"zpmkir\"",
+    "queries": "[[-41,-100,19,88],[84,50,-27,3],[-77,39,56,-56],[41,-16,-81,-41]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "s": "\"y\"",
+    "queries": "[[-100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "s": "\"e\"",
+    "queries": "[[79],[72]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "s": "\"uisteje\"",
+    "queries": "[[28,31,14],[82,-9,-12],[7,63,12],[88,74,99]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "s": "\"fczklivk\"",
+    "queries": "[[-84],[5],[-5],[-15]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "s": "\"tkfj\"",
+    "queries": "[[-27,15,-79,9],[-74,24,-67,88]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "s": "\"wayd\"",
+    "queries": "[[-31],[-51],[53],[80]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "s": "\"kf\"",
+    "queries": "[[-41,3,74]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "s": "\"imzzixru\"",
+    "queries": "[[100,-100,-100,100],[100,100,-100,-100],[-100,-100,-100,100],[100,-100,100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "s": "\"un\"",
+    "queries": "[[28,-35,-14,83],[-65,59,36,35],[-83,-61,23,-63],[-40,6,-38,56]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "s": "\"u\"",
+    "queries": "[[-18],[43],[-5],[-64]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "s": "\"ikskbpnb\"",
+    "queries": "[[-39],[16],[-91],[-83]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "s": "\"dz\"",
+    "queries": "[[-73,-39],[-26,-74],[-60,16],[-47,-60]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "s": "\"mosnlxv\"",
+    "queries": "[[-61],[31],[96],[-83]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "s": "\"n\"",
+    "queries": "[[30],[-41],[-50],[90]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "s": "\"cvxlhggc\"",
+    "queries": "[[100,-100,100,-100],[100,100,100,-100],[-100,-100,-100,-100],[100,-100,100,-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "s": "\"nv\"",
+    "queries": "[[-95,-95,-52],[-69,-67,-12],[61,-24,-62]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "s": "\"o\"",
+    "queries": "[[13,-50,51,82],[2,-12,27,75]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "s": "\"o\"",
+    "queries": "[[40,26],[14,13],[81,63],[81,70]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "s": "\"efkgwnmv\"",
+    "queries": "[[9,-13],[-39,-68]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "s": "\"vfuy\"",
+    "queries": "[[48,-48,38,84],[11,24,-32,74]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "s": "\"nk\"",
+    "queries": "[[40,-22,10],[-51,-88,-66],[1,12,78],[68,-99,99]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "s": "\"aqeqiubl\"",
+    "queries": "[[-100,-100,100,100],[-100,-100,-100,100],[100,-100,-100,-100],[-100,100,100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "s": "\"fcoswlc\"",
+    "queries": "[[49,2,-1],[86,7,50],[-78,-6,-11],[26,65,-20]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "s": "\"nhudxtvu\"",
+    "queries": "[[82,-90],[-16,-30],[-79,97],[-78,-66]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "s": "\"a\"",
+    "queries": "[[100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "s": "\"qyac\"",
+    "queries": "[[-69,-77,41],[85,-4,10]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "s": "\"dzzbeycl\"",
+    "queries": "[[20,-41],[-19,32],[50,-49]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "s": "\"qu\"",
+    "queries": "[[99,65],[-82,61],[-7,54],[-61,-15]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "s": "\"s\"",
+    "queries": "[[100,100,100],[100,-100,100],[-100,-100,100],[-100,-100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "s": "\"ojgzzacw\"",
+    "queries": "[[-10,14,4],[28,-25,58],[61,-75,61],[-79,74,16]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "s": "\"g\"",
+    "queries": "[[47,36,-69,86],[36,21,-94,-56],[41,-83,17,59]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "s": "\"lmmmhai\"",
+    "queries": "[[-91,-16,80],[-13,-75,95],[73,53,82],[-53,-74,99]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "s": "\"hbat\"",
+    "queries": "[[-79,-16],[-95,21]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "s": "\"rkkvth\"",
+    "queries": "[[-4,-20,7],[-88,93,-90],[-100,-42,83]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "s": "\"qpugubgp\"",
+    "queries": "[[-63,94,-38]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "s": "\"c\"",
+    "queries": "[[-100,-100,-100],[-100,100,-100],[-100,-100,-100],[100,100,-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "s": "\"ahcj\"",
+    "queries": "[[-48,96]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "s": "\"dtuvqotb\"",
+    "queries": "[[52,-64],[36,-17],[6,69]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "s": "\"g\"",
+    "queries": "[[4,-57],[-10,61]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "s": "\"yfrmuku\"",
+    "queries": "[[-28,78],[-98,9]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "s": "\"zok\"",
+    "queries": "[[-31],[47],[37],[-93]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "s": "\"iarxjwh\"",
+    "queries": "[[-84,19,-34,-79],[26,63,58,-88],[68,-84,-61,18],[-96,61,37,83]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "s": "\"hmzlvsyx\"",
+    "queries": "[[100],[-100],[-100],[100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "s": "\"j\"",
+    "queries": "[[13],[12],[98]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "s": "\"co\"",
+    "queries": "[[-91,-14,24,-42],[96,-70,-85,50],[86,27,-8,18],[-39,68,-88,-92]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "s": "\"zzchc\"",
+    "queries": "[[9],[-87],[-63],[90]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "s": "\"iltu\"",
+    "queries": "[[-68,1,56,24],[89,22,-99,56]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "s": "\"fkgcs\"",
+    "queries": "[[-100],[-54],[43]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "s": "\"hsw\"",
+    "queries": "[[-13],[37],[91]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "s": "\"b\"",
+    "queries": "[[-100,100,-100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "s": "\"titfpjhs\"",
+    "queries": "[[-7,14,3,-49],[75,-67,61,10],[-89,-93,-48,-15],[17,-98,66,-55]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "s": "\"fec\"",
+    "queries": "[[32,29],[22,68],[100,62]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "s": "\"zuwcfg\"",
+    "queries": "[[-65,-48,57]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "s": "\"v\"",
+    "queries": "[[-61,-30,-69,40],[-96,82,-74,-79],[-6,-6,44,93],[-34,22,-31,28]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "s": "\"ix\"",
+    "queries": "[[83,55],[94,65]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "s": "\"fuctj\"",
+    "queries": "[[-50,100,-35,62],[-72,75,-70,-54]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "s": "\"uesljxet\"",
+    "queries": "[[-100,100,100,-100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "s": "\"utrc\"",
+    "queries": "[[-55,-52,64,62]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "s": "\"dgnkjal\"",
+    "queries": "[[58,19,-17],[-77,26,-13],[-34,-33,87],[77,-94,53]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "s": "\"ykph\"",
+    "queries": "[[16,66,-19,64]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "s": "\"iuanjzzt\"",
+    "queries": "[[42]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "s": "\"w\"",
+    "queries": "[[72,36],[-36,-23],[-63,70],[87,-4]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "s": "\"yfzcxq\"",
+    "queries": "[[-18,73],[5,-56]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "s": "\"xylmwhxx\"",
+    "queries": "[[100,100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "s": "\"cgk\"",
+    "queries": "[[40],[-50]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "s": "\"vzwuwlie\"",
+    "queries": "[[-88],[73]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "s": "\"gyuq\"",
+    "queries": "[[-65,55],[55,-77],[-57,44],[-99,7]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "s": "\"fnxxi\"",
+    "queries": "[[100,-21,-57],[58,78,-31],[62,38,-94],[64,-51,29]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "s": "\"ewxd\"",
+    "queries": "[[83,-12],[69,-78]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "s": "\"rvihns\"",
+    "queries": "[[74,8],[33,-86]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "s": "\"v\"",
+    "queries": "[[100],[-100],[100],[-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "s": "\"gkqjodkw\"",
+    "queries": "[[-74,-70],[22,-33],[-23,88],[-12,-68]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "s": "\"uuxzeih\"",
+    "queries": "[[61,-58,-21,3],[45,75,-67,-3]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "s": "\"zqkp\"",
+    "queries": "[[-77,47],[-28,70],[-6,-4]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "s": "\"stgkgsgz\"",
+    "queries": "[[45,-95,57],[-59,19,-88]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "s": "\"pmmsdyu\"",
+    "queries": "[[-100],[77],[-44]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "s": "\"pjqoio\"",
+    "queries": "[[9,97,-71,35]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "s": "\"x\"",
+    "queries": "[[-100,-100],[-100,-100],[-100,100],[100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "s": "\"jpoqrwkl\"",
+    "queries": "[[14,78],[57,56],[-46,90],[40,-3]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "s": "\"oima\"",
+    "queries": "[[3,-98]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "s": "\"lhow\"",
+    "queries": "[[87,-81],[-85,-13],[54,-81],[-33,9]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "s": "\"zq\"",
+    "queries": "[[53,-77]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "s": "\"xqs\"",
+    "queries": "[[50,59,72],[5,17,52]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "s": "\"synfsc\"",
+    "queries": "[[-74,-28,-66,-89],[50,34,8,50],[-63,64,73,60]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "s": "\"i\"",
+    "queries": "[[-100,-100],[-100,-100],[100,100],[-100,-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "s": "\"r\"",
+    "queries": "[[58,-17]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "s": "\"lelvwiwj\"",
+    "queries": "[[26,-13,64],[77,77,-78]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "s": "\"trsh\"",
+    "queries": "[[16]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "s": "\"p\"",
+    "queries": "[[-74,-46,16]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "s": "\"nvnip\"",
+    "queries": "[[48]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "s": "\"sxxpaskn\"",
+    "queries": "[[-78],[-35],[51]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "s": "\"qudwkrzk\"",
+    "queries": "[[-100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "s": "\"fyeo\"",
+    "queries": "[[37,-64,-7,-48],[-91,-64,-77,-38],[89,-58,82,-9]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "s": "\"qbpsf\"",
+    "queries": "[[59,79,-71],[14,-87,-43],[77,38,70],[-93,-76,7]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "s": "\"ppgojzb\"",
+    "queries": "[[17],[91],[-54],[28]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "s": "\"ksnu\"",
+    "queries": "[[-90,39,-58,-24],[78,23,33,-65],[77,-99,-95,7],[-56,-3,-10,0]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "s": "\"yl\"",
+    "queries": "[[-73,100,60,-52],[-15,15,-51,62],[-35,23,-2,-84]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "s": "\"mlmjuc\"",
+    "queries": "[[-24,-80]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "s": "\"zjbwgtws\"",
+    "queries": "[[100,100,-100,-100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "s": "\"tuo\"",
+    "queries": "[[-65],[46]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "s": "\"g\"",
+    "queries": "[[-32,-9,-69],[-24,38,26],[-15,-98,-1],[-11,-81,-14]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "s": "\"vmufrm\"",
+    "queries": "[[0,-32,-53,33],[-81,19,-36,80],[77,-99,-62,57]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "s": "\"gbsuylz\"",
+    "queries": "[[-20,-96],[-34,98],[64,-16],[5,34]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "s": "\"bi\"",
+    "queries": "[[93,-45,-92,96],[-78,-65,-9,25]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "s": "\"bv\"",
+    "queries": "[[23,44,-54,-50],[-81,-11,63,0],[97,-50,91,79]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "s": "\"x\"",
+    "queries": "[[100,100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "s": "\"ktgmrh\"",
+    "queries": "[[66,80],[56,-32],[-20,-97],[-92,76]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "s": "\"eviau\"",
+    "queries": "[[-71,29]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "s": "\"atvzvha\"",
+    "queries": "[[-2],[97],[-45]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "s": "\"ysb\"",
+    "queries": "[[91],[1],[-96],[-33]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "s": "\"gt\"",
+    "queries": "[[-7,98,-14,93],[-11,3,44,-33],[64,-46,-52,-93]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "s": "\"tbjprt\"",
+    "queries": "[[-14,97,-83],[-24,-88,-26],[70,-72,-64]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "s": "\"n\"",
+    "queries": "[[100,-100,100,100],[-100,-100,100,-100],[100,100,100,100],[100,-100,100,-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "s": "\"mn\"",
+    "queries": "[[45],[-100]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "s": "\"llp\"",
+    "queries": "[[38],[40],[30]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "s": "\"tdm\"",
+    "queries": "[[-5,67,21,-11],[12,60,83,-33],[-51,43,-61,97],[-94,10,39,-75]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "s": "\"vraooe\"",
+    "queries": "[[-92,-46,-39],[-43,-33,-92],[-89,87,21],[47,-61,-62]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "s": "\"lppmks\"",
+    "queries": "[[16],[37]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "s": "\"geixwqct\"",
+    "queries": "[[22,74]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "s": "\"zmgjxmyx\"",
+    "queries": "[[-100,100],[100,100],[-100,100],[-100,-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "s": "\"i\"",
+    "queries": "[[31,-62],[-71,62],[-60,87],[-23,66]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "s": "\"io\"",
+    "queries": "[[-21,47],[-98,71],[51,-99],[20,53]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "s": "\"uiw\"",
+    "queries": "[[-84]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "s": "\"odefbrze\"",
+    "queries": "[[91,53,-30],[-48,24,-97]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "s": "\"y\"",
+    "queries": "[[62,82,50],[82,97,82]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "s": "\"pkt\"",
+    "queries": "[[-2,-89],[-77,-28],[59,-85],[20,-95]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "s": "\"rznwzoji\"",
+    "queries": "[[-100,100],[-100,100],[100,100],[100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "s": "\"xnud\"",
+    "queries": "[[-22,-97],[-63,-65],[-37,89],[-30,3]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "s": "\"zlzl\"",
+    "queries": "[[-52,-21],[-53,-94],[21,-87],[-70,31]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "s": "\"omceiy\"",
+    "queries": "[[16],[-62]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "s": "\"ejon\"",
+    "queries": "[[91]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "s": "\"l\"",
+    "queries": "[[75,-17],[57,-47]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "s": "\"zjzumpr\"",
+    "queries": "[[44,-31,91,5],[-35,-69,-10,30],[-59,-56,73,-22]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "s": "\"xgkqylkg\"",
+    "queries": "[[-100,-100,-100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "s": "\"uszhpzi\"",
+    "queries": "[[-13,26,-34,46],[-87,-8,-27,-61]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "s": "\"wann\"",
+    "queries": "[[4],[-10]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "s": "\"gra\"",
+    "queries": "[[-96,-37,-15,-93],[81,97,34,-11],[-81,21,2,-86]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "s": "\"qakx\"",
+    "queries": "[[79,48,-22,-40]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "s": "\"mfcmtlur\"",
+    "queries": "[[-16],[-94],[80],[29]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "s": "\"xvim\"",
+    "queries": "[[-49],[-3],[57],[50]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "s": "\"zndjdtst\"",
+    "queries": "[[100,100,100,100]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "s": "\"zvokfq\"",
+    "queries": "[[9,55,-81,35],[-60,-49,29,15],[54,-69,47,41],[98,17,-39,-30]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "s": "\"gisei\"",
+    "queries": "[[39],[-85],[38],[-82]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "s": "\"iuuodmls\"",
+    "queries": "[[-91,71,48]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "s": "\"wez\"",
+    "queries": "[[95,-40],[-59,-62]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "s": "\"r\"",
+    "queries": "[[59,42,-29,60],[93,-56,16,-99]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "s": "\"tyjsvrq\"",
+    "queries": "[[-43,25],[68,-30],[-79,67]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "s": "\"k\"",
+    "queries": "[[-100,100,-100],[-100,-100,100],[-100,100,-100],[-100,-100,100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "s": "\"f\"",
+    "queries": "[[-62,21,4,-52],[-17,-41,35,-12]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "s": "\"kduvvjdo\"",
+    "queries": "[[59,69],[-8,-9],[16,72]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "s": "\"eeo\"",
+    "queries": "[[-60],[16],[-28],[-60]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "s": "\"fpk\"",
+    "queries": "[[22,38,-34],[-94,37,-16]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "s": "\"bdl\"",
+    "queries": "[[-96,93],[13,-72],[-6,-96],[-16,-32]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "s": "\"cexyveel\"",
+    "queries": "[[1,5,-50,17],[59,-49,-63,48]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "s": "\"poodtqfp\"",
+    "queries": "[[-100],[-100],[100],[-100]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "s": "\"ndsohhn\"",
+    "queries": "[[47,71,19],[-68,-42,82]]"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "s": "\"e\"",
+    "queries": "[[40,32],[-5,62],[92,97]]"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "s": "\"glgwaamr\"",
+    "queries": "[[99,-52]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "s": "\"ha\"",
+    "queries": "[[73,58,17,12],[-5,-90,59,38],[-90,75,55,100],[66,-97,70,-22]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "s": "\"mn\"",
+    "queries": "[[16,-43,-78,77],[-100,26,24,58],[-76,74,-100,19],[6,-26,-97,-6]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "s": "\"dqzgcge\"",
+    "queries": "[[20,9,70],[-41,-45,20],[-93,36,-65],[26,-25,-16]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_active_sections_after_trade(\n        self, s: str, queries: list[list[int]]\n    ) -> list[int]:\n        n = len(s)\n        active = s.count('1')\n        if '0' not in s:\n            return [active] * len(queries)\n\n        zeros = []\n        idx = [0] * n\n        for i in range(n):\n            if s[i] == '0':\n                if i and s[i - 1] == '0':\n                    zeros[-1][1] += 1\n                else:\n                    zeros.append([i, 1])\n            idx[i] = len(zeros) - 1\n\n        m = len(zeros) - 1\n        K = m.bit_length() if m else 0\n        st = [[0] * max(m, 0) for _ in range(max(K, 1))]\n        for i in range(m):\n            st[0][i] = zeros[i][1] + zeros[i + 1][1]\n        for k in range(1, K):\n            for i in range(m - (1 << k) + 1):\n                st[k][i] = max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))])\n\n        def query(l: int, r: int) -> int:\n            if l > r or m <= 0:\n                return 0\n            k = (r - l + 1).bit_length() - 1\n            return max(st[k][l], st[k][r - (1 << k) + 1])\n\n        ans = []\n        for L, R in queries:\n            iL, iR = idx[L], idx[R]\n            cntL = -1 if iL < 0 else zeros[iL][1] - (L - zeros[iL][0])\n            cntR = -1 if iR < 0 else R - zeros[iR][0] + 1\n            start = iL + 1\n            end = iR - (s[R] == '0')\n            best = active\n            if start < end:\n                best = max(best, active + query(start, end - 1))\n            if s[L] == '0' and s[R] == '0' and iL + 1 == iR:\n                best = max(best, active + cntL + cntR)\n            if s[L] == '0' and iL + 1 < iR + (s[R] == '1'):\n                best = max(best, active + cntL + zeros[iL + 1][1])\n            if s[R] == '0' and iL < iR - 1:\n                best = max(best, active + cntR + zeros[iR - 1][1])\n            ans.append(best)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_active_sections_after_trade(\n        self, s: str, queries: list[list[int]]\n    ) -> list[int]:\n        n = len(s)\n        active = s.count('1')\n        if '0' not in s:\n            return [active] * len(queries)\n\n        zeros = []\n        idx = [0] * n\n        for i in range(n):\n            if s[i] == '0':\n                if i and s[i - 1] == '0':\n                    zeros[-1][1] += 1\n                else:\n                    zeros.append([i, 1])\n            idx[i] = len(zeros) - 1\n\n        m = len(zeros) - 1\n        K = m.bit_length() if m else 0\n        st = [[0] * max(m, 0) for _ in range(max(K, 1))]\n        for i in range(m):\n            st[0][i] = zeros[i][1] + zeros[i + 1][1]\n        for k in range(1, K):\n            for i in range(m - (1 << k) + 1):\n                st[k][i] = max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))])\n\n        def query(l: int, r: int) -> int:\n            if l > r or m <= 0:\n                return 0\n            k = (r - l + 1).bit_length() - 1\n            return max(st[k][l], st[k][r - (1 << k) + 1])\n\n        ans = []\n        for L, R in queries:\n            iL, iR = idx[L], idx[R]\n            cntL = -1 if iL < 0 else zeros[iL][1] - (L - zeros[iL][0])\n            cntR = -1 if iR < 0 else R - zeros[iR][0] + 1\n            start = iL + 1\n            end = iR - (s[R] == '0')\n            best = active\n            if start < end:\n                best = max(best, active + query(start, end - 1))\n            if s[L] == '0' and s[R] == '0' and iL + 1 == iR:\n                best = max(best, active + cntL + cntR)\n            if s[L] == '0' and iL + 1 < iR + (s[R] == '1'):\n                best = max(best, active + cntL + zeros[iL + 1][1])\n            if s[R] == '0' and iL < iR - 1:\n                best = max(best, active + cntR + zeros[iR - 1][1])\n            ans.append(best)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<Integer> maxActiveSectionsAfterTrade(String s, int[][] queries) {\n        int n = s.length();\n        int active = 0;\n        for (int i = 0; i < n; ++i) {\n            if (s.charAt(i) == '1') {\n                ++active;\n            }\n        }\n        List<Integer> ans = new ArrayList<>();\n        if (s.indexOf('0') < 0) {\n            for (int i = 0; i < queries.length; ++i) {\n                ans.add(active);\n            }\n            return ans;\n        }\n\n        int[][] zeros = new int[n][2];\n        int z = 0;\n        int[] idx = new int[n];\n        for (int i = 0; i < n; ++i) {\n            if (s.charAt(i) == '0') {\n                if (i > 0 && s.charAt(i - 1) == '0') {\n                    ++zeros[z - 1][1];\n                } else {\n                    zeros[z][0] = i;\n                    zeros[z++][1] = 1;\n                }\n            }\n            idx[i] = z - 1;\n        }\n\n        int m = z - 1;\n        int K = m > 0 ? 32 - Integer.numberOfLeadingZeros(m) : 0;\n        int[][] st = new int[Math.max(K, 1)][Math.max(m, 0)];\n        for (int i = 0; i < m; ++i) {\n            st[0][i] = zeros[i][1] + zeros[i + 1][1];\n        }\n        for (int k = 1; k < K; ++k) {\n            for (int i = 0; i + (1 << k) <= m; ++i) {\n                st[k][i] = Math.max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);\n            }\n        }\n\n        for (int[] q : queries) {\n            int L = q[0], R = q[1];\n            int iL = idx[L], iR = idx[R];\n            int cntL = iL < 0 ? -1 : zeros[iL][1] - (L - zeros[iL][0]);\n            int cntR = iR < 0 ? -1 : R - zeros[iR][0] + 1;\n            int start = iL + 1;\n            int end = iR - (s.charAt(R) == '0' ? 1 : 0);\n            int best = active;\n            if (start < end) {\n                best = Math.max(best, active + query(st, m, start, end - 1));\n            }\n            if (s.charAt(L) == '0' && s.charAt(R) == '0' && iL + 1 == iR) {\n                best = Math.max(best, active + cntL + cntR);\n            }\n            if (s.charAt(L) == '0' && iL + 1 < iR + (s.charAt(R) == '1' ? 1 : 0)) {\n                best = Math.max(best, active + cntL + zeros[iL + 1][1]);\n            }\n            if (s.charAt(R) == '0' && iL < iR - 1) {\n                best = Math.max(best, active + cntR + zeros[iR - 1][1]);\n            }\n            ans.add(best);\n        }\n        return ans;\n    }\n\n    private int query(int[][] st, int m, int l, int r) {\n        if (l > r || m <= 0) {\n            return 0;\n        }\n        int k = 31 - Integer.numberOfLeadingZeros(r - l + 1);\n        return Math.max(st[k][l], st[k][r - (1 << k) + 1]);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> maxActiveSectionsAfterTrade(string s, vector<vector<int>>& queries) {\n        int n = s.size();\n        int active = count(s.begin(), s.end(), '1');\n        if (s.find('0') == string::npos) {\n            return vector<int>(queries.size(), active);\n        }\n\n        vector<pair<int, int>> zeros;\n        vector<int> idx(n);\n        for (int i = 0; i < n; ++i) {\n            if (s[i] == '0') {\n                if (i && s[i - 1] == '0') {\n                    ++zeros.back().second;\n                } else {\n                    zeros.emplace_back(i, 1);\n                }\n            }\n            idx[i] = (int) zeros.size() - 1;\n        }\n\n        int m = (int) zeros.size() - 1;\n        int K = m ? 32 - __builtin_clz(m) : 0;\n        vector<vector<int>> st(max(K, 1), vector<int>(max(m, 0)));\n        for (int i = 0; i < m; ++i) {\n            st[0][i] = zeros[i].second + zeros[i + 1].second;\n        }\n        for (int k = 1; k < K; ++k) {\n            for (int i = 0; i + (1 << k) <= m; ++i) {\n                st[k][i] = max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);\n            }\n        }\n\n        auto query = [&](int l, int r) {\n            if (l > r || m <= 0) {\n                return 0;\n            }\n            int k = 31 - __builtin_clz(r - l + 1);\n            return max(st[k][l], st[k][r - (1 << k) + 1]);\n        };\n\n        vector<int> ans;\n        ans.reserve(queries.size());\n        for (auto& q : queries) {\n            int L = q[0], R = q[1];\n            int iL = idx[L], iR = idx[R];\n            int cntL = iL < 0 ? -1 : zeros[iL].second - (L - zeros[iL].first);\n            int cntR = iR < 0 ? -1 : R - zeros[iR].first + 1;\n            int start = iL + 1;\n            int end = iR - (s[R] == '0');\n            int best = active;\n            if (start < end) {\n                best = max(best, active + query(start, end - 1));\n            }\n            if (s[L] == '0' && s[R] == '0' && iL + 1 == iR) {\n                best = max(best, active + cntL + cntR);\n            }\n            if (s[L] == '0' && iL + 1 < iR + (s[R] == '1')) {\n                best = max(best, active + cntL + zeros[iL + 1].second);\n            }\n            if (s[R] == '0' && iL < iR - 1) {\n                best = max(best, active + cntR + zeros[iR - 1].second);\n            }\n            ans.push_back(best);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxActiveSectionsAfterTrade(s string, queries [][]int) []int {\n\tn := len(s)\n\tactive := 0\n\tfor i := 0; i < n; i++ {\n\t\tif s[i] == '1' {\n\t\t\tactive++\n\t\t}\n\t}\n\tif strings.IndexByte(s, '0') < 0 {\n\t\tans := make([]int, len(queries))\n\t\tfor i := range ans {\n\t\t\tans[i] = active\n\t\t}\n\t\treturn ans\n\t}\n\n\tzeros := make([][2]int, 0, n)\n\tidx := make([]int, n)\n\tfor i := 0; i < n; i++ {\n\t\tif s[i] == '0' {\n\t\t\tif i > 0 && s[i-1] == '0' {\n\t\t\t\tzeros[len(zeros)-1][1]++\n\t\t\t} else {\n\t\t\t\tzeros = append(zeros, [2]int{i, 1})\n\t\t\t}\n\t\t}\n\t\tidx[i] = len(zeros) - 1\n\t}\n\n\tm := len(zeros) - 1\n\tK := 0\n\tif m > 0 {\n\t\tK = bits.Len(uint(m))\n\t}\n\tst := make([][]int, max(K, 1))\n\tfor k := range st {\n\t\tst[k] = make([]int, max(m, 0))\n\t}\n\tfor i := 0; i < m; i++ {\n\t\tst[0][i] = zeros[i][1] + zeros[i+1][1]\n\t}\n\tfor k := 1; k < K; k++ {\n\t\tfor i := 0; i+(1<<k) <= m; i++ {\n\t\t\tst[k][i] = max(st[k-1][i], st[k-1][i+(1<<(k-1))])\n\t\t}\n\t}\n\n\tquery := func(l, r int) int {\n\t\tif l > r || m <= 0 {\n\t\t\treturn 0\n\t\t}\n\t\tk := bits.Len(uint(r-l+1)) - 1\n\t\treturn max(st[k][l], st[k][r-(1<<k)+1])\n\t}\n\n\tans := make([]int, 0, len(queries))\n\tfor _, q := range queries {\n\t\tL, R := q[0], q[1]\n\t\tiL, iR := idx[L], idx[R]\n\t\tcntL, cntR := -1, -1\n\t\tif iL >= 0 {\n\t\t\tcntL = zeros[iL][1] - (L - zeros[iL][0])\n\t\t}\n\t\tif iR >= 0 {\n\t\t\tcntR = R - zeros[iR][0] + 1\n\t\t}\n\t\tstart := iL + 1\n\t\tend := iR\n\t\tif s[R] == '0' {\n\t\t\tend--\n\t\t}\n\t\tbest := active\n\t\tif start < end {\n\t\t\tbest = max(best, active+query(start, end-1))\n\t\t}\n\t\tif s[L] == '0' && s[R] == '0' && iL+1 == iR {\n\t\t\tbest = max(best, active+cntL+cntR)\n\t\t}\n\t\tadd := 0\n\t\tif s[R] == '1' {\n\t\t\tadd = 1\n\t\t}\n\t\tif s[L] == '0' && iL+1 < iR+add {\n\t\t\tbest = max(best, active+cntL+zeros[iL+1][1])\n\t\t}\n\t\tif s[R] == '0' && iL < iR-1 {\n\t\t\tbest = max(best, active+cntR+zeros[iR-1][1])\n\t\t}\n\t\tans = append(ans, best)\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function maxActiveSectionsAfterTrade(s: string, queries: number[][]): number[] {\n    const n = s.length;\n    let active = 0;\n    for (let i = 0; i < n; ++i) {\n        if (s[i] === '1') {\n            active++;\n        }\n    }\n    if (s.indexOf('0') < 0) {\n        return Array(queries.length).fill(active);\n    }\n\n    const zeros: number[][] = [];\n    const idx: number[] = Array(n).fill(0);\n    for (let i = 0; i < n; ++i) {\n        if (s[i] === '0') {\n            if (i > 0 && s[i - 1] === '0') {\n                zeros[zeros.length - 1][1]++;\n            } else {\n                zeros.push([i, 1]);\n            }\n        }\n        idx[i] = zeros.length - 1;\n    }\n\n    const m = zeros.length - 1;\n    let K = 0;\n    for (let x = m; x > 0; x >>= 1) {\n        K++;\n    }\n    const rows = Math.max(K, 1);\n    const cols = Math.max(m, 0);\n    const st: number[][] = Array.from({ length: rows }, () => Array(cols).fill(0));\n    for (let i = 0; i < m; ++i) {\n        st[0][i] = zeros[i][1] + zeros[i + 1][1];\n    }\n    for (let k = 1; k < K; ++k) {\n        for (let i = 0; i + (1 << k) <= m; ++i) {\n            st[k][i] = Math.max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);\n        }\n    }\n    const query = (l: number, r: number): number => {\n        if (l > r || m <= 0) {\n            return 0;\n        }\n        let k = 0;\n        for (let x = r - l + 1; x > 1; x >>= 1) {\n            k++;\n        }\n        return Math.max(st[k][l], st[k][r - (1 << k) + 1]);\n    };\n\n    const ans: number[] = [];\n    for (const q of queries) {\n        const L = q[0];\n        const R = q[1];\n        const iL = idx[L];\n        const iR = idx[R];\n        let cntL = -1;\n        let cntR = -1;\n        if (iL >= 0) {\n            cntL = zeros[iL][1] - (L - zeros[iL][0]);\n        }\n        if (iR >= 0) {\n            cntR = R - zeros[iR][0] + 1;\n        }\n        const start = iL + 1;\n        let end = iR;\n        if (s[R] === '0') {\n            end--;\n        }\n        let best = active;\n        if (start < end) {\n            best = Math.max(best, active + query(start, end - 1));\n        }\n        if (s[L] === '0' && s[R] === '0' && iL + 1 === iR) {\n            best = Math.max(best, active + cntL + cntR);\n        }\n        const add = s[R] === '1' ? 1 : 0;\n        if (s[L] === '0' && iL + 1 < iR + add) {\n            best = Math.max(best, active + cntL + zeros[iL + 1][1]);\n        }\n        if (s[R] === '0' && iL < iR - 1) {\n            best = Math.max(best, active + cntR + zeros[iR - 1][1]);\n        }\n        ans.push(best);\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "var maxActiveSectionsAfterTrade = function (s, queries) {\n    const n = s.length;\n    let active = 0;\n    for (let i = 0; i < n; ++i) {\n        if (s[i] === '1') {\n            active++;\n        }\n    }\n    if (s.indexOf('0') < 0) {\n        return Array(queries.length).fill(active);\n    }\n\n    const zeros = [];\n    const idx = Array(n).fill(0);\n    for (let i = 0; i < n; ++i) {\n        if (s[i] === '0') {\n            if (i > 0 && s[i - 1] === '0') {\n                zeros[zeros.length - 1][1]++;\n            } else {\n                zeros.push([i, 1]);\n            }\n        }\n        idx[i] = zeros.length - 1;\n    }\n\n    const m = zeros.length - 1;\n    let K = 0;\n    for (let x = m; x > 0; x >>= 1) {\n        K++;\n    }\n    const rows = Math.max(K, 1);\n    const cols = Math.max(m, 0);\n    const st = Array.from({ length: rows }, () => Array(cols).fill(0));\n    for (let i = 0; i < m; ++i) {\n        st[0][i] = zeros[i][1] + zeros[i + 1][1];\n    }\n    for (let k = 1; k < K; ++k) {\n        for (let i = 0; i + (1 << k) <= m; ++i) {\n            st[k][i] = Math.max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);\n        }\n    }\n    const query = (l, r) => {\n        if (l > r || m <= 0) {\n            return 0;\n        }\n        let k = 0;\n        for (let x = r - l + 1; x > 1; x >>= 1) {\n            k++;\n        }\n        return Math.max(st[k][l], st[k][r - (1 << k) + 1]);\n    };\n\n    const ans = [];\n    for (const q of queries) {\n        const L = q[0];\n        const R = q[1];\n        const iL = idx[L];\n        const iR = idx[R];\n        let cntL = -1;\n        let cntR = -1;\n        if (iL >= 0) {\n            cntL = zeros[iL][1] - (L - zeros[iL][0]);\n        }\n        if (iR >= 0) {\n            cntR = R - zeros[iR][0] + 1;\n        }\n        const start = iL + 1;\n        let end = iR;\n        if (s[R] === '0') {\n            end--;\n        }\n        let best = active;\n        if (start < end) {\n            best = Math.max(best, active + query(start, end - 1));\n        }\n        if (s[L] === '0' && s[R] === '0' && iL + 1 === iR) {\n            best = Math.max(best, active + cntL + cntR);\n        }\n        const add = s[R] === '1' ? 1 : 0;\n        if (s[L] === '0' && iL + 1 < iR + add) {\n            best = Math.max(best, active + cntL + zeros[iL + 1][1]);\n        }\n        if (s[R] === '0' && iL < iR - 1) {\n            best = Math.max(best, active + cntR + zeros[iR - 1][1]);\n        }\n        ans.push(best);\n    }\n    return ans;\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn max_active_sections_after_trade(s: String, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        let bytes = s.as_bytes();\n        let length = bytes.len();\n        let total_ones = bytes.iter().filter(|byte| **byte == b'1').count() as i32;\n        if !bytes.contains(&b'0') {\n            return vec![total_ones; queries.len()];\n        }\n        let mut zero_blocks: Vec<(usize, usize)> = Vec::new();\n        let mut zero_block_at_position = Vec::with_capacity(length);\n        for index in 0..length {\n            if bytes[index] == b'0' {\n                if index > 0 && bytes[index - 1] == b'0' {\n                    zero_blocks.last_mut().unwrap().1 += 1;\n                } else {\n                    zero_blocks.push((index, 1usize));\n                }\n            }\n            zero_block_at_position.push(zero_blocks.len() as isize - 1);\n        }\n        let zero_block_count = zero_blocks.len();\n        let adjacent_pair_count = zero_block_count.saturating_sub(1);\n        let sparse_level_count = if adjacent_pair_count == 0 {\n            0\n        } else {\n            usize::BITS as usize - adjacent_pair_count.leading_zeros() as usize\n        };\n        let mut sparse_table = vec![0; adjacent_pair_count * sparse_level_count];\n        for pair_index in 0..adjacent_pair_count {\n            sparse_table[pair_index] =\n                (zero_blocks[pair_index].1 + zero_blocks[pair_index + 1].1) as i32;\n        }\n        for level in 1..sparse_level_count {\n            let half_span = 1usize << (level - 1);\n            let span = 1usize << level;\n            for start in 0..=adjacent_pair_count - span {\n                sparse_table[level * adjacent_pair_count + start] = sparse_table\n                    [(level - 1) * adjacent_pair_count + start]\n                    .max(sparse_table[(level - 1) * adjacent_pair_count + start + half_span]);\n            }\n        }\n        let max_pair_sum = |left_pair: usize, right_pair: usize| -> i32 {\n            let right_pair = right_pair.min(adjacent_pair_count - 1);\n            if left_pair > right_pair {\n                return 0;\n            }\n            let level =\n                usize::BITS as usize - (right_pair - left_pair + 1).leading_zeros() as usize - 1;\n            let span = 1usize << level;\n            sparse_table[level * adjacent_pair_count + left_pair]\n                .max(sparse_table[level * adjacent_pair_count + right_pair - span + 1])\n        };\n        queries\n            .into_iter()\n            .map(|query| {\n                let left = query[0] as usize;\n                let right = query[1] as usize;\n                let left_block_index = zero_block_at_position[left];\n                let right_block_index = zero_block_at_position[right];\n                let left_zero_count = if left_block_index == -1 {\n                    -1\n                } else {\n                    let block_index = left_block_index as usize;\n                    zero_blocks[block_index].1 as i32 - (left - zero_blocks[block_index].0) as i32\n                };\n                let right_zero_count = if right_block_index == -1 {\n                    -1\n                } else {\n                    let block_index = right_block_index as usize;\n                    (right - zero_blocks[block_index].0 + 1) as i32\n                };\n                let first_internal_pair = left_block_index + 1;\n                let last_internal_pair = (if bytes[right] == b'1' {\n                    right_block_index\n                } else {\n                    right_block_index - 1\n                }) - 1;\n                let last_full_zero_block = if bytes[right] == b'1' {\n                    right_block_index\n                } else {\n                    right_block_index - 1\n                };\n                let mut best_total = total_ones;\n                if bytes[left] == b'0'\n                    && bytes[right] == b'0'\n                    && left_block_index + 1 == right_block_index\n                {\n                    best_total = best_total.max(total_ones + left_zero_count + right_zero_count);\n                } else if first_internal_pair <= last_internal_pair {\n                    best_total = best_total.max(\n                        total_ones\n                            + max_pair_sum(\n                                first_internal_pair as usize,\n                                last_internal_pair as usize,\n                            ),\n                    );\n                }\n                if bytes[left] == b'0' && left_block_index + 1 <= last_full_zero_block {\n                    best_total = best_total.max(\n                        total_ones\n                            + left_zero_count\n                            + zero_blocks[(left_block_index + 1) as usize].1 as i32,\n                    );\n                }\n                if bytes[right] == b'0' && left_block_index < right_block_index - 1 {\n                    best_total = best_total.max(\n                        total_ones\n                            + right_zero_count\n                            + zero_blocks[(right_block_index - 1) as usize].1 as i32,\n                    );\n                }\n                best_total\n            })\n            .collect()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxActiveSectionsAfterTrade($s, $queries) {\n    $n = strlen($s);\n    $active = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($s[$i] === '1') {\n            ++$active;\n        }\n    }\n\n    $ans = [];\n    if (strpos($s, '0') === false) {\n        for ($i = 0; $i < count($queries); ++$i) {\n            $ans[] = $active;\n        }\n        return $ans;\n    }\n\n    $zeros = array_fill(0, $n, [0, 0]);\n    $z = 0;\n    $idx = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; ++$i) {\n        if ($s[$i] === '0') {\n            if ($i > 0 && $s[$i - 1] === '0') {\n                ++$zeros[$z - 1][1];\n            } else {\n                $zeros[$z][0] = $i;\n                $zeros[$z][1] = 1;\n                ++$z;\n            }\n        }\n        $idx[$i] = $z - 1;\n    }\n\n    $m = $z - 1;\n    $K = 0;\n    if ($m > 0) {\n        $tmp = $m;\n        while ($tmp > 0) {\n            ++$K;\n            $tmp >>= 1;\n        }\n    }\n\n    $st = array_fill(0, max($K, 1), array_fill(0, max($m, 0), 0));\n    for ($i = 0; $i < $m; ++$i) {\n        $st[0][$i] = $zeros[$i][1] + $zeros[$i + 1][1];\n    }\n    for ($k = 1; $k < $K; ++$k) {\n        $half = 1 << ($k - 1);\n        $len = 1 << $k;\n        for ($i = 0; $i + $len <= $m; ++$i) {\n            $st[$k][$i] = max($st[$k - 1][$i], $st[$k - 1][$i + $half]);\n        }\n    }\n\n    $rangeQuery = function($l, $r) use ($st, $m) {\n        if ($l > $r || $m <= 0) {\n            return 0;\n        }\n        $len = $r - $l + 1;\n        $k = 0;\n        $tmp = $len;\n        while ($tmp > 1) {\n            ++$k;\n            $tmp >>= 1;\n        }\n        return max($st[$k][$l], $st[$k][$r - (1 << $k) + 1]);\n    };\n\n    foreach ($queries as $q) {\n        $L = $q[0];\n        $R = $q[1];\n        $iL = $idx[$L];\n        $iR = $idx[$R];\n        $cntL = $iL < 0 ? -1 : $zeros[$iL][1] - ($L - $zeros[$iL][0]);\n        $cntR = $iR < 0 ? -1 : $R - $zeros[$iR][0] + 1;\n        $start = $iL + 1;\n        $end = $iR - ($s[$R] === '0' ? 1 : 0);\n        $best = $active;\n\n        if ($start < $end) {\n            $best = max($best, $active + $rangeQuery($start, $end - 1));\n        }\n        if ($s[$L] === '0' && $s[$R] === '0' && $iL + 1 === $iR) {\n            $best = max($best, $active + $cntL + $cntR);\n        }\n        if ($s[$L] === '0' && $iL + 1 < $iR + ($s[$R] === '1' ? 1 : 0)) {\n            $best = max($best, $active + $cntL + $zeros[$iL + 1][1]);\n        }\n        if ($s[$R] === '0' && $iL < $iR - 1) {\n            $best = max($best, $active + $cntR + $zeros[$iR - 1][1]);\n        }\n\n        $ans[] = $best;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_active_sections_after_trade(s, queries)\n  n = s.length\n  active = 0\n  (0...n).each do |i|\n    active += 1 if s.getbyte(i) == 49\n  end\n\n  ans = []\n  if s.index('0').nil?\n    queries.length.times { ans << active }\n    return ans\n  end\n\n  zeros = []\n  idx = Array.new(n, -1)\n  (0...n).each do |i|\n    if s.getbyte(i) == 48\n      if i > 0 && s.getbyte(i - 1) == 48\n        zeros[-1][1] += 1\n      else\n        zeros << [i, 1]\n      end\n    end\n    idx[i] = zeros.length - 1\n  end\n\n  z = zeros.length\n  m = z - 1\n  k = m > 0 ? (Math.log2(m)).to_i + 1 : 0\n  st = Array.new([k, 1].max) { Array.new([m, 0].max, 0) }\n\n  (0...m).each do |i|\n    st[0][i] = zeros[i][1] + zeros[i + 1][1]\n  end\n\n  (1...k).each do |level|\n    len = 1 << level\n    half = 1 << (level - 1)\n    i = 0\n    while i + len <= m\n      st[level][i] = [st[level - 1][i], st[level - 1][i + half]].max\n      i += 1\n    end\n  end\n\n  query = lambda do |l, r|\n    return 0 if l > r || m <= 0\n    level = (Math.log2(r - l + 1)).to_i\n    [st[level][l], st[level][r - (1 << level) + 1]].max\n  end\n\n  queries.each do |q|\n    l = q[0]\n    r = q[1]\n    i_l = idx[l]\n    i_r = idx[r]\n\n    cnt_l = i_l < 0 ? -1 : zeros[i_l][1] - (l - zeros[i_l][0])\n    cnt_r = i_r < 0 ? -1 : r - zeros[i_r][0] + 1\n\n    start = i_l + 1\n    finish = i_r - (s.getbyte(r) == 48 ? 1 : 0)\n\n    best = active\n    if start < finish\n      best = [best, active + query.call(start, finish - 1)].max\n    end\n\n    if s.getbyte(l) == 48 && s.getbyte(r) == 48 && i_l + 1 == i_r\n      best = [best, active + cnt_l + cnt_r].max\n    end\n\n    if s.getbyte(l) == 48 && i_l + 1 < i_r + (s.getbyte(r) == 49 ? 1 : 0)\n      best = [best, active + cnt_l + zeros[i_l + 1][1]].max\n    end\n\n    if s.getbyte(r) == 48 && i_l < i_r - 1\n      best = [best, active + cnt_r + zeros[i_r - 1][1]].max\n    end\n\n    ans << best\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int bitLen(int x) {\n    int res = 0;\n    while (x > 0) {\n        ++res;\n        x >>= 1;\n    }\n    return res;\n}\n\nstatic int queryST(int** st, int m, int l, int r) {\n    if (l > r || m <= 0) {\n        return 0;\n    }\n    int k = bitLen(r - l + 1) - 1;\n    int a = st[k][l];\n    int b = st[k][r - (1 << k) + 1];\n    return a > b ? a : b;\n}\n\nint* maxActiveSectionsAfterTrade(char* s, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    int n = 0;\n    int active = 0;\n    bool hasZero = false;\n    while (s[n] != '\\0') {\n        if (s[n] == '1') {\n            ++active;\n        } else if (s[n] == '0') {\n            hasZero = true;\n        }\n        ++n;\n    }\n\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    if (!hasZero) {\n        for (int i = 0; i < queriesSize; ++i) {\n            ans[i] = active;\n        }\n        *returnSize = queriesSize;\n        return ans;\n    }\n\n    int* zeroStart = (int*)malloc((size_t)n * sizeof(int));\n    int* zeroLen = (int*)malloc((size_t)n * sizeof(int));\n    int z = 0;\n    int* idx = (int*)malloc((size_t)n * sizeof(int));\n\n    for (int i = 0; i < n; ++i) {\n        if (s[i] == '0') {\n            if (i > 0 && s[i - 1] == '0') {\n                ++zeroLen[z - 1];\n            } else {\n                zeroStart[z] = i;\n                zeroLen[z] = 1;\n                ++z;\n            }\n        }\n        idx[i] = z - 1;\n    }\n\n    int m = z - 1;\n    int K = m > 0 ? bitLen(m) : 0;\n    int rows = K > 1 ? K : 1;\n    int cols = m > 0 ? m : 1;\n    int** st = (int**)malloc((size_t)rows * sizeof(int*));\n    for (int k = 0; k < rows; ++k) {\n        st[k] = (int*)calloc((size_t)cols, sizeof(int));\n    }\n\n    for (int i = 0; i < m; ++i) {\n        st[0][i] = zeroLen[i] + zeroLen[i + 1];\n    }\n    for (int k = 1; k < K; ++k) {\n        for (int i = 0; i + (1 << k) <= m; ++i) {\n            int a = st[k - 1][i];\n            int b = st[k - 1][i + (1 << (k - 1))];\n            st[k][i] = a > b ? a : b;\n        }\n    }\n\n    for (int q = 0; q < queriesSize; ++q) {\n        int L = queries[q][0];\n        int R = queries[q][1];\n        int iL = idx[L];\n        int iR = idx[R];\n        int cntL = iL < 0 ? -1 : zeroLen[iL] - (L - zeroStart[iL]);\n        int cntR = iR < 0 ? -1 : R - zeroStart[iR] + 1;\n        int start = iL + 1;\n        int end = iR - (s[R] == '0' ? 1 : 0);\n        int best = active;\n\n        if (start < end) {\n            int cand = active + queryST(st, m, start, end - 1);\n            if (cand > best) {\n                best = cand;\n            }\n        }\n        if (s[L] == '0' && s[R] == '0' && iL + 1 == iR) {\n            int cand = active + cntL + cntR;\n            if (cand > best) {\n                best = cand;\n            }\n        }\n        if (s[L] == '0' && iL + 1 < iR + (s[R] == '1' ? 1 : 0)) {\n            int cand = active + cntL + zeroLen[iL + 1];\n            if (cand > best) {\n                best = cand;\n            }\n        }\n        if (s[R] == '0' && iL < iR - 1) {\n            int cand = active + cntR + zeroLen[iR - 1];\n            if (cand > best) {\n                best = cand;\n            }\n        }\n        ans[q] = best;\n    }\n\n    for (int k = 0; k < rows; ++k) {\n        free(st[k]);\n    }\n    free(st);\n    free(zeroStart);\n    free(zeroLen);\n    free(idx);\n\n    *returnSize = queriesSize;\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public IList<int> MaxActiveSectionsAfterTrade(string s, int[][] queries) {\n        int n = s.Length;\n        int active = 0;\n        for (int i = 0; i < n; i++) {\n            if (s[i] == '1') {\n                active++;\n            }\n        }\n        if (s.IndexOf('0') < 0) {\n            int[] all = new int[queries.Length];\n            for (int i = 0; i < all.Length; i++) {\n                all[i] = active;\n            }\n            return all;\n        }\n\n        List<int[]> zeros = new List<int[]>();\n        int[] idx = new int[n];\n        for (int i = 0; i < n; i++) {\n            if (s[i] == '0') {\n                if (i > 0 && s[i - 1] == '0') {\n                    zeros[zeros.Count - 1][1]++;\n                } else {\n                    zeros.Add(new int[] { i, 1 });\n                }\n            }\n            idx[i] = zeros.Count - 1;\n        }\n\n        int m = zeros.Count - 1;\n        int K = 0;\n        for (int x = m; x > 0; x >>= 1) {\n            K++;\n        }\n        int rows = Math.Max(K, 1);\n        int cols = Math.Max(m, 0);\n        int[][] st = new int[rows][];\n        for (int k = 0; k < rows; k++) {\n            st[k] = new int[cols];\n        }\n        for (int i = 0; i < m; i++) {\n            st[0][i] = zeros[i][1] + zeros[i + 1][1];\n        }\n        for (int k = 1; k < K; k++) {\n            for (int i = 0; i + (1 << k) <= m; i++) {\n                st[k][i] = Math.Max(st[k - 1][i], st[k - 1][i + (1 << (k - 1))]);\n            }\n        }\n\n        int Query(int l, int r) {\n            if (l > r || m <= 0) {\n                return 0;\n            }\n            int k = 0;\n            for (int x = r - l + 1; x > 1; x >>= 1) {\n                k++;\n            }\n            return Math.Max(st[k][l], st[k][r - (1 << k) + 1]);\n        }\n\n        int[] ans = new int[queries.Length];\n        for (int qi = 0; qi < queries.Length; qi++) {\n            int L = queries[qi][0], R = queries[qi][1];\n            int iL = idx[L], iR = idx[R];\n            int cntL = -1, cntR = -1;\n            if (iL >= 0) {\n                cntL = zeros[iL][1] - (L - zeros[iL][0]);\n            }\n            if (iR >= 0) {\n                cntR = R - zeros[iR][0] + 1;\n            }\n            int start = iL + 1;\n            int end = iR;\n            if (s[R] == '0') {\n                end--;\n            }\n            int best = active;\n            if (start < end) {\n                best = Math.Max(best, active + Query(start, end - 1));\n            }\n            if (s[L] == '0' && s[R] == '0' && iL + 1 == iR) {\n                best = Math.Max(best, active + cntL + cntR);\n            }\n            int add = s[R] == '1' ? 1 : 0;\n            if (s[L] == '0' && iL + 1 < iR + add) {\n                best = Math.Max(best, active + cntL + zeros[iL + 1][1]);\n            }\n            if (s[R] == '0' && iL < iR - 1) {\n                best = Math.Max(best, active + cntR + zeros[iR - 1][1]);\n            }\n            ans[qi] = best;\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxActiveSectionsAfterTrade(s: String, queries: List<List<Int>>): List<Int> {\n        val n = s.length\n        var active = 0\n        for (i in 0 until n) {\n            if (s[i] == '1') active++\n        }\n        val ans = mutableListOf<Int>()\n        if (!s.contains('0')) {\n            for (i in queries.indices) ans.add(active)\n            return ans\n        }\n\n        val zeros = Array(n) { intArrayOf(0, 0) }\n        var z = 0\n        val idx = IntArray(n)\n        for (i in 0 until n) {\n            if (s[i] == '0') {\n                if (i > 0 && s[i - 1] == '0') {\n                    zeros[z - 1][1]++\n                } else {\n                    zeros[z][0] = i\n                    zeros[z][1] = 1\n                    z++\n                }\n            }\n            idx[i] = z - 1\n        }\n\n        val m = z - 1\n        val K = if (m > 0) (32 - (m).countLeadingZeroBits()) else 0\n        val st = Array(maxOf(K, 1)) { IntArray(maxOf(m, 0)) }\n        for (i in 0 until m) {\n            st[0][i] = zeros[i][1] + zeros[i + 1][1]\n        }\n        for (k in 1 until K) {\n            for (i in 0 until m - (1 shl k) + 1) {\n                st[k][i] = maxOf(st[k - 1][i], st[k - 1][i + (1 shl (k - 1))])\n            }\n        }\n\n        fun query(l: Int, r: Int): Int {\n            if (l > r || m <= 0) return 0\n            val k = (32 - (r - l + 1).countLeadingZeroBits()) - 1\n            return maxOf(st[k][l], st[k][r - (1 shl k) + 1])\n        }\n\n        for (q in queries) {\n            val L = q[0]\n            val R = q[1]\n            val iL = idx[L]\n            val iR = idx[R]\n            val cntL = if (iL < 0) -1 else zeros[iL][1] - (L - zeros[iL][0])\n            val cntR = if (iR < 0) -1 else R - zeros[iR][0] + 1\n            val start = iL + 1\n            val end = iR - (if (s[R] == '0') 1 else 0)\n            var best = active\n            if (start < end) {\n                best = maxOf(best, active + query(start, end - 1))\n            }\n            if (s[L] == '0' && s[R] == '0' && iL + 1 == iR) {\n                best = maxOf(best, active + cntL + cntR)\n            }\n            if (s[L] == '0' && iL + 1 < iR + (if (s[R] == '1') 1 else 0)) {\n                best = maxOf(best, active + cntL + zeros[iL + 1][1])\n            }\n            if (s[R] == '0' && iL < iR - 1) {\n                best = maxOf(best, active + cntR + zeros[iR - 1][1])\n            }\n            ans.add(best)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Segment Tree",
+  "Array",
+  "String",
+  "Binary Search"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximize-active-section-with-trade-ii",
+ "premium": false,
+ "constraints": [
+  "For each query, treat s[l_i...r_i] as if it is **augmented** with a '1' at both ends, forming t = '1' + s[l_i...r_i] + '1'. The augmented '1's **do not** contribute to the final count.",
+  "The queries are independent of each other."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

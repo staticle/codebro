@@ -1,0 +1,109 @@
+{
+ "id": 742,
+ "slug": "closest-leaf-in-a-binary-tree",
+ "title": "Closest Leaf in a Binary Tree",
+ "group": "leetcode",
+ "companies": [
+  "Databricks",
+  "LinkedIn",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "Given the `root` of a binary tree where every node has **a unique value** and a target integer `k`, return *the value of the **nearest leaf node** to the target*`k`*in the tree*.\n\n**Nearest to a leaf** means the least number of edges traveled on the binary tree to reach any leaf of the tree. Also, a node is called a leaf if it has no children.\n\n![](https://assets.leetcode.com/uploads/2021/06/13/closest1-tree.jpg) ![](https://assets.leetcode.com/uploads/2021/06/13/closest2-tree.jpg) ![](https://assets.leetcode.com/uploads/2021/06/13/closest3-tree.jpg)\n\n**Constraints:**\n\n- The number of nodes in the tree is in the range `[1, 1000]`.\n- `1 <= Node.val <= 1000`\n- All the values of the tree are **unique**.\n- There exist some node in the tree where `Node.val == k`.",
+ "examples": [
+  {
+   "input": "root = [1,3,2], k = 1",
+   "output": "2",
+   "explanation": "Either 2 or 3 is the nearest leaf node to the target of 1."
+  },
+  {
+   "input": "root = [1], k = 1",
+   "output": "1",
+   "explanation": "The nearest leaf node is the root node itself."
+  },
+  {
+   "input": "root = [1,2,3,4,null,null,null,5,null,6], k = 2",
+   "output": "3",
+   "explanation": "The leaf node with value 3 (and not the leaf node with value 6) is nearest to the node with value 2."
+  }
+ ],
+ "functionName": "findClosestLeaf",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[1,3,2]",
+    "k": "1"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[1]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "root": "[1,2,3,4,null,null,null,5,null,6]",
+    "k": "2"
+   },
+   "expected": "3"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    private Map<TreeNode, List<TreeNode>> g = new HashMap<>();\n\n    public int findClosestLeaf(TreeNode root, int k) {\n        dfs(root, null);\n        Deque<TreeNode> q = new LinkedList<>();\n        Set<TreeNode> vis = new HashSet<>(q.size());\n        for (TreeNode node : g.keySet()) {\n            if (node != null && node.val == k) {\n                vis.add(node);\n                q.offer(node);\n                break;\n            }\n        }\n        while (true) {\n            TreeNode node = q.poll();\n            if (node != null) {\n                if (node.left == node.right) {\n                    return node.val;\n                }\n                for (TreeNode nxt : g.get(node)) {\n                    if (vis.add(nxt)) {\n                        q.offer(nxt);\n                    }\n                }\n            }\n        }\n    }\n\n    private void dfs(TreeNode root, TreeNode fa) {\n        if (root != null) {\n            g.computeIfAbsent(root, k -> new ArrayList<>()).add(fa);\n            g.computeIfAbsent(fa, k -> new ArrayList<>()).add(root);\n            dfs(root.left, root);\n            dfs(root.right, root);\n        }\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    int findClosestLeaf(TreeNode* root, int k) {\n        unordered_map<TreeNode*, vector<TreeNode*>> g;\n        function<void(TreeNode*, TreeNode*)> dfs = [&](TreeNode* root, TreeNode* fa) {\n            if (root) {\n                g[root].push_back(fa);\n                g[fa].push_back(root);\n                dfs(root->left, root);\n                dfs(root->right, root);\n            }\n        };\n        dfs(root, nullptr);\n        queue<TreeNode*> q;\n        unordered_set<TreeNode*> vis;\n        for (auto& [node, _] : g) {\n            if (node && node->val == k) {\n                q.push(node);\n                vis.insert(node);\n            }\n        }\n        while (1) {\n            auto node = q.front();\n            q.pop();\n            if (node) {\n                if (node->left == node->right) {\n                    return node->val;\n                }\n                for (auto& nxt : g[node]) {\n                    if (vis.count(nxt)) {\n                        continue;\n                    }\n                    q.push(nxt);\n                    vis.insert(nxt);\n                }\n            }\n        }\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc findClosestLeaf(root *TreeNode, k int) int {\n\tg := map[*TreeNode][]*TreeNode{}\n\tvar dfs func(*TreeNode, *TreeNode)\n\tdfs = func(root, fa *TreeNode) {\n\t\tif root != nil {\n\t\t\tg[root] = append(g[root], fa)\n\t\t\tg[fa] = append(g[fa], root)\n\t\t\tdfs(root.Left, root)\n\t\t\tdfs(root.Right, root)\n\t\t}\n\t}\n\tdfs(root, nil)\n\tq := []*TreeNode{}\n\tvis := map[*TreeNode]bool{}\n\tfor node := range g {\n\t\tif node != nil && node.Val == k {\n\t\t\tq = append(q, node)\n\t\t\tvis[node] = true\n\t\t\tbreak\n\t\t}\n\t}\n\tfor {\n\t\tnode := q[0]\n\t\tq = q[1:]\n\t\tif node != nil {\n\t\t\tif node.Left == node.Right {\n\t\t\t\treturn node.Val\n\t\t\t}\n\t\t\tfor _, nxt := range g[node] {\n\t\t\t\tif !vis[nxt] {\n\t\t\t\t\tvis[nxt] = true\n\t\t\t\t\tq = append(q, nxt)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}"
+  },
+  "c": {
+   "solution": "static int clfl_count(struct TreeNode *node) {\n    if (node == NULL) return 0;\n    return 1 + clfl_count(node->left) + clfl_count(node->right);\n}\n\nstatic void clfl_fill(struct TreeNode *node, int pidx, struct TreeNode **nodes, int *par, int *idx) {\n    if (node == NULL) return;\n    int i = (*idx)++;\n    nodes[i] = node;\n    par[i] = pidx;\n    clfl_fill(node->left, i, nodes, par, idx);\n    clfl_fill(node->right, i, nodes, par, idx);\n}\n\nint findClosestLeaf(struct TreeNode* root, int k) {\n    if (root == NULL) return -1;\n\n    int n = clfl_count(root);\n    if (n <= 0) return -1;\n\n    struct TreeNode **nodes = (struct TreeNode **)malloc((size_t)n * sizeof(struct TreeNode *));\n    int *par = (int *)malloc((size_t)n * sizeof(int));\n    if (nodes == NULL || par == NULL) {\n        free(nodes);\n        free(par);\n        return -1;\n    }\n\n    int idx = 0;\n    clfl_fill(root, -1, nodes, par, &idx);\n\n    /* Build the undirected graph (tree) as CSR: each non-root node links to its parent. */\n    int *deg = (int *)malloc((size_t)n * sizeof(int));\n    int *start = (int *)malloc(((size_t)n + 1) * sizeof(int));\n    int *pos = (int *)malloc((size_t)n * sizeof(int));\n    if (deg == NULL || start == NULL || pos == NULL) {\n        free(nodes); free(par); free(deg); free(start); free(pos);\n        return -1;\n    }\n    memset(deg, 0, (size_t)n * sizeof(int));\n    start[0] = 0;\n    for (int i = 0; i < n; i++) {\n        if (par[i] >= 0) {\n            deg[i]++;\n            deg[par[i]]++;\n        }\n    }\n    for (int i = 0; i < n; i++) {\n        start[i + 1] = start[i] + deg[i];\n        pos[i] = start[i];\n    }\n    int m = start[n];\n    int *adj = (int *)malloc(((size_t)m + 1) * sizeof(int));\n    if (adj == NULL) {\n        free(nodes); free(par); free(deg); free(start); free(pos);\n        return -1;\n    }\n    for (int i = 0; i < n; i++) {\n        if (par[i] >= 0) {\n            adj[pos[i]++] = par[i];\n            adj[pos[par[i]]++] = i;\n        }\n    }\n    free(deg);\n    free(pos);\n\n    int s = -1;\n    for (int i = 0; i < n; i++) {\n        if (nodes[i]->val == k) { s = i; break; }\n    }\n\n    int ans = -1;\n    if (s >= 0) {\n        char *vis = (char *)malloc((size_t)n);\n        int *q = (int *)malloc((size_t)n * sizeof(int));\n        if (vis == NULL || q == NULL) {\n            free(vis); free(q);\n            free(nodes); free(par); free(start); free(adj);\n            return -1;\n        }\n        memset(vis, 0, (size_t)n);\n        int qh = 0, qt = 0;\n        vis[s] = 1;\n        q[qt++] = s;\n        while (qh < qt) {\n            int cur = q[qh++];\n            struct TreeNode *node = nodes[cur];\n            if (node->left == NULL && node->right == NULL) {\n                ans = node->val;\n                break;\n            }\n            for (int e = start[cur]; e < start[cur + 1]; e++) {\n                int nxt = adj[e];\n                if (!vis[nxt]) {\n                    vis[nxt] = 1;\n                    q[qt++] = nxt;\n                }\n            }\n        }\n        free(vis);\n        free(q);\n    }\n\n    free(nodes);\n    free(par);\n    free(start);\n    free(adj);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindClosestLeaf(TreeNode root, int k) {\n        var adj = new Dictionary<TreeNode, List<TreeNode>>();\n        var nullNeighbors = new List<TreeNode>();\n        TreeNode target = null;\n\n        void AddEdge(TreeNode u, TreeNode v) {\n            if (u == null) {\n                if (v != null && !nullNeighbors.Contains(v)) {\n                    nullNeighbors.Add(v);\n                }\n                return;\n            }\n            if (!adj.TryGetValue(u, out var list)) {\n                list = new List<TreeNode>();\n                adj[u] = list;\n            }\n            if (!list.Contains(v)) {\n                list.Add(v);\n            }\n        }\n\n        var stack = new Stack<(TreeNode node, TreeNode parent)>();\n        stack.Push((root, null));\n        while (stack.Count > 0) {\n            var (node, parent) = stack.Pop();\n            if (node != null) {\n                if (node.val == k) {\n                    target = node;\n                }\n                AddEdge(node, parent);\n                AddEdge(parent, node);\n                stack.Push((node.right, node));\n                stack.Push((node.left, node));\n            }\n        }\n\n        if (target == null) {\n            return -1;\n        }\n\n        var queue = new Queue<TreeNode>();\n        var visited = new HashSet<TreeNode>();\n        visited.Add(target);\n        queue.Enqueue(target);\n\n        while (queue.Count > 0) {\n            var node = queue.Dequeue();\n            if (node == null) {\n                continue;\n            }\n            if (node.left == null && node.right == null) {\n                return node.val;\n            }\n            if (adj.TryGetValue(node, out var neighbors)) {\n                foreach (var nxt in neighbors) {\n                    if (nxt != null && visited.Add(nxt)) {\n                        queue.Enqueue(nxt);\n                    }\n                }\n            }\n        }\n\n        return -1;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun findClosestLeaf(root: TreeNode?, k: Int): Int {\n        val adj = HashMap<TreeNode?, ArrayList<TreeNode?>>()\n        var target: TreeNode? = null\n\n        fun addEdge(a: TreeNode?, b: TreeNode?) {\n            val list = adj.getOrPut(a) { ArrayList() }\n            list.add(b)\n        }\n\n        val stack = ArrayDeque<Pair<TreeNode?, TreeNode?>>()\n        stack.addLast(root to null)\n        while (stack.isNotEmpty()) {\n            val (node, parent) = stack.removeLast()\n            if (node != null) {\n                if (node.`val` == k) {\n                    target = node\n                }\n                addEdge(node, parent)\n                addEdge(parent, node)\n                stack.addLast(node.right to node)\n                stack.addLast(node.left to node)\n            }\n        }\n\n        val start = target ?: return -1\n        val queue = ArrayDeque<TreeNode?>()\n        val visited = HashSet<TreeNode?>()\n        visited.add(start)\n        queue.addLast(start)\n\n        while (queue.isNotEmpty()) {\n            val node = queue.removeFirst()\n            if (node != null) {\n                if (node.left == null && node.right == null) {\n                    return node.`val`\n                }\n                val neighbors = adj[node]\n                if (neighbors != null) {\n                    for (nxt in neighbors) {\n                        if (visited.add(nxt)) {\n                            queue.addLast(nxt)\n                        }\n                    }\n                }\n            }\n        }\n\n        return -1\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func findClosestLeaf(root: TreeNode?, k: Int) -> Int {\n        var adj: [ObjectIdentifier: [ObjectIdentifier]] = [:]\n        var nodesById: [ObjectIdentifier: TreeNode] = [:]\n        var isLeafById: [ObjectIdentifier: Bool] = [:]\n        var targetId: ObjectIdentifier? = nil\n\n        func addEdge(_ u: ObjectIdentifier, _ v: ObjectIdentifier) {\n            adj[u, default: []].append(v)\n        }\n\n        var stack: [(TreeNode?, ObjectIdentifier?)] = [(root, nil)]\n        while let current = stack.popLast() {\n            guard let node = current.0 else { continue }\n            let nodeId = ObjectIdentifier(node)\n            nodesById[nodeId] = node\n            isLeafById[nodeId] = (node.left == nil && node.right == nil)\n            if node.val == k {\n                targetId = nodeId\n            }\n            if let parentId = current.1 {\n                addEdge(nodeId, parentId)\n                addEdge(parentId, nodeId)\n            }\n            stack.append((node.right, nodeId))\n            stack.append((node.left, nodeId))\n        }\n\n        guard let startId = targetId else {\n            return -1\n        }\n\n        var queue: [ObjectIdentifier] = [startId]\n        var visited: Set<ObjectIdentifier> = [startId]\n        var head = 0\n\n        while head < queue.count {\n            let currId = queue[head]\n            head += 1\n            if isLeafById[currId] == true, let node = nodesById[currId] {\n                return node.val\n            }\n            if let neighbors = adj[currId] {\n                for nxtId in neighbors {\n                    if !visited.contains(nxtId) {\n                        visited.insert(nxtId)\n                        queue.append(nxtId)\n                    }\n                }\n            }\n        }\n\n        return -1\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Binary Tree"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/closest-leaf-in-a-binary-tree",
+ "premium": true,
+ "constraints": [
+  "The number of nodes in the tree is in the range [1, 1000].",
+  "1 <= Node.val <= 1000",
+  "All the values of the tree are **unique**.",
+  "There exist some node in the tree where Node.val == k."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

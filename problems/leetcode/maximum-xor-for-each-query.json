@@ -1,0 +1,1705 @@
+{
+ "id": 1829,
+ "slug": "maximum-xor-for-each-query",
+ "title": "Maximum XOR for Each Query",
+ "group": "leetcode",
+ "companies": [
+  "Uber",
+  "tcs",
+  "Bloomberg"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **sorted** array `nums` of `n` non-negative integers and an integer `maximumBit`. You want to perform the following query `n` ** times**:\n\n1. Find a non-negative integer `k < 2^maximumBit` such that `nums[0] XOR nums[1] XOR ... XOR nums[nums.length-1] XOR k` is **maximized**. `k` is the answer to the `i^th` query.\n2. Remove the **last** element from the current array `nums`.\n\nReturn *an array* `answer`*, where*`answer[i]`*is the answer to the*`i^th`*query*.\n\n**Constraints:**\n\n- `nums.length == n`\n- `1 <= n <= 10^5`\n- `1 <= maximumBit <= 20`\n- `0 <= nums[i] < 2^maximumBit`\n- `nums`​​​ is sorted in **ascending** order.",
+ "examples": [
+  {
+   "input": "nums = [0,1,1,3], maximumBit = 2",
+   "output": "[0,3,2,3]",
+   "explanation": "The queries are answered as follows: 1st query: nums = [0,1,1,3], k = 0 since 0 XOR 1 XOR 1 XOR 3 XOR 0 = 3. 2nd query: nums = [0,1,1], k = 3 since 0 XOR 1 XOR 1 XOR 3 = 3. 3rd query: nums = [0,1], k = 2 since 0 XOR 1 XOR 2 = 3. 4th query: nums = [0], k = 3 since 0 XOR 3 = 3."
+  },
+  {
+   "input": "nums = [2,3,4,7], maximumBit = 3",
+   "output": "[5,2,6,5]",
+   "explanation": "The queries are answered as follows: 1st query: nums = [2,3,4,7], k = 5 since 2 XOR 3 XOR 4 XOR 7 XOR 5 = 7. 2nd query: nums = [2,3,4], k = 2 since 2 XOR 3 XOR 4 XOR 2 = 7. 3rd query: nums = [2,3], k = 6 since 2 XOR 3 XOR 6 = 7. 4th query: nums = [2], k = 5 since 2 XOR 5 = 7."
+  },
+  {
+   "input": "nums = [0,1,2,2,5,7], maximumBit = 3",
+   "output": "[4,3,6,4,6,7]"
+  }
+ ],
+ "functionName": "getMaximumXor",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[int]"
+  },
+  {
+   "name": "maximumBit",
+   "type": "int"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[0,1,1,3]",
+    "maximumBit": "2"
+   },
+   "expected": "[0,3,2,3]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[2,3,4,7]",
+    "maximumBit": "3"
+   },
+   "expected": "[5,2,6,5]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[0,1,2,2,5,7]",
+    "maximumBit": "3"
+   },
+   "expected": "[4,3,6,4,6,7]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums": "[0,0,0,0,100,100,100,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,1,1,1,1,1,1]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums": "[66,96]",
+    "maximumBit": "11"
+   },
+   "expected": "[2013,1981]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums": "[9,24,25,26,46,54,90]",
+    "maximumBit": "12"
+   },
+   "expected": "[4015,4085,4035,4077,4087,4078,4086]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums": "[11,42]",
+    "maximumBit": "14"
+   },
+   "expected": "[16350,16372]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums": "[38,39,60,89,92]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,0,0,1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums": "[11,33,36,48,52,83]",
+    "maximumBit": "17"
+   },
+   "expected": "[130982,131061,131009,131057,131029,131060]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums": "[0,2,7,11,21,31,57]",
+    "maximumBit": "2"
+   },
+   "expected": "[2,3,0,1,2,1,3]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums": "[80]",
+    "maximumBit": "15"
+   },
+   "expected": "[32687]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nums": "[12,13,27,36,80,82]",
+    "maximumBit": "2"
+   },
+   "expected": "[3,1,1,1,2,3]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nums": "[79]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048496]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nums": "[11,29,40,59,64,70,99,100]",
+    "maximumBit": "3"
+   },
+   "expected": "[3,7,4,2,2,1,1,4]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nums": "[51,79]",
+    "maximumBit": "9"
+   },
+   "expected": "[387,460]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "nums": "[68]",
+    "maximumBit": "11"
+   },
+   "expected": "[1979]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "nums": "[0,0,0,100,100,100,100,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,1,1,1,1,1,1]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "nums": "[1,31,48,48,64,88]",
+    "maximumBit": "2"
+   },
+   "expected": "[1,1,1,1,1,2]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "nums": "[48]",
+    "maximumBit": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "nums": "[10,74]",
+    "maximumBit": "18"
+   },
+   "expected": "[262079,262133]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "nums": "[5,11,11,28,51,56]",
+    "maximumBit": "16"
+   },
+   "expected": "[65517,65493,65510,65530,65521,65530]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "nums": "[3,36,37,57,89,95]",
+    "maximumBit": "4"
+   },
+   "expected": "[2,13,4,13,8,12]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "nums": "[35,36,39,67,73,84,94,100]",
+    "maximumBit": "3"
+   },
+   "expected": "[3,7,1,5,4,7,0,4]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "nums": "[50,59]",
+    "maximumBit": "13"
+   },
+   "expected": "[8182,8141]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "nums": "[19]",
+    "maximumBit": "4"
+   },
+   "expected": "[12]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "nums": "[15,39,54,59,92]",
+    "maximumBit": "10"
+   },
+   "expected": "[902,986,993,983,1008]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "nums": "[24,61]",
+    "maximumBit": "10"
+   },
+   "expected": "[986,999]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "nums": "[38,67,81,84]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,0,1]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "nums": "[26,45,61,70,75,83,97,100]",
+    "maximumBit": "2"
+   },
+   "expected": "[2,2,3,0,3,1,0,1]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "nums": "[0]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048575]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "nums": "[30,36,63,75,84]",
+    "maximumBit": "6"
+   },
+   "expected": "[37,49,58,5,33]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "nums": "[7,24,31,88]",
+    "maximumBit": "2"
+   },
+   "expected": "[3,3,0,0]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "nums": "[8,13,41,47,47,61,76]",
+    "maximumBit": "6"
+   },
+   "expected": "[34,46,19,60,19,58,55]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "nums": "[15,15,56,96]",
+    "maximumBit": "16"
+   },
+   "expected": "[65447,65479,65535,65520]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "nums": "[36,50]",
+    "maximumBit": "10"
+   },
+   "expected": "[1001,987]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "nums": "[2,82]",
+    "maximumBit": "10"
+   },
+   "expected": "[943,1021]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "nums": "[0]",
+    "maximumBit": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "nums": "[5,14,24,75,94]",
+    "maximumBit": "2"
+   },
+   "expected": "[1,3,0,0,2]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "nums": "[2,71,92]",
+    "maximumBit": "12"
+   },
+   "expected": "[4070,4026,4093]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "nums": "[6,40]",
+    "maximumBit": "15"
+   },
+   "expected": "[32721,32761]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "nums": "[41,68,78,88]",
+    "maximumBit": "6"
+   },
+   "expected": "[4,28,18,22]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "nums": "[11,51,53,74]",
+    "maximumBit": "2"
+   },
+   "expected": "[0,2,3,0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "nums": "[25,36,37,49,53,94,98]",
+    "maximumBit": "14"
+   },
+   "expected": "[16351,16317,16355,16342,16359,16322,16358]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "nums": "[0,18,60]",
+    "maximumBit": "7"
+   },
+   "expected": "[81,109,127]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "nums": "[1,93]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048483,1048574]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "nums": "[27,84,84,93,94]",
+    "maximumBit": "9"
+   },
+   "expected": "[487,441,484,432,484]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "nums": "[18,23,49,85,95]",
+    "maximumBit": "18"
+   },
+   "expected": "[262081,262046,262091,262138,262125]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "nums": "[10,16,22,49,84]",
+    "maximumBit": "14"
+   },
+   "expected": "[16278,16322,16371,16357,16373]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "nums": "[24,34,39,41,49,66,99]",
+    "maximumBit": "18"
+   },
+   "expected": "[262107,262072,262138,262091,262114,262085,262119]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "nums": "[27]",
+    "maximumBit": "17"
+   },
+   "expected": "[131044]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "nums": "[10,19,19,46,55,56,59,94]",
+    "maximumBit": "17"
+   },
+   "expected": "[130993,131055,131028,131052,131035,131061,131046,131061]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "nums": "[1,22,47,52,67,79,83,85]",
+    "maximumBit": "17"
+   },
+   "expected": "[131065,130988,131071,130992,131059,131015,131048,131070]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "nums": "[2,4,7,31,37,46,77,96]",
+    "maximumBit": "15"
+   },
+   "expected": "[32711,32679,32746,32708,32737,32766,32761,32765]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "nums": "[18,33,49,70,98]",
+    "maximumBit": "15"
+   },
+   "expected": "[32729,32699,32765,32716,32749]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "nums": "[27,32,32,68,75,93]",
+    "maximumBit": "13"
+   },
+   "expected": "[8118,8171,8096,8164,8132,8164]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "nums": "[20,42,67,81,87]",
+    "maximumBit": "3"
+   },
+   "expected": "[4,3,2,1,3]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "nums": "[18,28,62,83,89,98]",
+    "maximumBit": "7"
+   },
+   "expected": "[39,69,28,79,113,109]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "nums": "[84]",
+    "maximumBit": "11"
+   },
+   "expected": "[1963]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "nums": "[0,7,42,43,45,56,81,99]",
+    "maximumBit": "5"
+   },
+   "expected": "[30,29,12,20,25,18,24,31]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "nums": "[50,65,97]",
+    "maximumBit": "19"
+   },
+   "expected": "[524269,524172,524237]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "nums": "[23,25,39,57,58]",
+    "maximumBit": "5"
+   },
+   "expected": "[21,15,22,17,8]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "nums": "[100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "nums": "[23]",
+    "maximumBit": "5"
+   },
+   "expected": "[8]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "nums": "[32,43,45,63]",
+    "maximumBit": "11"
+   },
+   "expected": "[2022,2009,2036,2015]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "nums": "[9,15,52,61,74]",
+    "maximumBit": "17"
+   },
+   "expected": "[131002,131056,131021,131065,131062]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "nums": "[37]",
+    "maximumBit": "2"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "nums": "[8,18,40,72,83,99]",
+    "maximumBit": "16"
+   },
+   "expected": "[65461,65494,65413,65485,65509,65527]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "nums": "[11,33,39,64,95]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,0,0,1,0]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "nums": "[39,63]",
+    "maximumBit": "11"
+   },
+   "expected": "[2023,2008]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "nums": "[6,18,23,46,54]",
+    "maximumBit": "15"
+   },
+   "expected": "[32740,32722,32764,32747,32761]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "nums": "[3,4,34,81,99]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048552,1048459,1048538,1048568,1048572]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "nums": "[4,41,60,94,99]",
+    "maximumBit": "15"
+   },
+   "expected": "[32723,32688,32750,32722,32763]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "nums": "[93,93,100]",
+    "maximumBit": "18"
+   },
+   "expected": "[262043,262143,262050]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "nums": "[2,71]",
+    "maximumBit": "4"
+   },
+   "expected": "[10,13]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "nums": "[0,0,100,100,100,100,100,100]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048575,1048475,1048575,1048475,1048575,1048475,1048575,1048575]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "nums": "[14,20,66,87]",
+    "maximumBit": "13"
+   },
+   "expected": "[8176,8103,8165,8177]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "nums": "[7,16,34]",
+    "maximumBit": "7"
+   },
+   "expected": "[74,104,120]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "nums": "[16,51,79,95,98]",
+    "maximumBit": "19"
+   },
+   "expected": "[524206,524236,524179,524252,524271]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "nums": "[30,51,67,76,83,83]",
+    "maximumBit": "10"
+   },
+   "expected": "[989,910,989,913,978,993]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "nums": "[16,27,46,70,76,82,94,98]",
+    "maximumBit": "12"
+   },
+   "expected": "[4030,4060,3970,4048,3996,4058,4084,4079]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "nums": "[37,47,76,78,79,86,93,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,0,0,1,1,1,0]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "nums": "[4,23,25,33,52,81,82,96]",
+    "maximumBit": "14"
+   },
+   "expected": "[16259,16355,16305,16352,16340,16373,16364,16379]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "nums": "[27,32,40,49,70,86]",
+    "maximumBit": "19"
+   },
+   "expected": "[524237,524187,524253,524268,524228,524260]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "nums": "[13,61,94]",
+    "maximumBit": "9"
+   },
+   "expected": "[401,463,498]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "nums": "[1,21,49,50,51,68]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048479,1048539,1048552,1048538,1048555,1048574]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "nums": "[1,4,7,35,52,62,78,95]",
+    "maximumBit": "19"
+   },
+   "expected": "[524229,524186,524244,524266,524254,524285,524282,524286]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "nums": "[43,77]",
+    "maximumBit": "19"
+   },
+   "expected": "[524185,524244]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "nums": "[0,0,0,100,100,100,100,100]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048475,1048575,1048475,1048575,1048475,1048575,1048575,1048575]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "nums": "[41,46,66,71,90,93]",
+    "maximumBit": "9"
+   },
+   "expected": "[506,423,509,442,504,470]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "nums": "[38,46]",
+    "maximumBit": "15"
+   },
+   "expected": "[32759,32729]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "nums": "[98]",
+    "maximumBit": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "nums": "[29]",
+    "maximumBit": "11"
+   },
+   "expected": "[2018]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "nums": "[3,79]",
+    "maximumBit": "5"
+   },
+   "expected": "[19,28]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "nums": "[9,9,78]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048497,1048575,1048566]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "nums": "[4,46]",
+    "maximumBit": "8"
+   },
+   "expected": "[213,251]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "nums": "[10,58,78,87,93]",
+    "maximumBit": "2"
+   },
+   "expected": "[3,2,1,3,1]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "nums": "[35,88,96]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048548,1048452,1048540]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "nums": "[16,20,32,42,46,50,87]",
+    "maximumBit": "17"
+   },
+   "expected": "[131002,131053,131039,131057,131035,131067,131055]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "nums": "[12,40,40,47,53,70]",
+    "maximumBit": "17"
+   },
+   "expected": "[130991,131049,131036,131059,131035,131059]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "nums": "[18,20,26,30,59,81,83]",
+    "maximumBit": "16"
+   },
+   "expected": "[65476,65431,65478,65533,65507,65529,65517]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "nums": "[0,0,0,0,100,100,100,100]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048575,1048475,1048575,1048475,1048575,1048575,1048575,1048575]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "nums": "[69]",
+    "maximumBit": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "nums": "[9,16,34,37,43,54]",
+    "maximumBit": "3"
+   },
+   "expected": "[4,2,1,4,6,6]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "nums": "[9,16,36,85,100]",
+    "maximumBit": "16"
+   },
+   "expected": "[65523,65431,65474,65510,65526]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "nums": "[0,24,26,26,29,69,83,88]",
+    "maximumBit": "18"
+   },
+   "expected": "[262068,262124,262079,262138,262119,262141,262119,262143]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "nums": "[18,48,82,91,94]",
+    "maximumBit": "6"
+   },
+   "expected": "[10,20,15,29,45]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "nums": "[1,11,17,24,70,98,100]",
+    "maximumBit": "13"
+   },
+   "expected": "[8124,8152,8122,8188,8164,8181,8190]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "nums": "[0,0,0,0,0,100,100,100]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048475,1048575,1048475,1048575,1048575,1048575,1048575,1048575]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "nums": "[26]",
+    "maximumBit": "13"
+   },
+   "expected": "[8165]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "nums": "[13]",
+    "maximumBit": "19"
+   },
+   "expected": "[524274]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "nums": "[26,49,53,72,76]",
+    "maximumBit": "5"
+   },
+   "expected": "[5,9,1,20,5]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "nums": "[9,11,90]",
+    "maximumBit": "11"
+   },
+   "expected": "[1959,2045,2038]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "nums": "[4,19,25,82,86,96]",
+    "maximumBit": "4"
+   },
+   "expected": "[5,5,3,1,8,11]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "nums": "[58,84]",
+    "maximumBit": "4"
+   },
+   "expected": "[1,5]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "nums": "[26,31,62,85]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,0,0,1]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "nums": "[71]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048504]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "nums": "[30]",
+    "maximumBit": "13"
+   },
+   "expected": "[8161]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "nums": "[30,36,37,39,65]",
+    "maximumBit": "2"
+   },
+   "expected": "[2,3,0,1,1]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "nums": "[0,47,50,88,93,99]",
+    "maximumBit": "9"
+   },
+   "expected": "[388,487,442,482,464,511]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "nums": "[51]",
+    "maximumBit": "19"
+   },
+   "expected": "[524236]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "nums": "[26,28,38,91]",
+    "maximumBit": "4"
+   },
+   "expected": "[4,15,9,5]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "nums": "[4,73]",
+    "maximumBit": "9"
+   },
+   "expected": "[434,507]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "nums": "[27]",
+    "maximumBit": "4"
+   },
+   "expected": "[4]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "nums": "[26,93]",
+    "maximumBit": "11"
+   },
+   "expected": "[1976,2021]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "nums": "[52,57,59,82,86]",
+    "maximumBit": "15"
+   },
+   "expected": "[32717,32667,32713,32754,32715]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "nums": "[9,45,46,76]",
+    "maximumBit": "16"
+   },
+   "expected": "[65465,65525,65499,65526]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "nums": "[53]",
+    "maximumBit": "4"
+   },
+   "expected": "[10]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "nums": "[3,39,42,77,90]",
+    "maximumBit": "6"
+   },
+   "expected": "[38,60,49,27,60]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "nums": "[16,44,100]",
+    "maximumBit": "4"
+   },
+   "expected": "[7,3,15]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "nums": "[1,8,28,30,32,63]",
+    "maximumBit": "3"
+   },
+   "expected": "[3,4,4,2,6,6]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "nums": "[75,87]",
+    "maximumBit": "18"
+   },
+   "expected": "[262115,262068]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "nums": "[7,50,50]",
+    "maximumBit": "10"
+   },
+   "expected": "[1016,970,1016]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "nums": "[6]",
+    "maximumBit": "13"
+   },
+   "expected": "[8185]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "nums": "[1,24,33,38,39,41,71,97]",
+    "maximumBit": "18"
+   },
+   "expected": "[262089,262056,262127,262086,262113,262087,262118,262142]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "nums": "[13,26,58,59,71,73,75,95]",
+    "maximumBit": "8"
+   },
+   "expected": "[243,172,231,174,233,210,232,242]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "nums": "[2,7,21,76,79,82,86,86]",
+    "maximumBit": "11"
+   },
+   "expected": "[1982,2024,1982,2028,1955,2031,2042,2045]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "nums": "[53]",
+    "maximumBit": "11"
+   },
+   "expected": "[1994]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "nums": "[21,42,78,79,82,87]",
+    "maximumBit": "5"
+   },
+   "expected": "[4,19,1,14,0,10]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "nums": "[50,93]",
+    "maximumBit": "12"
+   },
+   "expected": "[3984,4045]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "nums": "[34]",
+    "maximumBit": "15"
+   },
+   "expected": "[32733]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "nums": "[5,21,33,86,91,95]",
+    "maximumBit": "5"
+   },
+   "expected": "[28,3,24,14,15,26]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "nums": "[27]",
+    "maximumBit": "9"
+   },
+   "expected": "[484]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "nums": "[0,4,39,50,50,63]",
+    "maximumBit": "16"
+   },
+   "expected": "[65507,65500,65518,65500,65531,65535]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "nums": "[20,23,40,50,92]",
+    "maximumBit": "13"
+   },
+   "expected": "[8122,8166,8148,8188,8171]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "nums": "[14,44]",
+    "maximumBit": "12"
+   },
+   "expected": "[4061,4081]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "nums": "[20,53,66,78,81]",
+    "maximumBit": "17"
+   },
+   "expected": "[130947,131026,130972,131038,131051]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "nums": "[15,25,84]",
+    "maximumBit": "2"
+   },
+   "expected": "[1,1,0]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "nums": "[11,26,32,44,51,72,99]",
+    "maximumBit": "13"
+   },
+   "expected": "[8186,8089,8145,8162,8142,8174,8180]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "nums": "[17,29,29,46,54,60,64,95]",
+    "maximumBit": "18"
+   },
+   "expected": "[262101,262026,262090,262134,262080,262126,262131,262126]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "nums": "[23,45,69,75,75]",
+    "maximumBit": "13"
+   },
+   "expected": "[8064,8139,8064,8133,8168]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "nums": "[6,17,45,65,93]",
+    "maximumBit": "7"
+   },
+   "expected": "[89,4,69,104,121]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "nums": "[3,24,53,62,78,98]",
+    "maximumBit": "5"
+   },
+   "expected": "[3,1,15,17,4,28]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "nums": "[8,28,47,85,86]",
+    "maximumBit": "7"
+   },
+   "expected": "[71,17,68,107,119]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "nums": "[4,21,37,52,62,87]",
+    "maximumBit": "1"
+   },
+   "expected": "[0,1,1,1,0,1]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "nums": "[13,21,38,58,65,75,78,93]",
+    "maximumBit": "12"
+   },
+   "expected": "[4066,4031,4081,4026,4091,4033,4071,4082]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "nums": "[0,70,78,89,94,99]",
+    "maximumBit": "2"
+   },
+   "expected": "[3,0,2,3,1,3]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "nums": "[22,33,35,38,48,76,85,94]",
+    "maximumBit": "17"
+   },
+   "expected": "[131002,131044,130993,131069,131021,131051,131016,131049]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "nums": "[17,23,25,28,51,73,76]",
+    "maximumBit": "7"
+   },
+   "expected": "[74,6,79,124,96,121,110]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "nums": "[72]",
+    "maximumBit": "9"
+   },
+   "expected": "[439]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "nums": "[4,9,16,44,69,71,90,96]",
+    "maximumBit": "18"
+   },
+   "expected": "[262134,262038,262092,262027,262094,262114,262130,262139]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "nums": "[30]",
+    "maximumBit": "8"
+   },
+   "expected": "[225]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "nums": "[11,13,21,38,58,73,93,93]",
+    "maximumBit": "8"
+   },
+   "expected": "[185,228,185,240,202,236,249,244]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "nums": "[62,93]",
+    "maximumBit": "6"
+   },
+   "expected": "[28,1]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "nums": "[0,76]",
+    "maximumBit": "20"
+   },
+   "expected": "[1048499,1048575]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "nums": "[19,29,36,59,74,87]",
+    "maximumBit": "16"
+   },
+   "expected": "[65523,65444,65518,65493,65521,65516]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "nums": "[6,12,35,40,49,51,70]",
+    "maximumBit": "8"
+   },
+   "expected": "[186,252,207,254,214,245,249]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "nums": "[1,31]",
+    "maximumBit": "19"
+   },
+   "expected": "[524257,524286]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "nums": "[32,50,60,62,84,84,86,92]",
+    "maximumBit": "2"
+   },
+   "expected": "[1,1,3,3,3,1,1,3]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "nums": "[0,0,100,100,100,100,100,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,1,1,1,1,1,1]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "nums": "[52,55]",
+    "maximumBit": "7"
+   },
+   "expected": "[124,75]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "nums": "[11,22,44,54,56,63,88,91]",
+    "maximumBit": "3"
+   },
+   "expected": "[4,7,7,0,0,6,2,4]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "nums": "[99]",
+    "maximumBit": "8"
+   },
+   "expected": "[156]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "nums": "[12,60,66]",
+    "maximumBit": "11"
+   },
+   "expected": "[1933,1999,2035]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "nums": "[9,73]",
+    "maximumBit": "15"
+   },
+   "expected": "[32703,32758]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "nums": "[13,34,49,53,57,75,78,85]",
+    "maximumBit": "17"
+   },
+   "expected": "[131005,131048,130982,131053,131028,131041,131024,131058]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "nums": "[37,64,85]",
+    "maximumBit": "4"
+   },
+   "expected": "[15,10,10]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "nums": "[11,16,33,53,56]",
+    "maximumBit": "11"
+   },
+   "expected": "[1992,2032,1989,2020,2036]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "nums": "[24,53,59,89]",
+    "maximumBit": "2"
+   },
+   "expected": "[0,1,2,3]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "nums": "[4,16,37,62]",
+    "maximumBit": "7"
+   },
+   "expected": "[112,78,107,123]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "nums": "[11]",
+    "maximumBit": "18"
+   },
+   "expected": "[262132]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "nums": "[2,12,16,27,30,46,48,82]",
+    "maximumBit": "17"
+   },
+   "expected": "[130984,131066,131018,131044,131066,131041,131057,131069]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "nums": "[16,29]",
+    "maximumBit": "15"
+   },
+   "expected": "[32754,32751]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "nums": "[8,38,46,54,58,68,75]",
+    "maximumBit": "17"
+   },
+   "expected": "[131068,130999,131059,131017,131071,131025,131063]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "nums": "[7,48]",
+    "maximumBit": "17"
+   },
+   "expected": "[131016,131064]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "nums": "[0,9,16,77]",
+    "maximumBit": "7"
+   },
+   "expected": "[43,102,118,127]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "nums": "[22,33,35,46]",
+    "maximumBit": "5"
+   },
+   "expected": "[5,11,8,9]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "nums": "[36,36,39,49,56,80,83]",
+    "maximumBit": "11"
+   },
+   "expected": "[2002,1921,2001,2025,2008,2047,2011]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "nums": "[4,11,23,78,99]",
+    "maximumBit": "3"
+   },
+   "expected": "[2,1,7,0,3]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "nums": "[0,45]",
+    "maximumBit": "3"
+   },
+   "expected": "[2,7]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "nums": "[0,18,26,63,81,83]",
+    "maximumBit": "7"
+   },
+   "expected": "[74,25,72,119,109,127]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "nums": "[6,20,36,54,65,77,86]",
+    "maximumBit": "9"
+   },
+   "expected": "[421,499,446,511,457,493,505]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "nums": "[8,21,29,34,61,96,98,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[0,0,0,0,1,1,0,1]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "nums": "[39,41,63,74,74]",
+    "maximumBit": "12"
+   },
+   "expected": "[4046,3972,4046,4081,4056]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "nums": "[23,38,56,72,73]",
+    "maximumBit": "6"
+   },
+   "expected": "[55,62,54,14,40]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "nums": "[12,33,39,41,47,80,98]",
+    "maximumBit": "12"
+   },
+   "expected": "[4033,4003,4083,4060,4085,4050,4083]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "nums": "[24,79,87]",
+    "maximumBit": "9"
+   },
+   "expected": "[511,424,487]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "nums": "[52,72,78,89,95]",
+    "maximumBit": "6"
+   },
+   "expected": "[11,20,13,3,11]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "nums": "[0,22,22,50,77]",
+    "maximumBit": "10"
+   },
+   "expected": "[896,973,1023,1001,1023]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "nums": "[9,42,56,69,76,79,91,95]",
+    "maximumBit": "4"
+   },
+   "expected": "[6,9,2,13,1,4,12,6]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "nums": "[0,0,0,0,0,0,100,100]",
+    "maximumBit": "1"
+   },
+   "expected": "[1,1,1,1,1,1,1,1]"
+  }
+ ],
+ "languages": {
+  "javascript": {
+   "solution": "/**\n * @param {number[]} nums\n * @param {number} maximumBit\n * @return {number[]}\n */\nvar getMaximumXor = function (nums, maximumBit) {\n    let xs = 0;\n    for (const x of nums) {\n        xs ^= x;\n    }\n    const n = nums.length;\n    const ans = new Array(n);\n    for (let i = 0; i < n; ++i) {\n        const x = nums[n - i - 1];\n        let k = 0;\n        for (let j = maximumBit - 1; j >= 0; --j) {\n            if (((xs >> j) & 1) == 0) {\n                k |= 1 << j;\n            }\n        }\n        ans[i] = k;\n        xs ^= x;\n    }\n    return ans;\n};"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] getMaximumXor(int[] nums, int maximumBit) {\n        int n = nums.length;\n        int xs = 0;\n        for (int x : nums) {\n            xs ^= x;\n        }\n        int[] ans = new int[n];\n        for (int i = 0; i < n; ++i) {\n            int x = nums[n - i - 1];\n            int k = 0;\n            for (int j = maximumBit - 1; j >= 0; --j) {\n                if (((xs >> j) & 1) == 0) {\n                    k |= 1 << j;\n                }\n            }\n            ans[i] = k;\n            xs ^= x;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> getMaximumXor(vector<int>& nums, int maximumBit) {\n        int xs = 0;\n        for (int& x : nums) {\n            xs ^= x;\n        }\n        int n = nums.size();\n        vector<int> ans(n);\n        for (int i = 0; i < n; ++i) {\n            int x = nums[n - i - 1];\n            int k = 0;\n            for (int j = maximumBit - 1; ~j; --j) {\n                if ((xs >> j & 1) == 0) {\n                    k |= 1 << j;\n                }\n            }\n            ans[i] = k;\n            xs ^= x;\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func getMaximumXor(nums []int, maximumBit int) (ans []int) {\n\txs := 0\n\tfor _, x := range nums {\n\t\txs ^= x\n\t}\n\tfor i := range nums {\n\t\tx := nums[len(nums)-i-1]\n\t\tk := 0\n\t\tfor j := maximumBit - 1; j >= 0; j-- {\n\t\t\tif xs>>j&1 == 0 {\n\t\t\t\tk |= 1 << j\n\t\t\t}\n\t\t}\n\t\tans = append(ans, k)\n\t\txs ^= x\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function getMaximumXor(nums: number[], maximumBit: number): number[] {\n    let xs = 0;\n    for (const x of nums) {\n        xs ^= x;\n    }\n    const n = nums.length;\n    const ans = new Array(n);\n    for (let i = 0; i < n; ++i) {\n        const x = nums[n - i - 1];\n        let k = 0;\n        for (let j = maximumBit - 1; j >= 0; --j) {\n            if (((xs >> j) & 1) == 0) {\n                k |= 1 << j;\n            }\n        }\n        ans[i] = k;\n        xs ^= x;\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn get_maximum_xor(nums: Vec<i32>, maximumBit: i32) -> Vec<i32> {\n        let n = nums.len();\n        let mut xs = 0i32;\n        for &x in &nums {\n            xs ^= x;\n        }\n\n        let mut ans = Vec::with_capacity(n);\n        for i in 0..n {\n            let x = nums[n - i - 1];\n            let mut k = 0i32;\n            for j in (0..maximumBit).rev() {\n                if ((xs >> j) & 1) == 0 {\n                    k |= 1 << j;\n                }\n            }\n            ans.push(k);\n            xs ^= x;\n        }\n        ans\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def get_maximum_xor(self, nums: list[int], maximumBit: int) -> list[int]:\n        ans = []\n        xs = reduce(xor, nums)\n        for x in nums[::-1]:\n            k = 0\n            for i in range(maximumBit - 1, -1, -1):\n                if (xs >> i & 1) == 0:\n                    k |= 1 << i\n            ans.append(k)\n            xs ^= x\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def get_maximum_xor(self, nums: list[int], maximumBit: int) -> list[int]:\n        ans = []\n        xs = reduce(xor, nums)\n        for x in nums[::-1]:\n            k = 0\n            for i in range(maximumBit - 1, -1, -1):\n                if (xs >> i & 1) == 0:\n                    k |= 1 << i\n            ans.append(k)\n            xs ^= x\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction getMaximumXor($nums, $maximumBit) {\n    $n = count($nums);\n    $xs = 0;\n    foreach ($nums as $x) {\n        $xs ^= $x;\n    }\n\n    $ans = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; ++$i) {\n        $x = $nums[$n - $i - 1];\n        $k = 0;\n        for ($j = $maximumBit - 1; $j >= 0; --$j) {\n            if ((($xs >> $j) & 1) == 0) {\n                $k |= 1 << $j;\n            }\n        }\n        $ans[$i] = $k;\n        $xs ^= $x;\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def get_maximum_xor(nums, maximumBit)\n  n = nums.length\n  xs = 0\n  nums.each do |x|\n    xs ^= x\n  end\n\n  ans = Array.new(n)\n  (0...n).each do |i|\n    x = nums[n - i - 1]\n    k = 0\n    (maximumBit - 1).downto(0) do |j|\n      if ((xs >> j) & 1) == 0\n        k |= 1 << j\n      end\n    end\n    ans[i] = k\n    xs ^= x\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "int* getMaximumXor(int* nums, int numsSize, int maximumBit, int* returnSize) {\n    if (nums == NULL || numsSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n    int xs = 0;\n    for (int i = 0; i < numsSize; ++i) {\n        xs ^= nums[i];\n    }\n    int* ans = (int*)malloc((size_t)numsSize * sizeof(int));\n    if (ans == NULL) {\n        *returnSize = 0;\n        return NULL;\n    }\n    for (int i = 0; i < numsSize; ++i) {\n        int x = nums[numsSize - i - 1];\n        int k = 0;\n        for (int j = maximumBit - 1; j >= 0; --j) {\n            if (((xs >> j) & 1) == 0) {\n                k |= (1 << j);\n            }\n        }\n        ans[i] = k;\n        xs ^= x;\n    }\n    *returnSize = numsSize;\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] GetMaximumXor(int[] nums, int maximumBit) {\n        int xs = 0;\n        foreach (int x in nums) {\n            xs ^= x;\n        }\n        int n = nums.Length;\n        int[] ans = new int[n];\n        for (int i = 0; i < n; ++i) {\n            int x = nums[n - i - 1];\n            int k = 0;\n            for (int j = maximumBit - 1; j >= 0; --j) {\n                if ((xs >> j & 1) == 0) {\n                    k |= 1 << j;\n                }\n            }\n            ans[i] = k;\n            xs ^= x;\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun getMaximumXor(nums: List<Int>, maximumBit: Int): List<Int> {\n        val n = nums.size\n        var xs = 0\n        for (x in nums) {\n            xs = xs xor x\n        }\n        val ans = IntArray(n)\n        for (i in 0 until n) {\n            val x = nums[n - i - 1]\n            var k = 0\n            for (j in maximumBit - 1 downTo 0) {\n                if ((xs shr j) and 1 == 0) {\n                    k = k or (1 shl j)\n                }\n            }\n            ans[i] = k\n            xs = xs xor x\n        }\n        return ans.toList()\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func getMaximumXor(nums: [Int], maximumBit: Int) -> [Int] {\n        let n = nums.count\n        var xs = 0\n        for x in nums {\n            xs ^= x\n        }\n        var ans = [Int]()\n        ans.reserveCapacity(n)\n        for i in 0..<n {\n            let x = nums[n - i - 1]\n            var k = 0\n            for j in stride(from: maximumBit - 1, through: 0, by: -1) {\n                if ((xs >> j) & 1) == 0 {\n                    k |= 1 << j\n                }\n            }\n            ans.append(k)\n            xs ^= x\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Bit Manipulation",
+  "Array",
+  "Prefix Sum"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-xor-for-each-query",
+ "premium": false,
+ "constraints": [
+  "nums.length == n",
+  "1 <= n <= 10^5",
+  "1 <= maximumBit <= 20",
+  "0 <= nums[i] < 2^maximumBit",
+  "nums​​​ is sorted in **ascending** order."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

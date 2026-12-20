@@ -1,0 +1,127 @@
+{
+ "id": 2646,
+ "slug": "minimize-the-total-price-of-the-trips",
+ "title": "Minimize the Total Price of the Trips",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "There exists an undirected and unrooted tree with `n` nodes indexed from `0` to `n - 1`. You are given the integer `n` and a 2D integer array `edges` of length `n - 1`, where `edges[i] = [a_i, b_i]` indicates that there is an edge between nodes `a_i` and `b_i` in the tree.\n\nEach node has an associated price. You are given an integer array `price`, where `price[i]` is the price of the `i^th` node.\n\nThe **price sum** of a given path is the sum of the prices of all nodes lying on that path.\n\nAdditionally, you are given a 2D integer array `trips`, where `trips[i] = [start_i, end_i]` indicates that you start the `i^th` trip from the node `start_i` and travel to the node `end_i` by any path you like.\n\nBefore performing your first trip, you can choose some **non-adjacent** nodes and halve the prices.\n\nReturn *the minimum total price sum to perform all the given trips*.\n\n![](https://assets.leetcode.com/uploads/2023/03/16/diagram2.png) ![](https://assets.leetcode.com/uploads/2023/03/16/diagram3.png)\n\n**Constraints:**\n\n- `1 <= n <= 50`\n- `edges.length == n - 1`\n- `0 <= a_i, b_i <= n - 1`\n- `edges` represents a valid tree.\n- `price.length == n`\n- `price[i]` is an even integer.\n- `1 <= price[i] <= 1000`\n- `1 <= trips.length <= 100`\n- `0 <= start_i, end_i <= n - 1`",
+ "examples": [
+  {
+   "input": "n = 4, edges = [[0,1],[1,2],[1,3]], price = [2,2,10,6], trips = [[0,3],[2,1],[2,3]]",
+   "output": "23",
+   "explanation": "The diagram above denotes the tree after rooting it at node 2. The first part shows the initial tree and the second part shows the tree after choosing nodes 0, 2, and 3, and making their price half. For the 1st trip, we choose path [0,1,3]. The price sum of that path is 1 + 2 + 3 = 6. For the 2nd trip, we choose path [2,1]. The price sum of that path is 2 + 5 = 7. For the 3rd trip, we choose path [2,1,3]. The price sum of that path is 5 + 2 + 3 = 10. The total price sum of all trips is 6 + 7 + 10 = 23. It can be proven, that 23 is the minimum answer that we can achieve."
+  },
+  {
+   "input": "n = 2, edges = [[0,1]], price = [2,2], trips = [[0,0]]",
+   "output": "1",
+   "explanation": "The diagram above denotes the tree after rooting it at node 0. The first part shows the initial tree and the second part shows the tree after choosing node 0, and making its price half. For the 1st trip, we choose path [0]. The price sum of that path is 1. The total price sum of all trips is 1. It can be proven, that 1 is the minimum answer that we can achieve."
+  }
+ ],
+ "functionName": "minimumTotalPrice",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "price",
+   "type": "List[int]"
+  },
+  {
+   "name": "trips",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "4",
+    "edges": "[[0,1],[1,2],[1,3]]",
+    "price": "[2,2,10,6]",
+    "trips": "[[0,3],[2,1],[2,3]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "edges": "[[0,1]]",
+    "price": "[2,2]",
+    "trips": "[[0,0]]"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def minimum_total_price(\n        self, n: int, edges: list[list[int]], price: list[int], trips: list[list[int]]\n    ) -> int:\n        def dfs(i: int, fa: int, k: int) -> bool:\n            cnt[i] += 1\n            if i == k:\n                return True\n            ok = any(j != fa and dfs(j, i, k) for j in g[i])\n            if not ok:\n                cnt[i] -= 1\n            return ok\n\n        def dfs2(i: int, fa: int) -> (int, int):\n            a = cnt[i] * price[i]\n            b = a // 2\n            for j in g[i]:\n                if j != fa:\n                    x, y = dfs2(j, i)\n                    a += min(x, y)\n                    b += x\n            return a, b\n\n        g = [[] for _ in range(n)]\n        for a, b in edges:\n            g[a].append(b)\n            g[b].append(a)\n        cnt = Counter()\n        for start, end in trips:\n            dfs(start, -1, end)\n        return min(dfs2(0, -1))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def minimum_total_price(\n        self, n: int, edges: list[list[int]], price: list[int], trips: list[list[int]]\n    ) -> int:\n        def dfs(i: int, fa: int, k: int) -> bool:\n            cnt[i] += 1\n            if i == k:\n                return True\n            ok = any(j != fa and dfs(j, i, k) for j in g[i])\n            if not ok:\n                cnt[i] -= 1\n            return ok\n\n        def dfs2(i: int, fa: int) -> (int, int):\n            a = cnt[i] * price[i]\n            b = a // 2\n            for j in g[i]:\n                if j != fa:\n                    x, y = dfs2(j, i)\n                    a += min(x, y)\n                    b += x\n            return a, b\n\n        g = [[] for _ in range(n)]\n        for a, b in edges:\n            g[a].append(b)\n            g[b].append(a)\n        cnt = Counter()\n        for start, end in trips:\n            dfs(start, -1, end)\n        return min(dfs2(0, -1))"
+  },
+  "java": {
+   "solution": "class Solution {\n    private List<Integer>[] g;\n    private int[] price;\n    private int[] cnt;\n\n    public int minimumTotalPrice(int n, int[][] edges, int[] price, int[][] trips) {\n        this.price = price;\n        cnt = new int[n];\n        g = new List[n];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        for (var e : edges) {\n            int a = e[0], b = e[1];\n            g[a].add(b);\n            g[b].add(a);\n        }\n        for (var t : trips) {\n            int start = t[0], end = t[1];\n            dfs(start, -1, end);\n        }\n        int[] ans = dfs2(0, -1);\n        return Math.min(ans[0], ans[1]);\n    }\n\n    private boolean dfs(int i, int fa, int k) {\n        ++cnt[i];\n        if (i == k) {\n            return true;\n        }\n        boolean ok = false;\n        for (int j : g[i]) {\n            if (j != fa) {\n                ok = dfs(j, i, k);\n                if (ok) {\n                    break;\n                }\n            }\n        }\n        if (!ok) {\n            --cnt[i];\n        }\n        return ok;\n    }\n\n    private int[] dfs2(int i, int fa) {\n        int a = cnt[i] * price[i];\n        int b = a >> 1;\n        for (int j : g[i]) {\n            if (j != fa) {\n                var t = dfs2(j, i);\n                a += Math.min(t[0], t[1]);\n                b += t[0];\n            }\n        }\n        return new int[] {a, b};\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minimumTotalPrice(int n, vector<vector<int>>& edges, vector<int>& price, vector<vector<int>>& trips) {\n        vector<vector<int>> g(n);\n        vector<int> cnt(n);\n        for (auto& e : edges) {\n            int a = e[0], b = e[1];\n            g[a].push_back(b);\n            g[b].push_back(a);\n        }\n        function<bool(int, int, int)> dfs = [&](int i, int fa, int k) -> bool {\n            ++cnt[i];\n            if (i == k) {\n                return true;\n            }\n            bool ok = false;\n            for (int j : g[i]) {\n                if (j != fa) {\n                    ok = dfs(j, i, k);\n                    if (ok) {\n                        break;\n                    }\n                }\n            }\n            if (!ok) {\n                --cnt[i];\n            }\n            return ok;\n        };\n        function<pair<int, int>(int, int)> dfs2 = [&](int i, int fa) -> pair<int, int> {\n            int a = cnt[i] * price[i];\n            int b = a >> 1;\n            for (int j : g[i]) {\n                if (j != fa) {\n                    auto [x, y] = dfs2(j, i);\n                    a += min(x, y);\n                    b += x;\n                }\n            }\n            return {a, b};\n        };\n        for (auto& t : trips) {\n            int start = t[0], end = t[1];\n            dfs(start, -1, end);\n        }\n        auto [a, b] = dfs2(0, -1);\n        return min(a, b);\n    }\n};"
+  },
+  "go": {
+   "solution": "func minimumTotalPrice(n int, edges [][]int, price []int, trips [][]int) int {\n\tg := make([][]int, n)\n\tfor _, e := range edges {\n\t\ta, b := e[0], e[1]\n\t\tg[a] = append(g[a], b)\n\t\tg[b] = append(g[b], a)\n\t}\n\tcnt := make([]int, n)\n\tvar dfs func(int, int, int) bool\n\tdfs = func(i, fa, k int) bool {\n\t\tcnt[i]++\n\t\tif i == k {\n\t\t\treturn true\n\t\t}\n\t\tok := false\n\t\tfor _, j := range g[i] {\n\t\t\tif j != fa {\n\t\t\t\tok = dfs(j, i, k)\n\t\t\t\tif ok {\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif !ok {\n\t\t\tcnt[i]--\n\t\t}\n\t\treturn ok\n\t}\n\tfor _, t := range trips {\n\t\tstart, end := t[0], t[1]\n\t\tdfs(start, -1, end)\n\t}\n\tvar dfs2 func(int, int) (int, int)\n\tdfs2 = func(i, fa int) (int, int) {\n\t\ta := price[i] * cnt[i]\n\t\tb := a >> 1\n\t\tfor _, j := range g[i] {\n\t\t\tif j != fa {\n\t\t\t\tx, y := dfs2(j, i)\n\t\t\t\ta += min(x, y)\n\t\t\t\tb += x\n\t\t\t}\n\t\t}\n\t\treturn a, b\n\t}\n\ta, b := dfs2(0, -1)\n\treturn min(a, b)\n}"
+  },
+  "typescript": {
+   "solution": "function minimumTotalPrice(\n    n: number,\n    edges: number[][],\n    price: number[],\n    trips: number[][],\n): number {\n    const g: number[][] = Array.from({ length: n }, () => []);\n    for (const [a, b] of edges) {\n        g[a].push(b);\n        g[b].push(a);\n    }\n    const cnt: number[] = new Array(n).fill(0);\n    const dfs = (i: number, fa: number, k: number): boolean => {\n        ++cnt[i];\n        if (i === k) {\n            return true;\n        }\n        let ok = false;\n        for (const j of g[i]) {\n            if (j !== fa) {\n                ok = dfs(j, i, k);\n                if (ok) {\n                    break;\n                }\n            }\n        }\n        if (!ok) {\n            --cnt[i];\n        }\n        return ok;\n    };\n    for (const [start, end] of trips) {\n        dfs(start, -1, end);\n    }\n    const dfs2 = (i: number, fa: number): number[] => {\n        let a: number = price[i] * cnt[i];\n        let b: number = a >> 1;\n        for (const j of g[i]) {\n            if (j !== fa) {\n                const [x, y] = dfs2(j, i);\n                a += Math.min(x, y);\n                b += x;\n            }\n        }\n        return [a, b];\n    };\n    const [a, b] = dfs2(0, -1);\n    return Math.min(a, b);\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn minimum_total_price(\n        n: i32,\n        edges: Vec<Vec<i32>>,\n        price: Vec<i32>,\n        trips: Vec<Vec<i32>>,\n    ) -> i32 {\n        let n = n as usize;\n        let mut g = vec![Vec::<usize>::new(); n];\n        for e in edges.iter() {\n            let a = e[0] as usize;\n            let b = e[1] as usize;\n            g[a].push(b);\n            g[b].push(a);\n        }\n\n        let mut cnt = vec![0i32; n];\n        for t in trips.iter() {\n            let start = t[0] as usize;\n            let end = t[1] as usize;\n            Self::dfs(start, usize::MAX, end, &g, &mut cnt);\n        }\n\n        let ans = Self::dfs2(0, usize::MAX, &g, &price, &cnt);\n        ans.0.min(ans.1)\n    }\n\n    fn dfs(i: usize, fa: usize, k: usize, g: &[Vec<usize>], cnt: &mut [i32]) -> bool {\n        cnt[i] += 1;\n        if i == k {\n            return true;\n        }\n        let mut ok = false;\n        for &j in g[i].iter() {\n            if j != fa {\n                ok = Self::dfs(j, i, k, g, cnt);\n                if ok {\n                    break;\n                }\n            }\n        }\n        if !ok {\n            cnt[i] -= 1;\n        }\n        ok\n    }\n\n    fn dfs2(\n        i: usize,\n        fa: usize,\n        g: &[Vec<usize>],\n        price: &[i32],\n        cnt: &[i32],\n    ) -> (i32, i32) {\n        let mut a = cnt[i] * price[i];\n        let mut b = a / 2;\n        for &j in g[i].iter() {\n            if j != fa {\n                let t = Self::dfs2(j, i, g, price, cnt);\n                a += t.0.min(t.1);\n                b += t.0;\n            }\n        }\n        (a, b)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minimumTotalPrice($n, $edges, $price, $trips) {\n    $g = array_fill(0, $n, []);\n    foreach ($edges as $e) {\n        $a = $e[0];\n        $b = $e[1];\n        $g[$a][] = $b;\n        $g[$b][] = $a;\n    }\n\n    $cnt = array_fill(0, $n, 0);\n\n    $dfs = function ($i, $fa, $k) use (&$dfs, &$cnt, &$g) {\n        $cnt[$i]++;\n        if ($i == $k) {\n            return true;\n        }\n        $ok = false;\n        foreach ($g[$i] as $j) {\n            if ($j != $fa) {\n                $ok = $dfs($j, $i, $k);\n                if ($ok) {\n                    break;\n                }\n            }\n        }\n        if (!$ok) {\n            $cnt[$i]--;\n        }\n        return $ok;\n    };\n\n    foreach ($trips as $t) {\n        $start = $t[0];\n        $end = $t[1];\n        $dfs($start, -1, $end);\n    }\n\n    $dfs2 = function ($i, $fa) use (&$dfs2, &$cnt, &$price, &$g) {\n        $a = $cnt[$i] * $price[$i];\n        $b = intdiv($a, 2);\n        foreach ($g[$i] as $j) {\n            if ($j != $fa) {\n                $t = $dfs2($j, $i);\n                $a += min($t[0], $t[1]);\n                $b += $t[0];\n            }\n        }\n        return [$a, $b];\n    };\n\n    $ans = $dfs2(0, -1);\n    return min($ans[0], $ans[1]);\n}"
+  },
+  "ruby": {
+   "solution": "def minimum_total_price(n, edges, price, trips)\n  g = Array.new(n) { [] }\n  edges.each do |a, b|\n    g[a] << b\n    g[b] << a\n  end\n\n  cnt = Array.new(n, 0)\n\n  dfs = lambda do |i, fa, k|\n    cnt[i] += 1\n    return true if i == k\n\n    ok = false\n    g[i].each do |j|\n      next if j == fa\n      ok = dfs.call(j, i, k)\n      break if ok\n    end\n    cnt[i] -= 1 unless ok\n    ok\n  end\n\n  trips.each do |start, finish|\n    dfs.call(start, -1, finish)\n  end\n\n  dfs2 = lambda do |i, fa|\n    a = cnt[i] * price[i]\n    b = a / 2\n    g[i].each do |j|\n      next if j == fa\n      x, y = dfs2.call(j, i)\n      a += [x, y].min\n      b += x\n    end\n    [a, b]\n  end\n\n  ans = dfs2.call(0, -1)\n  [ans[0], ans[1]].min\nend"
+  },
+  "javascript": {
+   "solution": "function minimumTotalPrice(n, edges, price, trips) {\n    const g = Array.from({ length: n }, () => []);\n    for (const [a, b] of edges) {\n        g[a].push(b);\n        g[b].push(a);\n    }\n    const cnt = new Array(n).fill(0);\n    const dfs = (i, fa, k) => {\n        ++cnt[i];\n        if (i === k) {\n            return true;\n        }\n        let ok = false;\n        for (const j of g[i]) {\n            if (j !== fa) {\n                ok = dfs(j, i, k);\n                if (ok) {\n                    break;\n                }\n            }\n        }\n        if (!ok) {\n            --cnt[i];\n        }\n        return ok;\n    };\n    for (const [start, end] of trips) {\n        dfs(start, -1, end);\n    }\n    const dfs2 = (i, fa) => {\n        let a = price[i] * cnt[i];\n        let b = a >> 1;\n        for (const j of g[i]) {\n            if (j !== fa) {\n                const [x, y] = dfs2(j, i);\n                a += Math.min(x, y);\n                b += x;\n            }\n        }\n        return [a, b];\n    };\n    const [a, b] = dfs2(0, -1);\n    return Math.min(a, b);\n}"
+  },
+  "c": {
+   "solution": "static bool mark_path(\n    int u, int fa, int target,\n    int** adj, int* adjSize, int* cnt\n) {\n    ++cnt[u];\n    if (u == target) {\n        return true;\n    }\n    for (int idx = 0; idx < adjSize[u]; ++idx) {\n        int v = adj[u][idx];\n        if (v != fa && mark_path(v, u, target, adj, adjSize, cnt)) {\n            return true;\n        }\n    }\n    --cnt[u];\n    return false;\n}\n\nstatic void dp_tree(\n    int u, int fa,\n    int** adj, int* adjSize, int* cnt, int* price,\n    long long* out_full, long long* out_half\n) {\n    long long base = (long long)cnt[u] * (long long)price[u];\n    long long a = base;\n    long long b = base / 2;\n    for (int idx = 0; idx < adjSize[u]; ++idx) {\n        int v = adj[u][idx];\n        if (v != fa) {\n            long long child_full = 0;\n            long long child_half = 0;\n            dp_tree(v, u, adj, adjSize, cnt, price, &child_full, &child_half);\n            a += (child_full < child_half) ? child_full : child_half;\n            b += child_full;\n        }\n    }\n    *out_full = a;\n    *out_half = b;\n}\n\nint minimumTotalPrice(int n, int** edges, int edgesSize, int* edgesColSize, int* price, int priceSize, int** trips, int tripsSize, int* tripsColSize) {\n    (void)edgesSize;\n    (void)edgesColSize;\n    (void)priceSize;\n    (void)tripsColSize;\n\n    int* adjSize = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < n - 1; ++i) {\n        int a = edges[i][0];\n        int b = edges[i][1];\n        ++adjSize[a];\n        ++adjSize[b];\n    }\n\n    int** adj = (int**)malloc(sizeof(int*) * (size_t)n);\n    int* curPos = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        adj[i] = (adjSize[i] > 0) ? (int*)malloc(sizeof(int) * (size_t)adjSize[i]) : NULL;\n    }\n\n    for (int i = 0; i < n - 1; ++i) {\n        int a = edges[i][0];\n        int b = edges[i][1];\n        adj[a][curPos[a]++] = b;\n        adj[b][curPos[b]++] = a;\n    }\n\n    int* cnt = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < tripsSize; ++i) {\n        mark_path(trips[i][0], -1, trips[i][1], adj, adjSize, cnt);\n    }\n\n    long long full_cost = 0;\n    long long half_cost = 0;\n    dp_tree(0, -1, adj, adjSize, cnt, price, &full_cost, &half_cost);\n    long long ans = (full_cost < half_cost) ? full_cost : half_cost;\n\n    for (int i = 0; i < n; ++i) {\n        free(adj[i]);\n    }\n    free(adj);\n    free(adjSize);\n    free(curPos);\n    free(cnt);\n\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var g: Array<List<Int>>\n    private lateinit var price: IntArray\n    private lateinit var cnt: IntArray\n\n    fun minimumTotalPrice(n: Int, edges: List<List<Int>>, price: List<Int>, trips: List<List<Int>>): Int {\n        this.price = IntArray(n) { price[it] }\n        cnt = IntArray(n)\n        val adj = Array(n) { mutableListOf<Int>() }\n        for (e in edges) {\n            val a = e[0]\n            val b = e[1]\n            adj[a].add(b)\n            adj[b].add(a)\n        }\n        g = Array(n) { adj[it].toList() }\n        for (t in trips) {\n            dfs(t[0], -1, t[1])\n        }\n        val ans = dfs2(0, -1)\n        return minOf(ans[0], ans[1])\n    }\n\n    private fun dfs(i: Int, fa: Int, k: Int): Boolean {\n        cnt[i]++\n        if (i == k) return true\n        var ok = false\n        for (j in g[i]) {\n            if (j != fa) {\n                if (dfs(j, i, k)) {\n                    ok = true\n                    break\n                }\n            }\n        }\n        if (!ok) cnt[i]--\n        return ok\n    }\n\n    private fun dfs2(i: Int, fa: Int): IntArray {\n        val a = cnt[i] * price[i]\n        val b = a / 2\n        for (j in g[i]) {\n            if (j != fa) {\n                val t = dfs2(j, i)\n                // a += min(t[0], t[1])\n                // b += t[0]\n                // handled below\n                val childMin = minOf(t[0], t[1])\n                // We need mutable accumulation\n                // Use a different approach\n            }\n        }\n        // Redo with mutable vars\n        var sumA = cnt[i] * price[i]\n        var sumB = sumA / 2\n        for (j in g[i]) {\n            if (j != fa) {\n                val t = dfs2(j, i)\n                sumA += minOf(t[0], t[1])\n                sumB += t[0]\n            }\n        }\n        return intArrayOf(sumA, sumB)\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var g: [[Int]] = []\n    private var price: [Int] = []\n    private var cnt: [Int] = []\n\n    func minimumTotalPrice(_ n: Int, _ edges: [[Int]], _ price: [Int], _ trips: [[Int]]) -> Int {\n        self.price = price\n        cnt = Array(repeating: 0, count: n)\n        g = Array(repeating: [], count: n)\n        for e in edges {\n            let a = e[0], b = e[1]\n            g[a].append(b)\n            g[b].append(a)\n        }\n        for t in trips {\n            let start = t[0], end = t[1]\n            _ = dfs(start, -1, end)\n        }\n        let ans = dfs2(0, -1)\n        return min(ans.0, ans.1)\n    }\n\n    private func dfs(_ i: Int, _ fa: Int, _ k: Int) -> Bool {\n        cnt[i] += 1\n        if i == k {\n            return true\n        }\n        var ok = false\n        for j in g[i] {\n            if j != fa {\n                if dfs(j, i, k) {\n                    ok = true\n                    break\n                }\n            }\n        }\n        if !ok {\n            cnt[i] -= 1\n        }\n        return ok\n    }\n\n    private func dfs2(_ i: Int, _ fa: Int) -> (Int, Int) {\n        let a = cnt[i] * price[i]\n        var b = a / 2\n        var totalA = a\n        for j in g[i] {\n            if j != fa {\n                let t = dfs2(j, i)\n                totalA += min(t.0, t.1)\n                b += t.0\n            }\n        }\n        return (totalA, b)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Graph",
+  "Array",
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimize-the-total-price-of-the-trips",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 50",
+  "edges.length == n - 1",
+  "0 <= a_i, b_i <= n - 1",
+  "edges represents a valid tree.",
+  "price.length == n",
+  "price[i] is an even integer.",
+  "1 <= price[i] <= 1000",
+  "1 <= trips.length <= 100",
+  "0 <= start_i, end_i <= n - 1"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

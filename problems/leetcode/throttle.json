@@ -1,0 +1,1656 @@
+{
+ "id": 2676,
+ "slug": "throttle",
+ "title": "Throttle",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "Given a function `fn` and a time in milliseconds `t`, return a **throttled** version of that function.\n\nA **throttled** function is first called without delay and then, for a time interval of `t` milliseconds, can't be executed but should store the latest function arguments provided to call `fn` with them after the end of the delay.\n\nFor instance, `t = 50ms`, and the function was called at `30ms`, `40ms`, and `60ms`.\n\nAt `30ms`, without delay, the **throttled** function `fn` should be called with the arguments, and calling the ** throttled** function `fn` should be blocked for the following `t` milliseconds.\n\nAt `40ms`, the function should just save arguments.\n\nAt `60ms`, arguments should overwrite currently stored arguments from the second call because the second and third calls are made before `80ms`. Once the delay has passed, the **throttled** function `fn` should be called with the latest arguments provided during the delay period, and it should also create another delay period of `80ms + t`.\n\n![Throttle Diagram](https://assets.leetcode.com/uploads/2023/04/08/screen-shot-2023-04-08-at-120313-pm.png)The above diagram shows how throttle will transform events. Each rectangle represents 100ms and the throttle time is 400ms. Each color represents a different set of inputs.\n\n**Constraints:**\n\n- `0 <= t <= 1000`\n- `1 <= calls.length <= 10`\n- `0 <= calls[i].t <= 1000`\n- `0 <= calls[i].inputs[j], calls[i].inputs.length <= 10`",
+ "examples": [
+  {
+   "input": "t = 100, calls = [ {\"t\":20,\"inputs\":[1]} ]",
+   "output": "[{\"t\":20,\"inputs\":[1]}]",
+   "explanation": "The 1st call is always called without delay"
+  },
+  {
+   "input": "t = 50, calls = [ {\"t\":50,\"inputs\":[1]}, {\"t\":75,\"inputs\":[2]} ]",
+   "output": "[{\"t\":50,\"inputs\":[1]},{\"t\":100,\"inputs\":[2]}]",
+   "explanation": "The 1st is called a function with arguments (1) without delay. The 2nd is called at 75ms, within the delay period because 50ms + 50ms = 100ms, so the next call can be reached at 100ms. Therefore, we save arguments from the 2nd call to use them at the callback of the 1st call."
+  },
+  {
+   "input": "t = 70, calls = [ {\"t\":50,\"inputs\":[1]}, {\"t\":75,\"inputs\":[2]}, {\"t\":90,\"inputs\":[8]}, {\"t\": 140, \"inputs\":[5,7]}, {\"t\": 300, \"inputs\": [9,4]} ]",
+   "output": "[{\"t\":50,\"inputs\":[1]},{\"t\":120,\"inputs\":[8]},{\"t\":190,\"inputs\":[5,7]},{\"t\":300,\"inputs\":[9,4]}]",
+   "explanation": "The 1st is called a function with arguments (1) without delay. The 2nd is called at 75ms within the delay period because 50ms + 70ms = 120ms, so it should only save arguments. The 3rd is also called within the delay period, and because we need just the latest function arguments, we overwrite previous ones. After the delay period, we do a callback at 120ms with saved arguments. That callback makes another delay period of 120ms + 70ms = 190ms so that the next function can be called at 190ms. The 4th is called at 140ms in the delay period, so it should be called as a callback at 190ms. That will create another delay period of 190ms + 70ms = 260ms. The 5th is called at 300ms, but it is after 260ms, so it should be called immediately and should create another delay period of 300ms + 70ms = 370ms."
+  }
+ ],
+ "functionName": "throttle",
+ "params": [
+  {
+   "name": "fn",
+   "type": "any"
+  },
+  {
+   "name": "t",
+   "type": "any"
+  }
+ ],
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "fn": "-89",
+    "t": "[-96,43]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "fn": "[96]",
+    "t": "\"lrr\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "fn": "78",
+    "t": "8"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "fn": "-14",
+    "t": "[72]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "fn": "\"f\"",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "fn": "\"h\"",
+    "t": "[-91,-85,11]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "fn": "33",
+    "t": "\"gjbed\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "fn": "\"lkt\"",
+    "t": "8"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "fn": "{\"value\":-25}",
+    "t": "\"c\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "fn": "{\"value\":100}",
+    "t": "\"gqrb\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "fn": "\"eitf\"",
+    "t": "{\"value\":-40}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "fn": "\"joygt\"",
+    "t": "{\"value\":27}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "fn": "\"pvn\"",
+    "t": "\"j\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "fn": "{\"value\":-80}",
+    "t": "\"bv\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "fn": "\"zoyn\"",
+    "t": "{\"value\":-63}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "fn": "{\"value\":51}",
+    "t": "\"vt\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "fn": "28",
+    "t": "\"arzp\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "fn": "{\"value\":16}",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "fn": "{\"value\":-52}",
+    "t": "{\"value\":-8}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "fn": "10",
+    "t": "\"rm\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "fn": "\"dlbg\"",
+    "t": "88"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "fn": "[]",
+    "t": "37"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "fn": "{\"value\":18}",
+    "t": "{\"value\":9}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "fn": "[67]",
+    "t": "98"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "fn": "{\"value\":68}",
+    "t": "\"wt\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "fn": "\"dygg\"",
+    "t": "\"kccor\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "fn": "{\"value\":22}",
+    "t": "[-32,66,-23]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "fn": "\"o\"",
+    "t": "[-28,85,66]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "fn": "{\"value\":-64}",
+    "t": "\"sux\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "fn": "{\"value\":-45}",
+    "t": "[-6,-60,45,-24]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "fn": "88",
+    "t": "\"rtr\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "fn": "\"cidn\"",
+    "t": "64"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "fn": "[]",
+    "t": "{\"value\":-28}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "fn": "[-26,-73,7,-58]",
+    "t": "60"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "fn": "-13",
+    "t": "[-25]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "fn": "-21",
+    "t": "\"pnvg\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "fn": "\"ar\"",
+    "t": "-63"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "fn": "\"wmunx\"",
+    "t": "{\"value\":-12}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "fn": "\"ix\"",
+    "t": "[30,57]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "fn": "{\"value\":-27}",
+    "t": "3"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "fn": "\"ww\"",
+    "t": "{\"value\":56}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "fn": "\"znxv\"",
+    "t": "{\"value\":-94}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "fn": "-96",
+    "t": "[81,-15,-32,60]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "fn": "\"rj\"",
+    "t": "{\"value\":-34}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "fn": "{\"value\":-99}",
+    "t": "\"crb\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "fn": "[29]",
+    "t": "{\"value\":57}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "fn": "[44,91]",
+    "t": "-64"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "fn": "\"gikqc\"",
+    "t": "\"hwgm\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "fn": "96",
+    "t": "\"cbxfq\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "fn": "{\"value\":84}",
+    "t": "[97]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "fn": "\"uoce\"",
+    "t": "96"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "fn": "\"nm\"",
+    "t": "-20"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "fn": "\"jdn\"",
+    "t": "{\"value\":94}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "fn": "72",
+    "t": "{\"value\":-53}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "fn": "[]",
+    "t": "-97"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "fn": "[54,55,5,86]",
+    "t": "0"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "fn": "[]",
+    "t": "\"hbu\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "fn": "{\"value\":-58}",
+    "t": "{\"value\":80}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "fn": "[]",
+    "t": "{\"value\":98}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "fn": "{\"value\":-83}",
+    "t": "56"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "fn": "54",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "fn": "{\"value\":44}",
+    "t": "{\"value\":-21}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "fn": "\"v\"",
+    "t": "{\"value\":-92}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "fn": "{\"value\":61}",
+    "t": "-79"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "fn": "[-29,67,16]",
+    "t": "\"ruxbc\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "fn": "[-45,20,-58]",
+    "t": "{\"value\":-70}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "fn": "-89",
+    "t": "\"l\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "fn": "-15",
+    "t": "{\"value\":94}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "fn": "{\"value\":18}",
+    "t": "\"nlwt\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "fn": "{\"value\":-68}",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "fn": "-21",
+    "t": "\"tv\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "fn": "\"eyb\"",
+    "t": "{\"value\":41}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "fn": "\"bhtmu\"",
+    "t": "-12"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "fn": "{\"value\":-32}",
+    "t": "[6,41,50,-31]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "fn": "[24,98,88]",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "fn": "[-68,-10,0,-57]",
+    "t": "\"bjk\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "fn": "-51",
+    "t": "60"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "fn": "{\"value\":-70}",
+    "t": "{\"value\":-81}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "fn": "{\"value\":94}",
+    "t": "[-52]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "fn": "[1]",
+    "t": "81"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "fn": "\"x\"",
+    "t": "{\"value\":14}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "fn": "[60]",
+    "t": "\"ygq\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "fn": "[-49,12,-22,-85]",
+    "t": "{\"value\":94}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "fn": "[4]",
+    "t": "\"t\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "fn": "[89,-68,-38,-75]",
+    "t": "-10"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "fn": "{\"value\":-67}",
+    "t": "\"awemp\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "fn": "\"xf\"",
+    "t": "{\"value\":39}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "fn": "[94,44]",
+    "t": "[76]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "fn": "[-26]",
+    "t": "[28,93,-60]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "fn": "\"meojg\"",
+    "t": "-31"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "fn": "{\"value\":-36}",
+    "t": "98"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "fn": "-99",
+    "t": "\"zectp\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "fn": "-91",
+    "t": "\"nmyqk\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "fn": "[8]",
+    "t": "27"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "fn": "[-29,35,-37]",
+    "t": "32"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "fn": "\"avpyv\"",
+    "t": "\"lhc\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "fn": "{\"value\":40}",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "fn": "60",
+    "t": "-61"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "fn": "{\"value\":40}",
+    "t": "[66]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "fn": "\"j\"",
+    "t": "[-88,54]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "fn": "{\"value\":-31}",
+    "t": "{\"value\":-38}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "fn": "\"lbvs\"",
+    "t": "\"exjtc\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "fn": "-33",
+    "t": "40"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "fn": "[-92,-5,-37,-52]",
+    "t": "27"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "fn": "{\"value\":-30}",
+    "t": "[-22,-38,85,23]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "fn": "[24,18]",
+    "t": "{\"value\":-78}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "fn": "[96,7]",
+    "t": "{\"value\":-48}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "fn": "\"qy\"",
+    "t": "{\"value\":-56}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "fn": "{\"value\":-62}",
+    "t": "{\"value\":-88}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "fn": "{\"value\":-11}",
+    "t": "\"tht\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "fn": "[-79]",
+    "t": "[80,64,-3]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "fn": "-81",
+    "t": "\"b\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "fn": "\"fqgyf\"",
+    "t": "\"sd\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "fn": "-37",
+    "t": "\"l\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "fn": "{\"value\":-22}",
+    "t": "[62,-56,-54,-23]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "fn": "[-48,-74,98]",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "fn": "14",
+    "t": "68"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "fn": "{\"value\":-81}",
+    "t": "\"hvx\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "fn": "{\"value\":48}",
+    "t": "-96"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "fn": "\"ivygm\"",
+    "t": "\"whly\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "fn": "[]",
+    "t": "[-16]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "fn": "{\"value\":88}",
+    "t": "61"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "fn": "[]",
+    "t": "46"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "fn": "[-11,-60]",
+    "t": "-91"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "fn": "\"ye\"",
+    "t": "\"nl\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "fn": "\"am\"",
+    "t": "[44,17]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "fn": "{\"value\":-94}",
+    "t": "19"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "fn": "\"m\"",
+    "t": "\"fwbb\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "fn": "{\"value\":95}",
+    "t": "{\"value\":-14}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "fn": "\"qvbut\"",
+    "t": "-27"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "fn": "-97",
+    "t": "{\"value\":99}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "fn": "[12,71]",
+    "t": "[-39]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "fn": "[]",
+    "t": "{\"value\":80}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "fn": "\"ah\"",
+    "t": "-61"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "fn": "-99",
+    "t": "{\"value\":73}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "fn": "{\"value\":51}",
+    "t": "{\"value\":-84}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "fn": "[16]",
+    "t": "{\"value\":56}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "fn": "25",
+    "t": "[12]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "fn": "[]",
+    "t": "-62"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "fn": "{\"value\":34}",
+    "t": "49"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "fn": "-15",
+    "t": "[-42]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "fn": "-46",
+    "t": "{\"value\":71}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "fn": "[]",
+    "t": "[93,81,-93]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "fn": "\"zxus\"",
+    "t": "-48"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "fn": "-39",
+    "t": "\"os\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "fn": "\"t\"",
+    "t": "{\"value\":89}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "fn": "[-57,-40,-97,-14]",
+    "t": "{\"value\":2}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "fn": "96",
+    "t": "[-10,-54]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "fn": "[-17,12]",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "fn": "-63",
+    "t": "[-54,-49,21,-7]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "fn": "\"yqj\"",
+    "t": "\"mcng\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "fn": "[-9,-11]",
+    "t": "[-15,28]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "fn": "[12,71]",
+    "t": "13"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "fn": "-16",
+    "t": "[]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "fn": "[72]",
+    "t": "31"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "fn": "-17",
+    "t": "29"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "fn": "[33,79,-84,57]",
+    "t": "49"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "fn": "\"cec\"",
+    "t": "-30"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "fn": "[9,-91]",
+    "t": "{\"value\":17}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "fn": "[-83,-5,47]",
+    "t": "60"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "fn": "21",
+    "t": "-64"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "fn": "{\"value\":48}",
+    "t": "-99"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "fn": "98",
+    "t": "\"gn\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "fn": "{\"value\":19}",
+    "t": "-81"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "fn": "[-75,87,77]",
+    "t": "{\"value\":17}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "fn": "50",
+    "t": "[-83,-52,58]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "fn": "\"bklnn\"",
+    "t": "{\"value\":33}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "fn": "{\"value\":-68}",
+    "t": "-13"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "fn": "[98,40,-18,-80]",
+    "t": "\"g\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "fn": "{\"value\":-35}",
+    "t": "\"bx\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "fn": "19",
+    "t": "-68"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "fn": "[-31,-80]",
+    "t": "-93"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "fn": "1",
+    "t": "{\"value\":-59}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "fn": "62",
+    "t": "\"cz\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "fn": "[62,1]",
+    "t": "\"kqeae\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "fn": "{\"value\":67}",
+    "t": "\"ozrb\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "fn": "\"kjycv\"",
+    "t": "-84"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "fn": "\"rn\"",
+    "t": "{\"value\":-41}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "fn": "\"zvor\"",
+    "t": "{\"value\":49}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "fn": "[-67]",
+    "t": "{\"value\":-99}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "fn": "[78,-94,-87,95]",
+    "t": "[-13,-99]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "fn": "59",
+    "t": "{\"value\":-33}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "fn": "-80",
+    "t": "{\"value\":26}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "fn": "-35",
+    "t": "[55,15,-71]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "fn": "\"ofbm\"",
+    "t": "[69,57]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "fn": "-76",
+    "t": "\"dgrv\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "fn": "[20,24,-83,-34]",
+    "t": "\"cklg\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "fn": "{\"value\":19}",
+    "t": "[5,68,-90]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "fn": "2",
+    "t": "\"v\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "fn": "\"bx\"",
+    "t": "{\"value\":-12}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "fn": "\"huu\"",
+    "t": "[-52,-57]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "fn": "[]",
+    "t": "-69"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "fn": "{\"value\":9}",
+    "t": "{\"value\":13}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "fn": "{\"value\":95}",
+    "t": "[-24,23]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "fn": "{\"value\":-48}",
+    "t": "\"eqm\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "fn": "[97,-33,79]",
+    "t": "\"qdkkk\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "fn": "\"oitqh\"",
+    "t": "56"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "fn": "-54",
+    "t": "\"ri\""
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "fn": "[84]",
+    "t": "{\"value\":-68}"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "fn": "{\"value\":72}",
+    "t": "[-13]"
+   },
+   "expected": "(...args) => {\n                nextArgs = args;\n                if (!pending) {\n                    fn(...args);\n                    pending = true;\n                    nextArgs = undefined;\n                    setTimeout(() => {\n                        pending = false;\n                        if (nextArgs)\n                            wrapper(...nextArgs);\n                    }, t);\n                }\n            }"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "type F = (...args: any[]) => void;\n\nconst throttle = (fn: F, t: number): F => {\n    let pending = false;\n    let nextArgs;\n    const wrapper = (...args) => {\n        nextArgs = args;\n        if (!pending) {\n            fn(...args);\n            pending = true;\n            nextArgs = undefined;\n            setTimeout(() => {\n                pending = false;\n                if (nextArgs) wrapper(...nextArgs);\n            }, t);\n        }\n    };\n    return wrapper;\n};\n\n/**\n * const throttled = throttle(console.log, 100);\n * throttled(\"log\"); // logged immediately.\n * throttled(\"log\"); // logged at t=100ms.\n */"
+  }
+ },
+ "tags": [],
+ "category": "JavaScript",
+ "url": "https://leetcode.com/problems/throttle",
+ "premium": true,
+ "constraints": [
+  "0 <= t <= 1000",
+  "1 <= calls.length <= 10",
+  "0 <= calls[i].t <= 1000",
+  "0 <= calls[i].inputs[j], calls[i].inputs.length <= 10"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

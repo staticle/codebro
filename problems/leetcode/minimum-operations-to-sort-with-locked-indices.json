@@ -1,0 +1,124 @@
+{
+ "id": 4099,
+ "slug": "minimum-operations-to-sort-with-locked-indices",
+ "title": "Minimum Operations to Sort With Locked Indices",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "You are given an integer array `nums` of length `n`, where `nums` is a **permutation** of the integers in the range `[1, n]`.\n\nYou are also given a **binary** array `locked` of length `n` and an integer `k`.\n\n- `locked[i] = 1` means index `i` is locked.\n- `locked[i] = 0` means index `i` is unlocked.\n\nYou may perform the following operations in **any order**:\n\n- **Swap:** Choose an index `i` such that both indices `i` and `i + 1` are currently unlocked, and swap `nums[i]` and `nums[i + 1]`.\n- **Unlock:** Choose an index `i` such that `locked[i] = 1` and ** permanently** unlock it by setting `locked[i] = 0`.\n\nYou may perform any number of swap operations but **at most** `k` unlock operations.\n\nReturn the **minimum total number of operations** required to sort `nums` in ** strictly increasing** order. If it is impossible, return -1.\n\nCan you solve this in `O(nlog(n))`?\n\n**Constraints:**\n\n- `1 <= n == nums.length == locked.length <= 2000`\n- `1 <= nums[i] <= n`\n- `0 <= locked[i] <= 1`\n- `nums` is a permutation of the integers in the range `[1, n]`.\n- `0 <= k <= n`",
+ "examples": [
+  {
+   "input": "nums = [2,1,3,4], locked = [0,1,0,1], k = 1",
+   "output": "2",
+   "explanation": "Unlock index 1. The array locked becomes [0,0,0,1]. Swap nums[0] and nums[1]. The array nums becomes [1,2,3,4]."
+  },
+  {
+   "input": "nums = [3,1,2], locked = [1,0,1], k = 2",
+   "output": "4",
+   "explanation": "Unlock indices 0 and 2. All indices are now unlocked. Swap indices 0 and 1. The array nums becomes [1,3,2]. Swap indices 1 and 2. The array nums becomes [1,2,3]."
+  },
+  {
+   "input": "nums = [2,3,1], locked = [1,0,0], k = 0",
+   "output": "-1"
+  }
+ ],
+ "functionName": "minOperations",
+ "params": [
+  {
+   "name": "nums",
+   "type": "list[int]"
+  },
+  {
+   "name": "locked",
+   "type": "list[int]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[2,1,3,4]",
+    "locked": "[0,1,0,1]",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[3,1,2]",
+    "locked": "[1,0,1]",
+    "k": "2"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[2,3,1]",
+    "locked": "[1,0,0]",
+    "k": "0"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class BinaryIndexedTree:\n    __slots__ = \"n\", \"c\"\n\n    def __init__(self, n: int):\n        self.n = n\n        self.c = [0] * (n + 1)\n\n    def update(self, x: int, delta: int) -> None:\n        while x <= self.n:\n            self.c[x] += delta\n            x += x & -x\n\n    def query(self, x: int) -> int:\n        s = 0\n        while x:\n            s += self.c[x]\n            x -= x & -x\n        return s\n\n\nclass Solution:\n    def min_operations(self, nums: list[int], locked: list[int], k: int) -> int:\n        n = len(nums)\n        bit = BinaryIndexedTree(n)\n        inv = 0\n        for x in reversed(nums):\n            inv += bit.query(x - 1)\n            bit.update(x, 1)\n\n        cnt = mx = j = 0\n        for i, x in enumerate(nums):\n            mx = max(mx, x)\n            if mx == i + 1:\n                if i > j:\n                    cnt += sum(locked[j : i + 1])\n                j = i + 1\n\n        return -1 if cnt > k else cnt + inv"
+  },
+  "python": {
+   "solution": "class BinaryIndexedTree:\n    __slots__ = \"n\", \"c\"\n\n    def __init__(self, n: int):\n        self.n = n\n        self.c = [0] * (n + 1)\n\n    def update(self, x: int, delta: int) -> None:\n        while x <= self.n:\n            self.c[x] += delta\n            x += x & -x\n\n    def query(self, x: int) -> int:\n        s = 0\n        while x:\n            s += self.c[x]\n            x -= x & -x\n        return s\n\n\nclass Solution:\n    def min_operations(self, nums: list[int], locked: list[int], k: int) -> int:\n        n = len(nums)\n        bit = BinaryIndexedTree(n)\n        inv = 0\n        for x in reversed(nums):\n            inv += bit.query(x - 1)\n            bit.update(x, 1)\n\n        cnt = mx = j = 0\n        for i, x in enumerate(nums):\n            mx = max(mx, x)\n            if mx == i + 1:\n                if i > j:\n                    cnt += sum(locked[j : i + 1])\n                j = i + 1\n\n        return -1 if cnt > k else cnt + inv"
+  },
+  "java": {
+   "solution": "class BinaryIndexedTree {\n    private final int n;\n    private final int[] c;\n\n    public BinaryIndexedTree(int n) {\n        this.n = n;\n        this.c = new int[n + 1];\n    }\n\n    public void update(int x, int delta) {\n        while (x <= n) {\n            c[x] += delta;\n            x += x & -x;\n        }\n    }\n\n    public int query(int x) {\n        int s = 0;\n        while (x > 0) {\n            s += c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\n\nclass Solution {\n    public int minOperations(int[] nums, int[] locked, int k) {\n        int n = nums.length;\n        BinaryIndexedTree bit = new BinaryIndexedTree(n);\n        int inv = 0;\n        for (int i = n - 1; i >= 0; --i) {\n            inv += bit.query(nums[i] - 1);\n            bit.update(nums[i], 1);\n        }\n\n        int cnt = 0, mx = 0, j = 0;\n        for (int i = 0; i < n; ++i) {\n            mx = Math.max(mx, nums[i]);\n            if (mx == i + 1) {\n                if (i > j) {\n                    for (int p = j; p <= i; ++p) {\n                        cnt += locked[p];\n                    }\n                }\n                j = i + 1;\n            }\n        }\n\n        return cnt > k ? -1 : cnt + inv;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class BinaryIndexedTree {\n    int n;\n    vector<int> c;\n\npublic:\n    BinaryIndexedTree(int n)\n        : n(n)\n        , c(n + 1) {}\n\n    void update(int x, int delta) {\n        while (x <= n) {\n            c[x] += delta;\n            x += x & -x;\n        }\n    }\n\n    int query(int x) {\n        int s = 0;\n        while (x > 0) {\n            s += c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n};\n\nclass Solution {\npublic:\n    int minOperations(vector<int>& nums, vector<int>& locked, int k) {\n        int n = nums.size();\n        BinaryIndexedTree bit(n);\n        int inv = 0;\n        for (int i = n - 1; i >= 0; --i) {\n            inv += bit.query(nums[i] - 1);\n            bit.update(nums[i], 1);\n        }\n\n        int cnt = 0, mx = 0, j = 0;\n        for (int i = 0; i < n; ++i) {\n            mx = max(mx, nums[i]);\n            if (mx == i + 1) {\n                if (i > j) {\n                    for (int p = j; p <= i; ++p) {\n                        cnt += locked[p];\n                    }\n                }\n                j = i + 1;\n            }\n        }\n\n        return cnt > k ? -1 : cnt + inv;\n    }\n};"
+  },
+  "go": {
+   "solution": "type BinaryIndexedTree struct {\n\tn int\n\tc []int\n}\n\nfunc NewBinaryIndexedTree(n int) *BinaryIndexedTree {\n\treturn &BinaryIndexedTree{\n\t\tn: n,\n\t\tc: make([]int, n+1),\n\t}\n}\n\nfunc (bit *BinaryIndexedTree) update(x int, delta int) {\n\tfor x <= bit.n {\n\t\tbit.c[x] += delta\n\t\tx += x & -x\n\t}\n}\n\nfunc (bit *BinaryIndexedTree) query(x int) int {\n\ts := 0\n\tfor x > 0 {\n\t\ts += bit.c[x]\n\t\tx -= x & -x\n\t}\n\treturn s\n}\n\nfunc minOperations(nums []int, locked []int, k int) int {\n\tn := len(nums)\n\tbit := NewBinaryIndexedTree(n)\n\tinv := 0\n\tfor i := n - 1; i >= 0; i-- {\n\t\tinv += bit.query(nums[i] - 1)\n\t\tbit.update(nums[i], 1)\n\t}\n\n\tcnt, mx, j := 0, 0, 0\n\tfor i, x := range nums {\n\t\tmx = max(mx, x)\n\t\tif mx == i+1 {\n\t\t\tif i > j {\n\t\t\t\tfor p := j; p <= i; p++ {\n\t\t\t\t\tcnt += locked[p]\n\t\t\t\t}\n\t\t\t}\n\t\t\tj = i + 1\n\t\t}\n\t}\n\n\tif cnt > k {\n\t\treturn -1\n\t}\n\treturn cnt + inv\n}"
+  },
+  "typescript": {
+   "solution": "class BinaryIndexedTree {\n    private n: number;\n    private c: number[];\n\n    constructor(n: number) {\n        this.n = n;\n        this.c = new Array(n + 1).fill(0);\n    }\n\n    update(x: number, delta: number): void {\n        while (x <= this.n) {\n            this.c[x] += delta;\n            x += x & -x;\n        }\n    }\n\n    query(x: number): number {\n        let s = 0;\n        while (x > 0) {\n            s += this.c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\n\nfunction minOperations(nums: number[], locked: number[], k: number): number {\n    const n = nums.length;\n    const bit = new BinaryIndexedTree(n);\n    let inv = 0;\n    for (let i = n - 1; i >= 0; --i) {\n        inv += bit.query(nums[i] - 1);\n        bit.update(nums[i], 1);\n    }\n\n    let [cnt, mx, j] = [0, 0, 0];\n    for (let i = 0; i < n; ++i) {\n        mx = Math.max(mx, nums[i]);\n        if (mx === i + 1) {\n            if (i > j) {\n                for (let p = j; p <= i; ++p) {\n                    cnt += locked[p];\n                }\n            }\n            j = i + 1;\n        }\n    }\n\n    return cnt > k ? -1 : cnt + inv;\n}"
+  },
+  "rust": {
+   "solution": "struct BinaryIndexedTree {\n    n: usize,\n    c: Vec<i32>,\n}\n\nimpl BinaryIndexedTree {\n    fn new(n: usize) -> Self {\n        Self { n, c: vec![0; n + 1] }\n    }\n\n    fn update(&mut self, x: usize, delta: i32) {\n        let mut x = x;\n        while x <= self.n {\n            self.c[x] += delta;\n            x += x & (!x + 1);\n        }\n    }\n\n    fn query(&self, x: usize) -> i32 {\n        let mut x = x;\n        let mut s = 0;\n        while x > 0 {\n            s += self.c[x];\n            x -= x & (!x + 1);\n        }\n        s\n    }\n}\n\nimpl Solution {\n    pub fn min_operations(nums: Vec<i32>, locked: Vec<i32>, k: i32) -> i32 {\n        let n = nums.len();\n        let mut bit = BinaryIndexedTree::new(n);\n        let mut inv = 0;\n\n        for i in (0..n).rev() {\n            inv += bit.query((nums[i] - 1) as usize);\n            bit.update(nums[i] as usize, 1);\n        }\n\n        let mut cnt = 0;\n        let mut mx = 0;\n        let mut j = 0usize;\n\n        for i in 0..n {\n            mx = mx.max(nums[i]);\n            if mx == (i + 1) as i32 {\n                if i > j {\n                    for p in j..=i {\n                        cnt += locked[p];\n                    }\n                }\n                j = i + 1;\n            }\n        }\n\n        if cnt > k {\n            -1\n        } else {\n            cnt + inv\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minOperations($nums, $locked, $k) {\n    $n = count($nums);\n\n    $bit = array_fill(0, $n + 1, 0);\n\n    $inv = 0;\n    for ($i = $n - 1; $i >= 0; --$i) {\n        $x = $nums[$i] - 1;\n        while ($x > 0) {\n            $inv += $bit[$x];\n            $x -= $x & -$x;\n        }\n\n        $x = $nums[$i];\n        while ($x <= $n) {\n            $bit[$x] += 1;\n            $x += $x & -$x;\n        }\n    }\n\n    $cnt = 0;\n    $mx = 0;\n    $j = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($nums[$i] > $mx) {\n            $mx = $nums[$i];\n        }\n        if ($mx == $i + 1) {\n            if ($i > $j) {\n                for ($p = $j; $p <= $i; ++$p) {\n                    $cnt += $locked[$p];\n                }\n            }\n            $j = $i + 1;\n        }\n    }\n\n    return $cnt > $k ? -1 : $cnt + $inv;\n}"
+  },
+  "ruby": {
+   "solution": "def min_operations(nums, locked, k)\n  n = nums.length\n  c = Array.new(n + 1, 0)\n\n  update = lambda do |x, delta|\n    while x <= n\n      c[x] += delta\n      x += x & -x\n    end\n  end\n\n  query = lambda do |x|\n    s = 0\n    while x > 0\n      s += c[x]\n      x -= x & -x\n    end\n    s\n  end\n\n  inv = 0\n  (n - 1).downto(0) do |i|\n    inv += query.call(nums[i] - 1)\n    update.call(nums[i], 1)\n  end\n\n  cnt = 0\n  mx = 0\n  j = 0\n  nums.each_with_index do |x, i|\n    mx = [mx, x].max\n    if mx == i + 1\n      if i > j\n        (j..i).each do |p|\n          cnt += locked[p]\n        end\n      end\n      j = i + 1\n    end\n  end\n\n  cnt > k ? -1 : cnt + inv\nend"
+  },
+  "javascript": {
+   "solution": "class BinaryIndexedTree {\n    constructor(n) {\n        this.n = n;\n        this.c = new Array(n + 1).fill(0);\n    }\n    update(x, delta) {\n        while (x <= this.n) {\n            this.c[x] += delta;\n            x += x & -x;\n        }\n    }\n    query(x) {\n        let s = 0;\n        while (x > 0) {\n            s += this.c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\nfunction minOperations(nums, locked, k) {\n    const n = nums.length;\n    const bit = new BinaryIndexedTree(n);\n    let inv = 0;\n    for (let i = n - 1; i >= 0; --i) {\n        inv += bit.query(nums[i] - 1);\n        bit.update(nums[i], 1);\n    }\n    let [cnt, mx, j] = [0, 0, 0];\n    for (let i = 0; i < n; ++i) {\n        mx = Math.max(mx, nums[i]);\n        if (mx === i + 1) {\n            if (i > j) {\n                for (let p = j; p <= i; ++p) {\n                    cnt += locked[p];\n                }\n            }\n            j = i + 1;\n        }\n    }\n    return cnt > k ? -1 : cnt + inv;\n}"
+  },
+  "c": {
+   "solution": "static void bitUpdate(int* c, int n, int x, int delta) {\n    while (x <= n) {\n        c[x] += delta;\n        x += x & -x;\n    }\n}\n\nstatic int bitQuery(const int* c, int x) {\n    int s = 0;\n    while (x > 0) {\n        s += c[x];\n        x -= x & -x;\n    }\n    return s;\n}\n\nint minOperations(int* nums, int numsSize, int* locked, int lockedSize, int k) {\n    int n = numsSize;\n    int* c = (int*)calloc((size_t)(n + 1), sizeof(int));\n    long long inv = 0;\n\n    for (int i = n - 1; i >= 0; --i) {\n        inv += bitQuery(c, nums[i] - 1);\n        bitUpdate(c, n, nums[i], 1);\n    }\n    free(c);\n\n    long long cnt = 0;\n    int mx = 0;\n    int j = 0;\n    for (int i = 0; i < n; ++i) {\n        if (nums[i] > mx) {\n            mx = nums[i];\n        }\n        if (mx == i + 1) {\n            if (i > j) {\n                for (int p = j; p <= i; ++p) {\n                    cnt += locked[p];\n                }\n            }\n            j = i + 1;\n        }\n    }\n\n    if (cnt > k) {\n        return -1;\n    }\n    return (int)(cnt + inv);\n}"
+  },
+  "swift": {
+   "solution": "class BinaryIndexedTree {\n    private let n: Int\n    private var c: [Int]\n\n    init(_ n: Int) {\n        self.n = n\n        self.c = [Int](repeating: 0, count: n + 1)\n    }\n\n    func update(_ x: Int, _ delta: Int) {\n        var x = x\n        while x <= n {\n            c[x] += delta\n            x += x & -x\n        }\n    }\n\n    func query(_ x: Int) -> Int {\n        var x = x\n        var s = 0\n        while x > 0 {\n            s += c[x]\n            x -= x & -x\n        }\n        return s\n    }\n}\n\nclass Solution {\n    func minOperations(nums: [Int], locked: [Int], k: Int) -> Int {\n        let n = nums.count\n        let bit = BinaryIndexedTree(n)\n        var inv = 0\n        for i in stride(from: n - 1, through: 0, by: -1) {\n            inv += bit.query(nums[i] - 1)\n            bit.update(nums[i], 1)\n        }\n\n        var cnt = 0, mx = 0, j = 0\n        for i in 0..<n {\n            mx = max(mx, nums[i])\n            if mx == i + 1 {\n                if i > j {\n                    for p in j...i {\n                        cnt += locked[p]\n                    }\n                }\n                j = i + 1\n            }\n        }\n\n        return cnt > k ? -1 : cnt + inv\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class BinaryIndexedTree(private val n: Int) {\n    private val c = IntArray(n + 1)\n\n    fun update(x: Int, delta: Int) {\n        var idx = x\n        while (idx <= n) {\n            c[idx] += delta\n            idx += idx and (-idx)\n        }\n    }\n\n    fun query(x: Int): Int {\n        var s = 0\n        var idx = x\n        while (idx > 0) {\n            s += c[idx]\n            idx -= idx and (-idx)\n        }\n        return s\n    }\n}\n\nclass Solution {\n    fun minOperations(nums: List<Int>, locked: List<Int>, k: Int): Int {\n        val n = nums.size\n        val bit = BinaryIndexedTree(n)\n        var inv = 0\n        for (i in n - 1 downTo 0) {\n            inv += bit.query(nums[i] - 1)\n            bit.update(nums[i], 1)\n        }\n\n        var cnt = 0\n        var mx = 0\n        var j = 0\n        for (i in 0 until n) {\n            mx = maxOf(mx, nums[i])\n            if (mx == i + 1) {\n                if (i > j) {\n                    for (p in j..i) {\n                        cnt += locked[p]\n                    }\n                }\n                j = i + 1\n            }\n        }\n\n        if (cnt > k) return -1 else cnt + inv\n    }\n}"
+  }
+ },
+ "tags": [],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-operations-to-sort-with-locked-indices",
+ "premium": false,
+ "constraints": [
+  "1 <= n == nums.length == locked.length <= 2000",
+  "1 <= nums[i] <= n",
+  "0 <= locked[i] <= 1",
+  "nums is a permutation of the integers in the range [1, n].",
+  "0 <= k <= n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

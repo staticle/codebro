@@ -1,0 +1,707 @@
+{
+ "id": 218,
+ "slug": "the-skyline-problem",
+ "title": "The Skyline Problem",
+ "group": "leetcode",
+ "companies": [
+  "Yelp",
+  "X",
+  "Zomato",
+  "Siemens",
+  "Microsoft",
+  "Goldman Sachs",
+  "Meta",
+  "Google",
+  "Apple",
+  "Amazon",
+  "Uber",
+  "Bloomberg"
+ ],
+ "difficulty": "Hard",
+ "description": "A city's **skyline** is the outer contour of the silhouette formed by all the buildings in that city when viewed from a distance. Given the locations and heights of all the buildings, return *the **skyline** formed by these buildings collectively*.\n\nThe geometric information of each building is given in the array `buildings` where `buildings[i] = [left_i, right_i, height_i]`:\n\n- `left_i` is the x coordinate of the left edge of the `i^th` building.\n- `right_i` is the x coordinate of the right edge of the `i^th` building.\n- `height_i` is the height of the `i^th` building.\n\nYou may assume all buildings are perfect rectangles grounded on an absolutely flat surface at height `0`.\n\nThe **skyline** should be represented as a list of \"key points\" ** sorted by their x-coordinate** in the form `[[x_1,y_1],[x_2,y_2],...]`. Each key point is the left endpoint of some horizontal segment in the skyline except the last point in the list, which always has a y-coordinate `0` and is used to mark the skyline's termination where the rightmost building ends. Any ground between the leftmost and rightmost buildings should be part of the skyline's contour.\n\n**Note:** There must be no consecutive horizontal lines of equal height in the output skyline. For instance, `[...,[2 3],[4 5],[7 5],[11 5],[12 7],...]` is not acceptable; the three lines of height 5 should be merged into one in the final output as such: `[...,[2 3],[4 5],[12 7],...]`\n\n![](https://assets.leetcode.com/uploads/2020/12/01/merged.jpg)\n\n**Constraints:**\n\n- `1 <= buildings.length <= 10^4`\n- `0 <= left_i < right_i <= 2^31 - 1`\n- `1 <= height_i <= 2^31 - 1`\n- `buildings` is sorted by `left_i` in non-decreasing order.",
+ "examples": [
+  {
+   "input": "buildings = [[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]",
+   "output": "[[2,10],[3,15],[7,12],[12,0],[15,10],[20,8],[24,0]]",
+   "explanation": "Figure A shows the buildings of the input. Figure B shows the skyline formed by those buildings. The red points in figure B represent the key points in the output list."
+  },
+  {
+   "input": "buildings = [[0,2,3],[2,5,3]]",
+   "output": "[[0,3],[5,0]]"
+  }
+ ],
+ "functionName": "getSkyline",
+ "params": [
+  {
+   "name": "buildings",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[list[int]]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "buildings": "[[2,9,10],[3,7,15],[5,12,12],[15,20,10],[19,24,8]]"
+   },
+   "expected": "[[2, 10], [3, 15], [7, 12], [12, 0], [15, 10], [20, 8], [24, 0]]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "buildings": "[[0,2,3],[2,5,3]]"
+   },
+   "expected": "[[0, 3], [5, 0]]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "buildings": "[[100,100,-100]]"
+   },
+   "expected": "[[100, 0]]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "buildings": "[[-82,45,16],[-67,-68,9],[-66,5,-85]]"
+   },
+   "expected": "[[-82, 16], [45, 0]]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "buildings": "[[-28,-43,94,14]]"
+   },
+   "expected": "[[-43, 0]]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "buildings": "[[95,45,72,-96],[57,-47,-80,68],[-72,-77,-52,-23],[-99,71,25,-83]]"
+   },
+   "expected": "[[-99, 0]]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "buildings": "[[-100,-100,-100],[-100,-100,100],[100,-100,100],[-100,100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "buildings": "[[22,72,96,96]]"
+   },
+   "expected": "[[22, 96], [72, 0]]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "buildings": "[[48,19,-25,-84]]"
+   },
+   "expected": "[[19, 0]]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "buildings": "[[-100,100,-100],[100,100,100],[-100,-100,100],[-100,-100,100]]"
+   },
+   "expected": "[[-100, -100], [100, 0]]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "buildings": "[[19,53,-85],[-14,-1,31],[73,-52,-11]]"
+   },
+   "expected": "[[-52, 0], [19, -85], [53, 0]]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "buildings": "[[-65,-71,-16]]"
+   },
+   "expected": "[[-71, 0]]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "buildings": "[[12,37,27],[-1,-96,75],[9,-11,-46]]"
+   },
+   "expected": "[[-96, 0], [12, 27], [37, 0]]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "buildings": "[[1,87,0],[83,75,-90]]"
+   },
+   "expected": "[[1, 0]]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "buildings": "[[97,-34,-83,-68],[-37,-11,-49,89]]"
+   },
+   "expected": "[[-37, 0]]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "buildings": "[[-54,-77,-35]]"
+   },
+   "expected": "[[-77, 0]]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "buildings": "[[-31,90,-82]]"
+   },
+   "expected": "[[-31, -82], [90, 0]]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "buildings": "[[-100,100,-100,-100]]"
+   },
+   "expected": "[[-100, -100], [100, 0]]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "buildings": "[[-20,48,86,90],[-34,-88,87,-55],[-15,82,0,-20]]"
+   },
+   "expected": "[[-88, 0], [-20, 86], [48, 0]]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "buildings": "[[-49,78,-32],[7,9,-18],[97,-96,83],[28,-73,56]]"
+   },
+   "expected": "[[-96, 0], [-49, -32], [7, -18], [9, -32], [78, 0]]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "buildings": "[[63,-59,94],[71,-94,-92]]"
+   },
+   "expected": "[[-94, 0]]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "buildings": "[[34,71,16],[-63,79,86]]"
+   },
+   "expected": "[[-63, 0], [34, 86], [79, 0]]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "buildings": "[[100,-100,-100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "buildings": "[[16,81,25,55],[35,71,-75,10],[97,-37,-56,80],[-6,55,31,-94]]"
+   },
+   "expected": "[[-37, 0], [16, 25], [81, 0]]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "buildings": "[[-18,-33,-25],[-10,-78,20],[55,44,45],[18,53,-23]]"
+   },
+   "expected": "[[-78, 0]]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "buildings": "[[90,80,35],[-68,-3,76],[40,89,90],[49,-100,-92]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "buildings": "[[-100,95,64],[73,-97,-76],[-26,-10,-52],[0,-33,88]]"
+   },
+   "expected": "[[-100, 64], [95, 0]]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "buildings": "[[41,87,47,-28],[90,-43,-53,-8],[-91,79,-32,-21]]"
+   },
+   "expected": "[[-91, 0], [41, 47], [87, 0]]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "buildings": "[[59,-82,70,-91],[72,70,58,-54],[64,18,-4,35]]"
+   },
+   "expected": "[[-82, 0]]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "buildings": "[[42,-62,86]]"
+   },
+   "expected": "[[-62, 0]]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "buildings": "[[-60,-84,-63]]"
+   },
+   "expected": "[[-84, 0]]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "buildings": "[[7,-35,-31],[-93,-26,26]]"
+   },
+   "expected": "[[-93, 0]]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "buildings": "[[-74,-11,79,72]]"
+   },
+   "expected": "[[-74, 79], [-11, 0]]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "buildings": "[[100,100,-100,-100],[-100,-100,-100,-100],[100,-100,100,-100],[-100,100,-100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "buildings": "[[76,17,95]]"
+   },
+   "expected": "[[17, 0]]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "buildings": "[[-43,76,1],[-60,93,-19],[-74,-16,24],[5,50,-10]]"
+   },
+   "expected": "[[-74, 0], [-43, 24], [-16, 1], [76, -19], [93, 0]]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "buildings": "[[-100,-100,100],[-100,-100,-100],[-100,-100,-100],[100,100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "buildings": "[[3,-18,-69,75]]"
+   },
+   "expected": "[[-18, 0]]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "buildings": "[[-71,20,-71,77],[-48,44,-60,-43],[-12,27,-64,-44]]"
+   },
+   "expected": "[[-71, -71], [-48, -60], [44, 0]]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "buildings": "[[44,44,53],[17,-21,-27]]"
+   },
+   "expected": "[[-21, 0]]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "buildings": "[[-77,-8,100],[3,53,-62],[86,-12,-97]]"
+   },
+   "expected": "[[-77, 100], [-8, 0], [3, -62], [53, 0]]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "buildings": "[[-57,45,-12,-67],[70,-44,-55,90],[72,-28,72,-48],[100,-97,66,-40]]"
+   },
+   "expected": "[[-97, 0], [-57, -12], [45, 0]]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "buildings": "[[87,99,-61],[5,-21,66],[-92,-74,-97]]"
+   },
+   "expected": "[[-92, 0], [87, -61], [99, 0]]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "buildings": "[[-100,-100,100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "buildings": "[[-98,-63,-47,-58],[98,-27,-36,-7],[-94,-53,-2,-19]]"
+   },
+   "expected": "[[-98, -47], [-63, 0]]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "buildings": "[[46,21,-72],[-72,-86,23]]"
+   },
+   "expected": "[[-86, 0]]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "buildings": "[[94,-74,-17,-92]]"
+   },
+   "expected": "[[-74, 0]]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "buildings": "[[-69,6,26,-71]]"
+   },
+   "expected": "[[-69, 26], [6, 0]]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "buildings": "[[34,-12,-11],[58,-46,-21],[-26,43,-39]]"
+   },
+   "expected": "[[-46, 0]]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "buildings": "[[-100,100,100]]"
+   },
+   "expected": "[[-100, 100], [100, 0]]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "buildings": "[[96,28,-51,-95],[43,-23,-37,79]]"
+   },
+   "expected": "[[-23, 0]]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "buildings": "[[100,-100,-100],[-100,-100,100],[100,100,-100],[100,-100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "buildings": "[[-96,96,75,39],[-4,-7,-95,-41],[-89,0,-6,-32]]"
+   },
+   "expected": "[[-96, 75], [96, 0]]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "buildings": "[[-34,80,66],[86,-42,69]]"
+   },
+   "expected": "[[-42, 0], [-34, 66], [80, 0]]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "buildings": "[[30,-31,40,42],[33,-49,72,-38],[23,-88,64,-83]]"
+   },
+   "expected": "[[-88, 0]]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "buildings": "[[41,55,94,5],[-96,9,23,-16],[-97,-14,-82,-4],[-9,-52,-41,-79]]"
+   },
+   "expected": "[[-97, 0], [41, 94], [55, 0]]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "buildings": "[[-44,91,-54]]"
+   },
+   "expected": "[[-44, -54], [91, 0]]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "buildings": "[[25,-93,96,85],[99,-61,39,62]]"
+   },
+   "expected": "[[-93, 0]]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "buildings": "[[-100,-100,-100,100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "buildings": "[[-95,-35,-7],[-62,-27,4]]"
+   },
+   "expected": "[[-95, -7], [-62, 4], [-27, 0]]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "buildings": "[[-65,-33,-74,-17],[-20,-2,79,-82],[35,68,-9,-73]]"
+   },
+   "expected": "[[-65, -74], [-33, 0], [-20, 79], [-2, 0], [35, -9], [68, 0]]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "buildings": "[[-78,-36,-93,-8],[-10,-37,-14,-19]]"
+   },
+   "expected": "[[-78, -93], [-36, 0]]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "buildings": "[[-59,-10,61],[68,96,-20],[89,42,-22],[58,-3,17]]"
+   },
+   "expected": "[[-59, 61], [-10, 0], [68, -20], [96, 0]]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "buildings": "[[100,-100,-100],[-100,100,-100],[100,-100,100],[100,100,100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "buildings": "[[-100,-14,50,24],[-30,-23,-96,72],[83,28,-34,80]]"
+   },
+   "expected": "[[-100, 50], [-14, 0]]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "buildings": "[[76,-64,-25],[-35,-70,-73],[-67,-41,39],[76,36,93]]"
+   },
+   "expected": "[[-70, 0]]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "buildings": "[[49,-12,27],[-34,37,10]]"
+   },
+   "expected": "[[-34, 0]]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "buildings": "[[29,78,1]]"
+   },
+   "expected": "[[29, 1], [78, 0]]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "buildings": "[[89,14,-39],[54,-29,-6],[88,-24,-61],[21,-56,0]]"
+   },
+   "expected": "[[-56, 0]]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "buildings": "[[62,91,37,-54],[98,79,-46,41],[50,-54,-24,9]]"
+   },
+   "expected": "[[-54, 0], [62, 37], [91, 0]]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "buildings": "[[-36,-15,-32],[-38,40,-57],[64,-49,-75],[43,-30,-94]]"
+   },
+   "expected": "[[-49, 0], [-36, -32], [-15, -57], [40, 0]]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "buildings": "[[65,-58,-99],[-33,56,-35],[-26,8,53],[15,47,-80]]"
+   },
+   "expected": "[[-58, 0]]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "buildings": "[[-100,-100,100,-100],[100,-100,-100,100],[-100,100,100,100],[100,-100,100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "buildings": "[[43,-71,3,38]]"
+   },
+   "expected": "[[-71, 0]]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "buildings": "[[-58,38,52,-50],[-33,-94,43,-75],[5,-26,-60,40],[64,-77,55,-35]]"
+   },
+   "expected": "[[-94, 0], [-58, 52], [38, 0]]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "buildings": "[[-79,-78,-12,-25],[-20,-78,-11,57],[86,-40,-85,-52]]"
+   },
+   "expected": "[[-79, -12], [-78, 0]]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "buildings": "[[-14,64,51,-35]]"
+   },
+   "expected": "[[-14, 51], [64, 0]]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "buildings": "[[39,67,-75,-51],[-33,-61,-59,-69],[10,-92,-47,-7]]"
+   },
+   "expected": "[[-92, 0], [39, -75], [67, 0]]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "buildings": "[[98,-25,91]]"
+   },
+   "expected": "[[-25, 0]]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "buildings": "[[-100,100,-100]]"
+   },
+   "expected": "[[-100, -100], [100, 0]]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "buildings": "[[-75,53,51,-10]]"
+   },
+   "expected": "[[-75, 51], [53, 0]]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "buildings": "[[12,18,83,-24],[4,-14,-91,60]]"
+   },
+   "expected": "[[-14, 0], [12, 83], [18, 0]]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "buildings": "[[100,100,100,-100]]"
+   },
+   "expected": "[[100, 0]]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "buildings": "[[-26,96,-22],[-24,43,-25],[27,69,-53]]"
+   },
+   "expected": "[[-26, -22], [96, 0]]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "buildings": "[[95,-34,67,41],[-86,26,-3,54]]"
+   },
+   "expected": "[[-86, 0]]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "buildings": "[[16,-39,-81,10],[78,-31,-94,61],[-4,-10,51,67]]"
+   },
+   "expected": "[[-39, 0]]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "buildings": "[[-100,-100,100,100],[100,-100,-100,-100],[100,100,-100,100],[100,100,100,-100]]"
+   },
+   "expected": "[[-100, 0]]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "buildings": "[[4,0,-76],[87,84,43],[81,-69,-93]]"
+   },
+   "expected": "[[-69, 0]]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "from queue import PriorityQueue\n\n\nclass Solution:\n    def get_skyline(self, buildings: list[list[int]]) -> list[list[int]]:\n        skys, lines, pq = [], [], PriorityQueue()\n        for build in buildings:\n            lines.extend([build[0], build[1]])\n        lines.sort()\n        city, n = 0, len(buildings)\n        for line in lines:\n            while city < n and buildings[city][0] <= line:\n                pq.put([-buildings[city][2], buildings[city][0], buildings[city][1]])\n                city += 1\n            while not pq.empty() and pq.queue[0][2] <= line:\n                pq.get()\n            high = 0\n            if not pq.empty():\n                high = -pq.queue[0][0]\n            if len(skys) > 0 and skys[-1][1] == high:\n                continue\n            skys.append([line, high])\n        return skys"
+  },
+  "python": {
+   "solution": "from queue import PriorityQueue\n\n\nclass Solution:\n    def get_skyline(self, buildings: list[list[int]]) -> list[list[int]]:\n        skys, lines, pq = [], [], PriorityQueue()\n        for build in buildings:\n            lines.extend([build[0], build[1]])\n        lines.sort()\n        city, n = 0, len(buildings)\n        for line in lines:\n            while city < n and buildings[city][0] <= line:\n                pq.put([-buildings[city][2], buildings[city][0], buildings[city][1]])\n                city += 1\n            while not pq.empty() and pq.queue[0][2] <= line:\n                pq.get()\n            high = 0\n            if not pq.empty():\n                high = -pq.queue[0][0]\n            if len(skys) > 0 and skys[-1][1] == high:\n                continue\n            skys.append([line, high])\n        return skys"
+  },
+  "php": {
+   "solution": "<?php\nfunction getSkyline($buildings): array {\n    $lines = array();\n    foreach ($buildings as $v) {\n        $lines[] = $v[0];\n        $lines[] = $v[1];\n    }\n    sort($lines);\n\n    // Max-heap of [height, right].\n    $heap = array();\n    $before = function (array $a, array $b): bool {\n        if ($a[0] !== $b[0]) {\n            return $a[0] > $b[0];\n        }\n        return $a[1] > $b[1];\n    };\n    $push = function (array $item) use (&$heap, $before): void {\n        $heap[] = $item;\n        $i = count($heap) - 1;\n        while ($i > 0) {\n            $parent = intdiv($i - 1, 2);\n            if (!$before($heap[$i], $heap[$parent])) {\n                break;\n            }\n            $swap = $heap[$i];\n            $heap[$i] = $heap[$parent];\n            $heap[$parent] = $swap;\n            $i = $parent;\n        }\n    };\n    $pop = function () use (&$heap, $before): void {\n        $last = array_pop($heap);\n        if (count($heap) === 0) {\n            return;\n        }\n        $heap[0] = $last;\n        $count = count($heap);\n        $i = 0;\n        while (true) {\n            $left = $i * 2 + 1;\n            $right = $left + 1;\n            $best = $i;\n            if ($left < $count && $before($heap[$left], $heap[$best])) {\n                $best = $left;\n            }\n            if ($right < $count && $before($heap[$right], $heap[$best])) {\n                $best = $right;\n            }\n            if ($best === $i) {\n                break;\n            }\n            $swap = $heap[$i];\n            $heap[$i] = $heap[$best];\n            $heap[$best] = $swap;\n            $i = $best;\n        }\n    };\n\n    $skys = array();\n    $city = 0;\n    $n = count($buildings);\n    foreach ($lines as $line) {\n        while ($city < $n && $buildings[$city][0] <= $line && $buildings[$city][1] > $line) {\n            $push(array($buildings[$city][2], $buildings[$city][1]));\n            $city++;\n        }\n        while (count($heap) > 0 && $heap[0][1] <= $line) {\n            $pop();\n        }\n        $high = count($heap) === 0 ? 0 : $heap[0][0];\n        $last = count($skys) - 1;\n        if ($last >= 0 && $skys[$last][1] === $high) {\n            continue;\n        }\n        $skys[] = array($line, $high);\n    }\n    return $skys;\n}"
+  },
+  "ruby": {
+   "solution": "def get_skyline(buildings)\n  lines = []\n  buildings.each do |b|\n    lines << b[0]\n    lines << b[1]\n  end\n  lines.sort!\n\n  pq = []\n  skys = []\n  city = 0\n  n = buildings.length\n\n  lines.each do |line|\n    while city < n && buildings[city][0] <= line && buildings[city][1] > line\n      pq << [buildings[city][2], buildings[city][1]]\n      city += 1\n    end\n\n    pq.sort_by! { |h, right| [-h, right] }\n    while !pq.empty? && pq[0][1] <= line\n      pq.shift\n    end\n\n    high = pq.empty? ? 0 : pq[0][0]\n    next if !skys.empty? && skys[-1][1] == high\n\n    skys << [line, high]\n  end\n\n  skys\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[][] getSkyline(int[][] buildings) {\n        List<Integer> lines = new ArrayList<>();\n        for (int[] v : buildings) {\n            lines.add(v[0]);\n            lines.add(v[1]);\n        }\n        Collections.sort(lines);\n        PriorityQueue<int[]> pq = new PriorityQueue<>(\n            (a, b) -> a[0] == b[0] ? Integer.compare(b[1], a[1]) : Integer.compare(b[0], a[0]));\n        List<int[]> skys = new ArrayList<>();\n        int city = 0, n = buildings.length;\n        for (int line : lines) {\n            while (city < n && buildings[city][0] <= line && buildings[city][1] > line) {\n                pq.offer(new int[] {buildings[city][2], buildings[city][1]});\n                ++city;\n            }\n            while (!pq.isEmpty() && pq.peek()[1] <= line) {\n                pq.poll();\n            }\n            int high = pq.isEmpty() ? 0 : pq.peek()[0];\n            if (!skys.isEmpty() && skys.get(skys.size() - 1)[1] == high) {\n                continue;\n            }\n            skys.add(new int[] {line, high});\n        }\n        return skys.toArray(new int[skys.size()][]);\n    }\n}"
+  },
+  "javascript": {
+   "solution": "var getSkyline = function(buildings) {\n    const lines = [];\n    for (const v of buildings) {\n        lines.push(v[0]);\n        lines.push(v[1]);\n    }\n    lines.sort((a, b) => a - b);\n    // Max-heap of [height, right].\n    const heap = [];\n    const before = (a, b) => (a[0] !== b[0] ? a[0] > b[0] : a[1] > b[1]);\n    const push = (item) => {\n        heap.push(item);\n        let i = heap.length - 1;\n        while (i > 0) {\n            const parent = (i - 1) >> 1;\n            if (!before(heap[i], heap[parent])) {\n                break;\n            }\n            [heap[i], heap[parent]] = [heap[parent], heap[i]];\n            i = parent;\n        }\n    };\n    const pop = () => {\n        const last = heap.pop();\n        if (heap.length === 0) {\n            return;\n        }\n        heap[0] = last;\n        const count = heap.length;\n        let i = 0;\n        for (;;) {\n            const left = i * 2 + 1;\n            const right = left + 1;\n            let best = i;\n            if (left < count && before(heap[left], heap[best])) {\n                best = left;\n            }\n            if (right < count && before(heap[right], heap[best])) {\n                best = right;\n            }\n            if (best === i) {\n                break;\n            }\n            [heap[i], heap[best]] = [heap[best], heap[i]];\n            i = best;\n        }\n    };\n    const skys = [];\n    let city = 0;\n    const n = buildings.length;\n    for (const line of lines) {\n        while (city < n && buildings[city][0] <= line && buildings[city][1] > line) {\n            push([buildings[city][2], buildings[city][1]]);\n            ++city;\n        }\n        while (heap.length > 0 && heap[0][1] <= line) {\n            pop();\n        }\n        const high = heap.length === 0 ? 0 : heap[0][0];\n        if (skys.length > 0 && skys[skys.length - 1][1] === high) {\n            continue;\n        }\n        skys.push([line, high]);\n    }\n    return skys;\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] GetSkyline(int[][] buildings) {\n        var lines = new List<int>();\n        foreach (var v in buildings) {\n            lines.Add(v[0]);\n            lines.Add(v[1]);\n        }\n        lines.Sort();\n        // Min-heap on the negated height, so the tallest building is on top.\n        var pq = new PriorityQueue<int[], int>();\n        var skys = new List<int[]>();\n        int city = 0, n = buildings.Length;\n        foreach (int line in lines) {\n            while (city < n && buildings[city][0] <= line && buildings[city][1] > line) {\n                pq.Enqueue(new int[] {buildings[city][2], buildings[city][1]}, -buildings[city][2]);\n                ++city;\n            }\n            while (pq.Count > 0 && pq.Peek()[1] <= line) {\n                pq.Dequeue();\n            }\n            int high = pq.Count == 0 ? 0 : pq.Peek()[0];\n            if (skys.Count > 0 && skys[skys.Count - 1][1] == high) {\n                continue;\n            }\n            skys.Add(new int[] {line, high});\n        }\n        return skys.ToArray();\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func getSkyline(buildings: [[Int]]) -> [[Int]] {\n        var lines: [Int] = []\n        for b in buildings {\n            lines.append(b[0])\n            lines.append(b[1])\n        }\n        lines.sort()\n\n        // Max-heap using a simple array-based approach\n        // Each element: (height, right)\n        var pq: [(Int, Int)] = []\n\n        func push(_ item: (Int, Int)) {\n            pq.append(item)\n            var i = pq.count - 1\n            while i > 0 {\n                let parent = (i - 1) / 2\n                if pq[i].0 > pq[parent].0 {\n                    pq.swapAt(i, parent)\n                    i = parent\n                } else {\n                    break\n                }\n            }\n        }\n\n        func pop() {\n            pq[0] = pq[pq.count - 1]\n            pq.removeLast()\n            var i = 0\n            let n = pq.count\n            while true {\n                var largest = i\n                let l = 2 * i + 1\n                let r = 2 * i + 2\n                if l < n && pq[l].0 > pq[largest].0 {\n                    largest = l\n                }\n                if r < n && pq[r].0 > pq[largest].0 {\n                    largest = r\n                }\n                if largest != i {\n                    pq.swapAt(i, largest)\n                    i = largest\n                } else {\n                    break\n                }\n            }\n        }\n\n        var skys: [[Int]] = []\n        var city = 0\n        let n = buildings.count\n\n        for line in lines {\n            while city < n && buildings[city][0] <= line && buildings[city][1] > line {\n                push((buildings[city][2], buildings[city][1]))\n                city += 1\n            }\n            while !pq.isEmpty && pq[0].1 <= line {\n                pop()\n            }\n            let high = pq.isEmpty ? 0 : pq[0].0\n            if !skys.isEmpty && skys[skys.count - 1][1] == high {\n                continue\n            }\n            skys.append([line, high])\n        }\n\n        return skys\n    }\n}"
+  }
+ },
+ "tags": [
+  "Binary Indexed Tree",
+  "Segment Tree",
+  "Array",
+  "Divide and Conquer",
+  "Ordered Set",
+  "Sorting",
+  "Sweep Line",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/the-skyline-problem",
+ "premium": false,
+ "constraints": [
+  "1 <= buildings.length <= 10^4",
+  "0 <= left_i < right_i <= 2^31 - 1",
+  "1 <= height_i <= 2^31 - 1",
+  "buildings is sorted by left_i in non-decreasing order."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,1498 @@
+{
+ "id": 1649,
+ "slug": "create-sorted-array-through-instructions",
+ "title": "Create Sorted Array through Instructions",
+ "group": "leetcode",
+ "companies": [
+  "Akuna Capital"
+ ],
+ "difficulty": "Hard",
+ "description": "Given an integer array `instructions`, you are asked to create a sorted array from the elements in `instructions`. You start with an empty container `nums`. For each element from **left to right** in `instructions`, insert it into `nums`. The ** cost** of each insertion is the ** minimum** of the following:\n\n- The number of elements currently in `nums` that are **strictly less than** `instructions[i]`.\n- The number of elements currently in `nums` that are **strictly greater than** `instructions[i]`.\n\nFor example, if inserting element `3` into `nums = [1,2,3,5]`, the **cost** of insertion is `min(2, 1)` (elements `1` and `2` are less than `3`, element `5` is greater than `3`) and `nums` will become `[1,2,3,3,5]`.\n\nReturn *the **total cost** to insert all elements from*`instructions`*into*`nums`. Since the answer may be large, return it **modulo** `10^9 + 7`\n\n**Constraints:**\n\n- `1 <= instructions.length <= 10^5`\n- `1 <= instructions[i] <= 10^5`",
+ "examples": [
+  {
+   "input": "instructions = [1,5,6,2]",
+   "output": "1",
+   "explanation": "Begin with nums = []. Insert 1 with cost min(0, 0) = 0, now nums = [1]. Insert 5 with cost min(1, 0) = 0, now nums = [1,5]. Insert 6 with cost min(2, 0) = 0, now nums = [1,5,6]. Insert 2 with cost min(1, 2) = 1, now nums = [1,2,5,6]. The total cost is 0 + 0 + 0 + 1 = 1."
+  },
+  {
+   "input": "instructions = [1,2,3,6,5,4]",
+   "output": "3",
+   "explanation": "Begin with nums = []. Insert 1 with cost min(0, 0) = 0, now nums = [1]. Insert 2 with cost min(1, 0) = 0, now nums = [1,2]. Insert 3 with cost min(2, 0) = 0, now nums = [1,2,3]. Insert 6 with cost min(3, 0) = 0, now nums = [1,2,3,6]. Insert 5 with cost min(3, 1) = 1, now nums = [1,2,3,5,6]. Insert 4 with cost min(3, 2) = 2, now nums = [1,2,3,4,5,6]. The total cost is 0 + 0 + 0 + 0 + 1 + 2 = 3."
+  },
+  {
+   "input": "instructions = [1,3,3,3,2,4,2,1,2]",
+   "output": "4",
+   "explanation": "Begin with nums = []. Insert 1 with cost min(0, 0) = 0, now nums = [1]. Insert 3 with cost min(1, 0) = 0, now nums = [1,3]. Insert 3 with cost min(1, 0) = 0, now nums = [1,3,3]. Insert 3 with cost min(1, 0) = 0, now nums = [1,3,3,3]. Insert 2 with cost min(1, 3) = 1, now nums = [1,2,3,3,3]. Insert 4 with cost min(5, 0) = 0, now nums = [1,2,3,3,3,4]. ​​​​​​​Insert 2 with cost min(1, 4) = 1, now nums = [1,2,2,3,3,3,4]. ​​​​​​​Insert 1 with cost min(0, 6) = 0, now nums = [1,1,2,2,3,3,3,4]. ​​​​​​​Insert 2 with cost min(2, 4) = 2, now nums = [1,1,2,2,2,3,3,3,4]. The total cost is 0 + 0 + 0 + 0 + 1 + 0 + 1 + 0 + 2 = 4."
+  }
+ ],
+ "functionName": "createSortedArray",
+ "params": [
+  {
+   "name": "instructions",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "instructions": "[1,5,6,2]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "instructions": "[1,2,3,6,5,4]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "instructions": "[1,3,3,3,2,4,2,1,2]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "instructions": "[100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "instructions": "[12149,69568,2346,1552]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "instructions": "[96181,28279,66721,7109,29444,31908,4593,2901]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "instructions": "[50138,70857,3126,16579,68411,69722,74673,25862,11263]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "instructions": "[6066,21854,51503,85493,33847,13101,73647,37678,69391,39572,94351,9837]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "instructions": "[12000,6527,86319,87704,28620,29839,30539,99561,97516,17922,73359]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "instructions": "[13455,17654,26457,47436,76261,54133,16825,48848]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "instructions": "[1,100000,100000,100000,1,100000,100000,1,100000,100000,100000,100000,100000,1,100000,1,1,1,1,100000,100000,100000,1,100000,100000,1,1,1,100000,100000,100000,100000,1,1,100000,1,100000,1,100000,100000,100000,100000,100000,100000,1,100000,1,100000,100000,100000,100000,1,100000,100000,100000,1,1,100000,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "instructions": "[5259,69354,66570,30684,52111,84243]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "instructions": "[81718,19236,11564,20413,39995,73127]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "instructions": "[43597,22115,31644]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "instructions": "[41930,5923,13757,31849,76806,40374,35788]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "instructions": "[87352,80297,25196,74780,71417,71959,91791,39217,79365,47560]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "instructions": "[2081]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "instructions": "[89328,29652,82861,22602,62802,44793]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "instructions": "[98159,91583,36816,90678,96939,56051,35194,46276,37252,93412,23911]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "instructions": "[98829,78150,27311,78681,91478]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "instructions": "[98102,88690,51780,52640,89995,43505,60657,6989,74409,73718,47583]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "instructions": "[55577,38503,76220,76464,88408,80128,78629,67793,54240,28906,20120,6140]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "instructions": "[56666,8250,49925,63425,74576,33476]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "instructions": "[1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "instructions": "[94949,74873,12250]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "instructions": "[85411,39856,13956,36700,16940]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "instructions": "[74626,44153,11889,73234,3129,16042]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "instructions": "[43582,29806,7753,49173,60855,90358,92598,26527,38426]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "instructions": "[30010,18415]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "instructions": "[48336,28348,40898]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "instructions": "[100000,1,1,1,1,1,1,1,100000,100000,1,1,1,1,1,1,1,100000,1,100000,100000,1,100000,100000,1,100000,1,1,100000,1,100000,100000,100000,100000,100000,1,1,1,1,1,1,100000,1,100000,100000,1,100000,1,100000,1,100000,100000,1,1,1,1,1,1,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "instructions": "[29628,86221,31842,77815]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "instructions": "[96163,34214,23363,95869]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "instructions": "[49117,83683,35242,11204,15241,4607,42211,33457,62117,78749,21590,33145]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "instructions": "[73712,69463]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "instructions": "[72994,21360,64942,37792]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "instructions": "[45989,53037]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "instructions": "[1,1,100000,100000,1,100000,100000,100000,100000,1,1,100000,1,1,1,1,100000,100000,100000,1,1,1,1,100000,100000,100000,100000,100000,100000,100000,100000,1,1,1,1,100000,100000,100000,100000,100000,1,1,100000,100000,100000,1,100000,100000,1,100000,100000,100000,100000,100000,1,1,1,1,100000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "instructions": "[52042]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "instructions": "[36409,64419,31]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "instructions": "[72659,31876,70114,33418,21988,86064,87570,25282]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "instructions": "[95009,1617,13352,67455,81293,88244,5231,75376,69439,11419]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "instructions": "[81601,88464]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "instructions": "[20259]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "instructions": "[100000,1,1,1,1,1,1,100000,1,1,1,100000,1,1,100000,100000,100000,1,1,1,1,1,100000,100000,1,100000,1,100000,1,100000,100000,1,100000,1,100000,100000,100000,1,1,1,1,100000,100000,100000,1,1,1,100000,1,100000,100000,1,100000,100000,100000,100000,100000,100000,100000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "instructions": "[47861,3780]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "instructions": "[3058,9820]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "instructions": "[6887,99183,71609,35782,60984,95653,1852,11918,66745,29100,89014,14195]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "instructions": "[20190,34520,32694,67799,5674,43308,1559,79216,96633]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "instructions": "[65038,10148,14458,84709,74297,24221,94798]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "instructions": "[38339,73459,96894,60130,55179,55017,77451,9005]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "instructions": "[64571,53237,52913,79758,60556,797,92096]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "instructions": "[2454,79325,62991,52554,78845,62399,99116,48506,40838,2227,8899]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "instructions": "[76832,71479,76173,14155,38890,30242,56781]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "instructions": "[15748,1517,98720,53790,44386]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "instructions": "[30380,98008,49492,5768]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "instructions": "[9670,92658,80712,72481,99350]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "instructions": "[100000,1,1,1,100000,100000,1,1,1,100000,100000,100000,100000,1,100000,1,100000,1,100000,100000,1,100000,100000,100000,1,1,1,1,1,1,1,1,100000,1,100000,100000,1,1,1,1,100000,100000,1,1,1,100000,1,1,100000,100000,100000,100000,1,100000,100000,100000,100000,1,100000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "instructions": "[64131,49242,57469,77317,52318,16261,8267]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "instructions": "[14763,19885,5722]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "instructions": "[76444,26081,46317]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "instructions": "[33213,34788,46689,98670,57741,64002,53268]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "instructions": "[52938,12060,49402]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "instructions": "[74958,20553,95760,74634,75501,54406,97053,98692,87643,33802,67846]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "instructions": "[100000,100000,1,1,1,100000,1,1,1,100000,1,1,100000,100000,1,1,100000,100000,100000,1,100000,100000,100000,1,100000,1,1,100000,1,1,1,1,1,1,1,100000,100000,1,100000,1,1,100000,1,1,1,1,1,1,100000,100000,1,100000,1,100000,100000,100000,100000,100000,100000,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "instructions": "[27972,50054]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "instructions": "[34032,40831,72919,32380,18138,94965]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "instructions": "[44669,57583,67335]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "instructions": "[75780,94659,50999,90528,22657,30247,53411]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "instructions": "[37640,32618]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "instructions": "[95486,45778]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "instructions": "[100000,100000,1,1,100000,1,100000,100000,100000,100000,100000,1,1,1,100000,100000,1,1,1,100000,100000,1,1,100000,1,1,1,100000,1,1,1,100000,100000,100000,1,100000,100000,1,1,100000,1,1,1,1,1,1,1,1,100000,1,1,100000,1,1,100000,1,100000,1,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "instructions": "[5422,80428,4945,35910,5909,27336]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "instructions": "[60375,27740,97515,93884,47213,26803,90236,70078,76371,50791,25526]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "instructions": "[97863,94721,26995]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "instructions": "[23034,1783,25905,61551,4758,89999,2217,44753,83630,62417,85475]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "instructions": "[56363,90059,89580,70028,58766]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "instructions": "[72899,1493,57205,81584,9237,529,52541]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "instructions": "[6026,23536,30863,80449,88068,61616,10423,30951,64949,4658,9109,92962]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "instructions": "[87364,77820,92966,93126,11973]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "instructions": "[76304,96422,68984,51676,95467,19600,38699,57965,77988,39380,68794]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "instructions": "[11900,78143,21011,79077,40870,85354,81657,81552,28317]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "instructions": "[21249,75693,41418,71143,46714,70850,9917,42174,23965,63879]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "instructions": "[53935,59488,52218,51312,14722,6640,599,59857]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "instructions": "[1,100000,100000,100000,100000,1,100000,1,1,100000,100000,1,1,1,1,1,1,100000,100000,100000,1,100000,100000,100000,1,1,1,1,100000,1,100000,100000,100000,1,100000,100000,100000,100000,1,1,100000,100000,1,1,100000,1,1,1,100000,1,1,100000,1,100000,100000,1,1,100000,1,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "instructions": "[23829,16632,19693,39772,57175,22452,62669,41506,99038,34881,14738,63077]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "instructions": "[78360,93276]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "instructions": "[7346,66135,78926,41852,33731,83194,29393,70039,72719,54351,97852,65361]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "instructions": "[66095,44101,48125,24659,3906,4005,58199,19253]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "instructions": "[53393,62124,61849,6161,35732,78023,44271]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "instructions": "[54359,8873,43740,76124,57383,60548,16240,98065]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "instructions": "[1,1,1,100000,100000,100000,1,1,1,1,1,1,1,1,1,1,1,100000,100000,1,1,1,100000,1,1,1,1,100000,100000,1,1,1,100000,100000,100000,100000,100000,100000,1,100000,1,1,100000,1,1,100000,1,1,1,1,100000,100000,100000,100000,100000,1,100000,100000,1,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "instructions": "[82337,36092,31119,44667,58847,31174,47383,26453,53663,57477,29769,99350]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "instructions": "[3096,95030,41956,38671]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "instructions": "[41674,62177,75007]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "instructions": "[20574,25669,69330,4867,52374,44436,34164,98357]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "instructions": "[72645,61134,53868,17034,40860,77462,71262,74606,8285]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "instructions": "[3679,32040,53151,76171,68353,1983,54053,42383,58443,41479,61112]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "instructions": "[23204,30071,78631,3996,12205,11406,61174,50582,39934,13283]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "instructions": "[50044,59306,26097,13414]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "instructions": "[85383,41964,31274,8628,40812,96641,97080,83816,83515,54674]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "instructions": "[2897,94660,94595,53316,66186,23422,29294,68695]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "instructions": "[88482,80291,29453]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "instructions": "[85607,96219,30405]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "instructions": "[33801,86916,57577,35063,22562,79591,59571,4136,43161]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "instructions": "[56118,60528,7351,84373,88137,89113,38507,62874]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "instructions": "[59865,79501,54428,56578,85220,2254,60204,81152,65997]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "instructions": "[56031,80197,50175,65713,2915,77157,18873,77191,7631,57352,708]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "instructions": "[18228,83939,56867,53754,74179,62369,33483,13461,45036,51382,16861]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "instructions": "[80657,18343,92679,47475,67979,49274,48113,49738,51407,46544,43971]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "instructions": "[1,100000,100000,100000,100000,1,100000,1,1,1,1,100000,100000,100000,100000,100000,100000,100000,100000,1,100000,100000,100000,100000,1,1,1,1,1,100000,100000,100000,1,100000,1,100000,100000,1,100000,1,100000,100000,1,100000,100000,1,100000,1,100000,1,100000,100000,100000,1,100000,1,100000,1,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "instructions": "[18390,663,73921,53999]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "instructions": "[84494,14271,93203,33446,27854,52361]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "instructions": "[73405,98883,62522,35829]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "instructions": "[94202,25508,45393,92745,78113,75941,60854,36180,48658,44447,19834]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "instructions": "[55992,86932,97895,3604,43506,27938,99292,15013,33485]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "instructions": "[36084,30665,74741,78724,41399,27530,55306,71984]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "instructions": "[22705,27527,59107,79193,22476,36944,2498,57783,7119,90709]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "instructions": "[16085,84102,74348,39527,39369,18218,50738,72553,85429,79580]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "instructions": "[91347,48646,6357,19032,51732,44134,77818,54485,66155,73143,40624,4347]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "instructions": "[50816,67066,67229,63613,81964,79623,11095,48581]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "instructions": "[54265,7933,59474,26798,69626]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "instructions": "[5841,91876,32848,44532,2772,31013,58722,70533,91719,79110]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "instructions": "[1,100000,1,1,100000,1,100000,1,100000,1,1,1,100000,100000,1,1,1,1,1,100000,100000,1,100000,100000,100000,1,100000,1,1,100000,1,1,100000,100000,100000,1,1,100000,100000,100000,1,100000,1,1,1,1,100000,100000,1,1,1,100000,1,1,1,100000,1,100000,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "instructions": "[84863,40021,47772]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "instructions": "[87279,12973,30701,61013,25515,86172,11764]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "instructions": "[44645,13610,21489,46820,51204,95873,48681,1528,58493,34978]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "instructions": "[28543]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "instructions": "[83841,27101,54257,4483,25639,83417]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "instructions": "[78952,28781,70952,52316,11056,23176,17843,35904,84375,24716]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "instructions": "[14943,67850,12741,87205,78338,59634]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "instructions": "[59975,82737,23225,50159,24804,77017,45142,11280]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "instructions": "[81039,70451,15056,47315]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "instructions": "[219,56251,25471,51928,9408,21361,72704,89827,13426]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "instructions": "[56126]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "instructions": "[37076,17759,54808,82787]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "instructions": "[100000,100000,1,100000,100000,100000,1,100000,1,1,1,100000,1,1,1,1,100000,100000,1,1,1,1,100000,100000,100000,100000,1,100000,100000,100000,100000,1,100000,100000,100000,100000,1,100000,1,1,100000,100000,1,1,100000,1,1,100000,100000,1,100000,1,1,100000,100000,1,100000,1,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "instructions": "[87956,15342,96796,84782,41009]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "instructions": "[73090,68203,38436,4277,50805,5778,95839,12865,61404,13630,58712,18185]"
+   },
+   "expected": "19"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "instructions": "[46825,51177,52740,56974,78575,28808]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "instructions": "[64338,13954,69608,42358,4549,10482,80727,32504,28175,48771,32043,58493]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "instructions": "[33270,65492]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "instructions": "[64285,75457,67279,56401,71241,28571,6115,90991,78369]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "instructions": "[69131,54394,69405,16525,4262,97924,93066,36851,79966,2025]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "instructions": "[32790,13834,15484,46525,61922,45330,8221,66814,89651,52462,47834,90235]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "instructions": "[62506,87332,84634,51996,34144,19355,64207,87551,91910,97390,51839]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "instructions": "[47900,12466,51165,51726,96414,64341,60686,27833,39973,51392,30508,25619]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "instructions": "[46631,11149,90375,48383,6489,34342,70766,43446,3163,22033]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "instructions": "[99248]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "instructions": "[100000,1,100000,1,100000,1,1,1,1,1,100000,1,1,100000,100000,100000,1,1,1,1,1,100000,1,1,100000,1,1,100000,1,100000,100000,1,1,100000,100000,100000,100000,100000,1,100000,1,1,100000,100000,1,100000,100000,100000,100000,100000,1,1,1,1,100000,100000,1,100000,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "instructions": "[25286,47169,34049,97302,32981,92399,62222,55282,92523,33263]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "instructions": "[19093,52619,98800]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "instructions": "[12689,13219,51925]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "instructions": "[6527,70499,60421,23562,62931,44583,91064,36254]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "instructions": "[63317,28097,62957,96458,76827,89284,16943]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "instructions": "[36200,96048,96959,38918,79273,46674,9062,11390,47496,90507,24469,81767]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "instructions": "[74803]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "instructions": "[68493,59708,4770,40603,40328,99129,17152]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "instructions": "[71651,21950,9460,14980,99400,76158,23331,65210]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "instructions": "[33849,702]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "instructions": "[84825,76530,82102,25907,34892]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "instructions": "[45977,14560,13041,64334,2923,86833,80436,9508]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "instructions": "[1,1,100000,1,1,1,100000,100000,1,1,1,100000,100000,1,100000,1,100000,1,100000,100000,100000,1,100000,1,100000,1,100000,100000,100000,100000,1,1,1,1,1,1,100000,1,1,100000,1,1,1,100000,1,100000,1,100000,1,100000,100000,100000,100000,100000,1,1,100000,100000,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "instructions": "[95247,41734,55822,4174,25122,6461,39466,11774,92821]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "instructions": "[70560,56833,47858,29099]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "instructions": "[73790,7136,36387]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "instructions": "[76625,36501]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "instructions": "[71658,55806,59592]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "instructions": "[56820,37789,26835,72766,18028]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "instructions": "[1,100000,1,1,1,100000,1,100000,1,1,1,1,1,1,1,100000,1,1,100000,1,100000,1,100000,100000,1,100000,100000,1,100000,1,100000,1,100000,100000,1,100000,1,1,1,100000,100000,100000,100000,100000,100000,1,1,100000,100000,100000,1,1,100000,1,1,1,100000,100000,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "instructions": "[52469,31805,99680,54800,25136,55172]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "instructions": "[83652,29139]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "instructions": "[37126,73327,11171,5590,20069,91115,42578,58569,97358,84561,31920,64085]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "instructions": "[35915]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "instructions": "[48746,86871,82607,37553,90699,74821,88142,14272,22323,58825]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "instructions": "[52497,25640,1969,90809,19051,43610,66400,62143]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "instructions": "[58111,68879,16373,62339,87154,13653,61090,86499,29199,36562]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "instructions": "[76642,29832,86190,59034,78250,91089,36418,16405,28800]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "instructions": "[5671,2862,16750,29763,66914,26083,9892,7690]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "instructions": "[93700,24014]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "instructions": "[71834,46476]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "instructions": "[75345,98337,2215,51901,65689]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "instructions": "[1,100000,1,1,100000,1,100000,1,1,1,1,100000,100000,100000,1,100000,1,100000,1,1,100000,100000,1,1,1,1,1,1,100000,1,1,100000,100000,1,100000,100000,100000,1,100000,100000,100000,1,1,100000,100000,1,100000,100000,1,100000,100000,100000,1,100000,100000,100000,1,100000,100000,100000]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "instructions": "[56398,30183,48566,72647,66572,98059,17219,55612,34786]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "instructions": "[10672,96145,35836,98207,13696,92654,52386,36006,63666]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "instructions": "[67,76815,63173,49342,18789,53666,93605,21324,27436,26036,50461]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "instructions": "[48386,37280,5088,23668,33640,83959,1233,54004,28015,95501,29589,23327]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "instructions": "[35522,54474,14956,50912,46622,38338,59112,30453,84005,72304,67610,23351]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "instructions": "[15641,1322,19863,82644,19593,38489,57898]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "instructions": "[1,100000,1,100000,1,100000,100000,1,1,100000,1,1,100000,100000,1,100000,100000,1,1,100000,100000,1,1,100000,100000,100000,100000,1,100000,100000,100000,1,100000,1,1,100000,1,100000,100000,1,100000,100000,100000,100000,1,1,100000,100000,1,1,1,100000,100000,100000,1,1,100000,100000,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "instructions": "[68911,86053,79003,99110,50126]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "instructions": "[61242,6149,13581,18972]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "instructions": "[19785,9719,64173,15537,13971,56944,62295,22374]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "instructions": "[72444,87110]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "instructions": "[29515,46757,35640,21569,45234,16101,15173,25868]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "instructions": "[34051,75968,17040,25400]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "instructions": "[1,1,100000,1,100000,1,100000,1,100000,1,1,1,1,100000,1,100000,1,100000,100000,1,100000,1,100000,100000,1,100000,1,100000,1,100000,1,1,1,1,1,1,100000,1,100000,1,100000,100000,1,100000,100000,1,100000,1,100000,1,100000,1,100000,100000,100000,100000,1,100000,1,1]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "instructions": "[45088,32083,69405,38871,28367]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "instructions": "[61412,93792,69022,86826,2355,86175,59238,50874,59578]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "instructions": "[34057,12406,42196]"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class BinaryIndexedTree:\n    def __init__(self, n):\n        self.n = n\n        self.c = [0] * (n + 1)\n\n    def update(self, x: int, v: int):\n        while x <= self.n:\n            self.c[x] += v\n            x += x & -x\n\n    def query(self, x: int) -> int:\n        s = 0\n        while x:\n            s += self.c[x]\n            x -= x & -x\n        return s\n\n\nclass Solution:\n    def create_sorted_array(self, instructions: list[int]) -> int:\n        m = max(instructions)\n        tree = BinaryIndexedTree(m)\n        ans = 0\n        mod = 10**9 + 7\n        for i, x in enumerate(instructions):\n            cost = min(tree.query(x - 1), i - tree.query(x))\n            ans += cost\n            tree.update(x, 1)\n        return ans % mod"
+  },
+  "python": {
+   "solution": "class BinaryIndexedTree:\n    def __init__(self, n):\n        self.n = n\n        self.c = [0] * (n + 1)\n\n    def update(self, x: int, v: int):\n        while x <= self.n:\n            self.c[x] += v\n            x += x & -x\n\n    def query(self, x: int) -> int:\n        s = 0\n        while x:\n            s += self.c[x]\n            x -= x & -x\n        return s\n\n\nclass Solution:\n    def create_sorted_array(self, instructions: list[int]) -> int:\n        m = max(instructions)\n        tree = BinaryIndexedTree(m)\n        ans = 0\n        mod = 10**9 + 7\n        for i, x in enumerate(instructions):\n            cost = min(tree.query(x - 1), i - tree.query(x))\n            ans += cost\n            tree.update(x, 1)\n        return ans % mod"
+  },
+  "rust": {
+   "solution": "struct BinaryIndexedTree {\n    n: usize,\n    c: Vec<i32>,\n}\n\nimpl BinaryIndexedTree {\n    fn new(n: usize) -> Self {\n        Self { n, c: vec![0; n + 1] }\n    }\n\n    fn update(&mut self, x: usize, v: i32) {\n        let mut x = x;\n        while x <= self.n {\n            self.c[x] += v;\n            x += x & (!x + 1);\n        }\n    }\n\n    fn query(&self, x: usize) -> i32 {\n        let mut x = x;\n        let mut s = 0;\n        while x > 0 {\n            s += self.c[x];\n            x -= x & (!x + 1);\n        }\n        s\n    }\n}\n\nimpl Solution {\n    pub fn create_sorted_array(instructions: Vec<i32>) -> i32 {\n        let mut m = 0;\n        for &x in &instructions {\n            m = m.max(x);\n        }\n        let m = m as usize;\n        let mut tree = BinaryIndexedTree::new(m);\n        let mut ans: i64 = 0;\n        let modulus: i64 = 1_000_000_007;\n        for (i, &x) in instructions.iter().enumerate() {\n            let x = x as usize;\n            let cost = tree.query(x - 1).min(i as i32 - tree.query(x));\n            ans = (ans + cost as i64) % modulus;\n            tree.update(x, 1);\n        }\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction createSortedArray($instructions) {\n    $m = 0;\n    foreach ($instructions as $x) {\n        if ($x > $m) {\n            $m = $x;\n        }\n    }\n\n    $tree = array_fill(0, $m + 1, 0);\n    $n = $m;\n\n    $update = function ($x) use (&$tree, $n) {\n        while ($x <= $n) {\n            $tree[$x] += 1;\n            $x += $x & -$x;\n        }\n    };\n\n    $query = function ($x) use (&$tree) {\n        $sum = 0;\n        while ($x > 0) {\n            $sum += $tree[$x];\n            $x -= $x & -$x;\n        }\n        return $sum;\n    };\n\n    $ans = 0;\n    $mod = 1000000007;\n    for ($i = 0; $i < count($instructions); ++$i) {\n        $x = $instructions[$i];\n        $less = $query($x - 1);\n        $greater = $i - $query($x);\n        $cost = min($less, $greater);\n        $ans = ($ans + $cost) % $mod;\n        $update($x);\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def create_sorted_array(instructions)\n  m = instructions.max\n  tree = Array.new(m + 1, 0)\n  ans = 0\n  mod = 1_000_000_007\n\n  update = lambda do |x|\n    while x <= m\n      tree[x] += 1\n      x += x & -x\n    end\n  end\n\n  query = lambda do |x|\n    sum = 0\n    while x > 0\n      sum += tree[x]\n      x -= x & -x\n    end\n    sum\n  end\n\n  instructions.each_with_index do |x, i|\n    less = query.call(x - 1)\n    greater = i - query.call(x)\n    ans = (ans + [less, greater].min) % mod\n    update.call(x)\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class BinaryIndexedTree {\n    private int n;\n    private int[] c;\n\n    public BinaryIndexedTree(int n) {\n        this.n = n;\n        this.c = new int[n + 1];\n    }\n\n    public void update(int x, int v) {\n        while (x <= n) {\n            c[x] += v;\n            x += x & -x;\n        }\n    }\n\n    public int query(int x) {\n        int s = 0;\n        while (x > 0) {\n            s += c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\n\nclass Solution {\n    public int createSortedArray(int[] instructions) {\n        int m = 0;\n        for (int x : instructions) {\n            m = Math.max(m, x);\n        }\n        BinaryIndexedTree tree = new BinaryIndexedTree(m);\n        int ans = 0;\n        final int mod = (int) 1e9 + 7;\n        for (int i = 0; i < instructions.length; ++i) {\n            int x = instructions[i];\n            int cost = Math.min(tree.query(x - 1), i - tree.query(x));\n            ans = (ans + cost) % mod;\n            tree.update(x, 1);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class BinaryIndexedTree {\npublic:\n    BinaryIndexedTree(int _n)\n        : n(_n)\n        , c(_n + 1) {}\n\n    void update(int x, int delta) {\n        while (x <= n) {\n            c[x] += delta;\n            x += x & -x;\n        }\n    }\n\n    int query(int x) {\n        int s = 0;\n        while (x) {\n            s += c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n\nprivate:\n    int n;\n    vector<int> c;\n};\n\nclass Solution {\npublic:\n    int createSortedArray(vector<int>& instructions) {\n        int m = *max_element(instructions.begin(), instructions.end());\n        BinaryIndexedTree tree(m);\n        const int mod = 1e9 + 7;\n        int ans = 0;\n        for (int i = 0; i < instructions.size(); ++i) {\n            int x = instructions[i];\n            int cost = min(tree.query(x - 1), i - tree.query(x));\n            ans = (ans + cost) % mod;\n            tree.update(x, 1);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "type BinaryIndexedTree struct {\n\tn int\n\tc []int\n}\n\nfunc newBinaryIndexedTree(n int) *BinaryIndexedTree {\n\tc := make([]int, n+1)\n\treturn &BinaryIndexedTree{n, c}\n}\n\nfunc (this *BinaryIndexedTree) update(x, delta int) {\n\tfor x <= this.n {\n\t\tthis.c[x] += delta\n\t\tx += x & -x\n\t}\n}\n\nfunc (this *BinaryIndexedTree) query(x int) int {\n\ts := 0\n\tfor x > 0 {\n\t\ts += this.c[x]\n\t\tx -= x & -x\n\t}\n\treturn s\n}\n\nfunc createSortedArray(instructions []int) (ans int) {\n\tm := slices.Max(instructions)\n\ttree := newBinaryIndexedTree(m)\n\tconst mod = 1e9 + 7\n\tfor i, x := range instructions {\n\t\tcost := min(tree.query(x-1), i-tree.query(x))\n\t\tans = (ans + cost) % mod\n\t\ttree.update(x, 1)\n\t}\n\treturn\n}"
+  },
+  "javascript": {
+   "solution": "class BinaryIndexedTree {\n    constructor(n) {\n        this.n = n;\n        this.c = new Array(n + 1).fill(0);\n    }\n    update(x, v) {\n        while (x <= this.n) {\n            this.c[x] += v;\n            x += x & -x;\n        }\n    }\n    query(x) {\n        let s = 0;\n        while (x > 0) {\n            s += this.c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\nfunction createSortedArray(instructions) {\n    const m = Math.max(...instructions);\n    const tree = new BinaryIndexedTree(m);\n    let ans = 0;\n    const mod = 10 ** 9 + 7;\n    for (let i = 0; i < instructions.length; ++i) {\n        const x = instructions[i];\n        const cost = Math.min(tree.query(x - 1), i - tree.query(x));\n        ans = (ans + cost) % mod;\n        tree.update(x, 1);\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "static void bitUpdate(int* c, int n, int x, int v) {\n    while (x <= n) {\n        c[x] += v;\n        x += x & -x;\n    }\n}\n\nstatic int bitQuery(const int* c, int x) {\n    int s = 0;\n    while (x > 0) {\n        s += c[x];\n        x -= x & -x;\n    }\n    return s;\n}\n\nint createSortedArray(int* instructions, int instructionsSize) {\n    int m = 0;\n    for (int i = 0; i < instructionsSize; ++i) {\n        if (instructions[i] > m) {\n            m = instructions[i];\n        }\n    }\n    int* c = (int*)calloc((size_t)(m + 1), sizeof(int));\n    if (!c) {\n        return 0;\n    }\n    long long ans = 0;\n    const long long mod = 1000000007LL;\n    for (int i = 0; i < instructionsSize; ++i) {\n        int x = instructions[i];\n        int less = bitQuery(c, x - 1);\n        int greater = i - bitQuery(c, x);\n        int cost = less < greater ? less : greater;\n        ans = (ans + (long long)cost) % mod;\n        bitUpdate(c, m, x, 1);\n    }\n    free(c);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class BinaryIndexedTree(private val n: Int) {\n    private val c = IntArray(n + 1)\n\n    fun update(x: Int, v: Int) {\n        var idx = x\n        while (idx <= n) {\n            c[idx] += v\n            idx += idx and (-idx)\n        }\n    }\n\n    fun query(x: Int): Int {\n        var s = 0\n        var idx = x\n        while (idx > 0) {\n            s += c[idx]\n            idx -= idx and (-idx)\n        }\n        return s\n    }\n}\n\nclass Solution {\n    fun createSortedArray(instructions: List<Int>): Int {\n        val m = instructions.maxOf { it }\n        val tree = BinaryIndexedTree(m)\n        var ans = 0\n        val mod = 1000000007\n        for (i in instructions.indices) {\n            val x = instructions[i]\n            val cost = minOf(tree.query(x - 1), i - tree.query(x))\n            ans = (ans + cost) % mod\n            tree.update(x, 1)\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class BinaryIndexedTree {\n    private var n: Int\n    private var c: [Int]\n\n    init(_ n: Int) {\n        self.n = n\n        self.c = [Int](repeating: 0, count: n + 1)\n    }\n\n    func update(_ x: Int, _ v: Int) {\n        var x = x\n        while x <= n {\n            c[x] += v\n            x += x & (-x)\n        }\n    }\n\n    func query(_ x: Int) -> Int {\n        var x = x\n        var s = 0\n        while x > 0 {\n            s += c[x]\n            x -= x & (-x)\n        }\n        return s\n    }\n}\n\nclass Solution {\n    func createSortedArray(_ instructions: [Int]) -> Int {\n        let m = instructions.max()!\n        let tree = BinaryIndexedTree(m)\n        var ans = 0\n        let mod = 1_000_000_007\n        for (i, x) in instructions.enumerated() {\n            let cost = min(tree.query(x - 1), i - tree.query(x))\n            ans = (ans + cost) % mod\n            tree.update(x, 1)\n        }\n        return ans % mod\n    }\n}"
+  },
+  "typescript": {
+   "solution": "class BinaryIndexedTree {\n    private n: number;\n    private c: number[];\n\n    constructor(n: number) {\n        this.n = n;\n        this.c = new Array(n + 1).fill(0);\n    }\n\n    public update(x: number, v: number): void {\n        while (x <= this.n) {\n            this.c[x] += v;\n            x += x & -x;\n        }\n    }\n\n    public query(x: number): number {\n        let s = 0;\n        while (x > 0) {\n            s += this.c[x];\n            x -= x & -x;\n        }\n        return s;\n    }\n}\n\nfunction createSortedArray(instructions: number[]): number {\n    const m = Math.max(...instructions);\n    const tree = new BinaryIndexedTree(m);\n    let ans = 0;\n    const mod = 10 ** 9 + 7;\n    for (let i = 0; i < instructions.length; ++i) {\n        const x = instructions[i];\n        const cost = Math.min(tree.query(x - 1), i - tree.query(x));\n        ans = (ans + cost) % mod;\n        tree.update(x, 1);\n    }\n    return ans;\n}"
+  }
+ },
+ "tags": [
+  "Binary Indexed Tree",
+  "Segment Tree",
+  "Array",
+  "Binary Search",
+  "Divide and Conquer",
+  "Ordered Set",
+  "Merge Sort"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/create-sorted-array-through-instructions",
+ "premium": false,
+ "constraints": [
+  "1 <= instructions.length <= 10^5",
+  "1 <= instructions[i] <= 10^5"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "id": 3535,
+ "slug": "unit-conversion-ii",
+ "title": "Unit Conversion II",
+ "group": "leetcode",
+ "companies": [
+  "TikTok",
+  "Apple"
+ ],
+ "difficulty": "Medium",
+ "description": "There are `n` types of units indexed from `0` to `n - 1`.\n\nYou are given a 2D integer array `conversions` of length `n - 1`, where `conversions[i] = [sourceUnit_i, targetUnit_i, conversionFactor_i]`. This indicates that a single unit of type `sourceUnit_i` is equivalent to `conversionFactor_i` units of type `targetUnit_i`.\n\nYou are also given a 2D integer array `queries` of length `q`, where `queries[i] = [unitA_i, unitB_i]`.\n\nReturn an array `answer` of length `q` where `answer[i]` is the number of units of type `unitB_i` equivalent to 1 unit of type `unitA_i`, and can be represented as `p/q` where `p` and `q` are coprime. Return each `answer[i]` as `pq^-1` **modulo** `10^9 + 7`, where `q^-1` represents the multiplicative inverse of `q` modulo `10^9 + 7`.\n\n**Constraints:**\n\n- `2 <= n <= 10^5`\n- `conversions.length == n - 1`\n- `0 <= sourceUnit_i, targetUnit_i < n`\n- `1 <= conversionFactor_i <= 10^9`\n- `1 <= q <= 10^5`\n- `queries.length == q`\n- `0 <= unitA_i, unitB_i < n`\n- It is guaranteed that unit 0 can be **uniquely** converted into any other unit through a combination of forward or backward conversions.",
+ "examples": [
+  {
+   "input": "conversions = [[0,1,2],[0,2,6]], queries = [[1,2],[1,0]]",
+   "output": "[3,500000004]",
+   "explanation": "In the first query, we can convert unit 1 into 3 units of type 2 using the inverse of conversions[0], then conversions[1]. In the second query, we can convert unit 1 into 1/2 units of type 0 using the inverse of conversions[0]. We return 500000004 since it is the multiplicative inverse of 2."
+  },
+  {
+   "input": "conversions = [[0,1,2],[0,2,6],[0,3,8],[2,4,2],[2,5,4],[3,6,3]], queries = [[1,2],[0,4],[6,5],[4,6],[6,1]]",
+   "output": "[3,12,1,2,83333334]",
+   "explanation": "In the first query, we can convert unit 1 into 3 units of type 2 using the inverse of conversions[0], then conversions[1]. In the second query, we can convert unit 0 into 12 units of type 4 using conversions[1], then conversions[3]. In the third query, we can convert unit 6 into 1 unit of type 5 using the inverse of conversions[5], the inverse of conversions[2], conversions[1], then conversions[4]. In the fourth query, we can convert unit 4 into 2 units of type 6 using the inverse of conversions[3], the inverse of conversions[1], conversions[2], then conversions[5]. In the fifth query, we can convert unit 6 into 1/12 units of type 1 using the inverse of conversions[5], the inverse of conversions[2], then conversions[0]. We return 83333334 since it is the multiplicative inverse of 12."
+  }
+ ],
+ "functionName": "queryConversions",
+ "params": [
+  {
+   "name": "conversions",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "conversions": "[[0,1,2],[0,2,6]]",
+    "queries": "[[1,2],[1,0]]"
+   },
+   "expected": "[3,500000004]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "conversions": "[[0,1,2],[0,2,6],[0,3,8],[2,4,2],[2,5,4],[3,6,3]]",
+    "queries": "[[1,2],[0,4],[6,5],[4,6],[6,1]]"
+   },
+   "expected": "[3,12,1,2,83333334]"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "function queryConversions(conversions: number[][], queries: number[][]): number[] {\n    const mod = BigInt(1e9 + 7);\n    const n = conversions.length + 1;\n\n    const g: { t: number; w: number }[][] = Array.from({ length: n }, () => []);\n    for (const [s, t, w] of conversions) {\n        g[s].push({ t, w });\n    }\n\n    const res: number[] = Array(n).fill(0);\n\n    const dfs = (s: number, mul: number): void => {\n        res[s] = mul;\n        for (const { t, w } of g[s]) {\n            dfs(t, Number((BigInt(mul) * BigInt(w)) % mod));\n        }\n    };\n    dfs(0, 1);\n\n    const qpow = (x: number, n: number): number => {\n        let res = 1n;\n        let a = BigInt(x);\n        while (n > 0) {\n            if (n & 1) {\n                res = (res * a) % mod;\n            }\n            a = (a * a) % mod;\n            n >>= 1;\n        }\n        return Number(res);\n    };\n\n    const ans: number[] = [];\n    for (const [x, y] of queries) {\n        ans.push(Number((BigInt(res[y]) * BigInt(qpow(res[x], 1e9 + 5))) % mod));\n    }\n    return ans;\n}"
+  },
+  "java": {
+   "solution": "class Solution {\n    private final int mod = (int) 1e9 + 7;\n    private List<int[]>[] g;\n    private int[] res;\n\n    public int[] queryConversions(int[][] conversions, int[][] queries) {\n        int n = conversions.length + 1;\n        g = new List[n];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        for (var e : conversions) {\n            g[e[0]].add(new int[] {e[1], e[2]});\n        }\n\n        res = new int[n];\n        dfs(0, 1);\n\n        int[] ans = new int[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            int x = queries[i][0], y = queries[i][1];\n            ans[i] = (int) ((long) res[y] * qpow(res[x], mod - 2) % mod);\n        }\n        return ans;\n    }\n\n    private void dfs(int s, long mul) {\n        res[s] = (int) mul;\n        for (var e : g[s]) {\n            dfs(e[0], mul * e[1] % mod);\n        }\n    }\n\n    private long qpow(long x, int n) {\n        long res = 1;\n        while (n > 0) {\n            if ((n & 1) == 1) {\n                res = res * x % mod;\n            }\n            x = x * x % mod;\n            n >>= 1;\n        }\n        return res;\n    }\n}"
+  },
+  "go": {
+   "solution": "func queryConversions(conversions [][]int, queries [][]int) []int {\n\tconst mod = int(1e9 + 7)\n\tn := len(conversions) + 1\n\n\tg := make([][]struct{ t, w int }, n)\n\tfor _, e := range conversions {\n\t\ts, t, w := e[0], e[1], e[2]\n\t\tg[s] = append(g[s], struct{ t, w int }{t, w})\n\t}\n\n\tres := make([]int, n)\n\n\tvar dfs func(int, int)\n\tdfs = func(s, mul int) {\n\t\tres[s] = mul\n\t\tfor _, e := range g[s] {\n\t\t\tdfs(e.t, mul*e.w%mod)\n\t\t}\n\t}\n\tdfs(0, 1)\n\n\tqpow := func(x, n int) int {\n\t\tres := 1\n\t\tfor n > 0 {\n\t\t\tif n&1 > 0 {\n\t\t\t\tres = res * x % mod\n\t\t\t}\n\t\t\tx = x * x % mod\n\t\t\tn >>= 1\n\t\t}\n\t\treturn res\n\t}\n\n\tans := make([]int, len(queries))\n\tfor i, q := range queries {\n\t\tans[i] = res[q[1]] * qpow(res[q[0]], mod-2) % mod\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn query_conversions(conversions: Vec<Vec<i32>>, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        const MOD: i64 = 1_000_000_007;\n        let n = conversions.len() + 1;\n\n        let mut g = vec![Vec::<(usize, i64)>::new(); n];\n        for e in conversions {\n            g[e[0] as usize].push((e[1] as usize, e[2] as i64));\n        }\n\n        let mut res = vec![0_i64; n];\n\n        fn dfs(s: usize, mul: i64, g: &Vec<Vec<(usize, i64)>>, res: &mut Vec<i64>) {\n            res[s] = mul;\n            for &(t, w) in &g[s] {\n                dfs(t, mul * w % MOD, g, res);\n            }\n        }\n\n        dfs(0, 1, &g, &mut res);\n\n        fn qpow(mut x: i64, mut n: i32) -> i64 {\n            let mut res = 1_i64;\n            while n > 0 {\n                if n & 1 == 1 {\n                    res = res * x % MOD;\n                }\n                x = x * x % MOD;\n                n >>= 1;\n            }\n            res\n        }\n\n        let mut ans = Vec::with_capacity(queries.len());\n        for q in queries {\n            let x = q[0] as usize;\n            let y = q[1] as usize;\n            ans.push((res[y] * qpow(res[x], 1_000_000_005) % MOD) as i32);\n        }\n        ans\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def query_conversions(\n        self, conversions: list[list[int]], queries: list[list[int]]\n    ) -> list[int]:\n        def dfs(s: int, mul: int) -> None:\n            res[s] = mul\n            for t, w in g[s]:\n                dfs(t, mul * w % mod)\n\n        mod = 10**9 + 7\n        n = len(conversions) + 1\n        g = [[] for _ in range(n)]\n        for s, t, w in conversions:\n            g[s].append((t, w))\n        res = [0] * n\n        dfs(0, 1)\n        ans = []\n        for x, y in queries:\n            ans.append(res[y] * pow(res[x], mod - 2, mod) % mod)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def query_conversions(\n        self, conversions: list[list[int]], queries: list[list[int]]\n    ) -> list[int]:\n        def dfs(s: int, mul: int) -> None:\n            res[s] = mul\n            for t, w in g[s]:\n                dfs(t, mul * w % mod)\n\n        mod = 10**9 + 7\n        n = len(conversions) + 1\n        g = [[] for _ in range(n)]\n        for s, t, w in conversions:\n            g[s].append((t, w))\n        res = [0] * n\n        dfs(0, 1)\n        ans = []\n        for x, y in queries:\n            ans.append(res[y] * pow(res[x], mod - 2, mod) % mod)\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction queryConversions($conversions, $queries) {\n    $mod = 1000000007;\n    $n = count($conversions) + 1;\n\n    $g = array_fill(0, $n, []);\n    foreach ($conversions as $e) {\n        $g[$e[0]][] = [$e[1], $e[2]];\n    }\n\n    $res = array_fill(0, $n, 0);\n\n    $dfs = function ($s, $mul) use (&$dfs, &$res, $g, $mod) {\n        $res[$s] = $mul;\n        foreach ($g[$s] as $e) {\n            $dfs($e[0], (int)($mul * $e[1] % $mod));\n        }\n    };\n\n    $dfs(0, 1);\n\n    $qpow = function ($x, $power) use ($mod) {\n        $result = 1;\n        $x = $x % $mod;\n        while ($power > 0) {\n            if (($power & 1) === 1) {\n                $result = (int)($result * $x % $mod);\n            }\n            $x = (int)($x * $x % $mod);\n            $power >>= 1;\n        }\n        return $result;\n    };\n\n    $ans = array_fill(0, count($queries), 0);\n    for ($i = 0; $i < count($queries); $i++) {\n        $x = $queries[$i][0];\n        $y = $queries[$i][1];\n        $ans[$i] = (int)($res[$y] * $qpow($res[$x], $mod - 2) % $mod);\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def query_conversions(conversions, queries)\n  mod = 1_000_000_007\n  n = conversions.length + 1\n  g = Array.new(n) { [] }\n\n  conversions.each do |e|\n    s = e[0]\n    t = e[1]\n    w = e[2]\n    g[s] << [t, w]\n  end\n\n  res = Array.new(n, 0)\n  stack = [[0, 1]]\n\n  until stack.empty?\n    s, mul = stack.pop\n    next unless res[s] == 0\n\n    res[s] = mul\n    g[s].each do |t, w|\n      stack << [t, mul * w % mod]\n    end\n  end\n\n  ans = []\n  queries.each do |q|\n    x = q[0]\n    y = q[1]\n    ans << (res[y] * pow_mod(res[x], mod - 2, mod) % mod)\n  end\n  ans\nend\n\ndef pow_mod(x, n, mod)\n  result = 1\n  x %= mod\n  while n > 0\n    result = result * x % mod if (n & 1) == 1\n    x = x * x % mod\n    n >>= 1\n  end\n  result\nend"
+  },
+  "javascript": {
+   "solution": "function queryConversions(conversions, queries) {\n    const mod = BigInt(1e9 + 7);\n    const n = conversions.length + 1;\n    const g = Array.from({ length: n }, () => []);\n    for (const [s, t, w] of conversions) {\n        g[s].push({ t, w });\n    }\n    const res = Array(n).fill(0);\n    const dfs = (s, mul) => {\n        res[s] = mul;\n        for (const { t, w } of g[s]) {\n            dfs(t, Number((BigInt(mul) * BigInt(w)) % mod));\n        }\n    };\n    dfs(0, 1);\n    const qpow = (x, n) => {\n        let res = 1n;\n        let a = BigInt(x);\n        while (n > 0) {\n            if (n & 1) {\n                res = (res * a) % mod;\n            }\n            a = (a * a) % mod;\n            n >>= 1;\n        }\n        return Number(res);\n    };\n    const ans = [];\n    for (const [x, y] of queries) {\n        ans.push(Number((BigInt(res[y]) * BigInt(qpow(res[x], 1e9 + 5))) % mod));\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int to;\n    long long w;\n} Uc2Edge;\n\nstatic long long uc2Pow(long long base, long long exp, long long mod) {\n    long long res = 1;\n    base %= mod;\n    while (exp > 0) {\n        if (exp & 1LL) {\n            res = (res * base) % mod;\n        }\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}\n\nstatic void uc2Dfs(int u, long long mul, const Uc2Edge* edges, const int* head, const int* nxt, long long* res, long long mod) {\n    res[u] = mul % mod;\n    for (int e = head[u]; e != -1; e = nxt[e]) {\n        int v = edges[e].to;\n        long long w = edges[e].w;\n        uc2Dfs(v, (mul % mod) * (w % mod) % mod, edges, head, nxt, res, mod);\n    }\n}\n\nint* queryConversions(int** conversions, int conversionsSize, int* conversionsColSize, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)conversionsColSize;\n    (void)queriesColSize;\n    const long long mod = 1000000007LL;\n    int n = conversionsSize + 1;\n\n    long long* res = (long long*)malloc((size_t)n * sizeof(long long));\n    int* head = (int*)malloc((size_t)n * sizeof(int));\n    int* nxt = (int*)malloc((size_t)conversionsSize * sizeof(int));\n    Uc2Edge* edges = (Uc2Edge*)malloc((size_t)conversionsSize * sizeof(Uc2Edge));\n\n    for (int i = 0; i < n; i++) {\n        head[i] = -1;\n        res[i] = 0;\n    }\n    for (int i = 0; i < conversionsSize; i++) {\n        int s = conversions[i][0];\n        int t = conversions[i][1];\n        long long w = conversions[i][2];\n        edges[i].to = t;\n        edges[i].w = w;\n        nxt[i] = head[s];\n        head[s] = i;\n    }\n\n    uc2Dfs(0, 1LL, edges, head, nxt, res, mod);\n\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    for (int i = 0; i < queriesSize; i++) {\n        int x = queries[i][0];\n        int y = queries[i][1];\n        long long invX = uc2Pow(res[x], mod - 2, mod);\n        ans[i] = (int)((res[y] * invX) % mod);\n    }\n\n    free(edges);\n    free(nxt);\n    free(head);\n    free(res);\n    *returnSize = queriesSize;\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func queryConversions(_ conversions: [[Int]], _ queries: [[Int]]) -> [Int] {\n        let mod = 1_000_000_007\n        let n = conversions.count + 1\n        var g = [[(Int, Int)]](repeating: [], count: n)\n        for e in conversions {\n            g[e[0]].append((e[1], e[2]))\n        }\n\n        var res = [Int](repeating: 0, count: n)\n\n        // Iterative DFS to avoid stack overflow\n        var stack: [(Int, Int)] = [(0, 1)]\n        while let (s, mul) = stack.popLast() {\n            res[s] = mul\n            for (t, w) in g[s] {\n                stack.append((t, mul * w % mod))\n            }\n        }\n\n        var ans = [Int]()\n        ans.reserveCapacity(queries.count)\n        for q in queries {\n            let x = q[0], y = q[1]\n            let inv = qpow(res[x], mod - 2, mod)\n            ans.append(res[y] * inv % mod)\n        }\n        return ans\n    }\n\n    private func qpow(_ base: Int, _ exp: Int, _ mod: Int) -> Int {\n        var result = 1\n        var b = base % mod\n        var e = exp\n        while e > 0 {\n            if e & 1 == 1 {\n                result = result * b % mod\n            }\n            b = b * b % mod\n            e >>= 1\n        }\n        return result\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private val mod = 1_000_000_007\n    private lateinit var g: Array<List<IntArray>>\n    private lateinit var res: LongArray\n\n    fun queryConversions(conversions: List<List<Int>>, queries: List<List<Int>>): List<Int> {\n        val n = conversions.size + 1\n        g = Array(n) { emptyList<IntArray>().toMutableList() }\n        for (e in conversions) {\n            g[e[0]] = g[e[0]] + intArrayOf(e[1], e[2])\n        }\n\n        res = LongArray(n)\n        dfs(0, 1L)\n\n        val ans = ArrayList<Int>(queries.size)\n        for (q in queries) {\n            val x = q[0]\n            val y = q[1]\n            ans.add((res[y] * qpow(res[x], (mod - 2).toLong()) % mod).toInt())\n        }\n        return ans\n    }\n\n    private fun dfs(s: Int, mul: Long) {\n        res[s] = mul\n        for (e in g[s]) {\n            dfs(e[0], mul * e[1] % mod)\n        }\n    }\n\n    private fun qpow(x: Long, n: Long): Long {\n        var result = 1L\n        var base = x % mod\n        var exp = n\n        while (exp > 0) {\n            if (exp and 1L == 1L) {\n                result = result * base % mod\n            }\n            base = base * base % mod\n            exp = exp shr 1\n        }\n        return result\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Graph",
+  "Array",
+  "Math"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/unit-conversion-ii",
+ "premium": true,
+ "constraints": [
+  "2 <= n <= 10^5",
+  "conversions.length == n - 1",
+  "0 <= sourceUnit_i, targetUnit_i < n",
+  "1 <= conversionFactor_i <= 10^9",
+  "1 <= q <= 10^5",
+  "queries.length == q",
+  "0 <= unitA_i, unitB_i < n",
+  "It is guaranteed that unit 0 can be **uniquely** converted into any other unit through a combination of forward or backward conversions."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "id": 811,
+ "slug": "subdomain-visit-count",
+ "title": "Subdomain Visit Count",
+ "group": "leetcode",
+ "companies": [
+  "Wix",
+  "Roblox",
+  "Google",
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "A website domain `\"discuss.leetcode.com\"` consists of various subdomains. At the top level, we have `\"com\"`, at the next level, we have `\"leetcode.com\"` and at the lowest level, `\"discuss.leetcode.com\"`. When we visit a domain like `\"discuss.leetcode.com\"`, we will also visit the parent domains `\"leetcode.com\"` and `\"com\"` implicitly.\n\nA **count-paired domain** is a domain that has one of the two formats `\"rep d1.d2.d3\"` or `\"rep d1.d2\"` where `rep` is the number of visits to the domain and `d1.d2.d3` is the domain itself.\n\n- For example, `\"9001 discuss.leetcode.com\"` is a **count-paired domain** that indicates that `discuss.leetcode.com` was visited `9001` times.\n\nGiven an array of **count-paired domains** `cpdomains`, return *an array of the **count-paired domains** of each subdomain in the input*. You may return the answer in **any order**.\n\n**Constraints:**\n\n- `1 <= cpdomain.length <= 100`\n- `1 <= cpdomain[i].length <= 100`\n- `cpdomain[i]` follows either the `\"rep_i d1_i.d2_i.d3_i\"` format or the `\"rep_i d1_i.d2_i\"` format.\n- `rep_i` is an integer in the range `[1, 10^4]`.\n- `d1_i`, `d2_i`, and `d3_i` consist of lowercase English letters.",
+ "examples": [
+  {
+   "input": "cpdomains = [\"9001 discuss.leetcode.com\"]",
+   "output": "[\"9001 leetcode.com\",\"9001 discuss.leetcode.com\",\"9001 com\"]",
+   "explanation": "We only have one website domain: \"discuss.leetcode.com\". As discussed above, the subdomain \"leetcode.com\" and \"com\" will also be visited. So they will all be visited 9001 times."
+  },
+  {
+   "input": "cpdomains = [\"900 google.mail.com\", \"50 yahoo.com\", \"1 intel.mail.com\", \"5 wiki.org\"]",
+   "output": "[\"901 mail.com\",\"50 yahoo.com\",\"900 google.mail.com\",\"5 wiki.org\",\"5 org\",\"1 intel.mail.com\",\"951 com\"]",
+   "explanation": "We will visit \"google.mail.com\" 900 times, \"yahoo.com\" 50 times, \"intel.mail.com\" once and \"wiki.org\" 5 times. For the subdomains, we will visit \"mail.com\" 900 + 1 = 901 times, \"com\" 900 + 50 + 1 = 951 times, and \"org\" 5 times."
+  }
+ ],
+ "functionName": "subdomainVisits",
+ "params": [
+  {
+   "name": "cpdomains",
+   "type": "list[str]"
+  }
+ ],
+ "returns": "list[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "cpdomains": "[\"9001 discuss.leetcode.com\"]"
+   },
+   "expected": "[\"9001 discuss.leetcode.com\", \"9001 leetcode.com\", \"9001 com\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def subdomain_visits(self, cpdomains: list[str]) -> list[str]:\n        cnt = Counter()\n        for s in cpdomains:\n            v = int(s[: s.index(' ')])\n            for i, c in enumerate(s):\n                if c in ' .':\n                    cnt[s[i + 1 :]] += v\n        return [f'{v} {s}' for s, v in cnt.items()]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def subdomain_visits(self, cpdomains: list[str]) -> list[str]:\n        cnt = Counter()\n        for s in cpdomains:\n            v = int(s[: s.index(' ')])\n            for i, c in enumerate(s):\n                if c in ' .':\n                    cnt[s[i + 1 :]] += v\n        return [f'{v} {s}' for s, v in cnt.items()]"
+  },
+  "go": {
+   "solution": "func subdomainVisits(cpdomains []string) []string {\n\tcnt := map[string]int{}\n\tfor _, s := range cpdomains {\n\t\ti := strings.IndexByte(s, ' ')\n\t\tv, _ := strconv.Atoi(s[:i])\n\t\tfor ; i < len(s); i++ {\n\t\t\tif s[i] == ' ' || s[i] == '.' {\n\t\t\t\tcnt[s[i+1:]] += v\n\t\t\t}\n\t\t}\n\t}\n\tans := make([]string, 0, len(cnt))\n\tfor s, v := range cnt {\n\t\tans = append(ans, strconv.Itoa(v)+\" \"+s)\n\t}\n\treturn ans\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction subdomainVisits($cpdomains) {\n    $cnt = [];\n    foreach ($cpdomains as $s) {\n        $i = strpos($s, ' ');\n        $v = intval(substr($s, 0, $i));\n        for (; $i < strlen($s); ++$i) {\n            $c = $s[$i];\n            if ($c === ' ' || $c === '.') {\n                $t = substr($s, $i + 1);\n                if (!isset($cnt[$t])) {\n                    $cnt[$t] = 0;\n                }\n                $cnt[$t] += $v;\n            }\n        }\n    }\n    $ans = [];\n    foreach ($cnt as $domain => $visits) {\n        $ans[] = $visits . ' ' . $domain;\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def subdomain_visits(cpdomains)\n  cnt = Hash.new(0)\n\n  cpdomains.each do |s|\n    i = s.index(' ')\n    v = s[0, i].to_i\n    while i < s.length\n      if s[i] == ' ' || s[i] == '.'\n        t = s[i + 1..]\n        cnt[t] += v\n      end\n      i += 1\n    end\n  end\n\n  ans = []\n  cnt.each do |domain, visits|\n    ans << \"#{visits} #{domain}\"\n  end\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[] SubdomainVisits(string[] cpdomains) {\n        var cnt = new Dictionary<string, int>();\n        foreach (string s in cpdomains) {\n            int spaceIdx = s.IndexOf(' ');\n            int v = int.Parse(s.Substring(0, spaceIdx));\n            for (int i = spaceIdx; i < s.Length; i++) {\n                if (s[i] == ' ' || s[i] == '.') {\n                    string domain = s.Substring(i + 1);\n                    cnt[domain] = cnt.GetValueOrDefault(domain, 0) + v;\n                }\n            }\n        }\n        var ans = new string[cnt.Count];\n        int idx = 0;\n        foreach (var kvp in cnt) {\n            ans[idx++] = $\"{kvp.Value} {kvp.Key}\";\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "var subdomainVisits = function(cpdomains) {\n    const cnt = new Map();\n    for (const s of cpdomains) {\n        const spaceIdx = s.indexOf(\" \");\n        const v = Number(s.slice(0, spaceIdx));\n        for (let i = spaceIdx; i < s.length; i++) {\n            if (s[i] === \" \" || s[i] === \".\") {\n                const t = s.slice(i + 1);\n                cnt.set(t, (cnt.get(t) ?? 0) + v);\n            }\n        }\n    }\n    const ans = [];\n    for (const [domain, count] of cnt.entries()) {\n        ans.push(`${count} ${domain}`);\n    }\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun subdomainVisits(cpdomains: List<String>): List<String> {\n        val cnt = mutableMapOf<String, Int>()\n        for (s in cpdomains) {\n            val spaceIdx = s.indexOf(' ')\n            val v = s.substring(0, spaceIdx).toInt()\n            var i = spaceIdx\n            while (i < s.length) {\n                if (s[i] == ' ' || s[i] == '.') {\n                    val t = s.substring(i + 1)\n                    cnt[t] = (cnt[t] ?: 0) + v\n                }\n                i++\n            }\n        }\n        return cnt.map { (k, v) -> \"$v $k\" }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "String",
+  "Counting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/subdomain-visit-count",
+ "premium": false,
+ "constraints": [
+  "1 <= cpdomain.length <= 100",
+  "1 <= cpdomain[i].length <= 100",
+  "cpdomain[i] follows either the \"rep_i d1_i.d2_i.d3_i\" format or the \"rep_i d1_i.d2_i\" format.",
+  "rep_i is an integer in the range [1, 10^4].",
+  "d1_i, d2_i, and d3_i consist of lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "id": 200021,
+ "slug": "lcof2-021",
+ "title": "Remove the n-th Node from the End of the List",
+ "displayId": "Offer II 021",
+ "group": "lcof2",
+ "difficulty": "Medium",
+ "description": "Given a linked list, remove its `n`-th node from the end and return the head of the list.\n\n**Follow-up:** can you do it in one pass?\n\nNote: this problem is the same as problem 19 on the main site: [https://leetcode.cn/problems/remove-nth-node-from-end-of-list/](https://leetcode.cn/problems/remove-nth-node-from-end-of-list/)\n\n**Constraints:**\n\n- The list has `sz` nodes\n- `1 <= sz <= 30`\n- `0 <= Node.val <= 100`\n- `1 <= n <= sz`",
+ "examples": [
+  {
+   "input": "head = [1,2,3,4,5], n = 2",
+   "output": "[1,2,3,5]"
+  },
+  {
+   "input": "head = [1], n = 1",
+   "output": "[]"
+  },
+  {
+   "input": "head = [1,2], n = 1",
+   "output": "[1]"
+  }
+ ],
+ "functionName": "removeNthFromEnd",
+ "params": [
+  {
+   "name": "head",
+   "type": "ListNode"
+  },
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returns": "ListNode",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "head": "[1,2,3,4,5]",
+    "n": "2"
+   },
+   "expected": "[1,2,3,5]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "head": "[1,2]",
+    "n": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "head": "[49,17,23,52]",
+    "n": "1"
+   },
+   "expected": "[49,17,23]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "head": "[98,4]",
+    "n": "1"
+   },
+   "expected": "[98]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "head": "[12,27,12,53,5,83,68]",
+    "n": "6"
+   },
+   "expected": "[12,12,53,5,83,68]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "head": "[30,76,15,99,13]",
+    "n": "5"
+   },
+   "expected": "[76,15,99,13]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "head": "[83,24,70,63,90,83,50]",
+    "n": "2"
+   },
+   "expected": "[83,24,70,63,90,50]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    public ListNode removeNthFromEnd(ListNode head, int n) {\n        ListNode dummy = new ListNode(0, head);\n        ListNode fast = dummy, slow = dummy;\n        while (n-- > 0) {\n            fast = fast.next;\n        }\n        while (fast.next != null) {\n            slow = slow.next;\n            fast = fast.next;\n        }\n        slow.next = slow.next.next;\n        return dummy.next;\n    }\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn remove_nth_from_end(mut head: Option<Box<ListNode>>, n: i32) -> Option<Box<ListNode>> {\n        let mut dummy = Box::new(ListNode { val: 0, next: head });\n\n        let mut fast: *const ListNode = &*dummy;\n        for _ in 0..n {\n            unsafe {\n                fast = (*fast).next.as_ref().unwrap().as_ref();\n            }\n        }\n\n        let mut slow: *mut ListNode = &mut *dummy;\n        unsafe {\n            while (*fast).next.is_some() {\n                slow = (*slow).next.as_mut().unwrap().as_mut();\n                fast = (*fast).next.as_ref().unwrap().as_ref();\n            }\n\n            let next = (*slow).next.as_mut().unwrap();\n            (*slow).next = next.next.take();\n        }\n\n        dummy.next\n    }\n}"
+  },
+  "c": {
+   "solution": "struct ListNode* removeNthFromEnd(struct ListNode* head, int n) {\n    struct ListNode dummy;\n    dummy.val = 0;\n    dummy.next = head;\n    struct ListNode* slow = &dummy;\n    struct ListNode* fast = &dummy;\n\n    for (int i = 0; i < n; i++) {\n        fast = fast->next;\n    }\n    while (fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next;\n    }\n    slow->next = slow->next->next;\n    return dummy.next;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun removeNthFromEnd(head: ListNode?, n: Int): ListNode? {\n        val dummy = ListNode(0)\n        dummy.next = head\n        var fast: ListNode? = dummy\n        var slow: ListNode? = dummy\n        var i = 0\n        while (i < n) {\n            fast = fast!!.next\n            i++\n        }\n        while (fast!!.next != null) {\n            slow = slow!!.next\n            fast = fast.next\n        }\n        slow!!.next = slow.next!!.next\n        return dummy.next\n    }\n}"
+  }
+ },
+ "tags": [
+  "Linked List",
+  "Two Pointers"
+ ],
+ "category": "Coding Interviews II",
+ "url": "https://leetcode.cn/problems/SLwz0R",
+ "premium": false,
+ "constraints": [
+  "The list has `sz` nodes",
+  "1 <= sz <= 30",
+  "0 <= Node.val <= 100",
+  "1 <= n <= sz"
+ ],
+ "extra": {
+  "source": "doocs/lcof2"
+ }
+}

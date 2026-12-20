@@ -1,0 +1,156 @@
+{
+ "id": 200110,
+ "slug": "lcof2-110",
+ "title": "All Paths",
+ "displayId": "Offer II 110",
+ "group": "lcof2",
+ "difficulty": "Medium",
+ "description": "Given a directed acyclic graph with `n` nodes, represented by the 2D array `graph`, find all paths from `0` to `n-1` and return them (the order does not matter).\n\nThe cells of `graph`'s `i`-th array are the next nodes reachable from node `i` in the directed graph (directed means that if a→b is given you cannot go from b to a); an empty array means there are no next nodes.\n\nNote: this problem is the same as problem 797 on the main site: [https://leetcode.cn/problems/all-paths-from-source-to-target/](https://leetcode.cn/problems/all-paths-from-source-to-target/)\n\n**Constraints:**\n\n- `n == graph.length`\n- `2 <= n <= 15`\n- `0 <= graph[i][j] < n`\n- `graph[i][j] != i`\n- The input is guaranteed to be a directed acyclic graph `(DAG)`",
+ "examples": [
+  {
+   "input": "graph = [[1,2],[3],[3],[]]",
+   "output": "[[0,1,3],[0,2,3]]",
+   "explanation": "There are two paths: 0 -> 1 -> 3 and 0 -> 2 -> 3"
+  },
+  {
+   "input": "graph = [[4,3,1],[3,2,4],[3],[4],[]]",
+   "output": "[[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]"
+  },
+  {
+   "input": "graph = [[1],[]]",
+   "output": "[[0,1]]"
+  },
+  {
+   "input": "graph = [[1,2,3],[2],[3],[]]",
+   "output": "[[0,1,2,3],[0,2,3],[0,3]]"
+  },
+  {
+   "input": "graph = [[1,3],[2],[3],[]]",
+   "output": "[[0,1,2,3],[0,3]]"
+  }
+ ],
+ "functionName": "allPathsSourceTarget",
+ "params": [
+  {
+   "name": "graph",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[list[int]]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "graph": "[[1,2],[3],[3],[]]"
+   },
+   "expected": "[[0, 1, 3], [0, 2, 3]]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "graph": "[[4,3,1],[3,2,4],[3],[4],[]]"
+   },
+   "expected": "[[0, 4], [0, 3, 4], [0, 1, 3, 4], [0, 1, 2, 3, 4], [0, 1, 4]]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "graph": "[[1],[]]"
+   },
+   "expected": "[[0, 1]]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "graph": "[[1,2,3],[2],[3],[]]"
+   },
+   "expected": "[[0, 1, 2, 3], [0, 2, 3], [0, 3]]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "graph": "[[1,3],[2],[3],[]]"
+   },
+   "expected": "[[0, 1, 2, 3], [0, 3]]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "graph": "[[0,0,0]]"
+   },
+   "expected": "[[0]]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "graph": "[[0,0,0,0]]"
+   },
+   "expected": "[[0]]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "graph": "[[0,0]]"
+   },
+   "expected": "[[0]]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "graph": "[[0]]"
+   },
+   "expected": "[[0]]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def all_paths_source_target(self, graph: list[list[int]]) -> list[list[int]]:\n        ans = []\n\n        def dfs(i, path):\n            if i == len(graph) - 1:\n                ans.append(path.copy())\n                return\n            for j in graph[i]:\n                path.append(j)\n                dfs(j, path)\n                path.pop(-1)\n\n        dfs(0, [0])\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def all_paths_source_target(self, graph: list[list[int]]) -> list[list[int]]:\n        ans = []\n\n        def dfs(i, path):\n            if i == len(graph) - 1:\n                ans.append(path.copy())\n                return\n            for j in graph[i]:\n                path.append(j)\n                dfs(j, path)\n                path.pop(-1)\n\n        dfs(0, [0])\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    private List<List<Integer>> ans;\n    private int[][] graph;\n\n    public List<List<Integer>> allPathsSourceTarget(int[][] graph) {\n        ans = new ArrayList<>();\n        this.graph = graph;\n        List<Integer> path = new ArrayList<>();\n        path.add(0);\n        dfs(0, path);\n        return ans;\n    }\n\n    private void dfs(int i, List<Integer> path) {\n        if (i == graph.length - 1) {\n            ans.add(new ArrayList<>(path));\n            return;\n        }\n        for (int j : graph[i]) {\n            path.add(j);\n            dfs(j, path);\n            path.remove(path.size() - 1);\n        }\n    }\n}"
+  },
+  "go": {
+   "solution": "func allPathsSourceTarget(graph [][]int) [][]int {\n\tvar path []int\n\tpath = append(path, 0)\n\tvar ans [][]int\n\n\tvar dfs func(i int)\n\tdfs = func(i int) {\n\t\tif i == len(graph)-1 {\n\t\t\tans = append(ans, append([]int(nil), path...))\n\t\t\treturn\n\t\t}\n\t\tfor _, j := range graph[i] {\n\t\t\tpath = append(path, j)\n\t\t\tdfs(j)\n\t\t\tpath = path[:len(path)-1]\n\t\t}\n\t}\n\n\tdfs(0)\n\treturn ans\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var results = [[Int]]()\n    private var graph = [[Int]]()\n\n    func allPathsSourceTarget(_ graph: [[Int]]) -> [[Int]] {\n        self.graph = graph\n        var path = [0]\n        dfs(0, &path)\n        return results\n    }\n\n    private func dfs(_ node: Int, _ path: inout [Int]) {\n        if node == graph.count - 1 {\n            results.append(Array(path))\n            return\n        }\n        \n        for next in graph[node] {\n            path.append(next)\n            dfs(next, &path)\n            path.removeLast()\n        }\n    }\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn all_paths_source_target(graph: Vec<Vec<i32>>) -> Vec<Vec<i32>> {\n        fn dfs(i: usize, graph: &Vec<Vec<i32>>, path: &mut Vec<i32>, ans: &mut Vec<Vec<i32>>) {\n            if i == graph.len() - 1 {\n                ans.push(path.clone());\n                return;\n            }\n            for &j in &graph[i] {\n                path.push(j);\n                dfs(j as usize, graph, path, ans);\n                path.pop();\n            }\n        }\n\n        let mut ans = Vec::new();\n        let mut path = vec![0];\n        dfs(0, &graph, &mut path, &mut ans);\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction allPathsSourceTarget($graph) {\n    $ans = [];\n    $n = count($graph);\n\n    $dfs = function ($i, $path) use (&$dfs, &$ans, $graph, $n) {\n        if ($i == $n - 1) {\n            $ans[] = $path;\n            return;\n        }\n        foreach ($graph[$i] as $j) {\n            $path[] = $j;\n            $dfs($j, $path);\n            array_pop($path);\n        }\n    };\n\n    $dfs(0, [0]);\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def all_paths_source_target(graph)\n  ans = []\n\n  dfs = lambda do |i, path|\n    if i == graph.length - 1\n      ans << path.dup\n      return\n    end\n\n    graph[i].each do |j|\n      path << j\n      dfs.call(j, path)\n      path.pop\n    end\n  end\n\n  dfs.call(0, [0])\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "var allPathsSourceTarget = function(graph) {\n    const ans = [];\n    const target = graph.length - 1;\n\n    function dfs(i, path) {\n        if (i === target) {\n            ans.push(path.slice());\n            return;\n        }\n        for (const j of graph[i]) {\n            path.push(j);\n            dfs(j, path);\n            path.pop();\n        }\n    }\n\n    dfs(0, [0]);\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun allPathsSourceTarget(graph: List<List<Int>>): List<List<Int>> {\n        val ans = mutableListOf<List<Int>>()\n\n        fun dfs(i: Int, path: MutableList<Int>) {\n            if (i == graph.size - 1) {\n                ans.add(path.toList())\n                return\n            }\n            for (j in graph[i]) {\n                path.add(j)\n                dfs(j, path)\n                path.removeAt(path.size - 1)\n            }\n        }\n\n        dfs(0, mutableListOf(0))\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Graph",
+  "Backtracking"
+ ],
+ "category": "Coding Interviews II",
+ "url": "https://leetcode.cn/problems/bP4bmD",
+ "premium": false,
+ "constraints": [
+  "n == graph.length",
+  "2 <= n <= 15",
+  "0 <= graph[i][j] < n",
+  "graph[i][j] != i",
+  "The input is guaranteed to be a directed acyclic graph `(DAG)`"
+ ],
+ "extra": {
+  "source": "doocs/lcof2"
+ }
+}

@@ -1,0 +1,1494 @@
+{
+ "id": 591,
+ "slug": "tag-validator",
+ "title": "Tag Validator",
+ "group": "leetcode",
+ "companies": [
+  "Faire",
+  "Microsoft"
+ ],
+ "difficulty": "Hard",
+ "description": "Given a string representing a code snippet, implement a tag validator to parse the code and return whether it is valid.\n\nA code snippet is valid if all the following rules hold:\n\n1. The code must be wrapped in a **valid closed tag**. Otherwise, the code is invalid.\n2. A **closed tag** (not necessarily valid) has exactly the following format : `<TAG_NAME>TAG_CONTENT</TAG_NAME>`. Among them, `<TAG_NAME>` is the start tag, and `</TAG_NAME>` is the end tag. The TAG_NAME in start and end tags should be the same. A closed tag is ** valid** if and only if the TAG_NAME and TAG_CONTENT are valid.\n3. A **valid** `TAG_NAME` only contain ** upper-case letters**, and has length in range [1,9]. Otherwise, the `TAG_NAME` is ** invalid**.\n4. A **valid** `TAG_CONTENT` may contain other ** valid closed tags**, ** cdata** and any characters (see note1) ** EXCEPT** unmatched `<`, unmatched start and end tag, and unmatched or closed tags with invalid TAG_NAME. Otherwise, the `TAG_CONTENT` is ** invalid**.\n5. A start tag is unmatched if no end tag exists with the same TAG_NAME, and vice versa. However, you also need to consider the issue of unbalanced when tags are nested.\n6. A `<` is unmatched if you cannot find a subsequent `>`. And when you find a `<` or `</`, all the subsequent characters until the next `>` should be parsed as TAG_NAME (not necessarily valid).\n7. The cdata has the following format : `<![CDATA[CDATA_CONTENT]]>`. The range of `CDATA_CONTENT` is defined as the characters between `<![CDATA[` and the **first subsequent** `]]>`.\n8. `CDATA_CONTENT` may contain **any characters**. The function of cdata is to forbid the validator to parse `CDATA_CONTENT`, so even it has some characters that can be parsed as tag (no matter valid or invalid), you should treat it as ** regular characters**.\n\n**Constraints:**\n\n- `1 <= code.length <= 500`\n- `code` consists of English letters, digits, `'<'`, `'>'`, `'/'`, `'!'`, `'['`, `']'`, `'.'`, and `' '`.",
+ "examples": [
+  {
+   "input": "code = \"<DIV>This is the first line <![CDATA[<div>]]></DIV>\"",
+   "output": "true",
+   "explanation": "The code is wrapped in a closed tag : <DIV> and </DIV>. The TAG_NAME is valid, the TAG_CONTENT consists of some characters and cdata. Although CDATA_CONTENT has an unmatched start tag with invalid TAG_NAME, it should be considered as plain text, not parsed as a tag. So TAG_CONTENT is valid, and then the code is valid. Thus return true."
+  },
+  {
+   "input": "code = \"<DIV>>>  ![cdata[]] <![CDATA[<div>]>]]>]]>>]</DIV>\"",
+   "output": "true",
+   "explanation": "We first separate the code into : start_tag|tag_content|end_tag. start_tag -> \"<DIV>\" end_tag -> \"</DIV>\" tag_content could also be separated into : text1|cdata|text2. text1 -> \">>  ![cdata[]] \" cdata -> \"<![CDATA[<div>]>]]>\", where the CDATA_CONTENT is \"<div>]>\" text2 -> \"]]>>]\" The reason why start_tag is NOT \"<DIV>>>\" is because of the rule 6. The reason why cdata is NOT \"<![CDATA[<div>]>]]>]]>\" is because of the rule 7."
+  },
+  {
+   "input": "code = \"<A>  <B> </A>   </B>\"",
+   "output": "false",
+   "explanation": "Unbalanced. If \"<A>\" is closed, then \"<B>\" must be unmatched, and vice versa."
+  }
+ ],
+ "functionName": "isValid",
+ "params": [
+  {
+   "name": "code",
+   "type": "str"
+  }
+ ],
+ "returns": "bool",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "code": "\"<DIV>This is the first line <![CDATA[<div>]]></DIV>\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "code": "\"<DIV>>>  ![cdata[]] <![CDATA[<div>]>]]>]]>>]</DIV>\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "code": "\"<A>  <B> </A>   </B>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "code": "\"<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "code": "\"> />/]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "code": "\"/]/<<[<>< [ \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "code": "\"!<][[![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "code": "\"!]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "code": "\">/!][< .< >\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "code": "\">./<]![/[ <\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "code": "\"!]!]<[]>[][.![>[//>  /<[]//]/<]>[[//[!>!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "code": "\"< >/]! !.!>>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "code": "\".\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "code": "\"</\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "code": "\"!./ [<!!.< ]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "code": "\"/.] .>![<] \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "code": "\"/.<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "code": "\"!\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "code": "\"/\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "code": "\"/!< >!.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "code": "\"<![.[/>/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "code": "\"]>>]]<.<>!><\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "code": "\"!/.!!<!![>/[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "code": "\"! ].> >.!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "code": "\".>]!!]./<!>/]]<].<<].>]! ].< ///][!]!]]/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "code": "\"[[>]//\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "code": "\" <![[/][\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "code": "\"/[ [!>.> ]]<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "code": "\" /]><\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "code": "\">>!]!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "code": "\"[]]! [ [/> \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "code": "\"]/</!><[<.>/<.[<.[/./]!></.[[[!![[ [</[!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "code": "\"[/.[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "code": "\"]] >!/<./\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "code": "\"!]<<[/  !\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "code": "\" \""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "code": "\"[[].![!/[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "code": "\"[]!!>./!>!<.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "code": "\"/ [ >[ .] /<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "code": "\">/<.]/<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "code": "\"[ [! ]> />.!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "code": "\"!/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "code": "\"[>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "code": "\"[[[/.[[<]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "code": "\"[\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "code": "\"]>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "code": "\". \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "code": "\"[/>! </</\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "code": "\".[>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "code": "\"/! ]]][/ !>]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "code": "\"!<!< /\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "code": "\"[ \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "code": "\"  />/.>]/>./\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "code": "\">!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "code": "\" !>.[> \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "code": "\" />./!.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "code": "\"].\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "code": "\"]></. .[>]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "code": "\"[!!.]<<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "code": "\" ][</!>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "code": "\"</[!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "code": "\"/]< [!/>/ [>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "code": "\" ./\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "code": "\">/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "code": "\"]]<../.</<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "code": "\".>]>[!>]/ /\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "code": "\"<>/ <]<< <[.]<]<!!..[!]]<[![><][[!..!<![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "code": "\" ]!/./>!!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "code": "\"[><>] <\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "code": "\"<<]<>.<<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "code": "\"/!>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "code": "\".].//[!>]>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "code": "\"..]/ ...][\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "code": "\">\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "code": "\"><]! [!/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "code": "\" <</<<!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "code": "\"[[ [].[.[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "code": "\"./</]]/.>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "code": "\"! <  ..<.>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "code": "\"<>]</<!></<!<[]<] /..!!><[]//.  >/[ <!/.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "code": "\"</>!/<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "code": "\"[!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "code": "\"!!]][//]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "code": "\"/![<[<.>]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "code": "\"]/![/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "code": "\" >/!...\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "code": "\"] ] ..!</[![><]<>/< ]/.[!!</></>]/[>!//!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "code": "\".[<[/! [!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "code": "\".!]>>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "code": "\"!]  ./!/.!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "code": "\"]!.//\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "code": "\"<!!  <<!. \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "code": "\"[>/.//!]]<.>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "code": "\"]\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "code": "\">]>>  >\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "code": "\"[.[><\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "code": "\"]/ </ <>[>  \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "code": "\"]!>][]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "code": "\">>.<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "code": "\"[[][/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "code": "\"]/  \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "code": "\"//[..]!]/!<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "code": "\"[.> </!>]//<[/><![.[ [![!   >!/>..][<].<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "code": "\"<<!>[ /!/  ]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "code": "\"./!] <\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "code": "\" [<.!!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "code": "\">/[]<<.]<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "code": "\" ! ]>/<>.> [\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "code": "\"<!/[/[<.!.[> [>>  <[ <<<<./  [ ![ [/.[<>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "code": "\"]..\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "code": "\"[/]<>![/>>> \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "code": "\".!!][]  .]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "code": "\"/ /!].>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "code": "\">/] \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "code": "\"/[/[>>!>[][/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "code": "\" <\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "code": "\"[ ]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "code": "\"<<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "code": "\".<>/ ] []//\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "code": "\"!.!<.< > [\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "code": "\"</<[!!.<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "code": "\" ]/!<[[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "code": "\"/!><[>>> >>>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "code": "\"/[<> !>>![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "code": "\"/><[!.. !./.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "code": "\"!<!/]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "code": "\"<<[[![.]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "code": "\"/> /\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "code": "\"/../[[] \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "code": "\" . [][</] ]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "code": "\"/>.< <\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "code": "\"/]< ]<<>>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "code": "\"[>[!><\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "code": "\" ..]/!./.]<>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "code": "\"<]<].<.]</]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "code": "\"..]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "code": "\"// [ <>/] / [/.![ .] .]<][!][> >./!><. /\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "code": "\">]>/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "code": "\"!>!!]]!!/ \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "code": "\"/ [!<]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "code": "\"[!].] .[]<]>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "code": "\"<]/<[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "code": "\"> [<<<.//]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "code": "\">.[/ .[> /\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "code": "\" .[>]<[</>..\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "code": "\"/!<[![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "code": "\"/ ] ]! />[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "code": "\". ]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "code": "\"]! !<> >][>[! . !>. >/< [///.// [!.>/]./\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "code": "\"/[</[>.][<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "code": "\">! >./\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "code": "\">..!!.>< > [\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "code": "\"!]<!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "code": "\"/<./!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "code": "\"!>>]]>> ]][[]/[/]!<]] >![<> [ /[ .> ]>>]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "code": "\" ] . \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "code": "\" /<[]. [<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "code": "\"<.[//.!  .>!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "code": "\".>]./![/]]/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "code": "\" [<.!]..]/<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "code": "\"! <>. < >  [\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "code": "\"![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "code": "\" <><>/<[ ] !\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "code": "\"[![![[//\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "code": "\"<</! [!.>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "code": "\"/ <!>!< >\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "code": "\"!!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "code": "\"]] />.<][\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "code": "\"!]][<<[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "code": "\"]![< <]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "code": "\">[[.. /.]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "code": "\"/[ <<>[!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "code": "\"[/!]!]]![!/><.>>> <><]]/<[[>>  .  ! !]>/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "code": "\"!!  <<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "code": "\" [.> \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "code": "\"![ <>!][.\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "code": "\"!>!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "code": "\"/./>[.</ .<!<<<>]><!!<> /[ ]>[.> .]<>./[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "code": "\">>! \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "code": "\".[!>[/ .![\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "code": "\">/]>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "code": "\"<[\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "code": "\" <. [<><]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "code": "\"/]]/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "code": "\"].[!]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "code": "\"]]//<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "code": "\">[ ./.]  .\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "code": "\"<<<>]/].![]\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "code": "\".<]] /!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "code": "\" .>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "code": "\"..] <]/.>!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "code": "\".  >./]>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "code": "\"/ .. \""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "code": "\"<< /!/>\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "code": "\"[//.]<><<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "code": "\"]/!] ]<! .]   [!< >].[<]]/<]>!]![.!/>].<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "code": "\">.>>/\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "code": "\"!]<]<!!/.]<\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "code": "\"./<]!><!\""
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "code": "\"[</ \""
+   },
+   "expected": "false"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def is_valid(self, code: str) -> bool:\n        def check(tag):\n            return 1 <= len(tag) <= 9 and all(c.isupper() for c in tag)\n\n        stk = []\n        i, n = 0, len(code)\n        while i < n:\n            if i and not stk:\n                return False\n            if code[i : i + 9] == '<![CDATA[':\n                i = code.find(']]>', i + 9)\n                if i < 0:\n                    return False\n                i += 2\n            elif code[i : i + 2] == '</':\n                j = i + 2\n                i = code.find('>', j)\n                if i < 0:\n                    return False\n                t = code[j:i]\n                if not check(t) or not stk or stk.pop() != t:\n                    return False\n            elif code[i] == '<':\n                j = i + 1\n                i = code.find('>', j)\n                if i < 0:\n                    return False\n                t = code[j:i]\n                if not check(t):\n                    return False\n                stk.append(t)\n            i += 1\n        return not stk"
+  },
+  "python": {
+   "solution": "class Solution:\n    def is_valid(self, code: str) -> bool:\n        def check(tag):\n            return 1 <= len(tag) <= 9 and all(c.isupper() for c in tag)\n\n        stk = []\n        i, n = 0, len(code)\n        while i < n:\n            if i and not stk:\n                return False\n            if code[i : i + 9] == '<![CDATA[':\n                i = code.find(']]>', i + 9)\n                if i < 0:\n                    return False\n                i += 2\n            elif code[i : i + 2] == '</':\n                j = i + 2\n                i = code.find('>', j)\n                if i < 0:\n                    return False\n                t = code[j:i]\n                if not check(t) or not stk or stk.pop() != t:\n                    return False\n            elif code[i] == '<':\n                j = i + 1\n                i = code.find('>', j)\n                if i < 0:\n                    return False\n                t = code[j:i]\n                if not check(t):\n                    return False\n                stk.append(t)\n            i += 1\n        return not stk"
+  },
+  "java": {
+   "solution": "class Solution {\n    public boolean isValid(String code) {\n        Deque<String> stk = new ArrayDeque<>();\n        for (int i = 0; i < code.length(); ++i) {\n            if (i > 0 && stk.isEmpty()) {\n                return false;\n            }\n            if (code.startsWith(\"<![CDATA[\", i)) {\n                i = code.indexOf(\"]]>\", i + 9);\n                if (i < 0) {\n                    return false;\n                }\n                i += 2;\n            } else if (code.startsWith(\"</\", i)) {\n                int j = i + 2;\n                i = code.indexOf(\">\", j);\n                if (i < 0) {\n                    return false;\n                }\n                String t = code.substring(j, i);\n                if (!check(t) || stk.isEmpty() || !stk.pop().equals(t)) {\n                    return false;\n                }\n            } else if (code.startsWith(\"<\", i)) {\n                int j = i + 1;\n                i = code.indexOf(\">\", j);\n                if (i < 0) {\n                    return false;\n                }\n                String t = code.substring(j, i);\n                if (!check(t)) {\n                    return false;\n                }\n                stk.push(t);\n            }\n        }\n        return stk.isEmpty();\n    }\n\n    private boolean check(String tag) {\n        int n = tag.length();\n        if (n < 1 || n > 9) {\n            return false;\n        }\n        for (char c : tag.toCharArray()) {\n            if (!Character.isUpperCase(c)) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    bool isValid(string code) {\n        stack<string> stk;\n        for (int i = 0; i < code.size(); ++i) {\n            if (i && stk.empty()) return false;\n            if (code.substr(i, 9) == \"<![CDATA[\") {\n                i = code.find(\"]]>\", i + 9);\n                if (i < 0) return false;\n                i += 2;\n            } else if (code.substr(i, 2) == \"</\") {\n                int j = i + 2;\n                i = code.find('>', j);\n                if (i < 0) return false;\n                string t = code.substr(j, i - j);\n                if (!check(t) || stk.empty() || stk.top() != t) return false;\n                stk.pop();\n            } else if (code.substr(i, 1) == \"<\") {\n                int j = i + 1;\n                i = code.find('>', j);\n                if (i < 0) return false;\n                string t = code.substr(j, i - j);\n                if (!check(t)) return false;\n                stk.push(t);\n            }\n        }\n        return stk.empty();\n    }\n\n    bool check(string tag) {\n        int n = tag.size();\n        if (n < 1 || n > 9) return false;\n        for (char& c : tag)\n            if (!isupper(c))\n                return false;\n        return true;\n    }\n};"
+  },
+  "go": {
+   "solution": "func isValid(code string) bool {\n\tvar stk []string\n\tfor i := 0; i < len(code); i++ {\n\t\tif i > 0 && len(stk) == 0 {\n\t\t\treturn false\n\t\t}\n\t\tif strings.HasPrefix(code[i:], \"<![CDATA[\") {\n\t\t\tn := strings.Index(code[i+9:], \"]]>\")\n\t\t\tif n == -1 {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\ti += n + 11\n\t\t} else if strings.HasPrefix(code[i:], \"</\") {\n\t\t\tif len(stk) == 0 {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tj := i + 2\n\t\t\tn := strings.IndexByte(code[j:], '>')\n\t\t\tif n == -1 {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tt := code[j : j+n]\n\t\t\tlast := stk[len(stk)-1]\n\t\t\tstk = stk[:len(stk)-1]\n\t\t\tif !check(t) || last != t {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\ti += n + 2\n\t\t} else if strings.HasPrefix(code[i:], \"<\") {\n\t\t\tj := i + 1\n\t\t\tn := strings.IndexByte(code[j:], '>')\n\t\t\tif n == -1 {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tt := code[j : j+n]\n\t\t\tif !check(t) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t\tstk = append(stk, t)\n\t\t\ti += n + 1\n\t\t}\n\t}\n\treturn len(stk) == 0\n}\n\nfunc check(tag string) bool {\n\tn := len(tag)\n\tif n < 1 || n > 9 {\n\t\treturn false\n\t}\n\tfor _, c := range tag {\n\t\tif c < 'A' || c > 'Z' {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn is_valid(code: String) -> bool {\n        fn check(tag: &str) -> bool {\n            let n = tag.len();\n            n >= 1 && n <= 9 && tag.as_bytes().iter().all(|b| b.is_ascii_uppercase())\n        }\n\n        let mut stk = Vec::new();\n        let mut i = 0;\n        while i < code.len() {\n            if i > 0 && stk.is_empty() {\n                return false;\n            }\n            if code[i..].starts_with(\"<![CDATA[\") {\n                match code[i + 9..].find(\"]]>\") {\n                    Some(n) => {\n                        i += n + 11;\n                    }\n                    None => {\n                        return false;\n                    }\n                };\n            } else if code[i..].starts_with(\"</\") {\n                let j = i + 2;\n                match code[j..].find('>') {\n                    Some(n) => {\n                        let t = &code[j..j + n];\n                        if !check(t) || stk.is_empty() || stk.pop().unwrap() != t {\n                            return false;\n                        }\n                        i += n + 2;\n                    }\n                    None => {\n                        return false;\n                    }\n                };\n            } else if code[i..].starts_with(\"<\") {\n                let j = i + 1;\n                match code[j..].find('>') {\n                    Some(n) => {\n                        let t = &code[j..j + n];\n                        if !check(t) {\n                            return false;\n                        }\n                        stk.push(t);\n                    }\n                    None => {\n                        return false;\n                    }\n                };\n            }\n            i += 1;\n        }\n        stk.is_empty()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction isValid($code) {\n    $check = function ($tag) {\n        $len = strlen($tag);\n        if ($len < 1 || $len > 9) {\n            return false;\n        }\n        for ($k = 0; $k < $len; $k++) {\n            $c = $tag[$k];\n            if ($c < 'A' || $c > 'Z') {\n                return false;\n            }\n        }\n        return true;\n    };\n\n    $stk = [];\n    $n = strlen($code);\n    $i = 0;\n    while ($i < $n) {\n        if ($i > 0 && empty($stk)) {\n            return false;\n        }\n\n        if (substr($code, $i, 9) === '<![CDATA[') {\n            $pos = strpos($code, ']]>', $i + 9);\n            if ($pos === false) {\n                return false;\n            }\n            $i = $pos + 2;\n        } elseif (substr($code, $i, 2) === '</') {\n            $j = $i + 2;\n            $pos = strpos($code, '>', $j);\n            if ($pos === false) {\n                return false;\n            }\n            $i = $pos;\n            $t = substr($code, $j, $i - $j);\n            if (!$check($t) || empty($stk) || array_pop($stk) !== $t) {\n                return false;\n            }\n        } elseif ($code[$i] === '<') {\n            $j = $i + 1;\n            $pos = strpos($code, '>', $j);\n            if ($pos === false) {\n                return false;\n            }\n            $i = $pos;\n            $t = substr($code, $j, $i - $j);\n            if (!$check($t)) {\n                return false;\n            }\n            array_push($stk, $t);\n        }\n\n        $i++;\n    }\n\n    return empty($stk);\n}"
+  },
+  "ruby": {
+   "solution": "def is_valid(code)\n  check = lambda do |tag|\n    return false if tag.length < 1 || tag.length > 9\n\n    tag.each_char.all? { |c| c >= 'A' && c <= 'Z' }\n  end\n\n  stk = []\n  i = 0\n  n = code.length\n\n  while i < n\n    return false if i > 0 && stk.empty?\n\n    if code[i, 9] == '<![CDATA['\n      i = code.index(']]>', i + 9)\n      return false if i.nil?\n      i += 2\n    elsif code[i, 2] == '</'\n      j = i + 2\n      i = code.index('>', j)\n      return false if i.nil?\n      t = code[j...i]\n      return false unless check.call(t)\n      return false if stk.empty? || stk.pop != t\n    elsif code[i] == '<'\n      j = i + 1\n      i = code.index('>', j)\n      return false if i.nil?\n      t = code[j...i]\n      return false unless check.call(t)\n      stk.push(t)\n    end\n\n    i += 1\n  end\n\n  stk.empty?\nend"
+  },
+  "c": {
+   "solution": "static bool isValidTagName(const char* s, int len) {\n    if (len < 1 || len > 9) {\n        return false;\n    }\n    for (int k = 0; k < len; ++k) {\n        if (s[k] < 'A' || s[k] > 'Z') {\n            return false;\n        }\n    }\n    return true;\n}\n\nbool isValid(char* code) {\n    int n = (int)strlen(code);\n    char stk[505][12];\n    int top = 0;\n\n    for (int i = 0; i < n; ++i) {\n        if (i > 0 && top == 0) {\n            return false;\n        }\n        if (i + 9 <= n && strncmp(code + i, \"<![CDATA[\", 9) == 0) {\n            char* endCdata = strstr(code + i + 9, \"]]>\");\n            if (!endCdata) {\n                return false;\n            }\n            i = (int)(endCdata - code) + 2;\n        } else if (i + 2 <= n && strncmp(code + i, \"</\", 2) == 0) {\n            int j = i + 2;\n            char* endTag = strchr(code + j, '>');\n            if (!endTag) {\n                return false;\n            }\n            i = (int)(endTag - code);\n            int len = i - j;\n            if (!isValidTagName(code + j, len) || top == 0) {\n                return false;\n            }\n            top--;\n            if (strncmp(stk[top], code + j, (size_t)len) != 0 || stk[top][len] != '\\0') {\n                return false;\n            }\n        } else if (code[i] == '<') {\n            int j = i + 1;\n            char* endTag = strchr(code + j, '>');\n            if (!endTag) {\n                return false;\n            }\n            i = (int)(endTag - code);\n            int len = i - j;\n            if (!isValidTagName(code + j, len)) {\n                return false;\n            }\n            memcpy(stk[top], code + j, (size_t)len);\n            stk[top][len] = '\\0';\n            top++;\n        }\n    }\n\n    return top == 0;\n}"
+  },
+  "javascript": {
+   "solution": "var isValid = function(code) {\n    const check = (tag) => {\n        if (tag.length < 1 || tag.length > 9) {\n            return false;\n        }\n        for (let k = 0; k < tag.length; k++) {\n            const ch = tag.charCodeAt(k);\n            if (ch < 65 || ch > 90) {\n                return false;\n            }\n        }\n        return true;\n    };\n\n    const stk = [];\n    const n = code.length;\n    for (let i = 0; i < n; i++) {\n        if (i > 0 && stk.length === 0) {\n            return false;\n        }\n        if (code.startsWith(\"<![CDATA[\", i)) {\n            i = code.indexOf(\"]]>\", i + 9);\n            if (i < 0) {\n                return false;\n            }\n            i += 2;\n        } else if (code.startsWith(\"</\", i)) {\n            const j = i + 2;\n            i = code.indexOf(\">\", j);\n            if (i < 0) {\n                return false;\n            }\n            const t = code.slice(j, i);\n            if (!check(t) || stk.length === 0 || stk.pop() !== t) {\n                return false;\n            }\n        } else if (code[i] === \"<\") {\n            const j = i + 1;\n            i = code.indexOf(\">\", j);\n            if (i < 0) {\n                return false;\n            }\n            const t = code.slice(j, i);\n            if (!check(t)) {\n                return false;\n            }\n            stk.push(t);\n        }\n    }\n    return stk.length === 0;\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool IsValid(string code) {\n        var stk = new Stack<string>();\n        int n = code.Length;\n        for (int i = 0; i < n; ++i) {\n            if (i > 0 && stk.Count == 0) {\n                return false;\n            }\n            if (code.IndexOf(\"<![CDATA[\", i, StringComparison.Ordinal) == i) {\n                i = code.IndexOf(\"]]>\", i + 9, StringComparison.Ordinal);\n                if (i < 0) {\n                    return false;\n                }\n                i += 2;\n            } else if (code.IndexOf(\"</\", i, StringComparison.Ordinal) == i) {\n                int j = i + 2;\n                i = code.IndexOf('>', j);\n                if (i < 0) {\n                    return false;\n                }\n                string t = code.Substring(j, i - j);\n                if (!Check(t) || stk.Count == 0 || stk.Pop() != t) {\n                    return false;\n                }\n            } else if (code[i] == '<') {\n                int j = i + 1;\n                i = code.IndexOf('>', j);\n                if (i < 0) {\n                    return false;\n                }\n                string t = code.Substring(j, i - j);\n                if (!Check(t)) {\n                    return false;\n                }\n                stk.Push(t);\n            }\n        }\n        return stk.Count == 0;\n    }\n\n    private bool Check(string tag) {\n        int len = tag.Length;\n        if (len < 1 || len > 9) {\n            return false;\n        }\n        for (int i = 0; i < len; ++i) {\n            char c = tag[i];\n            if (c < 'A' || c > 'Z') {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun isValid(code: String): Boolean {\n        val stk = mutableListOf<String>()\n        var i = 0\n        val n = code.length\n        while (i < n) {\n            if (i > 0 && stk.isEmpty()) {\n                return false\n            }\n            if (i + 9 <= n && code.substring(i, i + 9) == \"<![CDATA[\") {\n                i = code.indexOf(\"]]>\", i + 9)\n                if (i < 0) {\n                    return false\n                }\n                i += 2\n            } else if (i + 2 <= n && code.substring(i, i + 2) == \"</\") {\n                val j = i + 2\n                i = code.indexOf(\">\", j)\n                if (i < 0) {\n                    return false\n                }\n                val t = code.substring(j, i)\n                if (!check(t) || stk.isEmpty() || stk.removeAt(stk.size - 1) != t) {\n                    return false\n                }\n            } else if (code[i] == '<') {\n                val j = i + 1\n                i = code.indexOf(\">\", j)\n                if (i < 0) {\n                    return false\n                }\n                val t = code.substring(j, i)\n                if (!check(t)) {\n                    return false\n                }\n                stk.add(t)\n            }\n            i += 1\n        }\n        return stk.isEmpty()\n    }\n\n    private fun check(tag: String): Boolean {\n        if (tag.length < 1 || tag.length > 9) {\n            return false\n        }\n        for (c in tag) {\n            if (c < 'A' || c > 'Z') {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func isValid(code: String) -> Bool {\n        let chars = Array(code)\n        let n = chars.count\n        var stk: [String] = []\n        var i = 0\n\n        func check(_ tag: String) -> Bool {\n            let t = Array(tag)\n            if t.count < 1 || t.count > 9 { return false }\n            for c in t {\n                if !c.isUppercase { return false }\n            }\n            return true\n        }\n\n        func startsWith(_ pattern: [Character], at pos: Int) -> Bool {\n            if pos + pattern.count > n { return false }\n            for k in 0..<pattern.count {\n                if chars[pos + k] != pattern[k] { return false }\n            }\n            return true\n        }\n\n        func findEndTag(from start: Int) -> Int? {\n            var j = start\n            while j < n {\n                if chars[j] == \">\" { return j }\n                j += 1\n            }\n            return nil\n        }\n\n        func findCDATAEnd(from start: Int) -> Int? {\n            var j = start\n            while j + 2 < n {\n                if chars[j] == \"]\" && chars[j+1] == \"]\" && chars[j+2] == \">\" {\n                    return j\n                }\n                j += 1\n            }\n            return nil\n        }\n\n        while i < n {\n            if i > 0 && stk.isEmpty {\n                return false\n            }\n            if startsWith([\"<\", \"!\", \"[\", \"C\", \"D\", \"A\", \"T\", \"A\", \"[\"], at: i) {\n                guard let endPos = findCDATAEnd(from: i + 9) else {\n                    return false\n                }\n                i = endPos + 2\n            } else if startsWith([\"<\", \"/\"], at: i) {\n                let j = i + 2\n                guard let endPos = findEndTag(from: j) else {\n                    return false\n                }\n                let t = String(chars[j..<endPos])\n                if !check(t) || stk.isEmpty || stk.popLast() != t {\n                    return false\n                }\n                i = endPos\n            } else if chars[i] == \"<\" {\n                let j = i + 1\n                guard let endPos = findEndTag(from: j) else {\n                    return false\n                }\n                let t = String(chars[j..<endPos])\n                if !check(t) {\n                    return false\n                }\n                stk.append(t)\n                i = endPos\n            }\n            i += 1\n        }\n        return stk.isEmpty\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/tag-validator",
+ "premium": false,
+ "constraints": [
+  "1 <= code.length <= 500",
+  "code consists of English letters, digits, '<', '>', '/', '!', '[', ']', '.', and ' '."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "id": 685,
+ "slug": "redundant-connection-ii",
+ "title": "Redundant Connection II",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "In this problem, a rooted tree is a **directed** graph such that, there is exactly one node (the root) for which all other nodes are descendants of this node, plus every node has exactly one parent, except for the root node which has no parents.\n\nThe given input is a directed graph that started as a rooted tree with `n` nodes (with distinct values from `1` to `n`), with one additional directed edge added. The added edge has two different vertices chosen from `1` to `n`, and was not an edge that already existed.\n\nThe resulting graph is given as a 2D-array of `edges`. Each element of `edges` is a pair `[u_i, v_i]` that represents a **directed** edge connecting nodes `u_i` and `v_i`, where `u_i` is a parent of child `v_i`.\n\nReturn *an edge that can be removed so that the resulting graph is a rooted tree of* `n` *nodes*. If there are multiple answers, return the answer that occurs last in the given 2D-array.\n\n![](https://assets.leetcode.com/uploads/2020/12/20/graph1.jpg) ![](https://assets.leetcode.com/uploads/2020/12/20/graph2.jpg)\n\n**Constraints:**\n\n- `n == edges.length`\n- `3 <= n <= 1000`\n- `edges[i].length == 2`\n- `1 <= u_i, v_i <= n`\n- `u_i != v_i`",
+ "examples": [
+  {
+   "input": "edges = [[1,2],[1,3],[2,3]]",
+   "output": "[2,3]"
+  },
+  {
+   "input": "edges = [[1,2],[2,3],[3,4],[4,1],[1,5]]",
+   "output": "[4,1]"
+  }
+ ],
+ "functionName": "findRedundantDirectedConnection",
+ "params": [
+  {
+   "name": "edges",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "edges": "[[1,2],[1,3],[2,3]]"
+   },
+   "expected": "[2, 3]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "edges": "[[1,2],[2,3],[3,4],[4,1],[1,5]]"
+   },
+   "expected": "[4, 1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def find_redundant_directed_connection(self, edges: list[list[int]]) -> list[int]:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        n = len(edges)\n        ind = [0] * n\n        for _, v in edges:\n            ind[v - 1] += 1\n        dup = [i for i, (_, v) in enumerate(edges) if ind[v - 1] == 2]\n        p = list(range(n))\n        if dup:\n            for i, (u, v) in enumerate(edges):\n                if i == dup[1]:\n                    continue\n                pu, pv = find(u - 1), find(v - 1)\n                if pu == pv:\n                    return edges[dup[0]]\n                p[pu] = pv\n            return edges[dup[1]]\n        for i, (u, v) in enumerate(edges):\n            pu, pv = find(u - 1), find(v - 1)\n            if pu == pv:\n                return edges[i]\n            p[pu] = pv"
+  },
+  "python": {
+   "solution": "class Solution:\n    def find_redundant_directed_connection(self, edges: list[list[int]]) -> list[int]:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        n = len(edges)\n        ind = [0] * n\n        for _, v in edges:\n            ind[v - 1] += 1\n        dup = [i for i, (_, v) in enumerate(edges) if ind[v - 1] == 2]\n        p = list(range(n))\n        if dup:\n            for i, (u, v) in enumerate(edges):\n                if i == dup[1]:\n                    continue\n                pu, pv = find(u - 1), find(v - 1)\n                if pu == pv:\n                    return edges[dup[0]]\n                p[pu] = pv\n            return edges[dup[1]]\n        for i, (u, v) in enumerate(edges):\n            pu, pv = find(u - 1), find(v - 1)\n            if pu == pv:\n                return edges[i]\n            p[pu] = pv"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int[] p;\n\n    public int[] findRedundantDirectedConnection(int[][] edges) {\n        int n = edges.length;\n        int[] ind = new int[n];\n        for (var e : edges) {\n            ++ind[e[1] - 1];\n        }\n        List<Integer> dup = new ArrayList<>();\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            if (ind[edges[i][1] - 1] == 2) {\n                dup.add(i);\n            }\n            p[i] = i;\n        }\n        if (!dup.isEmpty()) {\n            for (int i = 0; i < n; ++i) {\n                if (i == dup.get(1)) {\n                    continue;\n                }\n                int pu = find(edges[i][0] - 1);\n                int pv = find(edges[i][1] - 1);\n                if (pu == pv) {\n                    return edges[dup.get(0)];\n                }\n                p[pu] = pv;\n            }\n            return edges[dup.get(1)];\n        }\n        for (int i = 0;; ++i) {\n            int pu = find(edges[i][0] - 1);\n            int pv = find(edges[i][1] - 1);\n            if (pu == pv) {\n                return edges[i];\n            }\n            p[pu] = pv;\n        }\n    }\n\n    private int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> findRedundantDirectedConnection(vector<vector<int>>& edges) {\n        int n = edges.size();\n        vector<int> ind(n);\n        for (const auto& e : edges) {\n            ++ind[e[1] - 1];\n        }\n        vector<int> dup;\n        for (int i = 0; i < n; ++i) {\n            if (ind[edges[i][1] - 1] == 2) {\n                dup.push_back(i);\n            }\n        }\n        vector<int> p(n);\n        iota(p.begin(), p.end(), 0);\n        function<int(int)> find = [&](int x) {\n            return x == p[x] ? x : p[x] = find(p[x]);\n        };\n        if (!dup.empty()) {\n            for (int i = 0; i < n; ++i) {\n                if (i == dup[1]) {\n                    continue;\n                }\n                int pu = find(edges[i][0] - 1);\n                int pv = find(edges[i][1] - 1);\n                if (pu == pv) {\n                    return edges[dup[0]];\n                }\n                p[pu] = pv;\n            }\n            return edges[dup[1]];\n        }\n        for (int i = 0;; ++i) {\n            int pu = find(edges[i][0] - 1);\n            int pv = find(edges[i][1] - 1);\n            if (pu == pv) {\n                return edges[i];\n            }\n            p[pu] = pv;\n        }\n    }\n};"
+  },
+  "go": {
+   "solution": "func findRedundantDirectedConnection(edges [][]int) []int {\n\tn := len(edges)\n\tind := make([]int, n)\n\tfor _, e := range edges {\n\t\tind[e[1]-1]++\n\t}\n\tdup := []int{}\n\tfor i, e := range edges {\n\t\tif ind[e[1]-1] == 2 {\n\t\t\tdup = append(dup, i)\n\t\t}\n\t}\n\tp := make([]int, n)\n\tfor i := range p {\n\t\tp[i] = i\n\t}\n\tvar find func(int) int\n\tfind = func(x int) int {\n\t\tif p[x] != x {\n\t\t\tp[x] = find(p[x])\n\t\t}\n\t\treturn p[x]\n\t}\n\tif len(dup) > 0 {\n\t\tfor i, e := range edges {\n\t\t\tif i == dup[1] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tpu, pv := find(e[0]-1), find(e[1]-1)\n\t\t\tif pu == pv {\n\t\t\t\treturn edges[dup[0]]\n\t\t\t}\n\t\t\tp[pu] = pv\n\t\t}\n\t\treturn edges[dup[1]]\n\t}\n\tfor _, e := range edges {\n\t\tpu, pv := find(e[0]-1), find(e[1]-1)\n\t\tif pu == pv {\n\t\t\treturn e\n\t\t}\n\t\tp[pu] = pv\n\t}\n\treturn nil\n}"
+  },
+  "typescript": {
+   "solution": "function findRedundantDirectedConnection(edges: number[][]): number[] {\n    const n = edges.length;\n    const ind: number[] = Array(n).fill(0);\n    for (const [_, v] of edges) {\n        ++ind[v - 1];\n    }\n    const dup: number[] = [];\n    for (let i = 0; i < n; ++i) {\n        if (ind[edges[i][1] - 1] === 2) {\n            dup.push(i);\n        }\n    }\n    const p: number[] = Array.from({ length: n }, (_, i) => i);\n    const find = (x: number): number => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    if (dup.length) {\n        for (let i = 0; i < n; ++i) {\n            if (i === dup[1]) {\n                continue;\n            }\n            const [pu, pv] = [find(edges[i][0] - 1), find(edges[i][1] - 1)];\n            if (pu === pv) {\n                return edges[dup[0]];\n            }\n            p[pu] = pv;\n        }\n        return edges[dup[1]];\n    }\n    for (let i = 0; ; ++i) {\n        const [pu, pv] = [find(edges[i][0] - 1), find(edges[i][1] - 1)];\n        if (pu === pv) {\n            return edges[i];\n        }\n        p[pu] = pv;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number[][]} edges\n * @return {number[]}\n */\nvar findRedundantDirectedConnection = function (edges) {\n    const n = edges.length;\n    const ind = Array(n).fill(0);\n    for (const [_, v] of edges) {\n        ++ind[v - 1];\n    }\n    const dup = [];\n    for (let i = 0; i < n; ++i) {\n        if (ind[edges[i][1] - 1] === 2) {\n            dup.push(i);\n        }\n    }\n    const p = Array.from({ length: n }, (_, i) => i);\n    const find = x => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    if (dup.length) {\n        for (let i = 0; i < n; ++i) {\n            if (i === dup[1]) {\n                continue;\n            }\n            const [pu, pv] = [find(edges[i][0] - 1), find(edges[i][1] - 1)];\n            if (pu === pv) {\n                return edges[dup[0]];\n            }\n            p[pu] = pv;\n        }\n        return edges[dup[1]];\n    }\n    for (let i = 0; ; ++i) {\n        const [pu, pv] = [find(edges[i][0] - 1), find(edges[i][1] - 1)];\n        if (pu === pv) {\n            return edges[i];\n        }\n        p[pu] = pv;\n    }\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    fn find(p: &mut Vec<usize>, x: usize) -> usize {\n        if p[x] != x {\n            let parent = p[x];\n            p[x] = Self::find(p, parent);\n        }\n        p[x]\n    }\n\n    pub fn find_redundant_directed_connection(edges: Vec<Vec<i32>>) -> Vec<i32> {\n        let n = edges.len();\n        let mut ind = vec![0; n];\n        for e in &edges {\n            ind[(e[1] - 1) as usize] += 1;\n        }\n\n        let mut dup = Vec::new();\n        let mut p: Vec<usize> = (0..n).collect();\n        for i in 0..n {\n            if ind[(edges[i][1] - 1) as usize] == 2 {\n                dup.push(i);\n            }\n        }\n\n        if !dup.is_empty() {\n            for i in 0..n {\n                if i == dup[1] {\n                    continue;\n                }\n                let pu = Self::find(&mut p, (edges[i][0] - 1) as usize);\n                let pv = Self::find(&mut p, (edges[i][1] - 1) as usize);\n                if pu == pv {\n                    return edges[dup[0]].clone();\n                }\n                p[pu] = pv;\n            }\n            return edges[dup[1]].clone();\n        }\n\n        for i in 0..n {\n            let pu = Self::find(&mut p, (edges[i][0] - 1) as usize);\n            let pv = Self::find(&mut p, (edges[i][1] - 1) as usize);\n            if pu == pv {\n                return edges[i].clone();\n            }\n            p[pu] = pv;\n        }\n\n        Vec::new()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction findRedundantDirectedConnection($edges) {\n    $n = count($edges);\n    $ind = array_fill(0, $n, 0);\n    foreach ($edges as $e) {\n        ++$ind[$e[1] - 1];\n    }\n\n    $dup = array();\n    $p = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; ++$i) {\n        if ($ind[$edges[$i][1] - 1] == 2) {\n            $dup[] = $i;\n        }\n        $p[$i] = $i;\n    }\n\n    $find = function ($x) use (&$find, &$p) {\n        if ($p[$x] != $x) {\n            $p[$x] = $find($p[$x]);\n        }\n        return $p[$x];\n    };\n\n    if (!empty($dup)) {\n        for ($i = 0; $i < $n; ++$i) {\n            if ($i == $dup[1]) {\n                continue;\n            }\n            $pu = $find($edges[$i][0] - 1);\n            $pv = $find($edges[$i][1] - 1);\n            if ($pu == $pv) {\n                return $edges[$dup[0]];\n            }\n            $p[$pu] = $pv;\n        }\n        return $edges[$dup[1]];\n    }\n\n    for ($i = 0; $i < $n; ++$i) {\n        $pu = $find($edges[$i][0] - 1);\n        $pv = $find($edges[$i][1] - 1);\n        if ($pu == $pv) {\n            return $edges[$i];\n        }\n        $p[$pu] = $pv;\n    }\n\n    return array();\n}"
+  },
+  "ruby": {
+   "solution": "def find_redundant_directed_connection(edges)\n  n = edges.length\n  ind = Array.new(n, 0)\n\n  edges.each do |e|\n    ind[e[1] - 1] += 1\n  end\n\n  find = lambda do |x|\n    while ind[x] != x\n      ind[x] = ind[ind[x]]\n      x = ind[x]\n    end\n    x\n  end\n\n  dup = []\n  p = Array.new(n) { |i| i }\n\n  find = lambda do |x|\n    if p[x] != x\n      p[x] = find.call(p[x])\n    end\n    p[x]\n  end\n\n  (0...n).each do |i|\n    if ind[edges[i][1] - 1] == 2\n      dup << i\n    end\n  end\n\n  if !dup.empty?\n    (0...n).each do |i|\n      next if i == dup[1]\n\n      pu = find.call(edges[i][0] - 1)\n      pv = find.call(edges[i][1] - 1)\n      if pu == pv\n        return edges[dup[0]]\n      end\n      p[pu] = pv\n    end\n    return edges[dup[1]]\n  end\n\n  (0...n).each do |i|\n    pu = find.call(edges[i][0] - 1)\n    pv = find.call(edges[i][1] - 1)\n    if pu == pv\n      return edges[i]\n    end\n    p[pu] = pv\n  end\n\n  []\nend"
+  },
+  "c": {
+   "solution": "static int find_root(int* p, int x) {\n    if (p[x] != x) {\n        p[x] = find_root(p, p[x]);\n    }\n    return p[x];\n}\n\nstatic int* make_edge_copy(int* edge, int* returnSize) {\n    int* ans = (int*)malloc(2 * sizeof(int));\n    if (!ans) {\n        *returnSize = 0;\n        return NULL;\n    }\n    ans[0] = edge[0];\n    ans[1] = edge[1];\n    *returnSize = 2;\n    return ans;\n}\n\nint* findRedundantDirectedConnection(int** edges, int edgesSize, int* edgesColSize, int* returnSize) {\n    (void)edgesColSize;\n    int n = edgesSize;\n    int* ind = (int*)calloc((size_t)n, sizeof(int));\n    int* p = (int*)malloc((size_t)n * sizeof(int));\n    int* dup = (int*)malloc((size_t)n * sizeof(int));\n    int dup_count = 0;\n\n    for (int i = 0; i < n; ++i) {\n        ++ind[edges[i][1] - 1];\n    }\n    for (int i = 0; i < n; ++i) {\n        if (ind[edges[i][1] - 1] == 2) {\n            dup[dup_count++] = i;\n        }\n        p[i] = i;\n    }\n\n    int* result = NULL;\n    if (dup_count > 0) {\n        for (int i = 0; i < n; ++i) {\n            if (i == dup[1]) {\n                continue;\n            }\n            int pu = find_root(p, edges[i][0] - 1);\n            int pv = find_root(p, edges[i][1] - 1);\n            if (pu == pv) {\n                result = make_edge_copy(edges[dup[0]], returnSize);\n                free(ind);\n                free(p);\n                free(dup);\n                return result;\n            }\n            p[pu] = pv;\n        }\n        result = make_edge_copy(edges[dup[1]], returnSize);\n        free(ind);\n        free(p);\n        free(dup);\n        return result;\n    }\n\n    for (int i = 0; i < n; ++i) {\n        int pu = find_root(p, edges[i][0] - 1);\n        int pv = find_root(p, edges[i][1] - 1);\n        if (pu == pv) {\n            result = make_edge_copy(edges[i], returnSize);\n            free(ind);\n            free(p);\n            free(dup);\n            return result;\n        }\n        p[pu] = pv;\n    }\n\n    free(ind);\n    free(p);\n    free(dup);\n    *returnSize = 0;\n    return NULL;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var p: IntArray\n\n    fun findRedundantDirectedConnection(edges: List<List<Int>>): List<Int> {\n        val n = edges.size\n        val ind = IntArray(n)\n        for (e in edges) {\n            ind[e[1] - 1]++\n        }\n        val dup = ArrayList<Int>()\n        p = IntArray(n)\n        for (i in 0 until n) {\n            if (ind[edges[i][1] - 1] == 2) {\n                dup.add(i)\n            }\n            p[i] = i\n        }\n        if (dup.isNotEmpty()) {\n            for (i in 0 until n) {\n                if (i == dup[1]) continue\n                val pu = find(edges[i][0] - 1)\n                val pv = find(edges[i][1] - 1)\n                if (pu == pv) {\n                    return edges[dup[0]]\n                }\n                p[pu] = pv\n            }\n            return edges[dup[1]]\n        }\n        for (i in 0 until n) {\n            val pu = find(edges[i][0] - 1)\n            val pv = find(edges[i][1] - 1)\n            if (pu == pv) {\n                return edges[i]\n            }\n            p[pu] = pv\n        }\n        return emptyList<Int>()\n    }\n\n    private fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var p: [Int] = []\n\n    func findRedundantDirectedConnection(edges: [[Int]]) -> [Int] {\n        let n = edges.count\n        var ind = [Int](repeating: 0, count: n)\n        for e in edges {\n            ind[e[1] - 1] += 1\n        }\n        var dup: [Int] = []\n        p = [Int](repeating: 0, count: n)\n        for i in 0..<n {\n            if ind[edges[i][1] - 1] == 2 {\n                dup.append(i)\n            }\n            p[i] = i\n        }\n        if !dup.isEmpty {\n            for i in 0..<n {\n                if i == dup[1] {\n                    continue\n                }\n                let pu = find(edges[i][0] - 1)\n                let pv = find(edges[i][1] - 1)\n                if pu == pv {\n                    return edges[dup[0]]\n                }\n                p[pu] = pv\n            }\n            return edges[dup[1]]\n        }\n        for i in 0..<n {\n            let pu = find(edges[i][0] - 1)\n            let pv = find(edges[i][1] - 1)\n            if pu == pv {\n                return edges[i]\n            }\n            p[pu] = pv\n        }\n        return []\n    }\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Union Find",
+  "Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/redundant-connection-ii",
+ "premium": false,
+ "constraints": [
+  "n == edges.length",
+  "3 <= n <= 1000",
+  "edges[i].length == 2",
+  "1 <= u_i, v_i <= n",
+  "u_i != v_i"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

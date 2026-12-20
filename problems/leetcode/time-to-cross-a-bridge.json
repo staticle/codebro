@@ -1,0 +1,165 @@
+{
+ "id": 2532,
+ "slug": "time-to-cross-a-bridge",
+ "title": "Time to Cross a Bridge",
+ "group": "leetcode",
+ "companies": [
+  "LinkedIn"
+ ],
+ "difficulty": "Hard",
+ "description": "There are `k` workers who want to move `n` boxes from the right (old) warehouse to the left (new) warehouse. You are given the two integers `n` and `k`, and a 2D integer array `time` of size `k x 4` where `time[i] = [right_i, pick_i, left_i, put_i]`.\n\nThe warehouses are separated by a river and connected by a bridge. Initially, all `k` workers are waiting on the left side of the bridge. To move the boxes, the `i^th` worker can do the following:\n\n- Cross the bridge to the right side in `right_i` minutes.\n- Pick a box from the right warehouse in `pick_i` minutes.\n- Cross the bridge to the left side in `left_i` minutes.\n- Put the box into the left warehouse in `put_i` minutes.\n\nThe `i^th` worker is **less efficient** than the j`^th` worker if either condition is met:\n\n- `left_i + right_i > left_j + right_j`\n- `left_i + right_i == left_j + right_j` and `i > j`\n\nThe following rules regulate the movement of the workers through the bridge:\n\n- Only one worker can use the bridge at a time.\n- When the bridge is unused prioritize the **least efficient** worker (who have picked up the box) on the right side to cross. If not, prioritize the ** least efficient** worker on the left side to cross.\n- If enough workers have already been dispatched from the left side to pick up all the remaining boxes, **no more** workers will be sent from the left side.\n\nReturn the **elapsed minutes** at which the last box reaches the ** left side of the bridge**.\n\n**Constraints:**\n\n- `1 <= n, k <= 10^4`\n- `time.length == k`\n- `time[i].length == 4`\n- `1 <= left_i, pick_i, right_i, put_i <= 1000`",
+ "examples": [
+  {
+   "input": "n = 1, k = 3, time = [[1,1,2,1],[1,1,3,1],[1,1,4,1]]",
+   "output": "6"
+  },
+  {
+   "input": "n = 3, k = 2, time =",
+   "output": "37"
+  },
+  {
+   "input": "n = 3, k = 2, time = [[1,5,1,8],[10,10,10,10]]",
+   "output": "37",
+   "explanation": "The last box reaches the left side at 37 seconds. Notice, how we do not put the last boxes down, as that would take more time, and they are already on the left with the workers."
+  }
+ ],
+ "functionName": "findCrossingTime",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  },
+  {
+   "name": "time",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "1",
+    "k": "3",
+    "time": "[[1,1,2,1],[1,1,3,1],[1,1,4,1]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "3",
+    "k": "2",
+    "time": "[[1,5,1,8],[10,10,10,10]]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "10000",
+    "k": "1",
+    "time": "[[-100,100,100,-100]]"
+   },
+   "expected": "1000000"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "1",
+    "k": "1",
+    "time": "[[-100,-100,-100,-100]]"
+   },
+   "expected": "-200"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "10000",
+    "k": "1",
+    "time": "[[100,100,-100,-100]]"
+   },
+   "expected": "1000000"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "10000",
+    "k": "1",
+    "time": "[[-100,100,-100,-100]]"
+   },
+   "expected": "-1000000"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "1",
+    "k": "1",
+    "time": "[[-100,100,100,-100]]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "10000",
+    "k": "1",
+    "time": "[[100,-100,100,100]]"
+   },
+   "expected": "2999900"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "10000",
+    "k": "1",
+    "time": "[[-100,-100,100,100]]"
+   },
+   "expected": "999900"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "class Solution {\n    public int findCrossingTime(int n, int k, int[][] time) {\n        int[][] t = new int[k][5];\n        for (int i = 0; i < k; ++i) {\n            int[] x = time[i];\n            t[i] = new int[] {x[0], x[1], x[2], x[3], i};\n        }\n        Arrays.sort(t, (a, b) -> {\n            int x = a[0] + a[2], y = b[0] + b[2];\n            return x == y ? a[4] - b[4] : x - y;\n        });\n        int cur = 0;\n        PriorityQueue<Integer> waitInLeft = new PriorityQueue<>((a, b) -> b - a);\n        PriorityQueue<Integer> waitInRight = new PriorityQueue<>((a, b) -> b - a);\n        PriorityQueue<int[]> workInLeft = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n        PriorityQueue<int[]> workInRight = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n        for (int i = 0; i < k; ++i) {\n            waitInLeft.offer(i);\n        }\n        while (true) {\n            while (!workInLeft.isEmpty()) {\n                int[] p = workInLeft.peek();\n                if (p[0] > cur) {\n                    break;\n                }\n                waitInLeft.offer(workInLeft.poll()[1]);\n            }\n            while (!workInRight.isEmpty()) {\n                int[] p = workInRight.peek();\n                if (p[0] > cur) {\n                    break;\n                }\n                waitInRight.offer(workInRight.poll()[1]);\n            }\n            boolean leftToGo = n > 0 && !waitInLeft.isEmpty();\n            boolean rightToGo = !waitInRight.isEmpty();\n            if (!leftToGo && !rightToGo) {\n                int nxt = 1 << 30;\n                if (!workInLeft.isEmpty()) {\n                    nxt = Math.min(nxt, workInLeft.peek()[0]);\n                }\n                if (!workInRight.isEmpty()) {\n                    nxt = Math.min(nxt, workInRight.peek()[0]);\n                }\n                cur = nxt;\n                continue;\n            }\n            if (rightToGo) {\n                int i = waitInRight.poll();\n                cur += t[i][2];\n                if (n == 0 && waitInRight.isEmpty() && workInRight.isEmpty()) {\n                    return cur;\n                }\n                workInLeft.offer(new int[] {cur + t[i][3], i});\n            } else {\n                int i = waitInLeft.poll();\n                cur += t[i][0];\n                --n;\n                workInRight.offer(new int[] {cur + t[i][1], i});\n            }\n        }\n    }\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn find_crossing_time(mut n: i32, k: i32, mut time: Vec<Vec<i32>>) -> i32 {\n        time.sort_by_key(|x| (x[0] + x[2], x[3]));\n\n        let mut cur: i32 = 0;\n        let mut wait_in_left: BinaryHeap<i32> = BinaryHeap::new();\n        let mut wait_in_right: BinaryHeap<i32> = BinaryHeap::new();\n        let mut work_in_left: BinaryHeap<Reverse<(i32, usize)>> = BinaryHeap::new();\n        let mut work_in_right: BinaryHeap<Reverse<(i32, usize)>> = BinaryHeap::new();\n\n        for i in 0..k as usize {\n            wait_in_left.push(i as i32);\n        }\n\n        loop {\n            while let Some(&Reverse((t, i))) = work_in_left.peek() {\n                if t > cur {\n                    break;\n                }\n                work_in_left.pop();\n                wait_in_left.push(i as i32);\n            }\n\n            while let Some(&Reverse((t, i))) = work_in_right.peek() {\n                if t > cur {\n                    break;\n                }\n                work_in_right.pop();\n                wait_in_right.push(i as i32);\n            }\n\n            let left_to_go = n > 0 && !wait_in_left.is_empty();\n            let right_to_go = !wait_in_right.is_empty();\n\n            if !left_to_go && !right_to_go {\n                let mut nxt = i32::MAX;\n                if let Some(&Reverse((t, _))) = work_in_left.peek() {\n                    nxt = nxt.min(t);\n                }\n                if let Some(&Reverse((t, _))) = work_in_right.peek() {\n                    nxt = nxt.min(t);\n                }\n                cur = nxt;\n                continue;\n            }\n\n            if right_to_go {\n                let i = wait_in_right.pop().unwrap() as usize;\n                cur += time[i][2];\n                if n == 0 && wait_in_right.is_empty() && work_in_right.is_empty() {\n                    return cur;\n                }\n                work_in_left.push(Reverse((cur + time[i][3], i)));\n            } else {\n                let i = wait_in_left.pop().unwrap() as usize;\n                cur += time[i][0];\n                n -= 1;\n                work_in_right.push(Reverse((cur + time[i][1], i)));\n            }\n        }\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def find_crossing_time(self, n: int, k: int, time: list[list[int]]) -> int:\n        time.sort(key=lambda x: x[0] + x[2])\n        cur = 0\n        wait_in_left, wait_in_right = [], []\n        work_in_left, work_in_right = [], []\n        for i in range(k):\n            heappush(wait_in_left, -i)\n        while 1:\n            while work_in_left:\n                t, i = work_in_left[0]\n                if t > cur:\n                    break\n                heappop(work_in_left)\n                heappush(wait_in_left, -i)\n            while work_in_right:\n                t, i = work_in_right[0]\n                if t > cur:\n                    break\n                heappop(work_in_right)\n                heappush(wait_in_right, -i)\n            left_to_go = n > 0 and wait_in_left\n            right_to_go = bool(wait_in_right)\n            if not left_to_go and not right_to_go:\n                nxt = inf\n                if work_in_left:\n                    nxt = min(nxt, work_in_left[0][0])\n                if work_in_right:\n                    nxt = min(nxt, work_in_right[0][0])\n                cur = nxt\n                continue\n            if right_to_go:\n                i = -heappop(wait_in_right)\n                cur += time[i][2]\n                if n == 0 and not wait_in_right and not work_in_right:\n                    return cur\n                heappush(work_in_left, (cur + time[i][3], i))\n            else:\n                i = -heappop(wait_in_left)\n                cur += time[i][0]\n                n -= 1\n                heappush(work_in_right, (cur + time[i][1], i))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def find_crossing_time(self, n: int, k: int, time: list[list[int]]) -> int:\n        time.sort(key=lambda x: x[0] + x[2])\n        cur = 0\n        wait_in_left, wait_in_right = [], []\n        work_in_left, work_in_right = [], []\n        for i in range(k):\n            heappush(wait_in_left, -i)\n        while 1:\n            while work_in_left:\n                t, i = work_in_left[0]\n                if t > cur:\n                    break\n                heappop(work_in_left)\n                heappush(wait_in_left, -i)\n            while work_in_right:\n                t, i = work_in_right[0]\n                if t > cur:\n                    break\n                heappop(work_in_right)\n                heappush(wait_in_right, -i)\n            left_to_go = n > 0 and wait_in_left\n            right_to_go = bool(wait_in_right)\n            if not left_to_go and not right_to_go:\n                nxt = inf\n                if work_in_left:\n                    nxt = min(nxt, work_in_left[0][0])\n                if work_in_right:\n                    nxt = min(nxt, work_in_right[0][0])\n                cur = nxt\n                continue\n            if right_to_go:\n                i = -heappop(wait_in_right)\n                cur += time[i][2]\n                if n == 0 and not wait_in_right and not work_in_right:\n                    return cur\n                heappush(work_in_left, (cur + time[i][3], i))\n            else:\n                i = -heappop(wait_in_left)\n                cur += time[i][0]\n                n -= 1\n                heappush(work_in_right, (cur + time[i][1], i))"
+  },
+  "ruby": {
+   "solution": "def find_crossing_time(n, k, time)\n  t = time.each_with_index.map do |x, i|\n    [x[0], x[1], x[2], x[3], i]\n  end\n  t.sort_by! { |a| [a[0] + a[2], a[4]] }\n\n  cur = 0\n  wait_in_left = []\n  wait_in_right = []\n  work_in_left = []\n  work_in_right = []\n\n  (0...k).each { |i| wait_in_left << i }\n\n  loop do\n    while !work_in_left.empty? && work_in_left[0][0] <= cur\n      p = work_in_left.shift\n      wait_in_left << p[1]\n    end\n    while !work_in_right.empty? && work_in_right[0][0] <= cur\n      p = work_in_right.shift\n      wait_in_right << p[1]\n    end\n\n    wait_in_left.sort_by! { |i| -i }\n    wait_in_right.sort_by! { |i| -i }\n    work_in_left.sort_by! { |p| p[0] }\n    work_in_right.sort_by! { |p| p[0] }\n\n    left_to_go = n > 0 && !wait_in_left.empty?\n    right_to_go = !wait_in_right.empty?\n\n    if !left_to_go && !right_to_go\n      nxt = 1 << 30\n      nxt = [nxt, work_in_left[0][0]].min unless work_in_left.empty?\n      nxt = [nxt, work_in_right[0][0]].min unless work_in_right.empty?\n      cur = nxt\n      next\n    end\n\n    if right_to_go\n      i = wait_in_right.shift\n      cur += t[i][2]\n      return cur if n == 0 && wait_in_right.empty? && work_in_right.empty?\n      work_in_left << [cur + t[i][3], i]\n    else\n      i = wait_in_left.shift\n      cur += t[i][0]\n      n -= 1\n      work_in_right << [cur + t[i][1], i]\n    end\n  end\nend"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int right;\n    int pick;\n    int left;\n    int put;\n    int idx;\n} Worker;\n\ntypedef struct {\n    int time;\n    int idx;\n} WorkItem;\n\nstatic int cmpWorker(const void* a, const void* b) {\n    const Worker* wa = (const Worker*)a;\n    const Worker* wb = (const Worker*)b;\n    long long sa = (long long)wa->right + wa->left;\n    long long sb = (long long)wb->right + wb->left;\n    if (sa != sb) {\n        return (sa < sb) ? -1 : 1;\n    }\n    return (wa->idx < wb->idx) ? -1 : (wa->idx > wb->idx);\n}\n\nstatic void pushMaxInt(int* heap, int* size, int val) {\n    int i = (*size)++;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (heap[parent] >= val) {\n            break;\n        }\n        heap[i] = heap[parent];\n        i = parent;\n    }\n    heap[i] = val;\n}\n\nstatic int popMaxInt(int* heap, int* size) {\n    int top = heap[0];\n    int last = heap[--(*size)];\n    int i = 0;\n    while (true) {\n        int left = 2 * i + 1;\n        int right = 2 * i + 2;\n        int largest = i;\n        if (left < *size && heap[left] > heap[largest]) {\n            largest = left;\n        }\n        if (right < *size && heap[right] > heap[largest]) {\n            largest = right;\n        }\n        if (largest == i) {\n            break;\n        }\n        heap[i] = heap[largest];\n        i = largest;\n    }\n    if (*size > 0) {\n        heap[i] = last;\n    }\n    return top;\n}\n\nstatic void pushMinWork(WorkItem* heap, int* size, WorkItem item) {\n    int i = (*size)++;\n    while (i > 0) {\n        int parent = (i - 1) / 2;\n        if (heap[parent].time <= item.time) {\n            break;\n        }\n        heap[i] = heap[parent];\n        i = parent;\n    }\n    heap[i] = item;\n}\n\nstatic WorkItem popMinWork(WorkItem* heap, int* size) {\n    WorkItem top = heap[0];\n    WorkItem last = heap[--(*size)];\n    int i = 0;\n    while (true) {\n        int left = 2 * i + 1;\n        int right = 2 * i + 2;\n        int smallest = i;\n        if (left < *size && heap[left].time < heap[smallest].time) {\n            smallest = left;\n        }\n        if (right < *size && heap[right].time < heap[smallest].time) {\n            smallest = right;\n        }\n        if (smallest == i) {\n            break;\n        }\n        heap[i] = heap[smallest];\n        i = smallest;\n    }\n    if (*size > 0) {\n        heap[i] = last;\n    }\n    return top;\n}\n\nint findCrossingTime(int n, int k, int** time, int timeSize, int* timeColSize) {\n    (void)timeColSize;\n    int count = timeSize;\n    Worker* t = (Worker*)malloc((size_t)count * sizeof(Worker));\n    for (int i = 0; i < count; ++i) {\n        t[i].right = time[i][0];\n        t[i].pick = time[i][1];\n        t[i].left = time[i][2];\n        t[i].put = time[i][3];\n        t[i].idx = i;\n    }\n    qsort(t, (size_t)count, sizeof(Worker), cmpWorker);\n\n    int* waitInLeft = (int*)malloc((size_t)count * sizeof(int));\n    int* waitInRight = (int*)malloc((size_t)count * sizeof(int));\n    WorkItem* workInLeft = (WorkItem*)malloc((size_t)count * sizeof(WorkItem));\n    WorkItem* workInRight = (WorkItem*)malloc((size_t)count * sizeof(WorkItem));\n\n    int waitLeftSize = 0;\n    int waitRightSize = 0;\n    int workLeftSize = 0;\n    int workRightSize = 0;\n\n    for (int i = 0; i < count; ++i) {\n        pushMaxInt(waitInLeft, &waitLeftSize, i);\n    }\n\n    int cur = 0;\n    int ans = 0;\n\n    while (true) {\n        while (workLeftSize > 0 && workInLeft[0].time <= cur) {\n            WorkItem done = popMinWork(workInLeft, &workLeftSize);\n            pushMaxInt(waitInLeft, &waitLeftSize, done.idx);\n        }\n        while (workRightSize > 0 && workInRight[0].time <= cur) {\n            WorkItem done = popMinWork(workInRight, &workRightSize);\n            pushMaxInt(waitInRight, &waitRightSize, done.idx);\n        }\n\n        bool leftToGo = (n > 0) && (waitLeftSize > 0);\n        bool rightToGo = (waitRightSize > 0);\n\n        if (!leftToGo && !rightToGo) {\n            long long nxt = 1LL << 60;\n            if (workLeftSize > 0 && (long long)workInLeft[0].time < nxt) {\n                nxt = workInLeft[0].time;\n            }\n            if (workRightSize > 0 && (long long)workInRight[0].time < nxt) {\n                nxt = workInRight[0].time;\n            }\n            cur = (int)nxt;\n            continue;\n        }\n\n        if (rightToGo) {\n            int i = popMaxInt(waitInRight, &waitRightSize);\n            cur = (int)((long long)cur + t[i].left);\n            if (n == 0 && waitRightSize == 0 && workRightSize == 0) {\n                ans = cur;\n                break;\n            }\n            WorkItem nextWork;\n            nextWork.time = (int)((long long)cur + t[i].put);\n            nextWork.idx = i;\n            pushMinWork(workInLeft, &workLeftSize, nextWork);\n        } else {\n            int i = popMaxInt(waitInLeft, &waitLeftSize);\n            cur = (int)((long long)cur + t[i].right);\n            --n;\n            WorkItem nextWork;\n            nextWork.time = (int)((long long)cur + t[i].pick);\n            nextWork.idx = i;\n            pushMinWork(workInRight, &workRightSize, nextWork);\n        }\n    }\n\n    free(t);\n    free(waitInLeft);\n    free(waitInRight);\n    free(workInLeft);\n    free(workInRight);\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[][]} time\n * @return {number}\n */\nvar findCrossingTime = function(n, k, time) {\n    class MinHeap {\n        constructor(compare) {\n            this.data = [];\n            this.compare = compare;\n        }\n\n        get size() {\n            return this.data.length;\n        }\n\n        peek() {\n            return this.data[0];\n        }\n\n        push(val) {\n            this.data.push(val);\n            this._siftUp(this.data.length - 1);\n        }\n\n        pop() {\n            if (this.data.length === 0) return undefined;\n            const top = this.data[0];\n            const last = this.data.pop();\n            if (this.data.length > 0) {\n                this.data[0] = last;\n                this._siftDown(0);\n            }\n            return top;\n        }\n\n        _siftUp(idx) {\n            while (idx > 0) {\n                const parent = (idx - 1) >> 1;\n                if (this.compare(this.data[idx], this.data[parent]) < 0) {\n                    const tmp = this.data[idx];\n                    this.data[idx] = this.data[parent];\n                    this.data[parent] = tmp;\n                    idx = parent;\n                } else {\n                    break;\n                }\n            }\n        }\n\n        _siftDown(idx) {\n            const len = this.data.length;\n            while (true) {\n                let smallest = idx;\n                const left = (idx << 1) + 1;\n                const right = left + 1;\n                if (left < len && this.compare(this.data[left], this.data[smallest]) < 0) {\n                    smallest = left;\n                }\n                if (right < len && this.compare(this.data[right], this.data[smallest]) < 0) {\n                    smallest = right;\n                }\n                if (smallest !== idx) {\n                    const tmp = this.data[idx];\n                    this.data[idx] = this.data[smallest];\n                    this.data[smallest] = tmp;\n                    idx = smallest;\n                } else {\n                    break;\n                }\n            }\n        }\n    }\n\n    const t = new Array(k);\n    for (let i = 0; i < k; ++i) {\n        const x = time[i];\n        t[i] = [x[0], x[1], x[2], x[3], i];\n    }\n\n    t.sort((a, b) => {\n        const x = a[0] + a[2];\n        const y = b[0] + b[2];\n        return x === y ? a[4] - b[4] : x - y;\n    });\n\n    let cur = 0;\n    const maxIdxCmp = (a, b) => b - a;\n    const workCmp = (a, b) => a[0] - b[0];\n\n    const waitInLeft = new MinHeap(maxIdxCmp);\n    const waitInRight = new MinHeap(maxIdxCmp);\n    const workInLeft = new MinHeap(workCmp);\n    const workInRight = new MinHeap(workCmp);\n\n    for (let i = 0; i < k; ++i) {\n        waitInLeft.push(i);\n    }\n\n    while (true) {\n        while (workInLeft.size > 0 && workInLeft.peek()[0] <= cur) {\n            waitInLeft.push(workInLeft.pop()[1]);\n        }\n        while (workInRight.size > 0 && workInRight.peek()[0] <= cur) {\n            waitInRight.push(workInRight.pop()[1]);\n        }\n\n        const leftToGo = n > 0 && waitInLeft.size > 0;\n        const rightToGo = waitInRight.size > 0;\n\n        if (!leftToGo && !rightToGo) {\n            let nxt = 1 << 30;\n            if (workInLeft.size > 0) {\n                nxt = Math.min(nxt, workInLeft.peek()[0]);\n            }\n            if (workInRight.size > 0) {\n                nxt = Math.min(nxt, workInRight.peek()[0]);\n            }\n            cur = nxt;\n            continue;\n        }\n\n        if (rightToGo) {\n            const i = waitInRight.pop();\n            cur += t[i][2];\n            if (n === 0 && waitInRight.size === 0 && workInRight.size === 0) {\n                return cur;\n            }\n            workInLeft.push([cur + t[i][3], i]);\n        } else {\n            const i = waitInLeft.pop();\n            cur += t[i][0];\n            --n;\n            workInRight.push([cur + t[i][1], i]);\n        }\n    }\n};"
+  }
+ },
+ "tags": [
+  "Array",
+  "Simulation",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/time-to-cross-a-bridge",
+ "premium": false,
+ "constraints": [
+  "1 <= n, k <= 10^4",
+  "time.length == k",
+  "time[i].length == 4",
+  "1 <= left_i, pick_i, right_i, put_i <= 1000"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

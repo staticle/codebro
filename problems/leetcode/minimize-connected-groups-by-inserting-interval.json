@@ -1,0 +1,1694 @@
+{
+ "id": 3323,
+ "slug": "minimize-connected-groups-by-inserting-interval",
+ "title": "Minimize Connected Groups by Inserting Interval",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "You are given a 2D array `intervals`, where `intervals[i] = [start_i, end_i]` represents the start and the end of interval `i`. You are also given an integer `k`.\n\nYou must add **exactly one** new interval `[start_new, end_new]` to the array such that:\n\n- The length of the new interval, `end_new - start_new`, is at most `k`.\n- After adding, the number of **connected groups** in `intervals` is ** minimized**.\n\nA **connected group** of intervals is a maximal collection of intervals that, when considered together, cover a continuous range from the smallest point to the largest point with no gaps between them. Here are some examples:\n\n- A group of intervals `[[1, 2], [2, 5], [3, 3]]` is connected because together they cover the range from 1 to 5 without any gaps.\n- However, a group of intervals `[[1, 2], [3, 4]]` is not connected because the segment `(2, 3)` is not covered.\n\nReturn the **minimum** number of connected groups after adding ** exactly one** new interval to the array.\n\n**Constraints:**\n\n- `1 <= intervals.length <= 10^5`\n- `intervals[i] == [start_i, end_i]`\n- `1 <= start_i <= end_i <= 10^9`\n- `1 <= k <= 10^9`",
+ "examples": [
+  {
+   "input": "intervals = [[1,3],[5,6],[8,10]], k = 3",
+   "output": "2"
+  },
+  {
+   "input": "intervals = [[5,10],[1,1],[3,3]], k = 1",
+   "output": "3"
+  }
+ ],
+ "functionName": "minConnectedGroups",
+ "params": [
+  {
+   "name": "intervals",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "intervals": "[[1,3],[5,6],[8,10]]",
+    "k": "3"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "intervals": "[[5,10],[1,1],[3,3]]",
+    "k": "1"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "intervals": "[[51,69],[24,44],[81,94],[25,64]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "intervals": "[[88,90],[43,85]]",
+    "k": "7"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "intervals": "[[91,97],[38,49]]",
+    "k": "69"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "intervals": "[[21,81],[53,57]]",
+    "k": "13"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "intervals": "[[48,64],[35,61],[31,41],[13,74]]",
+    "k": "78"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "intervals": "[[94,100],[22,31],[76,94]]",
+    "k": "61"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "intervals": "[[12,45],[63,87],[81,86],[45,88]]",
+    "k": "26"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "intervals": "[[61,82]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "intervals": "[[67,82],[53,84]]",
+    "k": "42"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "intervals": "[[8,45]]",
+    "k": "21"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "intervals": "[[45,83]]",
+    "k": "25"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "intervals": "[[17,85],[67,84]]",
+    "k": "37"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "intervals": "[[26,30],[35,85]]",
+    "k": "84"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "intervals": "[[91,98]]",
+    "k": "51"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "intervals": "[[85,92],[76,86],[27,60],[61,75]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "intervals": "[[86,90],[5,48],[91,96],[33,97]]",
+    "k": "5"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "intervals": "[[59,79]]",
+    "k": "26"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "intervals": "[[50,51],[82,99],[73,80],[29,41]]",
+    "k": "35"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "intervals": "[[75,76],[59,67],[5,96]]",
+    "k": "66"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "intervals": "[[77,85]]",
+    "k": "79"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "intervals": "[[64,69]]",
+    "k": "24"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "intervals": "[[80,100],[7,44],[80,84],[76,95]]",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "intervals": "[[46,66],[55,85],[83,96]]",
+    "k": "31"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "intervals": "[[47,71],[2,73],[59,63]]",
+    "k": "53"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "intervals": "[[2,19]]",
+    "k": "3"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "intervals": "[[73,98],[40,88]]",
+    "k": "98"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "intervals": "[[9,81]]",
+    "k": "29"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "intervals": "[[94,100],[78,95],[32,49],[9,80]]",
+    "k": "62"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "intervals": "[[51,61],[33,90],[64,86],[67,70]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "intervals": "[[10,93],[14,29],[45,83]]",
+    "k": "88"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "intervals": "[[29,33],[38,66]]",
+    "k": "96"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "intervals": "[[29,69],[24,71],[68,97]]",
+    "k": "86"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "intervals": "[[4,61],[18,77]]",
+    "k": "63"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "intervals": "[[88,96],[33,68],[36,100]]",
+    "k": "76"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "intervals": "[[46,65],[70,85],[8,57],[80,100]]",
+    "k": "62"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "intervals": "[[83,85]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "intervals": "[[89,93]]",
+    "k": "3"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "intervals": "[[33,98],[48,92]]",
+    "k": "32"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "intervals": "[[47,80],[2,89],[30,31],[72,79]]",
+    "k": "14"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "intervals": "[[98,100],[98,100],[77,90]]",
+    "k": "90"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "intervals": "[[51,77],[29,50],[37,96]]",
+    "k": "31"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "intervals": "[[87,94],[85,97],[4,9],[19,54]]",
+    "k": "77"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "intervals": "[[18,36],[6,46],[49,77],[11,14]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "intervals": "[[27,74],[77,85]]",
+    "k": "72"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "intervals": "[[56,61],[56,95],[91,92],[63,82]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "intervals": "[[92,98]]",
+    "k": "39"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "intervals": "[[73,89]]",
+    "k": "17"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "intervals": "[[77,83],[52,72]]",
+    "k": "32"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "intervals": "[[84,97],[5,75]]",
+    "k": "78"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "intervals": "[[4,39],[2,90],[95,97],[24,63]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "intervals": "[[21,73],[42,98]]",
+    "k": "3"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "intervals": "[[52,92]]",
+    "k": "73"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "intervals": "[[6,54],[38,98]]",
+    "k": "84"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "intervals": "[[97,98],[7,68],[11,69],[69,90]]",
+    "k": "46"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "intervals": "[[40,99],[17,35],[21,66]]",
+    "k": "27"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "intervals": "[[29,37],[54,77],[67,75],[96,97]]",
+    "k": "86"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "intervals": "[[86,89]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "intervals": "[[60,99],[13,17]]",
+    "k": "36"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "intervals": "[[43,97],[95,96]]",
+    "k": "62"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "intervals": "[[47,69],[38,80],[4,13]]",
+    "k": "44"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "intervals": "[[26,41]]",
+    "k": "36"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "intervals": "[[33,34],[16,36],[62,73]]",
+    "k": "51"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "intervals": "[[68,89],[69,72],[81,95]]",
+    "k": "80"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "intervals": "[[84,99]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "intervals": "[[24,61]]",
+    "k": "24"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "intervals": "[[41,86],[64,91],[87,88],[20,97]]",
+    "k": "59"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "intervals": "[[52,79],[5,19],[31,33]]",
+    "k": "22"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "intervals": "[[38,60],[83,92],[29,67],[36,97]]",
+    "k": "37"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "intervals": "[[8,19],[31,68],[98,100],[80,81]]",
+    "k": "97"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "intervals": "[[6,30],[78,84]]",
+    "k": "78"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "intervals": "[[89,91],[46,65],[19,78],[92,93]]",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "intervals": "[[34,40],[28,77],[13,96],[93,95]]",
+    "k": "23"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "intervals": "[[17,60],[90,93],[31,94],[81,98]]",
+    "k": "49"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "intervals": "[[14,77]]",
+    "k": "2"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "intervals": "[[37,84]]",
+    "k": "36"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "intervals": "[[24,32]]",
+    "k": "85"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "intervals": "[[38,40]]",
+    "k": "43"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "intervals": "[[11,45]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "intervals": "[[31,46],[22,53],[63,86],[48,93]]",
+    "k": "91"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "intervals": "[[6,14],[48,83]]",
+    "k": "94"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "intervals": "[[96,99],[39,55]]",
+    "k": "72"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "intervals": "[[70,79],[46,83],[64,85]]",
+    "k": "11"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "intervals": "[[60,72],[28,94]]",
+    "k": "7"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "intervals": "[[88,99]]",
+    "k": "46"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "intervals": "[[45,80]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "intervals": "[[95,97]]",
+    "k": "21"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "intervals": "[[15,49]]",
+    "k": "68"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "intervals": "[[18,33],[70,88],[8,57],[61,85]]",
+    "k": "67"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "intervals": "[[96,97],[95,100]]",
+    "k": "98"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "intervals": "[[32,70],[28,67],[24,51],[45,93]]",
+    "k": "5"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "intervals": "[[34,89],[82,87]]",
+    "k": "72"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "intervals": "[[21,50]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "intervals": "[[42,66]]",
+    "k": "6"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "intervals": "[[3,19],[41,56],[76,84]]",
+    "k": "81"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "intervals": "[[90,98],[27,99]]",
+    "k": "53"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "intervals": "[[36,65],[26,66],[78,95]]",
+    "k": "95"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "intervals": "[[25,40],[41,49],[8,28],[5,72]]",
+    "k": "46"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "intervals": "[[39,66],[32,96],[5,28],[79,98]]",
+    "k": "53"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "intervals": "[[45,47]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "intervals": "[[49,97]]",
+    "k": "65"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "intervals": "[[14,42],[40,84],[47,84]]",
+    "k": "10"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "intervals": "[[33,74]]",
+    "k": "97"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "intervals": "[[30,81],[41,71],[27,28]]",
+    "k": "74"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "intervals": "[[19,75]]",
+    "k": "25"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "intervals": "[[52,55],[92,95]]",
+    "k": "21"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "intervals": "[[77,98],[51,58],[6,92],[41,69]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "intervals": "[[36,96],[25,90]]",
+    "k": "58"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "intervals": "[[68,93],[76,78],[5,70]]",
+    "k": "74"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "intervals": "[[59,70]]",
+    "k": "73"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "intervals": "[[84,87],[33,78]]",
+    "k": "78"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "intervals": "[[31,48],[20,65]]",
+    "k": "8"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "intervals": "[[43,98]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "intervals": "[[44,89],[39,76],[97,98],[90,99]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "intervals": "[[20,32],[15,61],[77,85]]",
+    "k": "82"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "intervals": "[[13,88],[78,89],[40,53],[20,81]]",
+    "k": "62"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "intervals": "[[34,88]]",
+    "k": "32"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "intervals": "[[79,93],[37,82],[38,98]]",
+    "k": "55"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "intervals": "[[8,38],[10,16]]",
+    "k": "58"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "intervals": "[[67,86]]",
+    "k": "26"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "intervals": "[[91,99]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "intervals": "[[32,75],[89,93],[1,89],[24,74]]",
+    "k": "15"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "intervals": "[[90,100],[29,76],[25,59],[38,94]]",
+    "k": "43"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "intervals": "[[56,85]]",
+    "k": "54"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "intervals": "[[33,82]]",
+    "k": "88"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "intervals": "[[61,85]]",
+    "k": "4"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "intervals": "[[78,98],[21,60]]",
+    "k": "8"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "intervals": "[[57,92]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "intervals": "[[39,65],[41,66],[29,88],[29,81]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "intervals": "[[12,88]]",
+    "k": "11"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "intervals": "[[32,69],[62,81],[74,86],[14,61]]",
+    "k": "11"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "intervals": "[[30,90],[74,96],[54,71]]",
+    "k": "82"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "intervals": "[[64,70],[89,97],[62,83],[62,85]]",
+    "k": "11"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "intervals": "[[86,91],[32,56]]",
+    "k": "96"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "intervals": "[[80,87]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "intervals": "[[61,80],[22,83],[2,37],[62,64]]",
+    "k": "35"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "intervals": "[[89,98]]",
+    "k": "40"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "intervals": "[[53,92]]",
+    "k": "78"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "intervals": "[[10,28],[46,71]]",
+    "k": "42"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "intervals": "[[53,97],[11,64],[27,90]]",
+    "k": "26"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "intervals": "[[45,88],[38,91],[50,91],[75,99]]",
+    "k": "75"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "intervals": "[[54,94],[22,27],[4,54],[65,83]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "intervals": "[[92,95],[77,80],[51,73],[74,97]]",
+    "k": "33"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "intervals": "[[42,72]]",
+    "k": "7"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "intervals": "[[66,69],[58,76],[60,77],[10,51]]",
+    "k": "88"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "intervals": "[[25,48]]",
+    "k": "75"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "intervals": "[[28,54],[73,99]]",
+    "k": "74"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "intervals": "[[76,99]]",
+    "k": "94"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "intervals": "[[92,98],[95,98],[64,71],[70,86]]",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "intervals": "[[40,51]]",
+    "k": "6"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "intervals": "[[18,60]]",
+    "k": "39"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "intervals": "[[15,57],[7,19]]",
+    "k": "92"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "intervals": "[[59,98],[67,87],[58,84],[40,41]]",
+    "k": "85"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "intervals": "[[46,58],[77,89],[40,70],[66,81]]",
+    "k": "84"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "intervals": "[[28,86],[81,84],[52,66]]",
+    "k": "69"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "intervals": "[[56,65],[60,61],[16,71],[82,91]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "intervals": "[[73,75]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "intervals": "[[87,97]]",
+    "k": "47"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "intervals": "[[29,95],[34,58]]",
+    "k": "40"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "intervals": "[[40,69],[2,63]]",
+    "k": "41"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "intervals": "[[20,36],[69,87],[50,58],[4,18]]",
+    "k": "8"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "intervals": "[[52,85],[29,41],[11,47],[19,84]]",
+    "k": "56"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "intervals": "[[63,70]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "intervals": "[[54,82]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "intervals": "[[31,35]]",
+    "k": "3"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "intervals": "[[54,72],[95,98],[29,40],[60,65]]",
+    "k": "50"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "intervals": "[[85,94],[37,83],[15,97],[40,53]]",
+    "k": "95"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "intervals": "[[16,45]]",
+    "k": "62"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "intervals": "[[4,53],[4,30],[25,92],[62,68]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "intervals": "[[38,67],[78,93]]",
+    "k": "55"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "intervals": "[[22,39],[97,98],[20,74],[85,93]]",
+    "k": "67"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "intervals": "[[59,94]]",
+    "k": "37"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "intervals": "[[4,9],[57,79],[10,15]]",
+    "k": "82"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "intervals": "[[67,78]]",
+    "k": "9"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "intervals": "[[77,91],[35,37],[5,80]]",
+    "k": "32"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "intervals": "[[73,90]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "intervals": "[[87,97]]",
+    "k": "2"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "intervals": "[[81,93],[34,68]]",
+    "k": "54"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "intervals": "[[95,98],[14,100],[50,61],[4,36]]",
+    "k": "35"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "intervals": "[[48,84],[47,81],[83,89],[28,40]]",
+    "k": "85"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "intervals": "[[66,70],[96,98],[26,82]]",
+    "k": "48"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "intervals": "[[81,85],[29,44]]",
+    "k": "30"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "intervals": "[[89,95]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "intervals": "[[85,94]]",
+    "k": "70"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "intervals": "[[67,85]]",
+    "k": "44"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "intervals": "[[4,52],[36,89],[3,25],[17,49]]",
+    "k": "60"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "intervals": "[[61,90],[25,58],[87,92],[75,97]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "intervals": "[[14,51],[29,39],[60,90],[92,96]]",
+    "k": "84"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "intervals": "[[63,82],[8,92]]",
+    "k": "82"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "intervals": "[[94,96]]",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "intervals": "[[1,94]]",
+    "k": "66"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "intervals": "[[83,94],[7,92]]",
+    "k": "34"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "intervals": "[[19,40],[70,93]]",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "intervals": "[[30,53],[47,96]]",
+    "k": "22"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "intervals": "[[77,88]]",
+    "k": "84"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "intervals": "[[26,52],[29,80],[19,68],[22,51]]",
+    "k": "13"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "intervals": "[[93,100],[45,70],[96,97],[52,68]]",
+    "k": "100"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "intervals": "[[82,88],[48,69]]",
+    "k": "20"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "intervals": "[[62,80]]",
+    "k": "27"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\r\n    def min_connected_groups(self, intervals: list[list[int]], k: int) -> int:\r\n        intervals.sort()\r\n        merged = [intervals[0]]\r\n        for s, e in intervals[1:]:\r\n            if merged[-1][1] < s:\r\n                merged.append([s, e])\r\n            else:\r\n                merged[-1][1] = max(merged[-1][1], e)\r\n        ans = len(merged)\r\n        for i, (_, e) in enumerate(merged):\r\n            j = bisect_left(merged, [e + k + 1, 0])\r\n            ans = min(ans, len(merged) - (j - i - 1))\r\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\r\n    def min_connected_groups(self, intervals: list[list[int]], k: int) -> int:\r\n        intervals.sort()\r\n        merged = [intervals[0]]\r\n        for s, e in intervals[1:]:\r\n            if merged[-1][1] < s:\r\n                merged.append([s, e])\r\n            else:\r\n                merged[-1][1] = max(merged[-1][1], e)\r\n        ans = len(merged)\r\n        for i, (_, e) in enumerate(merged):\r\n            j = bisect_left(merged, [e + k + 1, 0])\r\n            ans = min(ans, len(merged) - (j - i - 1))\r\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    public int minConnectedGroups(int[][] intervals, int k) {\r\n        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));\r\n        List<int[]> merged = new ArrayList<>();\r\n        merged.add(intervals[0]);\r\n        for (int i = 1; i < intervals.length; i++) {\r\n            int[] interval = intervals[i];\r\n            int[] last = merged.get(merged.size() - 1);\r\n            if (last[1] < interval[0]) {\r\n                merged.add(interval);\r\n            } else {\r\n                last[1] = Math.max(last[1], interval[1]);\r\n            }\r\n        }\r\n\r\n        int ans = merged.size();\r\n        for (int i = 0; i < merged.size(); i++) {\r\n            int[] interval = merged.get(i);\r\n            int j = binarySearch(merged, interval[1] + k + 1);\r\n            ans = Math.min(ans, merged.size() - (j - i - 1));\r\n        }\r\n\r\n        return ans;\r\n    }\r\n\r\n    private int binarySearch(List<int[]> nums, int x) {\r\n        int l = 0, r = nums.size();\r\n        while (l < r) {\r\n            int mid = (l + r) >> 1;\r\n            if (nums.get(mid)[0] >= x) {\r\n                r = mid;\r\n            } else {\r\n                l = mid + 1;\r\n            }\r\n        }\r\n        return l;\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    int minConnectedGroups(vector<vector<int>>& intervals, int k) {\r\n        sort(intervals.begin(), intervals.end());\r\n        vector<vector<int>> merged;\r\n        for (const auto& interval : intervals) {\r\n            int s = interval[0], e = interval[1];\r\n            if (merged.empty() || merged.back()[1] < s) {\r\n                merged.emplace_back(interval);\r\n            } else {\r\n                merged.back()[1] = max(merged.back()[1], e);\r\n            }\r\n        }\r\n        int ans = merged.size();\r\n        for (int i = 0; i < merged.size(); ++i) {\r\n            auto& interval = merged[i];\r\n            int j = lower_bound(merged.begin(), merged.end(), vector<int>{interval[1] + k + 1, 0}) - merged.begin();\r\n            ans = min(ans, (int) merged.size() - (j - i - 1));\r\n        }\r\n        return ans;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "func minConnectedGroups(intervals [][]int, k int) int {\r\n\tsort.Slice(intervals, func(i, j int) bool { return intervals[i][0] < intervals[j][0] })\r\n\tmerged := [][]int{}\r\n\tfor _, interval := range intervals {\r\n\t\ts, e := interval[0], interval[1]\r\n\t\tif len(merged) == 0 || merged[len(merged)-1][1] < s {\r\n\t\t\tmerged = append(merged, interval)\r\n\t\t} else {\r\n\t\t\tmerged[len(merged)-1][1] = max(merged[len(merged)-1][1], e)\r\n\t\t}\r\n\t}\r\n\tans := len(merged)\r\n\tfor i, interval := range merged {\r\n\t\tj := sort.Search(len(merged), func(j int) bool { return merged[j][0] >= interval[1]+k+1 })\r\n\t\tans = min(ans, len(merged)-(j-i-1))\r\n\t}\r\n\treturn ans\r\n}"
+  },
+  "typescript": {
+   "solution": "function minConnectedGroups(intervals: number[][], k: number): number {\n    intervals.sort((a, b) => a[0] - b[0]);\n    const merged: number[][] = [];\n    for (const interval of intervals) {\n        const [s, e] = interval;\n        if (merged.length === 0 || merged.at(-1)![1] < s) {\n            merged.push(interval);\n        } else {\n            merged.at(-1)![1] = Math.max(merged.at(-1)![1], e);\n        }\n    }\n    const search = (x: number): number => {\n        let [l, r] = [0, merged.length];\n        while (l < r) {\n            const mid = (l + r) >> 1;\n            if (merged[mid][0] >= x) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    };\n    let ans = merged.length;\n    for (let i = 0; i < merged.length; ++i) {\n        const j = search(merged[i][1] + k + 1);\n        ans = Math.min(ans, merged.length - (j - i - 1));\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function minConnectedGroups(intervals, k) {\n    intervals.sort((a, b) => a[0] - b[0]);\n    const merged = [];\n    for (const interval of intervals) {\n        const [s, e] = interval;\n        if (merged.length === 0 || merged.at(-1)[1] < s) {\n            merged.push(interval);\n        }\n        else {\n            merged.at(-1)[1] = Math.max(merged.at(-1)[1], e);\n        }\n    }\n    const search = (x) => {\n        let [l, r] = [0, merged.length];\n        while (l < r) {\n            const mid = (l + r) >> 1;\n            if (merged[mid][0] >= x) {\n                r = mid;\n            }\n            else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    };\n    let ans = merged.length;\n    for (let i = 0; i < merged.length; ++i) {\n        const j = search(merged[i][1] + k + 1);\n        ans = Math.min(ans, merged.length - (j - i - 1));\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn min_connected_groups(mut intervals: Vec<Vec<i32>>, k: i32) -> i32 {\n        intervals.sort_unstable_by(|a, b| a[0].cmp(&b[0]));\n\n        let mut merged: Vec<(i64, i64)> = Vec::new();\n        for interval in intervals {\n            let s = interval[0] as i64;\n            let e = interval[1] as i64;\n            if let Some(last) = merged.last_mut() {\n                if last.1 < s {\n                    merged.push((s, e));\n                } else {\n                    last.1 = last.1.max(e);\n                }\n            } else {\n                merged.push((s, e));\n            }\n        }\n\n        let mut ans = merged.len() as i32;\n        let k = k as i64;\n        for i in 0..merged.len() {\n            let target = merged[i].1 + k + 1;\n            let mut l = 0usize;\n            let mut r = merged.len();\n            while l < r {\n                let mid = (l + r) >> 1;\n                if merged[mid].0 >= target {\n                    r = mid;\n                } else {\n                    l = mid + 1;\n                }\n            }\n            let j = l;\n            let removed = j - i - 1;\n            let groups = merged.len() as i32 - removed as i32;\n            ans = ans.min(groups);\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minConnectedGroups($intervals, $k) {\n    usort($intervals, function($a, $b) {\n        if ($a[0] == $b[0]) return 0;\n        return $a[0] < $b[0] ? -1 : 1;\n    });\n\n    $merged = [];\n    $merged[] = $intervals[0];\n    $n = count($intervals);\n    for ($i = 1; $i < $n; $i++) {\n        $interval = $intervals[$i];\n        $lastIndex = count($merged) - 1;\n        if ($merged[$lastIndex][1] < $interval[0]) {\n            $merged[] = $interval;\n        } else {\n            if ($interval[1] > $merged[$lastIndex][1]) {\n                $merged[$lastIndex][1] = $interval[1];\n            }\n        }\n    }\n\n    $ans = count($merged);\n    $m = count($merged);\n    for ($i = 0; $i < $m; $i++) {\n        $x = $merged[$i][1] + $k + 1;\n        $l = 0;\n        $r = $m;\n        while ($l < $r) {\n            $mid = ($l + $r) >> 1;\n            if ($merged[$mid][0] >= $x) {\n                $r = $mid;\n            } else {\n                $l = $mid + 1;\n            }\n        }\n        $j = $l;\n        $candidate = $m - ($j - $i - 1);\n        if ($candidate < $ans) {\n            $ans = $candidate;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def min_connected_groups(intervals, k)\n  intervals.sort_by! { |s, e| s }\n\n  merged = [intervals[0]]\n  i = 1\n  while i < intervals.length\n    s, e = intervals[i]\n    last = merged[-1]\n    if last[1] < s\n      merged << [s, e]\n    else\n      last[1] = e if last[1] < e\n    end\n    i += 1\n  end\n\n  ans = merged.length\n\n  merged.each_with_index do |interval, idx|\n    target = interval[1] + k + 1\n\n    l = 0\n    r = merged.length\n    while l < r\n      mid = (l + r) >> 1\n      if merged[mid][0] >= target\n        r = mid\n      else\n        l = mid + 1\n      end\n    end\n    j = l\n\n    ans = [ans, merged.length - (j - idx - 1)].min\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int cmpIntervals(const void* a, const void* b) {\n    const int* ia = *(const int* const*)a;\n    const int* ib = *(const int* const*)b;\n    if (ia[0] < ib[0]) return -1;\n    if (ia[0] > ib[0]) return 1;\n    if (ia[1] < ib[1]) return -1;\n    if (ia[1] > ib[1]) return 1;\n    return 0;\n}\n\nint minConnectedGroups(int** intervals, int intervalsSize, int* intervalsColSize, int k) {\n    (void)intervalsColSize;\n    if (intervals == NULL || intervalsSize <= 0) {\n        return 0;\n    }\n\n    int** sorted = (int**)malloc(sizeof(int*) * (size_t)intervalsSize);\n    for (int i = 0; i < intervalsSize; ++i) {\n        sorted[i] = intervals[i];\n    }\n    qsort(sorted, (size_t)intervalsSize, sizeof(int*), cmpIntervals);\n\n    long long* starts = (long long*)malloc(sizeof(long long) * (size_t)intervalsSize);\n    long long* ends = (long long*)malloc(sizeof(long long) * (size_t)intervalsSize);\n    int m = 0;\n    starts[0] = (long long)sorted[0][0];\n    ends[0] = (long long)sorted[0][1];\n    m = 1;\n\n    for (int i = 1; i < intervalsSize; ++i) {\n        long long s = (long long)sorted[i][0];\n        long long e = (long long)sorted[i][1];\n        if (ends[m - 1] < s) {\n            starts[m] = s;\n            ends[m] = e;\n            m++;\n        } else if (e > ends[m - 1]) {\n            ends[m - 1] = e;\n        }\n    }\n\n    int ans = m;\n    for (int i = 0; i < m; ++i) {\n        long long target = ends[i] + (long long)k + 1LL;\n        int l = 0, r = m;\n        while (l < r) {\n            int mid = l + (r - l) / 2;\n            if (starts[mid] >= target) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        int mergedCount = m - (l - i - 1);\n        if (mergedCount < ans) {\n            ans = mergedCount;\n        }\n    }\n\n    free(starts);\n    free(ends);\n    free(sorted);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinConnectedGroups(int[][] intervals, int k) {\n        Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));\n        List<int[]> merged = new List<int[]>();\n        merged.Add(intervals[0]);\n        for (int i = 1; i < intervals.Length; i++) {\n            int[] interval = intervals[i];\n            int[] last = merged[merged.Count - 1];\n            if (last[1] < interval[0]) {\n                merged.Add(interval);\n            } else {\n                last[1] = Math.Max(last[1], interval[1]);\n            }\n        }\n\n        int ans = merged.Count;\n        for (int i = 0; i < merged.Count; i++) {\n            long target = (long)merged[i][1] + k + 1;\n            int j = BinarySearch(merged, target);\n            ans = Math.Min(ans, merged.Count - (j - i - 1));\n        }\n\n        return ans;\n    }\n\n    private int BinarySearch(List<int[]> nums, long x) {\n        int l = 0, r = nums.Count;\n        while (l < r) {\n            int mid = l + ((r - l) >> 1);\n            if (nums[mid][0] >= x) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minConnectedGroups(intervals: List<List<Int>>, k: Int): Int {\n        val sorted = intervals.sortedBy { it[0] }\n        val merged = mutableListOf<IntArray>()\n        merged.add(intArrayOf(sorted[0][0], sorted[0][1]))\n        for (i in 1 until sorted.size) {\n            val s = sorted[i][0]\n            val e = sorted[i][1]\n            val last = merged[merged.size - 1]\n            if (last[1] < s) {\n                merged.add(intArrayOf(s, e))\n            } else {\n                if (e > last[1]) last[1] = e\n            }\n        }\n\n        var ans = merged.size\n        for (i in merged.indices) {\n            val x = merged[i][1] + k + 1\n            var l = i + 1\n            var r = merged.size\n            while (l < r) {\n                val mid = (l + r) / 2\n                if (merged[mid][0] >= x) {\n                    r = mid\n                } else {\n                    l = mid + 1\n                }\n            }\n            ans = minOf(ans, merged.size - (l - i - 1))\n        }\n\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minConnectedGroups(intervals: [[Int]], k: Int) -> Int {\n        let sorted = intervals.sorted { $0[0] != $1[0] ? $0[0] < $1[0] : $0[1] < $1[1] }\n        var merged: [[Int]] = [sorted[0]]\n        for i in 1..<sorted.count {\n            let s = sorted[i][0], e = sorted[i][1]\n            if merged[merged.count - 1][1] < s {\n                merged.append([s, e])\n            } else {\n                merged[merged.count - 1][1] = max(merged[merged.count - 1][1], e)\n            }\n        }\n        var ans = merged.count\n        for i in 0..<merged.count {\n            let target = merged[i][1] + k + 1\n            var l = 0, r = merged.count\n            while l < r {\n                let mid = (l + r) >> 1\n                if merged[mid][0] >= target {\n                    r = mid\n                } else {\n                    l = mid + 1\n                }\n            }\n            ans = min(ans, merged.count - (l - i - 1))\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Binary Search",
+  "Sorting",
+  "Sliding Window"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimize-connected-groups-by-inserting-interval",
+ "premium": true,
+ "constraints": [
+  "1 <= intervals.length <= 10^5",
+  "intervals[i] == [start_i, end_i]",
+  "1 <= start_i <= end_i <= 10^9",
+  "1 <= k <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,1681 @@
+{
+ "id": 971,
+ "slug": "flip-binary-tree-to-match-preorder-traversal",
+ "title": "Flip Binary Tree To Match Preorder Traversal",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "You are given the `root` of a binary tree with `n` nodes, where each node is uniquely assigned a value from `1` to `n`. You are also given a sequence of `n` values `voyage`, which is the **desired** [** pre-order traversal**](https://en.wikipedia.org/wiki/Tree_traversal#Pre-order) of the binary tree.\n\nAny node in the binary tree can be **flipped** by swapping its left and right subtrees. For example, flipping node 1 will have the following effect:\n\n![](https://assets.leetcode.com/uploads/2021/02/15/fliptree.jpg)\n\nFlip the **smallest** number of nodes so that the ** pre-order traversal** of the tree ** matches** `voyage`.\n\nReturn *a list of the values of all **flipped** nodes. You may return the answer in ** any order**. If it is ** impossible** to flip the nodes in the tree to make the pre-order traversal match*`voyage`*, return the list*`[-1]`.\n\n![](https://assets.leetcode.com/uploads/2019/01/02/1219-01.png) ![](https://assets.leetcode.com/uploads/2019/01/02/1219-02.png) ![](https://assets.leetcode.com/uploads/2019/01/02/1219-02.png)\n\n**Constraints:**\n\n- The number of nodes in the tree is `n`.\n- `n == voyage.length`\n- `1 <= n <= 100`\n- `1 <= Node.val, voyage[i] <= n`\n- All the values in the tree are **unique**.\n- All the values in `voyage` are **unique**.",
+ "examples": [
+  {
+   "input": "root = [1,2], voyage = [2,1]",
+   "output": "[-1]",
+   "explanation": "It is impossible to flip the nodes such that the pre-order traversal matches voyage."
+  },
+  {
+   "input": "root = [1,2,3], voyage = [1,3,2]",
+   "output": "[1]",
+   "explanation": "Flipping node 1 swaps nodes 2 and 3, so the pre-order traversal matches voyage."
+  },
+  {
+   "input": "root = [1,2,3], voyage = [1,2,3]",
+   "output": "[]",
+   "explanation": "The tree's pre-order traversal already matches voyage, so no nodes need to be flipped."
+  }
+ ],
+ "functionName": "flipMatchVoyage",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "voyage",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[1,2]",
+    "voyage": "[2,1]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[1,2,3]",
+    "voyage": "[1,3,2]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "root": "[1,2,3]",
+    "voyage": "[1,2,3]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "root": "[42,53,39,null,-40,null,null,-99,null,96,null,null,-100,null,83]",
+    "voyage": "[-85]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "root": "[94,null,-36,null,48]",
+    "voyage": "[21]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "root": "[-48,83,null,-16,null,null,-46]",
+    "voyage": "[-52,39,-27,86,61,90]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "root": "[7,-86,null,null,-63,null,-4,-15,null,null,-30]",
+    "voyage": "[-7,-2]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "root": "[-25,31,null,75,null,73,null,29,null,null,59]",
+    "voyage": "[20,-15,9,-71,51]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "root": "[-38,null,-81,null,31]",
+    "voyage": "[34,-60,-10]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "root": "[52,-85,null,4,null,-20,null,null,55]",
+    "voyage": "[60,-8,72,-88,-3]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "root": "[-75]",
+    "voyage": "[4,-64,-34,33,97,-91,41,9]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "root": "[41,null,61]",
+    "voyage": "[25,-42,-34,-68,0,-78,-6,-71]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "root": "[82,97,-87,null,-82,null,null,86,null,null,-37,56,null,null,79]",
+    "voyage": "[-51,-16,19,28,92,-12,70]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "root": "[-10,69,null,-65,null,null,-68,-97,null,null,-26]",
+    "voyage": "[-50,-66,36,-51,1]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "root": "[8]",
+    "voyage": "[30,-85,34,-49,91,-15]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "root": "[-33,null,34]",
+    "voyage": "[67,-97,1,-62,37,-79,-45]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "root": "[7,-8,null,null,56,47,null,null,-14]",
+    "voyage": "[31,-99]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "root": "[55]",
+    "voyage": "[-26,43,-38,69,39,-65,-25,60]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "root": "[-76,null,-56]",
+    "voyage": "[-90,-43,10,99,84,19,-77,-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "root": "[81,-59,null,-95,null,null,16,null,-75]",
+    "voyage": "[75,-24,99,-98,49]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "root": "[13,-85,-50,null,null,41,null,-94,null,null,75]",
+    "voyage": "[6,-41,-40,-15,-85,-47]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "root": "[61,85,97,18,null,null,34,null,null,71,null,-92,null,null,68]",
+    "voyage": "[-33,-50,69,36]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "root": "[73,-62,null,null,-19,null,-51,null,-9]",
+    "voyage": "[50]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "root": "[91,null,-97,null,95,null,-44]",
+    "voyage": "[-50,100,63,44,-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "root": "[-17]",
+    "voyage": "[-93,-35,36,-82,-48,72,-33,28]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "root": "[-16,null,-60,17,null,null,6,77,null,null,-83,-19,null,null,66]",
+    "voyage": "[98,-96,76,-67,-91]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "root": "[85,-17,null,null,-18,null,5,-69,null,null,5]",
+    "voyage": "[37,-20]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "root": "[-3,25,-71,null,null,-46,null,-17,null,55,null,null,26]",
+    "voyage": "[-19,-86,22]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "root": "[46,-24,null,67,null,-9,null,null,-97]",
+    "voyage": "[18,7,85,6,11,75,58,-84]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "root": "[-71,32,62,null,null,-63,-4,null,null,-78,null,null,100]",
+    "voyage": "[11,-1,-54]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "root": "[97,64,null,-72,63,null,null,-26,null,77,null,null,32]",
+    "voyage": "[-71,47,-58,-35,-21,-96,54]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "root": "[-66]",
+    "voyage": "[71]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "root": "[-93,76,null,null,-46,null,85]",
+    "voyage": "[-65,-5,-21,81,54]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "root": "[-100,56,null,-17,null,22,null,null,13,null,-32]",
+    "voyage": "[27,3,-17]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "root": "[-29,-44,-76,null,null,-12,null,22,null,null,-51]",
+    "voyage": "[52,-80,-26,77,40,53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "root": "[-24,-41,null,null,83,-76,null,null,67]",
+    "voyage": "[22,-64]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "root": "[-73,21,-34,null,-20,null,null,-88,null,null,98]",
+    "voyage": "[2,-99,25]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "root": "[51,-89,null,67,97,null,null,-14,null,null,59,null,77]",
+    "voyage": "[-83,-23,-5,-50,-24,75]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "root": "[-75,87,null,-28,null,-19,null,42,80,null,null,61,null,null,-1]",
+    "voyage": "[18,-99,-41,-37,63,17,-75,-89]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "root": "[13,59,null,null,-19,null,46]",
+    "voyage": "[76,9,69,46,-2,27,8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "root": "[-4,-57,-5,null,-93,null,null,14,null,null,-35,null,-60,null,-8]",
+    "voyage": "[0,40,-89,11,-21,47,62]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "root": "[69]",
+    "voyage": "[-22,7,-56]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "root": "[62,-63,null,-93,null,71,null,null,72,null,-69,22,null,null,87]",
+    "voyage": "[0,-97,50,-12]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "root": "[-90,-3,39,19,null,9,null,null,-71,null,null,-3,null,null,77]",
+    "voyage": "[47,19,-49,6]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "root": "[-77,-54,null,null,44,41,null,null,20]",
+    "voyage": "[-70,-67,-97]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "root": "[63,-76,null,-80,58,null,14,null,-70,null,null,23,null,null,2]",
+    "voyage": "[91,55,4,66,95,-40,-24,63]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "root": "[64,null,-13]",
+    "voyage": "[96,37,-19]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "root": "[7,null,97,null,49,59,null,null,16,null,-5,-72,null,null,-31]",
+    "voyage": "[11,56,-33,1,-57]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "root": "[-94,94,15,61,null,96,null,null,28,null,null,-11,null,null,77]",
+    "voyage": "[91,-65,-39,-96,-56]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "root": "[98,-12,null,null,52,null,-72]",
+    "voyage": "[-17,92]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "root": "[94,null,-34,null,68,null,13,-59,null,null,-21]",
+    "voyage": "[-96,-85,-34]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "root": "[2,null,-59]",
+    "voyage": "[97,-66,-88,56,-69,-64,36]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "root": "[10]",
+    "voyage": "[-8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "root": "[47,null,-79,null,16]",
+    "voyage": "[-4,56,9,-31,-14,-76]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "root": "[-79,null,93]",
+    "voyage": "[94,83,-62,-88,96,-37,-38,-11]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "root": "[42,null,-54,null,12]",
+    "voyage": "[-4]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "root": "[8,-6,null,64,null,-29,null,-100,null,null,17]",
+    "voyage": "[91,61,59,-59,90,23,-53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "root": "[-88,-26,null,-33,21,null,17,null,null,86,null,null,-3]",
+    "voyage": "[-13,-21,-3,78,4,51]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "root": "[-41]",
+    "voyage": "[2,47,78,-92,-81,75,73]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "root": "[-14,26,24,-84,null,-43,null,null,68,null,null,95,null,null,38]",
+    "voyage": "[-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "root": "[-49,-37,25,null,null,-74,null,null,-12]",
+    "voyage": "[-22,-68]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "root": "[-14,null,27]",
+    "voyage": "[74,-84,7]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "root": "[-51,82,-50,null,null,-40,null,-85,null,null,-11]",
+    "voyage": "[-24,34,-56,58]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "root": "[8,-5,null,96,null,null,33]",
+    "voyage": "[92,68,-99]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "root": "[-13,26,null,null,15]",
+    "voyage": "[-46,-96]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "root": "[87,19,null,55,null,null,-41]",
+    "voyage": "[-11,-71,-51,19]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "root": "[50]",
+    "voyage": "[-44]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "root": "[-27,null,-23,54,null,null,11]",
+    "voyage": "[1,87,80,67,60,-52,-24,61]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "root": "[-40,-1,null,null,31]",
+    "voyage": "[-6,80,24,93,8,31,98,-58]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "root": "[83,93,null,null,72,null,-67]",
+    "voyage": "[87,-17,45,-65,-56,15,23,-45]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "root": "[37,75,28,null,-26,null,null,79,null,null,-29]",
+    "voyage": "[-4,-78,28,94,90,78,56]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "root": "[-63,-3,null,90,null,-45,null,null,65,-65,null,-21,null,null,57]",
+    "voyage": "[19,-36,-97,-91]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "root": "[18,-6,null,1,null,51,null,2,null,-60,null,null,-36]",
+    "voyage": "[-95,87,-19,-63]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "root": "[-67]",
+    "voyage": "[11,-28,-71,-23,-21,-81,-85,-88]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "root": "[28,70,null,-19,null,null,27]",
+    "voyage": "[-82,-71,52,-98,-28,86,-29]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "root": "[-98]",
+    "voyage": "[-81,81]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "root": "[-84,null,50,null,-73]",
+    "voyage": "[-25,32]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "root": "[-47,-32,-63,null,null,3,null,null,0,null,13]",
+    "voyage": "[-7,-78,67,-6,38,8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "root": "[-27]",
+    "voyage": "[-9]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "root": "[57,-15,null,28,null,-21,null,null,-60]",
+    "voyage": "[73,7,-53,17,98,-67]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "root": "[-88]",
+    "voyage": "[29]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "root": "[10]",
+    "voyage": "[41,18,-99,43]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "root": "[77]",
+    "voyage": "[33]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "root": "[72,-87,null,null,91,null,-95,null,99]",
+    "voyage": "[-62,4,9,-29,-97,-81,-88]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "root": "[-46,-87,null,null,-22]",
+    "voyage": "[48,2,-17,70]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "root": "[67,-34,null,36,null,36,null,null,-2,57,null,null,96]",
+    "voyage": "[10,21,-53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "root": "[67,null,-14]",
+    "voyage": "[65]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "root": "[21,-44,null,null,5,-4,null,null,96,51,null,-40,null,null,11]",
+    "voyage": "[-17,17,40,-98,27,86,-83,87]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "root": "[65,null,-56,-50,null,-51,null,48,null,null,71]",
+    "voyage": "[-65]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "root": "[-95,null,-82]",
+    "voyage": "[0,-36,47]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "root": "[-85,null,59,61,null,null,-24,null,31]",
+    "voyage": "[13,19,9,-14,-82,-67,-45,91]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "root": "[-17,null,96,null,48,null,100]",
+    "voyage": "[-63,-23]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "root": "[17,5,null,-48,-68,null,null,-88,null,28,null,null,-63,null,41]",
+    "voyage": "[25,-84,75,57,-80,87,22,45]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "root": "[10,-32,null,null,-7]",
+    "voyage": "[-57]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "root": "[16,-7,null,-94,-11,null,null,-49,null,-54,null,-36,null,null,54]",
+    "voyage": "[77,64,-19,-76,-18,91,-100,-42]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "root": "[-86]",
+    "voyage": "[-90,13,-78,60]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "root": "[-6,null,50,-51,null,null,-27,-95,null,null,-36]",
+    "voyage": "[-90,-49,-61,22,5,-14]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "root": "[10,-75,39,null,-21,null,null,60,null,null,10]",
+    "voyage": "[-75,50,-22,29]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "root": "[-27,-94,null,-52,52,null,null,24,null,null,73]",
+    "voyage": "[-85,56,-100,-54,-47,57]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "root": "[-53,11,null,null,-46,-36,null,-79,null,null,-47]",
+    "voyage": "[-59]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "root": "[85]",
+    "voyage": "[33,65]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "root": "[-73,70,null,70,null,56,null,null,39,-94,null,-63,null,null,-89]",
+    "voyage": "[68,-27,99,-89,-21,-59,84,41]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "root": "[70,-93,null,null,53,69,-41,null,null,49,null,null,-46]",
+    "voyage": "[-87,-100,81,9,-97]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "root": "[-73,-1,null,null,59]",
+    "voyage": "[-53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "root": "[-56,null,-61]",
+    "voyage": "[33,-79,-75]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "root": "[6,30,null,null,-3,91,null,null,-32]",
+    "voyage": "[-89,-63]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "root": "[0]",
+    "voyage": "[96,-17,52,83]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "root": "[77,3,null,null,-97,56,null,91,null,-21,null,null,37]",
+    "voyage": "[59,1]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "root": "[-42]",
+    "voyage": "[53,-73,-6,49,-26,-45,-25,-60]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "root": "[-90,null,-17,null,-20,null,5,null,-32]",
+    "voyage": "[73,-74,7,60,67,100,-96]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "root": "[-26,-70,null,-20,null,null,-76]",
+    "voyage": "[-65,-26]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "root": "[54,9,null,null,-49,null,21,null,76]",
+    "voyage": "[-39,45,4]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "root": "[12,null,-22,null,-66,-62,null,-27,null,null,-12]",
+    "voyage": "[1,-63,-44,-16,-64,38,50]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "root": "[64,-17,null,0,null,null,-9]",
+    "voyage": "[9,52,-48,97]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "root": "[94]",
+    "voyage": "[88,62,17,99,-85]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "root": "[-85,null,86,-93,75,null,null,29,null,68,null,null,-54,null,-96]",
+    "voyage": "[-60]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "root": "[37,null,98,35,null,10,null,null,-69]",
+    "voyage": "[-77,-85,-50,-82,7,85,97]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "root": "[-61,null,-24,null,79]",
+    "voyage": "[-1,-38,77,35,-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "root": "[9]",
+    "voyage": "[10]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "root": "[62,null,-58,null,-6,45,null,null,-45,null,30]",
+    "voyage": "[-39,67,-89,94,-19]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "root": "[87,36,null,null,19]",
+    "voyage": "[3]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "root": "[48,88,-60,null,null,42,null,null,23,null,-10,null,31,null,59]",
+    "voyage": "[-36,-92,24,49,-89,-62,53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "root": "[100,null,-97,-69,null,null,-17,28,null,3,null,null,17,null,17]",
+    "voyage": "[-39]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "root": "[61,-52,null,null,44,null,-9]",
+    "voyage": "[72,-24]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "root": "[97,-14,74,64,null,19,null,null,-8,null,null,-23,null,null,-48]",
+    "voyage": "[79,29,52,25,-95]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "root": "[100,-50,null,null,-80,null,47,-45,null,null,46,null,66]",
+    "voyage": "[-56,-80,-74,55,-37,-3,-46,73]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "root": "[53,-43,-22,null,null,-28,null,22,null,null,-90,null,100]",
+    "voyage": "[-5,86,-49,-36,17,-77,-79]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "root": "[-42,-7,0,null,44,null,-72,null,null,-7,null,null,-25]",
+    "voyage": "[68,-47,-35,75,50]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "root": "[43,38,null,null,0,97,null,6,null,null,21,null,-84,null,93]",
+    "voyage": "[-21,8,96,-54,-88,-15,50,18]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "root": "[19]",
+    "voyage": "[-16]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "root": "[-53,-32,93,null,null,-12,null,98,null,null,-84]",
+    "voyage": "[12,38,-85,-81]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "root": "[68,null,1,null,14,null,-13]",
+    "voyage": "[97,-49]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "root": "[33,null,86,null,68]",
+    "voyage": "[-24,74,-82,-16,6,-60,47,55]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "root": "[39,-98,null,58,null,null,27]",
+    "voyage": "[94,-96,-16,-1,-64]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "root": "[-7,null,20,null,85]",
+    "voyage": "[22]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "root": "[3,86,null,null,40]",
+    "voyage": "[57,-53,-46]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "root": "[-55,4,null,-57,null,21,null,null,94,-99,null,null,-17,null,-66]",
+    "voyage": "[22]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "root": "[-89,null,14]",
+    "voyage": "[-54,-13,-53]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "root": "[51,null,12,59,null,null,65]",
+    "voyage": "[-30,25,-29,26,-97,12,-67,52]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "root": "[-54,null,-27,null,-41]",
+    "voyage": "[-79,-48]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "root": "[86,-98,null,null,93]",
+    "voyage": "[-17,36,64,33,90]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "root": "[88,null,70,null,-98,null,-61]",
+    "voyage": "[17,86,41,30,-89,69,19,67]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "root": "[46,44,null,-57,-78,null,null,-35,null,null,31,null,3]",
+    "voyage": "[40]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "root": "[70]",
+    "voyage": "[18,21,38,69,-53,14,86,-40]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "root": "[86,null,44,null,-3]",
+    "voyage": "[76,-83,8,60,58]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "root": "[-77,null,-61,null,72]",
+    "voyage": "[69]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "root": "[11,93,null,99,75,null,null,-3,null,null,-74]",
+    "voyage": "[53,-69,-65,93,-94,-35,48]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "root": "[99]",
+    "voyage": "[-23,-99]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "root": "[-63,86,-8,null,-47,null,null,-95,null,null,18,null,-9]",
+    "voyage": "[50,63,14,-23,-48,0,-38]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "root": "[-92,-94,null,96,null,null,-74,null,74]",
+    "voyage": "[70,-2,-85,-13,-10]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "root": "[82]",
+    "voyage": "[-75]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "root": "[-77,null,53]",
+    "voyage": "[-66,-2,18,8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "root": "[-97]",
+    "voyage": "[-20,-47,-36,-80]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "root": "[-72,-12,80,null,-18,null,null,-21,null,29,null,null,-57]",
+    "voyage": "[77,53,-84,32,8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "root": "[-56,null,-70,null,-65,null,99,null,22]",
+    "voyage": "[-90,38]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "root": "[17,-15,null,-72,null,58,null,null,-57,null,16]",
+    "voyage": "[78,85,24]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "root": "[-93,null,65]",
+    "voyage": "[-44]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "root": "[-2]",
+    "voyage": "[-14,-29,41,44,70,-97,-61,97]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "root": "[61,null,17]",
+    "voyage": "[11,-20,53,81,-54]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "root": "[73,null,-44,-94,null,null,52,null,-60]",
+    "voyage": "[-26,-15,-88,60]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "root": "[83,null,68,null,13,null,26]",
+    "voyage": "[1,93,-100,98,52,47,-15]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "root": "[2,62,null,-60,null,null,-62,-24,null,71,null,null,-21,null,46]",
+    "voyage": "[12,-4,85,-53,-79]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "root": "[2,-80,-49,null,null,63,66,null,null,90,null,null,6,null,-95]",
+    "voyage": "[66,55,-1,42,20]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "root": "[-80]",
+    "voyage": "[84,-96,-14,96,23,-41]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "root": "[19]",
+    "voyage": "[-43,-92,-10,97,78,-56,-94,40]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "root": "[82,-95,null,null,79,null,-24]",
+    "voyage": "[92,26,80,-84]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "root": "[60,80,null,null,50]",
+    "voyage": "[-66,97,92,7,1]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "root": "[-30]",
+    "voyage": "[-41,-30,-47,-52,-66,-76,-20,-67]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "root": "[64,-80,null,31,null,73,null,89,null,2,null,null,98]",
+    "voyage": "[-73,-83,30]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "root": "[52,75,-69,null,88,null,null,-65,null,null,89,null,-44]",
+    "voyage": "[96,57,-72,95,84,19,61]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "root": "[-69,null,62,null,54,-85,null,null,-100]",
+    "voyage": "[7,63,81,-49,-6]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "root": "[23]",
+    "voyage": "[54,26,-64,4,100,-48,-1,-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "root": "[23]",
+    "voyage": "[29,85,-59,-85]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "root": "[-51,null,-98]",
+    "voyage": "[-16,82]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "root": "[-44,null,-20]",
+    "voyage": "[60,73,-73,77,46,-56]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "root": "[49,null,69]",
+    "voyage": "[-10,64,29,-88,25,-62,21,-85]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "root": "[94,20,null,38,-75,null,null,-85,null,53,null,null,-91,null,64]",
+    "voyage": "[-13,62,84]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "root": "[-64,null,8]",
+    "voyage": "[11,65,-62,-79,29,-39]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "root": "[-4,51,-60,null,null,98,null,69,65,null,null,-6,null,null,4]",
+    "voyage": "[91]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "root": "[-54,null,71,-16,null,61,null,null,17]",
+    "voyage": "[-72,-90,-20,32,-19]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "root": "[9,-73,63,null,null,-25,null,null,95,null,-28]",
+    "voyage": "[50,52,-90]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "root": "[-9,56,null,32,null,-4,null,null,59,-97,null,null,49,null,94]",
+    "voyage": "[-6,71,-71,90,77,41,27,11]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "root": "[-96,null,-15]",
+    "voyage": "[-66,23,-85,19,34,-94,16]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "root": "[-91,null,-76,null,-100]",
+    "voyage": "[5,-87,-88]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "root": "[10,-23,null,-16,null,null,-3]",
+    "voyage": "[-56]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "root": "[13]",
+    "voyage": "[30,-95,-84,-38,90,60,32,21]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "root": "[-30,null,54,null,49,null,-34]",
+    "voyage": "[-8,-14,55,6,46,31,32,-81]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "root": "[84,-23,null,-28,null,null,33]",
+    "voyage": "[77,-10,-46,19,91,0]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "root": "[50]",
+    "voyage": "[-59,-6,22]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "root": "[36,null,-57]",
+    "voyage": "[30,42]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "root": "[-12]",
+    "voyage": "[19,68,-39,-21,22,-44,-66]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "root": "[83,36,null,6,97,null,null,21,null,null,35,null,1]",
+    "voyage": "[75]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "root": "[-77,70,-12,null,-76,null,-49,null,null,-12,null,23,null,null,43]",
+    "voyage": "[-15]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "root": "[33,71,-54,null,99,null,null,66,null,null,-94]",
+    "voyage": "[37,-40,62,85,-30,-97,38]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "root": "[70,-84,null,null,-71]",
+    "voyage": "[22,60,83,-51,64,8]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "root": "[68,null,-95,null,56]",
+    "voyage": "[88,-91,-4,-11,41,66]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "root": "[90,-73,-2,null,-56,null,76,null,79,null,null,-25,null,null,-65]",
+    "voyage": "[-90,17,-83,26,-31]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "root": "[2,-59,null,null,-11,26,-94,null,null,-55,null,-58,null,null,37]",
+    "voyage": "[0,-55,44,14,77,63]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "root": "[-67,null,-38,null,88]",
+    "voyage": "[9,-39,79,-71,-82]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "root": "[-88]",
+    "voyage": "[-44,53,8,-9,13,-6,78,20]"
+   },
+   "expected": "[-1]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    private int i;\n    private boolean ok;\n    private int[] voyage;\n    private List<Integer> ans = new ArrayList<>();\n\n    public List<Integer> flipMatchVoyage(TreeNode root, int[] voyage) {\n        this.voyage = voyage;\n        ok = true;\n        dfs(root);\n        return ok ? ans : List.of(-1);\n    }\n\n    private void dfs(TreeNode root) {\n        if (root == null || !ok) {\n            return;\n        }\n        if (root.val != voyage[i]) {\n            ok = false;\n            return;\n        }\n        ++i;\n        if (root.left == null || root.left.val == voyage[i]) {\n            dfs(root.left);\n            dfs(root.right);\n        } else {\n            ans.add(root.val);\n            dfs(root.right);\n            dfs(root.left);\n        }\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    vector<int> flipMatchVoyage(TreeNode* root, vector<int>& voyage) {\n        bool ok = true;\n        int i = 0;\n        vector<int> ans;\n        function<void(TreeNode*)> dfs = [&](TreeNode* root) {\n            if (!root || !ok) {\n                return;\n            }\n            if (root->val != voyage[i]) {\n                ok = false;\n                return;\n            }\n            ++i;\n            if (!root->left || root->left->val == voyage[i]) {\n                dfs(root->left);\n                dfs(root->right);\n            } else {\n                ans.push_back(root->val);\n                dfs(root->right);\n                dfs(root->left);\n            }\n        };\n        dfs(root);\n        return ok ? ans : vector<int>{-1};\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc flipMatchVoyage(root *TreeNode, voyage []int) []int {\n\ti := 0\n\tok := true\n\tans := []int{}\n\tvar dfs func(*TreeNode)\n\tdfs = func(root *TreeNode) {\n\t\tif root == nil || !ok {\n\t\t\treturn\n\t\t}\n\t\tif root.Val != voyage[i] {\n\t\t\tok = false\n\t\t\treturn\n\t\t}\n\t\ti++\n\t\tif root.Left == nil || root.Left.Val == voyage[i] {\n\t\t\tdfs(root.Left)\n\t\t\tdfs(root.Right)\n\t\t} else {\n\t\t\tans = append(ans, root.Val)\n\t\t\tdfs(root.Right)\n\t\t\tdfs(root.Left)\n\t\t}\n\t}\n\tdfs(root)\n\tif !ok {\n\t\treturn []int{-1}\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn flip_match_voyage(\n        root: Option<Rc<RefCell<TreeNode>>>,\n        voyage: Vec<i32>,\n    ) -> Vec<i32> {\n        fn dfs(\n            root: Option<Rc<RefCell<TreeNode>>>,\n            voyage: &Vec<i32>,\n            i: &mut usize,\n            ok: &mut bool,\n            ans: &mut Vec<i32>,\n        ) {\n            if root.is_none() || !*ok {\n                return;\n            }\n\n            let node = root.unwrap();\n            let (val, left, right) = {\n                let n = node.borrow();\n                (n.val, n.left.clone(), n.right.clone())\n            };\n\n            if *i >= voyage.len() || val != voyage[*i] {\n                *ok = false;\n                return;\n            }\n            *i += 1;\n\n            let left_val = left.as_ref().map(|l| l.borrow().val);\n            if left_val.is_none() || left_val == voyage.get(*i).copied() {\n                dfs(left, voyage, i, ok, ans);\n                dfs(right, voyage, i, ok, ans);\n            } else {\n                ans.push(val);\n                dfs(right, voyage, i, ok, ans);\n                dfs(left, voyage, i, ok, ans);\n            }\n        }\n\n        let mut ans = Vec::new();\n        let mut i = 0;\n        let mut ok = true;\n\n        dfs(root, &voyage, &mut i, &mut ok, &mut ans);\n\n        if ok {\n            ans\n        } else {\n            vec![-1]\n        }\n    }\n}"
+  },
+  "c": {
+   "solution": "static void dfs(struct TreeNode* root, int* voyage, int voyageSize, int* i, bool* ok, int* ans, int* ansSize) {\n    if (root == NULL || !(*ok)) {\n        return;\n    }\n    if (*i >= voyageSize || root->val != voyage[*i]) {\n        *ok = false;\n        return;\n    }\n    (*i)++;\n    if (root->left == NULL || (*i < voyageSize && root->left->val == voyage[*i])) {\n        dfs(root->left, voyage, voyageSize, i, ok, ans, ansSize);\n        dfs(root->right, voyage, voyageSize, i, ok, ans, ansSize);\n    } else {\n        ans[(*ansSize)++] = root->val;\n        dfs(root->right, voyage, voyageSize, i, ok, ans, ansSize);\n        dfs(root->left, voyage, voyageSize, i, ok, ans, ansSize);\n    }\n}\n\nint* flipMatchVoyage(struct TreeNode* root, int* voyage, int voyageSize, int* returnSize) {\n    int capacity = voyageSize > 0 ? voyageSize : 1;\n    int* ans = (int*)malloc(sizeof(int) * capacity);\n    int ansSize = 0;\n    int i = 0;\n    bool ok = true;\n\n    dfs(root, voyage, voyageSize, &i, &ok, ans, &ansSize);\n\n    if (!ok) {\n        free(ans);\n        int* res = (int*)malloc(sizeof(int));\n        res[0] = -1;\n        *returnSize = 1;\n        return res;\n    }\n\n    *returnSize = ansSize;\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var i: Int = 0\n    private var ok: Bool = true\n    private var voyage: [Int] = []\n    private var ans: [Int] = []\n\n    func flipMatchVoyage(root: TreeNode?, voyage: [Int]) -> [Int] {\n        self.voyage = voyage\n        ok = true\n        i = 0\n        ans = []\n        dfs(root)\n        return ok ? ans : [-1]\n    }\n\n    private func dfs(_ root: TreeNode?) {\n        if root == nil || !ok {\n            return\n        }\n        if root!.val != voyage[i] {\n            ok = false\n            return\n        }\n        i += 1\n        if root!.left == nil || root!.left!.val == voyage[i] {\n            dfs(root!.left)\n            dfs(root!.right)\n        } else {\n            ans.append(root!.val)\n            dfs(root!.right)\n            dfs(root!.left)\n        }\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private var i = 0\n    private var ok = true\n    private lateinit var voyage: List<Int>\n    private val ans = mutableListOf<Int>()\n\n    fun flipMatchVoyage(root: TreeNode?, voyage: List<Int>): List<Int> {\n        this.voyage = voyage\n        ok = true\n        i = 0\n        ans.clear()\n        dfs(root)\n        if (ok) return ans else listOf(-1)\n    }\n\n    private fun dfs(root: TreeNode?) {\n        if (root == null || !ok) {\n            return\n        }\n        if (root.`val` != voyage[i]) {\n            ok = false\n            return\n        }\n        i++\n        if (root.left == null || root.left!!.`val` == voyage[i]) {\n            dfs(root.left)\n            dfs(root.right)\n        } else {\n            ans.add(root.`val`)\n            dfs(root.right)\n            dfs(root.left)\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Binary Tree"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/flip-binary-tree-to-match-preorder-traversal",
+ "premium": false,
+ "constraints": [
+  "The number of nodes in the tree is n.",
+  "n == voyage.length",
+  "1 <= n <= 100",
+  "1 <= Node.val, voyage[i] <= n",
+  "All the values in the tree are **unique**.",
+  "All the values in voyage are **unique**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,560 @@
+{
+ "id": 3608,
+ "slug": "minimum-time-for-k-connected-components",
+ "title": "Minimum Time for K Connected Components",
+ "group": "leetcode",
+ "companies": [
+  "PhonePe",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an integer `n` and an undirected graph with `n` nodes labeled from 0 to `n - 1`. This is represented by a 2D array `edges`, where `edges[i] = [u_i, v_i, time_i]` indicates an undirected edge between nodes `u_i` and `v_i` that can be removed at `time_i`.\n\nYou are also given an integer `k`.\n\nInitially, the graph may be connected or disconnected. Your task is to find the **minimum** time `t` such that after removing all edges with `time <= t`, the graph contains ** at least** `k` connected components.\n\nReturn the **minimum** time `t`.\n\nA **connected component** is a subgraph of a graph in which there exists a path between any two vertices, and no vertex of the subgraph shares an edge with a vertex outside of the subgraph.\n\n**Constraints:**\n\n- `1 <= n <= 10^5`\n- `0 <= edges.length <= 10^5`\n- `edges[i] = [u_i, v_i, time_i]`\n- `0 <= u_i, v_i < n`\n- `u_i != v_i`\n- `1 <= time_i <= 10^9`\n- `1 <= k <= n`\n- There are no duplicate edges.",
+ "examples": [
+  {
+   "input": "n = 2, edges = [[0,1,3]], k = 2",
+   "output": "3",
+   "explanation": "Initially, there is one connected component {0, 1}. At time = 1 or 2, the graph remains unchanged. At time = 3, edge [0, 1] is removed, resulting in k = 2 connected components {0}, {1}. Thus, the answer is 3."
+  },
+  {
+   "input": "n = 3, edges = [[0,1,2],[1,2,4]], k = 3",
+   "output": "4",
+   "explanation": "Initially, there is one connected component {0, 1, 2}. At time = 2, edge [0, 1] is removed, resulting in two connected components {0}, {1, 2}. At time = 4, edge [1, 2] is removed, resulting in k = 3 connected components {0}, {1}, {2}. Thus, the answer is 4."
+  },
+  {
+   "input": "n = 3, edges = [[0,2,5]], k = 2",
+   "output": "0",
+   "explanation": "Since there are already k = 2 disconnected components {1}, {0, 2}, no edge removal is needed. Thus, the answer is 0."
+  }
+ ],
+ "functionName": "minTime",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "2",
+    "edges": "[[0,1,3]]",
+    "k": "2"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "3",
+    "edges": "[[0,1,2],[1,2,4]]",
+    "k": "3"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "3",
+    "edges": "[[0,2,5]]",
+    "k": "2"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "74729",
+    "edges": "[[98,74,-77],[-88,-17,-59],[71,23,-68]]",
+    "k": "36899"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "9857",
+    "edges": "[[-38,77,5]]",
+    "k": "7789"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "77928",
+    "edges": "[[-7,-11,91],[28,-84,-49],[75,10,-57],[33,71,-93]]",
+    "k": "1272"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "90941",
+    "edges": "[[97,-58,-12]]",
+    "k": "23543"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "72610",
+    "edges": "[[35,-46,68],[77,71,-60],[95,98,-89]]",
+    "k": "23526"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "85514",
+    "edges": "[[-77,-39,85],[-24,-44,-45],[-53,73,31]]",
+    "k": "71701"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "99005",
+    "edges": "[[-8,-11,81],[31,99,64]]",
+    "k": "66704"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "75960",
+    "edges": "[[-13,81,-63],[86,58,23],[-88,-48,-85]]",
+    "k": "53065"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "100000",
+    "edges": "[[100,100,100],[-100,-100,-100],[-100,-100,100],[100,-100,-100]]",
+    "k": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "n": "19548",
+    "edges": "[[91,79,-59],[-7,-13,51],[73,-26,-27],[-53,-42,-19]]",
+    "k": "13841"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "n": "48217",
+    "edges": "[[27,89,47],[-98,32,-63],[-13,-77,-35],[26,-54,93]]",
+    "k": "7808"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "n": "19571",
+    "edges": "[[-92,-99,-76],[58,91,22],[7,-88,-44],[-32,99,63]]",
+    "k": "5420"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "n": "18311",
+    "edges": "[[95,96,-8],[73,-29,-25],[71,-48,-9]]",
+    "k": "3752"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "n": "39518",
+    "edges": "[[-60,-79,-96],[21,-94,85],[14,-68,66]]",
+    "k": "2845"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "n": "6880",
+    "edges": "[[-19,61,-46],[-11,14,-33],[-91,80,62],[35,-6,-51]]",
+    "k": "2526"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "n": "73062",
+    "edges": "[[-8,-8,73],[78,-26,-2]]",
+    "k": "60171"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "n": "22669",
+    "edges": "[[35,-93,-33],[61,97,74]]",
+    "k": "13116"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "n": "84239",
+    "edges": "[[19,31,-23],[-85,-29,-7],[66,-68,54],[68,34,-31]]",
+    "k": "35348"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "n": "86925",
+    "edges": "[[-20,-15,6],[82,80,72]]",
+    "k": "3000"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "n": "89835",
+    "edges": "[[10,18,27],[-53,-37,63]]",
+    "k": "34066"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "n": "50875",
+    "edges": "[[7,46,13],[-11,-37,21],[32,75,60]]",
+    "k": "33682"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "n": "44510",
+    "edges": "[[-45,39,41]]",
+    "k": "24923"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "n": "32454",
+    "edges": "[[3,27,31],[55,-52,-68],[-7,-44,62]]",
+    "k": "26315"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "n": "7176",
+    "edges": "[[-93,-15,47],[100,7,-65],[32,-92,95]]",
+    "k": "1380"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "n": "3235",
+    "edges": "[[-16,-90,-88],[8,50,44]]",
+    "k": "443"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "n": "75896",
+    "edges": "[[27,-38,-61],[45,-58,-63],[-78,14,87]]",
+    "k": "23484"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "n": "38444",
+    "edges": "[[45,22,-4]]",
+    "k": "3374"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "n": "7176",
+    "edges": "[[66,10,64],[-55,-24,-25],[-26,86,27]]",
+    "k": "3455"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "n": "52431",
+    "edges": "[[87,-61,-95]]",
+    "k": "38078"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "n": "77898",
+    "edges": "[[40,-55,-96],[69,-93,-64],[87,-73,-93]]",
+    "k": "19855"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "n": "80466",
+    "edges": "[[-22,-97,-69],[-64,-88,-34],[-68,40,58]]",
+    "k": "9309"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "n": "6563",
+    "edges": "[[-8,37,23],[15,-94,52]]",
+    "k": "2561"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "n": "37735",
+    "edges": "[[-15,16,-63],[53,76,33],[9,83,97],[12,-83,20]]",
+    "k": "11799"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "n": "7900",
+    "edges": "[[-20,74,25],[-40,-29,61],[36,44,-55],[-91,-32,-94]]",
+    "k": "6901"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "n": "50992",
+    "edges": "[[60,95,66],[-39,-80,69]]",
+    "k": "21708"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "n": "46695",
+    "edges": "[[-81,16,-91],[24,35,-44],[31,-68,-47]]",
+    "k": "14391"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "n": "16503",
+    "edges": "[[5,-82,-100],[-36,78,28],[57,-16,-66],[4,48,58]]",
+    "k": "7070"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "n": "47232",
+    "edges": "[[-84,77,-30]]",
+    "k": "4560"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "n": "92899",
+    "edges": "[[16,-58,-65],[-74,37,-78],[22,-63,-92]]",
+    "k": "72562"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "n": "28209",
+    "edges": "[[13,43,59]]",
+    "k": "3218"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "n": "27085",
+    "edges": "[[-10,-15,80],[25,5,-49]]",
+    "k": "9231"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "n": "90562",
+    "edges": "[[99,8,-43],[84,-50,-61],[8,-56,-46]]",
+    "k": "68669"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "n": "32917",
+    "edges": "[[-31,92,27],[19,-99,-50],[99,13,-68]]",
+    "k": "4252"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "n": "34225",
+    "edges": "[[11,73,40],[42,-6,86],[-60,-46,-74]]",
+    "k": "8993"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "n": "18362",
+    "edges": "[[94,93,42],[-17,-81,97]]",
+    "k": "15926"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "n": "2840",
+    "edges": "[[71,-87,68]]",
+    "k": "669"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "n": "28527",
+    "edges": "[[-76,73,16],[-20,76,73],[50,92,-34]]",
+    "k": "26036"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "n": "32624",
+    "edges": "[[34,-40,11],[23,19,-34],[-39,52,12],[-46,82,78]]",
+    "k": "20022"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "n": "46659",
+    "edges": "[[15,-1,0],[-24,-38,78]]",
+    "k": "23720"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a), self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def min_time(self, n: int, edges: list[list[int]], k: int) -> int:\n        edges.sort(key=lambda x: x[2])\n        uf = UnionFind(n)\n        cnt = n\n        for u, v, t in edges[::-1]:\n            if uf.union(u, v):\n                cnt -= 1\n                if cnt < k:\n                    return t\n        return 0"
+  },
+  "python": {
+   "solution": "class UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        if self.p[x] != x:\n            self.p[x] = self.find(self.p[x])\n        return self.p[x]\n\n    def union(self, a, b):\n        pa, pb = self.find(a), self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def min_time(self, n: int, edges: list[list[int]], k: int) -> int:\n        edges.sort(key=lambda x: x[2])\n        uf = UnionFind(n)\n        cnt = n\n        for u, v, t in edges[::-1]:\n            if uf.union(u, v):\n                cnt -= 1\n                if cnt < k:\n                    return t\n        return 0"
+  },
+  "typescript": {
+   "solution": "class UnionFind {\n    p: number[];\n    size: number[];\n\n    constructor(n: number) {\n        this.p = Array.from({ length: n }, (_, i) => i);\n        this.size = Array(n).fill(1);\n    }\n\n    find(x: number): number {\n        if (this.p[x] !== x) {\n            this.p[x] = this.find(this.p[x]);\n        }\n        return this.p[x];\n    }\n\n    union(a: number, b: number): boolean {\n        const pa = this.find(a);\n        const pb = this.find(b);\n        if (pa === pb) return false;\n\n        if (this.size[pa] > this.size[pb]) {\n            this.p[pb] = pa;\n            this.size[pa] += this.size[pb];\n        } else {\n            this.p[pa] = pb;\n            this.size[pb] += this.size[pa];\n        }\n        return true;\n    }\n}\n\nfunction minTime(n: number, edges: number[][], k: number): number {\n    edges.sort((a, b) => a[2] - b[2]);\n\n    const uf = new UnionFind(n);\n    let cnt = n;\n\n    for (let i = edges.length - 1; i >= 0; i--) {\n        const [u, v, t] = edges[i];\n\n        if (uf.union(u, v)) {\n            if (--cnt < k) {\n                return t;\n            }\n        }\n    }\n\n    return 0;\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minTime($n, $edges, $k) {\n    usort($edges, function ($a, $b) {\n        if ($a[2] == $b[2]) {\n            return 0;\n        }\n        return $a[2] < $b[2] ? -1 : 1;\n    });\n\n    $parent = array_fill(0, $n, 0);\n    $size = array_fill(0, $n, 1);\n    for ($i = 0; $i < $n; $i++) {\n        $parent[$i] = $i;\n    }\n\n    $find = function ($x) use (&$parent, &$find) {\n        if ($parent[$x] != $x) {\n            $parent[$x] = $find($parent[$x]);\n        }\n        return $parent[$x];\n    };\n\n    $union = function ($a, $b) use (&$parent, &$size, &$find) {\n        $pa = $find($a);\n        $pb = $find($b);\n        if ($pa == $pb) {\n            return false;\n        }\n        if ($size[$pa] > $size[$pb]) {\n            $parent[$pb] = $pa;\n            $size[$pa] += $size[$pb];\n        } else {\n            $parent[$pa] = $pb;\n            $size[$pb] += $size[$pa];\n        }\n        return true;\n    };\n\n    $cnt = $n;\n    for ($i = count($edges) - 1; $i >= 0; $i--) {\n        $u = $edges[$i][0];\n        $v = $edges[$i][1];\n        $t = $edges[$i][2];\n\n        if ($union($u, $v)) {\n            $cnt--;\n            if ($cnt < $k) {\n                return $t;\n            }\n        }\n    }\n    return 0;\n}"
+  },
+  "ruby": {
+   "solution": "def min_time(n, edges, k)\n  edges.sort_by! { |e| e[2] }\n\n  parent = Array.new(n) { |i| i }\n  size = Array.new(n, 1)\n\n  find = lambda do |x|\n    while parent[x] != x\n      parent[x] = parent[parent[x]]\n      x = parent[x]\n    end\n    x\n  end\n\n  union = lambda do |a, b|\n    pa = find.call(a)\n    pb = find.call(b)\n    return false if pa == pb\n\n    if size[pa] > size[pb]\n      parent[pb] = pa\n      size[pa] += size[pb]\n    else\n      parent[pa] = pb\n      size[pb] += size[pa]\n    end\n    true\n  end\n\n  cnt = n\n  i = edges.length - 1\n  while i >= 0\n    u = edges[i][0]\n    v = edges[i][1]\n    t = edges[i][2]\n\n    if union.call(u, v)\n      cnt -= 1\n      return t if cnt < k\n    end\n    i -= 1\n  end\n\n  0\nend"
+  },
+  "javascript": {
+   "solution": "class UnionFind {\n    constructor(n) {\n        this.p = Array.from({ length: n }, (_, i) => i);\n        this.size = Array(n).fill(1);\n    }\n    find(x) {\n        if (this.p[x] !== x) {\n            this.p[x] = this.find(this.p[x]);\n        }\n        return this.p[x];\n    }\n    union(a, b) {\n        const pa = this.find(a);\n        const pb = this.find(b);\n        if (pa === pb)\n            return false;\n        if (this.size[pa] > this.size[pb]) {\n            this.p[pb] = pa;\n            this.size[pa] += this.size[pb];\n        }\n        else {\n            this.p[pa] = pb;\n            this.size[pb] += this.size[pa];\n        }\n        return true;\n    }\n}\nfunction minTime(n, edges, k) {\n    edges.sort((a, b) => a[2] - b[2]);\n    const uf = new UnionFind(n);\n    let cnt = n;\n    for (let i = edges.length - 1; i >= 0; i--) {\n        const [u, v, t] = edges[i];\n        if (uf.union(u, v)) {\n            if (--cnt < k) {\n                return t;\n            }\n        }\n    }\n    return 0;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minTime(n: Int, edges: List<List<Int>>, k: Int): Int {\n        val sorted = edges.sortedBy { it[2] }\n        val p = IntArray(n) { it }\n        val size = IntArray(n) { 1 }\n\n        fun find(x: Int): Int {\n            var root = x\n            while (p[root] != root) root = p[root]\n            var curr = x\n            while (p[curr] != root) {\n                val next = p[curr]\n                p[curr] = root\n                curr = next\n            }\n            return root\n        }\n\n        var cnt = n\n        for (i in sorted.indices.reversed()) {\n            val u = sorted[i][0]\n            val v = sorted[i][1]\n            val t = sorted[i][2]\n            val pu = find(u)\n            val pv = find(v)\n            if (pu != pv) {\n                if (size[pu] > size[pv]) {\n                    p[pv] = pu\n                    size[pu] += size[pv]\n                } else {\n                    p[pu] = pv\n                    size[pv] += size[pu]\n                }\n                cnt--\n                if (cnt < k) return t\n            }\n        }\n        return 0\n    }\n}"
+  }
+ },
+ "tags": [
+  "Union Find",
+  "Graph",
+  "Binary Search",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-time-for-k-connected-components",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 10^5",
+  "0 <= edges.length <= 10^5",
+  "edges[i] = [u_i, v_i, time_i]",
+  "0 <= u_i, v_i < n",
+  "u_i != v_i",
+  "1 <= time_i <= 10^9",
+  "1 <= k <= n",
+  "There are no duplicate edges."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

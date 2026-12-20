@@ -1,0 +1,2318 @@
+{
+ "id": 1298,
+ "slug": "maximum-candies-you-can-get-from-boxes",
+ "title": "Maximum Candies You Can Get from Boxes",
+ "group": "leetcode",
+ "companies": [
+  "Airbnb",
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You have `n` boxes labeled from `0` to `n - 1`. You are given four arrays: `status`, `candies`, `keys`, and `containedBoxes` where:\n\n- `status[i]` is `1` if the `i^th` box is open and `0` if the `i^th` box is closed,\n- `candies[i]` is the number of candies in the `i^th` box,\n- `keys[i]` is a list of the labels of the boxes you can open after opening the `i^th` box.\n- `containedBoxes[i]` is a list of the boxes you found inside the `i^th` box.\n\nYou are given an integer array `initialBoxes` that contains the labels of the boxes you initially have. You can take all the candies in **any open box** and you can use the keys in it to open new boxes and you also can use the boxes you find in it.\n\nReturn *the maximum number of candies you can get following the rules above*.\n\n**Constraints:**\n\n- `n == status.length == candies.length == keys.length == containedBoxes.length`\n- `1 <= n <= 1000`\n- `status[i]` is either `0` or `1`.\n- `1 <= candies[i] <= 1000`\n- `0 <= keys[i].length <= n`\n- `0 <= keys[i][j] < n`\n- All values of `keys[i]` are **unique**.\n- `0 <= containedBoxes[i].length <= n`\n- `0 <= containedBoxes[i][j] < n`\n- All values of `containedBoxes[i]` are unique.\n- Each box is contained in one box at most.\n- `0 <= initialBoxes.length <= n`\n- `0 <= initialBoxes[i] < n`",
+ "examples": [
+  {
+   "input": "status = [1,0,1,0], candies = [7,5,4,100], keys = [[],[],[1],[]], containedBoxes = [[1,2],[3],[],[]], initialBoxes = [0]",
+   "output": "16",
+   "explanation": "You will be initially given box 0. You will find 7 candies in it and boxes 1 and 2. Box 1 is closed and you do not have a key for it so you will open box 2. You will find 4 candies and a key to box 1 in box 2. In box 1, you will find 5 candies and box 3 but you will not find a key to box 3 so box 3 will remain closed. Total number of candies collected = 7 + 4 + 5 = 16 candy."
+  },
+  {
+   "input": "status = [1,0,0,0,0,0], candies = [1,1,1,1,1,1], keys = [[1,2,3,4,5],[],[],[],[],[]], containedBoxes = [[1,2,3,4,5],[],[],[],[],[]], initialBoxes = [0]",
+   "output": "6",
+   "explanation": "You have initially box 0. Opening it you can find boxes 1,2,3,4 and 5 and their keys. The total number of candies will be 6."
+  }
+ ],
+ "functionName": "maxCandies",
+ "params": [
+  {
+   "name": "status",
+   "type": "list[int]"
+  },
+  {
+   "name": "candies",
+   "type": "list[int]"
+  },
+  {
+   "name": "keys",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "containedBoxes",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "initialBoxes",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "status": "[1,0,1,0]",
+    "candies": "[7,5,4,100]",
+    "keys": "[[],[],[1],[]]",
+    "containedBoxes": "[[1,2],[3],[],[]]",
+    "initialBoxes": "[0]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "status": "[1,0,0,0,0,0]",
+    "candies": "[1,1,1,1,1,1]",
+    "keys": "[[1,2,3,4,5],[],[],[],[],[]]",
+    "containedBoxes": "[[1,2,3,4,5],[],[],[],[],[]]",
+    "initialBoxes": "[0]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "status": "[0,0,1,1,0,0,0,1]",
+    "candies": "[1,1000,1000,1,1000,1000,1,1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "status": "[1,1,1,0]",
+    "candies": "[717,625,790,201,544,245,541]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "status": "[0,0,1,1,0]",
+    "candies": "[63,879,801,966,310,772]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[492,660,682,946,266,588]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "status": "[0,0,1,0,0,0,0]",
+    "candies": "[63,12,649,256,266,490,963,700]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "status": "[0,0,0,1,0]",
+    "candies": "[858]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "status": "[1,0]",
+    "candies": "[204,688,798]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "status": "[1,0,1,1,1,1,1,0]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "status": "[1,1,1,1]",
+    "candies": "[687,832,545,497,584,62,230,676]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "status": "[1,0,0,1,1,1,1]",
+    "candies": "[891,41,444,593,941,39,556,248]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "status": "[1,0,1,0]",
+    "candies": "[277,841,728,601,976,180,640,256]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "status": "[1,0,0,0,0,0]",
+    "candies": "[571,24,917,845,563,225,599]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "status": "[1,0,1]",
+    "candies": "[655,969,527,775,767,329]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "status": "[0,0,1,1]",
+    "candies": "[776,740,518,407,251,292,109]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "status": "[0]",
+    "candies": "[1,1,1,1000,1000,1,1000,1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "status": "[1,1,1,0,1,0,0,1]",
+    "candies": "[306,940,939,792,933]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "status": "[1]",
+    "candies": "[217,704,854,534]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "status": "[1,1,0,0,1]",
+    "candies": "[782,657,632,9,901,751,404]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "status": "[1,1,1,0,0]",
+    "candies": "[181,715,112,765,174,747,47,837]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "status": "[1]",
+    "candies": "[880]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "status": "[1,1,1,0]",
+    "candies": "[451]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "status": "[1,0,1,0,1,1,1,0]",
+    "candies": "[1,1,1,1000,1000,1000,1,1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "status": "[0,0,1,0]",
+    "candies": "[23,785,438,331,441]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "status": "[1,0]",
+    "candies": "[919,935]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "status": "[1,1,1,0,1,1,1]",
+    "candies": "[412,449,688,255,322,449]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "status": "[0,1,0]",
+    "candies": "[164,265,2,936]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "status": "[0,0]",
+    "candies": "[916,605,799]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "status": "[1]",
+    "candies": "[820,151,165,561]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "status": "[1,1,1,1,1,0,0,0]",
+    "candies": "[1000,1000,1,1,1,1000,1,1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "status": "[1,0,1,1,1,0]",
+    "candies": "[66]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "status": "[0]",
+    "candies": "[805,720,34,396,586,772]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "status": "[1,1,0]",
+    "candies": "[226,784,626,72,996]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "status": "[0,1,0,1,1,1,0,1]",
+    "candies": "[376,896,796,483,568]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "status": "[1,0,1]",
+    "candies": "[430,807,542,583]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "status": "[0,1,0,1,0,0]",
+    "candies": "[428,306,106]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "status": "[1,1,1,0,1,1,0,1]",
+    "candies": "[1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[611]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "status": "[0,0,0,1,1,0,1]",
+    "candies": "[726,456,212,418,197,370]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "status": "[0,0,1,1]",
+    "candies": "[730,133,880]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "status": "[1,1,0]",
+    "candies": "[743]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "status": "[1,1,1,1,0,1,0,0]",
+    "candies": "[940,774,426,796]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "status": "[0,1,0,0,1,0,0]",
+    "candies": "[923,331,738,732]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "status": "[1]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "status": "[0,0,0,0,1,0,0]",
+    "candies": "[487,87]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "status": "[1]",
+    "candies": "[375,77,752,40,833,54,575,835]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "status": "[0,0,1,0,1,1,1]",
+    "candies": "[457,83]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[546,193,386]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "status": "[0,1,1,0,0,1,1]",
+    "candies": "[188,171,520,129,887]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "status": "[0,1]",
+    "candies": "[740,191,70,205]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "status": "[0]",
+    "candies": "[1,1,1,1000,1000,1,1,1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "status": "[1,1,1,1]",
+    "candies": "[152,592]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "status": "[1,1,1,0,1]",
+    "candies": "[23,896,416,574,203]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "status": "[1,1,1]",
+    "candies": "[251,590,848]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "status": "[1,0,1]",
+    "candies": "[464,2,896]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "status": "[1,0,0]",
+    "candies": "[6,909]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "status": "[1,1,1,0,1,0,1,1]",
+    "candies": "[183,435,285]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "status": "[0,1,0,1,1,0,0,0]",
+    "candies": "[1000,1000,1,1,1000,1,1000,1000]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "status": "[1,0,1,0,0,0]",
+    "candies": "[712]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "status": "[1,1,1,1,0]",
+    "candies": "[745]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[190,596,125,737,426,639,673,639]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "status": "[0,1,0,1,1,0]",
+    "candies": "[889]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "status": "[1,1,0,0,0]",
+    "candies": "[652,703,740,83,50]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "status": "[0,1]",
+    "candies": "[1,165,441,600]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "status": "[0,1,1,1,1,0,1,1]",
+    "candies": "[1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "status": "[1,0,0,1,0,1,1,1]",
+    "candies": "[285,936,934]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "status": "[0,0,0,0,1]",
+    "candies": "[90,841,886,489,647,821,616,41]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "status": "[1,1,0,0]",
+    "candies": "[479,673,432,492]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "status": "[0]",
+    "candies": "[78,290,249,535]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "status": "[0,1,0,1,1,1,0]",
+    "candies": "[946,412,165,580]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "status": "[1,1,0,0,1,1]",
+    "candies": "[583,399,133,661,257,276,623,64]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "status": "[1,1,0,1,0,0,1,1]",
+    "candies": "[1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[872,763]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "status": "[1]",
+    "candies": "[787]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "status": "[1,0,0,0,0,1,1]",
+    "candies": "[253,647,920,192,130]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "status": "[0,0,0,1,0,1,0]",
+    "candies": "[445,940,120,70,678,213]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "status": "[0,0,1,0,0,1,0,0]",
+    "candies": "[751,569]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "status": "[1]",
+    "candies": "[403,864,718,90,457]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "status": "[0,0,0,0,0,1,1,0]",
+    "candies": "[1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "status": "[0,1,0,0,1,1,1]",
+    "candies": "[589,7,121,426,727,424,403,650]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "status": "[0,1,0,0,1,0,1,0]",
+    "candies": "[433,61,727,701,360]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "status": "[0,1,1,1,1,0,0]",
+    "candies": "[712,545,316,671]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "status": "[1,1,0,1,1,1]",
+    "candies": "[170,947,24,484,628,157,473,476]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "status": "[0,0,1,1,1,0,1,1]",
+    "candies": "[832,740,167,847,209]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "status": "[0,0,1]",
+    "candies": "[272,209,961,993,848,529,583]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "status": "[1]",
+    "candies": "[1000,1000,1000,1,1000,1,1000,1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "status": "[1,1,1,0,0,1,1,0]",
+    "candies": "[56,393,918,448,899,840,618]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "status": "[0]",
+    "candies": "[349,863,482,127,528,970,424]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "status": "[1,1,0,1,1,0]",
+    "candies": "[28,478,361]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "status": "[1,0,1,0]",
+    "candies": "[741,985,337,139,492,126]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "status": "[1,1,0,0,0,0,1,1]",
+    "candies": "[703,383,181,461,520,338,349]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "status": "[0,0,1,0,1]",
+    "candies": "[944,128,452,716,367,513,837]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "status": "[1,0,0,0,0,1,1,1]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "status": "[1,0]",
+    "candies": "[978]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "status": "[0]",
+    "candies": "[562]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "status": "[0,1,0,0,1,0,1,0]",
+    "candies": "[520,787]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "status": "[1,0,1,1,1]",
+    "candies": "[901,172,398,329]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "status": "[0,1,0,1,0,0,1]",
+    "candies": "[549]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "status": "[1,0,1,0,0]",
+    "candies": "[306,751,82,473,518,283,104]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "status": "[0,1,0,1,0,0,0,1]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "status": "[1,1,1]",
+    "candies": "[761,345,257,472,124,138,237,992]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "status": "[1,1,1,0,1,1,1]",
+    "candies": "[795]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "status": "[1,0,1,0,0]",
+    "candies": "[812,364,326,980,531,529,972]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "status": "[1,0,0,1,0,0,0]",
+    "candies": "[890,612,179,674,820,380,741]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "status": "[0,0,0,0,0]",
+    "candies": "[513,452,267,293]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "status": "[1,0]",
+    "candies": "[207,404,349,820,500,462,991]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "status": "[1,0,1,1,1,1,0,0]",
+    "candies": "[1000,1000,1000,1,1000,1,1000,1000]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "status": "[1,1,1,0,0,0,1]",
+    "candies": "[751,359]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "status": "[1,1,0,1,0,0]",
+    "candies": "[21]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "status": "[0,0,0,0,0]",
+    "candies": "[669]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "status": "[1]",
+    "candies": "[445,338,822,514,842]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "status": "[1,1,1,0,1,1,1,1]",
+    "candies": "[924,58,561,620,922,902]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "status": "[1,1,0,0,0]",
+    "candies": "[547,138,969,748,579,334,873,85]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "status": "[1]",
+    "candies": "[1000,1000,1,1,1000,1000,1,1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "status": "[0,0,0,0]",
+    "candies": "[741,997,554]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "status": "[0,1,0,0,0,1,1,1]",
+    "candies": "[773,360,643,433]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "status": "[1,1]",
+    "candies": "[60,441,801,565]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "status": "[1]",
+    "candies": "[928,947,568]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "status": "[0]",
+    "candies": "[3,289,426,565,14,329]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "status": "[1]",
+    "candies": "[302,665,377,955,310]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "status": "[1,1,0,0,1,0,1,0]",
+    "candies": "[1000,1000,1,1,1,1,1000,1]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "status": "[0,1,0,0,0,1]",
+    "candies": "[435,5,479,195,967,900,399,207]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "status": "[0,1,1,0]",
+    "candies": "[652,592,384,37,715]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "status": "[1,1]",
+    "candies": "[562,445,954,991,874,308]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "status": "[0,0,1,0,1,0,0,1]",
+    "candies": "[376,286,501,604,887,159,616,978]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "status": "[0,1,0,1,1]",
+    "candies": "[789,757,349,630,34,296]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "status": "[1,0,0,0,1,1,0]",
+    "candies": "[950,523,86,886,496,929,179,623]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "status": "[1,1,0,0,1,0,0,1]",
+    "candies": "[1000,1000,1,1000,1000,1,1,1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "status": "[1,0,1,0]",
+    "candies": "[352,904,899,763,555,123,879]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "status": "[1,1,0,0,0]",
+    "candies": "[720]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "status": "[0,0,0,1]",
+    "candies": "[201,477,175,753,775,481]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "status": "[1,0,1,1,0,1,0]",
+    "candies": "[596,615,229,636,921]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "status": "[1,0,1,0,0,1,0]",
+    "candies": "[162,802]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "status": "[0,0,1]",
+    "candies": "[606]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "status": "[1]",
+    "candies": "[1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "status": "[0,1,0,1,1,1,1,0]",
+    "candies": "[603]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "status": "[0,1,1,0,0,0]",
+    "candies": "[577,4]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "status": "[1,0,1,0,1,1]",
+    "candies": "[985,55,982]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "status": "[1]",
+    "candies": "[744,750,934]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "status": "[0]",
+    "candies": "[789,761,833,139,803,358,248,103]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "status": "[0,0]",
+    "candies": "[389,2,412,951,178,152]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "status": "[0]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "status": "[1,0,0,1,0,1,1]",
+    "candies": "[138,456,259,849]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "status": "[1]",
+    "candies": "[574]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "status": "[0,1,0]",
+    "candies": "[843,284,748,294,659]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "status": "[0,0,0,1,0]",
+    "candies": "[807,118,642,806,284,883,825,651]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "status": "[0,1,0,1]",
+    "candies": "[549,788,513]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "status": "[0,0,0,0,1,0]",
+    "candies": "[142,444,739]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "status": "[0]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "status": "[1,1,1,1,0]",
+    "candies": "[960,232]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "status": "[1,0,0,0,0]",
+    "candies": "[568,702,443,61,692,129]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "status": "[1,1,1,1,0]",
+    "candies": "[199,153,451,59,515,933,121,642]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "status": "[1,0,0,0,1,0]",
+    "candies": "[166,224,733,776,122,511,712,350]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "status": "[0,1,1,0]",
+    "candies": "[874,411,973]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "status": "[0]",
+    "candies": "[701,195,414,960,720,655,966]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "status": "[0]",
+    "candies": "[1000]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "status": "[1,1,0,0,0,1,0,1]",
+    "candies": "[558,691,193,772]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "status": "[0,0,0,0,0,1]",
+    "candies": "[9,377,186,672]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "status": "[0,0]",
+    "candies": "[468,964,937,540,199]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "status": "[1,1]",
+    "candies": "[836,957,915,526,34,197,615]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "status": "[0,1]",
+    "candies": "[515,494,30,28,461,508]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "status": "[0,1,0,0,0,0,1]",
+    "candies": "[676,506]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "status": "[1]",
+    "candies": "[1000,1000,1,1000,1000,1,1000,1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "status": "[0,0,0,0,1,0,0,0]",
+    "candies": "[639,571,711,627]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "status": "[1,0,0,1,0,1,1,0]",
+    "candies": "[441]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "status": "[1]",
+    "candies": "[757,195]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "status": "[1,1,0,0,0,1,1]",
+    "candies": "[865,498,391,121,174]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "status": "[0,0,0]",
+    "candies": "[131,953,196,513,95]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "status": "[0,0,0]",
+    "candies": "[271,225,473]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "status": "[1,1,1,1,1,0,1,1]",
+    "candies": "[1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "status": "[1,0,0,1,1]",
+    "candies": "[206,342,503,761,638,225,244]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "status": "[1,1,0,0,0]",
+    "candies": "[985,586,437,693]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "status": "[1,1,1,1,1,1,0,1]",
+    "candies": "[312,476]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "status": "[1,1]",
+    "candies": "[617,108,308,428,375]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "status": "[1,1,0,0,1,0,1,0]",
+    "candies": "[626]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "status": "[1,1,1,1,0,0]",
+    "candies": "[443,270]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "status": "[0,1,0,1,1,1,1,1]",
+    "candies": "[1000]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "status": "[0,0]",
+    "candies": "[64,563]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "status": "[0,1]",
+    "candies": "[622,971,853,801,509,297,406]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "status": "[0,1,1,1,1,1,0]",
+    "candies": "[1000,690,615,15,634]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "status": "[0]",
+    "candies": "[907,730,287,628]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "status": "[0]",
+    "candies": "[466,331,974,959,518,171,128]",
+    "keys": "[[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "status": "[0]",
+    "candies": "[15,889,755]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "status": "[1,1,0,1,0,0,0,1]",
+    "candies": "[1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "status": "[1,1,1,1,1,0,0]",
+    "candies": "[916,820]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "status": "[1,0,1,1,1]",
+    "candies": "[441]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "status": "[0,1,1]",
+    "candies": "[25,408,665,790,604,769,107,615]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "status": "[1,1,0,0]",
+    "candies": "[781,92,627,833,86,982,468]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "status": "[1]",
+    "candies": "[345,552,248,596,149,185]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "status": "[0,0,1,0,1]",
+    "candies": "[980,290,897,388,36]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "status": "[0]",
+    "candies": "[1000,1,1,1000,1,1,1,1]",
+    "keys": "[[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "status": "[1,0,0,1,1,0,1,0]",
+    "candies": "[334,683,879,325,966,978,911]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "status": "[1,0,0,1,0,0,0,0]",
+    "candies": "[895,503,857,376,637]",
+    "keys": "[[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "status": "[1,1,0,1]",
+    "candies": "[35,224,978,122,378,124]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "status": "[0]",
+    "candies": "[944,427,168,458,66]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "status": "[0,1,1,0,0,1]",
+    "candies": "[122]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "status": "[1,0,1]",
+    "candies": "[680,63]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "status": "[1]",
+    "candies": "[1000]",
+    "keys": "[[],[],[],[]]",
+    "containedBoxes": "[[],[],[],[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "status": "[0,0]",
+    "candies": "[545,480,89,139,9,507,269,597]",
+    "keys": "[[],[],[]]",
+    "containedBoxes": "[[]]",
+    "initialBoxes": "[]"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_candies(\n        self,\n        status: list[int],\n        candies: list[int],\n        keys: list[list[int]],\n        containedBoxes: list[list[int]],\n        initialBoxes: list[int],\n    ) -> int:\n        q = deque()\n        has, took = set(initialBoxes), set()\n        ans = 0\n\n        for box in initialBoxes:\n            if status[box]:\n                q.append(box)\n                took.add(box)\n                ans += candies[box]\n        while q:\n            box = q.popleft()\n            for k in keys[box]:\n                if not status[k]:\n                    status[k] = 1\n                    if k in has and k not in took:\n                        q.append(k)\n                        took.add(k)\n                        ans += candies[k]\n\n            for b in containedBoxes[box]:\n                has.add(b)\n                if status[b] and b not in took:\n                    q.append(b)\n                    took.add(b)\n                    ans += candies[b]\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_candies(\n        self,\n        status: list[int],\n        candies: list[int],\n        keys: list[list[int]],\n        containedBoxes: list[list[int]],\n        initialBoxes: list[int],\n    ) -> int:\n        q = deque()\n        has, took = set(initialBoxes), set()\n        ans = 0\n\n        for box in initialBoxes:\n            if status[box]:\n                q.append(box)\n                took.add(box)\n                ans += candies[box]\n        while q:\n            box = q.popleft()\n            for k in keys[box]:\n                if not status[k]:\n                    status[k] = 1\n                    if k in has and k not in took:\n                        q.append(k)\n                        took.add(k)\n                        ans += candies[k]\n\n            for b in containedBoxes[box]:\n                has.add(b)\n                if status[b] and b not in took:\n                    q.append(b)\n                    took.add(b)\n                    ans += candies[b]\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maxCandies(\n        int[] status, int[] candies, int[][] keys, int[][] containedBoxes, int[] initialBoxes) {\n        Deque<Integer> q = new ArrayDeque<>();\n        Set<Integer> has = new HashSet<>();\n        Set<Integer> took = new HashSet<>();\n        int ans = 0;\n        for (int box : initialBoxes) {\n            has.add(box);\n            if (status[box] == 1) {\n                q.offer(box);\n                took.add(box);\n                ans += candies[box];\n            }\n        }\n        while (!q.isEmpty()) {\n            int box = q.poll();\n            for (int k : keys[box]) {\n                if (status[k] == 0) {\n                    status[k] = 1;\n                    if (has.contains(k) && !took.contains(k)) {\n                        q.offer(k);\n                        took.add(k);\n                        ans += candies[k];\n                    }\n                }\n            }\n            for (int b : containedBoxes[box]) {\n                has.add(b);\n                if (status[b] == 1 && !took.contains(b)) {\n                    q.offer(b);\n                    took.add(b);\n                    ans += candies[b];\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxCandies(\n        vector<int>& status,\n        vector<int>& candies,\n        vector<vector<int>>& keys,\n        vector<vector<int>>& containedBoxes,\n        vector<int>& initialBoxes) {\n        queue<int> q;\n        unordered_set<int> has, took;\n        int ans = 0;\n\n        for (int box : initialBoxes) {\n            has.insert(box);\n            if (status[box]) {\n                q.push(box);\n                took.insert(box);\n                ans += candies[box];\n            }\n        }\n\n        while (!q.empty()) {\n            int box = q.front();\n            q.pop();\n\n            for (int k : keys[box]) {\n                if (!status[k]) {\n                    status[k] = 1;\n                    if (has.count(k) && !took.count(k)) {\n                        q.push(k);\n                        took.insert(k);\n                        ans += candies[k];\n                    }\n                }\n            }\n\n            for (int b : containedBoxes[box]) {\n                has.insert(b);\n                if (status[b] && !took.count(b)) {\n                    q.push(b);\n                    took.insert(b);\n                    ans += candies[b];\n                }\n            }\n        }\n\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxCandies(status []int, candies []int, keys [][]int, containedBoxes [][]int, initialBoxes []int) (ans int) {\n\tq := []int{}\n\thas := make(map[int]bool)\n\ttook := make(map[int]bool)\n\tfor _, box := range initialBoxes {\n\t\thas[box] = true\n\t\tif status[box] == 1 {\n\t\t\tq = append(q, box)\n\t\t\ttook[box] = true\n\t\t\tans += candies[box]\n\t\t}\n\t}\n\tfor len(q) > 0 {\n\t\tbox := q[0]\n\t\tq = q[1:]\n\t\tfor _, k := range keys[box] {\n\t\t\tif status[k] == 0 {\n\t\t\t\tstatus[k] = 1\n\t\t\t\tif has[k] && !took[k] {\n\t\t\t\t\tq = append(q, k)\n\t\t\t\t\ttook[k] = true\n\t\t\t\t\tans += candies[k]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tfor _, b := range containedBoxes[box] {\n\t\t\thas[b] = true\n\t\t\tif status[b] == 1 && !took[b] {\n\t\t\t\tq = append(q, b)\n\t\t\t\ttook[b] = true\n\t\t\t\tans += candies[b]\n\t\t\t}\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function maxCandies(\n    status: number[],\n    candies: number[],\n    keys: number[][],\n    containedBoxes: number[][],\n    initialBoxes: number[],\n): number {\n    const q: number[] = [];\n    const has: Set<number> = new Set();\n    const took: Set<number> = new Set();\n    let ans = 0;\n\n    for (const box of initialBoxes) {\n        has.add(box);\n        if (status[box] === 1) {\n            q.push(box);\n            took.add(box);\n            ans += candies[box];\n        }\n    }\n\n    while (q.length > 0) {\n        const box = q.pop()!;\n\n        for (const k of keys[box]) {\n            if (status[k] === 0) {\n                status[k] = 1;\n                if (has.has(k) && !took.has(k)) {\n                    q.push(k);\n                    took.add(k);\n                    ans += candies[k];\n                }\n            }\n        }\n\n        for (const b of containedBoxes[box]) {\n            has.add(b);\n            if (status[b] === 1 && !took.has(b)) {\n                q.push(b);\n                took.add(b);\n                ans += candies[b];\n            }\n        }\n    }\n\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::{HashSet, VecDeque};\n\nimpl Solution {\n    pub fn max_candies(\n        mut status: Vec<i32>,\n        candies: Vec<i32>,\n        keys: Vec<Vec<i32>>,\n        contained_boxes: Vec<Vec<i32>>,\n        initial_boxes: Vec<i32>,\n    ) -> i32 {\n        let mut q: VecDeque<i32> = VecDeque::new();\n        let mut has: HashSet<i32> = HashSet::new();\n        let mut took: HashSet<i32> = HashSet::new();\n        let mut ans = 0;\n\n        for &box_ in &initial_boxes {\n            has.insert(box_);\n            if status[box_ as usize] == 1 {\n                q.push_back(box_);\n                took.insert(box_);\n                ans += candies[box_ as usize];\n            }\n        }\n\n        while let Some(box_) = q.pop_front() {\n            for &k in &keys[box_ as usize] {\n                if status[k as usize] == 0 {\n                    status[k as usize] = 1;\n                    if has.contains(&k) && !took.contains(&k) {\n                        q.push_back(k);\n                        took.insert(k);\n                        ans += candies[k as usize];\n                    }\n                }\n            }\n\n            for &b in &contained_boxes[box_ as usize] {\n                has.insert(b);\n                if status[b as usize] == 1 && !took.contains(&b) {\n                    q.push_back(b);\n                    took.insert(b);\n                    ans += candies[b as usize];\n                }\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxCandies($status, $candies, $keys, $containedBoxes, $initialBoxes) {\n    $n = count($status);\n    $q = [];\n    $head = 0;\n    $has = array_fill(0, $n, false);\n    $took = array_fill(0, $n, false);\n    $ans = 0;\n\n    foreach ($initialBoxes as $box) {\n        $has[$box] = true;\n        if ($status[$box] == 1) {\n            $q[] = $box;\n            $took[$box] = true;\n            $ans += $candies[$box];\n        }\n    }\n\n    while ($head < count($q)) {\n        $box = $q[$head];\n        $head++;\n\n        foreach ($keys[$box] as $k) {\n            if ($status[$k] == 0) {\n                $status[$k] = 1;\n                if ($has[$k] && !$took[$k]) {\n                    $q[] = $k;\n                    $took[$k] = true;\n                    $ans += $candies[$k];\n                }\n            }\n        }\n\n        foreach ($containedBoxes[$box] as $b) {\n            $has[$b] = true;\n            if ($status[$b] == 1 && !$took[$b]) {\n                $q[] = $b;\n                $took[$b] = true;\n                $ans += $candies[$b];\n            }\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_candies(status, candies, keys, containedBoxes, initialBoxes)\n  q = []\n  head = 0\n  has = {}\n  took = {}\n  ans = 0\n\n  initialBoxes.each do |box|\n    has[box] = true\n    if status[box] == 1\n      q << box\n      took[box] = true\n      ans += candies[box]\n    end\n  end\n\n  while head < q.length\n    box = q[head]\n    head += 1\n\n    keys[box].each do |k|\n      if status[k] == 0\n        status[k] = 1\n        if has[k] && !took[k]\n          q << k\n          took[k] = true\n          ans += candies[k]\n        end\n      end\n    end\n\n    containedBoxes[box].each do |b|\n      has[b] = true\n      if status[b] == 1 && !took[b]\n        q << b\n        took[b] = true\n        ans += candies[b]\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function maxCandies(status, candies, keys, containedBoxes, initialBoxes) {\n    const q = [];\n    const has = new Set();\n    const took = new Set();\n    let ans = 0;\n    for (const box of initialBoxes) {\n        has.add(box);\n        if (status[box] === 1) {\n            q.push(box);\n            took.add(box);\n            ans += candies[box];\n        }\n    }\n    while (q.length > 0) {\n        const box = q.pop();\n        for (const k of keys[box]) {\n            if (status[k] === 0) {\n                status[k] = 1;\n                if (has.has(k) && !took.has(k)) {\n                    q.push(k);\n                    took.add(k);\n                    ans += candies[k];\n                }\n            }\n        }\n        for (const b of containedBoxes[box]) {\n            has.add(b);\n            if (status[b] === 1 && !took.has(b)) {\n                q.push(b);\n                took.add(b);\n                ans += candies[b];\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int maxCandies(int* status, int statusSize, int* candies, int candiesSize, int** keys, int keysSize, int* keysColSize, int** containedBoxes, int containedBoxesSize, int* containedBoxesColSize, int* initialBoxes, int initialBoxesSize) {\n    int n = statusSize;\n    if (n <= 0 || initialBoxes == NULL || initialBoxesSize <= 0) {\n        return 0;\n    }\n\n    int* has = (int*)calloc((size_t)n, sizeof(int));\n    int* took = (int*)calloc((size_t)n, sizeof(int));\n    int* q = (int*)malloc((size_t)n * sizeof(int));\n    if (has == NULL || took == NULL || q == NULL) {\n        free(has);\n        free(took);\n        free(q);\n        return 0;\n    }\n\n    int head = 0;\n    int tail = 0;\n    long long ans = 0;\n\n    for (int i = 0; i < initialBoxesSize; i++) {\n        int box = initialBoxes[i];\n        if (box >= 0 && box < n) {\n            has[box] = 1;\n            if (status[box] == 1 && !took[box]) {\n                took[box] = 1;\n                q[tail++] = box;\n                ans += candies[box];\n            }\n        }\n    }\n\n    while (head < tail) {\n        int box = q[head++];\n\n        if (keys != NULL && keysColSize != NULL && box < keysSize && keys[box] != NULL) {\n            for (int j = 0; j < keysColSize[box]; j++) {\n                int k = keys[box][j];\n                if (k >= 0 && k < n && status[k] == 0) {\n                    status[k] = 1;\n                    if (has[k] && !took[k]) {\n                        took[k] = 1;\n                        q[tail++] = k;\n                        ans += candies[k];\n                    }\n                }\n            }\n        }\n\n        if (containedBoxes != NULL && containedBoxesColSize != NULL && box < containedBoxesSize && containedBoxes[box] != NULL) {\n            for (int j = 0; j < containedBoxesColSize[box]; j++) {\n                int b = containedBoxes[box][j];\n                if (b >= 0 && b < n) {\n                    has[b] = 1;\n                    if (status[b] == 1 && !took[b]) {\n                        took[b] = 1;\n                        q[tail++] = b;\n                        ans += candies[b];\n                    }\n                }\n            }\n        }\n    }\n\n    free(has);\n    free(took);\n    free(q);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxCandies(status: List<Int>, candies: List<Int>, keys: List<List<Int>>, containedBoxes: List<List<Int>>, initialBoxes: List<Int>): Int {\n        val q = ArrayDeque<Int>()\n        val has = mutableSetOf<Int>()\n        val took = mutableSetOf<Int>()\n        var ans = 0\n        val st = status.toMutableList()\n\n        for (box in initialBoxes) {\n            has.add(box)\n            if (st[box] == 1) {\n                q.addLast(box)\n                took.add(box)\n                ans += candies[box]\n            }\n        }\n\n        while (q.isNotEmpty()) {\n            val box = q.removeFirst()\n            for (k in keys[box]) {\n                if (st[k] == 0) {\n                    st[k] = 1\n                    if (k in has && k !in took) {\n                        q.addLast(k)\n                        took.add(k)\n                        ans += candies[k]\n                    }\n                }\n            }\n            for (b in containedBoxes[box]) {\n                has.add(b)\n                if (st[b] == 1 && b !in took) {\n                    q.addLast(b)\n                    took.add(b)\n                    ans += candies[b]\n                }\n            }\n        }\n\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxCandies(status: [Int], candies: [Int], keys: [[Int]], containedBoxes: [[Int]], initialBoxes: [Int]) -> Int {\n        var status = status\n        var q: [Int] = []\n        var has = Set<Int>()\n        var took = Set<Int>()\n        var ans = 0\n\n        for box in initialBoxes {\n            has.insert(box)\n            if status[box] == 1 {\n                q.append(box)\n                took.insert(box)\n                ans += candies[box]\n            }\n        }\n\n        var head = 0\n        while head < q.count {\n            let box = q[head]\n            head += 1\n\n            for k in keys[box] {\n                if status[k] == 0 {\n                    status[k] = 1\n                    if has.contains(k) && !took.contains(k) {\n                        q.append(k)\n                        took.insert(k)\n                        ans += candies[k]\n                    }\n                }\n            }\n\n            for b in containedBoxes[box] {\n                has.insert(b)\n                if status[b] == 1 && !took.contains(b) {\n                    q.append(b)\n                    took.insert(b)\n                    ans += candies[b]\n                }\n            }\n        }\n\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Breadth-First Search",
+  "Graph",
+  "Array"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-candies-you-can-get-from-boxes",
+ "premium": false,
+ "constraints": [
+  "n == status.length == candies.length == keys.length == containedBoxes.length",
+  "1 <= n <= 1000",
+  "status[i] is either 0 or 1.",
+  "1 <= candies[i] <= 1000",
+  "0 <= keys[i].length <= n",
+  "0 <= keys[i][j] < n",
+  "All values of keys[i] are **unique**.",
+  "0 <= containedBoxes[i].length <= n",
+  "0 <= containedBoxes[i][j] < n",
+  "All values of containedBoxes[i] are unique.",
+  "Each box is contained in one box at most.",
+  "0 <= initialBoxes.length <= n",
+  "0 <= initialBoxes[i] < n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

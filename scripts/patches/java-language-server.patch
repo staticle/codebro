@@ -1,0 +1,165 @@
+diff --git a/pom.xml b/pom.xml
+index 6b17a0e..d408018 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -120,8 +120,8 @@
+                 <artifactId>maven-compiler-plugin</artifactId>
+                 <version>3.8.0</version>
+                 <configuration>
+-                    <source>25</source>
+-                    <target>25</target>
++                    <source>21</source>
++                    <target>21</target>
+                     <compilerArgs>
+                         <arg>--add-exports</arg>
+                         <arg>jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
+diff --git a/src/main/java/org/javacs/FindHelper.java b/src/main/java/org/javacs/FindHelper.java
+index 82771f2..fa35d26 100644
+--- a/src/main/java/org/javacs/FindHelper.java
++++ b/src/main/java/org/javacs/FindHelper.java
+@@ -35,7 +35,16 @@ public class FindHelper {
+ 
+     public static MethodTree findMethod(
+             ParseTask task, String className, String methodName, String[] erasedParameterTypes) {
++        var method = findMethodOrNull(task, className, methodName, erasedParameterTypes);
++        if (method == null) throw new RuntimeException("no method");
++        return method;
++    }
++
++    /** Like findMethod, but null when the class or the method is not in this file. */
++    public static MethodTree findMethodOrNull(
++            ParseTask task, String className, String methodName, String[] erasedParameterTypes) {
+         var classTree = findType(task, className);
++        if (classTree == null) return null;
+         for (var member : classTree.getMembers()) {
+             if (member.getKind() != Tree.Kind.METHOD) continue;
+             var method = (MethodTree) member;
+@@ -43,18 +52,26 @@ public class FindHelper {
+             if (!isSameMethodType(method, erasedParameterTypes)) continue;
+             return method;
+         }
+-        throw new RuntimeException("no method");
++        return null;
+     }
+ 
+     public static VariableTree findField(ParseTask task, String className, String memberName) {
++        var field = findFieldOrNull(task, className, memberName);
++        if (field == null) throw new RuntimeException("no variable");
++        return field;
++    }
++
++    /** Like findField, but null when the class or the field is not in this file. */
++    public static VariableTree findFieldOrNull(ParseTask task, String className, String memberName) {
+         var classTree = findType(task, className);
++        if (classTree == null) return null;
+         for (var member : classTree.getMembers()) {
+             if (member.getKind() != Tree.Kind.VARIABLE) continue;
+             var variable = (VariableTree) member;
+             if (!variable.getName().contentEquals(memberName)) continue;
+             return variable;
+         }
+-        throw new RuntimeException("no variable");
++        return null;
+     }
+ 
+     public static ClassTree findType(ParseTask task, String className) {
+diff --git a/src/main/java/org/javacs/hover/FindHoverElement.java b/src/main/java/org/javacs/hover/FindHoverElement.java
+index f3c8ebe..f4bb513 100644
+--- a/src/main/java/org/javacs/hover/FindHoverElement.java
++++ b/src/main/java/org/javacs/hover/FindHoverElement.java
+@@ -52,6 +52,43 @@ class FindHoverElement extends TreePathScanner<Element, Long> {
+         return super.visitMemberReference(t, find);
+     }
+ 
++    /**
++     * Declaration names are not IdentifierTree nodes, so hovering `compute` in
++     * `int compute(...)` would find nothing. Scan the children first (a
++     * parameter or initializer must win), then the declaration's header.
++     */
++    @Override
++    public Element visitMethod(MethodTree t, Long find) {
++        var found = super.visitMethod(t, find);
++        if (found != null) return found;
++        return elementInHeader(t, find, t.getBody());
++    }
++
++    @Override
++    public Element visitClass(ClassTree t, Long find) {
++        var found = super.visitClass(t, find);
++        if (found != null) return found;
++        var members = t.getMembers();
++        return elementInHeader(t, find, members.isEmpty() ? null : members.get(0));
++    }
++
++    @Override
++    public Element visitVariable(VariableTree t, Long find) {
++        var found = super.visitVariable(t, find);
++        if (found != null) return found;
++        return elementInHeader(t, find, t.getInitializer());
++    }
++
++    private Element elementInHeader(Tree t, Long find, Tree after) {
++        var pos = Trees.instance(task).getSourcePositions();
++        var start = pos.getStartPosition(root, t);
++        var end = after != null ? pos.getStartPosition(root, after) : pos.getEndPosition(root, t);
++        if (start <= find && find < end) {
++            return Trees.instance(task).getElement(getCurrentPath());
++        }
++        return null;
++    }
++
+     @Override
+     public Element reduce(Element a, Element b) {
+         if (a != null) return a;
+diff --git a/src/main/java/org/javacs/hover/HoverProvider.java b/src/main/java/org/javacs/hover/HoverProvider.java
+index 2335396..79775b9 100644
+--- a/src/main/java/org/javacs/hover/HoverProvider.java
++++ b/src/main/java/org/javacs/hover/HoverProvider.java
+@@ -51,6 +51,7 @@ public class HoverProvider {
+         if (source.isEmpty()) return;
+         var task = compiler.parse(source.get());
+         var tree = findItem(task, data);
++        if (tree == null) return;
+         resolveDetail(item, data, tree);
+         var path = Trees.instance(task.task).getPath(task.root, tree);
+         var docTree = DocTrees.instance(task.task).getDocCommentTree(path);
+@@ -82,10 +83,11 @@ public class HoverProvider {
+ 
+     private Tree findItem(ParseTask task, CompletionData data) {
+         if (data.erasedParameterTypes != null) {
+-            return FindHelper.findMethod(task, data.className, data.memberName, data.erasedParameterTypes);
++            return FindHelper.findMethodOrNull(
++                    task, data.className, data.memberName, data.erasedParameterTypes);
+         }
+         if (data.memberName != null) {
+-            return FindHelper.findField(task, data.className, data.memberName);
++            return FindHelper.findFieldOrNull(task, data.className, data.memberName);
+         }
+         if (data.className != null) {
+             return FindHelper.findType(task, data.className);
+@@ -109,7 +111,7 @@ public class HoverProvider {
+             var file = compiler.findAnywhere(className);
+             if (file.isEmpty()) return "";
+             var parse = compiler.parse(file.get());
+-            var tree = FindHelper.findField(parse, className, field.getSimpleName().toString());
++            var tree = FindHelper.findFieldOrNull(parse, className, field.getSimpleName().toString());
+             return docs(parse, tree);
+         } else if (element instanceof ExecutableElement) {
+             var method = (ExecutableElement) element;
+@@ -120,7 +122,7 @@ public class HoverProvider {
+             var file = compiler.findAnywhere(className);
+             if (file.isEmpty()) return "";
+             var parse = compiler.parse(file.get());
+-            var tree = FindHelper.findMethod(parse, className, methodName, erasedParameterTypes);
++            var tree = FindHelper.findMethodOrNull(parse, className, methodName, erasedParameterTypes);
+             return docs(parse, tree);
+         } else {
+             return "";
+@@ -128,6 +130,7 @@ public class HoverProvider {
+     }
+ 
+     private String docs(ParseTask task, Tree tree) {
++        if (tree == null) return "";
+         var path = Trees.instance(task.task).getPath(task.root, tree);
+         var docTree = DocTrees.instance(task.task).getDocCommentTree(path);
+         if (docTree == null) return "";

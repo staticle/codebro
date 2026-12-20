@@ -1,0 +1,122 @@
+{
+ "id": 2497,
+ "slug": "maximum-star-sum-of-a-graph",
+ "title": "Maximum Star Sum of a Graph",
+ "group": "leetcode",
+ "companies": [
+  "Akuna Capital",
+  "Amazon",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "There is an undirected graph consisting of `n` nodes numbered from `0` to `n - 1`. You are given a **0-indexed** integer array `vals` of length `n` where `vals[i]` denotes the value of the `i^th` node.\n\nYou are also given a 2D integer array `edges` where `edges[i] = [a_i, b_i]` denotes that there exists an **undirected** edge connecting nodes `a_i` and `b_i.`\n\nA **star graph** is a subgraph of the given graph having a center node containing `0` or more neighbors. In other words, it is a subset of edges of the given graph such that there exists a common node for all edges.\n\nThe image below shows star graphs with `3` and `4` neighbors respectively, centered at the blue node.\n\n![](https://assets.leetcode.com/uploads/2022/11/07/max-star-sum-descdrawio.png)\n\nThe **star sum** is the sum of the values of all the nodes present in the star graph.\n\nGiven an integer `k`, return *the **maximum star sum** of a star graph containing ** at most***`k`*edges.*\n\n![](https://assets.leetcode.com/uploads/2022/11/07/max-star-sum-example1drawio.png)\n\n**Constraints:**\n\n- `n == vals.length`\n- `1 <= n <= 10^5`\n- `-10^4 <= vals[i] <= 10^4`\n- `0 <= edges.length <= min(n * (n - 1) / 2``, 10^5)`\n- `edges[i].length == 2`\n- `0 <= a_i, b_i <= n - 1`\n- `a_i != b_i`\n- `0 <= k <= n - 1`",
+ "examples": [
+  {
+   "input": "vals = [1,2,3,4,10,-10,-20], edges = [[0,1],[1,2],[1,3],[3,4],[3,5],[3,6]], k = 2",
+   "output": "16",
+   "explanation": "The above diagram represents the input graph. The star graph with the maximum star sum is denoted by blue. It is centered at 3 and includes its neighbors 1 and 4. It can be shown it is not possible to get a star graph with a sum greater than 16."
+  },
+  {
+   "input": "vals = [-5], edges = [], k = 0",
+   "output": "-5",
+   "explanation": "There is only one possible star graph, which is node 0 itself. Hence, we return -5."
+  }
+ ],
+ "functionName": "maxStarSum",
+ "params": [
+  {
+   "name": "vals",
+   "type": "list[int]"
+  },
+  {
+   "name": "edges",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "vals": "[1,2,3,4,10,-10,-20]",
+    "edges": "[[0,1],[1,2],[1,3],[3,4],[3,5],[3,6]]",
+    "k": "2"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "vals": "[-5]",
+    "edges": "[]",
+    "k": "0"
+   },
+   "expected": "-5"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_star_sum(self, vals: list[int], edges: list[list[int]], k: int) -> int:\n        g = defaultdict(list)\n        for a, b in edges:\n            if vals[b] > 0:\n                g[a].append(vals[b])\n            if vals[a] > 0:\n                g[b].append(vals[a])\n        for bs in g.values():\n            bs.sort(reverse=True)\n        return max(v + sum(g[i][:k]) for i, v in enumerate(vals))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_star_sum(self, vals: list[int], edges: list[list[int]], k: int) -> int:\n        g = defaultdict(list)\n        for a, b in edges:\n            if vals[b] > 0:\n                g[a].append(vals[b])\n            if vals[a] > 0:\n                g[b].append(vals[a])\n        for bs in g.values():\n            bs.sort(reverse=True)\n        return max(v + sum(g[i][:k]) for i, v in enumerate(vals))"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maxStarSum(int[] vals, int[][] edges, int k) {\n        int n = vals.length;\n        List<Integer>[] g = new List[n];\n        Arrays.setAll(g, key -> new ArrayList<>());\n        for (var e : edges) {\n            int a = e[0], b = e[1];\n            if (vals[b] > 0) {\n                g[a].add(vals[b]);\n            }\n            if (vals[a] > 0) {\n                g[b].add(vals[a]);\n            }\n        }\n        for (var e : g) {\n            Collections.sort(e, (a, b) -> b - a);\n        }\n        int ans = Integer.MIN_VALUE;\n        for (int i = 0; i < n; ++i) {\n            int v = vals[i];\n            for (int j = 0; j < Math.min(g[i].size(), k); ++j) {\n                v += g[i].get(j);\n            }\n            ans = Math.max(ans, v);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxStarSum(vector<int>& vals, vector<vector<int>>& edges, int k) {\n        int n = vals.size();\n        vector<vector<int>> g(n);\n        for (auto& e : edges) {\n            int a = e[0], b = e[1];\n            if (vals[b] > 0) g[a].emplace_back(vals[b]);\n            if (vals[a] > 0) g[b].emplace_back(vals[a]);\n        }\n        for (auto& e : g) sort(e.rbegin(), e.rend());\n        int ans = INT_MIN;\n        for (int i = 0; i < n; ++i) {\n            int v = vals[i];\n            for (int j = 0; j < min((int) g[i].size(), k); ++j) v += g[i][j];\n            ans = max(ans, v);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxStarSum(vals []int, edges [][]int, k int) (ans int) {\n\tn := len(vals)\n\tg := make([][]int, n)\n\tfor _, e := range edges {\n\t\ta, b := e[0], e[1]\n\t\tif vals[b] > 0 {\n\t\t\tg[a] = append(g[a], vals[b])\n\t\t}\n\t\tif vals[a] > 0 {\n\t\t\tg[b] = append(g[b], vals[a])\n\t\t}\n\t}\n\tfor _, e := range g {\n\t\tsort.Sort(sort.Reverse(sort.IntSlice(e)))\n\t}\n\tans = math.MinInt32\n\tfor i, v := range vals {\n\t\tfor j := 0; j < min(len(g[i]), k); j++ {\n\t\t\tv += g[i][j]\n\t\t}\n\t\tans = max(ans, v)\n\t}\n\treturn\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn max_star_sum(vals: Vec<i32>, edges: Vec<Vec<i32>>, k: i32) -> i32 {\n        let n = vals.len();\n        let mut g: Vec<Vec<i32>> = vec![Vec::new(); n];\n\n        for e in edges.iter() {\n            let a = e[0] as usize;\n            let b = e[1] as usize;\n            if vals[b] > 0 {\n                g[a].push(vals[b]);\n            }\n            if vals[a] > 0 {\n                g[b].push(vals[a]);\n            }\n        }\n\n        for neighbors in g.iter_mut() {\n            neighbors.sort_by(|a, b| b.cmp(a));\n        }\n\n        let k = k as usize;\n        let mut ans = i32::MIN;\n        for i in 0..n {\n            let mut v = vals[i];\n            let limit = g[i].len().min(k);\n            for j in 0..limit {\n                v += g[i][j];\n            }\n            ans = ans.max(v);\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxStarSum($vals, $edges, $k) {\n    $n = count($vals);\n    $g = array_fill(0, $n, []);\n\n    foreach ($edges as $e) {\n        $a = $e[0];\n        $b = $e[1];\n        if ($vals[$b] > 0) {\n            $g[$a][] = $vals[$b];\n        }\n        if ($vals[$a] > 0) {\n            $g[$b][] = $vals[$a];\n        }\n    }\n\n    for ($i = 0; $i < $n; $i++) {\n        rsort($g[$i]);\n    }\n\n    $ans = PHP_INT_MIN;\n    for ($i = 0; $i < $n; $i++) {\n        $v = $vals[$i];\n        $limit = min(count($g[$i]), $k);\n        for ($j = 0; $j < $limit; $j++) {\n            $v += $g[$i][$j];\n        }\n        if ($v > $ans) {\n            $ans = $v;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_star_sum(vals, edges, k)\n  n = vals.length\n  g = Array.new(n) { [] }\n\n  edges.each do |e|\n    a = e[0]\n    b = e[1]\n    if vals[b] > 0\n      g[a] << vals[b]\n    end\n    if vals[a] > 0\n      g[b] << vals[a]\n    end\n  end\n\n  g.each do |neighbors|\n    neighbors.sort! { |a, b| b <=> a }\n  end\n\n  ans = -Float::INFINITY\n  (0...n).each do |i|\n    v = vals[i]\n    limit = [g[i].length, k].min\n    (0...limit).each do |j|\n      v += g[i][j]\n    end\n    ans = v if v > ans\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int cmpDesc(const void* a, const void* b) {\n    int x = *(const int*)a;\n    int y = *(const int*)b;\n    return (y > x) - (y < x);\n}\n\nint maxStarSum(int* vals, int valsSize, int** edges, int edgesSize, int* edgesColSize, int k) {\n    (void)edgesColSize;\n    int n = valsSize;\n    int* deg = (int*)calloc((size_t)n, sizeof(int));\n    for (int i = 0; i < edgesSize; ++i) {\n        int a = edges[i][0];\n        int b = edges[i][1];\n        if (vals[b] > 0) {\n            deg[a]++;\n        }\n        if (vals[a] > 0) {\n            deg[b]++;\n        }\n    }\n\n    int* off = (int*)malloc((size_t)(n + 1) * sizeof(int));\n    off[0] = 0;\n    for (int i = 0; i < n; ++i) {\n        off[i + 1] = off[i] + deg[i];\n    }\n\n    int total = off[n];\n    int* pool = total > 0 ? (int*)malloc((size_t)total * sizeof(int)) : NULL;\n    int* writePos = (int*)malloc((size_t)n * sizeof(int));\n    memcpy(writePos, off, (size_t)n * sizeof(int));\n\n    for (int i = 0; i < edgesSize; ++i) {\n        int a = edges[i][0];\n        int b = edges[i][1];\n        if (vals[b] > 0) {\n            pool[writePos[a]++] = vals[b];\n        }\n        if (vals[a] > 0) {\n            pool[writePos[b]++] = vals[a];\n        }\n    }\n\n    long long ans = (long long)vals[0];\n    for (int i = 0; i < n; ++i) {\n        int start = off[i];\n        int count = off[i + 1] - start;\n        if (count > 1) {\n            qsort(pool + start, (size_t)count, sizeof(int), cmpDesc);\n        }\n        long long sum = (long long)vals[i];\n        int limit = count < k ? count : k;\n        for (int j = 0; j < limit; ++j) {\n            sum += (long long)pool[start + j];\n        }\n        if (sum > ans) {\n            ans = sum;\n        }\n    }\n\n    free(deg);\n    free(off);\n    free(pool);\n    free(writePos);\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var maxStarSum = function(vals, edges, k) {\n    const n = vals.length;\n    const g = Array.from({ length: n }, () => []);\n\n    for (const [a, b] of edges) {\n        if (vals[b] > 0) {\n            g[a].push(vals[b]);\n        }\n        if (vals[a] > 0) {\n            g[b].push(vals[a]);\n        }\n    }\n\n    let ans = -Infinity;\n    const limit = Math.max(0, k);\n\n    for (let i = 0; i < n; i++) {\n        g[i].sort((a, b) => b - a);\n        let sum = vals[i];\n        const count = Math.min(g[i].length, limit);\n        for (let j = 0; j < count; j++) {\n            sum += g[i][j];\n        }\n        if (sum > ans) {\n            ans = sum;\n        }\n    }\n\n    return ans;\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxStarSum(vals: [Int], edges: [[Int]], k: Int) -> Int {\n        let n = vals.count\n        var g = [[Int]](repeating: [], count: n)\n        for e in edges {\n            let a = e[0], b = e[1]\n            if vals[b] > 0 {\n                g[a].append(vals[b])\n            }\n            if vals[a] > 0 {\n                g[b].append(vals[a])\n            }\n        }\n        for i in 0..<n {\n            g[i].sort(by: >)\n        }\n        var ans = Int.min\n        for i in 0..<n {\n            var v = vals[i]\n            let limit = min(g[i].count, k)\n            for j in 0..<limit {\n                v += g[i][j]\n            }\n            ans = max(ans, v)\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxStarSum(vals: List<Int>, edges: List<List<Int>>, k: Int): Int {\n        val n = vals.size\n        val g = Array(n) { mutableListOf<Int>() }\n        for (e in edges) {\n            val a = e[0]\n            val b = e[1]\n            if (vals[b] > 0) {\n                g[a].add(vals[b])\n            }\n            if (vals[a] > 0) {\n                g[b].add(vals[a])\n            }\n        }\n        for (i in 0 until n) {\n            g[i].sortDescending()\n        }\n        var ans = Int.MIN_VALUE\n        for (i in 0 until n) {\n            var v = vals[i]\n            val limit = minOf(g[i].size, k)\n            for (j in 0 until limit) {\n                v += g[i][j]\n            }\n            ans = maxOf(ans, v)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Graph",
+  "Array",
+  "Sorting",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-star-sum-of-a-graph",
+ "premium": false,
+ "constraints": [
+  "n == vals.length",
+  "1 <= n <= 10^5",
+  "-10^4 <= vals[i] <= 10^4",
+  "0 <= edges.length <= min(n * (n - 1) / 2, 10^5)",
+  "edges[i].length == 2",
+  "0 <= a_i, b_i <= n - 1",
+  "a_i != b_i",
+  "0 <= k <= n - 1"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

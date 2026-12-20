@@ -1,0 +1,109 @@
+{
+ "id": 2343,
+ "slug": "query-kth-smallest-trimmed-number",
+ "title": "Query Kth Smallest Trimmed Number",
+ "group": "leetcode",
+ "companies": [
+  "DE Shaw",
+  "EPAM Systems",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** array of strings `nums`, where each string is of ** equal length** and consists of only digits.\n\nYou are also given a **0-indexed** 2D integer array `queries` where `queries[i] = [k_i, trim_i]`. For each `queries[i]`, you need to:\n\n- **Trim** each number in `nums` to its ** rightmost** `trim_i` digits.\n- Determine the **index** of the `k_i^th` smallest trimmed number in `nums`. If two trimmed numbers are equal, the number with the ** lower** index is considered to be smaller.\n- Reset each number in `nums` to its original length.\n\nReturn *an array*`answer`*of the same length as*`queries`,*where*`answer[i]`*is the answer to the*`i^th`*query.*\n\n**Follow up:** Could you use the ** Radix Sort Algorithm** to solve this problem? What will be the complexity of that solution?\n\n**Constraints:**\n\n- To trim to the rightmost `x` digits means to keep removing the leftmost digit, until only `x` digits remain.\n- Strings in `nums` may contain leading zeros.",
+ "examples": [
+  {
+   "input": "nums = [\"102\",\"473\",\"251\",\"814\"], queries = [[1,1],[2,3],[4,2],[1,2]]",
+   "output": "[2,2,1,0]",
+   "explanation": "1. After trimming to the last digit, nums = [\"2\",\"3\",\"1\",\"4\"]. The smallest number is 1 at index 2. 2. Trimmed to the last 3 digits, nums is unchanged. The 2nd smallest number is 251 at index 2. 3. Trimmed to the last 2 digits, nums = [\"02\",\"73\",\"51\",\"14\"]. The 4th smallest number is 73. 4. Trimmed to the last 2 digits, the smallest number is 2 at index 0. Note that the trimmed number \"02\" is evaluated as 2."
+  },
+  {
+   "input": "nums = [\"24\",\"37\",\"96\",\"04\"], queries = [[2,1],[2,2]]",
+   "output": "[3,0]",
+   "explanation": "1. Trimmed to the last digit, nums = [\"4\",\"7\",\"6\",\"4\"]. The 2nd smallest number is 4 at index 3. There are two occurrences of 4, but the one at index 0 is considered smaller than the one at index 3. 2. Trimmed to the last 2 digits, nums is unchanged. The 2nd smallest number is 24."
+  }
+ ],
+ "functionName": "smallestTrimmedNumbers",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[str]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[\"102\",\"473\",\"251\",\"814\"]",
+    "queries": "[[1,1],[2,3],[4,2],[1,2]]"
+   },
+   "expected": "[2, 2, 1, 0]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[\"24\",\"37\",\"96\",\"04\"]",
+    "queries": "[[2,1],[2,2]]"
+   },
+   "expected": "[3, 0]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def smallest_trimmed_numbers(\n        self, nums: list[str], queries: list[list[int]]\n    ) -> list[int]:\n        ans = []\n        for k, trim in queries:\n            t = sorted((v[-trim:], i) for i, v in enumerate(nums))\n            ans.append(t[k - 1][1])\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def smallest_trimmed_numbers(\n        self, nums: list[str], queries: list[list[int]]\n    ) -> list[int]:\n        ans = []\n        for k, trim in queries:\n            t = sorted((v[-trim:], i) for i, v in enumerate(nums))\n            ans.append(t[k - 1][1])\n        return ans"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn smallest_trimmed_numbers(nums: Vec<String>, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        let mut ans = Vec::with_capacity(queries.len());\n\n        for query in queries.iter() {\n            let k = query[0] as usize;\n            let trim = query[1] as usize;\n\n            let mut t: Vec<(&str, usize)> = nums\n                .iter()\n                .enumerate()\n                .map(|(i, v)| (&v[v.len() - trim..], i))\n                .collect();\n\n            t.sort_by(|a, b| a.0.cmp(b.0).then(a.1.cmp(&b.1)));\n\n            ans.push(t[k - 1].1 as i32);\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction smallestTrimmedNumbers($nums, $queries) {\n    $ans = array_fill(0, count($queries), 0);\n    $n = count($nums);\n\n    for ($i = 0; $i < count($queries); ++$i) {\n        $k = $queries[$i][0];\n        $trim = $queries[$i][1];\n\n        $t = [];\n        for ($j = 0; $j < $n; ++$j) {\n            $t[] = [substr($nums[$j], strlen($nums[$j]) - $trim), $j];\n        }\n\n        usort($t, function ($a, $b) {\n            $x = strcmp($a[0], $b[0]);\n            if ($x !== 0) {\n                return $x;\n            }\n            return $a[1] <=> $b[1];\n        });\n\n        $ans[$i] = $t[$k - 1][1];\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def smallest_trimmed_numbers(nums, queries)\n  ans = []\n  queries.each do |query|\n    k, trim = query\n    t = []\n    nums.each_with_index do |v, i|\n      t << [v[-trim, trim], i]\n    end\n    t.sort_by! { |s, i| [s, i] }\n    ans << t[k - 1][1]\n  end\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] smallestTrimmedNumbers(String[] nums, int[][] queries) {\n        int n = nums.length;\n        int m = queries.length;\n        int[] ans = new int[m];\n        String[][] t = new String[n][2];\n        for (int i = 0; i < m; ++i) {\n            int k = queries[i][0], trim = queries[i][1];\n            for (int j = 0; j < n; ++j) {\n                t[j] = new String[] {nums[j].substring(nums[j].length() - trim), String.valueOf(j)};\n            }\n            Arrays.sort(t, (a, b) -> {\n                int x = a[0].compareTo(b[0]);\n                return x == 0 ? Long.compare(Integer.valueOf(a[1]), Integer.valueOf(b[1])) : x;\n            });\n            ans[i] = Integer.valueOf(t[k - 1][1]);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> smallestTrimmedNumbers(vector<string>& nums, vector<vector<int>>& queries) {\n        int n = nums.size();\n        vector<pair<string, int>> t(n);\n        vector<int> ans;\n        for (auto& q : queries) {\n            int k = q[0], trim = q[1];\n            for (int j = 0; j < n; ++j) {\n                t[j] = {nums[j].substr(nums[j].size() - trim), j};\n            }\n            sort(t.begin(), t.end());\n            ans.push_back(t[k - 1].second);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func smallestTrimmedNumbers(nums []string, queries [][]int) []int {\n\ttype pair struct {\n\t\ts string\n\t\ti int\n\t}\n\tans := make([]int, len(queries))\n\tt := make([]pair, len(nums))\n\tfor i, q := range queries {\n\t\tfor j, s := range nums {\n\t\t\tt[j] = pair{s[len(s)-q[1]:], j}\n\t\t}\n\t\tsort.Slice(t, func(i, j int) bool { a, b := t[i], t[j]; return a.s < b.s || a.s == b.s && a.i < b.i })\n\t\tans[i] = t[q[0]-1].i\n\t}\n\treturn ans\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int idx;\n    const char* trimmed;\n} TrimmedItem;\n\nstatic int cmpTrimmed(const void* a, const void* b) {\n    const TrimmedItem* x = (const TrimmedItem*)a;\n    const TrimmedItem* y = (const TrimmedItem*)b;\n    int cmp = strcmp(x->trimmed, y->trimmed);\n    if (cmp != 0) {\n        return cmp;\n    }\n    if (x->idx < y->idx) {\n        return -1;\n    }\n    if (x->idx > y->idx) {\n        return 1;\n    }\n    return 0;\n}\n\nint* smallestTrimmedNumbers(char** nums, int numsSize, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    *returnSize = queriesSize;\n    if (queriesSize <= 0) {\n        return NULL;\n    }\n\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    if (!ans) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    if (numsSize <= 0) {\n        for (int i = 0; i < queriesSize; ++i) {\n            ans[i] = -1;\n        }\n        return ans;\n    }\n\n    int strLen = (int)strlen(nums[0]);\n    TrimmedItem* items = (TrimmedItem*)malloc((size_t)numsSize * sizeof(TrimmedItem));\n    if (!items) {\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 0; i < queriesSize; ++i) {\n        int k = queries[i][0];\n        int trim = queries[i][1];\n        int offset = strLen - trim;\n        if (offset < 0) {\n            offset = 0;\n        }\n        for (int j = 0; j < numsSize; ++j) {\n            items[j].idx = j;\n            items[j].trimmed = nums[j] + offset;\n        }\n        qsort(items, (size_t)numsSize, sizeof(TrimmedItem), cmpTrimmed);\n        ans[i] = items[k - 1].idx;\n    }\n\n    free(items);\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "var smallestTrimmedNumbers = function(nums, queries) {\n    const n = nums.length;\n    const len = nums[0].length;\n    const ans = [];\n\n    for (const [k, trim] of queries) {\n        const trimmed = [];\n        for (let i = 0; i < n; i++) {\n            trimmed.push([nums[i].slice(len - trim), i]);\n        }\n        trimmed.sort((a, b) => {\n            if (a[0] === b[0]) {\n                return a[1] - b[1];\n            }\n            return a[0] < b[0] ? -1 : 1;\n        });\n        ans.push(trimmed[k - 1][1]);\n    }\n\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun smallestTrimmedNumbers(nums: List<String>, queries: List<List<Int>>): List<Int> {\n        val ans = mutableListOf<Int>()\n        for (q in queries) {\n            val k = q[0]\n            val trim = q[1]\n            val sorted = nums.mapIndexed { i, v -> Pair(v.substring(v.length - trim), i) }\n                .sortedWith(compareBy({ it.first }, { it.second }))\n            ans.add(sorted[k - 1].second)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "String",
+  "Divide and Conquer",
+  "Quickselect",
+  "Radix Sort",
+  "Sorting",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/query-kth-smallest-trimmed-number",
+ "premium": false,
+ "constraints": [
+  "To trim to the rightmost x digits means to keep removing the leftmost digit, until only x digits remain.",
+  "Strings in nums may contain leading zeros."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

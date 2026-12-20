@@ -1,0 +1,1480 @@
+{
+ "id": 969,
+ "slug": "pancake-sorting",
+ "title": "Pancake Sorting",
+ "group": "leetcode",
+ "companies": [
+  "Darwinbox",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "Given an array of integers `arr`, sort the array by performing a series of **pancake flips**.\n\nIn one pancake flip we do the following steps:\n\n- Choose an integer `k` where `1 <= k <= arr.length`.\n- Reverse the sub-array `arr[0...k-1]` (**0-indexed**).\n\nFor example, if `arr = [3,2,1,4]` and we performed a pancake flip choosing `k = 3`, we reverse the sub-array `[3,2,1]`, so `arr = [1,2,3,4]` after the pancake flip at `k = 3`.\n\nReturn *an array of the*`k`*-values corresponding to a sequence of pancake flips that sort*`arr`. Any valid answer that sorts the array within `10 * arr.length` flips will be judged as correct.\n\n**Constraints:**\n\n- `1 <= arr.length <= 100`\n- `1 <= arr[i] <= arr.length`\n- All integers in `arr` are unique (i.e. `arr` is a permutation of the integers from `1` to `arr.length`).",
+ "examples": [
+  {
+   "input": "arr = [3,2,4,1]",
+   "output": "[4,2,4,3]",
+   "explanation": "We perform 4 pancake flips, with k values 4, 2, 4, and 3. Starting state: arr = [3, 2, 4, 1] After 1st flip (k = 4): arr = [1, 4, 2, 3] After 2nd flip (k = 2): arr = [4, 1, 2, 3] After 3rd flip (k = 4): arr = [3, 2, 1, 4] After 4th flip (k = 3): arr = [1, 2, 3, 4], which is sorted."
+  },
+  {
+   "input": "arr = [1,2,3]",
+   "output": "[]",
+   "explanation": "The input is already sorted, so there is no need to flip anything. Note that other answers, such as [3, 3], would also be accepted."
+  }
+ ],
+ "functionName": "pancakeSort",
+ "params": [
+  {
+   "name": "arr",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "arr": "[3,2,4,1]"
+   },
+   "expected": "[3, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "arr": "[1,2,3]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "arr": "[3,5,7,2,1,4,6,0]"
+   },
+   "expected": "[8, 6, 7, 3, 6, 4, 5, 3]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "arr": "[3,2,1,0]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "arr": "[4,3,5,7,0,2,6,1]"
+   },
+   "expected": "[8, 5, 7, 4, 6, 4, 5, 4, 3]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "arr": "[1,0]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "arr": "[0,1]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "arr": "[0,3,1,2]"
+   },
+   "expected": "[4, 2]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "arr": "[3,1,2,0]"
+   },
+   "expected": "[4, 3]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "arr": "[2,5,6,0,4,7,1,3]"
+   },
+   "expected": "[8, 3, 7, 2, 6, 3, 4, 2]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "arr": "[0]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "arr": "[2,0,3,1]"
+   },
+   "expected": "[4, 2, 3, 2]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "arr": "[1,0,3,4,5,6,2]"
+   },
+   "expected": "[7, 2, 6, 4, 5, 2]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "arr": "[1,2,6,4,0,5,3]"
+   },
+   "expected": "[7, 5, 6, 3, 5, 4, 3]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "arr": "[0,5,1,6,2,7,4,3]"
+   },
+   "expected": "[8, 3, 7, 3, 6, 4, 5, 2, 4, 2, 3]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "arr": "[6,4,2,3,1,5,0]"
+   },
+   "expected": "[7, 6, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "arr": "[3,1,0,2]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "arr": "[7,2,4,1,3,0,5,6]"
+   },
+   "expected": "[8, 7, 6, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "arr": "[2,6,0,1,3,4,5,7]"
+   },
+   "expected": "[8, 7, 6, 5, 2]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "arr": "[1,7,2,4,3,5,0,6]"
+   },
+   "expected": "[8, 6, 4, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "arr": "[1,4,0,2,3]"
+   },
+   "expected": "[5, 3]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "arr": "[4,6,3,2,5,0,1]"
+   },
+   "expected": "[7, 3, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "arr": "[2,0,1]"
+   },
+   "expected": "[3, 2]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "arr": "[4,3,1,6,2,5,0]"
+   },
+   "expected": "[7, 4, 6, 4, 5, 4, 2]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "arr": "[2,1,0]"
+   },
+   "expected": "[3, 2]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "arr": "[1,3,0,2]"
+   },
+   "expected": "[4, 2]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "arr": "[7,0,6,4,2,1,5,3]"
+   },
+   "expected": "[8, 7, 2, 6, 5, 2, 4, 3]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "arr": "[1,3,5,4,2,0]"
+   },
+   "expected": "[6, 4, 5, 3, 2]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "arr": "[2,5,7,1,0,3,6,4]"
+   },
+   "expected": "[8, 6, 7, 3, 6, 4, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "arr": "[4,0,1,3,2]"
+   },
+   "expected": "[5, 4, 2]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "arr": "[3,7,0,5,6,2,1,4]"
+   },
+   "expected": "[8, 4, 6, 2, 5, 3, 4, 3]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "arr": "[1,4,3,2,0]"
+   },
+   "expected": "[5]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "arr": "[4,5,1,6,3,2,0]"
+   },
+   "expected": "[7, 4, 6, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "arr": "[2,1,3,0]"
+   },
+   "expected": "[4, 2, 3, 2]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "arr": "[3,4,1,2,0]"
+   },
+   "expected": "[5, 3]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "arr": "[0,1,2]"
+   },
+   "expected": "[3, 2]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "arr": "[7,4,5,1,6,3,2,0]"
+   },
+   "expected": "[8, 7, 4, 6, 4, 5]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "arr": "[0,2,1,3]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "arr": "[1,4,0,3,2]"
+   },
+   "expected": "[5, 2, 3]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "arr": "[1,5,2,3,4,0]"
+   },
+   "expected": "[6, 2, 4, 2, 3]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "arr": "[3,5,1,7,0,4,2,6]"
+   },
+   "expected": "[8, 5, 7, 3, 6, 4, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "arr": "[5,1,0,7,2,6,3,4]"
+   },
+   "expected": "[8, 5, 7, 5, 6, 5, 2, 4, 2]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "arr": "[3,4,0,2,1]"
+   },
+   "expected": "[5, 3]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "arr": "[1,0,2,3]"
+   },
+   "expected": "[4, 3]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "arr": "[3,1,0,4,2]"
+   },
+   "expected": "[5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "arr": "[1,2,0]"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "arr": "[0,5,2,7,6,4,1,3]"
+   },
+   "expected": "[8, 5, 7, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "arr": "[7,2,0,3,4,6,5,1]"
+   },
+   "expected": "[8, 7, 5, 6, 5, 4, 2]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "arr": "[4,2,3,5,6,0,1]"
+   },
+   "expected": "[7, 3, 6, 3, 5, 4, 3]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "arr": "[5,0,3,2,1,6,7,4]"
+   },
+   "expected": "[8, 2, 7, 5, 6, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "arr": "[3,0,1,2]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "arr": "[4,1,0,5,2,3]"
+   },
+   "expected": "[6, 3, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "arr": "[1,0,3,2]"
+   },
+   "expected": "[4, 2, 3]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "arr": "[5,1,2,4,0,3]"
+   },
+   "expected": "[6, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "arr": "[2,7,1,3,6,0,5,4]"
+   },
+   "expected": "[8, 4, 6, 4, 5, 2]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "arr": "[6,0,3,1,2,4,5,7]"
+   },
+   "expected": "[8, 7, 6, 5, 3, 2]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "arr": "[3,4,5,1,2,0]"
+   },
+   "expected": "[6, 4, 5, 4, 3]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "arr": "[1,4,3,2,0,5]"
+   },
+   "expected": "[6, 5, 4]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "arr": "[3,7,5,4,6,1,0,2]"
+   },
+   "expected": "[8, 4, 6, 5, 3, 2]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "arr": "[3,0,2,1]"
+   },
+   "expected": "[4, 3]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "arr": "[1,4,0,6,3,7,5,2]"
+   },
+   "expected": "[8, 3, 7, 3, 6, 5, 2, 4, 2, 3]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "arr": "[1,3,2,0]"
+   },
+   "expected": "[4]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "arr": "[5,4,1,6,2,3,7,0]"
+   },
+   "expected": "[8, 2, 7, 3, 6, 5, 2, 4, 3]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "arr": "[0,6,4,1,5,7,3,2]"
+   },
+   "expected": "[8, 3, 7, 6, 3, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "arr": "[3,4,2,1,0]"
+   },
+   "expected": "[5, 3, 2]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "arr": "[2,1,5,6,4,0,3,7]"
+   },
+   "expected": "[8, 7, 3, 6, 3, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "arr": "[5,2,3,0,4,1]"
+   },
+   "expected": "[6, 5, 2, 3]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "arr": "[0,6,2,4,3,1,5]"
+   },
+   "expected": "[7, 5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "arr": "[5,3,0,7,6,2,4,1]"
+   },
+   "expected": "[8, 5, 7, 5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "arr": "[3,5,2,4,0,1]"
+   },
+   "expected": "[6, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "arr": "[5,4,2,0,3,1]"
+   },
+   "expected": "[6, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "arr": "[2,3,0,1]"
+   },
+   "expected": "[4, 2]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "arr": "[2,1,6,5,4,3,7,0]"
+   },
+   "expected": "[8, 2, 7, 2, 6, 4, 5, 2]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "arr": "[4,5,6,1,7,2,3,0]"
+   },
+   "expected": "[8, 4, 7, 2, 6, 4, 2]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "arr": "[0,3,7,5,2,6,4,1]"
+   },
+   "expected": "[8, 6, 7, 4, 6, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "arr": "[3,0,1,4,2,5]"
+   },
+   "expected": "[6, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "arr": "[0,7,3,5,4,2,6,1]"
+   },
+   "expected": "[8, 2, 6, 2, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "arr": "[3,0,5,6,1,7,4,2]"
+   },
+   "expected": "[8, 3, 7, 3, 6, 4, 3, 2]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "arr": "[2,0,1,4,3]"
+   },
+   "expected": "[5, 2, 4, 2]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "arr": "[0,3,4,5,6,2,1]"
+   },
+   "expected": "[7, 3, 6, 3, 5, 2]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "arr": "[1,5,4,7,6,0,2,3]"
+   },
+   "expected": "[8, 5, 7, 5]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "arr": "[2,4,3,1,0]"
+   },
+   "expected": "[5, 2]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "arr": "[3,2,1,4,0]"
+   },
+   "expected": "[5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "arr": "[3,1,6,2,0,5,4]"
+   },
+   "expected": "[7, 5, 6, 3, 5, 3, 2]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "arr": "[3,1,4,0,2]"
+   },
+   "expected": "[5, 3, 4, 3]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "arr": "[3,1,0,2,4]"
+   },
+   "expected": "[5, 4, 3, 2]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "arr": "[2,3,4,5,0,1,6]"
+   },
+   "expected": "[7, 6, 3, 5, 2]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "arr": "[4,1,3,0,2]"
+   },
+   "expected": "[5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "arr": "[5,1,2,4,3,0]"
+   },
+   "expected": "[6, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "arr": "[1,2,3,0]"
+   },
+   "expected": "[4, 2, 3, 2]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "arr": "[2,3,0,6,4,1,5]"
+   },
+   "expected": "[7, 4, 6, 3, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "arr": "[2,4,3,5,1,0]"
+   },
+   "expected": "[6, 3, 5, 4, 2]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "arr": "[4,0,6,1,3,2,5]"
+   },
+   "expected": "[7, 5, 6, 2, 5, 4]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "arr": "[0,3,2,1]"
+   },
+   "expected": "[4]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "arr": "[0,2,4,1,6,5,3]"
+   },
+   "expected": "[7, 3, 6, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "arr": "[0,1,2,3]"
+   },
+   "expected": "[4, 3]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "arr": "[1,0,3,4,2]"
+   },
+   "expected": "[5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "arr": "[2,7,0,3,5,1,4,6]"
+   },
+   "expected": "[8, 6, 3, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "arr": "[7,0,3,4,1,6,5,2]"
+   },
+   "expected": "[8, 7, 5, 6, 5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "arr": "[4,0,2,3,1]"
+   },
+   "expected": "[5, 4]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "arr": "[5,4,2,1,3,6,7,0]"
+   },
+   "expected": "[8, 2, 7, 5, 6, 5, 3, 2]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "arr": "[1,0,2,5,3,6,4,7]"
+   },
+   "expected": "[8, 7, 5, 6, 4, 5, 2, 4, 2]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "arr": "[4,3,0,2,1]"
+   },
+   "expected": "[5, 4, 3, 2]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "arr": "[1,3,2,0,4]"
+   },
+   "expected": "[5, 4, 3]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "arr": "[6,3,0,4,7,2,5,1]"
+   },
+   "expected": "[8, 4, 7, 6, 2, 5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "arr": "[0,4,5,2,1,3,6]"
+   },
+   "expected": "[7, 6, 2, 5, 3, 2]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "arr": "[4,2,0,1,3]"
+   },
+   "expected": "[5, 4, 3, 2]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "arr": "[3,4,1,0,5,2,7,6]"
+   },
+   "expected": "[8, 2, 7, 4, 5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "arr": "[0,4,2,1,3]"
+   },
+   "expected": "[5, 3, 2]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "arr": "[2,3,1,0,4]"
+   },
+   "expected": "[5, 4, 3, 2]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "arr": "[0,1,3,2]"
+   },
+   "expected": "[4, 2, 3]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "arr": "[2,3,1,0]"
+   },
+   "expected": "[4, 2]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "arr": "[6,2,1,0,5,3,4]"
+   },
+   "expected": "[7, 6, 4, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "arr": "[6,0,5,1,2,3,4,7]"
+   },
+   "expected": "[8, 7, 6, 4]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "arr": "[3,6,4,0,1,2,5]"
+   },
+   "expected": "[7, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "arr": "[0,3,7,2,5,4,6,1]"
+   },
+   "expected": "[8, 6, 7, 3, 6, 2, 5, 3, 4, 2]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "arr": "[5,2,1,4,6,0,3]"
+   },
+   "expected": "[7, 3, 6, 5, 3, 4, 2]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "arr": "[6,7,0,2,3,1,5,4]"
+   },
+   "expected": "[8, 6, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "arr": "[2,3,1,4,0]"
+   },
+   "expected": "[5, 2, 4, 3, 2]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "arr": "[5,4,3,1,0,2]"
+   },
+   "expected": "[6, 5, 4, 2]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "arr": "[5,2,4,7,1,3,0,6]"
+   },
+   "expected": "[8, 5, 7, 3, 6, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "arr": "[4,7,1,5,3,2,6,0]"
+   },
+   "expected": "[8, 2, 6, 2, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "arr": "[1,0,2]"
+   },
+   "expected": "[3, 2]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "arr": "[6,0,2,3,4,5,1]"
+   },
+   "expected": "[7, 6]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "arr": "[3,2,4,1,0]"
+   },
+   "expected": "[5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "arr": "[4,2,3,1,0]"
+   },
+   "expected": "[5, 4, 2, 3]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "arr": "[6,2,4,3,1,5,0]"
+   },
+   "expected": "[7, 6, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "arr": "[2,1,0,4,3]"
+   },
+   "expected": "[5, 2, 4, 2]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "arr": "[0,1,3,4,2]"
+   },
+   "expected": "[5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "arr": "[1,0,3,2,5,4]"
+   },
+   "expected": "[6, 2, 5, 2, 3, 2]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "arr": "[3,2,0,1]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "arr": "[4,1,3,5,6,7,2,0]"
+   },
+   "expected": "[8, 3, 7, 4, 6, 4, 3, 2]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "arr": "[2,6,4,0,3,5,7,1]"
+   },
+   "expected": "[8, 2, 7, 6, 2, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "arr": "[4,1,5,7,6,0,2,3]"
+   },
+   "expected": "[8, 5, 7, 2, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "arr": "[4,3,0,5,7,6,2,1]"
+   },
+   "expected": "[8, 4, 7, 3, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "arr": "[2,0,1,3]"
+   },
+   "expected": "[4, 3, 2]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "arr": "[3,0,2,4,1]"
+   },
+   "expected": "[5, 2, 4, 3]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "arr": "[5,1,3,4,6,2,0]"
+   },
+   "expected": "[7, 3, 6, 5, 3, 4, 3]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "arr": "[2,4,5,0,1,6,7,3]"
+   },
+   "expected": "[8, 2, 7, 5, 6, 3, 5, 2]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "arr": "[0,2,1]"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "arr": "[2,0,6,4,3,1,5]"
+   },
+   "expected": "[7, 5, 6, 2, 5, 4, 2]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "arr": "[1,3,2,5,6,4,0]"
+   },
+   "expected": "[7, 3, 6, 3, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "arr": "[0,1,2,3,5,4]"
+   },
+   "expected": "[6, 2, 5]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "arr": "[4,2,1,0,3]"
+   },
+   "expected": "[5, 4, 3, 2]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "arr": "[3,2,6,0,7,5,1,4]"
+   },
+   "expected": "[8, 4, 7, 2, 6, 5, 3, 4, 3]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "arr": "[1,2,3,4,7,0,6,5]"
+   },
+   "expected": "[8, 4, 7, 5, 6]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "arr": "[1,6,4,5,2,3,0,7]"
+   },
+   "expected": "[8, 7, 6, 4, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "arr": "[1,7,0,4,2,6,5,3]"
+   },
+   "expected": "[8, 3, 6, 2, 4, 3]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "arr": "[0,5,3,7,1,2,4,6]"
+   },
+   "expected": "[8, 5, 7, 3, 6, 4, 5, 3, 2]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "arr": "[4,6,1,3,5,0,2]"
+   },
+   "expected": "[7, 3, 5, 4]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "arr": "[1,7,6,0,4,3,5,2]"
+   },
+   "expected": "[8, 2, 5, 2, 4, 2, 3]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "arr": "[5,3,2,6,0,1,4]"
+   },
+   "expected": "[7, 4, 6, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "arr": "[5,6,0,2,1,4,3]"
+   },
+   "expected": "[7, 5, 3]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "arr": "[5,2,1,6,0,4,7,3]"
+   },
+   "expected": "[8, 2, 7, 3, 6, 5, 3]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "arr": "[6,5,2,0,1,4,3]"
+   },
+   "expected": "[7, 6, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "arr": "[0,1,7,6,5,4,3,2]"
+   },
+   "expected": "[8, 6, 7]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "arr": "[3,2,4,0,1]"
+   },
+   "expected": "[5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "arr": "[1,6,7,2,5,0,4,3]"
+   },
+   "expected": "[8, 6, 7, 6, 2, 5, 2, 4, 2]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "arr": "[4,1,7,3,6,5,0,2]"
+   },
+   "expected": "[8, 6, 7, 5, 6, 4, 3]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "arr": "[3,0,2,1,4]"
+   },
+   "expected": "[5, 4, 3]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "arr": "[3,4,2,1,5,0]"
+   },
+   "expected": "[6, 2, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "arr": "[2,7,6,5,1,4,3,0]"
+   },
+   "expected": "[8, 3, 4, 2]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "arr": "[5,1,0,3,2,4]"
+   },
+   "expected": "[6, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "arr": "[0,3,4,2,5,1]"
+   },
+   "expected": "[6, 2, 5, 2, 4]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "arr": "[1,0,2,5,4,6,3,7]"
+   },
+   "expected": "[8, 7, 5, 6, 4, 5, 4, 2]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "arr": "[1,4,7,6,3,5,2,0]"
+   },
+   "expected": "[8, 6, 7, 4, 5, 2, 4, 2]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "arr": "[1,5,3,2,0,4]"
+   },
+   "expected": "[6, 4, 3]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "arr": "[5,3,2,0,1,4]"
+   },
+   "expected": "[6, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "arr": "[7,1,2,3,6,5,4,0]"
+   },
+   "expected": "[8, 7, 4, 6, 2, 5, 3]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "arr": "[2,4,6,5,1,3,7,0]"
+   },
+   "expected": "[8, 2, 7, 2, 6, 4, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "arr": "[7,1,4,6,3,0,5,2]"
+   },
+   "expected": "[8, 7, 3, 6, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "arr": "[3,0,5,1,4,2]"
+   },
+   "expected": "[6, 4, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "arr": "[1,2,4,3,0,5]"
+   },
+   "expected": "[6, 5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "arr": "[2,4,0,1,3]"
+   },
+   "expected": "[5, 3, 2]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "arr": "[0,3,6,1,7,5,4,2]"
+   },
+   "expected": "[8, 4, 7, 2, 6, 5, 3, 2]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "arr": "[0,3,5,2,1,4]"
+   },
+   "expected": "[6, 4, 5, 2, 4, 2]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "arr": "[6,7,5,2,4,1,0,3]"
+   },
+   "expected": "[8, 6, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "arr": "[6,5,4,3,7,1,2,0]"
+   },
+   "expected": "[8, 4, 7, 6, 5, 4, 2]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "arr": "[5,4,0,1,3,6,2]"
+   },
+   "expected": "[7, 2, 6, 5, 4, 2]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "arr": "[1,2,5,6,4,0,3]"
+   },
+   "expected": "[7, 4, 6, 2, 5, 4, 2, 3]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "arr": "[1,2,6,7,5,0,3,4]"
+   },
+   "expected": "[8, 5, 7, 2, 6, 5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "arr": "[3,1,0,4,2,5,6]"
+   },
+   "expected": "[7, 6, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "arr": "[1,2,3,7,4,6,0,5]"
+   },
+   "expected": "[8, 5, 7, 5, 6, 4, 5, 2, 4, 3]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "arr": "[0,5,3,6,2,1,4]"
+   },
+   "expected": "[7, 4, 6, 5, 3, 4, 3]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "arr": "[0,2,5,4,1,3]"
+   },
+   "expected": "[6, 4, 5, 2, 3]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "arr": "[0,2,5,1,4,3]"
+   },
+   "expected": "[6, 4, 5, 3, 4]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "arr": "[4,2,1,5,0,3]"
+   },
+   "expected": "[6, 3, 5, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "arr": "[1,5,4,3,0,2]"
+   },
+   "expected": "[6, 2]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "arr": "[1,4,3,0,2,6,5]"
+   },
+   "expected": "[7, 2, 6, 4, 2]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "arr": "[5,2,3,1,0,4]"
+   },
+   "expected": "[6, 5, 4, 2]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "arr": "[3,2,4,6,1,5,0]"
+   },
+   "expected": "[7, 4, 6, 4, 5, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "arr": "[2,1,5,4,3,0]"
+   },
+   "expected": "[6, 4, 5, 2]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "arr": "[2,5,3,7,1,6,0,4]"
+   },
+   "expected": "[8, 5, 7, 5, 6, 2, 5, 2, 4, 2, 3, 2]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "arr": "[0,1,2,4,3,6,5]"
+   },
+   "expected": "[7, 2, 6, 3, 4, 3, 2]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "arr": "[0,5,4,3,2,1]"
+   },
+   "expected": "[6]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "arr": "[7,1,5,0,2,3,6,4]"
+   },
+   "expected": "[8, 7, 2, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "arr": "[3,5,4,0,1,2]"
+   },
+   "expected": "[6, 3, 2]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "arr": "[3,0,6,4,1,2,5]"
+   },
+   "expected": "[7, 5, 6, 2, 5, 4, 3]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "arr": "[3,4,5,2,0,1]"
+   },
+   "expected": "[6, 4, 5, 4, 3, 2]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "arr": "[0,4,5,3,2,1]"
+   },
+   "expected": "[6, 4, 5, 4, 3]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def pancake_sort(self, arr: list[int]) -> list[int]:\n        def reverse(arr, j):\n            i = 0\n            while i < j:\n                arr[i], arr[j] = arr[j], arr[i]\n                i, j = i + 1, j - 1\n\n        n = len(arr)\n        ans = []\n        for i in range(n - 1, 0, -1):\n            j = i\n            while j > 0 and arr[j] != i + 1:\n                j -= 1\n            if j < i:\n                if j > 0:\n                    ans.append(j + 1)\n                    reverse(arr, j)\n                ans.append(i + 1)\n                reverse(arr, i)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def pancake_sort(self, arr: list[int]) -> list[int]:\n        def reverse(arr, j):\n            i = 0\n            while i < j:\n                arr[i], arr[j] = arr[j], arr[i]\n                i, j = i + 1, j - 1\n\n        n = len(arr)\n        ans = []\n        for i in range(n - 1, 0, -1):\n            j = i\n            while j > 0 and arr[j] != i + 1:\n                j -= 1\n            if j < i:\n                if j > 0:\n                    ans.append(j + 1)\n                    reverse(arr, j)\n                ans.append(i + 1)\n                reverse(arr, i)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<Integer> pancakeSort(int[] arr) {\n        int n = arr.length;\n        List<Integer> ans = new ArrayList<>();\n        for (int i = n - 1; i > 0; --i) {\n            int j = i;\n            for (; j > 0 && arr[j] != i + 1; --j)\n                ;\n            if (j < i) {\n                if (j > 0) {\n                    ans.add(j + 1);\n                    reverse(arr, j);\n                }\n                ans.add(i + 1);\n                reverse(arr, i);\n            }\n        }\n        return ans;\n    }\n\n    private void reverse(int[] arr, int j) {\n        for (int i = 0; i < j; ++i, --j) {\n            int t = arr[i];\n            arr[i] = arr[j];\n            arr[j] = t;\n        }\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> pancakeSort(vector<int>& arr) {\n        int n = arr.size();\n        vector<int> ans;\n        for (int i = n - 1; i > 0; --i) {\n            int j = i;\n            for (; j > 0 && arr[j] != i + 1; --j)\n                ;\n            if (j == i) continue;\n            if (j > 0) {\n                ans.push_back(j + 1);\n                reverse(arr.begin(), arr.begin() + j + 1);\n            }\n            ans.push_back(i + 1);\n            reverse(arr.begin(), arr.begin() + i + 1);\n        }\n        return ans;\n    }\n};"
+  },
+  "php": {
+   "solution": "<?php\nfunction pancakeSort($arr) {\n    $n = count($arr);\n    $ans = [];\n\n    for ($i = $n - 1; $i > 0; --$i) {\n        $j = $i;\n        while ($j > 0 && $arr[$j] != $i + 1) {\n            --$j;\n        }\n\n        if ($j < $i) {\n            if ($j > 0) {\n                $ans[] = $j + 1;\n                reverseArr($arr, $j);\n            }\n            $ans[] = $i + 1;\n            reverseArr($arr, $i);\n        }\n    }\n\n    return $ans;\n}\n\nfunction reverseArr(&$arr, $j) {\n    for ($i = 0; $i < $j; ++$i, --$j) {\n        $t = $arr[$i];\n        $arr[$i] = $arr[$j];\n        $arr[$j] = $t;\n    }\n}"
+  },
+  "ruby": {
+   "solution": "def pancake_sort(arr)\n  n = arr.length\n  ans = []\n\n  (n - 1).downto(1) do |i|\n    j = i\n    while j > 0 && arr[j] != i + 1\n      j -= 1\n    end\n\n    if j < i\n      if j > 0\n        ans << j + 1\n        left = 0\n        right = j\n        while left < right\n          arr[left], arr[right] = arr[right], arr[left]\n          left += 1\n          right -= 1\n        end\n      end\n\n      ans << i + 1\n      left = 0\n      right = i\n      while left < right\n        arr[left], arr[right] = arr[right], arr[left]\n        left += 1\n        right -= 1\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] PancakeSort(int[] arr) {\n        int n = arr.Length;\n        var ans = new List<int>();\n        for (int i = n - 1; i > 0; i--) {\n            int j = i;\n            while (j > 0 && arr[j] != i + 1) {\n                j--;\n            }\n            if (j < i) {\n                if (j > 0) {\n                    ans.Add(j + 1);\n                    Reverse(arr, j);\n                }\n                ans.Add(i + 1);\n                Reverse(arr, i);\n            }\n        }\n        return ans.ToArray();\n    }\n\n    private void Reverse(int[] arr, int end) {\n        int start = 0;\n        while (start < end) {\n            int tmp = arr[start];\n            arr[start] = arr[end];\n            arr[end] = tmp;\n            start++;\n            end--;\n        }\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun pancakeSort(arr: List<Int>): List<Int> {\n        val a = arr.toMutableList()\n        val n = a.size\n        val ans = mutableListOf<Int>()\n        for (i in n - 1 downTo 1) {\n            var j = i\n            while (j > 0 && a[j] != i + 1) {\n                j--\n            }\n            if (j < i) {\n                if (j > 0) {\n                    ans.add(j + 1)\n                    reverse(a, j)\n                }\n                ans.add(i + 1)\n                reverse(a, i)\n            }\n        }\n        return ans\n    }\n\n    private fun reverse(arr: MutableList<Int>, j: Int) {\n        var i = 0\n        var end = j\n        while (i < end) {\n            val t = arr[i]\n            arr[i] = arr[end]\n            arr[end] = t\n            i++\n            end--\n        }\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func pancakeSort(arr: [Int]) -> [Int] {\n        var a = arr\n        let n = a.count\n        var ans: [Int] = []\n        for i in stride(from: n - 1, through: 1, by: -1) {\n            var j = i\n            while j > 0 && a[j] != i + 1 {\n                j -= 1\n            }\n            if j < i {\n                if j > 0 {\n                    ans.append(j + 1)\n                    reverse(&a, j)\n                }\n                ans.append(i + 1)\n                reverse(&a, i)\n            }\n        }\n        return ans\n    }\n\n    private func reverse(_ arr: inout [Int], _ j: Int) {\n        var i = 0\n        var r = j\n        while i < r {\n            arr.swapAt(i, r)\n            i += 1\n            r -= 1\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Array",
+  "Two Pointers",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/pancake-sorting",
+ "premium": false,
+ "constraints": [
+  "1 <= arr.length <= 100",
+  "1 <= arr[i] <= arr.length",
+  "All integers in arr are unique (i.e. arr is a permutation of the integers from 1 to arr.length)."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

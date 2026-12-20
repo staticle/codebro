@@ -1,0 +1,882 @@
+{
+ "id": 2583,
+ "slug": "kth-largest-sum-in-a-binary-tree",
+ "title": "Kth Largest Sum in a Binary Tree",
+ "group": "leetcode",
+ "companies": [
+  "Visa",
+  "Amazon",
+  "Bloomberg",
+  "Microsoft",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given the `root` of a binary tree and a positive integer `k`.\n\nThe **level sum** in the tree is the sum of the values of the nodes that are on the ** same** level.\n\nReturn*the*`k^th`***largest** level sum in the tree (not necessarily distinct)*. If there are fewer than `k` levels in the tree, return `-1`.\n\n**Note** that two nodes are on the same level if they have the same distance from the root.\n\n![](https://assets.leetcode.com/uploads/2022/12/14/binaryytreeedrawio-2.png) ![](https://assets.leetcode.com/uploads/2022/12/14/treedrawio-3.png)\n\n**Constraints:**\n\n- The number of nodes in the tree is `n`.\n- `2 <= n <= 10^5`\n- `1 <= Node.val <= 10^6`\n- `1 <= k <= n`",
+ "examples": [
+  {
+   "input": "root = [5,8,9,2,1,3,7,4,6], k = 2",
+   "output": "13",
+   "explanation": "The level sums are the following: - Level 1: 5. - Level 2: 8 + 9 = 17. - Level 3: 2 + 1 + 3 + 7 = 13. - Level 4: 4 + 6 = 10. The 2nd largest level sum is 13."
+  },
+  {
+   "input": "root = [1,2,null,3], k = 1",
+   "output": "3",
+   "explanation": "The largest level sum is 3."
+  }
+ ],
+ "functionName": "kthLargestLevelSum",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[5,8,9,2,1,3,7,4,6]",
+    "k": "2"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[1,2,null,3]",
+    "k": "1"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "root": "[255764,146495,null,null,603790]",
+    "k": "59"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "root": "[908166]",
+    "k": "89"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "root": "[272707]",
+    "k": "75"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "root": "[373420,null,189047]",
+    "k": "73"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "root": "[262967,2326,null,342849,null,858874,null,null,538089]",
+    "k": "84"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "root": "[560616,170676,null,null,70506,678406,null,101197,null,753716,null,null,798871,null,409232]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "root": "[442594,643720,null,136256,430947,null,null,799953,null,null,689229]",
+    "k": "35"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "root": "[943213,null,289948,null,209396,null,815883]",
+    "k": "48"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "root": "[12753,985856,null,254404,null,707725,null,null,89126]",
+    "k": "38"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "root": "[911312,null,653856,967013,null,null,259753,null,737705]",
+    "k": "63"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "root": "[559178,204741,null,null,375930,871238,891982,null,null,27266,null,null,431409]",
+    "k": "59"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "root": "[830198,null,733804,null,169838,329249,null,283102,null,282379,null,null,302106,null,73174]",
+    "k": "9"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "root": "[997663]",
+    "k": "10"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "root": "[362769]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "root": "[5524,719588,null,null,87251]",
+    "k": "41"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "root": "[339675,null,266338,804063,null,null,673706]",
+    "k": "61"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "root": "[974992,927018,null,37070,null,41348,null,null,827106,128774,null,387823,null,null,57695]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "root": "[882501,null,53533]",
+    "k": "10"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "root": "[98288,280182,null,830717,null,613534,null,null,247922,94114,null,187280,null,null,836993]",
+    "k": "32"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "root": "[183800,264271,null,687844,359494,null,null,860275,null,184846,null,719185,null,null,50407]",
+    "k": "10"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "root": "[431157,142535,null,null,281428,714395,null,null,353862]",
+    "k": "63"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "root": "[138676]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "root": "[641073,null,113787]",
+    "k": "67"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "root": "[516205]",
+    "k": "24"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "root": "[831650]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "root": "[733547,null,597303,null,188452]",
+    "k": "29"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "root": "[851847,108440,null,null,84180]",
+    "k": "5"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "root": "[935790]",
+    "k": "43"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "root": "[229224,604798,512018,null,null,102773,null,null,192200,null,338942]",
+    "k": "26"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "root": "[715388,418722,null,null,124059,null,463362,null,785941]",
+    "k": "50"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "root": "[824557,609050,null,493434,881686,null,null,344605,662211,null,null,991623,null,null,830324]",
+    "k": "7"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "root": "[536602,85285,null,null,651758,null,515056,null,992873]",
+    "k": "17"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "root": "[396083,null,157295]",
+    "k": "86"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "root": "[925437]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "root": "[429319,null,962740,626325,null,102930,null,null,830359,null,999795]",
+    "k": "78"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "root": "[512111,136138,null,null,642912,374934,673834,null,null,559250,null,null,131782]",
+    "k": "46"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "root": "[573435,813393,null,810940,null,null,273792]",
+    "k": "98"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "root": "[66737,267577,null,null,213984,866500,null,null,231851,984061,null,null,136085,null,20926]",
+    "k": "73"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "root": "[50798,409781,null,800784,null,872763,null,null,946495,162115,null,null,436454,null,809029]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "root": "[212261,68972,null,84479,null,null,799581]",
+    "k": "67"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "root": "[209393,932182,561161,648467,null,null,622490,null,350382,null,null,737341,null,null,867846]",
+    "k": "76"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "root": "[773347,357337,null,69341,null,null,617209,null,439688]",
+    "k": "30"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "root": "[728353,214057,null,null,97076,null,406536,null,579376]",
+    "k": "7"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "root": "[774709,null,750777,494672,683138,null,null,435825,null,null,388531]",
+    "k": "76"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "root": "[401633,418570,703473,null,null,81836,927723,null,null,637435,null,null,657723]",
+    "k": "5"
+   },
+   "expected": "401633"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "root": "[579695,null,463694,null,469108,922263,null,null,990600]",
+    "k": "26"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "root": "[822804,974466,230218,null,880757,null,118048,null,null,450685,null,null,212836,null,929302]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "root": "[499392,null,110270,361124,null,696418,582347,null,null,264994,null,73727,null,null,46873]",
+    "k": "16"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "root": "[500148,171646,null,874106,478708,null,894680,null,524317,null,null,356229,null,null,723956]",
+    "k": "68"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "root": "[489520,112175,805162,null,null,481951,null,794107,null,null,979164,null,365451,null,157209]",
+    "k": "2"
+   },
+   "expected": "917337"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "root": "[226404]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "root": "[948190,null,60377]",
+    "k": "18"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "root": "[644384,411402,null,null,551573]",
+    "k": "23"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "root": "[740280,722499,null,null,105339]",
+    "k": "10"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "root": "[638947]",
+    "k": "53"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "root": "[509390]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "root": "[688912,null,692308,null,82261]",
+    "k": "27"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "root": "[575301,898488,null,null,832026,null,506204]",
+    "k": "73"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "root": "[158741,561147,475131,null,null,503712,null,null,943720]",
+    "k": "16"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "root": "[177642]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "root": "[108020,629102,null,337932,null,976144,null,null,39097]",
+    "k": "78"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "root": "[670401,519252,328758,null,null,306241,902378,null,59866,null,null,432122,null,null,326875]",
+    "k": "29"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "root": "[225818,335820,null,881883,null,984082,null,null,511388]",
+    "k": "54"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "root": "[943186,null,622519]",
+    "k": "75"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "root": "[449115]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "root": "[585436,null,60611,null,632278]",
+    "k": "81"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "root": "[694479,908037,null,945160,636488,null,null,331088,null,994019,null,null,248377]",
+    "k": "78"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "root": "[324242,814035,null,535214,null,null,90328]",
+    "k": "26"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "root": "[479843,265931,null,null,239537,604530,124351,null,null,351206,null,151726,null,null,264576]",
+    "k": "10"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "root": "[414459,353682,null,null,951696,317686,null,null,911762,568909,null,366636,null,null,91322]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "root": "[594122,null,209066,null,724740,null,847018,null,608461]",
+    "k": "23"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "root": "[583735,null,17791,null,657204]",
+    "k": "24"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "root": "[535075,225726,537812,null,696144,null,null,286169,null,null,467685,null,150500]",
+    "k": "55"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "root": "[558203,562978,null,null,559593]",
+    "k": "28"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "root": "[498750,747382,null,152421,414784,null,null,16363,null,null,208196]",
+    "k": "40"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "root": "[230549,null,706462,84981,null,null,758156]",
+    "k": "6"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "root": "[946242,null,123696,292713,null,null,731990,null,254939]",
+    "k": "35"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "root": "[956972,487034,null,867103,419755,null,null,287527,null,59986,null,54382,null,null,182006]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "root": "[639384,691248,68851,361827,null,null,122602,null,978141,null,null,530991,null,null,374356]",
+    "k": "99"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "root": "[322636]",
+    "k": "37"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "root": "[775883,null,97761,454019,null,null,830259]",
+    "k": "58"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "root": "[992962]",
+    "k": "88"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "root": "[389866]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "root": "[13697,null,294656,null,961515]",
+    "k": "45"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "root": "[563923,589731,142318,null,null,661785,null,853619,null,null,466953]",
+    "k": "89"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "root": "[171366,435542,337444,null,null,526577,null,null,402496]",
+    "k": "39"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "root": "[555340]",
+    "k": "100"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "root": "[633750,426476,null,400951,null,null,932567]",
+    "k": "18"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "root": "[38235]",
+    "k": "13"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "root": "[784299,716784,null,null,723685,null,883751]",
+    "k": "88"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "root": "[625357]",
+    "k": "27"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "root": "[548236,null,12009]",
+    "k": "29"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "root": "[869066,640690,null,null,873424,null,119578]",
+    "k": "28"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "root": "[54563,138333,553955,null,366550,null,null,304494,null,388974,null,null,799079]",
+    "k": "55"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "root": "[511006,999197,null,null,181091]",
+    "k": "89"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "root": "[161554,551716,null,null,609473,null,78606]",
+    "k": "97"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "root": "[58346,null,333367]",
+    "k": "5"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "root": "[984351]",
+    "k": "100"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    public long kthLargestLevelSum(TreeNode root, int k) {\n        List<Long> arr = new ArrayList<>();\n        Deque<TreeNode> q = new ArrayDeque<>();\n        q.offer(root);\n        while (!q.isEmpty()) {\n            long t = 0;\n            for (int n = q.size(); n > 0; --n) {\n                root = q.pollFirst();\n                t += root.val;\n                if (root.left != null) {\n                    q.offer(root.left);\n                }\n                if (root.right != null) {\n                    q.offer(root.right);\n                }\n            }\n            arr.add(t);\n        }\n        if (arr.size() < k) {\n            return -1;\n        }\n        Collections.sort(arr, Collections.reverseOrder());\n        return arr.get(k - 1);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    long long kthLargestLevelSum(TreeNode* root, int k) {\n        vector<long long> arr;\n        queue<TreeNode*> q{{root}};\n        while (!q.empty()) {\n            long long t = 0;\n            for (int n = q.size(); n; --n) {\n                root = q.front();\n                q.pop();\n                t += root->val;\n                if (root->left) {\n                    q.push(root->left);\n                }\n                if (root->right) {\n                    q.push(root->right);\n                }\n            }\n            arr.push_back(t);\n        }\n        if (arr.size() < k) {\n            return -1;\n        }\n        sort(arr.rbegin(), arr.rend());\n        return arr[k - 1];\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc kthLargestLevelSum(root *TreeNode, k int) int64 {\n\tarr := []int{}\n\tq := []*TreeNode{root}\n\tfor len(q) > 0 {\n\t\tt := 0\n\t\tfor n := len(q); n > 0; n-- {\n\t\t\troot = q[0]\n\t\t\tq = q[1:]\n\t\t\tt += root.Val\n\t\t\tif root.Left != nil {\n\t\t\t\tq = append(q, root.Left)\n\t\t\t}\n\t\t\tif root.Right != nil {\n\t\t\t\tq = append(q, root.Right)\n\t\t\t}\n\t\t}\n\t\tarr = append(arr, t)\n\t}\n\tif n := len(arr); n >= k {\n\t\tsort.Ints(arr)\n\t\treturn int64(arr[n-k])\n\t}\n\treturn -1\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn kth_largest_level_sum(root: Option<Rc<RefCell<TreeNode>>>, k: i32) -> i32 {\n        let mut arr: Vec<i64> = Vec::new();\n        let mut q: VecDeque<Rc<RefCell<TreeNode>>> = VecDeque::new();\n\n        if let Some(node) = root {\n            q.push_back(node);\n        }\n\n        while !q.is_empty() {\n            let mut t: i64 = 0;\n            for _ in 0..q.len() {\n                let node = q.pop_front().unwrap();\n                let node_ref = node.borrow();\n                t += node_ref.val as i64;\n\n                if let Some(left) = node_ref.left.clone() {\n                    q.push_back(left);\n                }\n                if let Some(right) = node_ref.right.clone() {\n                    q.push_back(right);\n                }\n            }\n            arr.push(t);\n        }\n\n        if arr.len() < k as usize {\n            return -1;\n        }\n\n        arr.sort_by(|a, b| b.cmp(a));\n        arr[k as usize - 1] as i32\n    }\n}"
+  },
+  "c": {
+   "solution": "static int cmpLongDesc(const void* a, const void* b) {\n    long long va = *(const long long*)a;\n    long long vb = *(const long long*)b;\n    if (va > vb) return -1;\n    if (va < vb) return 1;\n    return 0;\n}\n\nint kthLargestLevelSum(struct TreeNode* root, int k) {\n    if (!root || k <= 0) {\n        return -1;\n    }\n\n    int queueCap = 1024;\n    struct TreeNode** queue = (struct TreeNode**)malloc((size_t)queueCap * sizeof(struct TreeNode*));\n    if (!queue) {\n        return -1;\n    }\n\n    int sumsCap = 256;\n    int sumsLen = 0;\n    long long* sums = (long long*)malloc((size_t)sumsCap * sizeof(long long));\n    if (!sums) {\n        free(queue);\n        return -1;\n    }\n\n    int head = 0;\n    int tail = 0;\n    queue[tail++] = root;\n\n    while (head < tail) {\n        int levelSize = tail - head;\n        long long levelSum = 0;\n\n        for (int i = 0; i < levelSize; ++i) {\n            struct TreeNode* node = queue[head++];\n            levelSum += (long long)node->val;\n\n            if (node->left || node->right) {\n                int needed = (tail - head) + (node->left ? 1 : 0) + (node->right ? 1 : 0);\n                if (head + needed > queueCap) {\n                    if (needed <= queueCap) {\n                        memmove(queue, queue + head, (size_t)(tail - head) * sizeof(struct TreeNode*));\n                        tail -= head;\n                        head = 0;\n                    } else {\n                        while (queueCap < needed) {\n                            queueCap *= 2;\n                        }\n                        struct TreeNode** nextQueue = (struct TreeNode**)realloc(queue, (size_t)queueCap * sizeof(struct TreeNode*));\n                        if (!nextQueue) {\n                            free(sums);\n                            free(queue);\n                            return -1;\n                        }\n                        queue = nextQueue;\n                        memmove(queue, queue + head, (size_t)(tail - head) * sizeof(struct TreeNode*));\n                        tail -= head;\n                        head = 0;\n                    }\n                }\n                if (node->left) {\n                    queue[tail++] = node->left;\n                }\n                if (node->right) {\n                    queue[tail++] = node->right;\n                }\n            }\n        }\n\n        if (sumsLen == sumsCap) {\n            sumsCap *= 2;\n            long long* nextSums = (long long*)realloc(sums, (size_t)sumsCap * sizeof(long long));\n            if (!nextSums) {\n                free(sums);\n                free(queue);\n                return -1;\n            }\n            sums = nextSums;\n        }\n        sums[sumsLen++] = levelSum;\n    }\n\n    free(queue);\n\n    if (sumsLen < k) {\n        free(sums);\n        return -1;\n    }\n\n    qsort(sums, (size_t)sumsLen, sizeof(long long), cmpLongDesc);\n    long long kth = sums[k - 1];\n    free(sums);\n\n    return (int)kth;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func kthLargestLevelSum(root: TreeNode?, k: Int) -> Int {\n        guard let root = root else { return -1 }\n        var arr: [Int] = []\n        var q: [TreeNode] = [root]\n        while !q.isEmpty {\n            var t = 0\n            let size = q.count\n            for _ in 0..<size {\n                let node = q.removeFirst()\n                t += node.val\n                if let left = node.left {\n                    q.append(left)\n                }\n                if let right = node.right {\n                    q.append(right)\n                }\n            }\n            arr.append(t)\n        }\n        if arr.count < k {\n            return -1\n        }\n        arr.sort(by: >)\n        return arr[k - 1]\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun kthLargestLevelSum(root: TreeNode?, k: Int): Int {\n        val arr = mutableListOf<Long>()\n        val q = ArrayDeque<TreeNode>()\n        q.addLast(root!!)\n        while (q.isNotEmpty()) {\n            var t = 0L\n            val size = q.size\n            for (i in 0 until size) {\n                val node = q.removeFirst()\n                t += node.`val`\n                node.left?.let { q.addLast(it) }\n                node.right?.let { q.addLast(it) }\n            }\n            arr.add(t)\n        }\n        if (arr.size < k) return -1\n        arr.sortDescending()\n        return arr[k - 1].toInt()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Breadth-First Search",
+  "Binary Tree",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/kth-largest-sum-in-a-binary-tree",
+ "premium": false,
+ "constraints": [
+  "The number of nodes in the tree is n.",
+  "2 <= n <= 10^5",
+  "1 <= Node.val <= 10^6",
+  "1 <= k <= n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

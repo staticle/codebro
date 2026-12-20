@@ -1,0 +1,126 @@
+{
+ "id": 1096,
+ "slug": "brace-expansion-ii",
+ "title": "Brace Expansion II",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Bloomberg",
+  "Meta"
+ ],
+ "difficulty": "Hard",
+ "description": "Under the grammar given below, strings can represent a set of lowercase words. Let `R(expr)` denote the set of words the expression represents.\n\nThe grammar can best be understood through simple examples:\n\n- Single letters represent a singleton set containing that word. - `R(\"a\") = {\"a\"}` - `R(\"w\") = {\"w\"}`\n- When we take a comma-delimited list of two or more expressions, we take the union of possibilities. - `R(\"{a,b,c}\") = {\"a\",\"b\",\"c\"}` - `R(\"{{a,b},{b,c}}\") = {\"a\",\"b\",\"c\"}` (notice the final set only contains each word at most once)\n- When we concatenate two expressions, we take the set of possible concatenations between two words where the first word comes from the first expression and the second word comes from the second expression. - `R(\"{a,b}{c,d}\") = {\"ac\",\"ad\",\"bc\",\"bd\"}` - `R(\"a{b,c}{d,e}f{g,h}\") = {\"abdfg\", \"abdfh\", \"abefg\", \"abefh\", \"acdfg\", \"acdfh\", \"acefg\", \"acefh\"}`\n\nFormally, the three rules for our grammar:\n\n- For every lowercase letter `x`, we have `R(x) = {x}`.\n- For expressions `e_1, e_2, ... , e_k` with `k >= 2`, we have `R({e_1, e_2, ...}) = R(e_1) ∪ R(e_2) ∪ ...`\n- For expressions `e_1` and `e_2`, we have `R(e_1 + e_2) = {a + b for (a, b) in R(e_1) × R(e_2)}`, where `+` denotes concatenation, and `×` denotes the cartesian product.\n\nGiven an expression representing a set of words under the given grammar, return *the sorted list of words that the expression represents*.\n\n**Constraints:**\n\n- `1 <= expression.length <= 60`\n- `expression[i]` consists of `'{'`, `'}'`, `','`or lowercase English letters.\n- The given `expression` represents a set of words based on the grammar given in the description.",
+ "examples": [
+  {
+   "input": "expression = \"{a,b}{c,{d,e}}\"",
+   "output": "[\"ac\",\"ad\",\"ae\",\"bc\",\"bd\",\"be\"]"
+  },
+  {
+   "input": "expression = \"{{a,z},a{b,c},{ab,z}}\"",
+   "output": "[\"a\",\"ab\",\"ac\",\"z\"]",
+   "explanation": "Each distinct word is written only once in the final answer."
+  }
+ ],
+ "functionName": "braceExpansionII",
+ "params": [
+  {
+   "name": "expression",
+   "type": "str"
+  }
+ ],
+ "returns": "list[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "expression": "\"{a,b}{c,{d,e}}\""
+   },
+   "expected": "[\"ac\", \"ad\", \"ae\", \"bc\", \"bd\", \"be\"]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "expression": "\"{{a,z},a{b,c},{ab,z}}\""
+   },
+   "expected": "[\"a\", \"ab\", \"ac\", \"z\"]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "expression": "\",\""
+   },
+   "expected": "[\",\"]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "expression": "\"{{{},}{\""
+   },
+   "expected": "[\"{{\"]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "expression": "\"{{}}{\""
+   },
+   "expected": "[\"{\"]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "expression": "\",{{{,{,,}{}\""
+   },
+   "expected": "[\",{{{,\"]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "expression": "\",,,{{,},,\""
+   },
+   "expected": "[\",,,{,,\"]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "expression": "\",{,,,},{},\""
+   },
+   "expected": "[\",,,\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def brace_expansion_ii(self, expression: str) -> list[str]:\n        def dfs(exp):\n            j = exp.find('}')\n            if j == -1:\n                s.add(exp)\n                return\n            i = exp.rfind('{', 0, j)\n            a, c = exp[:i], exp[j + 1 :]\n            for b in exp[i + 1 : j].split(','):\n                dfs(a + b + c)\n\n        s = set()\n        dfs(expression)\n        return sorted(s)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def brace_expansion_ii(self, expression: str) -> list[str]:\n        def dfs(exp):\n            j = exp.find('}')\n            if j == -1:\n                s.add(exp)\n                return\n            i = exp.rfind('{', 0, j)\n            a, c = exp[:i], exp[j + 1 :]\n            for b in exp[i + 1 : j].split(','):\n                dfs(a + b + c)\n\n        s = set()\n        dfs(expression)\n        return sorted(s)"
+  },
+  "php": {
+   "solution": "<?php\nfunction braceExpansionII($expression) {\n    $s = [];\n\n    $dfs = function ($exp) use (&$dfs, &$s) {\n        $j = strpos($exp, '}');\n        if ($j === false) {\n            $s[$exp] = true;\n            return;\n        }\n\n        $i = strrpos(substr($exp, 0, $j), '{');\n        $a = substr($exp, 0, $i);\n        $c = substr($exp, $j + 1);\n        $middle = substr($exp, $i + 1, $j - $i - 1);\n\n        foreach (explode(',', $middle) as $b) {\n            $dfs($a . $b . $c);\n        }\n    };\n\n    $dfs($expression);\n\n    $result = array_keys($s);\n    sort($result, SORT_STRING);\n    return $result;\n}"
+  },
+  "javascript": {
+   "solution": "function braceExpansionII(expression) {\n    const dfs = (exp) => {\n        const j = exp.indexOf('}');\n        if (j === -1) {\n            s.add(exp);\n            return;\n        }\n        const i = exp.lastIndexOf('{', j);\n        const a = exp.substring(0, i);\n        const c = exp.substring(j + 1);\n        for (const b of exp.substring(i + 1, j).split(',')) {\n            dfs(a + b + c);\n        }\n    };\n    const s = new Set();\n    dfs(expression);\n    return Array.from(s).sort();\n}"
+  },
+  "kotlin": {
+   "solution": "class CBSortedSet<T>(private val cmp: Comparator<T>) : AbstractMutableSet<T>() {\n    private val items = ArrayList<T>()\n    override val size: Int get() = items.size\n    private fun lowerBound(x: T): Int { var lo = 0; var hi = items.size; while (lo < hi) { val mid = (lo + hi) / 2; if (cmp.compare(items[mid], x) < 0) lo = mid + 1 else hi = mid }; return lo }\n    override fun add(element: T): Boolean { var i = lowerBound(element); if (i < items.size && cmp.compare(items[i], element) == 0) return false; items.add(i, element); return true }\n    override fun contains(element: T): Boolean { var i = lowerBound(element); return i < items.size && cmp.compare(items[i], element) == 0 }\n    override fun remove(element: T): Boolean { var i = lowerBound(element); if (i < items.size && cmp.compare(items[i], element) == 0) { items.removeAt(i); return true }; return false }\n    override fun iterator(): MutableIterator<T> {\n        var i = 0\n        return object : MutableIterator<T> {\n            override fun hasNext(): Boolean = i < items.size\n            override fun next(): T = items[i++]\n            override fun remove() { items.removeAt(i - 1); i-- }\n        }\n    }\n    fun first(): T = items.first()\n    fun last(): T = items.last()\n    fun ceiling(x: T): T? = items.firstOrNull { cmp.compare(it, x) >= 0 }\n    fun higher(x: T): T? = items.firstOrNull { cmp.compare(it, x) > 0 }\n    fun floor(x: T): T? = items.lastOrNull { cmp.compare(it, x) <= 0 }\n    fun lower(x: T): T? = items.lastOrNull { cmp.compare(it, x) < 0 }\n    fun pollFirst(): T? { if (items.isEmpty()) return null; return items.removeAt(0) }\n    fun pollLast(): T? { if (items.isEmpty()) return null; return items.removeAt(items.size - 1) }\n    fun removeFirstOrNull(): T? = pollFirst()\n    fun removeLastOrNull(): T? = pollLast()\n}\n\nclass Solution {\n    private val s = CBSortedSet<String>(Comparator { a, b -> a.compareTo(b) })\n\n    fun braceExpansionII(expression: String): List<String> {\n        dfs(expression)\n        return s.toList()\n    }\n\n    private fun dfs(exp: String) {\n        val j = exp.indexOf('}')\n        if (j == -1) {\n            s.add(exp)\n            return\n        }\n        val i = exp.lastIndexOf('{', j)\n        val a = exp.substring(0, i)\n        val c = exp.substring(j + 1)\n        for (b in exp.substring(i + 1, j).split(\",\")) {\n            dfs(a + b + c)\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "Breadth-First Search",
+  "Hash Table",
+  "String",
+  "Backtracking",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/brace-expansion-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= expression.length <= 60",
+  "expression[i] consists of '{', '}', ','or lowercase English letters.",
+  "The given expression represents a set of words based on the grammar given in the description."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

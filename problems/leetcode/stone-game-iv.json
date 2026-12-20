@@ -1,0 +1,122 @@
+{
+ "id": 1510,
+ "slug": "stone-game-iv",
+ "title": "Stone Game IV",
+ "group": "leetcode",
+ "companies": [
+  "Infosys",
+  "Microsoft",
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Alice and Bob take turns playing a game, with Alice starting first.\n\nInitially, there are `n` stones in a pile. On each player's turn, that player makes a *move* consisting of removing **any** non-zero ** square number** of stones in the pile.\n\nAlso, if a player cannot make a move, he/she loses the game.\n\nGiven a positive integer `n`, return `true` if and only if Alice wins the game otherwise return `false`, assuming both players play optimally.\n\n**Constraints:**\n\n- `1 <= n <= 10^5`",
+ "examples": [
+  {
+   "input": "n = 1",
+   "output": "true",
+   "explanation": "Alice can remove 1 stone winning the game because Bob doesn't have any moves."
+  },
+  {
+   "input": "n = 2",
+   "output": "false",
+   "explanation": "Alice can only remove 1 stone, after that Bob removes the last one winning the game (2 -> 1 -> 0)."
+  },
+  {
+   "input": "n = 4",
+   "output": "true",
+   "explanation": "n is already a perfect square, Alice can win with one move, removing 4 stones (4 -> 0)."
+  }
+ ],
+ "functionName": "winnerSquareGame",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  }
+ ],
+ "returns": "bool",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "1"
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2"
+   },
+   "expected": "false"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "4"
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "170"
+   },
+   "expected": "false"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "@cache\ndef dfs(i: int) -> bool:\n    if i <= 0:\n        return False\n    k = isqrt(i)\n    return any(not dfs(i - j * j) for j in range(1, k + 1))\n\n\nclass Solution:\n    def winner_square_game(self, n: int) -> bool:\n        return dfs(n)"
+  },
+  "python": {
+   "solution": "@cache\ndef dfs(i: int) -> bool:\n    if i <= 0:\n        return False\n    k = isqrt(i)\n    return any(not dfs(i - j * j) for j in range(1, k + 1))\n\n\nclass Solution:\n    def winner_square_game(self, n: int) -> bool:\n        return dfs(n)"
+  },
+  "php": {
+   "solution": "<?php\nfunction winnerSquareGame($n) {\n    $f = array_fill(0, $n + 1, -1);\n    return dfs($n, $f);\n}\n\nfunction dfs($i, &$f) {\n    if ($i <= 0) {\n        return false;\n    }\n    if ($f[$i] != -1) {\n        return $f[$i] == 1;\n    }\n\n    $k = (int) sqrt($i);\n    for ($j = 1; $j <= $k; $j++) {\n        if (!dfs($i - $j * $j, $f)) {\n            $f[$i] = 1;\n            return true;\n        }\n    }\n\n    $f[$i] = 0;\n    return false;\n}"
+  },
+  "ruby": {
+   "solution": "def winner_square_game(n)\n  return false if n <= 0\n\n  f = Array.new(n + 1, nil)\n  f[0] = false\n\n  (1..n).each do |i|\n    j = 1\n    while j * j <= i\n      unless f[i - j * j]\n        f[i] = true\n        break\n      end\n      j += 1\n    end\n    f[i] = false if f[i].nil?\n  end\n\n  f[n]\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private Boolean[] f;\n\n    public boolean winnerSquareGame(int n) {\n        f = new Boolean[n + 1];\n        return dfs(n);\n    }\n\n    private boolean dfs(int i) {\n        if (i <= 0) {\n            return false;\n        }\n        if (f[i] != null) {\n            return f[i];\n        }\n        int k = (int) Math.sqrt(i);\n        for (int j = 1; j <= k; j++) {\n            if (!dfs(i - j * j)) {\n                return f[i] = true;\n            }\n        }\n        return f[i] = false;\n    }\n}"
+  },
+  "go": {
+   "solution": "func winnerSquareGame(n int) bool {\n\tf := make([]int8, n+1)\n\n\tvar dfs func(int) bool\n\tdfs = func(i int) bool {\n\t\tif i <= 0 {\n\t\t\treturn false\n\t\t}\n\t\tif f[i] != 0 {\n\t\t\treturn f[i] == 1\n\t\t}\n\t\tk := int(math.Sqrt(float64(i)))\n\t\tfor j := 1; j <= k; j++ {\n\t\t\tif !dfs(i - j*j) {\n\t\t\t\tf[i] = 1\n\t\t\t\treturn true\n\t\t\t}\n\t\t}\n\t\tf[i] = -1\n\t\treturn false\n\t}\n\n\treturn dfs(n)\n}"
+  },
+  "javascript": {
+   "solution": "function winnerSquareGame(n) {\n    const f = new Array(n + 1).fill(-1);\n    const dfs = (i) => {\n        if (i <= 0) {\n            return false;\n        }\n        if (f[i] !== -1) {\n            return f[i] === 1;\n        }\n        const k = Math.floor(Math.sqrt(i));\n        for (let j = 1; j <= k; j++) {\n            if (!dfs(i - j * j)) {\n                f[i] = 1;\n                return true;\n            }\n        }\n        f[i] = 0;\n        return false;\n    };\n    return dfs(n);\n}"
+  },
+  "c": {
+   "solution": "static bool stone_game_iv_dfs(int i, int *memo) {\n    if (i <= 0) {\n        return false;\n    }\n    if (memo[i] != -1) {\n        return memo[i] == 1;\n    }\n    for (int j = 1; (long long)j * j <= i; j++) {\n        if (!stone_game_iv_dfs(i - j * j, memo)) {\n            memo[i] = 1;\n            return true;\n        }\n    }\n    memo[i] = 0;\n    return false;\n}\n\nbool winnerSquareGame(int n) {\n    if (n <= 0) {\n        return false;\n    }\n    int *memo = (int *)malloc((size_t)(n + 1) * sizeof(int));\n    if (!memo) {\n        return false;\n    }\n    for (int i = 0; i <= n; i++) {\n        memo[i] = -1;\n    }\n    bool ans = stone_game_iv_dfs(n, memo);\n    free(memo);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private val f = arrayOfNulls<Boolean>(100001)\n\n    fun winnerSquareGame(n: Int): Boolean {\n        return dfs(n)\n    }\n\n    private fun dfs(i: Int): Boolean {\n        if (i <= 0) return false\n        f[i]?.let { return it }\n        val k = kotlin.math.sqrt(i.toDouble()).toInt()\n        for (j in 1..k) {\n            if (!dfs(i - j * j)) {\n                f[i] = true\n                return true\n            }\n        }\n        f[i] = false\n        return false\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var f: [Bool?] = []\n\n    func winnerSquareGame(n: Int) -> Bool {\n        f = Array(repeating: nil, count: n + 1)\n        return dfs(n)\n    }\n\n    private func dfs(_ i: Int) -> Bool {\n        if i <= 0 {\n            return false\n        }\n        if let cached = f[i] {\n            return cached\n        }\n        let k = Int(Double(i).squareRoot())\n        for j in 1...k {\n            if !dfs(i - j * j) {\n                f[i] = true\n                return true\n            }\n        }\n        f[i] = false\n        return false\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function winnerSquareGame(n: number): boolean {\n    const f = new Array<number>(n + 1).fill(-1);\n\n    const dfs = (i: number): boolean => {\n        if (i <= 0) {\n            return false;\n        }\n        if (f[i] !== -1) {\n            return f[i] === 1;\n        }\n\n        const k = Math.floor(Math.sqrt(i));\n        for (let j = 1; j <= k; j++) {\n            if (!dfs(i - j * j)) {\n                f[i] = 1;\n                return true;\n            }\n        }\n\n        f[i] = 0;\n        return false;\n    };\n\n    return dfs(n);\n}"
+  }
+ },
+ "tags": [
+  "Minimax",
+  "Math",
+  "Dynamic Programming",
+  "Game Theory",
+  "Nim Game",
+  "Sprague–Grundy",
+  "Zero-Sum Game"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/stone-game-iv",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 10^5"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

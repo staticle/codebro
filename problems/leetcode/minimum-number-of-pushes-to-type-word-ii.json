@@ -1,0 +1,1495 @@
+{
+ "id": 3016,
+ "slug": "minimum-number-of-pushes-to-type-word-ii",
+ "title": "Minimum Number of Pushes to Type Word II",
+ "group": "leetcode",
+ "companies": [
+  "Amazon",
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a string `word` containing lowercase English letters.\n\nTelephone keypads have keys mapped with **distinct** collections of lowercase English letters, which can be used to form words by pushing them. For example, the key `2` is mapped with `[\"a\",\"b\",\"c\"]`, we need to push the key one time to type `\"a\"`, two times to type `\"b\"`, and three times to type `\"c\"` *.*\n\nIt is allowed to remap the keys numbered `2` to `9` to **distinct** collections of letters. The keys can be remapped to ** any** amount of letters, but each letter ** must** be mapped to ** exactly** one key. You need to find the ** minimum** number of times the keys will be pushed to type the string `word`.\n\nReturn *the **minimum** number of pushes needed to type*`word` *after remapping the keys*.\n\nAn example mapping of letters to keys on a telephone keypad is given below. Note that `1`, `*`, `#`, and `0` do **not** map to any letters.\n\n![](https://assets.leetcode.com/uploads/2023/12/26/keypaddesc.png) ![](https://assets.leetcode.com/uploads/2023/12/26/keypadv1e1.png) ![](https://assets.leetcode.com/uploads/2024/08/20/edited.png) ![](https://assets.leetcode.com/uploads/2023/12/27/keypadv2.png)\n\n**Constraints:**\n\n- `1 <= word.length <= 10^5`\n- `word` consists of lowercase English letters.",
+ "examples": [
+  {
+   "input": "word = \"abcde\"",
+   "output": "5",
+   "explanation": "The remapped keypad given in the image provides the minimum cost. \"a\" -> one push on key 2 \"b\" -> one push on key 3 \"c\" -> one push on key 4 \"d\" -> one push on key 5 \"e\" -> one push on key 6 Total cost is 1 + 1 + 1 + 1 + 1 = 5. It can be shown that no other mapping can provide a lower cost."
+  },
+  {
+   "input": "word = \"xyzxyzxyzxyz\"",
+   "output": "12",
+   "explanation": "The remapped keypad given in the image provides the minimum cost. \"x\" -> one push on key 2 \"y\" -> one push on key 3 \"z\" -> one push on key 4 Total cost is 1 * 4 + 1 * 4 + 1 * 4 = 12 It can be shown that no other mapping can provide a lower cost. Note that the key 9 is not mapped to any letter: it is not necessary to map letters to every key, but to map all the letters."
+  },
+  {
+   "input": "word = \"aabbccddeeffgghhiiiiii\"",
+   "output": "24",
+   "explanation": "The remapped keypad given in the image provides the minimum cost. \"a\" -> one push on key 2 \"b\" -> one push on key 3 \"c\" -> one push on key 4 \"d\" -> one push on key 5 \"e\" -> one push on key 6 \"f\" -> one push on key 7 \"g\" -> one push on key 8 \"h\" -> two pushes on key 9 \"i\" -> one push on key 9 Total cost is 1 * 2 + 1 * 2 + 1 * 2 + 1 * 2 + 1 * 2 + 1 * 2 + 1 * 2 + 2 * 2 + 6 * 1 = 24. It can be shown that no other mapping can provide a lower cost."
+  }
+ ],
+ "functionName": "minimumPushes",
+ "params": [
+  {
+   "name": "word",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "word": "\"abcde\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "word": "\"xyzxyzxyzxyz\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "word": "\"aabbccddeeffgghhiiiiii\""
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "word": "\"bufjkcqlsyspasfotawubqmeihosdzejpsquqopd\""
+   },
+   "expected": "61"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "word": "\"opfuid\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "word": "\"hwooda\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "word": "\"wa\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "word": "\"vdunpot\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "word": "\"dshxcbcwccit\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "word": "\"rmqfegq\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "word": "\"erufwrsikyywkrgozcnmqbuaupmgizfvokpljnsz\""
+   },
+   "expected": "66"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "word": "\"kwtsjhulxap\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "word": "\"vsxtpnckfyrl\""
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "word": "\"mbelzmxymloo\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "word": "\"jaf\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "word": "\"aq\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "word": "\"sg\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "word": "\"c\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "word": "\"frgozaoeing\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "word": "\"max\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "word": "\"zxglmdhe\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "word": "\"xafuhiz\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "word": "\"idb\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "word": "\"vafptshuon\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "word": "\"b\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "word": "\"mobegbhi\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "word": "\"juyywmwgbcjq\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "word": "\"atlmsefg\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "word": "\"xrwgba\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "word": "\"nysajd\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "word": "\"pftimic\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "word": "\"jssfcdghxgfapddslqokwwiijwhynqjgudmnbbcg\""
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "word": "\"dbqzp\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "word": "\"peyhtwyxrm\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "word": "\"mpkowrlpmivy\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "word": "\"m\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "word": "\"fysssvjwl\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "word": "\"carp\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "word": "\"kxzjygd\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "word": "\"wnkoy\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "word": "\"jrrykfwyikr\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "word": "\"vw\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "word": "\"azssdyseah\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "word": "\"vayygsijwfa\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "word": "\"egujvlctsxketzmwtpguxqwayzpaeovvcenyatft\""
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "word": "\"esbaklbxpv\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "word": "\"ij\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "word": "\"bkhlwezr\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "word": "\"sjbeb\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "word": "\"pujac\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "word": "\"tuzdchxvzv\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "word": "\"e\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "word": "\"qbnkbs\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "word": "\"sfxmixqif\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "word": "\"qzdpay\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "word": "\"hnnbqul\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "word": "\"yeffqdmg\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "word": "\"blfskmqbwtiu\""
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "word": "\"mazcwvems\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "word": "\"liygfw\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "word": "\"vxxspc\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "word": "\"bpsj\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "word": "\"svhrtbveqhf\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "word": "\"ihw\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "word": "\"n\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "word": "\"bqeo\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "word": "\"kd\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "word": "\"spioxkjst\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "word": "\"xgj\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "word": "\"avh\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "word": "\"ngekhzdqtv\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "word": "\"o\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "word": "\"brxjdo\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "word": "\"mq\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "word": "\"uwnsbywsfh\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "word": "\"cxn\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "word": "\"aqupqrpig\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "word": "\"zpabqwxlsrfw\""
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "word": "\"ffvdaqjryjtvgldumzwdwfwukoskritobcggvnof\""
+   },
+   "expected": "63"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "word": "\"pbsxx\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "word": "\"zt\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "word": "\"yqzbernwl\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "word": "\"ilxnjuihwwuu\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "word": "\"aporz\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "word": "\"jntioahcqsqq\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "word": "\"w\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "word": "\"jwhfbmndkq\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "word": "\"jdzjvttrhjxo\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "word": "\"pibzs\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "word": "\"r\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "word": "\"k\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "word": "\"yllpmijw\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "word": "\"bndsnbymastwnavjobdirvknchwssgnmziamudmn\""
+   },
+   "expected": "57"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "word": "\"xrc\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "word": "\"u\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "word": "\"vv\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "word": "\"ictuk\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "word": "\"yqreh\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "word": "\"pleessxcrq\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "word": "\"y\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "word": "\"wv\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "word": "\"q\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "word": "\"d\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "word": "\"pbrqqlkbvdon\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "word": "\"hwmlh\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "word": "\"ig\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "word": "\"yehz\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "word": "\"ckxzi\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "word": "\"nrwnuhnjxl\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "word": "\"cyj\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "word": "\"mdgobjihh\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "word": "\"tqadn\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "word": "\"jaqognlmyvx\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "word": "\"mppcymml\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "word": "\"qrjhn\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "word": "\"qihw\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "word": "\"qzvzlchacuklhickreojnwxjyzyagyypaxtgqfon\""
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "word": "\"cijzmz\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "word": "\"vmtlirmmf\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "word": "\"ytcpbwqv\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "word": "\"uiqhtr\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "word": "\"xdr\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "word": "\"qqbmctsqov\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "word": "\"rcpowbkqeeraxsjzyxgchbfbuydahojpncvqczna\""
+   },
+   "expected": "66"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "word": "\"vbebdjqewfdb\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "word": "\"cswdqmppcq\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "word": "\"vbwsp\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "word": "\"hplakv\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "word": "\"s\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "word": "\"uyhrul\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "word": "\"wofhofkiqjyzdsqgwfteolctjbhmdgskgptyfkof\""
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "word": "\"eoyrawpmwot\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "word": "\"aylwuokehhin\""
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "word": "\"abjlhosw\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "word": "\"dz\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "word": "\"ipbeicwlqkfy\""
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "word": "\"sebuqqpvnri\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "word": "\"mejgfxciprbipadrtphtshtqtffmihytngzgdsdo\""
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "word": "\"uokhqgsg\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "word": "\"uybo\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "word": "\"huch\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "word": "\"fhmneas\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "word": "\"xytesbl\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "word": "\"bptlxvcsrfc\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "word": "\"a\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "word": "\"ugvtsnbmvstx\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "word": "\"rtraqw\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "word": "\"jxdpzrvowldz\""
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "word": "\"lwcxgmuuzql\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "word": "\"xsmrrkzag\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "word": "\"stocqeeagx\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "word": "\"nrpddxxiwnsnvtmavdndjqtsbopfmephpdngjgwg\""
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "word": "\"eq\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "word": "\"sx\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "word": "\"oyzxeq\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "word": "\"nzz\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "word": "\"isz\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "word": "\"yniffkwau\""
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "word": "\"ekrwlvwraibqkvscojcpyxjybgmisaozemenagou\""
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "word": "\"hvwluoc\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "word": "\"yflyhyirpza\""
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "word": "\"ubjpcmdwmgf\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "word": "\"koch\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "word": "\"bqo\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "word": "\"chl\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "word": "\"xyswzrnabifrthetdzuprzlfboggnlhcpojthmem\""
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "word": "\"zhbo\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "word": "\"ugejb\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "word": "\"czz\""
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "word": "\"vfagqeoltmps\""
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "word": "\"lluhqc\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "word": "\"xzblekzvajiy\""
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "word": "\"xftsm\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "word": "\"l\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "word": "\"v\""
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "word": "\"bjosipqzwb\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "word": "\"jozwg\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "word": "\"yuijs\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "word": "\"dryaistenazlsievouwcszyvggomeltyczwcefqf\""
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "word": "\"tmptduk\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "word": "\"lqrje\""
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "word": "\"nq\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "word": "\"jl\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "word": "\"glcedcy\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "word": "\"canggk\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "word": "\"ogwvzwwnzmxopfnfddrtwyxeijydlobmivvgxfyg\""
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "word": "\"fiul\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "word": "\"vpyq\""
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "word": "\"aioyjwfk\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "word": "\"dcgzxkws\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "word": "\"phrgpnljimu\""
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "word": "\"iudxxlbilk\""
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "word": "\"wmnkzjtg\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "word": "\"xczcxyxyzvk\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "word": "\"ilszywhtmt\""
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "word": "\"dsojux\""
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "word": "\"gskchvbi\""
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "word": "\"ubqqeas\""
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "word": "\"fe\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "word": "\"kaqsnrwurx\""
+   },
+   "expected": "11"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\r\n    def minimum_pushes(self, word: str) -> int:\r\n        cnt = Counter(word)\r\n        ans = 0\r\n        for i, x in enumerate(sorted(cnt.values(), reverse=True)):\r\n            ans += (i // 8 + 1) * x\r\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\r\n    def minimum_pushes(self, word: str) -> int:\r\n        cnt = Counter(word)\r\n        ans = 0\r\n        for i, x in enumerate(sorted(cnt.values(), reverse=True)):\r\n            ans += (i // 8 + 1) * x\r\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    public int minimumPushes(String word) {\r\n        int[] cnt = new int[26];\r\n        for (int i = 0; i < word.length(); ++i) {\r\n            ++cnt[word.charAt(i) - 'a'];\r\n        }\r\n        Arrays.sort(cnt);\r\n        int ans = 0;\r\n        for (int i = 0; i < 26; ++i) {\r\n            ans += (i / 8 + 1) * cnt[26 - i - 1];\r\n        }\r\n        return ans;\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    int minimumPushes(string word) {\r\n        vector<int> cnt(26);\r\n        for (char& c : word) {\r\n            ++cnt[c - 'a'];\r\n        }\r\n        sort(cnt.rbegin(), cnt.rend());\r\n        int ans = 0;\r\n        for (int i = 0; i < 26; ++i) {\r\n            ans += (i / 8 + 1) * cnt[i];\r\n        }\r\n        return ans;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "func minimumPushes(word string) (ans int) {\r\n\tcnt := make([]int, 26)\r\n\tfor _, c := range word {\r\n\t\tcnt[c-'a']++\r\n\t}\r\n\tsort.Ints(cnt)\r\n\tfor i := 0; i < 26; i++ {\r\n\t\tans += (i/8 + 1) * cnt[26-i-1]\r\n\t}\r\n\treturn\r\n}"
+  },
+  "typescript": {
+   "solution": "function minimumPushes(word: string): number {\n    const cnt: number[] = Array(26).fill(0);\n    for (const c of word) {\n        ++cnt[c.charCodeAt(0) - 'a'.charCodeAt(0)];\n    }\n    cnt.sort((a, b) => b - a);\n    let ans = 0;\n    for (let i = 0; i < 26; ++i) {\n        ans += (((i / 8) | 0) + 1) * cnt[i];\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function minimumPushes(word) {\n    const cnt = Array(26).fill(0);\n    for (const c of word) {\n        ++cnt[c.charCodeAt(0) - 'a'.charCodeAt(0)];\n    }\n    cnt.sort((a, b) => b - a);\n    let ans = 0;\n    for (let i = 0; i < 26; ++i) {\n        ans += (((i / 8) | 0) + 1) * cnt[i];\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn minimum_pushes(word: String) -> i32 {\n        let mut cnt = [0i32; 26];\n        for b in word.bytes() {\n            cnt[(b - b'a') as usize] += 1;\n        }\n\n        cnt.sort_unstable_by(|a, b| b.cmp(a));\n\n        let mut ans = 0;\n        for (i, x) in cnt.iter().enumerate() {\n            ans += (i as i32 / 8 + 1) * x;\n        }\n        ans\n    }\n}"
+  },
+  "ruby": {
+   "solution": "def minimum_pushes(word)\n  cnt = Array.new(26, 0)\n\n  word.each_byte do |b|\n    cnt[b - 97] += 1\n  end\n\n  cnt.sort!\n  ans = 0\n\n  26.times do |i|\n    ans += (i / 8 + 1) * cnt[26 - i - 1]\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "int minimumPushes(char* word) {\n    int cnt[26] = {0};\n    for (int i = 0; word[i] != '\\0'; ++i) {\n        ++cnt[word[i] - 'a'];\n    }\n    for (int i = 0; i < 26; ++i) {\n        for (int j = i + 1; j < 26; ++j) {\n            if (cnt[j] > cnt[i]) {\n                int tmp = cnt[i];\n                cnt[i] = cnt[j];\n                cnt[j] = tmp;\n            }\n        }\n    }\n    int ans = 0;\n    for (int i = 0; i < 26; ++i) {\n        ans += (i / 8 + 1) * cnt[i];\n    }\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minimumPushes(word: String): Int {\n        val cnt = IntArray(26)\n        for (ch in word) {\n            cnt[ch - 'a']++\n        }\n        val counts = cnt.filter { it > 0 }.sortedDescending()\n        var ans = 0\n        for (i in counts.indices) {\n            ans += (i / 8 + 1) * counts[i]\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minimumPushes(word: String) -> Int {\n        var cnt = [Int](repeating: 0, count: 26)\n        for ch in word {\n            cnt[Int(ch.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        let sorted = cnt.sorted(by: >)\n        var ans = 0\n        for (i, x) in sorted.enumerated() {\n            ans += (i / 8 + 1) * x\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Hash Table",
+  "String",
+  "Counting",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-number-of-pushes-to-type-word-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= word.length <= 10^5",
+  "word consists of lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

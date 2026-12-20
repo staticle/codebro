@@ -1,0 +1,1486 @@
+{
+ "id": 1520,
+ "slug": "maximum-number-of-non-overlapping-substrings",
+ "title": "Maximum Number of Non-Overlapping Substrings",
+ "group": "leetcode",
+ "companies": [
+  "Amazon",
+  "Microsoft",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Given a string `s` of lowercase letters, you need to find the maximum number of **non-empty** substrings of `s` that meet the following conditions:\n\n1. The substrings do not overlap, that is for any two substrings `s[i..j]` and `s[x..y]`, either `j < x` or `i > y` is true.\n2. A substring that contains a certain character `c` must also contain all occurrences of `c`.\n\nFind *the maximum number of substrings that meet the above conditions*. If there are multiple solutions with the same number of substrings, *return the one with minimum total length.*It can be shown that there exists a unique solution of minimum total length.\n\nNotice that you can return the substrings in **any** order.\n\n**Constraints:**\n\n- `1 <= s.length <= 10^5`\n- `s` contains only lowercase English letters.",
+ "examples": [
+  {
+   "input": "s = \"adefaddaccc\"",
+   "output": "[\"e\",\"f\",\"ccc\"]",
+   "explanation": "The following are all the possible substrings that meet the conditions: [ \"adefaddaccc\" \"adefadda\", \"ef\", \"e\", \"f\", \"ccc\", ] If we choose the first string, we cannot choose anything else and we'd get only 1. If we choose \"adefadda\", we are left with \"ccc\" which is the only one that doesn't overlap, thus obtaining 2 substrings. Notice also, that it's not optimal to choose \"ef\" since it can be split into two. Therefore, the optimal way is to choose [\"e\",\"f\",\"ccc\"] which gives us 3 substrings. No other solution of the same number of substrings exist."
+  },
+  {
+   "input": "s = \"abbaccd\"",
+   "output": "[\"d\",\"bb\",\"cc\"]",
+   "explanation": "Notice that while the set of substrings [\"d\",\"abba\",\"cc\"] also has length 3, it's considered incorrect since it has larger total length."
+  }
+ ],
+ "functionName": "maxNumOfSubstrings",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "list[str]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"adefaddaccc\""
+   },
+   "expected": "[\"e\", \"f\", \"ccc\"]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"abbaccd\""
+   },
+   "expected": "[\"bb\", \"cc\", \"d\"]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"yecjvqfegtnankuogxhnvylnsgdkhwsvykvpxayp\""
+   },
+   "expected": "[\"c\", \"j\", \"q\", \"f\", \"t\", \"u\", \"o\", \"l\", \"d\", \"w\"]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"ymnqjxaxj\""
+   },
+   "expected": "[\"y\", \"m\", \"n\", \"q\", \"a\"]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"rms\""
+   },
+   "expected": "[\"r\", \"m\", \"s\"]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"pbwsoetlpbk\""
+   },
+   "expected": "[\"w\", \"s\", \"o\", \"e\", \"t\", \"l\", \"k\"]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"qtrybyi\""
+   },
+   "expected": "[\"q\", \"t\", \"r\", \"b\", \"i\"]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"hff\""
+   },
+   "expected": "[\"h\", \"ff\"]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"kikjyi\""
+   },
+   "expected": "[\"j\", \"y\"]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"k\""
+   },
+   "expected": "[\"k\"]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"nvqtdqfnp\""
+   },
+   "expected": "[\"v\", \"t\", \"d\", \"f\", \"p\"]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"tb\""
+   },
+   "expected": "[\"t\", \"b\"]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"kn\""
+   },
+   "expected": "[\"k\", \"n\"]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"jine\""
+   },
+   "expected": "[\"j\", \"i\", \"n\", \"e\"]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"byldqgoqgmip\""
+   },
+   "expected": "[\"b\", \"y\", \"l\", \"d\", \"o\", \"m\", \"i\", \"p\"]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"sygzxhwbkdcn\""
+   },
+   "expected": "[\"s\", \"y\", \"g\", \"z\", \"x\", \"h\", \"w\", \"b\", \"k\", \"d\", \"c\", \"n\"]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\"d\""
+   },
+   "expected": "[\"d\"]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"eusophbsn\""
+   },
+   "expected": "[\"e\", \"u\", \"o\", \"p\", \"h\", \"b\", \"n\"]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"wrwbx\""
+   },
+   "expected": "[\"r\", \"b\", \"x\"]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"tbafdpogev\""
+   },
+   "expected": "[\"t\", \"b\", \"a\", \"f\", \"d\", \"p\", \"o\", \"g\", \"e\", \"v\"]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"vt\""
+   },
+   "expected": "[\"v\", \"t\"]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"dzmtjfwbe\""
+   },
+   "expected": "[\"d\", \"z\", \"m\", \"t\", \"j\", \"f\", \"w\", \"b\", \"e\"]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"mzi\""
+   },
+   "expected": "[\"m\", \"z\", \"i\"]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\"rhaocounupjmkpajkrouoqtyysdekhgkugtmzmdr\""
+   },
+   "expected": "[\"c\", \"n\", \"q\", \"yy\", \"s\", \"e\", \"z\"]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"wdqljubn\""
+   },
+   "expected": "[\"w\", \"d\", \"q\", \"l\", \"j\", \"u\", \"b\", \"n\"]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"axhlwx\""
+   },
+   "expected": "[\"a\", \"h\", \"l\", \"w\"]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"a\""
+   },
+   "expected": "[\"a\"]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"b\""
+   },
+   "expected": "[\"b\"]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\"jokacb\""
+   },
+   "expected": "[\"j\", \"o\", \"k\", \"a\", \"c\", \"b\"]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"pfaxmpdwrls\""
+   },
+   "expected": "[\"f\", \"a\", \"x\", \"m\", \"d\", \"w\", \"r\", \"l\", \"s\"]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"t\""
+   },
+   "expected": "[\"t\"]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\"vdxqntbwp\""
+   },
+   "expected": "[\"v\", \"d\", \"x\", \"q\", \"n\", \"t\", \"b\", \"w\", \"p\"]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"tfbnpfypufg\""
+   },
+   "expected": "[\"t\", \"b\", \"n\", \"y\", \"u\", \"g\"]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"ssozmagae\""
+   },
+   "expected": "[\"ss\", \"o\", \"z\", \"m\", \"g\", \"e\"]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"qofefjfkagv\""
+   },
+   "expected": "[\"q\", \"o\", \"e\", \"j\", \"k\", \"a\", \"g\", \"v\"]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"knbdod\""
+   },
+   "expected": "[\"k\", \"n\", \"b\", \"o\"]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"uyfimkgcqus\""
+   },
+   "expected": "[\"y\", \"f\", \"i\", \"m\", \"k\", \"g\", \"c\", \"q\", \"s\"]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"lfzyuzpvsakdkagfmrzfwlcllvxrivugzkkiqhft\""
+   },
+   "expected": "[\"y\", \"p\", \"s\", \"d\", \"m\", \"w\", \"c\", \"x\", \"q\", \"h\", \"t\"]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "s": "\"x\""
+   },
+   "expected": "[\"x\"]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "s": "\"pb\""
+   },
+   "expected": "[\"p\", \"b\"]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "s": "\"dzbhtqrl\""
+   },
+   "expected": "[\"d\", \"z\", \"b\", \"h\", \"t\", \"q\", \"r\", \"l\"]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "s": "\"vmdmkvcyqvj\""
+   },
+   "expected": "[\"d\", \"k\", \"c\", \"y\", \"q\", \"j\"]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "s": "\"dtsieohdfa\""
+   },
+   "expected": "[\"t\", \"s\", \"i\", \"e\", \"o\", \"h\", \"f\", \"a\"]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "s": "\"edznoxb\""
+   },
+   "expected": "[\"e\", \"d\", \"z\", \"n\", \"o\", \"x\", \"b\"]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "s": "\"zmmqvgmdstgcbubiznryobfqdtmseefkqjyqubfp\""
+   },
+   "expected": "[\"v\", \"c\", \"i\", \"n\", \"r\", \"o\", \"ee\", \"k\", \"j\", \"p\"]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "s": "\"pdweifxzzrz\""
+   },
+   "expected": "[\"p\", \"d\", \"w\", \"e\", \"i\", \"f\", \"x\", \"r\"]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "s": "\"evhl\""
+   },
+   "expected": "[\"e\", \"v\", \"h\", \"l\"]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "s": "\"rsdqj\""
+   },
+   "expected": "[\"r\", \"s\", \"d\", \"q\", \"j\"]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "s": "\"ilvspy\""
+   },
+   "expected": "[\"i\", \"l\", \"v\", \"s\", \"p\", \"y\"]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "s": "\"btumy\""
+   },
+   "expected": "[\"b\", \"t\", \"u\", \"m\", \"y\"]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "s": "\"sxekno\""
+   },
+   "expected": "[\"s\", \"x\", \"e\", \"k\", \"n\", \"o\"]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "s": "\"egxjctyykihecoervnyhiqcugzhzzrvspptpzggx\""
+   },
+   "expected": "[\"j\", \"k\", \"o\", \"n\", \"q\", \"u\", \"s\"]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "s": "\"reniobo\""
+   },
+   "expected": "[\"r\", \"e\", \"n\", \"i\", \"b\"]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "s": "\"qwqapkacjj\""
+   },
+   "expected": "[\"w\", \"p\", \"k\", \"c\", \"jj\"]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "s": "\"rvudyryekw\""
+   },
+   "expected": "[\"v\", \"u\", \"d\", \"e\", \"k\", \"w\"]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "s": "\"zgaeevqeexvw\""
+   },
+   "expected": "[\"z\", \"g\", \"a\", \"q\", \"x\", \"w\"]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "s": "\"ung\""
+   },
+   "expected": "[\"u\", \"n\", \"g\"]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "s": "\"ueaqosmwink\""
+   },
+   "expected": "[\"u\", \"e\", \"a\", \"q\", \"o\", \"s\", \"m\", \"w\", \"i\", \"n\", \"k\"]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "s": "\"n\""
+   },
+   "expected": "[\"n\"]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "s": "\"staf\""
+   },
+   "expected": "[\"s\", \"t\", \"a\", \"f\"]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "s": "\"oabtinlrd\""
+   },
+   "expected": "[\"o\", \"a\", \"b\", \"t\", \"i\", \"n\", \"l\", \"r\", \"d\"]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "s": "\"zwiwhu\""
+   },
+   "expected": "[\"z\", \"i\", \"h\", \"u\"]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "s": "\"kr\""
+   },
+   "expected": "[\"k\", \"r\"]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "s": "\"klvtabwefhl\""
+   },
+   "expected": "[\"k\", \"v\", \"t\", \"a\", \"b\", \"w\", \"e\", \"f\", \"h\"]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "s": "\"ehhasqrzlulhoprayhvswztngwlcidhequuvsjvg\""
+   },
+   "expected": "[\"o\", \"p\", \"y\", \"t\", \"n\", \"c\", \"i\", \"d\", \"j\"]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "s": "\"hfl\""
+   },
+   "expected": "[\"h\", \"f\", \"l\"]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "s": "\"z\""
+   },
+   "expected": "[\"z\"]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "s": "\"nyazsihfsxn\""
+   },
+   "expected": "[\"y\", \"a\", \"z\", \"i\", \"h\", \"f\", \"x\"]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "s": "\"xgm\""
+   },
+   "expected": "[\"x\", \"g\", \"m\"]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "s": "\"ggzekbnog\""
+   },
+   "expected": "[\"z\", \"e\", \"k\", \"b\", \"n\", \"o\"]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "s": "\"bgrn\""
+   },
+   "expected": "[\"b\", \"g\", \"r\", \"n\"]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "s": "\"pozrsbnjauklxygnvdheqgrfespxrvmdtmoigawv\""
+   },
+   "expected": "[\"z\", \"b\", \"j\", \"u\", \"k\", \"l\", \"y\", \"h\", \"q\", \"f\", \"t\", \"i\", \"w\"]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "s": "\"fieuxojiejuj\""
+   },
+   "expected": "[\"f\", \"x\", \"o\"]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "s": "\"fbtvuis\""
+   },
+   "expected": "[\"f\", \"b\", \"t\", \"v\", \"u\", \"i\", \"s\"]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "s": "\"vg\""
+   },
+   "expected": "[\"v\", \"g\"]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "s": "\"dhqmjujyvr\""
+   },
+   "expected": "[\"d\", \"h\", \"q\", \"m\", \"u\", \"y\", \"v\", \"r\"]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "s": "\"fxtatuupucr\""
+   },
+   "expected": "[\"f\", \"x\", \"a\", \"p\", \"c\", \"r\"]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "s": "\"dayhxmx\""
+   },
+   "expected": "[\"d\", \"a\", \"y\", \"h\", \"m\"]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "s": "\"h\""
+   },
+   "expected": "[\"h\"]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "s": "\"ctddtlcyy\""
+   },
+   "expected": "[\"dd\", \"l\", \"yy\"]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "s": "\"mx\""
+   },
+   "expected": "[\"m\", \"x\"]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "s": "\"dztvxzbh\""
+   },
+   "expected": "[\"d\", \"t\", \"v\", \"x\", \"b\", \"h\"]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "s": "\"nir\""
+   },
+   "expected": "[\"n\", \"i\", \"r\"]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "s": "\"xdqxoug\""
+   },
+   "expected": "[\"d\", \"q\", \"o\", \"u\", \"g\"]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "s": "\"omyceaaimdih\""
+   },
+   "expected": "[\"o\", \"y\", \"c\", \"e\", \"aa\", \"d\", \"h\"]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "s": "\"yxovrmapdgpvffsccinrcqbmpgnvmqteynxujteo\""
+   },
+   "expected": "[\"a\", \"d\", \"ff\", \"s\", \"i\", \"b\", \"u\", \"j\"]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "s": "\"xey\""
+   },
+   "expected": "[\"x\", \"e\", \"y\"]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "s": "\"scjihm\""
+   },
+   "expected": "[\"s\", \"c\", \"j\", \"i\", \"h\", \"m\"]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "s": "\"xg\""
+   },
+   "expected": "[\"x\", \"g\"]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "s": "\"tiiuz\""
+   },
+   "expected": "[\"t\", \"ii\", \"u\", \"z\"]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "s": "\"quoqh\""
+   },
+   "expected": "[\"u\", \"o\", \"h\"]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "s": "\"id\""
+   },
+   "expected": "[\"i\", \"d\"]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "s": "\"jryxbunglfxnracnmsfwcpnedtujytrsyrvpnlft\""
+   },
+   "expected": "[\"b\", \"g\", \"a\", \"m\", \"w\", \"e\", \"d\", \"v\"]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "s": "\"c\""
+   },
+   "expected": "[\"c\"]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "s": "\"qwxlayvh\""
+   },
+   "expected": "[\"q\", \"w\", \"x\", \"l\", \"a\", \"y\", \"v\", \"h\"]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "s": "\"xibhbcqyvybx\""
+   },
+   "expected": "[\"i\", \"h\", \"c\", \"q\", \"v\"]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "s": "\"lpxwwx\""
+   },
+   "expected": "[\"l\", \"p\", \"ww\"]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "s": "\"frobqibqwcs\""
+   },
+   "expected": "[\"f\", \"r\", \"o\", \"i\", \"w\", \"c\", \"s\"]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "s": "\"zfrgxuwedez\""
+   },
+   "expected": "[\"f\", \"r\", \"g\", \"x\", \"u\", \"w\", \"d\"]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "s": "\"wppxz\""
+   },
+   "expected": "[\"w\", \"pp\", \"x\", \"z\"]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "s": "\"lbq\""
+   },
+   "expected": "[\"l\", \"b\", \"q\"]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "s": "\"zfvevklivpvv\""
+   },
+   "expected": "[\"z\", \"f\", \"e\", \"k\", \"l\", \"i\", \"p\"]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "s": "\"ymay\""
+   },
+   "expected": "[\"m\", \"a\"]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "s": "\"tal\""
+   },
+   "expected": "[\"t\", \"a\", \"l\"]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "s": "\"ltyorweceo\""
+   },
+   "expected": "[\"l\", \"t\", \"y\", \"r\", \"w\", \"c\"]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "s": "\"q\""
+   },
+   "expected": "[\"q\"]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "s": "\"gizzgyug\""
+   },
+   "expected": "[\"i\", \"zz\", \"y\", \"u\"]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "s": "\"spomwgpsuqki\""
+   },
+   "expected": "[\"o\", \"m\", \"w\", \"g\", \"u\", \"q\", \"k\", \"i\"]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "s": "\"yurmth\""
+   },
+   "expected": "[\"y\", \"u\", \"r\", \"m\", \"t\", \"h\"]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "s": "\"kogwhncdp\""
+   },
+   "expected": "[\"k\", \"o\", \"g\", \"w\", \"h\", \"n\", \"c\", \"d\", \"p\"]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "s": "\"pzjcnyxgmyzcnxnvxdcbydkqbxzmwaecgonrxmto\""
+   },
+   "expected": "[\"p\", \"j\", \"v\", \"k\", \"q\", \"w\", \"a\", \"e\", \"r\", \"t\"]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "s": "\"pkihap\""
+   },
+   "expected": "[\"k\", \"i\", \"h\", \"a\"]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "s": "\"dvxn\""
+   },
+   "expected": "[\"d\", \"v\", \"x\", \"n\"]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "s": "\"hcf\""
+   },
+   "expected": "[\"h\", \"c\", \"f\"]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "s": "\"ia\""
+   },
+   "expected": "[\"i\", \"a\"]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "s": "\"ig\""
+   },
+   "expected": "[\"i\", \"g\"]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "s": "\"lwcaaratyes\""
+   },
+   "expected": "[\"l\", \"w\", \"c\", \"r\", \"t\", \"y\", \"e\", \"s\"]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "s": "\"v\""
+   },
+   "expected": "[\"v\"]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "s": "\"giakvz\""
+   },
+   "expected": "[\"g\", \"i\", \"a\", \"k\", \"v\", \"z\"]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "s": "\"ppwbgjcj\""
+   },
+   "expected": "[\"pp\", \"w\", \"b\", \"g\", \"c\"]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "s": "\"gyqctolb\""
+   },
+   "expected": "[\"g\", \"y\", \"q\", \"c\", \"t\", \"o\", \"l\", \"b\"]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "s": "\"wuefvderf\""
+   },
+   "expected": "[\"w\", \"u\", \"v\", \"d\", \"r\"]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "s": "\"isrcfzifvs\""
+   },
+   "expected": "[\"r\", \"c\", \"z\", \"v\"]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "s": "\"uormsuoclw\""
+   },
+   "expected": "[\"r\", \"m\", \"s\", \"c\", \"l\", \"w\"]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "s": "\"fiawblrkgpibyocjpnpocjkcbedhsnrzvidcxmie\""
+   },
+   "expected": "[\"f\", \"a\", \"w\", \"l\", \"g\", \"y\", \"h\", \"s\", \"z\", \"v\", \"x\", \"m\"]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "s": "\"eemgiifdebeg\""
+   },
+   "expected": "[\"m\", \"ii\", \"f\", \"d\", \"b\"]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "s": "\"uuqdqwiko\""
+   },
+   "expected": "[\"uu\", \"d\", \"w\", \"i\", \"k\", \"o\"]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "s": "\"vjeqpnpdtc\""
+   },
+   "expected": "[\"v\", \"j\", \"e\", \"q\", \"n\", \"d\", \"t\", \"c\"]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "s": "\"orfzew\""
+   },
+   "expected": "[\"o\", \"r\", \"f\", \"z\", \"e\", \"w\"]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "s": "\"pnv\""
+   },
+   "expected": "[\"p\", \"n\", \"v\"]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "s": "\"byghpnetpqjgnmznpzooqaopxqtxneduugcpqpcg\""
+   },
+   "expected": "[\"b\", \"y\", \"h\", \"j\", \"m\", \"a\", \"d\", \"uu\"]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "s": "\"tubuvtulavzd\""
+   },
+   "expected": "[\"b\", \"l\", \"a\", \"z\", \"d\"]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "s": "\"rkebbvtvc\""
+   },
+   "expected": "[\"r\", \"k\", \"e\", \"bb\", \"t\", \"c\"]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "s": "\"heyxwvira\""
+   },
+   "expected": "[\"h\", \"e\", \"y\", \"x\", \"w\", \"v\", \"i\", \"r\", \"a\"]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "s": "\"dgexy\""
+   },
+   "expected": "[\"d\", \"g\", \"e\", \"x\", \"y\"]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "s": "\"lj\""
+   },
+   "expected": "[\"l\", \"j\"]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "s": "\"nwhx\""
+   },
+   "expected": "[\"n\", \"w\", \"h\", \"x\"]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "s": "\"iicvibylavwqubfvlvbhwlvrxmixedtxzgmorwsk\""
+   },
+   "expected": "[\"c\", \"y\", \"a\", \"q\", \"u\", \"f\", \"h\", \"e\", \"d\", \"t\", \"z\", \"g\", \"o\", \"s\", \"k\"]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "s": "\"zorjchk\""
+   },
+   "expected": "[\"z\", \"o\", \"r\", \"j\", \"c\", \"h\", \"k\"]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "s": "\"etsgwxudgvmk\""
+   },
+   "expected": "[\"e\", \"t\", \"s\", \"w\", \"x\", \"u\", \"d\", \"v\", \"m\", \"k\"]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "s": "\"ikw\""
+   },
+   "expected": "[\"i\", \"k\", \"w\"]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "s": "\"caki\""
+   },
+   "expected": "[\"c\", \"a\", \"k\", \"i\"]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "s": "\"yinpgdto\""
+   },
+   "expected": "[\"y\", \"i\", \"n\", \"p\", \"g\", \"d\", \"t\", \"o\"]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "s": "\"hv\""
+   },
+   "expected": "[\"h\", \"v\"]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "s": "\"yimnvrfubkgdpzdgbmkwfvtyaphliypbeamosiog\""
+   },
+   "expected": "[\"n\", \"r\", \"u\", \"z\", \"w\", \"t\", \"h\", \"l\", \"e\", \"s\"]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "s": "\"rugpelh\""
+   },
+   "expected": "[\"r\", \"u\", \"g\", \"p\", \"e\", \"l\", \"h\"]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "s": "\"zntjwqyrfvrb\""
+   },
+   "expected": "[\"z\", \"n\", \"t\", \"j\", \"w\", \"q\", \"y\", \"f\", \"v\", \"b\"]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "s": "\"rpwcxbxfd\""
+   },
+   "expected": "[\"r\", \"p\", \"w\", \"c\", \"b\", \"f\", \"d\"]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "s": "\"li\""
+   },
+   "expected": "[\"l\", \"i\"]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "s": "\"tyzerd\""
+   },
+   "expected": "[\"t\", \"y\", \"z\", \"e\", \"r\", \"d\"]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "s": "\"fzvqnglencf\""
+   },
+   "expected": "[\"z\", \"v\", \"q\", \"g\", \"l\", \"e\", \"c\"]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "s": "\"ymzlmroxouthmtyqxkbmkzwgcimgarqxdobajnbf\""
+   },
+   "expected": "[\"l\", \"u\", \"h\", \"w\", \"c\", \"i\", \"d\", \"j\", \"n\", \"f\"]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "s": "\"igleytelgf\""
+   },
+   "expected": "[\"i\", \"y\", \"t\", \"f\"]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "s": "\"maodjkz\""
+   },
+   "expected": "[\"m\", \"a\", \"o\", \"d\", \"j\", \"k\", \"z\"]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "s": "\"byi\""
+   },
+   "expected": "[\"b\", \"y\", \"i\"]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "s": "\"axsesjqy\""
+   },
+   "expected": "[\"a\", \"x\", \"e\", \"j\", \"q\", \"y\"]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "s": "\"bblvly\""
+   },
+   "expected": "[\"bb\", \"v\", \"y\"]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "s": "\"lvtzqfniw\""
+   },
+   "expected": "[\"l\", \"v\", \"t\", \"z\", \"q\", \"f\", \"n\", \"i\", \"w\"]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "s": "\"o\""
+   },
+   "expected": "[\"o\"]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "s": "\"xuhqmxvigmt\""
+   },
+   "expected": "[\"u\", \"h\", \"q\", \"v\", \"i\", \"g\", \"t\"]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "s": "\"xta\""
+   },
+   "expected": "[\"x\", \"t\", \"a\"]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "s": "\"tcasazdytw\""
+   },
+   "expected": "[\"c\", \"s\", \"z\", \"d\", \"y\", \"w\"]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "s": "\"sojr\""
+   },
+   "expected": "[\"s\", \"o\", \"j\", \"r\"]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "s": "\"tq\""
+   },
+   "expected": "[\"t\", \"q\"]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "s": "\"vxm\""
+   },
+   "expected": "[\"v\", \"x\", \"m\"]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "s": "\"llnvcdaziidunsgrgcluminciqwijgcarpvcafdk\""
+   },
+   "expected": "[\"z\", \"s\", \"m\", \"q\", \"w\", \"j\", \"p\", \"f\", \"k\"]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "s": "\"vrjxovnjwjiz\""
+   },
+   "expected": "[\"r\", \"x\", \"o\", \"n\", \"w\", \"i\", \"z\"]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "s": "\"u\""
+   },
+   "expected": "[\"u\"]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "s": "\"awergldbw\""
+   },
+   "expected": "[\"a\", \"e\", \"r\", \"g\", \"l\", \"d\", \"b\"]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "s": "\"byhcv\""
+   },
+   "expected": "[\"b\", \"y\", \"h\", \"c\", \"v\"]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "s": "\"hotngwdfrcc\""
+   },
+   "expected": "[\"h\", \"o\", \"t\", \"n\", \"g\", \"w\", \"d\", \"f\", \"r\", \"cc\"]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "s": "\"gohvqe\""
+   },
+   "expected": "[\"g\", \"o\", \"h\", \"v\", \"q\", \"e\"]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "s": "\"f\""
+   },
+   "expected": "[\"f\"]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "s": "\"jxikhsc\""
+   },
+   "expected": "[\"j\", \"x\", \"i\", \"k\", \"h\", \"s\", \"c\"]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "s": "\"ssibumhda\""
+   },
+   "expected": "[\"ss\", \"i\", \"b\", \"u\", \"m\", \"h\", \"d\", \"a\"]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "s": "\"muyawmsfnp\""
+   },
+   "expected": "[\"u\", \"y\", \"a\", \"w\", \"s\", \"f\", \"n\", \"p\"]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "s": "\"r\""
+   },
+   "expected": "[\"r\"]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "s": "\"qtlfzaajfpbu\""
+   },
+   "expected": "[\"q\", \"t\", \"l\", \"z\", \"aa\", \"j\", \"p\", \"b\", \"u\"]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "s": "\"yvsugmswz\""
+   },
+   "expected": "[\"y\", \"v\", \"u\", \"g\", \"m\", \"w\", \"z\"]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "s": "\"yilh\""
+   },
+   "expected": "[\"y\", \"i\", \"l\", \"h\"]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "s": "\"stzlrj\""
+   },
+   "expected": "[\"s\", \"t\", \"z\", \"l\", \"r\", \"j\"]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "s": "\"cvwgnbudeml\""
+   },
+   "expected": "[\"c\", \"v\", \"w\", \"g\", \"n\", \"b\", \"u\", \"d\", \"e\", \"m\", \"l\"]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "s": "\"ti\""
+   },
+   "expected": "[\"t\", \"i\"]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "s": "\"pvkrdgrriyweqskjwsvxdtipdopojzesdmghviuc\""
+   },
+   "expected": "[\"y\", \"q\", \"x\", \"t\", \"z\", \"m\", \"h\", \"u\", \"c\"]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "s": "\"sjnyguzlnmjg\""
+   },
+   "expected": "[\"s\", \"y\", \"u\", \"z\", \"l\", \"m\"]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "s": "\"egr\""
+   },
+   "expected": "[\"e\", \"g\", \"r\"]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "s": "\"rdk\""
+   },
+   "expected": "[\"r\", \"d\", \"k\"]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "s": "\"vapk\""
+   },
+   "expected": "[\"v\", \"a\", \"p\", \"k\"]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "s": "\"xdjylkqaoobn\""
+   },
+   "expected": "[\"x\", \"d\", \"j\", \"y\", \"l\", \"k\", \"q\", \"a\", \"oo\", \"b\", \"n\"]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "s": "\"mehwjnwjkgnrdzawzswblfusfqpoezztsddlrpld\""
+   },
+   "expected": "[\"m\", \"h\", \"k\", \"g\", \"a\", \"b\", \"u\", \"q\", \"o\", \"t\"]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "s": "\"ccgcihwpvkxd\""
+   },
+   "expected": "[\"g\", \"i\", \"h\", \"w\", \"p\", \"v\", \"k\", \"x\", \"d\"]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "s": "\"odpw\""
+   },
+   "expected": "[\"o\", \"d\", \"p\", \"w\"]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "s": "\"gkxd\""
+   },
+   "expected": "[\"g\", \"k\", \"x\", \"d\"]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "s": "\"l\""
+   },
+   "expected": "[\"l\"]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "s": "\"uxoerzooefx\""
+   },
+   "expected": "[\"u\", \"r\", \"z\", \"f\"]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "s": "\"kdkoenskmyqb\""
+   },
+   "expected": "[\"d\", \"o\", \"e\", \"n\", \"s\", \"m\", \"y\", \"q\", \"b\"]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "s": "\"ugzdzh\""
+   },
+   "expected": "[\"u\", \"g\", \"d\", \"h\"]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "s": "\"gdgirdcfibfe\""
+   },
+   "expected": "[\"r\", \"c\", \"b\", \"e\"]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "s": "\"m\""
+   },
+   "expected": "[\"m\"]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "s": "\"mkc\""
+   },
+   "expected": "[\"m\", \"k\", \"c\"]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_num_of_substrings(self, s: str) -> list[str]:\n        first, last = {}, {}\n        for i, c in enumerate(s):\n            if c not in first:\n                first[c] = i\n            last[c] = i\n        segs = []\n        for l in first.values():\n            r, i = last[s[l]], l\n            while i <= r:\n                if first[s[i]] < l:\n                    break\n                r = max(r, last[s[i]])\n                i += 1\n            if i > r:\n                segs.append((l, r))\n        segs.sort(key=lambda x: x[1])\n        ans, end = [], -1\n        for l, r in segs:\n            if l > end:\n                ans.append(s[l : r + 1])\n                end = r\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_num_of_substrings(self, s: str) -> list[str]:\n        first, last = {}, {}\n        for i, c in enumerate(s):\n            if c not in first:\n                first[c] = i\n            last[c] = i\n        segs = []\n        for l in first.values():\n            r, i = last[s[l]], l\n            while i <= r:\n                if first[s[i]] < l:\n                    break\n                r = max(r, last[s[i]])\n                i += 1\n            if i > r:\n                segs.append((l, r))\n        segs.sort(key=lambda x: x[1])\n        ans, end = [], -1\n        for l, r in segs:\n            if l > end:\n                ans.append(s[l : r + 1])\n                end = r\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxNumOfSubstrings($s) {\n    $n = strlen($s);\n    $first = array_fill(0, 26, -1);\n    $last = array_fill(0, 26, -1);\n\n    for ($i = 0; $i < $n; ++$i) {\n        $x = ord($s[$i]) - ord('a');\n        if ($first[$x] == -1) {\n            $first[$x] = $i;\n        }\n        $last[$x] = $i;\n    }\n\n    $segs = [];\n    for ($x = 0; $x < 26; ++$x) {\n        if ($first[$x] == -1) {\n            continue;\n        }\n\n        $l = $first[$x];\n        $r = $last[$x];\n        $i = $l;\n        for (; $i <= $r; ++$i) {\n            $y = ord($s[$i]) - ord('a');\n            if ($first[$y] < $l) {\n                break;\n            }\n            if ($last[$y] > $r) {\n                $r = $last[$y];\n            }\n        }\n\n        if ($i > $r) {\n            $segs[] = [$l, $r];\n        }\n    }\n\n    usort($segs, function($a, $b) {\n        return $a[1] - $b[1];\n    });\n\n    $ans = [];\n    $end = -1;\n    foreach ($segs as $seg) {\n        $l = $seg[0];\n        $r = $seg[1];\n        if ($l > $end) {\n            $ans[] = substr($s, $l, $r - $l + 1);\n            $end = $r;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<String> maxNumOfSubstrings(String s) {\n        int n = s.length();\n        int[] first = new int[26];\n        int[] last = new int[26];\n        Arrays.fill(first, -1);\n        for (int i = 0; i < n; ++i) {\n            int x = s.charAt(i) - 'a';\n            if (first[x] == -1) {\n                first[x] = i;\n            }\n            last[x] = i;\n        }\n        List<int[]> segs = new ArrayList<>();\n        for (int x = 0; x < 26; ++x) {\n            if (first[x] == -1) {\n                continue;\n            }\n            int l = first[x], r = last[x];\n            int i = l;\n            for (; i <= r; ++i) {\n                int y = s.charAt(i) - 'a';\n                if (first[y] < l) {\n                    break;\n                }\n                r = Math.max(r, last[y]);\n            }\n            if (i > r) {\n                segs.add(new int[] {l, r});\n            }\n        }\n        segs.sort((a, b) -> a[1] - b[1]);\n        List<String> ans = new ArrayList<>();\n        int end = -1;\n        for (int[] e : segs) {\n            int l = e[0], r = e[1];\n            if (l > end) {\n                ans.add(s.substring(l, r + 1));\n                end = r;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> maxNumOfSubstrings(string s) {\n        int n = s.size();\n        int first[26], last[26];\n        memset(first, -1, sizeof(first));\n        for (int i = 0; i < n; ++i) {\n            int x = s[i] - 'a';\n            if (first[x] == -1) {\n                first[x] = i;\n            }\n            last[x] = i;\n        }\n        vector<pair<int, int>> segs;\n        for (int x = 0; x < 26; ++x) {\n            if (first[x] == -1) {\n                continue;\n            }\n            int l = first[x], r = last[x];\n            int i = l;\n            for (; i <= r; ++i) {\n                int y = s[i] - 'a';\n                if (first[y] < l) {\n                    break;\n                }\n                r = max(r, last[y]);\n            }\n            if (i > r) {\n                segs.emplace_back(l, r);\n            }\n        }\n        sort(segs.begin(), segs.end(), [](const auto& a, const auto& b) {\n            return a.second < b.second;\n        });\n        vector<string> ans;\n        int end = -1;\n        for (auto [l, r] : segs) {\n            if (l > end) {\n                ans.emplace_back(s.substr(l, r - l + 1));\n                end = r;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxNumOfSubstrings(s string) (ans []string) {\n\tfirst := [26]int{}\n\tlast := [26]int{}\n\tfor i := range first {\n\t\tfirst[i] = -1\n\t}\n\tfor i := range s {\n\t\tx := int(s[i] - 'a')\n\t\tif first[x] == -1 {\n\t\t\tfirst[x] = i\n\t\t}\n\t\tlast[x] = i\n\t}\n\tvar segs [][2]int\n\tfor x, l := range first {\n\t\tif l == -1 {\n\t\t\tcontinue\n\t\t}\n\t\tr := last[x]\n\t\ti := l\n\t\tfor ; i <= r; i++ {\n\t\t\ty := int(s[i] - 'a')\n\t\t\tif first[y] < l {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tr = max(r, last[y])\n\t\t}\n\t\tif i > r {\n\t\t\tsegs = append(segs, [2]int{l, r})\n\t\t}\n\t}\n\tsort.Slice(segs, func(i, j int) bool { return segs[i][1] < segs[j][1] })\n\tend := -1\n\tfor _, e := range segs {\n\t\tl, r := e[0], e[1]\n\t\tif l > end {\n\t\t\tans = append(ans, s[l:r+1])\n\t\t\tend = r\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "javascript": {
+   "solution": "function maxNumOfSubstrings(s) {\n    const n = s.length;\n    const idx = (c) => c.charCodeAt(0) - 97;\n    const first = Array(26).fill(-1);\n    const last = Array(26).fill(0);\n    for (let i = 0; i < n; ++i) {\n        const x = idx(s[i]);\n        if (first[x] === -1) {\n            first[x] = i;\n        }\n        last[x] = i;\n    }\n    const segs = [];\n    for (let x = 0; x < 26; ++x) {\n        if (first[x] === -1) {\n            continue;\n        }\n        let l = first[x], r = last[x];\n        let i = l;\n        for (; i <= r; ++i) {\n            const y = idx(s[i]);\n            if (first[y] < l) {\n                break;\n            }\n            r = Math.max(r, last[y]);\n        }\n        if (i > r) {\n            segs.push([l, r]);\n        }\n    }\n    segs.sort((a, b) => a[1] - b[1]);\n    const ans = [];\n    let end = -1;\n    for (const [l, r] of segs) {\n        if (l > end) {\n            ans.push(s.slice(l, r + 1));\n            end = r;\n        }\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public IList<string> MaxNumOfSubstrings(string s) {\n        int n = s.Length;\n        int[] first = new int[26];\n        int[] last = new int[26];\n        Array.Fill(first, -1);\n        for (int i = 0; i < n; ++i) {\n            int x = s[i] - 'a';\n            if (first[x] == -1) {\n                first[x] = i;\n            }\n            last[x] = i;\n        }\n        List<int[]> segs = new List<int[]>();\n        for (int x = 0; x < 26; ++x) {\n            if (first[x] == -1) {\n                continue;\n            }\n            int l = first[x], r = last[x];\n            int i = l;\n            for (; i <= r; ++i) {\n                int y = s[i] - 'a';\n                if (first[y] < l) {\n                    break;\n                }\n                r = Math.Max(r, last[y]);\n            }\n            if (i > r) {\n                segs.Add(new int[] { l, r });\n            }\n        }\n        segs.Sort((a, b) => a[1] - b[1]);\n        IList<string> ans = new List<string>();\n        int end = -1;\n        foreach (var e in segs) {\n            int l = e[0], r = e[1];\n            if (l > end) {\n                ans.Add(s.Substring(l, r - l + 1));\n                end = r;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxNumOfSubstrings(s: String): List<String> {\n        val n = s.length\n        val first = IntArray(26) { -1 }\n        val last = IntArray(26) { -1 }\n        for (i in 0 until n) {\n            val x = s[i] - 'a'\n            if (first[x] == -1) {\n                first[x] = i\n            }\n            last[x] = i\n        }\n        val segs = mutableListOf<IntArray>()\n        for (x in 0 until 26) {\n            if (first[x] == -1) continue\n            var l = first[x]\n            var r = last[x]\n            var i = l\n            while (i <= r) {\n                val y = s[i] - 'a'\n                if (first[y] < l) break\n                r = maxOf(r, last[y])\n                i++\n            }\n            if (i > r) {\n                segs.add(intArrayOf(l, r))\n            }\n        }\n        segs.sortBy { it[1] }\n        val ans = mutableListOf<String>()\n        var end = -1\n        for (e in segs) {\n            val l = e[0]\n            val r = e[1]\n            if (l > end) {\n                ans.add(s.substring(l, r + 1))\n                end = r\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxNumOfSubstrings(s: String) -> [String] {\n        let chars = Array(s)\n        let n = chars.count\n        var first = [Int](repeating: -1, count: 26)\n        var last = [Int](repeating: -1, count: 26)\n        for i in 0..<n {\n            let x = Int(chars[i].asciiValue! - 97)\n            if first[x] == -1 {\n                first[x] = i\n            }\n            last[x] = i\n        }\n        var segs: [(Int, Int)] = []\n        for x in 0..<26 {\n            if first[x] == -1 { continue }\n            let l = first[x]\n            var r = last[x]\n            var i = l\n            while i <= r {\n                let y = Int(chars[i].asciiValue! - 97)\n                if first[y] < l {\n                    break\n                }\n                r = max(r, last[y])\n                i += 1\n            }\n            if i > r {\n                segs.append((l, r))\n            }\n        }\n        segs.sort { $0.1 < $1.1 }\n        var ans: [String] = []\n        var end = -1\n        for (l, r) in segs {\n            if l > end {\n                ans.append(String(chars[l...r]))\n                end = r\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function maxNumOfSubstrings(s: string): string[] {\n    const n = s.length;\n    const idx = (c: string) => c.charCodeAt(0) - 97;\n    const first = Array(26).fill(-1);\n    const last = Array(26).fill(0);\n    for (let i = 0; i < n; ++i) {\n        const x = idx(s[i]);\n        if (first[x] === -1) {\n            first[x] = i;\n        }\n        last[x] = i;\n    }\n    const segs: number[][] = [];\n    for (let x = 0; x < 26; ++x) {\n        if (first[x] === -1) {\n            continue;\n        }\n        let l = first[x],\n            r = last[x];\n        let i = l;\n        for (; i <= r; ++i) {\n            const y = idx(s[i]);\n            if (first[y] < l) {\n                break;\n            }\n            r = Math.max(r, last[y]);\n        }\n        if (i > r) {\n            segs.push([l, r]);\n        }\n    }\n    segs.sort((a, b) => a[1] - b[1]);\n    const ans: string[] = [];\n    let end = -1;\n    for (const [l, r] of segs) {\n        if (l > end) {\n            ans.push(s.slice(l, r + 1));\n            end = r;\n        }\n    }\n    return ans;\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Hash Table",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings",
+ "premium": false,
+ "constraints": [
+  "1 <= s.length <= 10^5",
+  "s contains only lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

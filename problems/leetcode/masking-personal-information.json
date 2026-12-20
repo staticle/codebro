@@ -1,0 +1,1458 @@
+{
+ "id": 831,
+ "slug": "masking-personal-information",
+ "title": "Masking Personal Information",
+ "group": "leetcode",
+ "companies": [
+  "X",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a personal information string `s`, representing either an **email address** or a ** phone number**. Return *the **masked** personal information using the below rules*.\n\n**Email address:**\n\nAn email address is:\n\n- A **name** consisting of ** at least** two uppercase and lowercase English letters, followed by\n- The `'@'` symbol, followed by\n- The **domain** consisting of uppercase and lowercase English letters with a dot `'.'` somewhere in the middle (not the first or last character).\n\nTo mask an email:\n\n- The uppercase letters in the **name** and ** domain** must be converted to lowercase letters.\n- The middle letters of the **name** (i.e., all but the first and last letters) must be replaced by 5 asterisks `\"*****\"`.\n\n**Phone number:**\n\nA phone number is formatted as follows:\n\n- The phone number contains 10-13 digits.\n- The last 10 digits make up the **local number**.\n- The remaining 0-3 digits, in the beginning, make up the **country code**.\n- **Separation characters** from the set `{'+', '-', '(', ')', ' '}` separate the above digits in some way.\n\nTo mask a phone number:\n\n- Remove all **separation characters**.\n- The masked phone number should have the form: - `\"***-***-XXXX\"` if the country code has 0 digits. - `\"+*-***-***-XXXX\"` if the country code has 1 digit. - `\"+**-***-***-XXXX\"` if the country code has 2 digits. - `\"+***-***-***-XXXX\"` if the country code has 3 digits.\n- `\"XXXX\"` is the last 4 digits of the **local number**.\n\n**Constraints:**\n\n- `s` is either a **valid** email or a phone number.\n- If `s` is an email: - `8 <= s.length <= 40` - `s` consists of uppercase and lowercase English letters and exactly one `'@'` symbol and `'.'` symbol.\n- `8 <= s.length <= 40`\n- `s` consists of uppercase and lowercase English letters and exactly one `'@'` symbol and `'.'` symbol.\n- If `s` is a phone number: - `10 <= s.length <= 20` - `s` consists of digits, spaces, and the symbols `'('`, `')'`, `'-'`, and `'+'`.\n- `10 <= s.length <= 20`\n- `s` consists of digits, spaces, and the symbols `'('`, `')'`, `'-'`, and `'+'`.",
+ "examples": [
+  {
+   "input": "s = \"LeetCode@LeetCode.com\"",
+   "output": "\"l*****e@leetcode.com\"",
+   "explanation": "s is an email address. The name and domain are converted to lowercase, and the middle of the name is replaced by 5 asterisks."
+  },
+  {
+   "input": "s = \"AB@qq.com\"",
+   "output": "\"a*****b@qq.com\"",
+   "explanation": "s is an email address. The name and domain are converted to lowercase, and the middle of the name is replaced by 5 asterisks. Note that even though \"ab\" is 2 characters, it still must have 5 asterisks in the middle."
+  },
+  {
+   "input": "s = \"1(234)567-890\"",
+   "output": "\"***-***-7890\"",
+   "explanation": "s is a phone number. There are 10 digits, so the local number is 10 digits and the country code is 0 digits. Thus, the resulting masked number is \"***-***-7890\"."
+  }
+ ],
+ "functionName": "maskPII",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"LeetCode@LeetCode.com\""
+   },
+   "expected": "\"l*****e@leetcode.com\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"AB@qq.com\""
+   },
+   "expected": "\"a*****b@qq.com\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"1(234)567-890\""
+   },
+   "expected": "\"***-***-7890\""
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\")-+-()-))()-(((+)(-)--++-)++-(-+++++)(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"()()--(--+()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"+--+)((-)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"--+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\")-(++)(--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"(---(()(-(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"(+))+-)-)+(-))+-)-)-)++()-+-()-++--)+--+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"()+)+))\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"(++-(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"()-)-))+))\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"-+-)-+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"-)+(--++(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\")++)-((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"++(+((-))+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"()()+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"((++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"-(++()())\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\")-+(+-)+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"(-+)(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"+--(-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"++)(-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"---(-(+)()+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\")+++))\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"+)()++(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"(+(+-++(-(((+())((+-+(+(++))(+((+++())((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\")-()+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"+(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"-+())+(+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"+)(()+-)+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"(++)-(-)))))-+(+((-))))+-)+(--+-(-++(-+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"+--)-((+())\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"))))\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "s": "\"((+((---)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "s": "\"+)((((+()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "s": "\"++(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "s": "\"-()))-(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "s": "\"((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "s": "\"+--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "s": "\"())(-(()+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "s": "\"-))()))(-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "s": "\"(-+-+((+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "s": "\"-((-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "s": "\"(-++)-+)--)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "s": "\"(-+-(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "s": "\")+-(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "s": "\"+(----(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "s": "\"+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "s": "\")+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "s": "\"(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "s": "\")((-)()+++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "s": "\")(++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "s": "\")--(+()----(-)+-++)+()+)-)++))+(++)(-(+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "s": "\"-(---\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "s": "\")-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "s": "\")+--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "s": "\"-)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "s": "\"++(((())-(-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "s": "\"(((()(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "s": "\"((()()))(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "s": "\"(+((()()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "s": "\"-+-(())()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "s": "\"++--))++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "s": "\"()+)(--+(---+))-((+-+))(()+++)+((+(-+)-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "s": "\"--+++--(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "s": "\"+--((+--++++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "s": "\"()(()(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "s": "\"-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "s": "\")-+--+(-+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "s": "\"(+((+-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "s": "\"+(+)-+-++((((--)-(-+)+)-(-(()(-++(-)-+++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "s": "\"--+((-))(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "s": "\"(+(()(-)+(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "s": "\"+)+)(())++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "s": "\"(-))((--()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "s": "\")))-((-+(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "s": "\"+()((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "s": "\"-+(++-))(-+)-+)+-(+(----()))++)((--))))(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "s": "\"-()++((+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "s": "\"))-()+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "s": "\"+--+)+()(-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "s": "\"+--(+))(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "s": "\"((-)(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "s": "\"-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "s": "\"))((-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "s": "\")((+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "s": "\"((+)))+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "s": "\"+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "s": "\"+)(++(-+()()-)(()+(-()--(+)--(-+)-)+(-++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "s": "\"(-(+()+(--)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "s": "\"++(-+)()+(-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "s": "\"(+--+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "s": "\"))-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "s": "\"((-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "s": "\"(+-((+)+)-)(-+)-(--()(())(((()+-)(-++-+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "s": "\"()((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "s": "\")--(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "s": "\"))+-((+)+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "s": "\"(+)-(++-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "s": "\"(+((-)-+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "s": "\"))-+(++(-(-+-(+()+)(+++)((()+)(-(++(+((-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "s": "\"-+))+-)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "s": "\"(++((--))++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "s": "\"))+(-+(+)(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "s": "\"-))(())(--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "s": "\"-)()))++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "s": "\"+-)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "s": "\"+--+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "s": "\"))+)))-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "s": "\"))--)(---++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "s": "\"()-+++(+(--+)))()+-((+)+-((()(((-+-+-++(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "s": "\"((--+))+-+--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "s": "\"--((-)()-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "s": "\"-())\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "s": "\"+)-(---(+-)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "s": "\"+(-+)--))-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "s": "\"--()++-++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "s": "\"))-+)-)-)+(+-)-)----(-)))+++))--(()(+)+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "s": "\")(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "s": "\"--(-(+()--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "s": "\")+))()+))+--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "s": "\"))()(+-(+--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "s": "\")((-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "s": "\"((-+)+)++(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "s": "\")--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "s": "\")(+-)+-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "s": "\"))+)))()--(-)+--()()+-)++-(+++)(+(+--()(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "s": "\"---+)---+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "s": "\"))(((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "s": "\"))())())(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "s": "\")+(-()))++((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "s": "\")-(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "s": "\"())(-++(-)-++--+))((-)-))++()+(+(--)-))+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "s": "\"()-)(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "s": "\"-)(--(-+-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "s": "\")(-+())-(-(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "s": "\")++++-((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "s": "\"((-)---\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "s": "\")-+-)--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "s": "\")+)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "s": "\")(()()++-(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "s": "\"++-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "s": "\"++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "s": "\"((()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "s": "\"+)-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "s": "\"-(+(++-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "s": "\"+)+)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "s": "\"(-)-)-)((+((-)++---(-)(())+()-)-(-))-+-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "s": "\")\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "s": "\"-)--+--(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "s": "\"++-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "s": "\"(-+()+(-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "s": "\"----\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "s": "\"(-+(-((-(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "s": "\"+---++-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "s": "\")+--)(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "s": "\"(--()++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "s": "\"+(+-++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "s": "\"+-)())())-+((-+()+))-()))+)+-(+--(-()+++\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "s": "\")(-)())-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "s": "\")-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "s": "\"+))+-+-+)(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "s": "\"((((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "s": "\"++++-()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "s": "\")--(-(-(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "s": "\")()+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "s": "\")-)()+))--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "s": "\"-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "s": "\"(--+)-)(+()-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "s": "\"+++))+(+)-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "s": "\"(((+()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "s": "\"(-+-)-+(((-(-+)++((-)-()))+-)-))))+(++-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "s": "\")+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "s": "\")(((--+-((-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "s": "\"((+(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "s": "\"--\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "s": "\"-+(--)++)-))()+)-)(-+(((+(-+(-))((-+)+(-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "s": "\"-(-(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "s": "\")+--)+)-(+-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "s": "\")+))(-(((((+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "s": "\"(++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "s": "\"+)+-)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "s": "\"-())-\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "s": "\"-+)+++(+-(--+-))+(+)()+--)-)(++()(-(-)))\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "s": "\"+(++)\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "s": "\"-)-(-((\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "s": "\"((+(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "s": "\"))(+-+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "s": "\")(--()+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "s": "\"+-))(\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "s": "\"+)++--(+)()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "s": "\"(+)(+\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "s": "\"-(-()\""
+   },
+   "expected": "\"+-***-***-\""
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "s": "\")-)+())-+-(+((+)-+)(+(((-)-+---+++-+-++)\""
+   },
+   "expected": "\"+-***-***-\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def mask_pii(self, s: str) -> str:\n        if s[0].isalpha():\n            s = s.lower()\n            return s[0] + '*****' + s[s.find('@') - 1 :]\n        s = ''.join(c for c in s if c.isdigit())\n        cnt = len(s) - 10\n        suf = '***-***-' + s[-4:]\n        return suf if cnt == 0 else f'+{\"*\" * cnt}-{suf}'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def mask_pii(self, s: str) -> str:\n        if s[0].isalpha():\n            s = s.lower()\n            return s[0] + '*****' + s[s.find('@') - 1 :]\n        s = ''.join(c for c in s if c.isdigit())\n        cnt = len(s) - 10\n        suf = '***-***-' + s[-4:]\n        return suf if cnt == 0 else f'+{\"*\" * cnt}-{suf}'"
+  }
+ },
+ "tags": [
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/masking-personal-information",
+ "premium": false,
+ "constraints": [
+  "s is either a **valid** email or a phone number.",
+  "If s is an email: - 8 <= s.length <= 40 - s consists of uppercase and lowercase English letters and exactly one '@' symbol and '.' symbol.",
+  "8 <= s.length <= 40",
+  "s consists of uppercase and lowercase English letters and exactly one '@' symbol and '.' symbol.",
+  "If s is a phone number: - 10 <= s.length <= 20 - s consists of digits, spaces, and the symbols '(', ')', '-', and '+'.",
+  "10 <= s.length <= 20",
+  "s consists of digits, spaces, and the symbols '(', ')', '-', and '+'."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

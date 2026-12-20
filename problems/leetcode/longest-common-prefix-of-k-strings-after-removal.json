@@ -1,0 +1,1683 @@
+{
+ "id": 3485,
+ "slug": "longest-common-prefix-of-k-strings-after-removal",
+ "title": "Longest Common Prefix of K Strings After Removal",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "You are given an array of strings `words` and an integer `k`.\n\nFor each index `i` in the range `[0, words.length - 1]`, find the **length** of the ** longest common prefix** among any `k` strings (selected at ** distinct indices**) from the remaining array after removing the `i^th` element.\n\nReturn an array `answer`, where `answer[i]` is the answer for `i^th` element. If removing the `i^th` element leaves the array with fewer than `k` strings, `answer[i]` is 0.\n\n**Constraints:**\n\n- `1 <= k <= words.length <= 10^5`\n- `1 <= words[i].length <= 10^4`\n- `words[i]` consists of lowercase English letters.\n- The sum of `words[i].length` is smaller than or equal `10^5`.",
+ "examples": [
+  {
+   "input": "words = [\"jump\",\"run\",\"run\",\"jump\",\"run\"], k = 2",
+   "output": "[3,4,4,3,4]",
+   "explanation": "Removing index 0 (\"jump\"): words becomes: [\"run\", \"run\", \"jump\", \"run\"]. \"run\" occurs 3 times. Choosing any two gives the longest common prefix \"run\" (length 3). Removing index 1 (\"run\"): words becomes: [\"jump\", \"run\", \"jump\", \"run\"]. \"jump\" occurs twice. Choosing these two gives the longest common prefix \"jump\" (length 4). Removing index 2 (\"run\"): words becomes: [\"jump\", \"run\", \"jump\", \"run\"]. \"jump\" occurs twice. Choosing these two gives the longest common prefix \"jump\" (length 4). Removing index 3 (\"jump\"): words becomes: [\"jump\", \"run\", \"run\", \"run\"]. \"run\" occurs 3 times. Choosing any two gives the longest common prefix \"run\" (length 3). Removing index 4 (\"run\"): words becomes: [\"jump\", \"run\", \"run\", \"jump\"]. \"jump\" occurs twice. Choosing these two gives the longest common prefix \"jump\" (length 4)."
+  },
+  {
+   "input": "words = [\"dog\",\"racer\",\"car\"], k = 2",
+   "output": "[0,0,0]",
+   "explanation": "Removing any index results in an answer of 0."
+  }
+ ],
+ "functionName": "longestCommonPrefix",
+ "params": [
+  {
+   "name": "words",
+   "type": "List[str]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "words": "[\"jump\",\"run\",\"run\",\"jump\",\"run\"]",
+    "k": "2"
+   },
+   "expected": "[3, 4, 4, 3, 4]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "words": "[\"dog\",\"racer\",\"car\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "words": "[\"aydvallmkvdxviqmrlxo\",\"dtnrnztxhjrengvaqycq\",\"y\",\"qofwhlpzlymsyhdiunzx\",\"qdezdtogzyjapmvfnhiw\",\"cacoxagysplaicjfpeae\",\"m\",\"kpscmxlqnlyunxommwyl\",\"n\",\"z\",\"h\",\"dhxikqfdtqzlpkedxgdn\",\"eqwalsgwrkxkxiknwxpi\",\"l\",\"h\",\"w\",\"a\",\"keuxzcethllbqaiwoxuv\",\"b\",\"dcyhkravwqwccczrlnpj\",\"dusuymkjkekvxvmedxez\",\"r\",\"j\",\"i\",\"u\",\"qwkubienlsprebwoqkdz\",\"uvxeddluybxbxiesafyf\",\"f\",\"wiownqseohtlxgwyvczr\",\"e\",\"f\",\"ltbycikrrskbdmreiwwz\",\"okksujcnjnbppjoqstzb\",\"sovuiybtuaxwwlbycyvp\",\"uhdhlvsrzeinnqexggro\",\"qstbkkonjyzapesepgtu\",\"f\",\"g\",\"hxcidrrkclemcaiwfhyv\",\"p\",\"zyeyleiqodaganoezuwi\",\"z\",\"h\",\"f\",\"h\",\"xjjdzmxiqkdocvgqpaja\",\"kewubwujhhxbdwbomapt\",\"rqnwhqxsssghlyocfrds\",\"b\",\"s\",\"thmcfqmbjufeqfsryfla\",\"e\",\"a\",\"q\",\"d\",\"qsnargqhbqwunxmjexuc\",\"jtiolkuxzqppjwsfgnyp\",\"kfdzaixehdvyyrspbngc\",\"u\",\"bqdsokkcayhdyieqxvzc\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "words": "[\"dowz\",\"tgyoshrnfeyw\",\"qtazftyqvowa\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "words": "[\"irs\",\"yckxp\",\"qbks\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "words": "[\"cbqquqzsrlle\",\"etih\",\"upvhkb\",\"xgzi\",\"drafqcrgye\",\"lpzyo\",\"diglsvcm\",\"zcrxvlftpsyx\",\"wmoblgvzmp\",\"hmkzxbul\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "words": "[\"ccwc\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "words": "[\"ejadhgczxrky\",\"ubbtrx\",\"luirehmisylk\",\"faryhxjkdhz\",\"akwtnaed\",\"pafyditvn\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "words": "[\"p\",\"wdeaprvu\",\"ukjsuyaj\",\"cobwhhxcfyh\",\"eyy\",\"wpgtt\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "words": "[\"l\",\"inuqnhlgboitimoonicq\",\"kquffccxqsmnabuyjtrl\",\"ssvtkqyawdlnfgfcrjtt\",\"aidihddrzwqmxjkqgufa\",\"gmowcpeswfkvvmmefspd\",\"jfgblbwqczydmthddfdo\",\"p\",\"kznwtmshcusmelmqyzcb\",\"covatslrfyrswfbwfnaa\",\"okqhjiuabufmfiwxbojy\",\"xnmtsozadmfwcpkxxaoe\",\"cdhblrvzfowisqzvmrpu\",\"plpavomxaztogiekxhzy\",\"m\",\"o\",\"negndjaralvffpsefeke\",\"jqrkzaqxohlnsbkbfouj\",\"a\",\"ltpmhytejcxhicamwphk\",\"yixjbkgccnesutwiomgw\",\"kzxmwjuacwdlgkizwjro\",\"lgqcamfkpvnbotqygbhd\",\"flnxbwyvcjuzbchxztjb\",\"fdomdhfoagjxncztdcaa\",\"g\",\"mlbwiaxviqkojjimdpru\",\"ycclxncxixmrdnhftgrj\",\"z\",\"ildnewuycxzkavlopshx\",\"k\",\"o\",\"u\",\"ttktysrykmewbkxpnhrb\",\"u\",\"f\",\"yqrbjrzwxnwerzrzmljr\",\"iolrnorocbjrqojsjjas\",\"h\",\"z\",\"chtqxlfxdgytuhelccgs\",\"xasbgjfneuohqwwquzya\",\"nusjsynsfcigzasdynko\",\"l\",\"o\",\"poeeoueobtodxqnatpgx\",\"k\",\"a\",\"fevevqtvusxkdlqhmnms\",\"a\",\"e\",\"nvrcnugaifphfgiqsdso\",\"nesieieeewogcyxlyjlv\",\"acxvmfnlbncrnacbawrm\",\"n\",\"l\",\"tqxodasxqnhhgszwoxuv\",\"korphkstcwlfjjtynnfw\",\"wesyasfglitykiakmvjy\",\"caljeujoqawrrcojtbpr\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "words": "[\"res\",\"k\",\"h\",\"wjfsy\",\"ztbvwlh\",\"fjryzlp\",\"fmlkjboue\",\"nueup\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "words": "[\"wyelk\",\"ztkmivnnnvo\",\"ogghijwpnr\",\"bqxtjzsdhi\",\"qkdiuaxwj\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "words": "[\"izzj\",\"jmwaidii\"]",
+    "k": "1"
+   },
+   "expected": "[8, 4]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "words": "[\"cyksu\",\"hbqrjhjiz\",\"zfwgblxkvuy\",\"ro\",\"tytkkl\",\"yhyrc\",\"flzfpvdemw\",\"gnxnta\",\"yqiyjale\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 0, 1, 1, 0]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "words": "[\"xzhaqwyik\",\"rh\",\"nlcgygh\",\"cpankkqv\",\"hfyydod\",\"gsxxvdqe\"]",
+    "k": "1"
+   },
+   "expected": "[8, 9, 9, 9, 9, 9]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "words": "[\"oaz\",\"vmkisjxu\",\"n\",\"ljuiaiavp\",\"ujhsqbgib\",\"ytqdtjmll\",\"cxglarjkvlmi\",\"ixfc\",\"aqwkclp\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "words": "[\"r\",\"b\",\"g\",\"odnlpznnbaiusualyssc\",\"joopznjfrdqiifojrucz\",\"s\",\"r\",\"n\",\"ktggovkwbvmkoaecyzak\",\"w\",\"g\",\"c\",\"d\",\"dwiknuydmtrgjffotiwc\",\"m\",\"d\",\"r\",\"s\",\"hyhbnicsmibgtbpifoqy\",\"o\",\"kyanpaieyvuseckairho\",\"d\",\"g\",\"yvwrohxrstueluqikrrr\",\"k\",\"pjelgnztfgxascczlupj\",\"wjxwrnuqitusgkomptzt\",\"ahnjpkexnakhxkjcxdqk\",\"warpltidwvrkabuuokvq\",\"nctqbikurmtrdeowlsfy\",\"d\",\"ocltoliztttlwmhzndzx\",\"seyyuqcveuopasuflbpc\",\"e\",\"y\",\"w\",\"zgukfhifiilnhvsmbrhq\",\"o\",\"e\",\"l\",\"a\",\"fbtsnperpqhetiyzudue\",\"n\",\"swgymiihubrpovxorsam\",\"m\",\"zgfsccvddnbfymbhjztf\",\"xmanswtvoihhmktuzjhe\",\"h\",\"tyxtigiynloagsgflnto\",\"c\",\"w\",\"c\",\"b\",\"h\",\"o\",\"gaynyxltwuupyyedxcoj\",\"z\",\"ajhgpgnepeqsxeyusess\",\"v\",\"h\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "words": "[\"mhnzbsxr\",\"tnh\",\"ejzwedlaccfe\",\"jcdfbmymgoc\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "words": "[\"tnavnje\",\"vyjkpylzvy\",\"nt\",\"jmlumup\",\"qxbgg\",\"by\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "words": "[\"kp\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "words": "[\"benquhlpjq\",\"apvca\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "words": "[\"knngqovjtf\",\"waqyllfhaq\",\"mtrhylnz\",\"azozondcp\",\"qmgx\",\"bckoy\",\"cipubpqqiw\",\"xuficgmyxh\",\"cycx\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "words": "[\"ewdine\",\"n\",\"injjzprnmtdc\",\"jdgoed\",\"sx\",\"tkwi\",\"nog\"]",
+    "k": "2"
+   },
+   "expected": "[1, 0, 1, 1, 1, 1, 0]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "words": "[\"aucttfxxjhzvcovlpvmz\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "words": "[\"hvlgx\",\"yxrv\",\"rhtpy\",\"kfxk\",\"ukzlsiv\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "words": "[\"qggznpegccdy\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "words": "[\"vknsvxpdenow\",\"gg\",\"lznvqmetoy\",\"eel\",\"jqwprupbkfoo\",\"aesyiww\",\"jwvyw\",\"g\",\"lbyo\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "words": "[\"gchnpleoo\",\"w\",\"ufukgmq\",\"rs\",\"rkkcfoewrmf\",\"wbbvynb\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "words": "[\"cqtu\",\"kork\",\"qjddo\"]",
+    "k": "1"
+   },
+   "expected": "[5, 5, 4]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "words": "[\"w\",\"dob\",\"brkdhoqsr\",\"a\",\"rseu\",\"lzt\",\"fgyeosf\",\"idztssz\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "words": "[\"z\",\"c\",\"drfaljssinjwlbtkstjn\",\"iqqcuxxtmtyspycwanvf\",\"n\",\"bwpxfrnnbdlrwzsjewoq\",\"oazmsectdcdmipzimrec\",\"dkhdidonkmffvhzecztv\",\"mzmvaokvhnuiefsolkai\",\"hqekblczjqueiqydewwj\",\"k\",\"q\",\"c\",\"kxavhlzuhwgcdkxpsmfg\",\"e\",\"trlswqhbaomeefaqddmv\",\"tejqvjealsipymfemzqf\",\"lhdckyvndunvhfbprsth\",\"e\",\"stgbhefaofvjzoqucsvd\",\"hlqbofwxyvgflluykbwf\",\"k\",\"v\",\"xzumiozceejdxiwqvswf\",\"r\",\"rqhwmyldwsfaabkgozlk\",\"dpbndparnloujcgwedqx\",\"k\",\"ghvnqojugvlrsxatttxm\",\"e\",\"gftlbsschrvpgcuowkhr\",\"hcagutbzgrwouhwfmmeq\",\"afyuebodgjfuowvgtbmr\",\"ntatbojjluuubeachspc\",\"a\",\"xkwnkqehumfgzfkghaky\",\"ifynraodiloqagittuox\",\"bejigggrotoawnndmany\",\"iqansuhgzbzsxsiqbsnk\",\"kttexmnbvdomzvghmtlk\",\"amxefkzwtqxgmyvbizzz\",\"yowohzowzmznolldgdcp\",\"yokaaxxinxktfksvcdnb\",\"w\",\"wlwhkggymzhivnhiabpr\",\"x\",\"x\",\"appfghxfzynnwolikctz\",\"s\",\"b\",\"wlngttcsyyikwfjolttv\",\"s\",\"ylyrfhmnjcvadujklnjd\",\"r\",\"xqbczbvvsvoglrzlofys\",\"w\",\"j\",\"jhadvgibpnesqexwrhoy\",\"ncgfsvbtjejnbltuwypb\",\"sohelwniqsfjjyypaxqr\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "words": "[\"jehmfws\",\"wsur\",\"yiif\",\"fdnisx\",\"pwgezvdp\",\"vrbtvwnnleu\",\"efvh\",\"wuwk\",\"zmccdsxstcr\",\"jrqdalp\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "words": "[\"fvuams\",\"tjicdyi\"]",
+    "k": "1"
+   },
+   "expected": "[7, 6]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "words": "[\"vcxcwb\",\"uytuwyqrlsy\",\"oeyjmzzohttx\",\"lvhymmxbp\",\"iadjnosyug\",\"jrwuavkxhs\",\"hhugdngf\",\"bs\",\"gwinwzzou\",\"iwthgwydsxr\",\"g\",\"imuwofb\"]",
+    "k": "12"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "words": "[\"hphszvguwjcn\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "words": "[\"tvpwhlnxdmy\",\"l\",\"mhekfoyzik\",\"ghs\",\"xzc\",\"drzocwc\",\"vedqyoarhlx\",\"phzlx\",\"bbjtvqoquv\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "words": "[\"lgiciquijz\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "words": "[\"z\",\"qeuhvvmsjpwdapvpyhab\",\"u\",\"rgcsnmmcmntjxwxfopha\",\"sqxojshqjqajnezybjrd\",\"c\",\"pckrpapqxevpakwrfcgj\",\"a\",\"z\",\"ejdiejvygkzfqcppbuhd\",\"c\",\"spdakvpqzjsklpbtbfnr\",\"wyyrgaigpbtcgxlqeniz\",\"lucujfizpxacuizumsoy\",\"fhggsojbxgdlvwfzjica\",\"r\",\"aiadmmkxwfdfitwfqlak\",\"shrefgtxjqbuvknwudng\",\"w\",\"v\",\"q\",\"q\",\"nkunwtcuusykkueosonl\",\"wjjamdcbwrkjrahnfjhz\",\"k\",\"a\",\"kzdxzvlqbmmxkhzdtpjm\",\"jyjmnaxzuzmgoyzfirsi\",\"ayoiowqdrebdlmeeatly\",\"h\",\"blmbhnayrruifzersbvv\",\"rpxepwitutkbesyixhco\",\"xsmlvgchekeewjicjibe\",\"ntveoojtwvuktebfroni\",\"u\",\"q\",\"w\",\"tvicrxvrqumenmzniusy\",\"z\",\"d\",\"roummkifmbqruvddmogg\",\"m\",\"j\",\"kapsnjwoaznqctmhlavr\",\"j\",\"iuctfhtcyvkcvsfgnnpa\",\"azpgusgxwnzqcxdektbt\",\"invtbxylkwhxvwdtllfc\",\"e\",\"n\",\"f\",\"h\",\"d\",\"smywufozxlcmvhpluzah\",\"p\",\"q\",\"u\",\"z\",\"utmkxgtztvtycobazyaf\",\"q\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "words": "[\"rldvjzz\",\"ahtzaltazo\",\"uyaepjcj\",\"q\",\"oqmwtcya\",\"rfssbgjlt\",\"um\",\"tvecpbdtnhz\",\"wuugo\",\"t\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "words": "[\"r\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "words": "[\"ew\",\"nmubbuv\",\"cxaqdkoe\",\"wfuiybjnm\",\"jrakgw\",\"ny\",\"dlnkckacp\",\"nlcxvi\",\"nwxutjsmkk\",\"ycsh\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "words": "[\"qhcfke\",\"abalhlyow\",\"myovmskr\",\"rjofezy\",\"hfgk\",\"tobxjmbytszp\",\"sifg\",\"p\",\"hzy\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "words": "[\"zo\",\"vesogc\",\"vhemtlmgxwz\"]",
+    "k": "1"
+   },
+   "expected": "[11, 11, 6]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "words": "[\"yq\",\"c\",\"xnqbg\",\"smkuy\",\"ygki\",\"amqpijr\",\"dmax\",\"jh\",\"ngyfixi\",\"eongjmm\"]",
+    "k": "10"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "words": "[\"tgalzgatuwmeugnmepnm\",\"p\",\"mggwkgshfdemxttwfivj\",\"l\",\"w\",\"g\",\"gvmuxrdadgyvwmdaygaj\",\"n\",\"mgqeqxbsqsvitrwnjcky\",\"t\",\"jjtjgmqhxfvektnlmimx\",\"z\",\"x\",\"kkcigboukatzbecxemal\",\"mtzmkumommfykmvvldfc\",\"b\",\"l\",\"jkgmgflklsvwpjvsvowr\",\"tsitqcdvozvmzzsqxpsl\",\"dbzpmgvjmoubzexbjnad\",\"kfpfymkjlivcejzswmca\",\"f\",\"v\",\"j\",\"wgkbacumfulgbyzjgphp\",\"ldfthrvxdoosfuwwvbxt\",\"q\",\"i\",\"f\",\"wggsieulwvnnutxjnonv\",\"o\",\"uqwwmjrbnsomannyznrk\",\"rvcxtgmjqijgthbqvveh\",\"hsniwlybjrolqkvdrjdv\",\"k\",\"krsqdlwqxiemsrpttwjw\",\"f\",\"o\",\"b\",\"ehbljsfwuizzycfeczjl\",\"wcfgwjbidojqfzjbohgr\",\"h\",\"v\",\"sypqvyybkjuxmvzgedee\",\"u\",\"otzmaaigbxbkvjbuqlii\",\"wlajlpgxjaksmenflrxi\",\"dpabqmpkhskgebmlkxhi\",\"z\",\"f\",\"r\",\"t\",\"q\",\"x\",\"g\",\"p\",\"nlgebhyorzdqdrpiqulw\",\"i\",\"h\",\"o\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "words": "[\"krkxso\",\"esqfkhcczbun\",\"qcti\",\"voobjmhevnwm\",\"jvffaqyllxk\",\"ksgqazsqhwn\",\"dlfjuggu\",\"vbbkwkr\",\"mcbxkjhwtomo\",\"rrkogrqho\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "words": "[\"prelt\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "words": "[\"ugruval\",\"ufbqtyyqrads\",\"hhrp\",\"tvmum\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "words": "[\"spnfpehtq\",\"w\",\"ryzcg\",\"rpllxzridhqn\",\"vowlx\",\"vrlawowtjchf\",\"eiytca\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "words": "[\"joy\",\"kadvoa\",\"aaagowmuavwg\",\"gjqecru\",\"cgkxe\",\"za\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "words": "[\"wpwqt\",\"nump\",\"lyzamabpnf\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "words": "[\"oacxqtqffmukkhjxdgjk\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "words": "[\"bkvpirwfk\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "words": "[\"qyijazfbhfg\",\"u\",\"rqvbmo\",\"ooebwcjv\",\"dsga\",\"iwvnkxy\",\"rrf\",\"vilfngw\",\"yqbfdpekzuzg\",\"fplalla\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "words": "[\"d\",\"sigasen\",\"uxljrfxawmzd\",\"oevkzwe\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "words": "[\"y\",\"q\",\"rvqpasisfnmz\",\"furhqchq\",\"qrheklvrle\",\"tb\",\"daevhj\",\"wjwtwzpkz\",\"tcrx\",\"crpunxblrtz\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "words": "[\"xplphktl\",\"wimvnmovxpl\",\"lfrc\",\"tdhueqkwvufb\",\"fzfidhwtohi\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 11, 12]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "words": "[\"urgdasqdg\",\"pc\",\"so\",\"vzaaq\",\"xsrsnbjvp\",\"xrddy\",\"xrboakpsdg\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "words": "[\"z\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "words": "[\"bjefbnlvswrj\",\"wuvqrdmi\",\"jjzc\",\"hiigum\",\"iaypx\",\"cou\",\"ho\",\"a\",\"uusyognaw\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "words": "[\"pei\",\"bfkldqcn\",\"msqq\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "words": "[\"munojnohvfbe\",\"otpoptrgdzgj\",\"ia\",\"jryzjoai\",\"xauivubzlvfn\",\"n\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "words": "[\"qyn\",\"qayilkmt\",\"tdbiafsbokj\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "words": "[\"lknilfisupdq\",\"xtvatohlz\",\"bmgxw\",\"k\",\"sq\",\"uxc\",\"wik\",\"xumpxlifvc\",\"faru\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "words": "[\"hutdnlxbiyua\",\"xhbieu\",\"bcjzeocfggg\",\"k\",\"orcidwnryr\",\"myj\",\"eff\",\"hcuolejlhqqw\",\"puke\",\"fjlstp\",\"u\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "words": "[\"exiddulszcohjvchigiy\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "words": "[\"brnmnwvf\",\"ctp\",\"fvsryjx\",\"qazcuzfe\",\"bpwqx\",\"uhdgwh\",\"p\",\"miybieyodjej\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "words": "[\"ssej\",\"zgkal\",\"macjji\",\"e\",\"injnbuy\",\"zn\",\"xdjxusm\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "words": "[\"sddkvll\",\"cq\",\"tildjhjod\",\"ovsjsewkwnik\",\"agzhizoa\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "words": "[\"rpxaidaserh\",\"ke\",\"two\",\"tzaqewfu\",\"nlisbinxnjb\",\"snnnyuvpavjq\",\"thjubd\",\"q\",\"kjzttpplp\",\"yxd\",\"sjdsrque\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "words": "[\"bdnybum\",\"utkqyg\",\"frpjchmoqjoy\",\"qnbmyzzdoji\",\"psfi\",\"twrvz\",\"xvhei\",\"sgp\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 11, 12, 12, 12, 12, 12]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "words": "[\"oaiwmcnhry\",\"ymelowogmzpf\",\"iapdmfudv\",\"abhkb\",\"wf\",\"rggw\",\"vrwzkrwkebx\",\"xpmbvoaavg\",\"qgckqrzmkqm\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "words": "[\"vhzyaasiqmmrwuxgvred\",\"spixzeaxxxfvbwbfcvgp\",\"u\",\"l\",\"u\",\"esfhlpzajocdjjsbpfps\",\"y\",\"h\",\"avfnxswhxmhfxyyggnnd\",\"d\",\"inbgkfllwvnzcoophdxo\",\"lialzifysormrybvfzsb\",\"x\",\"g\",\"xwnzsokshqieuquhvgfy\",\"n\",\"mdcrzzqmzmedbdnxzmwp\",\"e\",\"k\",\"ikiocrcdnbgfwyaftvar\",\"c\",\"p\",\"q\",\"jasdewuwywjfwlxrcpte\",\"o\",\"bluxkoktdmmzcdxbreup\",\"rvnjtvnduuanatidsose\",\"n\",\"y\",\"z\",\"tcggpxntcdodfprkkoly\",\"rngpopkudnusdyhbesxd\",\"pxfikirxjvfetubpvugp\",\"k\",\"c\",\"hxbbldojyrtynohhvqyq\",\"z\",\"c\",\"k\",\"bumbihsoowhfrkikstvf\",\"p\",\"y\",\"w\",\"kmquswsvwffjvwclfiaz\",\"xhubxfnfiqdlvjaqfwuj\",\"lyjmcyftzqcjnrogktky\",\"x\",\"wwezzoplclgyluusmxhb\",\"xjgyoycnkfamexjktsei\",\"b\",\"dgrldfxkmeilnwuwvyde\",\"qgcinvihgaouilcnxzaa\",\"bxconklprdgpdwwfihqa\",\"r\",\"c\",\"emdzansvdyhfwtifxmpz\",\"czbbdbcsaejlixtvtxsv\",\"tqkrpowaiauatklnmwkp\",\"tyubhegojzgdixzmvbfd\",\"p\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "words": "[\"zfmvw\",\"airnbpbl\",\"oawake\",\"yxositue\",\"beyursnq\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "words": "[\"cfiufxvska\",\"peooe\",\"agtrktw\",\"sncm\",\"oeju\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "words": "[\"wnkbpqoebze\",\"jvmda\",\"leknpiu\",\"vz\",\"eyzduzm\",\"pbdbbtzazivr\",\"ruhkfyiqc\",\"jufui\",\"zhytlcm\",\"tzq\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "words": "[\"outled\",\"dvohyaj\",\"jvibyedbaaa\",\"hiljfxwro\",\"cmlzbwqzmw\",\"iwnroxegspbl\",\"mahhodshptd\",\"gsurvlgjyfx\",\"fmvfrsmrlt\",\"q\",\"nsmcagl\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "words": "[\"yzcigvtgd\",\"fkniit\",\"vwrmyulco\",\"xdjsyr\",\"iglqboyg\",\"anvjh\",\"vknjslzasziz\",\"n\",\"jysulnfur\",\"qycpuairj\",\"bxsvdzlaxohy\",\"bumfwfohngu\"]",
+    "k": "11"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "words": "[\"ybsqgtn\",\"j\",\"sw\",\"vaplawowz\",\"eaah\",\"ette\",\"jfclvio\",\"hl\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "words": "[\"q\",\"wdedlmpgefmuzygncbjk\",\"b\",\"o\",\"avunkaodkbltobqcyfmh\",\"scclikaisytcsngjwstc\",\"d\",\"azvppzaemruvzcvpixdm\",\"bmccuremmpypwhyldnvy\",\"ksolpqkhxqdrawtqzpsp\",\"w\",\"o\",\"bwcmdhtpecoykzpxxmsn\",\"tpfrewpkunqlnonyyiqc\",\"u\",\"uoqulvhdlwothessgumf\",\"fuxbzvwhtejxpxkxjqmb\",\"cdrugbzhmctnnyexgigh\",\"skspzsedrsggnpgofrfo\",\"s\",\"dwkxbtojzzelmkhxwnel\",\"gwqahnqvwczrxorszmwe\",\"ezrqtrwvwunvrkijgzzm\",\"z\",\"k\",\"c\",\"ujmoqyagngzrghpflitt\",\"pfxjlbdlsicyotplrfdn\",\"e\",\"hppdjgatplzqmozbhvif\",\"l\",\"zddfbgxcwbsvakmhioqt\",\"s\",\"dslvpwyrlndtpoqyopzv\",\"byhkmgurokfljuufcbve\",\"dtjzuromyhxllmhrantx\",\"qxcaoztzhvreoxixjmxv\",\"coypznqapfsvnytvfwvk\",\"f\",\"tidswgiphattdkqqbzbz\",\"ufqhnwjknytpkvpjxquh\",\"wgelvvhhxpobflbuvwkp\",\"j\",\"wsddarlszbovnmcsmjyl\",\"guxlwjqfapdvkkitpvmy\",\"i\",\"puvgwddbyqmttsczgytp\",\"gezzomaaipdcfemfdbrm\",\"k\",\"n\",\"jkmbclzcpposwavovfea\",\"v\",\"axlnkeoyrzhouylhjdwd\",\"bhiilipbkddyowadmbgx\",\"xzciawjwxtnlcghcchrs\",\"q\",\"l\",\"dpmgjmqndilmygtkqbas\",\"ieixulvtowyvuztszfkr\",\"krefetfhyesyzmaovhee\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "words": "[\"xdp\",\"zdtpm\",\"khzdriu\",\"ojolilggl\",\"sdamhp\",\"wwzcqpj\",\"muxng\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "words": "[\"angn\",\"oilhpuc\",\"ssqgbkkitli\",\"wuyhoxz\",\"mfeklxn\",\"hmfingyyjacl\",\"btuodwrgwz\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "words": "[\"xg\",\"mhj\",\"q\",\"cwfssrrq\",\"uvtofpq\",\"n\",\"xwmmzajoe\",\"goef\",\"nafix\"]",
+    "k": "1"
+   },
+   "expected": "[9, 9, 9, 9, 9, 9, 8, 9, 9]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "words": "[\"szjrngi\",\"fdkvhscznhgc\",\"epepvw\",\"oald\",\"cnkocipcrvci\",\"ymikb\",\"tsgwnifaw\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 12, 12, 12, 12]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "words": "[\"cwgxnq\",\"kdma\",\"eijap\",\"es\",\"ms\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "words": "[\"xikwwcin\",\"nib\",\"zphzsaekg\",\"zlthbcdbd\",\"mhtmswgrvnx\",\"vqfk\",\"o\",\"c\",\"ekytinhvnpe\",\"g\",\"rlfwphrb\"]",
+    "k": "10"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "words": "[\"lpqwlvycfsvdbvatpjnw\",\"b\",\"d\",\"e\",\"zsgokwbbzbkxajvpauge\",\"r\",\"r\",\"o\",\"n\",\"l\",\"ihvzwthldlyckzdmaiqp\",\"m\",\"k\",\"i\",\"fdgejrugvjspbwbxechm\",\"nwojejwkzrfpktlnrrvo\",\"k\",\"s\",\"h\",\"p\",\"tedzdhkynfwtxthvmyyt\",\"foqygpqyjshiypmvwkfd\",\"o\",\"iglrgygjsdcbcnpkenni\",\"bmhrjegvtvzggoddppdv\",\"q\",\"q\",\"zghsfcgophyjyiwloapa\",\"l\",\"hylrqtiwcnhjgeytwqtg\",\"i\",\"p\",\"ngkzxbeggnzcdttrulcb\",\"trnkrdbhyjglxcfupsbj\",\"ebkrkistiwdykksgfwdq\",\"ncnpabwtoxucjcrgslxi\",\"kvcavzqrlxmxfkhvudfj\",\"j\",\"m\",\"jkerjyfmvarqakcikjut\",\"r\",\"vwrkjvnroxtuwohjqyig\",\"u\",\"gakovusztdsbdnzfamxp\",\"a\",\"j\",\"llmeezrzuoolltseuuck\",\"wmtykohbuvjgaizljvzn\",\"tqwyqlbfijowhdflakrg\",\"x\",\"v\",\"r\",\"sdahrwzyxurugwkuftyy\",\"qcbhekfdhpnjjlrpmylj\",\"khuvpninetikuzmpwvbi\",\"kmgljrrkrkutchqatigr\",\"gdiobutoirlbfwpgewhh\",\"q\",\"vojzmwvmqnskfawezpai\",\"n\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "words": "[\"ibyko\",\"nigpkyad\",\"efygewn\",\"upyuynif\",\"dmutgcwl\",\"varrwgqtuvnb\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "words": "[\"r\",\"dsceldcnr\",\"biisubm\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "words": "[\"uthvggstahbs\",\"cehohfkwjfq\",\"mcyfiu\",\"efbelny\",\"j\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "words": "[\"ledfdvpcqgtu\",\"gqgnlcm\",\"rcprafh\",\"almpeuguuvw\",\"dxbvcenyuij\",\"bwwnspngc\",\"wlaazxhprcey\",\"cxvhelk\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "words": "[\"sdiqtvq\",\"ccjnmxy\",\"eujbstdad\",\"iwlmcsnx\",\"dz\",\"pqpzthgp\",\"szmfnxjlko\",\"sfrjxzfkekc\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "words": "[\"vunykyvqxrtq\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "words": "[\"e\",\"j\",\"ovzwtqrjjqkslhxcfhfd\",\"rbkkoqjwbiblomdejvhz\",\"n\",\"vsziwqxjqihyhakshnck\",\"n\",\"w\",\"g\",\"f\",\"l\",\"s\",\"k\",\"a\",\"xasttlupdnmmojgsvgez\",\"x\",\"ussuqtvvjmxqsjejihlg\",\"w\",\"fiszqvngtrglckpiatbb\",\"uplomyjmudlmgcrajuef\",\"huqhbjgevppdhrqcjftj\",\"b\",\"gkkoczdptenpkkkobnbf\",\"hkijbcjavlcwhcdyuadh\",\"rchihtonnrhmuotbegou\",\"mnwvfbaepisgsfszxhlo\",\"xbkgwnsqqlprvlzopyjn\",\"kybyoqfrwkxvztqblyll\",\"x\",\"jbrzjetkdhgfhnmiangl\",\"r\",\"apxfoedleffgoftwvcrb\",\"s\",\"vpkirmxdiaqtofgkwnmo\",\"s\",\"s\",\"c\",\"nfgednnnuxysvjmtmuyk\",\"orbjuuysbixojosbdjqy\",\"srjxehanyxeoyelnkyis\",\"rdhxzwagepgnyppeqxaw\",\"zrqmdcpvcjmhorcfbafe\",\"n\",\"uinfouuitzlwdeemoznq\",\"n\",\"e\",\"jnuwpcouqlelfnvoibdt\",\"b\",\"o\",\"u\",\"v\",\"v\",\"w\",\"gltcyevpmdaubbxabbls\",\"zcisssnfayitngpkohgu\",\"rpuuppatnngpgpjzbyoe\",\"v\",\"p\",\"s\",\"f\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "words": "[\"otmcwf\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "words": "[\"x\",\"hhzshktyvki\",\"y\",\"lkgiixoyu\",\"gneibw\",\"m\",\"jiywjnj\",\"k\",\"squefqxs\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "words": "[\"blr\",\"chd\",\"rhwipvusmj\",\"uxgilgze\",\"rfqbitewhf\",\"fvpm\",\"nwnuu\",\"dwbut\",\"qtxk\",\"m\",\"oukzxlu\",\"jsatnhoy\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "words": "[\"uxsbrvd\",\"no\",\"mewjkwr\"]",
+    "k": "1"
+   },
+   "expected": "[7, 7, 7]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "words": "[\"brgvfe\",\"kemaxunj\",\"kdgdkd\",\"doybukdhi\",\"oxkydkfoolif\",\"iztbgny\",\"ay\",\"yiifabjzwc\",\"r\"]",
+    "k": "2"
+   },
+   "expected": "[1, 0, 0, 1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "words": "[\"fmtqwdafskyg\",\"nmbzzqzhx\",\"srxgbbhbe\",\"hwsozdugmd\",\"ayxor\",\"mj\",\"fvkocxmgeic\",\"rmgwlfvo\",\"xqbuwvcsjsb\",\"xa\",\"nfsnjadukwty\",\"wu\"]",
+    "k": "12"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "words": "[\"v\",\"hhwbgwxouinsfxaedawq\",\"z\",\"h\",\"v\",\"q\",\"o\",\"u\",\"x\",\"y\",\"fvolcyoggvobrxgyzhyr\",\"u\",\"jflkzyfxagbesiyggfhn\",\"a\",\"q\",\"q\",\"nbkswahdkzegnaygipni\",\"x\",\"c\",\"nzxkqdyqknpquufjnylv\",\"xdynsjtihrwsqstklkhg\",\"xuqzjedqgawhdyllakbs\",\"offmbhvayvzlrrohlvic\",\"m\",\"y\",\"jstuzzbukmouxjkipekq\",\"h\",\"x\",\"zdvnontkozjlkzqmrnab\",\"k\",\"nchbjvsszeasdszbqmxo\",\"z\",\"g\",\"a\",\"ewjfenwxogupqltevuil\",\"f\",\"frmdujsflhgpxpnttwmi\",\"zeargustssxiuosnhtzi\",\"u\",\"j\",\"rfzkibapadbekevzaftv\",\"ozoaelvrskbmxxxlyxmt\",\"pnfmkzsvcbpydggbeavk\",\"l\",\"d\",\"t\",\"qsbyxgbitnjzaadbndsf\",\"qrozoxfblswxmmnkaoxr\",\"o\",\"s\",\"slqiftortvetwxcttelw\",\"emgjgejeobnmujfogcxh\",\"nnwgdooxjbeacxyznkdw\",\"x\",\"f\",\"jaxovvpqzvlywqzjkghg\",\"q\",\"g\",\"y\",\"marvuikwlstaluoakpza\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "words": "[\"hwwl\",\"lgvx\",\"dcxf\",\"sbxwk\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "words": "[\"jeeig\",\"tyal\",\"pkntvkz\",\"dcequi\"]",
+    "k": "1"
+   },
+   "expected": "[7, 7, 6, 7]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "words": "[\"xtvfdgclqjy\",\"mpe\",\"yxiprgpxlxe\",\"riw\",\"jdsg\",\"pgoihf\",\"ukcntzxrr\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "words": "[\"muj\",\"udr\",\"ligyydcw\",\"rmd\",\"lvxtshfdvjr\",\"bxwgqy\",\"d\",\"jbobrjfou\",\"nhhhgoff\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "words": "[\"fcijaocsjmap\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "words": "[\"ax\",\"uuulyj\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "words": "[\"m\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "words": "[\"vlblbq\",\"gvhgpnw\",\"bwnzjhu\",\"jlrt\",\"tjiyqmhnetk\",\"ck\",\"nkalebun\",\"rvkp\",\"nffmlmds\",\"f\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "words": "[\"yulksft\",\"r\",\"sqjxtqcy\",\"dep\",\"ohtc\",\"mubpeu\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "words": "[\"edhamrteztnl\",\"q\",\"zxb\",\"aeike\",\"jzxpu\",\"yfikxkau\",\"gelqg\",\"wee\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "words": "[\"ceyspusr\",\"bravxjvuo\",\"xtn\",\"jmdhxy\",\"vg\",\"wfgupi\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "words": "[\"wsx\",\"fcujymmd\"]",
+    "k": "1"
+   },
+   "expected": "[8, 3]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "words": "[\"iyjor\",\"s\",\"q\",\"apvhh\",\"ehkqhyiegwu\",\"k\",\"rn\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "words": "[\"o\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "words": "[\"mn\",\"tgz\",\"ouuqpo\",\"irwhx\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "words": "[\"jmvhwk\",\"htouitwx\",\"dfqjxvpeme\",\"kudisskjjhzc\",\"lif\",\"vpzncdhseov\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 11, 12, 12]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "words": "[\"sxj\",\"mxkb\",\"meedlpynvizs\",\"kcbdjo\",\"amoewxkzhi\",\"xloarm\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "words": "[\"vsfqgvcb\",\"tlzxkhjk\",\"wuaxjrei\",\"ixbihpj\",\"oyrrfbfena\",\"cdt\",\"cgkjs\",\"n\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "words": "[\"c\",\"iydhalmlsmof\",\"gkcrxbjhqjk\",\"wzoydcfjr\",\"ycymmgoeymac\",\"bnehb\",\"rq\",\"rfqnapnzzivb\",\"ul\",\"htqtjzpfgw\",\"yswnn\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "words": "[\"a\",\"plcigntqdqbs\",\"xtlkrgjmrxf\",\"uygam\",\"fnwpchffbah\"]",
+    "k": "1"
+   },
+   "expected": "[12, 11, 12, 12, 12]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "words": "[\"e\",\"mifdptvytxfoagmiuvdb\",\"mehjfworrxddqralfuqo\",\"mgvykikekyfkkqdwqxtg\",\"f\",\"yjwiiimqgmaoaktjzgba\",\"q\",\"w\",\"l\",\"fvuxscdrfakktpgmfteq\",\"z\",\"s\",\"i\",\"c\",\"eckbfquxoitfjiexktoa\",\"a\",\"v\",\"usnzejoiaozmyidsjzoc\",\"tppktqlhvbuasybvvcvd\",\"uamdsoikrwhqdhrgkypn\",\"h\",\"ehrkdcsivmipvitsyjye\",\"r\",\"w\",\"wjhzcxkgjqiyuweeieik\",\"ijctyaekfimxcnrolsvi\",\"bdqopfooygiyfuznmrol\",\"tpxgtiwsupftwrwguvbf\",\"t\",\"s\",\"qozywtaroaarpgodrbdy\",\"gymbkvhspfpxtmevzlpe\",\"v\",\"t\",\"s\",\"oganencayauspzrqvpke\",\"c\",\"j\",\"d\",\"y\",\"c\",\"p\",\"fuzjhrxwvdxnbnyhsoze\",\"w\",\"kpkaazvbcggzwbtlyueh\",\"dtvwfawtuwqyykpkjqhk\",\"unjrfrsfolkarbfbbhlu\",\"l\",\"t\",\"g\",\"o\",\"t\",\"x\",\"vecutkimlapqdsjtyssw\",\"ofqprlmqpmlujwpigwry\",\"g\",\"t\",\"z\",\"ctwftmlnrawromadyzui\",\"tikdsdxzdqbtehqoznac\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "words": "[\"hzbtdj\",\"puntmio\",\"yoetxvlsmkvo\",\"clpaghlqnoao\",\"islvsaol\",\"hmrif\",\"cpkeusf\",\"byddwleglmw\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "words": "[\"zlm\",\"eisztli\",\"eglvgykenmwj\",\"sgk\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "words": "[\"gaziritqgoi\",\"sd\",\"vfmv\",\"xtowkzb\",\"drqxdfakfms\",\"kbpjplzcg\",\"ayrocgropnl\",\"iexfia\",\"qnrfrl\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "words": "[\"ts\",\"ciuhiubtyi\"]",
+    "k": "1"
+   },
+   "expected": "[10, 2]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "words": "[\"avyznbwuv\",\"jhu\",\"ejtbislgfyw\",\"iwb\",\"aiin\",\"maoxdics\",\"wffkikb\",\"azb\",\"nwogz\",\"drgu\",\"mmufj\"]",
+    "k": "11"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "words": "[\"ozhoyk\",\"ruqgytnwt\",\"wmgnfgcajzk\",\"ojfixlp\",\"witsz\",\"ad\",\"mtg\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "words": "[\"bicrqqivwzojgvtkgrrw\",\"n\",\"n\",\"uyvcebfcrvrywmnzzkmn\",\"qlcrahnpimgmbugmnwab\",\"klnnwbdffbwltyvpfarx\",\"afadgzrtdvfomqyujbio\",\"t\",\"b\",\"yrnelhznhfguenfmuybu\",\"c\",\"ciefdwnxofablqfdcycc\",\"y\",\"ymycwstvwasvaynwfjyf\",\"f\",\"m\",\"k\",\"u\",\"puotdwbeoywrulbnbyxv\",\"inxrhzrshcdykvchpyrh\",\"i\",\"p\",\"jrzgitjrbdyrzhlhrnjv\",\"c\",\"m\",\"p\",\"msfvqtimelzfouhymgpm\",\"n\",\"t\",\"o\",\"x\",\"t\",\"r\",\"kdxxuijktchvxezsteoc\",\"zemyvidsfyukwapggvrh\",\"qxkhlmejbuhidvocxtsm\",\"pemcifcxnhgdqmvmnggr\",\"tsvwenysjpdehsotxxki\",\"angjpkolzzttqcofqsdi\",\"v\",\"ggaepsurzctpmrswawzk\",\"u\",\"s\",\"lklyckprcazzvvddgdln\",\"e\",\"fifxfitvzjplnxuqfmne\",\"klluiychwawzgeqkolpt\",\"gvmedxpyybcgayvdorgm\",\"cwoizntcqjfsgyqhvnpp\",\"r\",\"hmlwnhfikbicvyiycvel\",\"jyojnbsbyctsuvjoveyp\",\"r\",\"c\",\"n\",\"f\",\"jgbhgenywdewfghptczn\",\"d\",\"y\",\"pzjkfhysbgbswcfyqvmm\"]",
+    "k": "1"
+   },
+   "expected": "[20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "words": "[\"yvfeqyj\",\"jowbl\"]",
+    "k": "1"
+   },
+   "expected": "[5, 7]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "words": "[\"anifstrlxrr\",\"irhcxsylogvb\",\"msprqcojrz\",\"sonpxuudaq\",\"hyze\",\"lgpuhn\",\"xqgczk\",\"xaqcpl\"]",
+    "k": "7"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "words": "[\"y\",\"iylratnvt\",\"dwkyipvue\",\"ehffxtkqjop\",\"ih\",\"gjn\",\"mcm\",\"emuehiyqolcm\",\"saflvvye\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "words": "[\"tkezqegeec\",\"rsxytax\",\"pszoeznfhwmq\",\"rwoogdgaz\",\"krwitxynua\",\"wkpxnm\",\"b\",\"objgcwrl\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "words": "[\"uhxdxjdzlxyl\",\"amtaccdw\",\"lpxnsnf\",\"rejhudkxen\",\"sxzqt\",\"bful\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "words": "[\"lyduxcls\",\"bszhifjdndx\",\"t\",\"pfxjhr\",\"eyquxlokqxh\",\"d\",\"airtf\",\"syasnle\",\"hqpzjx\",\"ogmiofudo\",\"zbiqia\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "words": "[\"q\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "words": "[\"hlkplsrbaxpj\",\"xrbu\",\"ylliondnimya\",\"vj\",\"eyqpxgcgm\",\"bl\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "words": "[\"zz\",\"hbacmvu\",\"whmvn\",\"jqvrtlrvu\",\"eoyezllfnle\",\"cck\",\"czcxdvhz\",\"queubw\"]",
+    "k": "1"
+   },
+   "expected": "[11, 11, 11, 11, 9, 11, 11, 11]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "words": "[\"ylckfqk\",\"wy\",\"kixh\",\"k\",\"kdcqrqi\",\"sfsdhmpgt\",\"tsaasdc\"]",
+    "k": "3"
+   },
+   "expected": "[1, 1, 0, 0, 0, 1, 1]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "words": "[\"qjet\",\"yqvsynbyfgd\",\"aqlndcfiixap\",\"ipelbtywi\",\"wz\",\"mgkmsjfzpq\",\"thawe\",\"tuyt\",\"inw\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "words": "[\"ngzayveiyfka\",\"ltffbqqp\",\"adjd\"]",
+    "k": "1"
+   },
+   "expected": "[8, 12, 12]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "words": "[\"lkmx\",\"zjodubds\",\"mxhy\",\"ktny\",\"peafjvulllg\",\"djtpclkxviq\",\"euaaqmgu\",\"dgsdrh\",\"jrufydraxuah\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "words": "[\"jhmxivionahnmllkdwbg\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "words": "[\"dpjpmvludwfm\",\"iuuvpapuzjfb\",\"rpwqqajuypq\",\"lsiaw\",\"zubapsbiqqub\",\"yjb\",\"ecitmpthcuk\",\"qduvmza\",\"wqozn\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "words": "[\"kuu\",\"fidwvdeulv\",\"fyevbru\",\"qhvbgedyki\",\"rwkovo\",\"gom\",\"f\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "words": "[\"borjiwrqzkfc\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "words": "[\"zjjt\",\"oso\",\"vpwgwktcog\",\"krlu\",\"hyuju\",\"wdtbztnjqq\",\"bmhkrwubrhd\",\"bzyvmcumsb\",\"imjgtgopltyb\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "words": "[\"oskqosiem\",\"iyguycznryo\",\"htiikhdibl\",\"defkmalmkk\",\"ecfk\",\"ysstuyhvyyj\",\"cc\",\"xhhpqj\",\"flouzqucxkf\",\"ghg\",\"lixlbpgoprle\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "words": "[\"bb\",\"wzcclytjnhlz\",\"lrubhacyy\",\"xtrloqrjgjzv\",\"ifkcu\",\"mv\",\"dgofz\",\"fxewxvu\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "words": "[\"fndjokwrkzvoyotmvfru\",\"x\",\"xwffgzfypvraeuycmqcr\",\"zpbmvmoodknslifflzfj\",\"dxgjwomtxscnrzzzngbe\",\"a\",\"k\",\"glplsskqmigqqcjbagar\",\"n\",\"gdqxchzqeuawoxejfzmv\",\"o\",\"xqyoflaiacgzsvwhiqer\",\"euhkpxahwlrpshrwcmvx\",\"wntmnqproyfvfugyvmns\",\"siwepgzfczjlfnmpejje\",\"lselyevhrvlbwzgskqxp\",\"bpovnazmfusfgusbrvpi\",\"v\",\"fqkpdyxvuqdsxzxszogq\",\"qlotsjsidarbepfamydx\",\"uwusokoqijqcatujypqi\",\"y\",\"l\",\"l\",\"h\",\"jayyyltlrkampixamnar\",\"kzngnsxxvpfuxzpxzuqq\",\"k\",\"fkuhjsgnxqeecofenevz\",\"y\",\"b\",\"q\",\"l\",\"e\",\"fgcsqelmjhnkelkneetm\",\"y\",\"wilznristwwpaajkngny\",\"y\",\"h\",\"o\",\"n\",\"j\",\"s\",\"cowsibdxhffzflmbhhch\",\"ojxrkiaikoosckixraff\",\"xwkfaeikrxsnlcngfifb\",\"ixvmgdxlxbzxhssjuyil\",\"zoerxojtremxesdktdul\",\"jdmtanvlnqdxosqmwohu\",\"h\",\"o\",\"h\",\"s\",\"cgnepvrilenljrjzpqqi\",\"ygiqzslxdzeykkycjqud\",\"a\",\"xagxuwjpjyzjqygbuzxr\",\"abewnapsggqrvmoxxhwe\",\"q\",\"icrohijyejdzrxybvenz\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "words": "[\"hham\",\"evmijjigpi\",\"tcousncqo\",\"n\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "words": "[\"mnkxet\",\"wsih\"]",
+    "k": "1"
+   },
+   "expected": "[4, 6]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "words": "[\"chzrosljkr\",\"oqmghhxcpg\"]",
+    "k": "1"
+   },
+   "expected": "[10, 10]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "words": "[\"etclayvoeqsz\",\"rdrj\"]",
+    "k": "1"
+   },
+   "expected": "[4, 12]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "words": "[\"pejau\",\"xabqimxyxr\",\"leyxxso\",\"di\",\"iixeewpyzb\",\"vopwlzwcbql\",\"jpddacnwd\",\"xifxcqwtwqt\",\"sudynp\",\"bpblwp\",\"on\"]",
+    "k": "11"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "words": "[\"l\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "words": "[\"hjlplxhgjgvl\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "words": "[\"xkvknpwdpdc\",\"juuouu\",\"ipykyflesfc\",\"meswmrextn\",\"cg\",\"lxcpgpsmrm\",\"lelrhm\",\"ik\",\"fqyrlg\",\"poa\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "words": "[\"yhzerdv\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "words": "[\"rslu\",\"fdrajitv\",\"vpyqoso\",\"qmq\",\"uoeoguounru\",\"xz\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "words": "[\"gsbxxdzqc\",\"xb\",\"kwpadrqjkh\",\"zbmqbxompk\",\"pby\",\"bep\",\"lpgqw\",\"ikwqxlbadb\",\"ba\",\"wgfbhbc\",\"iueuobqfpr\",\"f\"]",
+    "k": "12"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "words": "[\"pzs\",\"teehdjtmxu\",\"ihzle\"]",
+    "k": "1"
+   },
+   "expected": "[10, 5, 10]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "words": "[\"n\",\"dnfznpisodccwqmhxpfw\",\"i\",\"k\",\"y\",\"eyzfdreplrguxyymicmt\",\"p\",\"w\",\"p\",\"bepmvfpuwfikejaoprlt\",\"e\",\"jqwisqviwwkvikundkrq\",\"vrtkqgtkwgmxaizcyskp\",\"wbpeujnszpyxxacoqyaw\",\"i\",\"u\",\"d\",\"o\",\"hpcyzrafkvjnsmbrvvff\",\"g\",\"o\",\"z\",\"mpfixkgjpbxcnkslbspz\",\"n\",\"lkfdlpdwyykuzbfwsdee\",\"d\",\"bdwpedpqqmjmludcospw\",\"j\",\"epeayeiyeywbcnmtylkn\",\"x\",\"t\",\"hxwmlxagucxncxcyxped\",\"yntreszkjqmptervdgni\",\"i\",\"o\",\"e\",\"c\",\"iatryvshbtsdmqokjnap\",\"cnfgytuaniqbfxrkaxuw\",\"dwxjcnbgiccksnkdvzit\",\"a\",\"w\",\"u\",\"h\",\"gagwrhxmrfpkwfzaiwbu\",\"s\",\"mtlbhqaxngaarziyauts\",\"o\",\"d\",\"gawufffolmaomdigxzwt\",\"vgigdudwkrmcprhiqhxz\",\"cnsdhyixvredvnoxjiuh\",\"w\",\"gvpywnpzajynxdaccnvm\",\"g\",\"a\",\"pqvxwpfmsdbrrdanarjp\",\"n\",\"chmearvxwvuscgsibuje\",\"mrczpluzdokjjgzekhrg\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "words": "[\"fl\",\"ysldeq\",\"eqpmr\",\"svpyqxi\",\"jbxg\",\"dpgbf\",\"mxpsltfjdji\",\"jgpiihsgxecb\",\"mlah\",\"drmtcrfg\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "words": "[\"vbwklppajdi\",\"kfwf\",\"zt\",\"v\",\"bcggny\",\"y\",\"auirtlvafse\",\"yevyergx\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "words": "[\"gfhop\",\"durpchhtun\",\"rbnzpull\",\"bgpxtxvdsu\",\"ynxbivxwwdgo\",\"sptqsw\",\"rtram\",\"kskpidpznq\",\"wtxsq\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "words": "[\"xuqgm\",\"qmvufcc\",\"xeoswupx\",\"czkxi\",\"cryqnxk\",\"hrqamjd\",\"wxoiutoeltuw\",\"xmkrzj\",\"pipvcqbpg\",\"iws\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "words": "[\"gsxalzudvqjf\",\"keqednzu\",\"pcrctzo\",\"tbamijczaode\",\"yqmkwtkuwkf\",\"zttfmdp\",\"dfkqefqgzv\",\"gapw\",\"jtibir\",\"ewjkmhdzixt\",\"fmxzxdobmdcx\",\"zs\"]",
+    "k": "11"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "words": "[\"pqna\",\"mi\",\"dhryszdddizb\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "words": "[\"vjjrkldp\",\"h\",\"yvsijvf\",\"wufztq\",\"yafgfspmbul\",\"byjigbeyjiwq\",\"txuuzpncanx\",\"tdvubhys\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 12, 12, 11, 12, 12]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "words": "[\"chts\",\"p\",\"yjs\",\"iekvagzipe\",\"sioh\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "words": "[\"rq\",\"inzbt\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "words": "[\"fxcnzxog\",\"x\",\"yrdbuveanxu\",\"qhezt\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "words": "[\"ihjzokmyje\",\"yaibwuepjf\",\"wquessez\",\"sntwfrqf\",\"dlduek\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "words": "[\"libqdqhsqp\",\"rbttsodrklu\",\"qgooekq\",\"qakkpuxr\",\"kcrfkmoca\",\"qvuwjwtatpj\"]",
+    "k": "2"
+   },
+   "expected": "[1, 1, 1, 1, 1, 1]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "words": "[\"r\",\"u\",\"g\",\"zusbjptfowuppfybzxgy\",\"o\",\"kzjmrliepdlbywewzxxo\",\"cpmmokhsderweyyqvrem\",\"i\",\"u\",\"l\",\"ehwlypndrvglpdouaffa\",\"a\",\"xhvnfiwnlwkmlnqjrjqd\",\"waqhbjnkiivgxtuxyezb\",\"yctdyvjoudxpgdylazdf\",\"x\",\"amvderngrodydsvdtogc\",\"g\",\"g\",\"inbstcyvkkssemktdzwb\",\"utuuuyvncjlvmuvrwcqu\",\"n\",\"hbnsxrnkmqfgokrixbhu\",\"s\",\"kvqhjmwkvmmkfikxgtds\",\"t\",\"k\",\"kwchbtbnrkrnibpelptm\",\"o\",\"a\",\"p\",\"s\",\"nfjzagquafetujqmxvde\",\"pqmdolgeejhzgjgrikli\",\"j\",\"c\",\"xxguipmpwwgfefpvkvzu\",\"pikhplijgnunryljtkbh\",\"tjlhudvgwfnxagrrifag\",\"noqdvprgrgbxhkvsnsaa\",\"p\",\"s\",\"x\",\"y\",\"g\",\"mevphesrhofufianwutr\",\"dqauocdbtrwhtahvuwwh\",\"pehamhscqmydqifxmtyo\",\"havqlxfhrmhkuymkdjol\",\"qgxkwckzvopqdolvyokv\",\"d\",\"g\",\"o\",\"y\",\"tkqthjzxjjxhbpwrweoh\",\"lhyyrsqbbxhpxpomdarw\",\"a\",\"sfkgomljofzuwiutrret\",\"l\",\"v\"]",
+    "k": "60"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "words": "[\"d\",\"nnbegqewrpt\",\"tuhutw\",\"iacjijz\",\"unca\",\"xixdpoxcc\",\"nttxfpvhll\",\"fk\",\"evey\"]",
+    "k": "6"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "words": "[\"khuqhgu\",\"q\",\"x\",\"bnq\",\"wn\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "words": "[\"izfkche\",\"i\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "words": "[\"gzwlz\",\"xlp\",\"itr\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "words": "[\"gyyjidwhs\",\"pkqg\",\"mkdjrn\",\"yn\",\"uwzm\",\"sbsxdvanvtb\",\"xaln\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "words": "[\"i\",\"yy\",\"xxzcn\",\"eo\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "words": "[\"byqu\",\"d\",\"krgnmcgwuw\",\"vsuksdvajy\",\"ruddck\"]",
+    "k": "1"
+   },
+   "expected": "[10, 10, 10, 10, 10]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "words": "[\"zjene\",\"dnmwexdb\",\"ctvdadwpsg\",\"tpnhfgsidkr\",\"lb\",\"oji\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "words": "[\"es\",\"xxiedh\",\"bmudac\",\"hp\",\"jcwdwdkf\",\"aadvzwphtrbj\",\"dpguymygkp\",\"uqdnrqbc\",\"feecogyldi\",\"rrye\",\"wbhmkj\",\"qdvhlbxiqzf\"]",
+    "k": "1"
+   },
+   "expected": "[12, 12, 12, 12, 12, 11, 12, 12, 12, 12, 12, 12]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "words": "[\"gfwoneiow\",\"xnxpbif\",\"aoxyywcib\",\"hbli\",\"rvzhzkpems\",\"psxopnatgka\",\"gejql\",\"xdfxktv\"]",
+    "k": "5"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "words": "[\"uet\",\"rvjwnk\"]",
+    "k": "1"
+   },
+   "expected": "[6, 3]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "words": "[\"pya\",\"ota\",\"wrd\",\"upnodlnkqqto\",\"vyyb\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "words": "[\"w\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "words": "[\"ysosr\",\"ekyedrax\",\"sgf\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "words": "[\"qasgl\",\"uuswhlhpxatd\",\"vggh\",\"elvkayw\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "words": "[\"pjmrg\",\"ckbhzes\",\"tztsrrwy\",\"qawv\",\"uftiykhzn\",\"w\",\"thtihyemkuq\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "words": "[\"qsbepov\",\"wwhnbns\",\"zzvvoqlopa\"]",
+    "k": "1"
+   },
+   "expected": "[10, 10, 7]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "words": "[\"n\",\"rzvcji\",\"vmkyjmlppcdo\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0, 0]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "words": "[\"nm\",\"apq\",\"exj\",\"dpzix\",\"fqandiuzld\",\"qjjn\",\"vtepfkdwua\",\"nipacctuyewi\",\"rz\"]",
+    "k": "4"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "words": "[\"h\"]",
+    "k": "1"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "words": "[\"t\",\"kahrjtq\",\"yczn\",\"tozixa\",\"xmdkp\",\"m\",\"bnz\",\"mgwkgvja\",\"ivyblvjkssbu\",\"c\",\"i\",\"rcxcjl\"]",
+    "k": "3"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "words": "[\"jxkeqwqtkalu\",\"wptttvuwje\",\"culgrri\",\"nadsx\",\"pwcwuza\",\"mycehcvluv\",\"rfvnemjfvyr\",\"pzreobzehl\",\"xk\",\"rymqvfj\",\"slfhegfizp\"]",
+    "k": "8"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "words": "[\"oamiaxnuozs\",\"crhtrwhoxp\"]",
+    "k": "2"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "words": "[\"o\",\"mashx\",\"ktmvszgmliur\",\"rfbw\",\"jktjjmryxcf\",\"buerdlr\",\"lbtdefil\",\"ttjvntmk\",\"i\"]",
+    "k": "9"
+   },
+   "expected": "[0, 0, 0, 0, 0, 0, 0, 0, 0]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def longest_common_prefix(self, words: list[str], k: int) -> list[int]:\n        n = len(words)\n        ans = [0] * n\n        if n - 1 < k:\n            return ans\n\n        trie = [{'count': 0, 'depth': 0, 'children': [-1] * 26}]\n        for word in words:\n            cur = 0\n            for c in word:\n                idx = ord(c) - 97\n                if trie[cur]['children'][idx] == -1:\n                    trie[cur]['children'][idx] = len(trie)\n                    trie.append(\n                        {\n                            'count': 0,\n                            'depth': trie[cur]['depth'] + 1,\n                            'children': [-1] * 26,\n                        }\n                    )\n                cur = trie[cur]['children'][idx]\n                trie[cur]['count'] += 1\n\n        max_depth = 0\n        for i in range(1, len(trie)):\n            if trie[i]['count'] >= k:\n                max_depth = max(max_depth, trie[i]['depth'])\n\n        global_count = [0] * (max_depth + 1)\n        for i in range(1, len(trie)):\n            node = trie[i]\n            if node['count'] >= k and node['depth'] <= max_depth:\n                global_count[node['depth']] += 1\n\n        fragile_list = [[] for _ in range(n)]\n        for i, word in enumerate(words):\n            cur = 0\n            for c in word:\n                idx = ord(c) - 97\n                cur = trie[cur]['children'][idx]\n                if trie[cur]['count'] == k:\n                    fragile_list[i].append(trie[cur]['depth'])\n\n        seg_size = max_depth\n        if seg_size < 1:\n            return ans\n\n        tree = [-1] * (4 * (seg_size + 1))\n\n        def build(idx: int, l: int, r: int) -> None:\n            if l == r:\n                tree[idx] = l if global_count[l] > 0 else -1\n                return\n            mid = (l + r) // 2\n            build(idx * 2, l, mid)\n            build(idx * 2 + 1, mid + 1, r)\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1])\n\n        def update(idx: int, l: int, r: int, pos: int, new_val: int) -> None:\n            if l == r:\n                tree[idx] = l if new_val > 0 else -1\n                return\n            mid = (l + r) // 2\n            if pos <= mid:\n                update(idx * 2, l, mid, pos, new_val)\n            else:\n                update(idx * 2 + 1, mid + 1, r, pos, new_val)\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1])\n\n        build(1, 1, seg_size)\n        for i in range(n):\n            for d in fragile_list[i]:\n                update(1, 1, seg_size, d, global_count[d] - 1)\n            res = tree[1]\n            ans[i] = 0 if res == -1 else res\n            for d in fragile_list[i]:\n                update(1, 1, seg_size, d, global_count[d])\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def longest_common_prefix(self, words: list[str], k: int) -> list[int]:\n        n = len(words)\n        ans = [0] * n\n        if n - 1 < k:\n            return ans\n\n        trie = [{'count': 0, 'depth': 0, 'children': [-1] * 26}]\n        for word in words:\n            cur = 0\n            for c in word:\n                idx = ord(c) - 97\n                if trie[cur]['children'][idx] == -1:\n                    trie[cur]['children'][idx] = len(trie)\n                    trie.append(\n                        {\n                            'count': 0,\n                            'depth': trie[cur]['depth'] + 1,\n                            'children': [-1] * 26,\n                        }\n                    )\n                cur = trie[cur]['children'][idx]\n                trie[cur]['count'] += 1\n\n        max_depth = 0\n        for i in range(1, len(trie)):\n            if trie[i]['count'] >= k:\n                max_depth = max(max_depth, trie[i]['depth'])\n\n        global_count = [0] * (max_depth + 1)\n        for i in range(1, len(trie)):\n            node = trie[i]\n            if node['count'] >= k and node['depth'] <= max_depth:\n                global_count[node['depth']] += 1\n\n        fragile_list = [[] for _ in range(n)]\n        for i, word in enumerate(words):\n            cur = 0\n            for c in word:\n                idx = ord(c) - 97\n                cur = trie[cur]['children'][idx]\n                if trie[cur]['count'] == k:\n                    fragile_list[i].append(trie[cur]['depth'])\n\n        seg_size = max_depth\n        if seg_size < 1:\n            return ans\n\n        tree = [-1] * (4 * (seg_size + 1))\n\n        def build(idx: int, l: int, r: int) -> None:\n            if l == r:\n                tree[idx] = l if global_count[l] > 0 else -1\n                return\n            mid = (l + r) // 2\n            build(idx * 2, l, mid)\n            build(idx * 2 + 1, mid + 1, r)\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1])\n\n        def update(idx: int, l: int, r: int, pos: int, new_val: int) -> None:\n            if l == r:\n                tree[idx] = l if new_val > 0 else -1\n                return\n            mid = (l + r) // 2\n            if pos <= mid:\n                update(idx * 2, l, mid, pos, new_val)\n            else:\n                update(idx * 2 + 1, mid + 1, r, pos, new_val)\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1])\n\n        build(1, 1, seg_size)\n        for i in range(n):\n            for d in fragile_list[i]:\n                update(1, 1, seg_size, d, global_count[d] - 1)\n            res = tree[1]\n            ans[i] = 0 if res == -1 else res\n            for d in fragile_list[i]:\n                update(1, 1, seg_size, d, global_count[d])\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    static class TrieNode {\r\n        int count = 0;\r\n        int depth = 0;\r\n        int[] children = new int[26];\r\n\r\n        TrieNode() {\r\n            for (int i = 0; i < 26; ++i) children[i] = -1;\r\n        }\r\n    }\r\n\r\n    static class SegmentTree {\r\n        int n;\r\n        int[] tree;\r\n        int[] globalCount;\r\n\r\n        SegmentTree(int n, int[] globalCount) {\r\n            this.n = n;\r\n            this.globalCount = globalCount;\r\n            this.tree = new int[4 * (n + 1)];\r\n            for (int i = 0; i < tree.length; i++) tree[i] = -1;\r\n            build(1, 1, n);\r\n        }\r\n\r\n        void build(int idx, int l, int r) {\r\n            if (l == r) {\r\n                tree[idx] = globalCount[l] > 0 ? l : -1;\r\n                return;\r\n            }\r\n            int mid = (l + r) / 2;\r\n            build(idx * 2, l, mid);\r\n            build(idx * 2 + 1, mid + 1, r);\r\n            tree[idx] = Math.max(tree[idx * 2], tree[idx * 2 + 1]);\r\n        }\r\n\r\n        void update(int idx, int l, int r, int pos, int newVal) {\r\n            if (l == r) {\r\n                tree[idx] = newVal > 0 ? l : -1;\r\n                return;\r\n            }\r\n            int mid = (l + r) / 2;\r\n            if (pos <= mid) {\r\n                update(idx * 2, l, mid, pos, newVal);\r\n            } else {\r\n                update(idx * 2 + 1, mid + 1, r, pos, newVal);\r\n            }\r\n            tree[idx] = Math.max(tree[idx * 2], tree[idx * 2 + 1]);\r\n        }\r\n\r\n        int query() {\r\n            return tree[1];\r\n        }\r\n    }\r\n\r\n    public int[] longestCommonPrefix(String[] words, int k) {\r\n        int n = words.length;\r\n        int[] ans = new int[n];\r\n        if (n - 1 < k) return ans;\r\n\r\n        ArrayList<TrieNode> trie = new ArrayList<>();\r\n        trie.add(new TrieNode());\r\n\r\n        for (String word : words) {\r\n            int cur = 0;\r\n            for (char c : word.toCharArray()) {\r\n                int idx = c - 'a';\r\n                if (trie.get(cur).children[idx] == -1) {\r\n                    trie.get(cur).children[idx] = trie.size();\r\n                    TrieNode node = new TrieNode();\r\n                    node.depth = trie.get(cur).depth + 1;\r\n                    trie.add(node);\r\n                }\r\n                cur = trie.get(cur).children[idx];\r\n                trie.get(cur).count++;\r\n            }\r\n        }\r\n\r\n        int maxDepth = 0;\r\n        for (int i = 1; i < trie.size(); ++i) {\r\n            if (trie.get(i).count >= k) {\r\n                maxDepth = Math.max(maxDepth, trie.get(i).depth);\r\n            }\r\n        }\r\n\r\n        int[] globalCount = new int[maxDepth + 1];\r\n        for (int i = 1; i < trie.size(); ++i) {\r\n            TrieNode node = trie.get(i);\r\n            if (node.count >= k && node.depth <= maxDepth) {\r\n                globalCount[node.depth]++;\r\n            }\r\n        }\r\n\r\n        List<List<Integer>> fragileList = new ArrayList<>();\r\n        for (int i = 0; i < n; ++i) {\r\n            fragileList.add(new ArrayList<>());\r\n        }\r\n\r\n        for (int i = 0; i < n; ++i) {\r\n            int cur = 0;\r\n            for (char c : words[i].toCharArray()) {\r\n                int idx = c - 'a';\r\n                cur = trie.get(cur).children[idx];\r\n                if (trie.get(cur).count == k) {\r\n                    fragileList.get(i).add(trie.get(cur).depth);\r\n                }\r\n            }\r\n        }\r\n\r\n        int segSize = maxDepth;\r\n        if (segSize >= 1) {\r\n            SegmentTree segTree = new SegmentTree(segSize, globalCount);\r\n            for (int i = 0; i < n; ++i) {\r\n                if (n - 1 < k) {\r\n                    ans[i] = 0;\r\n                } else {\r\n                    for (int d : fragileList.get(i)) {\r\n                        segTree.update(1, 1, segSize, d, globalCount[d] - 1);\r\n                    }\r\n                    int res = segTree.query();\r\n                    ans[i] = res == -1 ? 0 : res;\r\n                    for (int d : fragileList.get(i)) {\r\n                        segTree.update(1, 1, segSize, d, globalCount[d]);\r\n                    }\r\n                }\r\n            }\r\n        }\r\n\r\n        return ans;\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    struct TrieNode {\r\n        int count = 0;\r\n        int depth = 0;\r\n        int children[26] = {0};\r\n    };\r\n\r\n    class SegmentTree {\r\n    public:\r\n        int n;\r\n        vector<int> tree;\r\n        vector<int>& globalCount;\r\n        SegmentTree(int n, vector<int>& globalCount)\r\r\n            : n(n)\r\r\n            , globalCount(globalCount) {\r\r\n            tree.assign(4 * (n + 1), -1);\r\n            build(1, 1, n);\r\n        }\r\n        void build(int idx, int l, int r) {\r\n            if (l == r) {\r\n                tree[idx] = globalCount[l] > 0 ? l : -1;\r\n                return;\r\n            }\r\n            int mid = (l + r) / 2;\r\n            build(idx * 2, l, mid);\r\n            build(idx * 2 + 1, mid + 1, r);\r\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1]);\r\n        }\r\n        void update(int idx, int l, int r, int pos, int newVal) {\r\n            if (l == r) {\r\n                tree[idx] = newVal > 0 ? l : -1;\r\n                return;\r\n            }\r\n            int mid = (l + r) / 2;\r\n            if (pos <= mid)\r\n                update(idx * 2, l, mid, pos, newVal);\r\n            else\r\n                update(idx * 2 + 1, mid + 1, r, pos, newVal);\r\n            tree[idx] = max(tree[idx * 2], tree[idx * 2 + 1]);\r\n        }\r\n        int query() {\r\n            return tree[1];\r\n        }\r\n    };\r\n\r\n    vector<int> longestCommonPrefix(vector<string>& words, int k) {\r\n        int n = words.size();\r\n        vector<int> ans(n, 0);\r\n        if (n - 1 < k) return ans;\r\n        vector<TrieNode> trie(1);\r\n        for (const string& word : words) {\r\n            int cur = 0;\r\n            for (char c : word) {\r\n                int idx = c - 'a';\r\n                if (trie[cur].children[idx] == 0) {\r\n                    trie[cur].children[idx] = trie.size();\r\n                    trie.push_back({0, trie[cur].depth + 1});\r\n                }\r\n                cur = trie[cur].children[idx];\r\n                trie[cur].count++;\r\n            }\r\n        }\r\n        int maxDepth = 0;\r\n        for (int i = 1; i < trie.size(); ++i) {\r\n            if (trie[i].count >= k) {\r\n                maxDepth = max(maxDepth, trie[i].depth);\r\n            }\r\n        }\r\n        vector<int> globalCount(maxDepth + 1, 0);\r\n        for (int i = 1; i < trie.size(); ++i) {\r\n            if (trie[i].count >= k && trie[i].depth <= maxDepth) {\r\n                globalCount[trie[i].depth]++;\r\n            }\r\n        }\r\n        vector<vector<int>> fragileList(n);\r\n        for (int i = 0; i < n; ++i) {\r\n            int cur = 0;\r\n            for (char c : words[i]) {\r\n                int idx = c - 'a';\r\n                cur = trie[cur].children[idx];\r\n                if (trie[cur].count == k) {\r\n                    fragileList[i].push_back(trie[cur].depth);\r\n                }\r\n            }\r\n        }\r\n        int segSize = maxDepth;\r\n        if (segSize >= 1) {\r\n            SegmentTree segTree(segSize, globalCount);\r\n            for (int i = 0; i < n; ++i) {\r\n                if (n - 1 < k) {\r\n                    ans[i] = 0;\r\n                } else {\r\n                    for (int d : fragileList[i]) {\r\n                        segTree.update(1, 1, segSize, d, globalCount[d] - 1);\r\n                    }\r\n                    int res = segTree.query();\r\n                    ans[i] = res == -1 ? 0 : res;\r\n                    for (int d : fragileList[i]) {\r\n                        segTree.update(1, 1, segSize, d, globalCount[d]);\r\n                    }\r\n                }\r\n            }\r\n        }\r\n        return ans;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "type trieNode struct {\n\tcount    int\n\tdepth    int\n\tchildren [26]int\n}\n\nfunc longestCommonPrefix(words []string, k int) []int {\n\tn := len(words)\n\tans := make([]int, n)\n\tif n-1 < k {\n\t\treturn ans\n\t}\n\n\ttrie := []trieNode{{}}\n\tfor i := range trie[0].children {\n\t\ttrie[0].children[i] = -1\n\t}\n\tfor _, word := range words {\n\t\tcur := 0\n\t\tfor _, c := range word {\n\t\t\tidx := int(c - 'a')\n\t\t\tif trie[cur].children[idx] == -1 {\n\t\t\t\ttrie[cur].children[idx] = len(trie)\n\t\t\t\tnode := trieNode{depth: trie[cur].depth + 1}\n\t\t\t\tfor j := range node.children {\n\t\t\t\t\tnode.children[j] = -1\n\t\t\t\t}\n\t\t\t\ttrie = append(trie, node)\n\t\t\t}\n\t\t\tcur = trie[cur].children[idx]\n\t\t\ttrie[cur].count++\n\t\t}\n\t}\n\n\tmaxDepth := 0\n\tfor i := 1; i < len(trie); i++ {\n\t\tif trie[i].count >= k {\n\t\t\tmaxDepth = max(maxDepth, trie[i].depth)\n\t\t}\n\t}\n\n\tglobalCount := make([]int, maxDepth+1)\n\tfor i := 1; i < len(trie); i++ {\n\t\tif trie[i].count >= k && trie[i].depth <= maxDepth {\n\t\t\tglobalCount[trie[i].depth]++\n\t\t}\n\t}\n\n\tfragileList := make([][]int, n)\n\tfor i, word := range words {\n\t\tcur := 0\n\t\tfor _, c := range word {\n\t\t\tidx := int(c - 'a')\n\t\t\tcur = trie[cur].children[idx]\n\t\t\tif trie[cur].count == k {\n\t\t\t\tfragileList[i] = append(fragileList[i], trie[cur].depth)\n\t\t\t}\n\t\t}\n\t}\n\n\tsegSize := maxDepth\n\tif segSize < 1 {\n\t\treturn ans\n\t}\n\n\ttree := make([]int, 4*(segSize+1))\n\tfor i := range tree {\n\t\ttree[i] = -1\n\t}\n\n\tvar build func(idx, l, r int)\n\tbuild = func(idx, l, r int) {\n\t\tif l == r {\n\t\t\tif globalCount[l] > 0 {\n\t\t\t\ttree[idx] = l\n\t\t\t} else {\n\t\t\t\ttree[idx] = -1\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tmid := (l + r) / 2\n\t\tbuild(idx*2, l, mid)\n\t\tbuild(idx*2+1, mid+1, r)\n\t\ttree[idx] = max(tree[idx*2], tree[idx*2+1])\n\t}\n\n\tvar update func(idx, l, r, pos, newVal int)\n\tupdate = func(idx, l, r, pos, newVal int) {\n\t\tif l == r {\n\t\t\tif newVal > 0 {\n\t\t\t\ttree[idx] = l\n\t\t\t} else {\n\t\t\t\ttree[idx] = -1\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tmid := (l + r) / 2\n\t\tif pos <= mid {\n\t\t\tupdate(idx*2, l, mid, pos, newVal)\n\t\t} else {\n\t\t\tupdate(idx*2+1, mid+1, r, pos, newVal)\n\t\t}\n\t\ttree[idx] = max(tree[idx*2], tree[idx*2+1])\n\t}\n\n\tbuild(1, 1, segSize)\n\tfor i := 0; i < n; i++ {\n\t\tfor _, d := range fragileList[i] {\n\t\t\tupdate(1, 1, segSize, d, globalCount[d]-1)\n\t\t}\n\t\tres := tree[1]\n\t\tif res == -1 {\n\t\t\tans[i] = 0\n\t\t} else {\n\t\t\tans[i] = res\n\t\t}\n\t\tfor _, d := range fragileList[i] {\n\t\t\tupdate(1, 1, segSize, d, globalCount[d])\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "struct TrieNode {\n    count: i32,\n    depth: i32,\n    children: Vec<i32>,\n}\n\nimpl TrieNode {\n    fn new(depth: i32) -> Self {\n        Self {\n            count: 0,\n            depth,\n            children: vec![-1; 26],\n        }\n    }\n}\n\nstruct SegmentTree {\n    tree: Vec<i32>,\n}\n\nimpl SegmentTree {\n    fn new(n: i32, global_count: &[i32]) -> Self {\n        let mut tree = vec![-1; 4 * (n as usize + 1)];\n        let mut seg = Self { tree };\n        seg.build(1, 1, n, global_count);\n        seg\n    }\n\n    fn build(&mut self, idx: usize, l: i32, r: i32, global_count: &[i32]) {\n        if l == r {\n            self.tree[idx] = if global_count[l as usize] > 0 { l } else { -1 };\n            return;\n        }\n        let mid = (l + r) / 2;\n        self.build(idx * 2, l, mid, global_count);\n        self.build(idx * 2 + 1, mid + 1, r, global_count);\n        self.tree[idx] = self.tree[idx * 2].max(self.tree[idx * 2 + 1]);\n    }\n\n    fn update(&mut self, idx: usize, l: i32, r: i32, pos: i32, new_val: i32) {\n        if l == r {\n            self.tree[idx] = if new_val > 0 { l } else { -1 };\n            return;\n        }\n        let mid = (l + r) / 2;\n        if pos <= mid {\n            self.update(idx * 2, l, mid, pos, new_val);\n        } else {\n            self.update(idx * 2 + 1, mid + 1, r, pos, new_val);\n        }\n        self.tree[idx] = self.tree[idx * 2].max(self.tree[idx * 2 + 1]);\n    }\n\n    fn query(&self) -> i32 {\n        self.tree[1]\n    }\n}\n\nimpl Solution {\n    pub fn longest_common_prefix(words: Vec<String>, k: i32) -> Vec<i32> {\n        let n = words.len() as i32;\n        let mut ans = vec![0; n as usize];\n        if n - 1 < k {\n            return ans;\n        }\n\n        let mut trie: Vec<TrieNode> = vec![TrieNode::new(0)];\n        for word in &words {\n            let mut cur: usize = 0;\n            for c in word.chars() {\n                let idx = (c as u8 - b'a') as usize;\n                if trie[cur].children[idx] == -1 {\n                    let next = trie.len() as i32;\n                    trie[cur].children[idx] = next;\n                    let depth = trie[cur].depth + 1;\n                    trie.push(TrieNode::new(depth));\n                }\n                cur = trie[cur].children[idx] as usize;\n                trie[cur].count += 1;\n            }\n        }\n\n        let mut max_depth = 0;\n        for i in 1..trie.len() {\n            if trie[i].count >= k {\n                max_depth = max_depth.max(trie[i].depth);\n            }\n        }\n\n        let mut global_count = vec![0; max_depth as usize + 1];\n        for i in 1..trie.len() {\n            let node = &trie[i];\n            if node.count >= k && node.depth <= max_depth {\n                global_count[node.depth as usize] += 1;\n            }\n        }\n\n        let mut fragile_list: Vec<Vec<i32>> = vec![Vec::new(); n as usize];\n        for i in 0..words.len() {\n            let mut cur: usize = 0;\n            for c in words[i].chars() {\n                let idx = (c as u8 - b'a') as usize;\n                cur = trie[cur].children[idx] as usize;\n                if trie[cur].count == k {\n                    fragile_list[i].push(trie[cur].depth);\n                }\n            }\n        }\n\n        let seg_size = max_depth;\n        if seg_size < 1 {\n            return ans;\n        }\n\n        let mut seg_tree = SegmentTree::new(seg_size, &global_count);\n        for i in 0..n as usize {\n            for &d in &fragile_list[i] {\n                seg_tree.update(1, 1, seg_size, d, global_count[d as usize] - 1);\n            }\n            let res = seg_tree.query();\n            ans[i] = if res == -1 { 0 } else { res };\n            for &d in &fragile_list[i] {\n                seg_tree.update(1, 1, seg_size, d, global_count[d as usize]);\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction longestCommonPrefix($words, $k) {\n    $n = count($words);\n    $ans = array_fill(0, $n, 0);\n    if ($n - 1 < $k) {\n        return $ans;\n    }\n\n    $trieCount = [0];\n    $trieDepth = [0];\n    $trieChildren = [array_fill(0, 26, -1)];\n\n    foreach ($words as $word) {\n        $cur = 0;\n        $len = strlen($word);\n        for ($j = 0; $j < $len; ++$j) {\n            $idx = ord($word[$j]) - 97;\n            if ($trieChildren[$cur][$idx] == -1) {\n                $trieChildren[$cur][$idx] = count($trieCount);\n                $trieCount[] = 0;\n                $trieDepth[] = $trieDepth[$cur] + 1;\n                $trieChildren[] = array_fill(0, 26, -1);\n            }\n            $cur = $trieChildren[$cur][$idx];\n            ++$trieCount[$cur];\n        }\n    }\n\n    $maxDepth = 0;\n    $trieSize = count($trieCount);\n    for ($i = 1; $i < $trieSize; ++$i) {\n        if ($trieCount[$i] >= $k) {\n            $maxDepth = max($maxDepth, $trieDepth[$i]);\n        }\n    }\n\n    $globalCount = array_fill(0, $maxDepth + 1, 0);\n    for ($i = 1; $i < $trieSize; ++$i) {\n        if ($trieCount[$i] >= $k && $trieDepth[$i] <= $maxDepth) {\n            ++$globalCount[$trieDepth[$i]];\n        }\n    }\n\n    $fragileList = [];\n    for ($i = 0; $i < $n; ++$i) {\n        $fragileList[] = [];\n    }\n\n    for ($i = 0; $i < $n; ++$i) {\n        $cur = 0;\n        $len = strlen($words[$i]);\n        for ($j = 0; $j < $len; ++$j) {\n            $idx = ord($words[$i][$j]) - 97;\n            $cur = $trieChildren[$cur][$idx];\n            if ($trieCount[$cur] == $k) {\n                $fragileList[$i][] = $trieDepth[$cur];\n            }\n        }\n    }\n\n    $segSize = $maxDepth;\n    if ($segSize < 1) {\n        return $ans;\n    }\n\n    $tree = array_fill(0, 4 * ($segSize + 1), -1);\n\n    $build = function($idx, $l, $r) use (&$build, &$tree, $globalCount) {\n        if ($l == $r) {\n            $tree[$idx] = $globalCount[$l] > 0 ? $l : -1;\n            return;\n        }\n        $mid = intdiv($l + $r, 2);\n        $build($idx * 2, $l, $mid);\n        $build($idx * 2 + 1, $mid + 1, $r);\n        $tree[$idx] = max($tree[$idx * 2], $tree[$idx * 2 + 1]);\n    };\n\n    $update = function($idx, $l, $r, $pos, $newVal) use (&$update, &$tree) {\n        if ($l == $r) {\n            $tree[$idx] = $newVal > 0 ? $l : -1;\n            return;\n        }\n        $mid = intdiv($l + $r, 2);\n        if ($pos <= $mid) {\n            $update($idx * 2, $l, $mid, $pos, $newVal);\n        } else {\n            $update($idx * 2 + 1, $mid + 1, $r, $pos, $newVal);\n        }\n        $tree[$idx] = max($tree[$idx * 2], $tree[$idx * 2 + 1]);\n    };\n\n    $build(1, 1, $segSize);\n    for ($i = 0; $i < $n; ++$i) {\n        foreach ($fragileList[$i] as $d) {\n            $update(1, 1, $segSize, $d, $globalCount[$d] - 1);\n        }\n        $res = $tree[1];\n        $ans[$i] = $res == -1 ? 0 : $res;\n        foreach ($fragileList[$i] as $d) {\n            $update(1, 1, $segSize, $d, $globalCount[$d]);\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def longest_common_prefix(words, k)\n  n = words.length\n  ans = Array.new(n, 0)\n  return ans if n - 1 < k\n\n  # Trie node layout: [count, depth, children]\n  trie = [[0, 0, Array.new(26, -1)]]\n\n  words.each do |word|\n    cur = 0\n    word.each_byte do |byte|\n      idx = byte - 97\n      if trie[cur][2][idx] == -1\n        trie[cur][2][idx] = trie.length\n        trie << [0, trie[cur][1] + 1, Array.new(26, -1)]\n      end\n      cur = trie[cur][2][idx]\n      trie[cur][0] += 1\n    end\n  end\n\n  max_depth = 0\n  i = 1\n  while i < trie.length\n    if trie[i][0] >= k\n      depth = trie[i][1]\n      max_depth = depth if depth > max_depth\n    end\n    i += 1\n  end\n\n  return ans if max_depth < 1\n\n  global_count = Array.new(max_depth + 1, 0)\n  i = 1\n  while i < trie.length\n    node = trie[i]\n    if node[0] >= k && node[1] <= max_depth\n      global_count[node[1]] += 1\n    end\n    i += 1\n  end\n\n  fragile_list = Array.new(n) { [] }\n  i = 0\n  while i < n\n    cur = 0\n    words[i].each_byte do |byte|\n      idx = byte - 97\n      cur = trie[cur][2][idx]\n      if trie[cur][0] == k\n        fragile_list[i] << trie[cur][1]\n      end\n    end\n    i += 1\n  end\n\n  seg_size = max_depth\n  tree = Array.new(4 * (seg_size + 1), -1)\n\n  build = lambda do |idx, l, r|\n    if l == r\n      tree[idx] = global_count[l] > 0 ? l : -1\n      next\n    end\n    mid = (l + r) / 2\n    build.call(idx * 2, l, mid)\n    build.call(idx * 2 + 1, mid + 1, r)\n    tree[idx] = tree[idx * 2] > tree[idx * 2 + 1] ? tree[idx * 2] : tree[idx * 2 + 1]\n  end\n\n  update = lambda do |idx, l, r, pos, new_val|\n    if l == r\n      tree[idx] = new_val > 0 ? l : -1\n      next\n    end\n    mid = (l + r) / 2\n    if pos <= mid\n      update.call(idx * 2, l, mid, pos, new_val)\n    else\n      update.call(idx * 2 + 1, mid + 1, r, pos, new_val)\n    end\n    tree[idx] = tree[idx * 2] > tree[idx * 2 + 1] ? tree[idx * 2] : tree[idx * 2 + 1]\n  end\n\n  build.call(1, 1, seg_size)\n\n  i = 0\n  while i < n\n    fragile_list[i].each do |d|\n      update.call(1, 1, seg_size, d, global_count[d] - 1)\n    end\n    res = tree[1]\n    ans[i] = res == -1 ? 0 : res\n    fragile_list[i].each do |d|\n      update.call(1, 1, seg_size, d, global_count[d])\n    end\n    i += 1\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "var longestCommonPrefix = function(words, k) {\n    const n = words.length;\n    const ans = new Array(n).fill(0);\n    if (n - 1 < k) {\n        return ans;\n    }\n\n    const count = [0];\n    const depth = [0];\n    const children = [new Int32Array(26).fill(-1)];\n\n    for (let w = 0; w < n; w++) {\n        const word = words[w];\n        let cur = 0;\n        for (let j = 0; j < word.length; j++) {\n            const idx = word.charCodeAt(j) - 97;\n            let next = children[cur][idx];\n            if (next === -1) {\n                next = count.length;\n                children[cur][idx] = next;\n                count.push(0);\n                depth.push(depth[cur] + 1);\n                children.push(new Int32Array(26).fill(-1));\n            }\n            cur = next;\n            count[cur]++;\n        }\n    }\n\n    let maxDepth = 0;\n    for (let i = 1; i < count.length; i++) {\n        if (count[i] >= k && depth[i] > maxDepth) {\n            maxDepth = depth[i];\n        }\n    }\n\n    const globalCount = new Int32Array(maxDepth + 1);\n    for (let i = 1; i < count.length; i++) {\n        if (count[i] >= k && depth[i] <= maxDepth) {\n            globalCount[depth[i]]++;\n        }\n    }\n\n    const fragileList = Array.from({ length: n }, () => []);\n    for (let i = 0; i < n; i++) {\n        const word = words[i];\n        let cur = 0;\n        for (let j = 0; j < word.length; j++) {\n            const idx = word.charCodeAt(j) - 97;\n            cur = children[cur][idx];\n            if (count[cur] === k) {\n                fragileList[i].push(depth[cur]);\n            }\n        }\n    }\n\n    const segSize = maxDepth;\n    if (segSize < 1) {\n        return ans;\n    }\n\n    const tree = new Int32Array(4 * (segSize + 1)).fill(-1);\n\n    function build(idx, l, r) {\n        if (l === r) {\n            tree[idx] = globalCount[l] > 0 ? l : -1;\n            return;\n        }\n        const mid = (l + r) >> 1;\n        build(idx * 2, l, mid);\n        build(idx * 2 + 1, mid + 1, r);\n        tree[idx] = tree[idx * 2] > tree[idx * 2 + 1] ? tree[idx * 2] : tree[idx * 2 + 1];\n    }\n\n    function update(idx, l, r, pos, newVal) {\n        if (l === r) {\n            tree[idx] = newVal > 0 ? l : -1;\n            return;\n        }\n        const mid = (l + r) >> 1;\n        if (pos <= mid) {\n            update(idx * 2, l, mid, pos, newVal);\n        } else {\n            update(idx * 2 + 1, mid + 1, r, pos, newVal);\n        }\n        tree[idx] = tree[idx * 2] > tree[idx * 2 + 1] ? tree[idx * 2] : tree[idx * 2 + 1];\n    }\n\n    build(1, 1, segSize);\n    for (let i = 0; i < n; i++) {\n        const frag = fragileList[i];\n        for (let t = 0; t < frag.length; t++) {\n            const d = frag[t];\n            update(1, 1, segSize, d, globalCount[d] - 1);\n        }\n        const res = tree[1];\n        ans[i] = res === -1 ? 0 : res;\n        for (let t = 0; t < frag.length; t++) {\n            const d = frag[t];\n            update(1, 1, segSize, d, globalCount[d]);\n        }\n    }\n\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun longestCommonPrefix(words: List<String>, k: Int): List<Int> {\n        val n = words.size\n        val ans = IntArray(n)\n        if (n - 1 < k) return ans.toList()\n\n        val trieCount = ArrayList<Int>()\n        val trieDepth = ArrayList<Int>()\n        val trieChildren = ArrayList<IntArray>()\n\n        trieCount.add(0)\n        trieDepth.add(0)\n        trieChildren.add(IntArray(26) { -1 })\n\n        for (word in words) {\n            var cur = 0\n            for (c in word) {\n                val idx = c.code - 97\n                if (trieChildren[cur][idx] == -1) {\n                    trieChildren[cur][idx] = trieChildren.size\n                    trieCount.add(0)\n                    trieDepth.add(trieDepth[cur] + 1)\n                    trieChildren.add(IntArray(26) { -1 })\n                }\n                cur = trieChildren[cur][idx]\n                trieCount[cur]++\n            }\n        }\n\n        var maxDepth = 0\n        for (i in 1 until trieChildren.size) {\n            if (trieCount[i] >= k) {\n                maxDepth = maxOf(maxDepth, trieDepth[i])\n            }\n        }\n\n        val globalCount = IntArray(maxDepth + 1)\n        for (i in 1 until trieChildren.size) {\n            if (trieCount[i] >= k && trieDepth[i] <= maxDepth) {\n                globalCount[trieDepth[i]]++\n            }\n        }\n\n        val fragileList = Array(n) { ArrayList<Int>() }\n        for (i in 0 until n) {\n            var cur = 0\n            for (c in words[i]) {\n                val idx = c.code - 97\n                cur = trieChildren[cur][idx]\n                if (trieCount[cur] == k) {\n                    fragileList[i].add(trieDepth[cur])\n                }\n            }\n        }\n\n        val segSize = maxDepth\n        if (segSize < 1) return ans.toList()\n\n        val tree = IntArray(4 * (segSize + 1)) { -1 }\n\n        fun build(idx: Int, l: Int, r: Int) {\n            if (l == r) {\n                tree[idx] = if (globalCount[l] > 0) l else -1\n                return\n            }\n            val mid = (l + r) / 2\n            build(idx * 2, l, mid)\n            build(idx * 2 + 1, mid + 1, r)\n            tree[idx] = maxOf(tree[idx * 2], tree[idx * 2 + 1])\n        }\n\n        fun update(idx: Int, l: Int, r: Int, pos: Int, newVal: Int) {\n            if (l == r) {\n                tree[idx] = if (newVal > 0) l else -1\n                return\n            }\n            val mid = (l + r) / 2\n            if (pos <= mid) {\n                update(idx * 2, l, mid, pos, newVal)\n            } else {\n                update(idx * 2 + 1, mid + 1, r, pos, newVal)\n            }\n            tree[idx] = maxOf(tree[idx * 2], tree[idx * 2 + 1])\n        }\n\n        build(1, 1, segSize)\n        for (i in 0 until n) {\n            for (d in fragileList[i]) {\n                update(1, 1, segSize, d, globalCount[d] - 1)\n            }\n            val res = tree[1]\n            ans[i] = if (res == -1) 0 else res\n            for (d in fragileList[i]) {\n                update(1, 1, segSize, d, globalCount[d])\n            }\n        }\n        return ans.toList()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Trie",
+  "Array",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/longest-common-prefix-of-k-strings-after-removal",
+ "premium": false,
+ "constraints": [
+  "1 <= k <= words.length <= 10^5",
+  "1 <= words[i].length <= 10^4",
+  "words[i] consists of lowercase English letters.",
+  "The sum of words[i].length is smaller than or equal 10^5."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

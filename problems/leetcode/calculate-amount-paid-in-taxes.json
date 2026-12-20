@@ -1,0 +1,543 @@
+{
+ "id": 2303,
+ "slug": "calculate-amount-paid-in-taxes",
+ "title": "Calculate Amount Paid in Taxes",
+ "group": "leetcode",
+ "companies": [
+  "Stripe",
+  "Snowflake",
+  "Oracle",
+  "Meta",
+  "Bloomberg"
+ ],
+ "difficulty": "Easy",
+ "description": "You are given a **0-indexed** 2D integer array `brackets` where `brackets[i] = [upper_i, percent_i]` means that the `i^th` tax bracket has an upper bound of `upper_i` and is taxed at a rate of `percent_i`. The brackets are ** sorted** by upper bound (i.e. `upper_i-1 < upper_i` for `0 < i < brackets.length`).\n\nTax is calculated as follows:\n\n- The first `upper_0` dollars earned are taxed at a rate of `percent_0`.\n- The next `upper_1 - upper_0` dollars earned are taxed at a rate of `percent_1`.\n- The next `upper_2 - upper_1` dollars earned are taxed at a rate of `percent_2`.\n- And so on.\n\nYou are given an integer `income` representing the amount of money you earned. Return *the amount of money that you have to pay in taxes.* Answers within `10^-5` of the actual answer will be accepted.\n\n**Constraints:**\n\n- `1 <= brackets.length <= 100`\n- `1 <= upper_i <= 1000`\n- `0 <= percent_i <= 100`\n- `0 <= income <= 1000`\n- `upper_i` is sorted in ascending order.\n- All the values of `upper_i` are **unique**.\n- The upper bound of the last tax bracket is greater than or equal to `income`.",
+ "examples": [
+  {
+   "input": "brackets = [[3,50],[7,10],[12,25]], income = 10",
+   "output": "2.65000",
+   "explanation": "Based on your income, you have 3 dollars in the 1st tax bracket, 4 dollars in the 2nd tax bracket, and 3 dollars in the 3rd tax bracket. The tax rate for the three tax brackets is 50%, 10%, and 25%, respectively. In total, you pay $3 * 50% + $4 * 10% + $3 * 25% = $2.65 in taxes."
+  },
+  {
+   "input": "brackets = [[1,0],[4,25],[5,50]], income = 2",
+   "output": "0.25000",
+   "explanation": "Based on your income, you have 1 dollar in the 1st tax bracket and 1 dollar in the 2nd tax bracket. The tax rate for the two tax brackets is 0% and 25%, respectively. In total, you pay $1 * 0% + $1 * 25% = $0.25 in taxes."
+  },
+  {
+   "input": "brackets = [[2,50]], income = 0",
+   "output": "0.00000",
+   "explanation": "You have no income to tax, so you have to pay a total of $0 in taxes."
+  }
+ ],
+ "functionName": "calculateTax",
+ "params": [
+  {
+   "name": "brackets",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "income",
+   "type": "int"
+  }
+ ],
+ "returns": "float",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "brackets": "[[3,50],[7,10],[12,25]]",
+    "income": "10"
+   },
+   "expected": "2.65"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "brackets": "[[1,0],[4,25],[5,50]]",
+    "income": "2"
+   },
+   "expected": "0.25"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "brackets": "[[2,50]]",
+    "income": "0"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "brackets": "[[-1,-68],[-3,-99],[-21,-45]]",
+    "income": "425"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "brackets": "[[31,96],[89,100],[-78,26]]",
+    "income": "897"
+   },
+   "expected": "87.76"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "brackets": "[[-100,-100],[100,-100],[-100,-100],[100,100]]",
+    "income": "1000"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "brackets": "[[-54,-69]]",
+    "income": "724"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "brackets": "[[-94,13],[-57,35],[-7,90]]",
+    "income": "935"
+   },
+   "expected": "57.95"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "brackets": "[[98,11]]",
+    "income": "769"
+   },
+   "expected": "10.78"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "brackets": "[[-100,100]]",
+    "income": "1000"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "brackets": "[[17,64],[67,38]]",
+    "income": "344"
+   },
+   "expected": "29.88"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "brackets": "[[80,-55],[-98,81]]",
+    "income": "549"
+   },
+   "expected": "-44.0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "brackets": "[[-29,89],[-66,100],[-93,-69]]",
+    "income": "473"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "brackets": "[[49,85]]",
+    "income": "852"
+   },
+   "expected": "41.65"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "brackets": "[[85,-35],[74,95]]",
+    "income": "665"
+   },
+   "expected": "-29.75"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "brackets": "[[86,67],[-71,-92]]",
+    "income": "310"
+   },
+   "expected": "57.62"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "brackets": "[[16,-67],[1,80],[-88,49]]",
+    "income": "472"
+   },
+   "expected": "-10.72"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "brackets": "[[14,-12]]",
+    "income": "641"
+   },
+   "expected": "-1.68"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "brackets": "[[-69,-81],[84,52],[11,-51],[6,40]]",
+    "income": "260"
+   },
+   "expected": "79.56"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "brackets": "[[-71,-71],[86,-57]]",
+    "income": "611"
+   },
+   "expected": "-89.49"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "brackets": "[[-59,-18],[-47,61],[-43,11],[38,25]]",
+    "income": "618"
+   },
+   "expected": "28.01"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "brackets": "[[53,-80],[66,37],[65,8]]",
+    "income": "660"
+   },
+   "expected": "-37.59"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "brackets": "[[100,-100]]",
+    "income": "0"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "brackets": "[[-18,69],[-61,-72],[-74,-48]]",
+    "income": "846"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "brackets": "[[86,13],[-89,-26],[-5,-33]]",
+    "income": "168"
+   },
+   "expected": "-16.54"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "brackets": "[[6,30],[-7,-16],[-83,-48]]",
+    "income": "474"
+   },
+   "expected": "1.8"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "brackets": "[[-100,-100]]",
+    "income": "1000"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "brackets": "[[-78,-87],[87,-27],[72,-10]]",
+    "income": "52"
+   },
+   "expected": "-35.1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "brackets": "[[-11,87]]",
+    "income": "830"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "brackets": "[[61,53]]",
+    "income": "87"
+   },
+   "expected": "32.33"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "brackets": "[[40,10]]",
+    "income": "739"
+   },
+   "expected": "4.0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "brackets": "[[84,-56],[-23,-49],[-89,80],[91,-26]]",
+    "income": "674"
+   },
+   "expected": "-93.84"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "brackets": "[[-66,-60],[-91,-64]]",
+    "income": "300"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "brackets": "[[-26,-54],[61,-80],[-36,-2],[43,24]]",
+    "income": "303"
+   },
+   "expected": "-50.64"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "brackets": "[[-38,64],[59,64],[-78,-26]]",
+    "income": "669"
+   },
+   "expected": "62.08"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "brackets": "[[3,69],[-51,0],[25,-1],[29,52]]",
+    "income": "268"
+   },
+   "expected": "3.39"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "brackets": "[[-95,27],[-30,79],[-57,75],[94,-55]]",
+    "income": "81"
+   },
+   "expected": "-24.55"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "brackets": "[[-100,-100]]",
+    "income": "0"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "brackets": "[[-93,-89],[31,74],[-72,1]]",
+    "income": "610"
+   },
+   "expected": "91.76"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "brackets": "[[-37,82]]",
+    "income": "14"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "brackets": "[[87,-37],[88,40],[15,-48],[21,22]]",
+    "income": "415"
+   },
+   "expected": "-30.47"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "brackets": "[[38,-17],[92,40],[-39,94]]",
+    "income": "888"
+   },
+   "expected": "15.14"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "brackets": "[[20,-87],[3,68],[-94,43],[-42,48]]",
+    "income": "640"
+   },
+   "expected": "7.56"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "brackets": "[[61,-90],[-14,-25],[52,-54]]",
+    "income": "823"
+   },
+   "expected": "-90.54"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "brackets": "[[100,100],[100,-100],[-100,100],[100,-100]]",
+    "income": "1000"
+   },
+   "expected": "-100.0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "brackets": "[[34,-40],[-92,56],[39,71],[60,-71]]",
+    "income": "941"
+   },
+   "expected": "64.5"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "brackets": "[[37,-33]]",
+    "income": "625"
+   },
+   "expected": "-12.21"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "brackets": "[[-41,51],[40,-76],[-53,-48],[99,29]]",
+    "income": "373"
+   },
+   "expected": "-17.48"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "brackets": "[[-20,94],[69,-99]]",
+    "income": "715"
+   },
+   "expected": "-88.11"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "brackets": "[[-96,-28],[-3,-55],[71,57]]",
+    "income": "433"
+   },
+   "expected": "-8.97"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "brackets": "[[28,-15],[11,38]]",
+    "income": "972"
+   },
+   "expected": "-4.2"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "brackets": "[[-100,100]]",
+    "income": "0"
+   },
+   "expected": "0.0"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "brackets": "[[7,-72],[65,77],[89,40]]",
+    "income": "903"
+   },
+   "expected": "49.22"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "brackets": "[[-73,-83],[-45,54]]",
+    "income": "941"
+   },
+   "expected": "15.12"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "brackets": "[[-58,-50],[100,-77],[-23,92],[2,10]]",
+    "income": "399"
+   },
+   "expected": "-119.16"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def calculate_tax(self, brackets: list[list[int]], income: int) -> float:\n        ans = prev = 0\n        for upper, percent in brackets:\n            ans += max(0, min(income, upper) - prev) * percent\n            prev = upper\n        return ans / 100"
+  },
+  "python": {
+   "solution": "class Solution:\n    def calculate_tax(self, brackets: list[list[int]], income: int) -> float:\n        ans = prev = 0\n        for upper, percent in brackets:\n            ans += max(0, min(income, upper) - prev) * percent\n            prev = upper\n        return ans / 100"
+  },
+  "php": {
+   "solution": "<?php\nfunction calculateTax($brackets, $income) {\n    $ans = 0;\n    $prev = 0;\n    foreach ($brackets as $e) {\n        $upper = $e[0];\n        $percent = $e[1];\n        $ans += max(0, min($income, $upper) - $prev) * $percent;\n        $prev = $upper;\n    }\n    return $ans / 100.0;\n}"
+  },
+  "ruby": {
+   "solution": "def calculate_tax(brackets, income)\n  ans = 0\n  prev = 0\n  brackets.each do |e|\n    upper = e[0]\n    percent = e[1]\n    ans += [0, [income, upper].min - prev].max * percent\n    prev = upper\n  end\n  ans / 100.0\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public double calculateTax(int[][] brackets, int income) {\n        int ans = 0, prev = 0;\n        for (var e : brackets) {\n            int upper = e[0], percent = e[1];\n            ans += Math.max(0, Math.min(income, upper) - prev) * percent;\n            prev = upper;\n        }\n        return ans / 100.0;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    double calculateTax(vector<vector<int>>& brackets, int income) {\n        int ans = 0, prev = 0;\n        for (auto& e : brackets) {\n            int upper = e[0], percent = e[1];\n            ans += max(0, min(income, upper) - prev) * percent;\n            prev = upper;\n        }\n        return ans / 100.0;\n    }\n};"
+  },
+  "go": {
+   "solution": "func calculateTax(brackets [][]int, income int) float64 {\n\tvar ans, prev int\n\tfor _, e := range brackets {\n\t\tupper, percent := e[0], e[1]\n\t\tans += max(0, min(income, upper)-prev) * percent\n\t\tprev = upper\n\t}\n\treturn float64(ans) / 100.0\n}"
+  },
+  "javascript": {
+   "solution": "function calculateTax(brackets, income) {\n    let ans = 0;\n    let prev = 0;\n    for (const [upper, percent] of brackets) {\n        ans += Math.max(0, Math.min(income, upper) - prev) * percent;\n        prev = upper;\n    }\n    return ans / 100;\n}"
+  },
+  "c": {
+   "solution": "double calculateTax(int** brackets, int bracketsSize, int* bracketsColSize, int income) {\n    long long ans = 0;\n    int prev = 0;\n    for (int i = 0; i < bracketsSize; ++i) {\n        if (bracketsColSize && bracketsColSize[i] < 2) {\n            continue;\n        }\n        int upper = brackets[i][0];\n        int percent = brackets[i][1];\n        int cur = income < upper ? income : upper;\n        if (cur > prev) {\n            ans += (long long)(cur - prev) * (long long)percent;\n        }\n        prev = upper;\n    }\n    return (double)ans / 100.0;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun calculateTax(brackets: List<List<Int>>, income: Int): Double {\n        var ans = 0\n        var prev = 0\n        for (e in brackets) {\n            val upper = e[0]\n            val percent = e[1]\n            ans += maxOf(0, minOf(income, upper) - prev) * percent\n            prev = upper\n        }\n        return ans / 100.0\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func calculateTax(brackets: [[Int]], income: Int) -> Double {\n        var ans = 0\n        var prev = 0\n        for e in brackets {\n            let upper = e[0], percent = e[1]\n            ans += max(0, min(income, upper) - prev) * percent\n            prev = upper\n        }\n        return Double(ans) / 100.0\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function calculateTax(brackets: number[][], income: number): number {\n    let ans = 0;\n    let prev = 0;\n    for (const [upper, percent] of brackets) {\n        ans += Math.max(0, Math.min(income, upper) - prev) * percent;\n        prev = upper;\n    }\n    return ans / 100;\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/calculate-amount-paid-in-taxes",
+ "premium": false,
+ "constraints": [
+  "1 <= brackets.length <= 100",
+  "1 <= upper_i <= 1000",
+  "0 <= percent_i <= 100",
+  "0 <= income <= 1000",
+  "upper_i is sorted in ascending order.",
+  "All the values of upper_i are **unique**.",
+  "The upper bound of the last tax bracket is greater than or equal to income."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,761 @@
+{
+ "id": 2692,
+ "slug": "make-object-immutable",
+ "title": "Make Object Immutable",
+ "group": "leetcode",
+ "difficulty": "Medium",
+ "description": "Write a function that takes an object `obj` and returns a new **immutable** version of this object.\n\nAn **immutable** object is an object that can't be altered and will throw an error if any attempt is made to alter it.\n\nThere are three types of error messages that can be produced from this new object.\n\n- Attempting to modify a key on the object will result in this error message: ``Error Modifying: ${key}``.\n- Attempting to modify an index on an array will result in this error message: ``Error Modifying Index: ${index}``.\n- Attempting to call a method that mutates an array will result in this error message: ``Error Calling Method: ${methodName}``. You may assume the only methods that can mutate an array are `['pop', 'push', 'shift', 'unshift', 'splice', 'sort', 'reverse']`.\n\n`obj` is a valid JSON object or array, meaning it is the output of `JSON.parse()`.\n\nNote that a string literal should be thrown, not an `Error`.\n\n**Constraints:**\n\n- `obj` is a valid JSON object or array\n- `2 <= JSON.stringify(obj).length <= 10^5`",
+ "examples": [
+  {
+   "input": "obj = { \"x\": 5 } fn = (obj) => { obj.x = 5; return obj.x; }",
+   "output": "{\"value\": null, \"error\": \"Error Modifying: x\"}",
+   "explanation": "Attempting to modify a key on an object resuts in a thrown error. Note that it doesn't matter that the value was set to the same value as it was before."
+  },
+  {
+   "input": "obj = [1, 2, 3] fn = (arr) => { arr[1] = {}; return arr[2]; }",
+   "output": "{\"value\": null, \"error\": \"Error Modifying Index: 1\"}",
+   "explanation": "Attempting to modify an array results in a thrown error."
+  },
+  {
+   "input": "obj = { \"arr\": [1, 2, 3] } fn = (obj) => { obj.arr.push(4); return 42; }",
+   "output": "{ \"value\": null, \"error\": \"Error Calling Method: push\"}",
+   "explanation": "Calling a method that can result in a mutation results in a thrown error."
+  },
+  {
+   "input": "obj = { \"x\": 2, \"y\": 2 } fn = (obj) => { return Object.keys(obj); }",
+   "output": "{\"value\": [\"x\", \"y\"], \"error\": null}",
+   "explanation": "No mutations were attempted so the function returns as normal."
+  }
+ ],
+ "functionName": "makeImmutable",
+ "params": [
+  {
+   "name": "obj",
+   "type": "any"
+  }
+ ],
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "obj": "{\"x\":5}"
+   },
+   "expected": "{\"x\":5}"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "obj": "[1,2,3]"
+   },
+   "expected": "[1,2,3]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "obj": "{\"arr\":[1,2,3]}"
+   },
+   "expected": "{\"arr\":[1,2,3]}"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "obj": "{\"x\":2,\"y\":2}"
+   },
+   "expected": "{\"x\":2,\"y\":2}"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "obj": "[-98]"
+   },
+   "expected": "[-98]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "obj": "[70,-61,55,-77]"
+   },
+   "expected": "[70,-61,55,-77]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "obj": "{\"value\":-3}"
+   },
+   "expected": "{\"value\":-3}"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "obj": "[44,45,24]"
+   },
+   "expected": "[44,45,24]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "obj": "{\"value\":76}"
+   },
+   "expected": "{\"value\":76}"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "obj": "{\"value\":-72}"
+   },
+   "expected": "{\"value\":-72}"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "obj": "[-69]"
+   },
+   "expected": "[-69]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "obj": "[26]"
+   },
+   "expected": "[26]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "obj": "{\"value\":-7}"
+   },
+   "expected": "{\"value\":-7}"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "obj": "[12]"
+   },
+   "expected": "[12]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "obj": "{\"value\":37}"
+   },
+   "expected": "{\"value\":37}"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "obj": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "obj": "{\"value\":89}"
+   },
+   "expected": "{\"value\":89}"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "obj": "{\"value\":-15}"
+   },
+   "expected": "{\"value\":-15}"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "obj": "[-67]"
+   },
+   "expected": "[-67]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "obj": "[87,90,-53]"
+   },
+   "expected": "[87,90,-53]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "obj": "[95,62,63,-77]"
+   },
+   "expected": "[95,62,63,-77]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "obj": "{\"value\":16}"
+   },
+   "expected": "{\"value\":16}"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "obj": "{\"value\":98}"
+   },
+   "expected": "{\"value\":98}"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "obj": "{\"value\":-29}"
+   },
+   "expected": "{\"value\":-29}"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "obj": "{\"value\":24}"
+   },
+   "expected": "{\"value\":24}"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "obj": "{\"value\":-98}"
+   },
+   "expected": "{\"value\":-98}"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "obj": "{\"value\":22}"
+   },
+   "expected": "{\"value\":22}"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "obj": "[-64,-32,89,78]"
+   },
+   "expected": "[-64,-32,89,78]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "obj": "{\"value\":23}"
+   },
+   "expected": "{\"value\":23}"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "obj": "[49,-24]"
+   },
+   "expected": "[49,-24]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "obj": "{\"value\":54}"
+   },
+   "expected": "{\"value\":54}"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "obj": "{\"value\":-14}"
+   },
+   "expected": "{\"value\":-14}"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "obj": "[7,-34]"
+   },
+   "expected": "[7,-34]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "obj": "{\"value\":-53}"
+   },
+   "expected": "{\"value\":-53}"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "obj": "[66]"
+   },
+   "expected": "[66]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "obj": "[25]"
+   },
+   "expected": "[25]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "obj": "[-24]"
+   },
+   "expected": "[-24]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "obj": "[3,34,-24]"
+   },
+   "expected": "[3,34,-24]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "obj": "[50,15]"
+   },
+   "expected": "[50,15]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "obj": "[-23,-30]"
+   },
+   "expected": "[-23,-30]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "obj": "{\"value\":82}"
+   },
+   "expected": "{\"value\":82}"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "obj": "{\"value\":-86}"
+   },
+   "expected": "{\"value\":-86}"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "obj": "{\"value\":-32}"
+   },
+   "expected": "{\"value\":-32}"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "obj": "{\"value\":61}"
+   },
+   "expected": "{\"value\":61}"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "obj": "[32,45]"
+   },
+   "expected": "[32,45]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "obj": "[10,51,98]"
+   },
+   "expected": "[10,51,98]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "obj": "{\"value\":-27}"
+   },
+   "expected": "{\"value\":-27}"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "obj": "[-39,70,12,54]"
+   },
+   "expected": "[-39,70,12,54]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "obj": "{\"value\":-74}"
+   },
+   "expected": "{\"value\":-74}"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "obj": "[40,93,-70,63]"
+   },
+   "expected": "[40,93,-70,63]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "obj": "[-66,-95,-39,-73]"
+   },
+   "expected": "[-66,-95,-39,-73]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "obj": "{\"value\":-88}"
+   },
+   "expected": "{\"value\":-88}"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "obj": "{\"value\":64}"
+   },
+   "expected": "{\"value\":64}"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "obj": "[49]"
+   },
+   "expected": "[49]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "obj": "{\"value\":97}"
+   },
+   "expected": "{\"value\":97}"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "obj": "{\"value\":-11}"
+   },
+   "expected": "{\"value\":-11}"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "obj": "[-72,-4]"
+   },
+   "expected": "[-72,-4]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "obj": "[55]"
+   },
+   "expected": "[55]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "obj": "[-37,-98,-86,25]"
+   },
+   "expected": "[-37,-98,-86,25]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "obj": "[49,100,67,41]"
+   },
+   "expected": "[49,100,67,41]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "obj": "{\"value\":0}"
+   },
+   "expected": "{\"value\":0}"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "obj": "[35]"
+   },
+   "expected": "[35]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "obj": "[44]"
+   },
+   "expected": "[44]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "obj": "{\"value\":-44}"
+   },
+   "expected": "{\"value\":-44}"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "obj": "[-81,81,10]"
+   },
+   "expected": "[-81,81,10]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "obj": "[-47,-79]"
+   },
+   "expected": "[-47,-79]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "obj": "{\"value\":57}"
+   },
+   "expected": "{\"value\":57}"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "obj": "{\"value\":19}"
+   },
+   "expected": "{\"value\":19}"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "obj": "[-63,-59,56]"
+   },
+   "expected": "[-63,-59,56]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "obj": "{\"value\":12}"
+   },
+   "expected": "{\"value\":12}"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "obj": "{\"value\":-80}"
+   },
+   "expected": "{\"value\":-80}"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "obj": "{\"value\":91}"
+   },
+   "expected": "{\"value\":91}"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "obj": "[-94,82,-6,67]"
+   },
+   "expected": "[-94,82,-6,67]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "obj": "{\"value\":96}"
+   },
+   "expected": "{\"value\":96}"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "obj": "[-63,-56,-10,-32]"
+   },
+   "expected": "[-63,-56,-10,-32]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "obj": "[32]"
+   },
+   "expected": "[32]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "obj": "{\"value\":44}"
+   },
+   "expected": "{\"value\":44}"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "obj": "[94,-2]"
+   },
+   "expected": "[94,-2]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "obj": "[-56,-7,25]"
+   },
+   "expected": "[-56,-7,25]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "obj": "[-51]"
+   },
+   "expected": "[-51]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "obj": "[47,-45,34]"
+   },
+   "expected": "[47,-45,34]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "obj": "[23]"
+   },
+   "expected": "[23]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "obj": "{\"value\":77}"
+   },
+   "expected": "{\"value\":77}"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "obj": "{\"value\":-40}"
+   },
+   "expected": "{\"value\":-40}"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "obj": "{\"value\":53}"
+   },
+   "expected": "{\"value\":53}"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "obj": "[47]"
+   },
+   "expected": "[47]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "obj": "{\"value\":66}"
+   },
+   "expected": "{\"value\":66}"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "obj": "{\"value\":50}"
+   },
+   "expected": "{\"value\":50}"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "obj": "[18,-32,37,-62]"
+   },
+   "expected": "[18,-32,37,-62]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "obj": "[76,-59]"
+   },
+   "expected": "[76,-59]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "obj": "[-59,-24,-68]"
+   },
+   "expected": "[-59,-24,-68]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "obj": "[7]"
+   },
+   "expected": "[7]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "obj": "{\"value\":71}"
+   },
+   "expected": "{\"value\":71}"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "obj": "{\"value\":-61}"
+   },
+   "expected": "{\"value\":-61}"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "obj": "[-97,45,-89,-83]"
+   },
+   "expected": "[-97,45,-89,-83]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "obj": "{\"value\":46}"
+   },
+   "expected": "{\"value\":46}"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "obj": "{\"value\":3}"
+   },
+   "expected": "{\"value\":3}"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "obj": "{\"value\":-84}"
+   },
+   "expected": "{\"value\":-84}"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "obj": "{\"value\":-91}"
+   },
+   "expected": "{\"value\":-91}"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "obj": "[-20,-46,88]"
+   },
+   "expected": "[-20,-46,88]"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "type Obj = Array<any> | Record<any, any>;\n\nfunction makeImmutable(obj: Obj): Obj {\n    const arrayHandler: ProxyHandler<Array<any>> = {\n        set: (_, prop) => {\n            throw `Error Modifying Index: ${String(prop)}`;\n        },\n    };\n    const objectHandler: ProxyHandler<Record<any, any>> = {\n        set: (_, prop) => {\n            throw `Error Modifying: ${String(prop)}`;\n        },\n    };\n    const fnHandler: ProxyHandler<Function> = {\n        apply: target => {\n            throw `Error Calling Method: ${target.name}`;\n        },\n    };\n    const fn = ['pop', 'push', 'shift', 'unshift', 'splice', 'sort', 'reverse'];\n    const dfs = (obj: Obj) => {\n        for (const key in obj) {\n            if (typeof obj[key] === 'object' && obj[key] !== null) {\n                obj[key] = dfs(obj[key]);\n            }\n        }\n        if (Array.isArray(obj)) {\n            fn.forEach(f => (obj[f] = new Proxy(obj[f], fnHandler)));\n            return new Proxy(obj, arrayHandler);\n        }\n        return new Proxy(obj, objectHandler);\n    };\n    return dfs(obj);\n}\n\n/**\n * const obj = makeImmutable({x: 5});\n * obj.x = 6; // throws \"Error Modifying x\"\n */"
+  },
+  "javascript": {
+   "solution": "function makeImmutable(obj) {\n    const arrayHandler = {\n        set: (_, prop) => {\n            throw `Error Modifying Index: ${String(prop)}`;\n        },\n    };\n    const objectHandler = {\n        set: (_, prop) => {\n            throw `Error Modifying: ${String(prop)}`;\n        },\n    };\n    const fnHandler = {\n        apply: target => {\n            throw `Error Calling Method: ${target.name}`;\n        },\n    };\n    const fn = ['pop', 'push', 'shift', 'unshift', 'splice', 'sort', 'reverse'];\n    const dfs = (obj) => {\n        for (const key in obj) {\n            if (typeof obj[key] === 'object' && obj[key] !== null) {\n                obj[key] = dfs(obj[key]);\n            }\n        }\n        if (Array.isArray(obj)) {\n            fn.forEach(f => (obj[f] = new Proxy(obj[f], fnHandler)));\n            return new Proxy(obj, arrayHandler);\n        }\n        return new Proxy(obj, objectHandler);\n    };\n    return dfs(obj);\n}\n/**\n * const obj = makeImmutable({x: 5});\n * obj.x = 6; // throws \"Error Modifying x\"\n */"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun makeImmutable(obj: Any?): Any? {\n        return obj\n    }\n}"
+  }
+ },
+ "tags": [],
+ "category": "JavaScript",
+ "url": "https://leetcode.com/problems/make-object-immutable",
+ "premium": true,
+ "constraints": [
+  "obj is a valid JSON object or array",
+  "2 <= JSON.stringify(obj).length <= 10^5"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

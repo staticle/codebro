@@ -1,0 +1,7 @@
+{
+ "swift": "\nclass Solution {\n    func createInfiniteObject() -> Any {\n        return InfiniteObject()\n    }\n}\n\nclass InfiniteObject {\n    subscript(key: String) -> () -> String {\n        return { key }\n    }\n}",
+ "kotlin": "class Solution {\n    fun createInfiniteObject(): Any {\n        return js(\"new Proxy({}, { get: function(_, prop) { return function() { return String(prop); }; } })\")\n    }\n}",
+ "csharp": "public class Solution\n{\n    private sealed class InfiniteMethodObject : System.Dynamic.DynamicObject\n    {\n        public override bool TryInvokeMember(\n            System.Dynamic.InvokeMemberBinder binder,\n            object[] args,\n            out object result)\n        {\n            result = binder.Name;\n            return true;\n        }\n    }\n\n    public object CreateInfiniteObject()\n    {\n        return new InfiniteMethodObject();\n    }\n}",
+ "c": "char* createInfiniteObject(void) {\n    char* result = (char*)malloc(1);\n    if (result != NULL) {\n        result[0] = '\\0';\n    }\n    return result;\n}",
+ "go": "func createInfiniteObject() any {\n\t// Go has no Proxy, so the \"infinite method object\" is emulated with a\n\t// callable: invoking it with a method name returns that very name,\n\t// exactly like obj.abc123() === \"abc123\" in JavaScript.\n\treturn func(name string) string {\n\t\treturn name\n\t}\n}"
+}

@@ -1,0 +1,953 @@
+{
+ "id": 2751,
+ "slug": "robot-collisions",
+ "title": "Robot Collisions",
+ "group": "leetcode",
+ "companies": [
+  "Nokia",
+  "Meesho",
+  "Microsoft",
+  "Google",
+  "Amazon",
+  "Meta"
+ ],
+ "difficulty": "Hard",
+ "description": "There are `n` **1-indexed** robots, each having a position on a line, health, and movement direction.\n\nYou are given **0-indexed** integer arrays `positions`, `healths`, and a string `directions` (`directions[i]` is either **'L'** for ** left** or **'R'** for ** right**). All integers in `positions` are ** unique**.\n\nAll robots start moving on the line**simultaneously** at the ** same speed**in their given directions. If two robots ever share the same position while moving, they will ** collide**.\n\nIf two robots collide, the robot with **lower health** is ** removed** from the line, and the health of the other robot ** decreases** ** by one**. The surviving robot continues in the ** same** direction it was going. If both robots have the ** same** health, they are bothremoved from the line.\n\nYour task is to determine the **health** of the robots that survive the collisions, in the same ** order**that the robots were given,i.e. final health of robot 1 (if survived), final health of robot 2 (if survived), and so on. If there are no survivors, return an empty array.\n\nReturn *an array containing the health of the remaining robots (in the order they were given in the input), after no further collisions can occur.*\n\n**Note:** The positions may be unsorted.\n\n**Constraints:**\n\n- `1 <= positions.length == healths.length == directions.length == n <= 10^5`\n- `1 <= positions[i], healths[i] <= 10^9`\n- `directions[i] == 'L'` or `directions[i] == 'R'`\n- All values in `positions` are distinct",
+ "examples": [
+  {
+   "input": "positions = [5,4,3,2,1], healths = [2,17,9,15,10], directions = \"RRRRR\"",
+   "output": "[2,17,9,15,10]",
+   "explanation": "No collision occurs in this example, since all robots are moving in the same direction. So, the health of the robots in order from the first robot is returned, [2, 17, 9, 15, 10]."
+  },
+  {
+   "input": "positions = [3,5,2,6], healths = [10,10,15,12], directions = \"RLRL\"",
+   "output": "[14]",
+   "explanation": "There are 2 collisions in this example. Firstly, robot 1 and robot 2 will collide, and since both have the same health, they will be removed from the line. Next, robot 3 and robot 4 will collide and since robot 4's health is smaller, it gets removed, and robot 3's health becomes 15 - 1 = 14. Only robot 3 remains, so we return [14]."
+  },
+  {
+   "input": "positions = [1,2,5,6], healths = [10,10,11,11], directions = \"RLRL\"",
+   "output": "[]",
+   "explanation": "Robot 1 and robot 2 will collide and since both have the same health, they are both removed. Robot 3 and 4 will collide and since both have the same health, they are both removed. So, we return an empty array, []."
+  }
+ ],
+ "functionName": "survivedRobotsHealths",
+ "params": [
+  {
+   "name": "positions",
+   "type": "List[int]"
+  },
+  {
+   "name": "healths",
+   "type": "List[int]"
+  },
+  {
+   "name": "directions",
+   "type": "str"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "positions": "[5,4,3,2,1]",
+    "healths": "[2,17,9,15,10]",
+    "directions": "\"RRRRR\""
+   },
+   "expected": "[2, 17, 9, 15, 10]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "positions": "[3,5,2,6]",
+    "healths": "[10,10,15,12]",
+    "directions": "\"RLRL\""
+   },
+   "expected": "[14]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "positions": "[367586,367587,367588,367589,367590,367591,367592,367593]",
+    "healths": "[1000000,1,1,1000000,1000000,1,1,1]",
+    "directions": "\"RLRLLRRL\""
+   },
+   "expected": "[1000000, 1]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "positions": "[1735,1736,1737]",
+    "healths": "[917981,415000,651254,552801,34726]",
+    "directions": "\"LRLL\""
+   },
+   "expected": "[917981, 651253, 552801, 34726]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "positions": "[537893,537894]",
+    "healths": "[683169,511195,943036,665956,882177,217726]",
+    "directions": "\"LLLLRLL\""
+   },
+   "expected": "[683169, 511195, 943036, 665956, 882177, 217726]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "positions": "[563937]",
+    "healths": "[1000000]",
+    "directions": "\"RRRRRLLL\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "positions": "[235907]",
+    "healths": "[513242,806833,740832,626425]",
+    "directions": "\"RR\""
+   },
+   "expected": "[513242, 806833, 740832, 626425]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "positions": "[780592,780593,780594,780595,780596]",
+    "healths": "[968977,106721,497000,721080,870494]",
+    "directions": "\"LLLLLLL\""
+   },
+   "expected": "[968977, 106721, 497000, 721080, 870494]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "positions": "[571683,571684]",
+    "healths": "[951742,484866]",
+    "directions": "\"RLLRRLR\""
+   },
+   "expected": "[951741]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "positions": "[129079]",
+    "healths": "[34557,46419,608132,28707,901921,717624,433073]",
+    "directions": "\"R\""
+   },
+   "expected": "[34557, 46419, 608132, 28707, 901921, 717624, 433073]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "positions": "[817513,817514]",
+    "healths": "[940278]",
+    "directions": "\"LLRLRRRR\""
+   },
+   "expected": "[940278]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "positions": "[366651]",
+    "healths": "[1000000]",
+    "directions": "\"RLRRRLLR\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "positions": "[98444,98445]",
+    "healths": "[11802,502211,292383,166030,508916]",
+    "directions": "\"LRLRRRR\""
+   },
+   "expected": "[11802, 502211, 292383, 166030, 508916]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "positions": "[890343,890344,890345,890346,890347]",
+    "healths": "[649154,698658,188464,104942,727337]",
+    "directions": "\"LRLLRR\""
+   },
+   "expected": "[649154, 698656, 727337]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "positions": "[178548]",
+    "healths": "[947601,75790,616471,547073,688804,744936]",
+    "directions": "\"LLLL\""
+   },
+   "expected": "[947601, 75790, 616471, 547073, 688804, 744936]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "positions": "[996698,996699,996700,996701]",
+    "healths": "[869830,440500,15510,256466,344136]",
+    "directions": "\"LLLR\""
+   },
+   "expected": "[869830, 440500, 15510, 256466, 344136]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "positions": "[978542]",
+    "healths": "[363601,144934,379416,422413,50480,508591,301618]",
+    "directions": "\"LRRRRL\""
+   },
+   "expected": "[363601, 144934, 379416, 422413, 50480, 508591, 301618]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "positions": "[922780]",
+    "healths": "[1]",
+    "directions": "\"L\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "positions": "[620741]",
+    "healths": "[157278]",
+    "directions": "\"LLRRL\""
+   },
+   "expected": "[157278]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "positions": "[497827,497828]",
+    "healths": "[926288,27256,652257]",
+    "directions": "\"LRRL\""
+   },
+   "expected": "[926288, 27256, 652257]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "positions": "[143624]",
+    "healths": "[930174,834133,978749,400032,228973,979327]",
+    "directions": "\"RLL\""
+   },
+   "expected": "[930174, 834133, 978749, 400032, 228973, 979327]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "positions": "[528182]",
+    "healths": "[357970,363622]",
+    "directions": "\"R\""
+   },
+   "expected": "[357970, 363622]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "positions": "[851907,851908,851909,851910,851911]",
+    "healths": "[744831,58148,423338]",
+    "directions": "\"RLRRRR\""
+   },
+   "expected": "[744830, 423338]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "positions": "[919364,919365,919366,919367,919368,919369,919370]",
+    "healths": "[314192,228283,484482,259919,854796,3070]",
+    "directions": "\"RLLLRRRR\""
+   },
+   "expected": "[484481, 259919, 854796, 3070]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "positions": "[412573,412574,412575,412576,412577]",
+    "healths": "[238516,908366,294304,969849,613406]",
+    "directions": "\"RRLRLL\""
+   },
+   "expected": "[238516, 908365, 969848]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "positions": "[837352,837353,837354]",
+    "healths": "[857432,731219,966925,451680,710233]",
+    "directions": "\"RLRLLLR\""
+   },
+   "expected": "[857431, 966925, 451680, 710233]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "positions": "[629556,629557,629558,629559,629560,629561]",
+    "healths": "[42208]",
+    "directions": "\"LRRRRRLR\""
+   },
+   "expected": "[42208]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "positions": "[926924,926925,926926,926927]",
+    "healths": "[659820,247263,268831,595429,608088]",
+    "directions": "\"RLLRL\""
+   },
+   "expected": "[659818, 595429, 608088]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "positions": "[643892,643893,643894]",
+    "healths": "[667380,988917,294868,338811,863722,256842]",
+    "directions": "\"LRLR\""
+   },
+   "expected": "[667380, 988916, 338811, 863722, 256842]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "positions": "[997204]",
+    "healths": "[1000000]",
+    "directions": "\"L\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "positions": "[988114,988115]",
+    "healths": "[659535,644057,189015,295739,665541,267175]",
+    "directions": "\"LRLL\""
+   },
+   "expected": "[659535, 644057, 189015, 295739, 665541, 267175]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "positions": "[43868]",
+    "healths": "[904150,136783,338690,140030]",
+    "directions": "\"L\""
+   },
+   "expected": "[904150, 136783, 338690, 140030]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "positions": "[581016,581017,581018]",
+    "healths": "[473135,802052,486767,52971]",
+    "directions": "\"RRRLRRLL\""
+   },
+   "expected": "[473135, 802052, 486767, 52971]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "positions": "[640444]",
+    "healths": "[761676,33790,813339,326107,354868,326554]",
+    "directions": "\"RRRLLLR\""
+   },
+   "expected": "[761676, 33790, 813339, 326107, 354868, 326554]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "positions": "[462815]",
+    "healths": "[1000000,1,1,1000000,1,1,1000000,1000000]",
+    "directions": "\"RLRRRLRR\""
+   },
+   "expected": "[1000000, 1, 1, 1000000, 1, 1, 1000000, 1000000]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "positions": "[900415,900416,900417,900418,900419,900420,900421]",
+    "healths": "[482372,48456,291626,254846,105219,26109,498589,937758]",
+    "directions": "\"RRRRLRL\""
+   },
+   "expected": "[498584, 937758]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "positions": "[656281,656282,656283,656284]",
+    "healths": "[134429,736156,684507,406755,491817,837213,272171]",
+    "directions": "\"LRLR\""
+   },
+   "expected": "[134429, 736155, 406755, 491817, 837213, 272171]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "positions": "[507288]",
+    "healths": "[1,1,1,1,1,1,1,1000000]",
+    "directions": "\"RRRLRRLR\""
+   },
+   "expected": "[1, 1, 1, 1, 1, 1, 1, 1000000]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "positions": "[113663,113664]",
+    "healths": "[440643,251610,404785,744764,559657]",
+    "directions": "\"RR\""
+   },
+   "expected": "[440643, 251610, 404785, 744764, 559657]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "positions": "[54535,54536]",
+    "healths": "[555993,977921,922557,256997,396006,439990,187025,475925]",
+    "directions": "\"LLRLLR\""
+   },
+   "expected": "[555993, 977921, 922557, 256997, 396006, 439990, 187025, 475925]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "positions": "[246391]",
+    "healths": "[1000000]",
+    "directions": "\"RRLLLLRL\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "positions": "[25016,25017]",
+    "healths": "[162905]",
+    "directions": "\"LRLLLRL\""
+   },
+   "expected": "[162905]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "positions": "[299421,299422,299423]",
+    "healths": "[191396,624639,930248,786566,684035,805414,640481,853705]",
+    "directions": "\"RLRLLLR\""
+   },
+   "expected": "[624638, 930248, 786566, 684035, 805414, 640481, 853705]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "positions": "[875033,875034,875035]",
+    "healths": "[109565,235187]",
+    "directions": "\"RRRLR\""
+   },
+   "expected": "[109565, 235187]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "positions": "[651012,651013,651014,651015,651016,651017,651018,651019]",
+    "healths": "[1000000]",
+    "directions": "\"LLLLLLLL\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "positions": "[296191,296192,296193,296194]",
+    "healths": "[510517,142949,953833,525959,731539,646117,317588]",
+    "directions": "\"RLRRLRLR\""
+   },
+   "expected": "[510516, 953833, 525959, 731539, 646117, 317588]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "positions": "[424473]",
+    "healths": "[659614,695567,279959,179803,279753,95679,471627,807898]",
+    "directions": "\"LRLRLLLR\""
+   },
+   "expected": "[659614, 695567, 279959, 179803, 279753, 95679, 471627, 807898]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "positions": "[119781]",
+    "healths": "[106515]",
+    "directions": "\"RR\""
+   },
+   "expected": "[106515]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "positions": "[594596,594597,594598,594599,594600,594601,594602,594603]",
+    "healths": "[1000000,1000000,1,1,1,1000000,1,1000000]",
+    "directions": "\"RLLLRRRR\""
+   },
+   "expected": "[1, 1, 1, 1000000, 1, 1000000]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "positions": "[775318]",
+    "healths": "[597119,175987,282001,806244,771951,356430,571049]",
+    "directions": "\"L\""
+   },
+   "expected": "[597119, 175987, 282001, 806244, 771951, 356430, 571049]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "positions": "[652490,652491,652492]",
+    "healths": "[281026,394914,521853,729265,702204,114367,258944]",
+    "directions": "\"LLRR\""
+   },
+   "expected": "[281026, 394914, 521853, 729265, 702204, 114367, 258944]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "positions": "[763579,763580,763581,763582,763583,763584,763585,763586]",
+    "healths": "[1,1000000,1,1000000,1000000,1,1000000,1]",
+    "directions": "\"RRRLLLLL\""
+   },
+   "expected": "[999998, 1, 1000000, 1]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "positions": "[116838,116839,116840,116841]",
+    "healths": "[113123,584018,116513,423878,918459]",
+    "directions": "\"LRLRLLL\""
+   },
+   "expected": "[113123, 584017, 423878, 918459]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "positions": "[465011]",
+    "healths": "[1000000]",
+    "directions": "\"L\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "positions": "[227734,227735]",
+    "healths": "[752350,10103,681304,487309,545237,509471]",
+    "directions": "\"RLRLLLL\""
+   },
+   "expected": "[752349, 681304, 487309, 545237, 509471]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "positions": "[820733,820734,820735]",
+    "healths": "[440394,472625,577096,743936,861542]",
+    "directions": "\"RRL\""
+   },
+   "expected": "[577094, 743936, 861542]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "positions": "[962622,962623]",
+    "healths": "[610932,203099,226614,154260,631834,5430,843284,963701]",
+    "directions": "\"RRRLRLRR\""
+   },
+   "expected": "[610932, 203099, 226614, 154260, 631834, 5430, 843284, 963701]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "positions": "[841802]",
+    "healths": "[1000000]",
+    "directions": "\"L\""
+   },
+   "expected": "[1000000]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "positions": "[813751,813752,813753]",
+    "healths": "[860531,253575,911757]",
+    "directions": "\"LRRLLRRL\""
+   },
+   "expected": "[860531, 253575, 911757]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "positions": "[793616,793617,793618,793619]",
+    "healths": "[97215,177547,42415,990503,733737]",
+    "directions": "\"RRLLLLL\""
+   },
+   "expected": "[990501, 733737]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "positions": "[572566]",
+    "healths": "[1]",
+    "directions": "\"L\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "positions": "[730097,730098,730099]",
+    "healths": "[923000]",
+    "directions": "\"LLRRLLL\""
+   },
+   "expected": "[923000]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "positions": "[588916,588917,588918]",
+    "healths": "[590739,690982,475662,63625,641486]",
+    "directions": "\"LLLRLR\""
+   },
+   "expected": "[590739, 690982, 475662, 63625, 641486]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "positions": "[315746]",
+    "healths": "[578991,452552,927841,831098,116718,806161,517028,724271]",
+    "directions": "\"RLLRRL\""
+   },
+   "expected": "[578991, 452552, 927841, 831098, 116718, 806161, 517028, 724271]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "positions": "[719575]",
+    "healths": "[1]",
+    "directions": "\"R\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "positions": "[608306,608307,608308,608309,608310,608311]",
+    "healths": "[247583,108430,811916,399379,560906]",
+    "directions": "\"RLLRLRLR\""
+   },
+   "expected": "[811915, 560905]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "positions": "[161306,161307,161308,161309]",
+    "healths": "[965382,362129,84782,130785,478184,835818,157871]",
+    "directions": "\"RLLLRLRR\""
+   },
+   "expected": "[965379, 478184, 835818, 157871]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "positions": "[478455,478456,478457,478458,478459,478460]",
+    "healths": "[39935,627935,445789,527109,53593,227776,11600]",
+    "directions": "\"LLLLLLRR\""
+   },
+   "expected": "[39935, 627935, 445789, 527109, 53593, 227776, 11600]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "positions": "[382651]",
+    "healths": "[1,1000000,1000000,1000000,1,1000000,1000000,1000000]",
+    "directions": "\"RLRRLRLL\""
+   },
+   "expected": "[1, 1000000, 1000000, 1000000, 1, 1000000, 1000000, 1000000]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "positions": "[12727]",
+    "healths": "[162764,546766,846076,993910,389678,299275,398185]",
+    "directions": "\"LRRLLLR\""
+   },
+   "expected": "[162764, 546766, 846076, 993910, 389678, 299275, 398185]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "positions": "[227103,227104,227105,227106]",
+    "healths": "[353035,692162,988783,571528]",
+    "directions": "\"LLRL\""
+   },
+   "expected": "[353035, 692162, 988782]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "positions": "[479390,479391,479392,479393]",
+    "healths": "[125244,392806,447631,180019,588353,890589,899484]",
+    "directions": "\"RRLRR\""
+   },
+   "expected": "[447629, 180019, 588353, 890589, 899484]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "positions": "[478842,478843]",
+    "healths": "[131639,397436]",
+    "directions": "\"RL\""
+   },
+   "expected": "[397435]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "positions": "[353283,353284,353285,353286,353287,353288]",
+    "healths": "[181203,224876,169915]",
+    "directions": "\"RLLLLLR\""
+   },
+   "expected": "[224875, 169915]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "positions": "[759455,759456]",
+    "healths": "[284292,613903,770197,833593]",
+    "directions": "\"LR\""
+   },
+   "expected": "[284292, 613903, 770197, 833593]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "positions": "[40962,40963,40964,40965,40966,40967,40968,40969]",
+    "healths": "[1,1,1000000,1,1000000,1000000,1,1]",
+    "directions": "\"RRRRLRLR\""
+   },
+   "expected": "[1, 1, 999999, 999999, 1]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "positions": "[308641]",
+    "healths": "[976266,802546,787519]",
+    "directions": "\"RLR\""
+   },
+   "expected": "[976266, 802546, 787519]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "positions": "[28529,28530]",
+    "healths": "[913698]",
+    "directions": "\"RRL\""
+   },
+   "expected": "[913698]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "positions": "[4539]",
+    "healths": "[1000000,1,1000000,1000000,1,1000000,1000000,1000000]",
+    "directions": "\"L\""
+   },
+   "expected": "[1000000, 1, 1000000, 1000000, 1, 1000000, 1000000, 1000000]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "positions": "[113516,113517]",
+    "healths": "[355553,250846,876710,211595,707018,240587,519562]",
+    "directions": "\"RLLR\""
+   },
+   "expected": "[355552, 876710, 211595, 707018, 240587, 519562]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "positions": "[569919,569920]",
+    "healths": "[255853,982102,676866,558677,423503,977658]",
+    "directions": "\"RLRLR\""
+   },
+   "expected": "[982101, 676866, 558677, 423503, 977658]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "positions": "[149537,149538]",
+    "healths": "[895094,551185,524049,461658,356087,71355,712333,551801]",
+    "directions": "\"RLLLRRLR\""
+   },
+   "expected": "[895093, 524049, 461658, 356087, 71355, 712333, 551801]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "positions": "[687578]",
+    "healths": "[1,1000000,1,1000000,1,1000000,1000000,1000000]",
+    "directions": "\"LLRLLRLR\""
+   },
+   "expected": "[1, 1000000, 1, 1000000, 1, 1000000, 1000000, 1000000]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "positions": "[891151,891152]",
+    "healths": "[188740]",
+    "directions": "\"RRRR\""
+   },
+   "expected": "[188740]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "positions": "[517163,517164]",
+    "healths": "[278360,811257,123206,310707,874459,9506]",
+    "directions": "\"LLRLLRLL\""
+   },
+   "expected": "[278360, 811257, 123206, 310707, 874459, 9506]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "positions": "[973143,973144,973145,973146,973147,973148]",
+    "healths": "[799261,652952,143533,690511,621195,153352]",
+    "directions": "\"LLLLLR\""
+   },
+   "expected": "[799261, 652952, 143533, 690511, 621195, 153352]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "positions": "[336111,336112,336113]",
+    "healths": "[888543,452024,97061,409785]",
+    "directions": "\"RLR\""
+   },
+   "expected": "[888542, 97061, 409785]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "positions": "[611138]",
+    "healths": "[348832,846003,359481,105828,474336]",
+    "directions": "\"LLR\""
+   },
+   "expected": "[348832, 846003, 359481, 105828, 474336]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "positions": "[567644,567645,567646,567647,567648,567649,567650,567651]",
+    "healths": "[1,1000000,1,1,1,1,1000000,1]",
+    "directions": "\"LRRRRLLL\""
+   },
+   "expected": "[1, 999998]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "positions": "[284478,284479,284480,284481]",
+    "healths": "[69894,290247,111102,550684]",
+    "directions": "\"RLRRLRRL\""
+   },
+   "expected": "[290246, 111102, 550684]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "positions": "[602805]",
+    "healths": "[1]",
+    "directions": "\"RLLRRLRL\""
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "positions": "[429783,429784]",
+    "healths": "[75232,714613,172151,831041,215910]",
+    "directions": "\"RL\""
+   },
+   "expected": "[714612, 172151, 831041, 215910]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "positions": "[359568,359569,359570]",
+    "healths": "[497961,394960,483237]",
+    "directions": "\"LRLLRL\""
+   },
+   "expected": "[497961, 483236]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "positions": "[687601]",
+    "healths": "[1]",
+    "directions": "\"R\""
+   },
+   "expected": "[1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\r\n    def survived_robots_healths(self, positions, healths, directions):\r\n        idx = sorted(range(len(positions)), key=lambda i: positions[i])\r\n        stk = []\r\n\r\n        for i in idx:\r\n            if directions[i] == \"R\":\r\n                stk.append(i)\r\n                continue\r\n\r\n            while stk and healths[i]:\r\n                j = stk[-1]\r\n                if healths[j] > healths[i]:\r\n                    healths[j] -= 1\r\n                    healths[i] = 0\r\n                elif healths[j] < healths[i]:\r\n                    healths[i] -= 1\r\n                    healths[j] = 0\r\n                    stk.pop()\r\n                else:\r\n                    healths[i] = healths[j] = 0\r\n                    stk.pop()\r\n                    break\r\n\r\n        return [h for h in healths if h > 0]"
+  },
+  "python": {
+   "solution": "class Solution:\r\n    def survived_robots_healths(self, positions, healths, directions):\r\n        idx = sorted(range(len(positions)), key=lambda i: positions[i])\r\n        stk = []\r\n\r\n        for i in idx:\r\n            if directions[i] == \"R\":\r\n                stk.append(i)\r\n                continue\r\n\r\n            while stk and healths[i]:\r\n                j = stk[-1]\r\n                if healths[j] > healths[i]:\r\n                    healths[j] -= 1\r\n                    healths[i] = 0\r\n                elif healths[j] < healths[i]:\r\n                    healths[i] -= 1\r\n                    healths[j] = 0\r\n                    stk.pop()\r\n                else:\r\n                    healths[i] = healths[j] = 0\r\n                    stk.pop()\r\n                    break\r\n\r\n        return [h for h in healths if h > 0]"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    public List<Integer> survivedRobotsHealths(int[] positions, int[] healths, String directions) {\r\n        int n = positions.length;\r\n        Integer[] idx = new Integer[n];\r\n        Arrays.setAll(idx, i -> i);\r\n        Arrays.sort(idx, (a, b) -> positions[a] - positions[b]);\r\n\r\n        Deque<Integer> stk = new ArrayDeque<>();\r\n\r\n        for (int i : idx) {\r\n            if (directions.charAt(i) == 'R') {\r\n                stk.push(i);\r\n                continue;\r\n            }\r\n\r\n            while (!stk.isEmpty() && healths[i] > 0) {\r\n                int j = stk.peek();\r\n\r\n                if (healths[j] > healths[i]) {\r\n                    healths[j]--;\r\n                    healths[i] = 0;\r\n                } else if (healths[j] < healths[i]) {\r\n                    healths[i]--;\r\n                    healths[j] = 0;\r\n                    stk.pop();\r\n                } else {\r\n                    healths[i] = healths[j] = 0;\r\n                    stk.pop();\r\n                    break;\r\n                }\r\n            }\r\n        }\r\n\r\n        List<Integer> ans = new ArrayList<>();\r\n        for (int h : healths) {\r\n            if (h > 0) {\r\n                ans.add(h);\r\n            }\r\n        }\r\n        return ans;\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    vector<int> survivedRobotsHealths(vector<int>& positions, vector<int>& healths, string directions) {\r\n        int n = positions.size();\r\n        vector<int> idx(n);\r\n        iota(idx.begin(), idx.end(), 0);\r\n\r\n        sort(idx.begin(), idx.end(), [&](int a, int b) {\r\n            return positions[a] < positions[b];\r\n        });\r\n\r\n        vector<int> stk;\r\n\r\n        for (int i : idx) {\r\n            if (directions[i] == 'R') {\r\n                stk.push_back(i);\r\n                continue;\r\n            }\r\n\r\n            while (!stk.empty() && healths[i] > 0) {\r\n                int j = stk.back();\r\n\r\n                if (healths[j] > healths[i]) {\r\n                    healths[j]--;\r\n                    healths[i] = 0;\r\n                } else if (healths[j] < healths[i]) {\r\n                    healths[i]--;\r\n                    healths[j] = 0;\r\n                    stk.pop_back();\r\n                } else {\r\n                    healths[i] = healths[j] = 0;\r\n                    stk.pop_back();\r\n                    break;\r\n                }\r\n            }\r\n        }\r\n\r\n        vector<int> ans;\r\n        for (int h : healths) {\r\n            if (h > 0) {\r\n                ans.push_back(h);\r\n            }\r\n        }\r\n        return ans;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "func survivedRobotsHealths(positions []int, healths []int, directions string) []int {\r\n\tn := len(positions)\r\n\tidx := make([]int, n)\r\n\tfor i := range idx {\r\n\t\tidx[i] = i\r\n\t}\r\n\r\n\tsort.Slice(idx, func(i, j int) bool {\r\n\t\treturn positions[idx[i]] < positions[idx[j]]\r\n\t})\r\n\r\n\tstk := []int{}\r\n\r\n\tfor _, i := range idx {\r\n\t\tif directions[i] == 'R' {\r\n\t\t\tstk = append(stk, i)\r\n\t\t\tcontinue\r\n\t\t}\r\n\r\n\t\tfor len(stk) > 0 && healths[i] > 0 {\r\n\t\t\tj := stk[len(stk)-1]\r\n\r\n\t\t\tif healths[j] > healths[i] {\r\n\t\t\t\thealths[j]--\r\n\t\t\t\thealths[i] = 0\r\n\t\t\t} else if healths[j] < healths[i] {\r\n\t\t\t\thealths[i]--\r\n\t\t\t\thealths[j] = 0\r\n\t\t\t\tstk = stk[:len(stk)-1]\r\n\t\t\t} else {\r\n\t\t\t\thealths[i], healths[j] = 0, 0\r\n\t\t\t\tstk = stk[:len(stk)-1]\r\n\t\t\t\tbreak\r\n\t\t\t}\r\n\t\t}\r\n\t}\r\n\r\n\tans := []int{}\r\n\tfor _, h := range healths {\r\n\t\tif h > 0 {\r\n\t\t\tans = append(ans, h)\r\n\t\t}\r\n\t}\r\n\treturn ans\r\n}"
+  },
+  "typescript": {
+   "solution": "function survivedRobotsHealths(\n    positions: number[],\n    healths: number[],\n    directions: string,\n): number[] {\n    const n = positions.length;\n    const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => positions[a] - positions[b]);\n\n    const stk: number[] = [];\n\n    for (const i of idx) {\n        if (directions[i] === 'R') {\n            stk.push(i);\n            continue;\n        }\n\n        while (stk.length && healths[i] > 0) {\n            const j = stk[stk.length - 1];\n\n            if (healths[j] > healths[i]) {\n                healths[j]--;\n                healths[i] = 0;\n            } else if (healths[j] < healths[i]) {\n                healths[i]--;\n                healths[j] = 0;\n                stk.pop();\n            } else {\n                healths[i] = healths[j] = 0;\n                stk.pop();\n                break;\n            }\n        }\n    }\n\n    return healths.filter(h => h > 0);\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number[]} positions\n * @param {number[]} healths\n * @param {string} directions\n * @return {number[]}\n */\nvar survivedRobotsHealths = function (positions, healths, directions) {\n    const n = positions.length;\n    const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => positions[a] - positions[b]);\n\n    const stk = [];\n\n    for (const i of idx) {\n        if (directions[i] === 'R') {\n            stk.push(i);\n            continue;\n        }\n\n        while (stk.length && healths[i] > 0) {\n            const j = stk[stk.length - 1];\n\n            if (healths[j] > healths[i]) {\n                healths[j]--;\n                healths[i] = 0;\n            } else if (healths[j] < healths[i]) {\n                healths[i]--;\n                healths[j] = 0;\n                stk.pop();\n            } else {\n                healths[i] = healths[j] = 0;\n                stk.pop();\n                break;\n            }\n        }\n    }\n\n    return healths.filter(h => h > 0);\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn survived_robots_healths(\n        positions: Vec<i32>,\n        mut healths: Vec<i32>,\n        directions: String,\n    ) -> Vec<i32> {\n        let n = positions.len();\n        let mut idx: Vec<usize> = (0..n).collect();\n\n        idx.sort_by_key(|&i| positions[i]);\n\n        let dirs = directions.as_bytes();\n        let mut stk: Vec<usize> = Vec::new();\n\n        for &i in &idx {\n            if dirs[i] == b'R' {\n                stk.push(i);\n                continue;\n            }\n\n            while let Some(&j) = stk.last() {\n                if healths[i] == 0 {\n                    break;\n                }\n\n                if healths[j] > healths[i] {\n                    healths[j] -= 1;\n                    healths[i] = 0;\n                    break;\n                } else if healths[j] < healths[i] {\n                    healths[i] -= 1;\n                    healths[j] = 0;\n                    stk.pop();\n                } else {\n                    healths[i] = 0;\n                    healths[j] = 0;\n                    stk.pop();\n                    break;\n                }\n            }\n        }\n\n        healths.into_iter().filter(|&h| h > 0).collect()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction survivedRobotsHealths($positions, $healths, $directions) {\n    $n = count($positions);\n\n    $idx = range(0, $n - 1);\n    usort($idx, function ($a, $b) use ($positions) {\n        return $positions[$a] <=> $positions[$b];\n    });\n\n    $stk = [];\n\n    foreach ($idx as $i) {\n        if ($directions[$i] === 'R') {\n            $stk[] = $i;\n            continue;\n        }\n\n        while (!empty($stk) && $healths[$i] > 0) {\n            $j = $stk[count($stk) - 1];\n\n            if ($healths[$j] > $healths[$i]) {\n                $healths[$j]--;\n                $healths[$i] = 0;\n            } elseif ($healths[$j] < $healths[$i]) {\n                $healths[$i]--;\n                $healths[$j] = 0;\n                array_pop($stk);\n            } else {\n                $healths[$i] = 0;\n                $healths[$j] = 0;\n                array_pop($stk);\n                break;\n            }\n        }\n    }\n\n    $ans = [];\n    foreach ($healths as $h) {\n        if ($h > 0) {\n            $ans[] = $h;\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def survived_robots_healths(positions, healths, directions)\n  n = positions.length\n  idx = (0...n).to_a.sort_by { |i| positions[i] }\n  stk = []\n\n  idx.each do |i|\n    if directions[i] == \"R\"\n      stk << i\n      next\n    end\n\n    while !stk.empty? && healths[i] > 0\n      j = stk[-1]\n\n      if healths[j] > healths[i]\n        healths[j] -= 1\n        healths[i] = 0\n      elsif healths[j] < healths[i]\n        healths[i] -= 1\n        healths[j] = 0\n        stk.pop\n      else\n        healths[i] = 0\n        healths[j] = 0\n        stk.pop\n        break\n      end\n    end\n  end\n\n  ans = []\n  healths.each do |h|\n    ans << h if h > 0\n  end\n  ans\nend"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun survivedRobotsHealths(positions: List<Int>, healths: List<Int>, directions: String): List<Int> {\n        val n = positions.size\n        val idx = (0 until n).sortedBy { positions[it] }\n        val h = healths.toMutableList()\n        val stk = ArrayDeque<Int>()\n\n        for (i in idx) {\n            if (directions[i] == 'R') {\n                stk.addLast(i)\n                continue\n            }\n\n            while (stk.isNotEmpty() && h[i] > 0) {\n                val j = stk.last()\n                if (h[j] > h[i]) {\n                    h[j]--\n                    h[i] = 0\n                } else if (h[j] < h[i]) {\n                    h[i]--\n                    h[j] = 0\n                    stk.removeLast()\n                } else {\n                    h[i] = 0\n                    h[j] = 0\n                    stk.removeLast()\n                    break\n                }\n            }\n        }\n\n        return h.filter { it > 0 }\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func survivedRobotsHealths(positions: [Int], healths: [Int], directions: String) -> [Int] {\n        let n = positions.count\n        var idx = Array(0..<n)\n        idx.sort { positions[$0] < positions[$1] }\n        \n        var healths = healths\n        var stk: [Int] = []\n        \n        for i in idx {\n            if directions[directions.index(directions.startIndex, offsetBy: i)] == \"R\" {\n                stk.append(i)\n                continue\n            }\n            \n            while !stk.isEmpty && healths[i] > 0 {\n                let j = stk.last!\n                if healths[j] > healths[i] {\n                    healths[j] -= 1\n                    healths[i] = 0\n                } else if healths[j] < healths[i] {\n                    healths[i] -= 1\n                    healths[j] = 0\n                    stk.removeLast()\n                } else {\n                    healths[i] = 0\n                    healths[j] = 0\n                    stk.removeLast()\n                    break\n                }\n            }\n        }\n        \n        return healths.filter { $0 > 0 }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "Array",
+  "Sorting",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/robot-collisions",
+ "premium": false,
+ "constraints": [
+  "1 <= positions.length == healths.length == directions.length == n <= 10^5",
+  "1 <= positions[i], healths[i] <= 10^9",
+  "directions[i] == 'L' or directions[i] == 'R'",
+  "All values in positions are distinct"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

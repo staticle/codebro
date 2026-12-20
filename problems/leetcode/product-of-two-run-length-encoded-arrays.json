@@ -1,0 +1,931 @@
+{
+ "id": 1868,
+ "slug": "product-of-two-run-length-encoded-arrays",
+ "title": "Product of Two Run-Length Encoded Arrays",
+ "group": "leetcode",
+ "companies": [
+  "Meta",
+  "Yandex"
+ ],
+ "difficulty": "Medium",
+ "description": "**Run-length encoding** is a compression algorithm that allows for an integer array `nums` with many segments of ** consecutive repeated** numbers to be represented by a (generally smaller) 2D array `encoded`. Each `encoded[i] = [val_i, freq_i]` describes the `i^th` segment of repeated numbers in `nums` where `val_i` is the value that is repeated `freq_i` times.\n\n- For example, `nums = [1,1,1,2,2,2,2,2]` is represented by the **run-length encoded** array `encoded = [[1,3],[2,5]]`. Another way to read this is \"three `1`'s followed by five `2`'s\".\n\nThe **product** of two run-length encoded arrays `encoded1` and `encoded2` can be calculated using the following steps:\n\n1. **Expand** both `encoded1` and `encoded2` into the full arrays `nums1` and `nums2` respectively.\n2. Create a new array `prodNums` of length `nums1.length` and set `prodNums[i] = nums1[i] * nums2[i]`.\n3. **Compress** `prodNums` into a run-length encoded array and return it.\n\nYou are given two **run-length encoded** arrays `encoded1` and `encoded2` representing full arrays `nums1` and `nums2` respectively. Both `nums1` and `nums2` have the ** same length**. Each `encoded1[i] = [val_i, freq_i]` describes the `i^th` segment of `nums1`, and each `encoded2[j] = [val_j, freq_j]` describes the `j^th` segment of `nums2`.\n\nReturn *the **product** of*`encoded1`*and*`encoded2`.\n\n**Note:** Compression should be done such that the run-length encoded array has the ** minimum** possible length.\n\n**Constraints:**\n\n- `1 <= encoded1.length, encoded2.length <= 10^5`\n- `encoded1[i].length == 2`\n- `encoded2[j].length == 2`\n- `1 <= val_i, freq_i <= 10^4` for each `encoded1[i]`.\n- `1 <= val_j, freq_j <= 10^4` for each `encoded2[j]`.\n- The full arrays that `encoded1` and `encoded2` represent are the same length.",
+ "examples": [
+  {
+   "input": "encoded1 = [[1,3],[2,3]], encoded2 = [[6,3],[3,3]]",
+   "output": "[[6,6]]",
+   "explanation": "encoded1 expands to [1,1,1,2,2,2] and encoded2 expands to [6,6,6,3,3,3]. prodNums = [6,6,6,6,6,6], which is compressed into the run-length encoded array [[6,6]]."
+  },
+  {
+   "input": "encoded1 = [[1,3],[2,1],[3,2]], encoded2 = [[2,3],[3,3]]",
+   "output": "[[2,3],[6,1],[9,2]]",
+   "explanation": "encoded1 expands to [1,1,1,2,3,3] and encoded2 expands to [2,2,2,3,3,3]. prodNums = [2,2,2,6,9,9], which is compressed into the run-length encoded array [[2,3],[6,1],[9,2]]."
+  }
+ ],
+ "functionName": "findRLEArray",
+ "params": [
+  {
+   "name": "encoded1",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "encoded2",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[List[int]]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "encoded1": "[[1,3],[2,3]]",
+    "encoded2": "[[6,3],[3,3]]"
+   },
+   "expected": "[[6, 6]]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "encoded1": "[[1,3],[2,1],[3,2]]",
+    "encoded2": "[[2,3],[3,3]]"
+   },
+   "expected": "[[2, 3], [6, 1], [9, 2]]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "encoded1": "[[-16,-8]]",
+    "encoded2": "[[-71,78],[-84,45],[-57,73],[-88,98]]"
+   },
+   "expected": "[[1136, -8]]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "encoded1": "[[-74,-76],[-40,20]]",
+    "encoded2": "[[-1,0],[50,78],[17,60]]"
+   },
+   "expected": "[[74, -76], [40, 20]]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "encoded1": "[[-100,100]]",
+    "encoded2": "[[100,-100],[-100,100],[100,100],[100,-100]]"
+   },
+   "expected": "[[-10000, -100], [10000, 100], [-10000, 100]]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "encoded1": "[[-96,-98]]",
+    "encoded2": "[[48,-92]]"
+   },
+   "expected": "[[-4608, -98]]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "encoded1": "[[94,-81],[-13,14]]",
+    "encoded2": "[[99,76],[-42,-66],[25,-24]]"
+   },
+   "expected": "[[9306, -81], [-1287, 14]]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "encoded1": "[[92,-92]]",
+    "encoded2": "[[-41,41],[98,-52]]"
+   },
+   "expected": "[[-3772, -92]]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "encoded1": "[[91,16],[65,-1]]",
+    "encoded2": "[[-42,-9],[-63,26],[17,-100]]"
+   },
+   "expected": "[[-3822, -9], [-5733, 25], [-4095, -1]]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "encoded1": "[[-34,-44]]",
+    "encoded2": "[[52,68]]"
+   },
+   "expected": "[[-1768, -44]]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "encoded1": "[[-50,55]]",
+    "encoded2": "[[38,61],[9,70],[-31,-17]]"
+   },
+   "expected": "[[-1900, 55]]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "encoded1": "[[-19,-87],[59,88]]",
+    "encoded2": "[[-24,2],[-51,8],[55,47],[59,-2]]"
+   },
+   "expected": "[[456, -87], [-1416, 88]]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "encoded1": "[[45,-51],[-13,9],[-7,1]]",
+    "encoded2": "[[96,38],[4,33],[44,12]]"
+   },
+   "expected": "[[4320, -51], [-1248, 9], [-672, 1]]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "encoded1": "[[84,-42],[22,83],[56,8]]",
+    "encoded2": "[[48,55],[-50,-93],[19,-5]]"
+   },
+   "expected": "[[4032, -42], [1056, 83], [2688, 8]]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "encoded1": "[[-100,-100]]",
+    "encoded2": "[[-100,100],[-100,-100],[-100,-100],[-100,100]]"
+   },
+   "expected": "[[10000, -100]]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "encoded1": "[[92,-22],[-24,52]]",
+    "encoded2": "[[48,95],[71,78],[94,87]]"
+   },
+   "expected": "[[4416, -22], [-1152, 52]]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "encoded1": "[[-27,-32],[10,37],[-21,-67],[43,40]]",
+    "encoded2": "[[85,89]]"
+   },
+   "expected": "[[-2295, -32], [850, 37], [-1785, -67], [3655, 40]]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "encoded1": "[[-39,-54]]",
+    "encoded2": "[[-32,-36],[31,-23],[-48,-98],[-5,-67]]"
+   },
+   "expected": "[[1248, -54]]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "encoded1": "[[-100,100]]",
+    "encoded2": "[[-100,100]]"
+   },
+   "expected": "[[10000, 100]]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "encoded1": "[[-84,-23],[77,26]]",
+    "encoded2": "[[-60,47],[-90,-43],[-28,-7],[-62,-39]]"
+   },
+   "expected": "[[5040, -23], [-4620, 26]]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "encoded1": "[[83,-12],[98,-95],[-66,49]]",
+    "encoded2": "[[-7,62]]"
+   },
+   "expected": "[[-581, -12], [-686, -95], [462, 49]]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "encoded1": "[[-70,16],[90,50]]",
+    "encoded2": "[[-65,67],[-31,-85],[-11,22],[79,64]]"
+   },
+   "expected": "[[4550, 16], [-5850, 50]]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "encoded1": "[[-52,-1],[3,-8],[56,-3]]",
+    "encoded2": "[[94,-14],[-4,24]]"
+   },
+   "expected": "[[-4888, -14], [208, 13], [-12, -8], [-224, -3]]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "encoded1": "[[-80,-83]]",
+    "encoded2": "[[97,23],[-46,-50],[69,83],[24,56]]"
+   },
+   "expected": "[[-7760, -83]]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "encoded1": "[[-100,100],[100,100],[-100,100],[-100,-100]]",
+    "encoded2": "[[-100,100],[-100,100],[-100,100],[-100,-100]]"
+   },
+   "expected": "[[10000, 100], [-10000, 100], [10000, 0]]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "encoded1": "[[86,-31],[-51,9],[-77,66]]",
+    "encoded2": "[[-80,91]]"
+   },
+   "expected": "[[-6880, -31], [4080, 9], [6160, 66]]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "encoded1": "[[9,-68],[-99,-76]]",
+    "encoded2": "[[-53,-68],[-54,-56],[16,-95],[-13,-20]]"
+   },
+   "expected": "[[-477, -68], [5346, -76]]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "encoded1": "[[100,-100]]",
+    "encoded2": "[[100,100]]"
+   },
+   "expected": "[[10000, -100]]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "encoded1": "[[-40,-75],[46,-58],[28,-25]]",
+    "encoded2": "[[-13,-71],[-15,47],[-90,-12],[55,-90]]"
+   },
+   "expected": "[[520, -75], [-598, -58], [-364, -25]]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "encoded1": "[[68,54],[-94,-58]]",
+    "encoded2": "[[89,8],[-22,82],[-18,-24]]"
+   },
+   "expected": "[[6052, 8], [-1496, 46], [2068, -58]]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "encoded1": "[[25,-62]]",
+    "encoded2": "[[-15,80],[92,-71],[30,11]]"
+   },
+   "expected": "[[-375, -62]]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "encoded1": "[[-62,-37],[20,-75],[76,0]]",
+    "encoded2": "[[37,73],[-15,-79],[-25,52],[-52,-9]]"
+   },
+   "expected": "[[-2294, -37], [740, -75]]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "encoded1": "[[-71,-47],[-14,-24]]",
+    "encoded2": "[[15,85],[57,71]]"
+   },
+   "expected": "[[-1065, -47], [-210, -24]]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "encoded1": "[[87,-58],[78,-74],[49,9],[-63,-98]]",
+    "encoded2": "[[86,37],[96,-14],[54,-86],[35,31]]"
+   },
+   "expected": "[[7482, -58], [6708, -74], [4214, 9], [-5418, -98]]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "encoded1": "[[74,-96],[-36,82]]",
+    "encoded2": "[[-80,-8],[9,-62],[48,48],[-94,-27]]"
+   },
+   "expected": "[[-5920, -96], [2880, 82]]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "encoded1": "[[100,-100]]",
+    "encoded2": "[[-100,-100]]"
+   },
+   "expected": "[[-10000, -100]]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "encoded1": "[[-2,-18]]",
+    "encoded2": "[[-38,-16],[100,29],[-16,-99]]"
+   },
+   "expected": "[[76, -18]]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "encoded1": "[[17,8],[98,-72],[87,-20],[94,70]]",
+    "encoded2": "[[-19,34],[9,-2],[-82,-34],[-54,37]]"
+   },
+   "expected": "[[-323, 8], [-1862, -72], [-1653, -20], [-1786, 70]]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "encoded1": "[[89,-7],[-37,51],[61,-12],[-91,-59]]",
+    "encoded2": "[[93,32],[92,75]]"
+   },
+   "expected": "[[8277, -7], [-3441, 39], [-3404, 12], [5612, -12], [-8372, -59]]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "encoded1": "[[-52,-12],[-60,-21],[83,47],[5,-99]]",
+    "encoded2": "[[-52,-27],[90,70]]"
+   },
+   "expected": "[[2704, -27], [-4680, 15], [-5400, -21], [7470, 47], [450, -99]]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "encoded1": "[[-100,-100],[-100,-100],[100,-100],[100,-100]]",
+    "encoded2": "[[100,100],[100,-100],[-100,100],[-100,-100]]"
+   },
+   "expected": "[[-10000, -200], [10000, -200]]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "encoded1": "[[-44,29],[10,96],[-87,-54],[95,-91]]",
+    "encoded2": "[[93,82],[68,92],[91,66],[-53,11]]"
+   },
+   "expected": "[[-4092, 29], [930, 53], [680, 43], [-5916, -54], [6460, -91]]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "encoded1": "[[-33,-74],[19,10],[-64,86],[87,-24]]",
+    "encoded2": "[[94,55],[73,-55],[62,46],[18,-31]]"
+   },
+   "expected": "[[-3102, -74], [1786, 10], [-6016, 86], [8178, -24]]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "encoded1": "[[19,-66],[-96,17],[-98,-79],[-48,68]]",
+    "encoded2": "[[-76,13],[85,51],[-84,54]]"
+   },
+   "expected": "[[-1444, -66], [7296, 17], [7448, -79], [3648, 68]]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "encoded1": "[[-62,-8],[-8,35],[-3,94],[42,-80]]",
+    "encoded2": "[[95,96],[-31,-38],[-90,76]]"
+   },
+   "expected": "[[-5890, -8], [-760, 35], [-285, 69], [93, -38], [270, 63], [-3780, -80]]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "encoded1": "[[-100,100],[-100,-100],[-100,-100],[100,100]]",
+    "encoded2": "[[-100,100],[100,100],[100,100],[-100,-100]]"
+   },
+   "expected": "[[10000, 100], [-10000, -200], [10000, 100]]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "encoded1": "[[3,-15],[-20,-39],[18,23]]",
+    "encoded2": "[[18,34],[-47,-79],[65,99]]"
+   },
+   "expected": "[[54, -15], [-360, -39], [324, 23]]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "encoded1": "[[33,-62],[-92,-81],[37,-64],[44,72]]",
+    "encoded2": "[[-28,-10],[22,-10]]"
+   },
+   "expected": "[[-924, -62], [2576, -81], [-1036, -64], [-1232, 72]]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "encoded1": "[[42,7],[2,-91]]",
+    "encoded2": "[[-100,44],[14,63],[2,84],[50,-82]]"
+   },
+   "expected": "[[-4200, 7], [-200, -91]]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "encoded1": "[[100,100]]",
+    "encoded2": "[[100,100],[-100,100],[100,100],[100,-100]]"
+   },
+   "expected": "[[10000, 100]]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "encoded1": "[[-33,-58],[31,41],[33,-50],[83,54]]",
+    "encoded2": "[[29,-63],[12,58]]"
+   },
+   "expected": "[[-957, -63], [-396, 5], [372, 41], [396, -50], [996, 54]]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "encoded1": "[[-18,-99],[2,53],[63,-40],[48,-43]]",
+    "encoded2": "[[-20,-2],[66,34]]"
+   },
+   "expected": "[[360, -99], [-40, 53], [-1260, -40], [-960, -43]]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "encoded1": "[[-8,-41]]",
+    "encoded2": "[[-58,-12],[79,50],[27,51]]"
+   },
+   "expected": "[[464, -41]]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "encoded1": "[[62,-22],[-64,64]]",
+    "encoded2": "[[92,37],[6,-13],[-99,64],[-44,-16]]"
+   },
+   "expected": "[[5704, -22], [-5888, 59], [-384, -13], [6336, 18]]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "encoded1": "[[100,-100]]",
+    "encoded2": "[[-100,100]]"
+   },
+   "expected": "[[-10000, -100]]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "encoded1": "[[-59,-93],[-72,-26],[-77,89],[94,-74]]",
+    "encoded2": "[[-85,13]]"
+   },
+   "expected": "[[5015, -93], [6120, -26], [6545, 89], [-7990, -74]]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "encoded1": "[[-60,-75],[-41,-7]]",
+    "encoded2": "[[83,59],[-51,25],[47,-22]]"
+   },
+   "expected": "[[-4980, -75], [-3403, -7]]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "encoded1": "[[11,-24],[41,-42],[-97,-97]]",
+    "encoded2": "[[12,14],[64,-26],[28,-14],[30,-28]]"
+   },
+   "expected": "[[132, -24], [492, -42], [-1164, -97]]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "encoded1": "[[85,-61]]",
+    "encoded2": "[[85,-97],[24,45],[63,67]]"
+   },
+   "expected": "[[7225, -97], [2040, 36]]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "encoded1": "[[-23,-42]]",
+    "encoded2": "[[37,-1]]"
+   },
+   "expected": "[[-851, -42]]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "encoded1": "[[77,-35],[-86,92]]",
+    "encoded2": "[[-97,85]]"
+   },
+   "expected": "[[-7469, -35], [8342, 92]]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "encoded1": "[[98,-30]]",
+    "encoded2": "[[60,77],[77,-77],[-74,-16],[-32,93]]"
+   },
+   "expected": "[[5880, -30]]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "encoded1": "[[96,-75],[98,-49]]",
+    "encoded2": "[[-48,-31],[18,-10]]"
+   },
+   "expected": "[[-4608, -75], [-4704, -49]]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "encoded1": "[[-97,-61],[-76,-98],[17,-82],[78,-21]]",
+    "encoded2": "[[43,61],[-44,26],[48,-18]]"
+   },
+   "expected": "[[-4171, -61], [-3268, -98], [731, -82], [3354, -21]]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "encoded1": "[[-97,20],[22,-4],[-74,-55]]",
+    "encoded2": "[[52,39]]"
+   },
+   "expected": "[[-5044, 20], [1144, -4], [-3848, -55]]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "encoded1": "[[30,41]]",
+    "encoded2": "[[51,65],[-92,68],[68,-48],[23,66]]"
+   },
+   "expected": "[[1530, 41]]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "encoded1": "[[-65,-89]]",
+    "encoded2": "[[-49,83],[78,-87]]"
+   },
+   "expected": "[[3185, -89]]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "encoded1": "[[-85,-98],[-63,-48]]",
+    "encoded2": "[[-56,78],[85,-43]]"
+   },
+   "expected": "[[4760, -98], [3528, -48]]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "encoded1": "[[-100,-100],[-100,-100],[-100,100],[-100,100]]",
+    "encoded2": "[[100,-100],[-100,100],[100,100],[100,-100]]"
+   },
+   "expected": "[[-10000, -100], [10000, 100]]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "encoded1": "[[61,-64]]",
+    "encoded2": "[[-85,-45],[-25,-86],[5,14]]"
+   },
+   "expected": "[[-5185, -64]]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "encoded1": "[[-46,83],[15,-57]]",
+    "encoded2": "[[41,81],[-93,1],[35,23],[1,35]]"
+   },
+   "expected": "[[-1886, 81], [4278, 1], [-1610, 1], [525, -57]]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "encoded1": "[[20,-98],[71,-87]]",
+    "encoded2": "[[97,45],[100,43],[77,-3],[-6,44]]"
+   },
+   "expected": "[[1940, -98], [6887, -87]]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "encoded1": "[[-5,16],[-37,-85]]",
+    "encoded2": "[[79,57],[-63,48],[58,76]]"
+   },
+   "expected": "[[-395, 16], [-2923, -85]]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "encoded1": "[[100,-100],[-100,100],[-100,100],[100,100]]",
+    "encoded2": "[[-100,100],[-100,-100],[100,100],[-100,100]]"
+   },
+   "expected": "[[-10000, -100], [10000, 200], [-10000, -100], [10000, 100], [-10000, 100]]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "encoded1": "[[18,-67],[-72,-27],[-22,74],[96,-90]]",
+    "encoded2": "[[-63,86],[22,-74]]"
+   },
+   "expected": "[[-1134, -67], [4536, -27], [1386, 74], [-6048, -90]]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "encoded1": "[[-44,-25],[66,92],[48,-97]]",
+    "encoded2": "[[-84,94],[43,-98],[-40,37],[10,72]]"
+   },
+   "expected": "[[3696, -25], [-5544, 92], [-4032, -97]]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "encoded1": "[[77,-94],[-46,90]]",
+    "encoded2": "[[26,52],[-78,96],[62,14]]"
+   },
+   "expected": "[[2002, -94], [-1196, 90]]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "encoded1": "[[-35,24],[-27,60]]",
+    "encoded2": "[[-29,92],[-85,19]]"
+   },
+   "expected": "[[1015, 24], [783, 60]]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "encoded1": "[[-28,-77],[84,4]]",
+    "encoded2": "[[-23,-70],[52,23]]"
+   },
+   "expected": "[[644, -77], [-1932, 4]]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "encoded1": "[[-100,-100],[100,-100],[100,-100],[-100,-100]]",
+    "encoded2": "[[100,-100],[-100,100],[100,-100],[-100,100]]"
+   },
+   "expected": "[[-10000, -300], [10000, -100]]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "encoded1": "[[-93,24],[1,-3]]",
+    "encoded2": "[[78,77],[72,-7]]"
+   },
+   "expected": "[[-7254, 24], [78, -3]]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "encoded1": "[[-62,28]]",
+    "encoded2": "[[-77,36]]"
+   },
+   "expected": "[[4774, 28]]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "encoded1": "[[34,-89],[62,-24],[-38,39]]",
+    "encoded2": "[[86,45],[89,-95],[-55,-79],[28,-41]]"
+   },
+   "expected": "[[2924, -89], [5332, -24], [-3268, 39]]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "encoded1": "[[26,9],[-60,44]]",
+    "encoded2": "[[-68,-10],[41,77],[71,56]]"
+   },
+   "expected": "[[-1768, -10], [1066, 19], [-2460, 44]]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "encoded1": "[[-40,71]]",
+    "encoded2": "[[-23,93]]"
+   },
+   "expected": "[[920, 71]]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "encoded1": "[[-85,1],[-76,8],[81,-85]]",
+    "encoded2": "[[63,60],[-46,-57],[16,-9],[-53,49]]"
+   },
+   "expected": "[[-5355, 1], [-4788, 8], [5103, -85]]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "encoded1": "[[79,-53],[17,-5]]",
+    "encoded2": "[[-39,-30]]"
+   },
+   "expected": "[[-3081, -53], [-663, -5]]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "encoded1": "[[11,-80]]",
+    "encoded2": "[[-26,85]]"
+   },
+   "expected": "[[-286, -80]]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "encoded1": "[[20,-22],[-1,26],[70,-93]]",
+    "encoded2": "[[82,42],[-25,-55],[-90,12],[-14,97]]"
+   },
+   "expected": "[[1640, -22], [-82, 26], [5740, -93]]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "encoded1": "[[4,-69]]",
+    "encoded2": "[[53,98],[-46,87],[6,52]]"
+   },
+   "expected": "[[212, -69]]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "encoded1": "[[-100,-100]]",
+    "encoded2": "[[100,100]]"
+   },
+   "expected": "[[-10000, -100]]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "encoded1": "[[-81,16],[-58,6],[-60,99]]",
+    "encoded2": "[[77,64],[81,69],[11,-65],[67,96]]"
+   },
+   "expected": "[[-6237, 16], [-4466, 6], [-4620, 42], [-4860, 57]]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "encoded1": "[[-49,-19],[17,-44],[2,-46],[96,-67]]",
+    "encoded2": "[[47,37],[-44,-42],[-51,71]]"
+   },
+   "expected": "[[-2303, -19], [799, -44], [94, -46], [4512, -67]]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "encoded1": "[[-19,7],[-92,27],[-64,-65]]",
+    "encoded2": "[[82,89],[38,65],[-63,38],[-32,76]]"
+   },
+   "expected": "[[-1558, 7], [-7544, 27], [-5248, -65]]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "encoded1": "[[-93,-27],[62,-39]]",
+    "encoded2": "[[-54,66],[-74,68],[-72,72]]"
+   },
+   "expected": "[[5022, -27], [-3348, -39]]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "encoded1": "[[76,-55],[-50,53],[67,11],[47,-84]]",
+    "encoded2": "[[-15,94],[1,74],[75,74],[79,-4]]"
+   },
+   "expected": "[[-1140, -55], [750, 53], [-1005, 11], [-705, -84]]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "encoded1": "[[11,-81],[76,-40],[-3,92]]",
+    "encoded2": "[[78,-9],[5,95]]"
+   },
+   "expected": "[[858, -81], [5928, -40], [-234, 92]]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "encoded1": "[[-40,-44],[45,-78],[27,68]]",
+    "encoded2": "[[17,72],[-11,59],[-53,13]]"
+   },
+   "expected": "[[-680, -44], [765, -78], [459, 68]]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "encoded1": "[[-96,-83]]",
+    "encoded2": "[[85,-10],[-87,31],[26,-98],[82,-81]]"
+   },
+   "expected": "[[-8160, -83]]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "encoded1": "[[-42,-67]]",
+    "encoded2": "[[-27,100],[81,-52],[-39,-74],[12,47]]"
+   },
+   "expected": "[[1134, -67]]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "encoded1": "[[-7,-70]]",
+    "encoded2": "[[-71,22],[18,93],[-69,-65],[-70,51]]"
+   },
+   "expected": "[[497, -70]]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "encoded1": "[[-47,-27],[20,-69]]",
+    "encoded2": "[[17,96],[-12,-41],[35,-70],[48,-32]]"
+   },
+   "expected": "[[-799, -27], [340, -69]]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "encoded1": "[[-56,-63],[-66,-58],[32,-36],[69,-24]]",
+    "encoded2": "[[37,-86],[-11,36]]"
+   },
+   "expected": "[[-2072, -86], [616, 23], [726, -58], [-352, -36], [-759, -24]]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "encoded1": "[[-88,-76],[-31,41],[-94,59],[37,-73]]",
+    "encoded2": "[[-64,51],[31,-18],[-95,61],[-11,-5]]"
+   },
+   "expected": "[[5632, -76], [1984, 41], [6016, 59], [-2368, -73]]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "encoded1": "[[100,-100],[-100,100],[-100,-100],[-100,100]]",
+    "encoded2": "[[-100,100]]"
+   },
+   "expected": "[[-10000, -100], [10000, 100]]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "encoded1": "[[-21,-46],[-7,72]]",
+    "encoded2": "[[78,32],[65,52],[-55,-23],[86,4]]"
+   },
+   "expected": "[[-1638, -46], [-546, 72]]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "encoded1": "[[85,-35],[10,-25]]",
+    "encoded2": "[[-62,32],[23,29]]"
+   },
+   "expected": "[[-5270, -35], [-620, -25]]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "encoded1": "[[-4,-8]]",
+    "encoded2": "[[-94,-31],[81,57],[-35,-28],[-53,-89]]"
+   },
+   "expected": "[[376, -31], [-324, 23]]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def find_rle_array(\n        self, encoded1: list[list[int]], encoded2: list[list[int]]\n    ) -> list[list[int]]:\n        ans = []\n        j = 0\n        for vi, fi in encoded1:\n            while fi:\n                f = min(fi, encoded2[j][1])\n                v = vi * encoded2[j][0]\n                if ans and ans[-1][0] == v:\n                    ans[-1][1] += f\n                else:\n                    ans.append([v, f])\n                fi -= f\n                encoded2[j][1] -= f\n                if encoded2[j][1] == 0:\n                    j += 1\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def find_rle_array(\n        self, encoded1: list[list[int]], encoded2: list[list[int]]\n    ) -> list[list[int]]:\n        ans = []\n        j = 0\n        for vi, fi in encoded1:\n            while fi:\n                f = min(fi, encoded2[j][1])\n                v = vi * encoded2[j][0]\n                if ans and ans[-1][0] == v:\n                    ans[-1][1] += f\n                else:\n                    ans.append([v, f])\n                fi -= f\n                encoded2[j][1] -= f\n                if encoded2[j][1] == 0:\n                    j += 1\n        return ans"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<vector<int>> findRLEArray(vector<vector<int>>& encoded1, vector<vector<int>>& encoded2) {\n        vector<vector<int>> ans;\n        int j = 0;\n        for (auto& e : encoded1) {\n            int vi = e[0], fi = e[1];\n            while (fi) {\n                int f = min(fi, encoded2[j][1]);\n                int v = vi * encoded2[j][0];\n                if (!ans.empty() && ans.back()[0] == v) {\n                    ans.back()[1] += f;\n                } else {\n                    ans.push_back({v, f});\n                }\n                fi -= f;\n                encoded2[j][1] -= f;\n                if (encoded2[j][1] == 0) {\n                    ++j;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  }
+ },
+ "tags": [
+  "Array",
+  "Two Pointers"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/product-of-two-run-length-encoded-arrays",
+ "premium": true,
+ "constraints": [
+  "1 <= encoded1.length, encoded2.length <= 10^5",
+  "encoded1[i].length == 2",
+  "encoded2[j].length == 2",
+  "1 <= val_i, freq_i <= 10^4 for each encoded1[i].",
+  "1 <= val_j, freq_j <= 10^4 for each encoded2[j].",
+  "The full arrays that encoded1 and encoded2 represent are the same length."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

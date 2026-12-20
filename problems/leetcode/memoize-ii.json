@@ -1,0 +1,1454 @@
+{
+ "id": 2630,
+ "slug": "memoize-ii",
+ "title": "Memoize II",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Given a function `fn`, return a **memoized** version of that function.\n\nA **memoized** function is a function that will never be called twice with the same inputs. Instead it will return a cached value.\n\n`fn` can be any function and there are no constraints on what type of values it accepts. Inputs are considered identical if they are `===` to each other.\n\n**Constraints:**\n\n- `1 <= inputs.length <= 10^5`\n- `0 <= inputs.flat().length <= 10^5`\n- `inputs[i][j] != NaN`",
+ "examples": [
+  {
+   "input": "getInputs = () => [[2,2],[2,2],[1,2]] fn = function (a, b) { return a + b; }",
+   "output": "[{\"val\":4,\"calls\":1},{\"val\":4,\"calls\":1},{\"val\":3,\"calls\":2}]",
+   "explanation": "const inputs = getInputs(); const memoized = memoize(fn); for (const arr of inputs) { memoized(...arr); }  For the inputs of (2, 2): 2 + 2 = 4, and it required a call to fn(). For the inputs of (2, 2): 2 + 2 = 4, but those inputs were seen before so no call to fn() was required. For the inputs of (1, 2): 1 + 2 = 3, and it required another call to fn() for a total of 2."
+  },
+  {
+   "input": "getInputs = () => [[{},{}],[{},{}],[{},{}]] fn = function (a, b) { return ({...a, ...b}); }",
+   "output": "[{\"val\":{},\"calls\":1},{\"val\":{},\"calls\":2},{\"val\":{},\"calls\":3}]",
+   "explanation": "Merging two empty objects will always result in an empty object. It may seem like there should only be 1 call to fn() because of cache-hits, however none of those objects are === to each other."
+  },
+  {
+   "input": "getInputs = () => { const o = {}; return [[o,o],[o,o],[o,o]]; } fn = function (a, b) { return ({...a, ...b}); }",
+   "output": "[{\"val\":{},\"calls\":1},{\"val\":{},\"calls\":1},{\"val\":{},\"calls\":1}]",
+   "explanation": "Merging two empty objects will always result in an empty object. The 2nd and 3rd third function calls result in a cache-hit. This is because every object passed in is identical."
+  }
+ ],
+ "functionName": "memoize",
+ "params": [
+  {
+   "name": "fn",
+   "type": "any"
+  }
+ ],
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "fn": "\"function\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "fn": "{\"value\":-9}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "fn": "-52"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "fn": "66"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "fn": "[18,41,-16]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "fn": "\"dfw\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "fn": "[-53,-58,-60,87]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "fn": "{\"value\":-97}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "fn": "{\"value\":-48}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "fn": "{\"value\":15}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "fn": "67"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "fn": "[18,6]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "fn": "{\"value\":63}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "fn": "\"wnc\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "fn": "-36"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "fn": "{\"value\":-17}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "fn": "\"ex\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "fn": "{\"value\":48}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "fn": "[-41,90,23]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "fn": "50"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "fn": "\"snih\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "fn": "\"lp\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "fn": "[-77,82]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "fn": "{\"value\":18}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "fn": "[]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "fn": "{\"value\":57}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "fn": "\"rtjo\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "fn": "[-55,99]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "fn": "-50"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "fn": "-84"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "fn": "[51,-24]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "fn": "25"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "fn": "\"ynhhl\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "fn": "-55"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "fn": "{\"value\":1}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "fn": "[-54]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "fn": "{\"value\":-100}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "fn": "{\"value\":41}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "fn": "90"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "fn": "{\"value\":-52}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "fn": "{\"value\":-5}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "fn": "\"wvf\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "fn": "{\"value\":24}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "fn": "-25"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "fn": "58"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "fn": "[27,-1,-9,43]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "fn": "\"zxqj\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "fn": "[-15,1,-9]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "fn": "\"deuk\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "fn": "[59,89,50]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "fn": "[-26,88,-60]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "fn": "{\"value\":-79}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "fn": "\"ehnv\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "fn": "{\"value\":-30}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "fn": "{\"value\":88}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "fn": "{\"value\":-39}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "fn": "[78]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "fn": "\"rubd\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "fn": "[100,23,59]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "fn": "-93"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "fn": "\"h\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "fn": "{\"value\":-71}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "fn": "\"bdqts\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "fn": "\"texs\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "fn": "-73"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "fn": "\"cohi\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "fn": "\"jas\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "fn": "[-61]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "fn": "{\"value\":-42}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "fn": "\"pmy\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "fn": "[-25,26]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "fn": "[-83]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "fn": "51"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "fn": "\"sau\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "fn": "80"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "fn": "{\"value\":-51}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "fn": "95"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "fn": "65"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "fn": "\"adkj\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "fn": "[-84,93,13,70]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "fn": "{\"value\":99}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "fn": "{\"value\":-60}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "fn": "\"gvd\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "fn": "\"z\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "fn": "{\"value\":43}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "fn": "[-83,-74,-61,48]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "fn": "-98"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "fn": "[64,28]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "fn": "37"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "fn": "[-80,2]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "fn": "\"pxtrg\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "fn": "19"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "fn": "\"gjzq\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "fn": "\"olw\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "fn": "\"aff\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "fn": "\"q\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "fn": "[55]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "fn": "{\"value\":66}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "fn": "\"yh\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "fn": "39"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "fn": "0"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "fn": "\"yrh\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "fn": "\"slpvi\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "fn": "86"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "fn": "2"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "fn": "{\"value\":97}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "fn": "{\"value\":-56}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "fn": "\"idqb\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "fn": "\"mseml\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "fn": "38"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "fn": "-29"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "fn": "[97,-48,-88]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "fn": "{\"value\":68}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "fn": "{\"value\":34}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "fn": "-37"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "fn": "[-69]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "fn": "-60"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "fn": "[58]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "fn": "{\"value\":39}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "fn": "{\"value\":17}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "fn": "\"yaxn\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "fn": "-58"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "fn": "{\"value\":-99}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "fn": "\"dct\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "fn": "[-48,66,13,-10]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "fn": "[-2]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "fn": "29"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "fn": "{\"value\":-95}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "fn": "[-81]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "fn": "{\"value\":-63}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "fn": "78"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "fn": "[-56,-86,-53,56]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "fn": "\"phj\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "fn": "[-78,93,-71]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "fn": "\"rzhs\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "fn": "24"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "fn": "[-48,-40]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "fn": "[85,11]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "fn": "[31,58]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "fn": "\"axscv\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "fn": "{\"value\":28}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "fn": "{\"value\":-67}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "fn": "{\"value\":87}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "fn": "{\"value\":-27}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "fn": "\"agfme\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "fn": "\"ie\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "fn": "[-34,-10,-85,35]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "fn": "{\"value\":60}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "fn": "\"isr\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "fn": "\"alv\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "fn": "[-51]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "fn": "\"g\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "fn": "{\"value\":59}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "fn": "{\"value\":-64}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "fn": "[21,31,99,-26]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "fn": "[43,80,-46]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "fn": "\"qdy\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "fn": "74"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "fn": "47"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "fn": "\"ns\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "fn": "-92"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "fn": "{\"value\":69}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "fn": "{\"value\":38}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "fn": "52"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "fn": "\"p\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "fn": "{\"value\":96}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "fn": "\"ulu\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "fn": "{\"value\":-80}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "fn": "{\"value\":-7}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "fn": "[43]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "fn": "\"l\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "fn": "-5"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "fn": "[59,65,-57]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "fn": "-48"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "fn": "73"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "fn": "[56]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "fn": "{\"value\":-36}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "fn": "\"v\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "fn": "\"cuo\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "fn": "{\"value\":-75}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "fn": "[46,-32,-81]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "fn": "\"lqc\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "fn": "\"nb\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "fn": "\"co\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "fn": "[45,15,-57,91]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "fn": "{\"value\":-82}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "fn": "{\"value\":-6}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "fn": "{\"value\":73}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "fn": "\"k\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "fn": "41"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "fn": "-6"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "fn": "{\"value\":-33}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "fn": "{\"value\":82}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "fn": "{\"value\":-70}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "fn": "[-16,22]"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "fn": "\"qh\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "fn": "{\"value\":-25}"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "fn": "71"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "fn": "\"vx\""
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "fn": "-57"
+   },
+   "expected": "function (...params) {\n                const key = params.map(getIdx).join(',');\n                if (!cache.has(key)) {\n                    cache.set(key, fn(...params));\n                }\n                return cache.get(key);\n            }"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "type Fn = (...params: any) => any;\n\nfunction memoize(fn: Fn): Fn {\n    const idxMap: Map<string, number> = new Map();\n    const cache: Map<string, any> = new Map();\n\n    const getIdx = (obj: any): number => {\n        if (!idxMap.has(obj)) {\n            idxMap.set(obj, idxMap.size);\n        }\n        return idxMap.get(obj)!;\n    };\n\n    return function (...params: any) {\n        const key = params.map(getIdx).join(',');\n        if (!cache.has(key)) {\n            cache.set(key, fn(...params));\n        }\n        return cache.get(key)!;\n    };\n}\n\n/**\n * let callCount = 0;\n * const memoizedFn = memoize(function (a, b) {\n *\t callCount += 1;\n *   return a + b;\n * })\n * memoizedFn(2, 3) // 5\n * memoizedFn(2, 3) // 5\n * console.log(callCount) // 1\n */"
+  }
+ },
+ "tags": [],
+ "category": "JavaScript",
+ "url": "https://leetcode.com/problems/memoize-ii",
+ "premium": false,
+ "constraints": [
+  "1 <= inputs.length <= 10^5",
+  "0 <= inputs.flat().length <= 10^5",
+  "inputs[i][j] != NaN"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "id": 3528,
+ "slug": "unit-conversion-i",
+ "title": "Unit Conversion I",
+ "group": "leetcode",
+ "companies": [
+  "Adobe"
+ ],
+ "difficulty": "Medium",
+ "description": "There are `n` types of units indexed from `0` to `n - 1`. You are given a 2D integer array `conversions` of length `n - 1`, where `conversions[i] = [sourceUnit_i, targetUnit_i, conversionFactor_i]`. This indicates that a single unit of type `sourceUnit_i` is equivalent to `conversionFactor_i` units of type `targetUnit_i`.\n\nReturn an array `baseUnitConversion` of length `n`, where `baseUnitConversion[i]` is the number of units of type `i` equivalent to a single unit of type 0. Since the answer may be large, return each `baseUnitConversion[i]` **modulo** `10^9 + 7`.\n\n**Constraints:**\n\n- `2 <= n <= 10^5`\n- `conversions.length == n - 1`\n- `0 <= sourceUnit_i, targetUnit_i < n`\n- `1 <= conversionFactor_i <= 10^9`\n- It is guaranteed that unit 0 can be converted into any other unit through a **unique** combination of conversions without using any conversions in the opposite direction.",
+ "examples": [
+  {
+   "input": "conversions = [[0,1,2],[1,2,3]]",
+   "output": "[1,2,6]",
+   "explanation": "Convert a single unit of type 0 into 2 units of type 1 using conversions[0]. Convert a single unit of type 0 into 6 units of type 2 using conversions[0], then conversions[1]."
+  },
+  {
+   "input": "conversions = [[0,1,2],[0,2,3],[1,3,4],[1,4,5],[2,5,2],[4,6,3],[5,7,4]]",
+   "output": "[1,2,3,8,10,6,30,24]",
+   "explanation": "Convert a single unit of type 0 into 2 units of type 1 using conversions[0]. Convert a single unit of type 0 into 3 units of type 2 using conversions[1]. Convert a single unit of type 0 into 8 units of type 3 using conversions[0], then conversions[2]. Convert a single unit of type 0 into 10 units of type 4 using conversions[0], then conversions[3]. Convert a single unit of type 0 into 6 units of type 5 using conversions[1], then conversions[4]. Convert a single unit of type 0 into 30 units of type 6 using conversions[0], conversions[3], then conversions[5]. Convert a single unit of type 0 into 24 units of type 7 using conversions[1], conversions[4], then conversions[6]."
+  }
+ ],
+ "functionName": "baseUnitConversions",
+ "params": [
+  {
+   "name": "conversions",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "conversions": "[[0,1,2],[1,2,3]]"
+   },
+   "expected": "[1, 2, 6]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "conversions": "[[0,1,2],[0,2,3],[1,3,4],[1,4,5],[2,5,2],[4,6,3],[5,7,4]]"
+   },
+   "expected": "[1, 2, 3, 8, 10, 6, 30, 24]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def base_unit_conversions(self, conversions: list[list[int]]) -> list[int]:\n        def dfs(s: int, mul: int) -> None:\n            ans[s] = mul\n            for t, w in g[s]:\n                dfs(t, mul * w % mod)\n\n        mod = 10**9 + 7\n        n = len(conversions) + 1\n        g = [[] for _ in range(n)]\n        for s, t, w in conversions:\n            g[s].append((t, w))\n        ans = [0] * n\n        dfs(0, 1)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def base_unit_conversions(self, conversions: list[list[int]]) -> list[int]:\n        def dfs(s: int, mul: int) -> None:\n            ans[s] = mul\n            for t, w in g[s]:\n                dfs(t, mul * w % mod)\n\n        mod = 10**9 + 7\n        n = len(conversions) + 1\n        g = [[] for _ in range(n)]\n        for s, t, w in conversions:\n            g[s].append((t, w))\n        ans = [0] * n\n        dfs(0, 1)\n        return ans"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn base_unit_conversions(conversions: Vec<Vec<i32>>) -> Vec<i32> {\n        const MOD: i64 = 1_000_000_007;\n\n        fn dfs(s: usize, mul: i64, g: &Vec<Vec<(usize, i64)>>, ans: &mut Vec<i32>) {\n            ans[s] = mul as i32;\n            for &(t, w) in &g[s] {\n                dfs(t, mul * w % MOD, g, ans);\n            }\n        }\n\n        let n = conversions.len() + 1;\n        let mut g: Vec<Vec<(usize, i64)>> = vec![Vec::new(); n];\n\n        for e in conversions.iter() {\n            let s = e[0] as usize;\n            let t = e[1] as usize;\n            let w = e[2] as i64;\n            g[s].push((t, w));\n        }\n\n        let mut ans = vec![0; n];\n        dfs(0, 1, &g, &mut ans);\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction baseUnitConversions($conversions) {\n    $mod = 1000000007;\n    $n = count($conversions) + 1;\n    $g = array_fill(0, $n, []);\n\n    foreach ($conversions as $e) {\n        $g[$e[0]][] = [$e[1], $e[2]];\n    }\n\n    $ans = array_fill(0, $n, 0);\n\n    $dfs = function ($s, $mul) use (&$dfs, &$g, &$ans, $mod) {\n        $ans[$s] = $mul;\n        foreach ($g[$s] as $edge) {\n            $dfs($edge[0], ($mul * $edge[1]) % $mod);\n        }\n    };\n\n    $dfs(0, 1);\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def base_unit_conversions(conversions)\n  mod = 1_000_000_007\n  n = conversions.length + 1\n  g = Array.new(n) { [] }\n\n  conversions.each do |s, t, w|\n    g[s] << [t, w]\n  end\n\n  ans = Array.new(n, 0)\n  stack = [[0, 1]]\n\n  until stack.empty?\n    s, mul = stack.pop\n    ans[s] = mul\n    g[s].each do |t, w|\n      stack << [t, mul * w % mod]\n    end\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private final int mod = (int) 1e9 + 7;\n    private List<int[]>[] g;\n    private int[] ans;\n    private int n;\n\n    public int[] baseUnitConversions(int[][] conversions) {\n        n = conversions.length + 1;\n        g = new List[n];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        ans = new int[n];\n        for (var e : conversions) {\n            g[e[0]].add(new int[] {e[1], e[2]});\n        }\n        dfs(0, 1);\n        return ans;\n    }\n\n    private void dfs(int s, long mul) {\n        ans[s] = (int) mul;\n        for (var e : g[s]) {\n            dfs(e[0], mul * e[1] % mod);\n        }\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function baseUnitConversions(conversions) {\n    const mod = BigInt(1e9 + 7);\n    const n = conversions.length + 1;\n    const g = Array.from({ length: n }, () => []);\n    for (const [s, t, w] of conversions) {\n        g[s].push({ t, w });\n    }\n    const ans = Array(n).fill(0);\n    const dfs = (s, mul) => {\n        ans[s] = mul;\n        for (const { t, w } of g[s]) {\n            dfs(t, Number((BigInt(mul) * BigInt(w)) % mod));\n        }\n    };\n    dfs(0, 1);\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int to;\n    long long w;\n} UcEdge;\n\nstatic void ucDfs(int u, long long mul, UcEdge* edges, const int* head, const int* nxt, int* ans, long long mod) {\n    ans[u] = (int)(mul % mod);\n    for (int e = head[u]; e != -1; e = nxt[e]) {\n        int v = edges[e].to;\n        long long w = edges[e].w;\n        ucDfs(v, (mul % mod) * (w % mod) % mod, edges, head, nxt, ans, mod);\n    }\n}\n\nint* baseUnitConversions(int** conversions, int conversionsSize, int* conversionsColSize, int* returnSize) {\n    (void)conversionsColSize;\n    const long long mod = 1000000007LL;\n    int n = conversionsSize + 1;\n    int* ans = (int*)malloc((size_t)n * sizeof(int));\n    int* head = (int*)malloc((size_t)n * sizeof(int));\n    int* nxt = (int*)malloc((size_t)conversionsSize * sizeof(int));\n    UcEdge* edges = (UcEdge*)malloc((size_t)conversionsSize * sizeof(UcEdge));\n\n    for (int i = 0; i < n; i++) {\n        head[i] = -1;\n        ans[i] = 0;\n    }\n    for (int i = 0; i < conversionsSize; i++) {\n        int s = conversions[i][0];\n        int t = conversions[i][1];\n        long long w = conversions[i][2];\n        edges[i].to = t;\n        edges[i].w = w;\n        nxt[i] = head[s];\n        head[s] = i;\n    }\n\n    ucDfs(0, 1LL, edges, head, nxt, ans, mod);\n\n    free(edges);\n    free(nxt);\n    free(head);\n    *returnSize = n;\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun baseUnitConversions(conversions: List<List<Int>>): List<Int> {\n        val mod = 1_000_000_007\n        val n = conversions.size + 1\n        val g = Array(n) { mutableListOf<Pair<Int, Int>>() }\n        for (c in conversions) {\n            g[c[0]].add(Pair(c[1], c[2]))\n        }\n        val ans = IntArray(n)\n        val stack = ArrayDeque<Long>()\n        stack.addLast(0L * mod + 1)\n        while (stack.isNotEmpty()) {\n            val cur = stack.removeLast()\n            val s = (cur / mod).toInt()\n            val mul = cur % mod\n            ans[s] = mul.toInt()\n            for ((t, w) in g[s]) {\n                stack.addLast(t.toLong() * mod + mul * w % mod)\n            }\n        }\n        return ans.toList()\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func baseUnitConversions(_ conversions: [[Int]]) -> [Int] {\n        let mod = 1_000_000_007\n        let n = conversions.count + 1\n        var g = [[(Int, Int)]](repeating: [], count: n)\n        for e in conversions {\n            g[e[0]].append((e[1], e[2]))\n        }\n        var ans = [Int](repeating: 0, count: n)\n        var stack: [(Int, Int)] = [(0, 1)]\n        while let (s, mul) = stack.popLast() {\n            ans[s] = mul\n            for (t, w) in g[s] {\n                stack.append((t, mul * w % mod))\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/unit-conversion-i",
+ "premium": false,
+ "constraints": [
+  "2 <= n <= 10^5",
+  "conversions.length == n - 1",
+  "0 <= sourceUnit_i, targetUnit_i < n",
+  "1 <= conversionFactor_i <= 10^9",
+  "It is guaranteed that unit 0 can be converted into any other unit through a **unique** combination of conversions without using any conversions in the opposite direction."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

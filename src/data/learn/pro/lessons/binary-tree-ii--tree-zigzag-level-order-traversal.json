@@ -1,0 +1,64 @@
+{
+  "id": "pro:binary-tree-ii/tree-zigzag-level-order-traversal",
+  "topic": "Binary Tree II",
+  "topicSlug": "binary-tree-ii",
+  "slug": "tree-zigzag-level-order-traversal",
+  "title": "Tree Zigzag Level Order Traversal",
+  "markdown": "Given the `root` of a binary tree, return *the zigzag level order traversal of its nodes' values*. (i.e., from left to right, then right to left for the next level and alternate between).\n\n**Example 1:**\n\n ![diagram](/learn/191-codes/3732a4068afca0b6.jpg)\n\n```\nInput: root = [3,9,20,null,null,15,7]\nOutput: [[3],[20,9],[15,7]]\n```\n\n**Example 2:**\n\n```\nInput: root = [1]\nOutput: [[1]]\n```\n\n**Example 3:**\n\n```\nInput: root = []\nOutput: []\n```\n\n**Constraints:**\n\n- The number of nodes in the tree is in the range `[0, 2000]`.\n- `-100 <= Node.val <= 100`\n\n### Solution\n\nAssuming after traversing the 1st level, nodes in queue are {9, 20, 8}, And we are going to traverse 2nd level, which is even line and should print value from right to left [8, 20, 9].\n\nWe know there are 3 nodes in current queue, so the vector for this level in final result should be of size 3.\n Then, queue [i] -> goes to -> vector[queue.size() - 1 - i]\n i.e. the ith node in current queue should be placed in (queue.size() - 1 - i) position in vector for that line.\n\nFor example, for node(9), it's index in queue is 0, so its index in vector should be (3-1-0) = 2.\n\n```cpp\nvector<vector<int> > zigzagLevelOrder(TreeNode* root) {\n    if (root == NULL) {\n        return vector<vector<int> > ();\n    }\n    vector<vector<int> > result;\n\n    queue<TreeNode*> nodesQueue;\n    nodesQueue.push(root);\n    bool leftToRight = true;\n\n    while ( !nodesQueue.empty()) {\n        int size = nodesQueue.size();\n        vector<int> row(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = nodesQueue.front();\n            nodesQueue.pop();\n\n            // find position to fill node's value\n            int index = (leftToRight) ? i : (size - 1 - i);\n\n            row[index] = node->val;\n            if (node->left) {\n                nodesQueue.push(node->left);\n            }\n            if (node->right) {\n                nodesQueue.push(node->right);\n            }\n        }\n        // after this level\n        leftToRight = !leftToRight;\n        result.push_back(row);\n    }\n    return result;\n}\n```",
+  "lessonProblem": {
+    "id": 900018,
+    "slug": "learn-tree-zigzag-level-order-traversal",
+    "title": "Tree Zigzag Level Order Traversal",
+    "difficulty": "Medium",
+    "description": "Given the `root` of a binary tree, return *the zigzag level order traversal of its nodes' values*. (i.e., from left to right, then right to left for the next level and alternate between).\n\n**Example 1:**\n\n ![diagram](/learn/191-codes/3732a4068afca0b6.jpg)\n\n```\nInput: root = [3,9,20,null,null,15,7]\nOutput: [[3],[20,9],[15,7]]\n```\n\n**Example 2:**\n\n```\nInput: root = [1]\nOutput: [[1]]\n```\n\n**Example 3:**\n\n```\nInput: root = []\nOutput: []\n```\n\n**Constraints:**\n\n- The number of nodes in the tree is in the range `[0, 2000]`.\n- `-100 <= Node.val <= 100`\n\n### Solution\n\nAssuming after traversing the 1st level, nodes in queue are {9, 20, 8}, And we are going to traverse 2nd level, which is even line and should print value from right to left [8, 20, 9].\n\nWe know there are 3 nodes in current queue, so the vector for this level in final result should be of size 3.\n Then, queue [i] -> goes to -> vector[queue.size() - 1 - i]\n i.e. the ith node in current queue should be placed in (queue.size() - 1 - i) position in vector for that line.\n\nFor example, for node(9), it's index in queue is 0, so its index in vector should be (3-1-0) = 2.\n\n```cpp\nvector<vector<int> > zigzagLevelOrder(TreeNode* root) {\n    if (root == NULL) {\n        return vector<vector<int> > ();\n    }\n    vector<vector<int> > result;\n\n    queue<TreeNode*> nodesQueue;\n    nodesQueue.push(root);\n    bool leftToRight = true;\n\n    while ( !nodesQueue.empty()) {\n        int size = nodesQueue.size();\n        vector<int> row(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = nodesQueue.front();\n            nodesQueue.pop();\n\n            // find position to fill node's value\n            int index = (leftToRight) ? i : (size - 1 - i);\n\n            row[index] = node->val;\n            if (node->left) {\n                nodesQueue.push(node->left);\n            }\n            if (node->right) {\n                nodesQueue.push(node->right);\n            }\n        }\n        // after this level\n        leftToRight = !leftToRight;\n        result.push_back(row);\n    }\n    return result;\n}\n```",
+    "examples": [
+      {
+        "input": "root = [3,9,20,null,null,15,7]",
+        "output": "[[3],[20,9],[15,7]]"
+      },
+      {
+        "input": "root = [1]",
+        "output": "[[1]]"
+      },
+      {
+        "input": "root = []",
+        "output": "[]"
+      }
+    ],
+    "functionName": "zigzagLevelOrder",
+    "params": [
+      {
+        "name": "root",
+        "type": "any[]"
+      }
+    ],
+    "returns": "int[][]",
+    "testCases": [
+      {
+        "id": "case-1",
+        "args": {
+          "root": "[3,9,20,null,null,15,7]"
+        },
+        "expected": "[[3],[20,9],[15,7]]"
+      },
+      {
+        "id": "case-2",
+        "args": {
+          "root": "[1]"
+        },
+        "expected": "[[1]]"
+      },
+      {
+        "id": "case-3",
+        "args": {
+          "root": "[]"
+        },
+        "expected": "[]"
+      }
+    ],
+    "starter": {
+      "cpp": "vector<vector<int> > zigzagLevelOrder(TreeNode* root) {\n    if (root == NULL) {\n        return vector<vector<int> > ();\n    }\n    vector<vector<int> > result;\n\n    queue<TreeNode*> nodesQueue;\n    nodesQueue.push(root);\n    bool leftToRight = true;\n\n    while ( !nodesQueue.empty()) {\n        int size = nodesQueue.size();\n        vector<int> row(size);\n        for (int i = 0; i < size; i++) {\n            TreeNode* node = nodesQueue.front();\n            nodesQueue.pop();\n\n            // find position to fill node's value\n            int index = (leftToRight) ? i : (size - 1 - i);\n\n            row[index] = node->val;\n            if (node->left) {\n                nodesQueue.push(node->left);\n            }\n            if (node->right) {\n                nodesQueue.push(node->right);\n            }\n        }\n        // after this level\n        leftToRight = !leftToRight;\n        result.push_back(row);\n    }\n    return result;\n}"
+    }
+  },
+  "images": 1
+}

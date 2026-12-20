@@ -1,0 +1,168 @@
+{
+ "id": 3650,
+ "slug": "minimum-cost-path-with-edge-reversals",
+ "title": "Minimum Cost Path with Edge Reversals",
+ "group": "leetcode",
+ "companies": [
+  "Asana",
+  "Oracle",
+  "Meta",
+  "Google",
+  "Amazon",
+  "Bloomberg",
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a directed, weighted graph with `n` nodes labeled from 0 to `n - 1`, and an array `edges` where `edges[i] = [u_i, v_i, w_i]` represents a directed edge from node `u_i` to node `v_i` with cost `w_i`.\n\nEach node `u_i` has a switch that can be used **at most once**: when you arrive at `u_i` and have not yet used its switch, you may activate it on one of its incoming edges `v_i → u_i` reverse that edge to `u_i → v_i` and ** immediately** traverse it.\n\nThe reversal is only valid for that single move, and using a reversed edge costs `2 * w_i`.\n\nReturn the **minimum** total cost to travel from node 0 to node `n - 1`. If it is not possible, return -1.\n\n**Constraints:**\n\n- `2 <= n <= 5 * 10^4`\n- `1 <= edges.length <= 10^5`\n- `edges[i] = [u_i, v_i, w_i]`\n- `0 <= u_i, v_i <= n - 1`\n- `1 <= w_i <= 1000`",
+ "examples": [
+  {
+   "input": "n = 4, edges = [[0,1,3],[3,1,1],[2,3,4],[0,2,2]]",
+   "output": "5",
+   "explanation": "Use the path 0 → 1 (cost 3). At node 1 reverse the original edge 3 → 1 into 1 → 3 and traverse it at cost 2 * 1 = 2. Total cost is 3 + 2 = 5."
+  },
+  {
+   "input": "n = 4, edges = [[0,2,1],[2,1,1],[1,3,1],[2,3,3]]",
+   "output": "3",
+   "explanation": "No reversal is needed. Take the path 0 → 2 (cost 1), then 2 → 1 (cost 1), then 1 → 3 (cost 1). Total cost is 1 + 1 + 1 = 3."
+  }
+ ],
+ "functionName": "minCost",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "4",
+    "edges": "[[0,1,3],[3,1,1],[2,3,4],[0,2,2]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "4",
+    "edges": "[[0,2,1],[2,1,1],[1,3,1],[2,3,3]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "27568",
+    "edges": "[[13,75,26,-98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "345",
+    "edges": "[[62,45,-92,32],[9,95,-29,-98]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "877",
+    "edges": "[[16,26,-1,-48]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "19932",
+    "edges": "[[23,57,-70]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "34488",
+    "edges": "[[21,79,85,10],[14,3,68,-25]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "18971",
+    "edges": "[[4,13,17,14]]"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "17019",
+    "edges": "[[35,31,4]]"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "class Solution {\n    public int minCost(int n, int[][] edges) {\n        List<int[]>[] g = new ArrayList[n];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        for (int[] e : edges) {\n            int u = e[0], v = e[1], w = e[2];\n            g[u].add(new int[] {v, w});\n            g[v].add(new int[] {u, w * 2});\n        }\n\n        final int inf = Integer.MAX_VALUE / 2;\n        int[] dist = new int[n];\n        Arrays.fill(dist, inf);\n        dist[0] = 0;\n\n        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));\n        pq.offer(new int[] {0, 0});\n\n        while (!pq.isEmpty()) {\n            int[] cur = pq.poll();\n            int d = cur[0], u = cur[1];\n            if (d > dist[u]) {\n                continue;\n            }\n            if (u == n - 1) {\n                return d;\n            }\n            for (int[] nei : g[u]) {\n                int v = nei[0], w = nei[1];\n                int nd = d + w;\n                if (nd < dist[v]) {\n                    dist[v] = nd;\n                    pq.offer(new int[] {nd, v});\n                }\n            }\n        }\n        return -1;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minCost(int n, vector<vector<int>>& edges) {\n        using pii = pair<int, int>;\n        vector<vector<pii>> g(n);\n        for (auto& e : edges) {\n            int u = e[0], v = e[1], w = e[2];\n            g[u].push_back({v, w});\n            g[v].push_back({u, w * 2});\n        }\n\n        const int inf = INT_MAX / 2;\n        vector<int> dist(n, inf);\n        dist[0] = 0;\n\n        priority_queue<pii, vector<pii>, greater<pii>> pq;\n        pq.push({0, 0});\n\n        while (!pq.empty()) {\n            auto [d, u] = pq.top();\n            pq.pop();\n            if (d > dist[u]) {\n                continue;\n            }\n            if (u == n - 1) {\n                return d;\n            }\n\n            for (auto& [v, w] : g[u]) {\n                int nd = d + w;\n                if (nd < dist[v]) {\n                    dist[v] = nd;\n                    pq.push({nd, v});\n                }\n            }\n        }\n        return -1;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minCost(n int, edges [][]int) int {\n\tg := make([][][2]int, n)\n\tfor _, e := range edges {\n\t\tu, v, w := e[0], e[1], e[2]\n\t\tg[u] = append(g[u], [2]int{v, w})\n\t\tg[v] = append(g[v], [2]int{u, w * 2})\n\t}\n\n\tinf := math.MaxInt / 2\n\tdist := make([]int, n)\n\tfor i := range dist {\n\t\tdist[i] = inf\n\t}\n\tdist[0] = 0\n\n\tpq := &hp{}\n\theap.Init(pq)\n\theap.Push(pq, pair{0, 0})\n\n\tfor pq.Len() > 0 {\n\t\tcur := heap.Pop(pq).(pair)\n\t\td, u := cur.x, cur.i\n\t\tif d > dist[u] {\n\t\t\tcontinue\n\t\t}\n\t\tif u == n-1 {\n\t\t\treturn d\n\t\t}\n\t\tfor _, ne := range g[u] {\n\t\t\tv, w := ne[0], ne[1]\n\t\t\tif nd := d + w; nd < dist[v] {\n\t\t\t\tdist[v] = nd\n\t\t\t\theap.Push(pq, pair{nd, v})\n\t\t\t}\n\t\t}\n\t}\n\treturn -1\n}\n\ntype pair struct{ x, i int }\ntype hp []pair\n\nfunc (h hp) Len() int           { return len(h) }\nfunc (h hp) Less(i, j int) bool { return h[i].x < h[j].x }\nfunc (h hp) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }\nfunc (h *hp) Push(x any)        { *h = append(*h, x.(pair)) }\nfunc (h *hp) Pop() (x any) {\n\ta := *h\n\tx = a[len(a)-1]\n\t*h = a[:len(a)-1]\n\treturn\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn min_cost(n: i32, edges: Vec<Vec<i32>>) -> i32 {\n        let n = n as usize;\n        let mut g: Vec<Vec<(usize, i64)>> = vec![Vec::new(); n];\n\n        for e in edges.iter() {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            let w = e[2] as i64;\n            g[u].push((v, w));\n            g[v].push((u, w * 2));\n        }\n\n        let inf = i64::MAX / 2;\n        let mut dist = vec![inf; n];\n        dist[0] = 0;\n\n        let mut pq: BinaryHeap<Reverse<(i64, usize)>> = BinaryHeap::new();\n        pq.push(Reverse((0, 0)));\n\n        while let Some(Reverse((d, u))) = pq.pop() {\n            if d > dist[u] {\n                continue;\n            }\n            if u == n - 1 {\n                return d as i32;\n            }\n            for &(v, w) in g[u].iter() {\n                let nd = d + w;\n                if nd < dist[v] {\n                    dist[v] = nd;\n                    pq.push(Reverse((nd, v)));\n                }\n            }\n        }\n\n        -1\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minCost($n, $edges) {\n    $g = array_fill(0, $n, []);\n    foreach ($edges as $e) {\n        $u = $e[0];\n        $v = $e[1];\n        $w = $e[2];\n        $g[$u][] = [$v, $w];\n        $g[$v][] = [$u, $w * 2];\n    }\n\n    $inf = 10 ** 18;\n    $dist = array_fill(0, $n, $inf);\n    $dist[0] = 0;\n\n    $pq = new SplPriorityQueue();\n    $pq->setExtractFlags(SplPriorityQueue::EXTR_BOTH);\n    $pq->insert([0, 0], 0);\n\n    while (!$pq->isEmpty()) {\n        $cur = $pq->extract();\n        $d = $cur['data'][0];\n        $u = $cur['data'][1];\n\n        if ($d > $dist[$u]) {\n            continue;\n        }\n        if ($u == $n - 1) {\n            return $d;\n        }\n\n        foreach ($g[$u] as $nei) {\n            $v = $nei[0];\n            $w = $nei[1];\n            $nd = $d + $w;\n            if ($nd < $dist[$v]) {\n                $dist[$v] = $nd;\n                $pq->insert([$nd, $v], -$nd);\n            }\n        }\n    }\n\n    return -1;\n}"
+  },
+  "ruby": {
+   "solution": "def min_cost(n, edges)\n  g = Array.new(n) { [] }\n\n  edges.each do |u, v, w|\n    g[u] << [v, w]\n    g[v] << [u, w * 2]\n  end\n\n  inf = 10**18\n  dist = Array.new(n, inf)\n  dist[0] = 0\n\n  pq = [[0, 0]]\n\n  until pq.empty?\n    d, u = pq.shift\n    next if d > dist[u]\n    return d if u == n - 1\n\n    g[u].each do |v, w|\n      nd = d + w\n      if nd < dist[v]\n        dist[v] = nd\n        inserted = false\n        (0...pq.length).each do |i|\n          if pq[i][0] > nd\n            pq.insert(i, [nd, v])\n            inserted = true\n            break\n          end\n        end\n        pq << [nd, v] unless inserted\n      end\n    end\n  end\n\n  -1\nend"
+  },
+  "c": {
+   "solution": "typedef struct {\n    long long dist;\n    int node;\n} HeapNode;\n\nint minCost(int n, int** edges, int edgesSize, int* edgesColSize) {\n    (void)edgesColSize;\n    int maxEdges = edgesSize * 2;\n    int* head = (int*)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        head[i] = -1;\n    }\n    int* to = (int*)malloc((size_t)maxEdges * sizeof(int));\n    long long* cost = (long long*)malloc((size_t)maxEdges * sizeof(long long));\n    int* nxt = (int*)malloc((size_t)maxEdges * sizeof(int));\n\n    int edgeIdx = 0;\n    for (int i = 0; i < edgesSize; ++i) {\n        int u = edges[i][0];\n        int v = edges[i][1];\n        long long w = edges[i][2];\n\n        to[edgeIdx] = v;\n        cost[edgeIdx] = w;\n        nxt[edgeIdx] = head[u];\n        head[u] = edgeIdx++;\n\n        to[edgeIdx] = u;\n        cost[edgeIdx] = w * 2LL;\n        nxt[edgeIdx] = head[v];\n        head[v] = edgeIdx++;\n    }\n\n    const long long INF = 4000000000000000000LL;\n    long long* dist = (long long*)malloc((size_t)n * sizeof(long long));\n    for (int i = 0; i < n; ++i) {\n        dist[i] = INF;\n    }\n    dist[0] = 0;\n\n    int cap = maxEdges + 5;\n    HeapNode* heap = (HeapNode*)malloc((size_t)cap * sizeof(HeapNode));\n    int heapSize = 0;\n\n    heap[heapSize++] = (HeapNode){0, 0};\n    int i = heapSize - 1;\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (heap[p].dist <= heap[i].dist) break;\n        HeapNode tmp = heap[p];\n        heap[p] = heap[i];\n        heap[i] = tmp;\n        i = p;\n    }\n\n    int ans = -1;\n    while (heapSize > 0) {\n        HeapNode top = heap[0];\n        heapSize--;\n        if (heapSize > 0) {\n            heap[0] = heap[heapSize];\n            int idx = 0;\n            while (true) {\n                int left = idx * 2 + 1;\n                int right = idx * 2 + 2;\n                int smallest = idx;\n                if (left < heapSize && heap[left].dist < heap[smallest].dist) {\n                    smallest = left;\n                }\n                if (right < heapSize && heap[right].dist < heap[smallest].dist) {\n                    smallest = right;\n                }\n                if (smallest == idx) break;\n                HeapNode tmp = heap[idx];\n                heap[idx] = heap[smallest];\n                heap[smallest] = tmp;\n                idx = smallest;\n            }\n        }\n\n        long long d = top.dist;\n        int u = top.node;\n        if (d > dist[u]) {\n            continue;\n        }\n        if (u == n - 1) {\n            ans = (int)d;\n            break;\n        }\n\n        for (int e = head[u]; e != -1; e = nxt[e]) {\n            int v = to[e];\n            long long nd = d + cost[e];\n            if (nd < dist[v]) {\n                dist[v] = nd;\n                if (heapSize == cap) {\n                    cap *= 2;\n                    heap = (HeapNode*)realloc(heap, (size_t)cap * sizeof(HeapNode));\n                }\n                heap[heapSize] = (HeapNode){nd, v};\n                int cur = heapSize++;\n                while (cur > 0) {\n                    int p = (cur - 1) / 2;\n                    if (heap[p].dist <= heap[cur].dist) break;\n                    HeapNode tmp = heap[p];\n                    heap[p] = heap[cur];\n                    heap[cur] = tmp;\n                    cur = p;\n                }\n            }\n        }\n    }\n\n    free(head);\n    free(to);\n    free(cost);\n    free(nxt);\n    free(dist);\n    free(heap);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minCost(n: Int, edges: List<List<Int>>): Int {\n        val g = Array(n) { mutableListOf<IntArray>() }\n        for (e in edges) {\n            val u = e[0]; val v = e[1]; val w = e[2]\n            g[u].add(intArrayOf(v, w))\n            g[v].add(intArrayOf(u, w * 2))\n        }\n\n        val inf = Int.MAX_VALUE / 2\n        val dist = IntArray(n) { inf }\n        dist[0] = 0\n\n        val pq = mutableListOf<IntArray>()\n        pq.add(intArrayOf(0, 0))\n\n        while (pq.isNotEmpty()) {\n            var minIdx = 0\n            for (i in 1 until pq.size) {\n                if (pq[i][0] < pq[minIdx][0]) minIdx = i\n            }\n            val cur = pq[minIdx]\n            pq.removeAt(minIdx)\n            val d = cur[0]; val u = cur[1]\n            if (d > dist[u]) continue\n            if (u == n - 1) return d\n\n            for (nei in g[u]) {\n                val v = nei[0]; val w = nei[1]\n                val nd = d + w\n                if (nd < dist[v]) {\n                    dist[v] = nd\n                    pq.add(intArrayOf(nd, v))\n                }\n            }\n        }\n        return -1\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minCost(n: Int, edges: [[Int]]) -> Int {\n        var g = [[(Int, Int)]](repeating: [], count: n)\n        for e in edges {\n            let u = e[0], v = e[1], w = e[2]\n            g[u].append((v, w))\n            g[v].append((u, w * 2))\n        }\n\n        let inf = Int.max / 2\n        var dist = [Int](repeating: inf, count: n)\n        dist[0] = 0\n\n        // Simple priority queue using a sorted array approach or just a heap\n        // Swift doesn't have a built-in heap, so we'll implement a simple one\n        var pq: [(Int, Int)] = [(0, 0)]\n\n        while !pq.isEmpty {\n            // Extract minimum\n            var minIdx = 0\n            for i in 1..<pq.count {\n                if pq[i].0 < pq[minIdx].0 {\n                    minIdx = i\n                }\n            }\n            let (d, u) = pq[minIdx]\n            pq.remove(at: minIdx)\n\n            if d > dist[u] {\n                continue\n            }\n            if u == n - 1 {\n                return d\n            }\n\n            for (v, w) in g[u] {\n                let nd = d + w\n                if nd < dist[v] {\n                    dist[v] = nd\n                    pq.append((nd, v))\n                }\n            }\n        }\n\n        return -1\n    }\n}"
+  },
+  "typescript": {
+   "solution": "// LeetCode JS environment shim: binary heap with the datastructures-js API.\nfunction __cbHeap(cmp) {\n  const a = [];\n  const better = (x, y) => (cmp ? cmp(x, y) < 0 : x < y);\n  const swap = (i, j) => { const t = a[i]; a[i] = a[j]; a[j] = t; };\n  return {\n    enqueue(x) {\n      a.push(x);\n      let i = a.length - 1;\n      while (i > 0) {\n        const p = (i - 1) >> 1;\n        if (!better(a[i], a[p])) break;\n        swap(i, p);\n        i = p;\n      }\n      return x;\n    },\n    dequeue() {\n      if (!a.length) return null;\n      const top = a[0];\n      const last = a.pop();\n      if (a.length) {\n        a[0] = last;\n        let i = 0;\n        for (;;) {\n          const l = 2 * i + 1;\n          const r = l + 1;\n          let m = i;\n          if (l < a.length && better(a[l], a[m])) m = l;\n          if (r < a.length && better(a[r], a[m])) m = r;\n          if (m === i) break;\n          swap(i, m);\n          i = m;\n        }\n      }\n      return top;\n    },\n    front() { return a.length ? a[0] : null; },\n    size() { return a.length; },\n    isEmpty() { return a.length === 0; },\n    toArray() { return [...a].sort(cmp ?? ((x, y) => (x < y ? -1 : x > y ? 1 : 0))); },\n  };\n}\nfunction PriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MinPriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MaxPriorityQueue(cmp) {\n  return __cbHeap(cmp ? (x, y) => cmp(y, x) : (x, y) => (y < x ? -1 : y > x ? 1 : 0));\n}\n\nfunction minCost(n: number, edges: number[][]): number {\n    const g: number[][][] = Array.from({ length: n }, () => []);\n    for (const [u, v, w] of edges) {\n        g[u].push([v, w]);\n        g[v].push([u, w * 2]);\n    }\n    const dist: number[] = Array(n).fill(Infinity);\n    dist[0] = 0;\n    const pq = new PriorityQueue<number[]>((a, b) => a[0] - b[0]);\n    pq.enqueue([0, 0]);\n    while (!pq.isEmpty()) {\n        const [d, u] = pq.dequeue();\n        if (d > dist[u]) {\n            continue;\n        }\n        if (u === n - 1) {\n            return d;\n        }\n        for (const [v, w] of g[u]) {\n            const nd = d + w;\n            if (nd < dist[v]) {\n                dist[v] = nd;\n                pq.enqueue([nd, v]);\n            }\n        }\n    }\n    return -1;\n}"
+  },
+  "javascript": {
+   "solution": "// LeetCode JS environment shim: binary heap with the datastructures-js API.\nfunction __cbHeap(cmp) {\n  const a = [];\n  const better = (x, y) => (cmp ? cmp(x, y) < 0 : x < y);\n  const swap = (i, j) => { const t = a[i]; a[i] = a[j]; a[j] = t; };\n  return {\n    enqueue(x) {\n      a.push(x);\n      let i = a.length - 1;\n      while (i > 0) {\n        const p = (i - 1) >> 1;\n        if (!better(a[i], a[p])) break;\n        swap(i, p);\n        i = p;\n      }\n      return x;\n    },\n    dequeue() {\n      if (!a.length) return null;\n      const top = a[0];\n      const last = a.pop();\n      if (a.length) {\n        a[0] = last;\n        let i = 0;\n        for (;;) {\n          const l = 2 * i + 1;\n          const r = l + 1;\n          let m = i;\n          if (l < a.length && better(a[l], a[m])) m = l;\n          if (r < a.length && better(a[r], a[m])) m = r;\n          if (m === i) break;\n          swap(i, m);\n          i = m;\n        }\n      }\n      return top;\n    },\n    front() { return a.length ? a[0] : null; },\n    size() { return a.length; },\n    isEmpty() { return a.length === 0; },\n    toArray() { return [...a].sort(cmp ?? ((x, y) => (x < y ? -1 : x > y ? 1 : 0))); },\n  };\n}\nfunction PriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MinPriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MaxPriorityQueue(cmp) {\n  return __cbHeap(cmp ? (x, y) => cmp(y, x) : (x, y) => (y < x ? -1 : y > x ? 1 : 0));\n}\n\nfunction minCost(n, edges) {\n    const g = Array.from({ length: n }, () => []);\n    for (const [u, v, w] of edges) {\n        g[u].push([v, w]);\n        g[v].push([u, w * 2]);\n    }\n    const dist = Array(n).fill(Infinity);\n    dist[0] = 0;\n    const pq = new PriorityQueue((a, b) => a[0] - b[0]);\n    pq.enqueue([0, 0]);\n    while (!pq.isEmpty()) {\n        const [d, u] = pq.dequeue();\n        if (d > dist[u]) {\n            continue;\n        }\n        if (u === n - 1) {\n            return d;\n        }\n        for (const [v, w] of g[u]) {\n            const nd = d + w;\n            if (nd < dist[v]) {\n                dist[v] = nd;\n                pq.enqueue([nd, v]);\n            }\n        }\n    }\n    return -1;\n}"
+  }
+ },
+ "tags": [
+  "Graph",
+  "Shortest Path",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-cost-path-with-edge-reversals",
+ "premium": false,
+ "constraints": [
+  "2 <= n <= 5 * 10^4",
+  "1 <= edges.length <= 10^5",
+  "edges[i] = [u_i, v_i, w_i]",
+  "0 <= u_i, v_i <= n - 1",
+  "1 <= w_i <= 1000"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

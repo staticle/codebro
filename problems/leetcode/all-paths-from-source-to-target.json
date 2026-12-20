@@ -1,0 +1,97 @@
+{
+ "id": 797,
+ "slug": "all-paths-from-source-to-target",
+ "title": "All Paths From Source to Target",
+ "group": "leetcode",
+ "companies": [
+  "Bloomberg",
+  "Netflix",
+  "Amazon",
+  "Meta",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "Given a directed acyclic graph (**DAG**) of `n` nodes labeled from `0` to `n - 1`, find all possible paths from node `0` to node `n - 1` and return them in ** any order**.\n\nThe graph is given as follows: `graph[i]` is a list of all nodes you can visit from node `i` (i.e., there is a directed edge from node `i` to node `graph[i][j]`).\n\n![](https://assets.leetcode.com/uploads/2020/09/28/all_1.jpg) ![](https://assets.leetcode.com/uploads/2020/09/28/all_2.jpg)\n\n**Constraints:**\n\n- `n == graph.length`\n- `2 <= n <= 15`\n- `0 <= graph[i][j] < n`\n- `graph[i][j] != i` (i.e., there will be no self-loops).\n- All the elements of `graph[i]` are **unique**.\n- The input graph is **guaranteed** to be a ** DAG**.",
+ "examples": [
+  {
+   "input": "graph = [[1,2],[3],[3],[]]",
+   "output": "[[0,1,3],[0,2,3]]",
+   "explanation": "There are two paths: 0 -> 1 -> 3 and 0 -> 2 -> 3."
+  },
+  {
+   "input": "graph = [[4,3,1],[3,2,4],[3],[4],[]]",
+   "output": "[[0,4],[0,3,4],[0,1,3,4],[0,1,2,3,4],[0,1,4]]"
+  }
+ ],
+ "functionName": "allPathsSourceTarget",
+ "params": [
+  {
+   "name": "graph",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[list[int]]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "graph": "[[1,2],[3],[3],[]]"
+   },
+   "expected": "[[0, 1, 3], [0, 2, 3]]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "graph": "[[0]]"
+   },
+   "expected": "[[0]]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def all_paths_source_target(self, graph: list[list[int]]) -> list[list[int]]:\n        n = len(graph)\n        q = deque([[0]])\n        ans = []\n        while q:\n            path = q.popleft()\n            u = path[-1]\n            if u == n - 1:\n                ans.append(path)\n                continue\n            for v in graph[u]:\n                q.append(path + [v])\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def all_paths_source_target(self, graph: list[list[int]]) -> list[list[int]]:\n        n = len(graph)\n        q = deque([[0]])\n        ans = []\n        while q:\n            path = q.popleft()\n            u = path[-1]\n            if u == n - 1:\n                ans.append(path)\n                continue\n            for v in graph[u]:\n                q.append(path + [v])\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public List<List<Integer>> allPathsSourceTarget(int[][] graph) {\n        int n = graph.length;\n        Queue<List<Integer>> queue = new ArrayDeque<>();\n        queue.offer(Arrays.asList(0));\n        List<List<Integer>> ans = new ArrayList<>();\n        while (!queue.isEmpty()) {\n            List<Integer> path = queue.poll();\n            int u = path.get(path.size() - 1);\n            if (u == n - 1) {\n                ans.add(path);\n                continue;\n            }\n            for (int v : graph[u]) {\n                List<Integer> next = new ArrayList<>(path);\n                next.add(v);\n                queue.offer(next);\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction allPathsSourceTarget($graph) {\n    $n = count($graph);\n    $queue = [[0]];\n    $head = 0;\n    $ans = [];\n\n    while ($head < count($queue)) {\n        $path = $queue[$head++];\n        $u = $path[count($path) - 1];\n\n        if ($u == $n - 1) {\n            $ans[] = $path;\n            continue;\n        }\n\n        foreach ($graph[$u] as $v) {\n            $next = $path;\n            $next[] = $v;\n            $queue[] = $next;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def all_paths_source_target(graph)\n  n = graph.length\n  q = [[0]]\n  head = 0\n  ans = []\n\n  while head < q.length\n    path = q[head]\n    head += 1\n    u = path[-1]\n\n    if u == n - 1\n      ans << path\n      next\n    end\n\n    graph[u].each do |v|\n      q << path + [v]\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number[][]} graph\n * @return {number[][]}\n */\nvar allPathsSourceTarget = function (graph) {\n    const ans = [];\n    const t = [0];\n\n    const dfs = t => {\n        const cur = t[t.length - 1];\n        if (cur == graph.length - 1) {\n            ans.push([...t]);\n            return;\n        }\n        for (const v of graph[cur]) {\n            t.push(v);\n            dfs(t);\n            t.pop();\n        }\n    };\n\n    dfs(t);\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun allPathsSourceTarget(graph: List<List<Int>>): List<List<Int>> {\n        val n = graph.size\n        val queue = ArrayDeque<List<Int>>()\n        queue.addLast(listOf(0))\n        val ans = mutableListOf<List<Int>>()\n        while (queue.isNotEmpty()) {\n            val path = queue.removeFirst()\n            val u = path.last()\n            if (u == n - 1) {\n                ans.add(path)\n                continue\n            }\n            for (v in graph[u]) {\n                queue.addLast(path + v)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func allPathsSourceTarget(graph: [[Int]]) -> [[Int]] {\n        let n = graph.count\n        var queue: [[Int]] = [[0]]\n        var ans: [[Int]] = []\n        var head = 0\n        while head < queue.count {\n            let path = queue[head]\n            head += 1\n            let u = path[path.count - 1]\n            if u == n - 1 {\n                ans.append(path)\n                continue\n            }\n            for v in graph[u] {\n                var next = path\n                next.append(v)\n                queue.append(next)\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Graph",
+  "Backtracking",
+  "Directed Acyclic Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/all-paths-from-source-to-target",
+ "premium": false,
+ "constraints": [
+  "n == graph.length",
+  "2 <= n <= 15",
+  "0 <= graph[i][j] < n",
+  "graph[i][j] != i (i.e., there will be no self-loops).",
+  "All the elements of graph[i] are **unique**.",
+  "The input graph is **guaranteed** to be a **DAG**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

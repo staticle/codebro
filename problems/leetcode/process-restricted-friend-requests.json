@@ -1,0 +1,1912 @@
+{
+ "id": 2076,
+ "slug": "process-restricted-friend-requests",
+ "title": "Process Restricted Friend Requests",
+ "group": "leetcode",
+ "companies": [
+  "Uber",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given an integer `n` indicating the number of people in a network. Each person is labeled from `0` to `n - 1`.\n\nYou are also given a **0-indexed** 2D integer array `restrictions`, where `restrictions[i] = [x_i, y_i]` means that person `x_i` and person `y_i` ** cannot**become ** friends**,either ** directly** or ** indirectly** through other people.\n\nInitially, no one is friends with each other. You are given a list of friend requests as a **0-indexed** 2D integer array `requests`, where `requests[j] = [u_j, v_j]` is a friend request between person `u_j` and person `v_j`.\n\nA friend request is **successful** if `u_j` and `v_j` can be **friends**. Each friend request is processed in the given order (i.e., `requests[j]` occurs before `requests[j + 1]`), and upon a successful request, `u_j` and `v_j` ** become direct friends** for all future friend requests.\n\nReturn *a **boolean array***`result`,*where each*`result[j]`*is*`true`*if the*`j^th`*friend request is **successful** or*`false`*if it is not*.\n\n**Note:** If `u_j` and `v_j` are already direct friends, the request is still ** successful**.\n\n**Constraints:**\n\n- `2 <= n <= 1000`\n- `0 <= restrictions.length <= 1000`\n- `restrictions[i].length == 2`\n- `0 <= x_i, y_i <= n - 1`\n- `x_i != y_i`\n- `1 <= requests.length <= 1000`\n- `requests[j].length == 2`\n- `0 <= u_j, v_j <= n - 1`\n- `u_j != v_j`",
+ "examples": [
+  {
+   "input": "n = 3, restrictions = [[0,1]], requests = [[0,2],[2,1]]",
+   "output": "[true,false]",
+   "explanation": "Request 0: Person 0 and person 2 can be friends, so they become direct friends. Request 1: Person 2 and person 1 cannot be friends since person 0 and person 1 would be indirect friends (1--2--0)."
+  },
+  {
+   "input": "n = 3, restrictions = [[0,1]], requests = [[1,2],[0,2]]",
+   "output": "[true,false]",
+   "explanation": "Request 0: Person 1 and person 2 can be friends, so they become direct friends. Request 1: Person 0 and person 2 cannot be friends since person 0 and person 1 would be indirect friends (0--2--1)."
+  },
+  {
+   "input": "n = 5, restrictions = [[0,1],[1,2],[2,3]], requests = [[0,4],[1,2],[3,1],[3,4]]",
+   "output": "[true,false,true,false]",
+   "explanation": "Request 0: Person 0 and person 4 can be friends, so they become direct friends. Request 1: Person 1 and person 2 cannot be friends since they are directly restricted. Request 2: Person 3 and person 1 can be friends, so they become direct friends. Request 3: Person 3 and person 4 cannot be friends since person 0 and person 1 would be indirect friends (0--4--3--1)."
+  }
+ ],
+ "functionName": "friendRequests",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "restrictions",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "requests",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[bool]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "3",
+    "restrictions": "[[0,1]]",
+    "requests": "[[0,2],[2,1]]"
+   },
+   "expected": "[true, false]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "3",
+    "restrictions": "[[0,1]]",
+    "requests": "[[1,2],[0,2]]"
+   },
+   "expected": "[true, false]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "5",
+    "restrictions": "[[0,1],[1,2],[2,3]]",
+    "requests": "[[0,4],[1,2],[3,1],[3,4]]"
+   },
+   "expected": "[true, false, true, false]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0]]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "16",
+    "restrictions": "[[8,12],[9,13]]",
+    "requests": "[[9,1],[13,1],[10,14]]"
+   },
+   "expected": "[true, false, true]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "76",
+    "restrictions": "[[10,30],[28,49],[75,53]]",
+    "requests": "[[16,59],[8,9],[42,6],[47,74]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "76",
+    "restrictions": "[[26,12]]",
+    "requests": "[[22,63],[29,70]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "82",
+    "restrictions": "[[44,21],[75,63],[36,7]]",
+    "requests": "[[60,59],[9,6],[20,72]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "17",
+    "restrictions": "[[7,16],[2,10],[7,5],[2,3]]",
+    "requests": "[[16,13],[9,8],[11,7],[15,5]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "83",
+    "restrictions": "[[51,57],[78,19],[4,53],[80,69]]",
+    "requests": "[[42,30],[38,34],[25,64]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,99]]",
+    "requests": "[[99,0],[99,0],[99,0],[0,1]]"
+   },
+   "expected": "[false, false, false, true]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "19",
+    "restrictions": "[[6,15],[6,5],[16,12],[5,17]]",
+    "requests": "[[14,1],[11,5],[17,2]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "n": "76",
+    "restrictions": "[[19,47]]",
+    "requests": "[[9,22],[47,32]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "n": "93",
+    "restrictions": "[[34,29]]",
+    "requests": "[[61,89],[41,57],[92,82]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "n": "4",
+    "restrictions": "[[1,2]]",
+    "requests": "[[1,3],[2,3],[2,0],[3,1]]"
+   },
+   "expected": "[true, false, true, true]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "n": "87",
+    "restrictions": "[[66,44]]",
+    "requests": "[[17,27],[16,44]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "n": "4",
+    "restrictions": "[[0,1],[0,1],[0,3],[1,0]]",
+    "requests": "[[2,3],[2,1],[0,3],[1,3]]"
+   },
+   "expected": "[true, true, false, true]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0],[99,0],[99,0],[99,0]]",
+    "requests": "[[99,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "n": "67",
+    "restrictions": "[[4,14],[33,41]]",
+    "requests": "[[47,23],[32,14],[13,62]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "n": "24",
+    "restrictions": "[[8,15],[12,21],[13,12]]",
+    "requests": "[[18,17]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "n": "29",
+    "restrictions": "[[4,28]]",
+    "requests": "[[21,23],[18,17],[0,7],[5,18]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "n": "68",
+    "restrictions": "[[28,29],[65,4],[42,56],[2,4]]",
+    "requests": "[[15,2],[47,22],[27,41],[38,48]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "n": "16",
+    "restrictions": "[[15,3],[14,7]]",
+    "requests": "[[15,0],[13,4],[5,6]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "n": "76",
+    "restrictions": "[[36,23],[28,13],[43,16]]",
+    "requests": "[[75,32],[53,54],[45,74]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1]]",
+    "requests": "[[1,0],[0,1],[0,1],[1,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "n": "95",
+    "restrictions": "[[9,1],[0,74]]",
+    "requests": "[[52,29],[43,6]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "n": "71",
+    "restrictions": "[[66,10],[0,62]]",
+    "requests": "[[33,10]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "n": "30",
+    "restrictions": "[[23,4],[3,2],[25,2]]",
+    "requests": "[[7,13]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "n": "85",
+    "restrictions": "[[80,1],[4,68],[59,13],[0,24]]",
+    "requests": "[[42,33],[73,25],[75,66]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1],[0,1],[0,1],[0,1]]",
+    "requests": "[[0,1],[1,0]]"
+   },
+   "expected": "[false, false]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "n": "86",
+    "restrictions": "[[53,11],[13,49],[80,47],[47,33]]",
+    "requests": "[[5,59],[62,71],[22,60],[46,76]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,1],[99,0],[99,0],[99,0]]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "n": "3",
+    "restrictions": "[[0,1],[0,1]]",
+    "requests": "[[0,1],[2,0]]"
+   },
+   "expected": "[false, true]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "n": "71",
+    "restrictions": "[[4,57]]",
+    "requests": "[[33,4],[19,56]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "n": "53",
+    "restrictions": "[[46,14],[36,3],[31,27]]",
+    "requests": "[[48,0]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "n": "96",
+    "restrictions": "[[19,92],[78,59],[84,7]]",
+    "requests": "[[12,94],[21,82]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "n": "12",
+    "restrictions": "[[0,4],[7,1],[6,5],[0,1]]",
+    "requests": "[[2,11],[9,8],[5,4],[8,11]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "n": "83",
+    "restrictions": "[[79,58],[66,13],[81,2],[46,15]]",
+    "requests": "[[45,20],[77,63],[21,64]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,1],[99,0],[0,99],[0,99]]",
+    "requests": "[[99,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "n": "70",
+    "restrictions": "[[47,29],[37,63],[67,30]]",
+    "requests": "[[27,57],[65,61],[11,13]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "n": "15",
+    "restrictions": "[[1,6],[7,8],[13,6],[8,5]]",
+    "requests": "[[4,6],[4,7]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "n": "25",
+    "restrictions": "[[12,22],[11,9],[1,8]]",
+    "requests": "[[10,2]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "n": "63",
+    "restrictions": "[[25,13]]",
+    "requests": "[[18,4],[22,25],[42,22]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "n": "67",
+    "restrictions": "[[13,3],[51,34]]",
+    "requests": "[[12,48],[54,60]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "n": "32",
+    "restrictions": "[[25,14],[2,0],[13,9]]",
+    "requests": "[[13,14],[13,22],[12,0]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,1]]",
+    "requests": "[[99,0],[99,0],[99,0],[0,99]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "n": "74",
+    "restrictions": "[[27,43],[57,25],[71,2],[23,53]]",
+    "requests": "[[3,25],[33,28],[30,39],[67,22]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "n": "6",
+    "restrictions": "[[1,3],[3,4]]",
+    "requests": "[[3,4],[3,1]]"
+   },
+   "expected": "[false, false]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "n": "11",
+    "restrictions": "[[5,4],[1,6],[2,6],[7,4]]",
+    "requests": "[[7,5],[10,4],[5,1]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "n": "71",
+    "restrictions": "[[27,36],[15,65],[30,57]]",
+    "requests": "[[47,20],[61,20]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "n": "66",
+    "restrictions": "[[58,15],[1,53],[54,29],[32,64]]",
+    "requests": "[[28,4]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "n": "89",
+    "restrictions": "[[83,21],[40,3]]",
+    "requests": "[[74,2],[7,6],[37,22]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1],[0,1],[0,1],[1,0]]",
+    "requests": "[[0,1],[1,0],[0,1],[1,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "n": "88",
+    "restrictions": "[[43,30],[0,16]]",
+    "requests": "[[67,2]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "n": "16",
+    "restrictions": "[[12,7],[9,12],[7,0]]",
+    "requests": "[[6,7],[8,4],[1,4],[3,0]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "n": "63",
+    "restrictions": "[[33,6],[7,57]]",
+    "requests": "[[11,6],[18,55],[25,41]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "n": "85",
+    "restrictions": "[[30,11],[60,1]]",
+    "requests": "[[18,43]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "n": "6",
+    "restrictions": "[[4,2],[4,0],[4,0],[1,2]]",
+    "requests": "[[0,1],[5,4],[1,2],[4,3]]"
+   },
+   "expected": "[true, true, false, true]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "n": "40",
+    "restrictions": "[[29,1],[20,39]]",
+    "requests": "[[29,19],[30,33],[14,23]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,99]]",
+    "requests": "[[99,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "n": "70",
+    "restrictions": "[[2,4],[35,51]]",
+    "requests": "[[33,64],[20,8],[38,0]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "n": "65",
+    "restrictions": "[[9,52],[9,15]]",
+    "requests": "[[53,37],[34,27],[13,1],[26,40]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "n": "53",
+    "restrictions": "[[38,12],[35,36],[42,51],[47,33]]",
+    "requests": "[[37,45],[38,26],[0,48]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "n": "64",
+    "restrictions": "[[15,13],[60,53],[32,57]]",
+    "requests": "[[62,30],[38,6],[26,51],[57,30]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "n": "50",
+    "restrictions": "[[40,14],[13,22],[29,25],[11,49]]",
+    "requests": "[[44,39],[22,38],[42,26],[5,27]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "n": "70",
+    "restrictions": "[[43,14],[1,5],[56,62]]",
+    "requests": "[[5,44],[36,40],[31,7],[29,23]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "n": "2",
+    "restrictions": "[[1,0],[0,1],[1,0],[1,0]]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "n": "48",
+    "restrictions": "[[29,39],[17,40]]",
+    "requests": "[[36,20],[3,20],[6,46]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "n": "80",
+    "restrictions": "[[21,68],[72,68],[17,74]]",
+    "requests": "[[29,14],[77,43]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "n": "91",
+    "restrictions": "[[4,39],[85,30],[5,13]]",
+    "requests": "[[19,47]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "n": "99",
+    "restrictions": "[[27,39],[51,72],[33,7]]",
+    "requests": "[[38,64],[41,45],[68,93],[20,22]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "n": "50",
+    "restrictions": "[[11,27]]",
+    "requests": "[[7,11],[47,17],[18,10]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "n": "25",
+    "restrictions": "[[0,18],[23,22]]",
+    "requests": "[[4,24],[22,13],[14,10]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,99]]",
+    "requests": "[[0,99],[99,0],[99,0],[99,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "n": "59",
+    "restrictions": "[[2,8],[49,24],[58,3]]",
+    "requests": "[[56,55],[20,2]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "n": "53",
+    "restrictions": "[[23,45],[24,33],[52,12],[15,16]]",
+    "requests": "[[13,49],[22,16]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "n": "94",
+    "restrictions": "[[82,86],[25,45],[4,38]]",
+    "requests": "[[8,88],[11,49],[75,27]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "n": "76",
+    "restrictions": "[[0,73],[5,31],[28,33],[59,24]]",
+    "requests": "[[3,14],[26,52],[7,44],[26,66]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "n": "7",
+    "restrictions": "[[3,6],[0,2]]",
+    "requests": "[[2,1],[1,4],[0,6]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "n": "97",
+    "restrictions": "[[44,21],[91,49]]",
+    "requests": "[[63,19],[30,66],[57,86]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0],[99,0],[99,0],[0,99]]",
+    "requests": "[[99,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "n": "41",
+    "restrictions": "[[28,13]]",
+    "requests": "[[13,38],[35,24]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "n": "73",
+    "restrictions": "[[24,4],[35,36],[0,45],[54,38]]",
+    "requests": "[[55,32],[19,35]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "n": "82",
+    "restrictions": "[[8,31],[58,52],[81,43]]",
+    "requests": "[[23,18]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "n": "24",
+    "restrictions": "[[11,2]]",
+    "requests": "[[19,23],[13,23],[6,22]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "n": "33",
+    "restrictions": "[[24,21],[16,12]]",
+    "requests": "[[29,14]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "n": "43",
+    "restrictions": "[[22,29]]",
+    "requests": "[[4,41],[1,29],[42,15],[14,22]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "n": "2",
+    "restrictions": "[[1,0],[1,0],[1,0],[0,1]]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "n": "63",
+    "restrictions": "[[33,60],[20,32],[54,26]]",
+    "requests": "[[59,34],[44,23],[31,2],[16,26]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "n": "34",
+    "restrictions": "[[15,19],[28,15]]",
+    "requests": "[[15,0],[18,8],[12,1],[33,17]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "n": "3",
+    "restrictions": "[[1,2],[2,0],[1,2],[1,2]]",
+    "requests": "[[2,1],[1,2]]"
+   },
+   "expected": "[false, false]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "n": "94",
+    "restrictions": "[[25,63],[16,9],[74,47],[43,2]]",
+    "requests": "[[47,68],[85,38]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "n": "98",
+    "restrictions": "[[91,18],[78,1],[70,29]]",
+    "requests": "[[92,73],[13,35],[50,83]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "n": "15",
+    "restrictions": "[[1,11],[7,2]]",
+    "requests": "[[12,9],[13,10],[7,12]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1],[1,0],[0,1],[1,0]]",
+    "requests": "[[0,1],[0,1],[0,1],[0,1]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "n": "19",
+    "restrictions": "[[15,14]]",
+    "requests": "[[7,14],[9,7],[10,1],[16,15]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "n": "35",
+    "restrictions": "[[20,3],[27,13],[1,12],[13,23]]",
+    "requests": "[[14,28]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "n": "73",
+    "restrictions": "[[4,67],[42,9],[26,47],[45,28]]",
+    "requests": "[[49,33]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "n": "48",
+    "restrictions": "[[39,40],[11,14],[33,10]]",
+    "requests": "[[33,34],[36,24]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "n": "70",
+    "restrictions": "[[66,40]]",
+    "requests": "[[6,51],[67,55]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "n": "73",
+    "restrictions": "[[70,7]]",
+    "requests": "[[10,56]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1]]",
+    "requests": "[[1,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "n": "54",
+    "restrictions": "[[53,49],[49,27]]",
+    "requests": "[[26,40],[29,50]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "n": "24",
+    "restrictions": "[[9,17],[9,22]]",
+    "requests": "[[22,7]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "n": "29",
+    "restrictions": "[[24,11],[22,20],[8,18]]",
+    "requests": "[[9,14],[14,25]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "n": "65",
+    "restrictions": "[[25,55],[63,31],[33,19]]",
+    "requests": "[[30,8]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "n": "62",
+    "restrictions": "[[41,50],[22,29],[50,42],[19,14]]",
+    "requests": "[[20,12],[49,1],[50,47],[14,51]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "n": "37",
+    "restrictions": "[[15,34],[30,10],[8,12]]",
+    "requests": "[[35,31],[0,1],[30,6]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,1],[99,0],[0,99],[0,99]]",
+    "requests": "[[99,0],[99,0],[0,99],[99,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "n": "70",
+    "restrictions": "[[54,26],[10,47],[10,42]]",
+    "requests": "[[18,60]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "n": "96",
+    "restrictions": "[[41,28],[3,0]]",
+    "requests": "[[3,45]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "n": "73",
+    "restrictions": "[[52,33],[18,15]]",
+    "requests": "[[30,8],[22,37]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "n": "87",
+    "restrictions": "[[37,17],[23,74]]",
+    "requests": "[[9,76],[41,35],[6,80],[9,10]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "n": "58",
+    "restrictions": "[[16,40],[14,2],[48,26]]",
+    "requests": "[[19,4],[3,57]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "n": "97",
+    "restrictions": "[[32,42],[55,49]]",
+    "requests": "[[95,12],[15,45]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1]]",
+    "requests": "[[0,1],[1,0],[1,0],[0,1]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "n": "52",
+    "restrictions": "[[6,9]]",
+    "requests": "[[12,11],[26,22],[12,27],[47,48]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "n": "31",
+    "restrictions": "[[4,6],[1,26],[11,19],[19,3]]",
+    "requests": "[[22,1],[27,14],[28,29]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "n": "68",
+    "restrictions": "[[58,47]]",
+    "requests": "[[62,14],[4,5],[53,15],[28,27]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "n": "81",
+    "restrictions": "[[27,39]]",
+    "requests": "[[34,72],[13,39]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "n": "73",
+    "restrictions": "[[26,62]]",
+    "requests": "[[49,6],[59,0],[65,0],[60,53]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "n": "40",
+    "restrictions": "[[16,20],[17,27],[12,30]]",
+    "requests": "[[12,13]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "n": "2",
+    "restrictions": "[[1,0],[0,1],[1,0],[1,0]]",
+    "requests": "[[0,1],[1,0],[0,1],[1,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "n": "17",
+    "restrictions": "[[6,10],[9,7],[11,12]]",
+    "requests": "[[11,1]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "n": "9",
+    "restrictions": "[[2,3],[0,7],[2,7],[8,2]]",
+    "requests": "[[8,7],[4,5]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "n": "62",
+    "restrictions": "[[27,43]]",
+    "requests": "[[0,37],[16,21],[34,60]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "n": "90",
+    "restrictions": "[[41,29],[85,21],[73,1],[49,48]]",
+    "requests": "[[51,71],[3,65]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "n": "89",
+    "restrictions": "[[4,81],[17,6],[76,2],[71,52]]",
+    "requests": "[[62,9],[28,40],[45,86]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "n": "16",
+    "restrictions": "[[9,11]]",
+    "requests": "[[11,0]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0]]",
+    "requests": "[[0,99]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "n": "100",
+    "restrictions": "[[79,41],[78,39]]",
+    "requests": "[[52,70]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "n": "60",
+    "restrictions": "[[14,51],[50,10]]",
+    "requests": "[[13,29],[9,29]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "n": "42",
+    "restrictions": "[[9,29],[2,40],[16,3]]",
+    "requests": "[[22,10],[4,26],[30,11]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "n": "58",
+    "restrictions": "[[35,38],[44,35],[24,53]]",
+    "requests": "[[37,35],[41,55]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "n": "92",
+    "restrictions": "[[17,31],[73,44],[3,11],[50,81]]",
+    "requests": "[[61,62],[25,71],[47,19]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "n": "17",
+    "restrictions": "[[4,8]]",
+    "requests": "[[1,12],[1,3],[1,5]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1]]",
+    "requests": "[[0,1],[0,1],[1,0],[0,1]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "n": "39",
+    "restrictions": "[[6,22],[10,37]]",
+    "requests": "[[36,6]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "n": "94",
+    "restrictions": "[[12,71],[50,51],[72,65],[49,45]]",
+    "requests": "[[3,28],[50,53],[36,8]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "n": "43",
+    "restrictions": "[[23,40]]",
+    "requests": "[[21,0]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "n": "10",
+    "restrictions": "[[0,9],[0,7],[7,0],[9,3]]",
+    "requests": "[[4,6],[0,8]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "n": "31",
+    "restrictions": "[[30,15]]",
+    "requests": "[[26,11],[1,30]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "n": "8",
+    "restrictions": "[[7,1],[0,1]]",
+    "requests": "[[7,1],[0,5]]"
+   },
+   "expected": "[false, true]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "n": "2",
+    "restrictions": "[[1,0],[0,1],[0,1],[0,1]]",
+    "requests": "[[0,1],[0,1],[1,0],[1,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "n": "77",
+    "restrictions": "[[37,27],[73,41],[15,34]]",
+    "requests": "[[24,58],[36,46],[38,8]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "n": "49",
+    "restrictions": "[[1,9]]",
+    "requests": "[[35,47],[26,4],[15,1],[24,47]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "n": "38",
+    "restrictions": "[[32,23]]",
+    "requests": "[[22,12],[36,3],[19,18],[28,19]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "n": "67",
+    "restrictions": "[[23,11],[18,61]]",
+    "requests": "[[27,36],[66,42],[28,18],[64,44]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "n": "19",
+    "restrictions": "[[16,9],[17,6],[18,17]]",
+    "requests": "[[5,3]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "n": "67",
+    "restrictions": "[[57,8],[58,34],[61,8]]",
+    "requests": "[[2,62]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1],[0,1],[0,1],[0,1]]",
+    "requests": "[[1,0],[0,1],[1,0],[1,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1],[0,1],[1,0],[1,0]]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "n": "69",
+    "restrictions": "[[67,14],[37,49]]",
+    "requests": "[[51,43]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "n": "32",
+    "restrictions": "[[31,3],[16,9]]",
+    "requests": "[[15,17],[20,24]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "n": "75",
+    "restrictions": "[[46,65],[33,23],[73,37]]",
+    "requests": "[[17,45],[54,44]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "n": "87",
+    "restrictions": "[[21,41]]",
+    "requests": "[[68,54],[42,84],[6,28]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "n": "97",
+    "restrictions": "[[78,31]]",
+    "requests": "[[69,85]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,99],[0,1],[99,0],[0,1]]",
+    "requests": "[[99,0],[99,0],[99,0],[99,0]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "n": "55",
+    "restrictions": "[[49,50]]",
+    "requests": "[[21,33],[17,26],[10,31],[21,34]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "n": "7",
+    "restrictions": "[[6,5],[2,3],[3,2]]",
+    "requests": "[[5,2],[3,0]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "n": "23",
+    "restrictions": "[[2,5],[0,19],[12,16]]",
+    "requests": "[[13,21],[21,3],[0,19]]"
+   },
+   "expected": "[true, true, false]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "n": "87",
+    "restrictions": "[[81,85]]",
+    "requests": "[[25,71],[31,62]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "n": "91",
+    "restrictions": "[[78,84],[79,76]]",
+    "requests": "[[9,63],[17,4]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "n": "69",
+    "restrictions": "[[41,65],[32,17],[52,60]]",
+    "requests": "[[30,29]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0],[99,0],[0,1],[99,0]]",
+    "requests": "[[99,0]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "n": "34",
+    "restrictions": "[[28,29],[18,33],[23,14]]",
+    "requests": "[[4,3],[12,23],[31,23],[4,2]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "n": "57",
+    "restrictions": "[[37,21],[2,28],[41,31],[38,40]]",
+    "requests": "[[39,17],[5,33]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "n": "64",
+    "restrictions": "[[43,56],[45,53],[23,42]]",
+    "requests": "[[4,19]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "n": "64",
+    "restrictions": "[[16,24],[35,21]]",
+    "requests": "[[34,63],[5,61],[9,6]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "n": "83",
+    "restrictions": "[[40,6]]",
+    "requests": "[[29,19],[20,22],[80,38]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "n": "52",
+    "restrictions": "[[27,11],[15,12]]",
+    "requests": "[[1,47],[48,51]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0]]",
+    "requests": "[[99,0],[0,1],[99,0],[99,0]]"
+   },
+   "expected": "[false, true, false, false]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "n": "34",
+    "restrictions": "[[10,9]]",
+    "requests": "[[27,11],[13,1]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "n": "75",
+    "restrictions": "[[5,46],[33,16]]",
+    "requests": "[[62,1],[72,52],[10,50]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "n": "70",
+    "restrictions": "[[66,51]]",
+    "requests": "[[61,57],[33,60]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "n": "11",
+    "restrictions": "[[3,6]]",
+    "requests": "[[5,10],[7,9],[3,6],[1,2]]"
+   },
+   "expected": "[true, true, false, true]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "n": "39",
+    "restrictions": "[[18,19],[10,0],[10,20],[10,36]]",
+    "requests": "[[18,7],[5,9]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "n": "76",
+    "restrictions": "[[29,26],[70,25]]",
+    "requests": "[[11,67],[9,10],[30,55]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "n": "100",
+    "restrictions": "[[0,1],[0,99],[0,99],[0,1]]",
+    "requests": "[[99,0],[0,99],[99,0],[0,99]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "n": "49",
+    "restrictions": "[[4,38],[15,5],[34,33],[28,46]]",
+    "requests": "[[4,35],[35,14]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "n": "72",
+    "restrictions": "[[48,22],[64,13]]",
+    "requests": "[[11,10],[26,59],[11,29]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "n": "40",
+    "restrictions": "[[26,22],[4,1],[20,28]]",
+    "requests": "[[14,16]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "n": "18",
+    "restrictions": "[[1,11]]",
+    "requests": "[[2,10],[6,10]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "n": "59",
+    "restrictions": "[[56,7],[54,8]]",
+    "requests": "[[1,10],[46,57],[10,46]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "n": "63",
+    "restrictions": "[[54,13]]",
+    "requests": "[[37,55],[38,17],[14,9]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "n": "100",
+    "restrictions": "[[23,57],[92,49]]",
+    "requests": "[[44,3],[53,48]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "n": "70",
+    "restrictions": "[[21,18],[68,2],[26,36]]",
+    "requests": "[[52,57]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "n": "98",
+    "restrictions": "[[55,11],[45,85]]",
+    "requests": "[[47,50],[31,21]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "n": "32",
+    "restrictions": "[[12,28],[8,3]]",
+    "requests": "[[4,20]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "n": "85",
+    "restrictions": "[[72,41],[78,19]]",
+    "requests": "[[63,56],[4,13]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "n": "52",
+    "restrictions": "[[48,39],[14,50],[6,23],[22,32]]",
+    "requests": "[[43,48],[8,15],[27,19],[33,5]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "n": "2",
+    "restrictions": "[[0,1]]",
+    "requests": "[[1,0],[0,1],[1,0],[0,1]]"
+   },
+   "expected": "[false, false, false, false]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "n": "46",
+    "restrictions": "[[20,2]]",
+    "requests": "[[6,12],[32,44],[25,2]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "n": "11",
+    "restrictions": "[[6,1]]",
+    "requests": "[[1,7],[9,3],[9,10]]"
+   },
+   "expected": "[true, true, true]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "n": "36",
+    "restrictions": "[[1,26],[16,18],[9,16]]",
+    "requests": "[[32,21],[24,22],[24,27],[31,32]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "n": "34",
+    "restrictions": "[[12,0],[4,26],[7,21]]",
+    "requests": "[[2,24],[12,17],[3,4],[31,0]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "n": "28",
+    "restrictions": "[[12,2],[3,13],[13,12]]",
+    "requests": "[[3,9]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "n": "33",
+    "restrictions": "[[22,24],[7,31],[13,27],[20,30]]",
+    "requests": "[[24,28],[11,4],[4,19],[1,4]]"
+   },
+   "expected": "[true, true, true, true]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "n": "100",
+    "restrictions": "[[99,0],[99,0],[0,99],[99,0]]",
+    "requests": "[[0,99],[99,0],[0,1],[0,1]]"
+   },
+   "expected": "[false, false, true, true]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "n": "82",
+    "restrictions": "[[24,62]]",
+    "requests": "[[30,10],[46,81],[54,10]]"
+   },
+   "expected": "[true, true, true]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def friend_requests(\n        self, n: int, restrictions: list[list[int]], requests: list[list[int]]\n    ) -> list[bool]:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        p = list(range(n))\n        ans = []\n        for u, v in requests:\n            pu, pv = find(u), find(v)\n            if pu == pv:\n                ans.append(True)\n            else:\n                ok = True\n                for x, y in restrictions:\n                    px, py = find(x), find(y)\n                    if (pu == px and pv == py) or (pu == py and pv == px):\n                        ok = False\n                        break\n                ans.append(ok)\n                if ok:\n                    p[pu] = pv\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def friend_requests(\n        self, n: int, restrictions: list[list[int]], requests: list[list[int]]\n    ) -> list[bool]:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        p = list(range(n))\n        ans = []\n        for u, v in requests:\n            pu, pv = find(u), find(v)\n            if pu == pv:\n                ans.append(True)\n            else:\n                ok = True\n                for x, y in restrictions:\n                    px, py = find(x), find(y)\n                    if (pu == px and pv == py) or (pu == py and pv == px):\n                        ok = False\n                        break\n                ans.append(ok)\n                if ok:\n                    p[pu] = pv\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int[] p;\n\n    public boolean[] friendRequests(int n, int[][] restrictions, int[][] requests) {\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n        }\n        int m = requests.length;\n        boolean[] ans = new boolean[m];\n        for (int i = 0; i < m; ++i) {\n            int u = requests[i][0], v = requests[i][1];\n            int pu = find(u), pv = find(v);\n            if (pu == pv) {\n                ans[i] = true;\n            } else {\n                boolean ok = true;\n                for (var r : restrictions) {\n                    int px = find(r[0]), py = find(r[1]);\n                    if ((pu == px && pv == py) || (pu == py && pv == px)) {\n                        ok = false;\n                        break;\n                    }\n                }\n                if (ok) {\n                    ans[i] = true;\n                    p[pu] = pv;\n                }\n            }\n        }\n        return ans;\n    }\n\n    private int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<bool> friendRequests(int n, vector<vector<int>>& restrictions, vector<vector<int>>& requests) {\n        vector<int> p(n);\n        iota(p.begin(), p.end(), 0);\n        function<int(int)> find = [&](int x) {\n            if (p[x] != x) {\n                p[x] = find(p[x]);\n            }\n            return p[x];\n        };\n        vector<bool> ans;\n        for (auto& req : requests) {\n            int u = req[0], v = req[1];\n            int pu = find(u), pv = find(v);\n            if (pu == pv) {\n                ans.push_back(true);\n            } else {\n                bool ok = true;\n                for (auto& r : restrictions) {\n                    int px = find(r[0]), py = find(r[1]);\n                    if ((pu == px && pv == py) || (pu == py && pv == px)) {\n                        ok = false;\n                        break;\n                    }\n                }\n                ans.push_back(ok);\n                if (ok) {\n                    p[pu] = pv;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func friendRequests(n int, restrictions [][]int, requests [][]int) (ans []bool) {\n\tp := make([]int, n)\n\tfor i := range p {\n\t\tp[i] = i\n\t}\n\tvar find func(int) int\n\tfind = func(x int) int {\n\t\tif p[x] != x {\n\t\t\tp[x] = find(p[x])\n\t\t}\n\t\treturn p[x]\n\t}\n\tfor _, req := range requests {\n\t\tpu, pv := find(req[0]), find(req[1])\n\t\tif pu == pv {\n\t\t\tans = append(ans, true)\n\t\t} else {\n\t\t\tok := true\n\t\t\tfor _, r := range restrictions {\n\t\t\t\tpx, py := find(r[0]), find(r[1])\n\t\t\t\tif px == pu && py == pv || px == pv && py == pu {\n\t\t\t\t\tok = false\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t\tans = append(ans, ok)\n\t\t\tif ok {\n\t\t\t\tp[pv] = pu\n\t\t\t}\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function friendRequests(n: number, restrictions: number[][], requests: number[][]): boolean[] {\n    const p: number[] = Array.from({ length: n }, (_, i) => i);\n    const find = (x: number): number => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    const ans: boolean[] = [];\n    for (const [u, v] of requests) {\n        const pu = find(u);\n        const pv = find(v);\n        if (pu === pv) {\n            ans.push(true);\n        } else {\n            let ok = true;\n            for (const [x, y] of restrictions) {\n                const px = find(x);\n                const py = find(y);\n                if ((px === pu && py === pv) || (px === pv && py === pu)) {\n                    ok = false;\n                    break;\n                }\n            }\n            ans.push(ok);\n            if (ok) {\n                p[pu] = pv;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function friendRequests(n, restrictions, requests) {\n    const p = Array.from({ length: n }, (_, i) => i);\n    const find = (x) => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    const ans = [];\n    for (const [u, v] of requests) {\n        const pu = find(u);\n        const pv = find(v);\n        if (pu === pv) {\n            ans.push(true);\n        }\n        else {\n            let ok = true;\n            for (const [x, y] of restrictions) {\n                const px = find(x);\n                const py = find(y);\n                if ((px === pu && py === pv) || (px === pv && py === pu)) {\n                    ok = false;\n                    break;\n                }\n            }\n            ans.push(ok);\n            if (ok) {\n                p[pu] = pv;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    fn find(p: &mut Vec<usize>, x: usize) -> usize {\n        if p[x] != x {\n            let parent = p[x];\n            p[x] = Self::find(p, parent);\n        }\n        p[x]\n    }\n\n    pub fn friend_requests(\n        n: i32,\n        restrictions: Vec<Vec<i32>>,\n        requests: Vec<Vec<i32>>,\n    ) -> Vec<bool> {\n        let n = n as usize;\n        let mut p: Vec<usize> = (0..n).collect();\n        let mut ans = Vec::with_capacity(requests.len());\n\n        for req in requests.iter() {\n            let u = req[0] as usize;\n            let v = req[1] as usize;\n            let pu = Self::find(&mut p, u);\n            let pv = Self::find(&mut p, v);\n\n            if pu == pv {\n                ans.push(true);\n            } else {\n                let mut ok = true;\n                for r in restrictions.iter() {\n                    let x = r[0] as usize;\n                    let y = r[1] as usize;\n                    let px = Self::find(&mut p, x);\n                    let py = Self::find(&mut p, y);\n                    if (pu == px && pv == py) || (pu == py && pv == px) {\n                        ok = false;\n                        break;\n                    }\n                }\n                ans.push(ok);\n                if ok {\n                    p[pu] = pv;\n                }\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction friendRequests($n, $restrictions, $requests) {\n    $p = range(0, $n - 1);\n\n    $find = function ($x) use (&$find, &$p) {\n        if ($p[$x] != $x) {\n            $p[$x] = $find($p[$x]);\n        }\n        return $p[$x];\n    };\n\n    $ans = array_fill(0, count($requests), false);\n    for ($i = 0; $i < count($requests); ++$i) {\n        $u = $requests[$i][0];\n        $v = $requests[$i][1];\n        $pu = $find($u);\n        $pv = $find($v);\n        if ($pu == $pv) {\n            $ans[$i] = true;\n        } else {\n            $ok = true;\n            foreach ($restrictions as $r) {\n                $px = $find($r[0]);\n                $py = $find($r[1]);\n                if (($pu == $px && $pv == $py) || ($pu == $py && $pv == $px)) {\n                    $ok = false;\n                    break;\n                }\n            }\n            if ($ok) {\n                $ans[$i] = true;\n                $p[$pu] = $pv;\n            }\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def friend_requests(n, restrictions, requests)\n  p = Array.new(n) { |i| i }\n\n  find = lambda do |x|\n    while p[x] != x\n      p[x] = p[p[x]]\n      x = p[x]\n    end\n    x\n  end\n\n  ans = []\n  requests.each do |u, v|\n    pu = find.call(u)\n    pv = find.call(v)\n\n    if pu == pv\n      ans << true\n    else\n      ok = true\n      restrictions.each do |x, y|\n        px = find.call(x)\n        py = find.call(y)\n        if (pu == px && pv == py) || (pu == py && pv == px)\n          ok = false\n          break\n        end\n      end\n\n      ans << ok\n      p[pu] = pv if ok\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static int findRoot(int* p, int x) {\n    if (p[x] != x) {\n        p[x] = findRoot(p, p[x]);\n    }\n    return p[x];\n}\n\nbool* friendRequests(int n, int** restrictions, int restrictionsSize, int* restrictionsColSize, int** requests, int requestsSize, int* requestsColSize, int* returnSize) {\n    (void)restrictionsColSize;\n    (void)requestsColSize;\n\n    *returnSize = requestsSize;\n    if (requestsSize <= 0) {\n        return NULL;\n    }\n\n    int* p = (int*)malloc(sizeof(int) * (size_t)n);\n    bool* ans = (bool*)malloc(sizeof(bool) * (size_t)requestsSize);\n    if (!p || !ans) {\n        free(p);\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 0; i < n; ++i) {\n        p[i] = i;\n    }\n\n    for (int i = 0; i < requestsSize; ++i) {\n        int u = requests[i][0];\n        int v = requests[i][1];\n        int pu = findRoot(p, u);\n        int pv = findRoot(p, v);\n        if (pu == pv) {\n            ans[i] = true;\n        } else {\n            bool ok = true;\n            for (int r = 0; r < restrictionsSize; ++r) {\n                int px = findRoot(p, restrictions[r][0]);\n                int py = findRoot(p, restrictions[r][1]);\n                if ((pu == px && pv == py) || (pu == py && pv == px)) {\n                    ok = false;\n                    break;\n                }\n            }\n            ans[i] = ok;\n            if (ok) {\n                p[pu] = pv;\n            }\n        }\n    }\n\n    free(p);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int[] p;\n\n    public bool[] FriendRequests(int n, int[][] restrictions, int[][] requests) {\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n        }\n        int m = requests.Length;\n        bool[] ans = new bool[m];\n        for (int i = 0; i < m; ++i) {\n            int u = requests[i][0], v = requests[i][1];\n            int pu = Find(u), pv = Find(v);\n            if (pu == pv) {\n                ans[i] = true;\n            } else {\n                bool ok = true;\n                foreach (var r in restrictions) {\n                    int px = Find(r[0]), py = Find(r[1]);\n                    if ((pu == px && pv == py) || (pu == py && pv == px)) {\n                        ok = false;\n                        break;\n                    }\n                }\n                ans[i] = ok;\n                if (ok) {\n                    p[pu] = pv;\n                }\n            }\n        }\n        return ans;\n    }\n\n    private int Find(int x) {\n        if (p[x] != x) {\n            p[x] = Find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var p: IntArray\n\n    fun friendRequests(n: Int, restrictions: List<List<Int>>, requests: List<List<Int>>): List<Boolean> {\n        p = IntArray(n) { it }\n        val ans = mutableListOf<Boolean>()\n        for (req in requests) {\n            val u = req[0]\n            val v = req[1]\n            val pu = find(u)\n            val pv = find(v)\n            if (pu == pv) {\n                ans.add(true)\n            } else {\n                var ok = true\n                for (r in restrictions) {\n                    val px = find(r[0])\n                    val py = find(r[1])\n                    if ((pu == px && pv == py) || (pu == py && pv == px)) {\n                        ok = false\n                        break\n                    }\n                }\n                ans.add(ok)\n                if (ok) {\n                    p[pu] = pv\n                }\n            }\n        }\n        return ans\n    }\n\n    private fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var p: [Int] = []\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func friendRequests(n: Int, restrictions: [[Int]], requests: [[Int]]) -> [Bool] {\n        p = Array(0..<n)\n        var ans: [Bool] = []\n        for req in requests {\n            let u = req[0], v = req[1]\n            let pu = find(u), pv = find(v)\n            if pu == pv {\n                ans.append(true)\n            } else {\n                var ok = true\n                for r in restrictions {\n                    let px = find(r[0]), py = find(r[1])\n                    if (pu == px && pv == py) || (pu == py && pv == px) {\n                        ok = false\n                        break\n                    }\n                }\n                ans.append(ok)\n                if ok {\n                    p[pu] = pv\n                }\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Union Find",
+  "Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/process-restricted-friend-requests",
+ "premium": false,
+ "constraints": [
+  "2 <= n <= 1000",
+  "0 <= restrictions.length <= 1000",
+  "restrictions[i].length == 2",
+  "0 <= x_i, y_i <= n - 1",
+  "x_i != y_i",
+  "1 <= requests.length <= 1000",
+  "requests[j].length == 2",
+  "0 <= u_j, v_j <= n - 1",
+  "u_j != v_j"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

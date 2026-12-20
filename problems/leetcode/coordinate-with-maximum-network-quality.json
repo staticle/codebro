@@ -1,0 +1,526 @@
+{
+ "id": 1620,
+ "slug": "coordinate-with-maximum-network-quality",
+ "title": "Coordinate With Maximum Network Quality",
+ "group": "leetcode",
+ "companies": [
+  "peak6",
+  "Lyft"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an array of network towers `towers`, where `towers[i] = [x_i, y_i, q_i]` denotes the `i^th` network tower with location `(x_i, y_i)` and quality factor `q_i`. All the coordinates are **integral coordinates** on the X-Y plane, and the distance between the two coordinates is the ** Euclidean distance**.\n\nYou are also given an integer `radius` where a tower is **reachable** if the distance is ** less than or equal to** `radius`. Outside that distance, the signal becomes garbled, and the tower is ** not reachable**.\n\nThe signal quality of the `i^th` tower at a coordinate `(x, y)` is calculated with the formula `⌊q_i / (1 + d)⌋`, where `d` is the distance between the tower and the coordinate. The **network quality** at a coordinate is the sum of the signal qualities from all the ** reachable** towers.\n\nReturn *the array*`[c_x, c_y]`*representing the **integral** coordinate*`(c_x, c_y)`*where the **network quality** is maximum. If there are multiple coordinates with the same ** network quality**, return the lexicographically minimum ** non-negative** coordinate.*\n\n![](https://assets.leetcode.com/uploads/2020/09/22/untitled-diagram.png)\n\n**Constraints:**\n\n- A coordinate `(x1, y1)` is lexicographically smaller than `(x2, y2)` if either: - `x1 < x2`, or - `x1 == x2` and `y1 < y2`.\n- `x1 < x2`, or\n- `x1 == x2` and `y1 < y2`.\n- `⌊val⌋` is the greatest integer less than or equal to `val` (the floor function).",
+ "examples": [
+  {
+   "input": "towers = [[1,2,5],[2,1,7],[3,1,9]], radius = 2",
+   "output": "[2,1]",
+   "explanation": "At coordinate (2, 1) the total quality is 13. - Quality of 7 from (2, 1) results in ⌊7 / (1 + sqrt(0)⌋ = ⌊7⌋ = 7 - Quality of 5 from (1, 2) results in ⌊5 / (1 + sqrt(2)⌋ = ⌊2.07⌋ = 2 - Quality of 9 from (3, 1) results in ⌊9 / (1 + sqrt(1)⌋ = ⌊4.5⌋ = 4 No other coordinate has a higher network quality."
+  },
+  {
+   "input": "towers = [[23,11,21]], radius = 9",
+   "output": "[23,11]",
+   "explanation": "Since there is only one tower, the network quality is highest right at the tower's location."
+  },
+  {
+   "input": "towers = [[1,2,13],[2,1,7],[0,1,9]], radius = 2",
+   "output": "[1,2]",
+   "explanation": "Coordinate (1, 2) has the highest network quality."
+  }
+ ],
+ "functionName": "bestCoordinate",
+ "params": [
+  {
+   "name": "towers",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "radius",
+   "type": "int"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "towers": "[[1,2,5],[2,1,7],[3,1,9]]",
+    "radius": "2"
+   },
+   "expected": "[2, 1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "towers": "[[23,11,21]]",
+    "radius": "9"
+   },
+   "expected": "[23, 11]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "towers": "[[1,2,13],[2,1,7],[0,1,9]]",
+    "radius": "2"
+   },
+   "expected": "[1, 2]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "towers": "[[-47,60,-98],[25,-53,58]]",
+    "radius": "-53"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "towers": "[[-100,-100,-100],[100,-100,-100],[-100,100,100],[-100,100,-100]]",
+    "radius": "100"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "towers": "[[20,-81,38]]",
+    "radius": "-87"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "towers": "[[-65,-77,35],[95,-1,-16],[78,-67,-24]]",
+    "radius": "13"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "towers": "[[38,-70,-30],[-74,-16,-88],[34,13,20]]",
+    "radius": "77"
+   },
+   "expected": "[34, 13]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "towers": "[[30,-33,-75]]",
+    "radius": "47"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "towers": "[[99,-72,97]]",
+    "radius": "37"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "towers": "[[-62,9,-20],[55,-38,22],[21,-77,-68],[-17,8,-18]]",
+    "radius": "-81"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "towers": "[[100,100,100]]",
+    "radius": "100"
+   },
+   "expected": "[15, 50]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "towers": "[[-15,46,-59]]",
+    "radius": "51"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "towers": "[[-64,-17,54],[27,-78,39],[58,-88,5]]",
+    "radius": "1"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "towers": "[[100,-100,-100]]",
+    "radius": "-100"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "towers": "[[49,-42,-72],[-83,-11,81]]",
+    "radius": "-94"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "towers": "[[24,36,59]]",
+    "radius": "40"
+   },
+   "expected": "[24, 36]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "towers": "[[-66,48,82],[-36,-18,48],[-81,29,-54]]",
+    "radius": "68"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "towers": "[[-34,-84,5],[96,87,-84],[23,-58,-9]]",
+    "radius": "75"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "towers": "[[-100,-100,100],[-100,100,-100],[-100,100,-100],[-100,-100,-100]]",
+    "radius": "100"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "towers": "[[25,-65,-63],[17,40,-90]]",
+    "radius": "-1"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "towers": "[[-85,57,-31],[11,-25,23]]",
+    "radius": "-84"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "towers": "[[18,-31,10],[-54,39,36],[-6,33,13]]",
+    "radius": "-17"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "towers": "[[61,-97,-50],[-13,-92,33]]",
+    "radius": "74"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "towers": "[[-80,-66,46],[-21,-93,96]]",
+    "radius": "16"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "towers": "[[84,90,5],[98,-49,-21],[-84,61,85],[-92,80,82]]",
+    "radius": "45"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "towers": "[[-25,26,42]]",
+    "radius": "87"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "towers": "[[88,-81,-60],[99,-74,5]]",
+    "radius": "-26"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "towers": "[[30,-4,-42],[-47,41,11],[24,-83,64],[-64,73,-88]]",
+    "radius": "-87"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "towers": "[[-82,-95,-15],[58,-12,-38]]",
+    "radius": "-96"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "towers": "[[66,23,14],[-14,-21,76],[-36,69,3],[41,-50,-91]]",
+    "radius": "-68"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "towers": "[[76,58,53]]",
+    "radius": "39"
+   },
+   "expected": "[38, 50]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "towers": "[[84,59,91],[9,92,10],[10,-92,-1],[66,29,-48]]",
+    "radius": "11"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "towers": "[[-100,-100,-100],[100,-100,-100],[100,-100,100],[100,100,-100]]",
+    "radius": "100"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "towers": "[[40,-14,97]]",
+    "radius": "-52"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "towers": "[[54,60,-66]]",
+    "radius": "54"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "towers": "[[13,80,-44],[66,36,-92]]",
+    "radius": "-61"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "towers": "[[-65,-34,71],[37,-26,12],[41,49,-55],[80,83,-69]]",
+    "radius": "-57"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "towers": "[[100,56,-40],[-85,-59,-44],[-61,32,9]]",
+    "radius": "97"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "towers": "[[41,-7,72],[93,18,68],[49,-52,12]]",
+    "radius": "54"
+   },
+   "expected": "[41, 0]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "towers": "[[48,-51,-93]]",
+    "radius": "94"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "towers": "[[-27,27,-71],[72,-48,-23]]",
+    "radius": "-12"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "towers": "[[-21,33,96]]",
+    "radius": "-4"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "towers": "[[96,-24,-35],[64,-89,28]]",
+    "radius": "51"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "towers": "[[34,-88,-65],[-82,-74,82]]",
+    "radius": "60"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "towers": "[[-59,-22,-28],[78,87,71]]",
+    "radius": "39"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "towers": "[[22,-97,56],[-37,-9,-92]]",
+    "radius": "-90"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "towers": "[[84,-67,-17],[-58,70,57],[-70,-65,-13],[-17,54,-84]]",
+    "radius": "-51"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "towers": "[[-2,19,-50]]",
+    "radius": "95"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "towers": "[[100,100,100],[-100,-100,-100],[-100,-100,100],[-100,-100,-100]]",
+    "radius": "100"
+   },
+   "expected": "[15, 50]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "towers": "[[-51,-99,-51],[-39,-73,28],[80,-28,42],[22,95,-73]]",
+    "radius": "47"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "towers": "[[16,34,-56],[-69,44,71]]",
+    "radius": "72"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "towers": "[[-52,-45,-79],[82,18,-37],[-92,44,90],[-54,2,-43]]",
+    "radius": "-56"
+   },
+   "expected": "[0, 0]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "towers": "[[6,-59,-15],[46,46,-25]]",
+    "radius": "-18"
+   },
+   "expected": "[0, 0]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def best_coordinate(self, towers: list[list[int]], radius: int) -> list[int]:\n        mx = 0\n        ans = [0, 0]\n        for i in range(51):\n            for j in range(51):\n                t = 0\n                for x, y, q in towers:\n                    d = ((x - i) ** 2 + (y - j) ** 2) ** 0.5\n                    if d <= radius:\n                        t += floor(q / (1 + d))\n                if t > mx:\n                    mx = t\n                    ans = [i, j]\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def best_coordinate(self, towers: list[list[int]], radius: int) -> list[int]:\n        mx = 0\n        ans = [0, 0]\n        for i in range(51):\n            for j in range(51):\n                t = 0\n                for x, y, q in towers:\n                    d = ((x - i) ** 2 + (y - j) ** 2) ** 0.5\n                    if d <= radius:\n                        t += floor(q / (1 + d))\n                if t > mx:\n                    mx = t\n                    ans = [i, j]\n        return ans"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn best_coordinate(towers: Vec<Vec<i32>>, radius: i32) -> Vec<i32> {\n        let mut mx = 0;\n        let mut ans = vec![0, 0];\n\n        for i in 0..51 {\n            for j in 0..51 {\n                let mut t = 0;\n                for e in &towers {\n                    let dx = i - e[0];\n                    let dy = j - e[1];\n                    let d = ((dx * dx + dy * dy) as f64).sqrt();\n                    if d <= radius as f64 {\n                        t += (e[2] as f64 / (1.0 + d)).floor() as i32;\n                    }\n                }\n                if mx < t {\n                    mx = t;\n                    ans = vec![i, j];\n                }\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction bestCoordinate($towers, $radius) {\n    $mx = 0;\n    $ans = array(0, 0);\n    for ($i = 0; $i < 51; ++$i) {\n        for ($j = 0; $j < 51; ++$j) {\n            $t = 0;\n            foreach ($towers as $e) {\n                $d = sqrt(($i - $e[0]) * ($i - $e[0]) + ($j - $e[1]) * ($j - $e[1]));\n                if ($d <= $radius) {\n                    $t += (int)floor($e[2] / (1 + $d));\n                }\n            }\n            if ($mx < $t) {\n                $mx = $t;\n                $ans = array($i, $j);\n            }\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def best_coordinate(towers, radius)\n  mx = 0\n  ans = [0, 0]\n\n  (0...51).each do |i|\n    (0...51).each do |j|\n      t = 0\n      towers.each do |e|\n        x, y, q = e\n        d = Math.sqrt((x - i) * (x - i) + (y - j) * (y - j))\n        if d <= radius\n          t += (q / (1 + d)).floor\n        end\n      end\n      if mx < t\n        mx = t\n        ans = [i, j]\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] bestCoordinate(int[][] towers, int radius) {\n        int mx = 0;\n        int[] ans = new int[] {0, 0};\n        for (int i = 0; i < 51; ++i) {\n            for (int j = 0; j < 51; ++j) {\n                int t = 0;\n                for (var e : towers) {\n                    double d = Math.sqrt((i - e[0]) * (i - e[0]) + (j - e[1]) * (j - e[1]));\n                    if (d <= radius) {\n                        t += Math.floor(e[2] / (1 + d));\n                    }\n                }\n                if (mx < t) {\n                    mx = t;\n                    ans = new int[] {i, j};\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> bestCoordinate(vector<vector<int>>& towers, int radius) {\n        int mx = 0;\n        vector<int> ans = {0, 0};\n        for (int i = 0; i < 51; ++i) {\n            for (int j = 0; j < 51; ++j) {\n                int t = 0;\n                for (auto& e : towers) {\n                    double d = sqrt((i - e[0]) * (i - e[0]) + (j - e[1]) * (j - e[1]));\n                    if (d <= radius) {\n                        t += floor(e[2] / (1 + d));\n                    }\n                }\n                if (mx < t) {\n                    mx = t;\n                    ans = {i, j};\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "c": {
+   "solution": "int* bestCoordinate(int** towers, int towersSize, int* towersColSize, int radius, int* returnSize) {\n    long long mx = 0;\n    int ansX = 0;\n    int ansY = 0;\n\n    for (int i = 0; i <= 50; ++i) {\n        for (int j = 0; j <= 50; ++j) {\n            long long t = 0;\n            for (int k = 0; k < towersSize; ++k) {\n                if (towersColSize != NULL && towersColSize[k] < 3) {\n                    continue;\n                }\n                long long dx = (long long)i - (long long)towers[k][0];\n                long long dy = (long long)j - (long long)towers[k][1];\n                long long q = (long long)towers[k][2];\n                double distSq = (double)(dx * dx + dy * dy);\n                double d = 0.0;\n                if (distSq > 0.0) {\n                    d = distSq;\n                    for (int iter = 0; iter < 50; ++iter) {\n                        d = 0.5 * (d + distSq / d);\n                    }\n                }\n                if (d <= (double)radius) {\n                    double ratio = (double)q / (1.0 + d);\n                    long long fl = (long long)ratio;\n                    if ((double)fl > ratio) {\n                        fl -= 1;\n                    }\n                    t += fl;\n                }\n            }\n            if (t > mx) {\n                mx = t;\n                ansX = i;\n                ansY = j;\n            }\n        }\n    }\n\n    int* res = (int*)malloc(2 * sizeof(int));\n    if (res == NULL) {\n        *returnSize = 0;\n        return NULL;\n    }\n    res[0] = ansX;\n    res[1] = ansY;\n    *returnSize = 2;\n    return res;\n}"
+  },
+  "javascript": {
+   "solution": "var bestCoordinate = function(towers, radius) {\n    let mx = 0;\n    let ans = [0, 0];\n    for (let i = 0; i < 51; i++) {\n        for (let j = 0; j < 51; j++) {\n            let t = 0;\n            for (const [x, y, q] of towers) {\n                const d = Math.hypot(x - i, y - j);\n                if (d <= radius) {\n                    t += Math.floor(q / (1 + d));\n                }\n            }\n            if (t > mx) {\n                mx = t;\n                ans = [i, j];\n            }\n        }\n    }\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun bestCoordinate(towers: List<List<Int>>, radius: Int): List<Int> {\n        var mx = 0\n        var ans = listOf(0, 0)\n        for (i in 0..50) {\n            for (j in 0..50) {\n                var t = 0\n                for (e in towers) {\n                    val d = kotlin.math.sqrt(((i - e[0]) * (i - e[0]) + (j - e[1]) * (j - e[1])).toDouble())\n                    if (d <= radius) {\n                        t += kotlin.math.floor(e[2] / (1 + d)).toInt()\n                    }\n                }\n                if (t > mx) {\n                    mx = t\n                    ans = listOf(i, j)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func bestCoordinate(towers: [[Int]], radius: Int) -> [Int] {\n        var mx = 0\n        var ans = [0, 0]\n        for i in 0..<51 {\n            for j in 0..<51 {\n                var t = 0\n                for tower in towers {\n                    let dx = i - tower[0]\n                    let dy = j - tower[1]\n                    let d = sqrt(Double(dx * dx + dy * dy))\n                    if d <= Double(radius) {\n                        t += Int(floor(Double(tower[2]) / (1.0 + d)))\n                    }\n                }\n                if t > mx {\n                    mx = t\n                    ans = [i, j]\n                }\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Enumeration"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/coordinate-with-maximum-network-quality",
+ "premium": false,
+ "constraints": [
+  "A coordinate (x1, y1) is lexicographically smaller than (x2, y2) if either: - x1 < x2, or - x1 == x2 and y1 < y2.",
+  "x1 < x2, or",
+  "x1 == x2 and y1 < y2.",
+  "⌊val⌋ is the greatest integer less than or equal to val (the floor function)."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

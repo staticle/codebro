@@ -1,0 +1,72 @@
+{
+  "id": "pro:dynamic-programming/egg-dropping",
+  "topic": "Dynamic Programming",
+  "topicSlug": "dynamic-programming",
+  "slug": "egg-dropping",
+  "title": "Egg Dropping",
+  "markdown": "You are given `k` identical eggs and you have access to a building with `n` floors labeled from `1` to `n`.\n\nYou know that there exists a floor `f` where `0 <= f <= n` such that any egg dropped at a floor **higher** than `f` will **break**, and any egg dropped **at or below** floor `f` will **not break**.\n\nEach move, you may take an unbroken egg and drop it from any floor `x` (where `1 <= x <= n`). If the egg breaks, you can no longer use it. However, if the egg does not break, you may **reuse** it in future moves.\n\nReturn *the **minimum number of moves** that you need to determine **with certainty** what the value of*`f` is.\n\n**Example 1:**\n\n```\nInput: k = 1, n = 2\nOutput: 2\nExplanation: \nDrop the egg from floor 1. If it breaks, we know that f = 0.\nOtherwise, drop the egg from floor 2. If it breaks, we know that f = 1.\nIf it does not break, then we know f = 2.\nHence, we need at minimum 2 moves to determine with certainty what the value of f is.\n```\n\n**Example 2:**\n\n```\nInput: k = 2, n = 6\nOutput: 3\n```\n\n**Example 3:**\n\n```\nInput: k = 3, n = 14\nOutput: 4\n```\n\n**Constraints:**\n\n- `1 <= k <= 100`\n- `1 <= n <= 10^4`\n\n### Solution\n\nAt first we just use the dp solusion to find the result.\n\n```java\n//TLE so we add memo\n    public int superEggDrop(int K, int N) {\n        return dp(K,N);\n    }\n    int dp(int k,int n){\n        if(n==0) return 0; // we don't have any floor, we do not need to check.\n      \n\t  //we only have 1 egg. \n\t  //In beast condtion, we check only 1 time. \n\t  //In the worst condition,we check each floor, so we need n Steps.\n        if(k==1) return n;\n        \n\t\tint ans=n;\n        for(int i=1;i<=n;i++){\n            int left=dp(k-1,i-1); //if the egg brokes at ith floor\n            int right=dp(k,n-i); //the egg not brokes at ith floot, we still have k eggs, we need to check n-i floors.\n            ans=Math.min(ans,Math.max(left,right)+1);\n        }\n        return ans; \n    }\n```\n\nThe first step to improve the Time Complexity is to add cache memory. To help us reduce the repeat calculation result.\n\n```java\n//Still TLE we may add Binary Search\n    public int superEggDrop(int K, int N) {\n        int[][] memo =  new int[K+1][N+1];\n        return dp(K,N,memo);\n    }\n    int dp(int k,int n,int[][] memo){\n        if(n==0) return 0;\n        if(k==1) return n;\n        if(memo[k][n]!=0) return memo[k][n];\n        int ans=n;\n        for(int i=1;i<=n;i++){\n            int left=dp(k-1,i-1,memo); //if the egg brokes at ith floor\n            int right=dp(k,n-i,memo); //the egg not brokes at ith floot\n            ans=Math.min(ans,Math.max(left,right)+1);\n        }\n        memo[k][n]=ans;\n        return ans; \n    }\n```\n\nThe second step to improve the Time Complexity is to add binary search!\n\n```java\n public int superEggDrop(int K, int N) {\n        int[][] memo =  new int[K+1][N+1];\n        return dp(K,N,memo);\n    }\n    int dp(int k,int n,int[][] memo){\n        if(n==0) return 0;\n        if(k==1) return n;\n        if(memo[k][n]!=0) return memo[k][n];\n        \n        int ans=n;\n        int lo=1;\n        int hi=n;\n\t\t\n        while(lo<=hi){\n            int mid=(hi-lo)/2+lo;\n\n            int left=dp(k-1,mid-1,memo); //if the egg brokes at ith floor\n            int right=dp(k,n-mid,memo); //the egg not brokes at ith floot\n             \n            ans=Math.min(ans,Math.max(left,right)+1);\n            \n            //here is the trick\n            //when we find the answer, all the floors under it, the eggs will not be broken.\n            //when the floors upper to it, the eggs will be broken. \n            //So, we need to check each floor, they are same steps.\n            if(left==right) break; \n            else if(left<right) lo=mid+1;\n            else hi=mid-1;\n        }\n\n        memo[k][n]=ans;\n        \n        return ans; \n    }\n```\n\nHope you love my story!",
+  "lessonProblem": {
+    "id": 900021,
+    "slug": "learn-egg-dropping",
+    "title": "Egg Dropping",
+    "difficulty": "Medium",
+    "description": "You are given `k` identical eggs and you have access to a building with `n` floors labeled from `1` to `n`.\n\nYou know that there exists a floor `f` where `0 <= f <= n` such that any egg dropped at a floor **higher** than `f` will **break**, and any egg dropped **at or below** floor `f` will **not break**.\n\nEach move, you may take an unbroken egg and drop it from any floor `x` (where `1 <= x <= n`). If the egg breaks, you can no longer use it. However, if the egg does not break, you may **reuse** it in future moves.\n\nReturn *the **minimum number of moves** that you need to determine **with certainty** what the value of*`f` is.\n\n**Example 1:**\n\n```\nInput: k = 1, n = 2\nOutput: 2\nExplanation: \nDrop the egg from floor 1. If it breaks, we know that f = 0.\nOtherwise, drop the egg from floor 2. If it breaks, we know that f = 1.\nIf it does not break, then we know f = 2.\nHence, we need at minimum 2 moves to determine with certainty what the value of f is.\n```\n\n**Example 2:**\n\n```\nInput: k = 2, n = 6\nOutput: 3\n```\n\n**Example 3:**\n\n```\nInput: k = 3, n = 14\nOutput: 4\n```\n\n**Constraints:**\n\n- `1 <= k <= 100`\n- `1 <= n <= 10^4`\n\n### Solution\n\nAt first we just use the dp solusion to find the result.\n\n```java\n//TLE so we add memo\n    public int superEggDrop(int K, int N) {\n        return dp(K,N);\n    }\n    int dp(int k,int n){\n        if(n==0) return 0; // we don't have any floor, we do not need to check.\n      \n\t  //we only have 1 egg. \n\t  //In beast condtion, we check only 1 time. \n\t  //In the worst condition,we check each floor, so we need n Steps.\n        if(k==1) return n;\n        \n\t\tint ans=n;\n        for(int i=1;i<=n;i++){\n            int left=dp(k-1,i-1); //if the egg brokes at ith floor\n            int right=dp(k,n-i); //the egg not brokes at ith floot, we still have k eggs, we need to check n-i floors.\n            ans=Math.min(ans,Math.max(left,right)+1);\n        }\n        return ans; \n    }\n```\n\nThe first step to improve the Time Complexity is to add cache memory. To help us reduce the repeat calculation result.\n\n```java\n//Still TLE we may add Binary Search\n    public int superEggDrop(int K, int N) {\n        int[][] memo =  new int[K+1][N+1];\n        return dp(K,N,memo);\n    }\n    int dp(int k,int n,int[][] memo){\n        if(n==0) return 0;\n        if(k==1) return n;\n        if(memo[k][n]!=0) return memo[k][n];\n        int ans=n;\n        for(int i=1;i<=n;i++){\n            int left=dp(k-1,i-1,memo); //if the egg brokes at ith floor\n            int right=dp(k,n-i,memo); //the egg not brokes at ith floot\n            ans=Math.min(ans,Math.max(left,right)+1);\n        }\n        memo[k][n]=ans;\n        return ans; \n    }\n```\n\nThe second step to improve the Time Complexity is to add binary search!\n\n```java\n public int superEggDrop(int K, int N) {\n        int[][] memo =  new int[K+1][N+1];\n        return dp(K,N,memo);\n    }\n    int dp(int k,int n,int[][] memo){\n        if(n==0) return 0;\n        if(k==1) return n;\n        if(memo[k][n]!=0) return memo[k][n];\n        \n        int ans=n;\n        int lo=1;\n        int hi=n;\n\t\t\n        while(lo<=hi){\n            int mid=(hi-lo)/2+lo;\n\n            int left=dp(k-1,mid-1,memo); //if the egg brokes at ith floor\n            int right=dp(k,n-mid,memo); //the egg not brokes at ith floot\n             \n            ans=Math.min(ans,Math.max(left,right)+1);\n            \n            //here is the trick\n            //when we find the answer, all the floors under it, the eggs will not be broken.\n            //when the floors upper to it, the eggs will be broken. \n            //So, we need to check each floor, they are same steps.\n            if(left==right) break; \n            else if(left<right) lo=mid+1;\n            else hi=mid-1;\n        }\n\n        memo[k][n]=ans;\n        \n        return ans; \n    }\n```\n\nHope you love my story!",
+    "examples": [
+      {
+        "input": "k = 1, n = 2",
+        "output": "2",
+        "explanation": "Drop the egg from floor 1. If it breaks, we know that f = 0. Otherwise, drop the egg from floor 2. If it breaks, we know that f = 1. If it does not break, then we know f = 2. Hence, we need at minimum 2 moves to determine with certainty what the value of f is."
+      },
+      {
+        "input": "k = 2, n = 6",
+        "output": "3"
+      },
+      {
+        "input": "k = 3, n = 14",
+        "output": "4"
+      }
+    ],
+    "functionName": "superEggDrop",
+    "params": [
+      {
+        "name": "k",
+        "type": "int"
+      },
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int",
+    "testCases": [
+      {
+        "id": "case-1",
+        "args": {
+          "k": "1",
+          "n": "2"
+        },
+        "expected": "2"
+      },
+      {
+        "id": "case-2",
+        "args": {
+          "k": "2",
+          "n": "6"
+        },
+        "expected": "3"
+      },
+      {
+        "id": "case-3",
+        "args": {
+          "k": "3",
+          "n": "14"
+        },
+        "expected": "4"
+      }
+    ],
+    "starter": {
+      "java": "//TLE so we add memo\n    public int superEggDrop(int K, int N) {\n        return dp(K,N);\n    }\n    int dp(int k,int n){\n        if(n==0) return 0; // we don't have any floor, we do not need to check.\n      \n\t  //we only have 1 egg. \n\t  //In beast condtion, we check only 1 time. \n\t  //In the worst condition,we check each floor, so we need n Steps.\n        if(k==1) return n;\n        \n\t\tint ans=n;\n        for(int i=1;i<=n;i++){\n            int left=dp(k-1,i-1); //if the egg brokes at ith floor\n            int right=dp(k,n-i); //the egg not brokes at ith floot, we still have k eggs, we need to check n-i floors.\n            ans=Math.min(ans,Math.max(left,right)+1);\n        }\n        return ans; \n    }"
+    }
+  },
+  "images": 0
+}

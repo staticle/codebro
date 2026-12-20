@@ -1,0 +1,115 @@
+{
+ "id": 2392,
+ "slug": "build-a-matrix-with-conditions",
+ "title": "Build a Matrix With Conditions",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a **positive** integer `k`. You are also given:\n\n- a 2D integer array `rowConditions` of size `n` where `rowConditions[i] = [above_i, below_i]`, and\n- a 2D integer array `colConditions` of size `m` where `colConditions[i] = [left_i, right_i]`.\n\nThe two arrays contain integers from `1` to `k`.\n\nYou have to build a `k x k` matrix that contains each of the numbers from `1` to `k` **exactly once**. The remaining cells should have the value `0`.\n\nThe matrix should also satisfy the following conditions:\n\n- The number `above_i` should appear in a **row** that is strictly ** above** the row at which the number `below_i` appears for all `i` from `0` to `n - 1`.\n- The number `left_i` should appear in a **column** that is strictly ** left** of the column at which the number `right_i` appears for all `i` from `0` to `m - 1`.\n\nReturn ***any** matrix that satisfies the conditions*. If no answer exists, return an empty matrix.\n\n![](https://assets.leetcode.com/uploads/2022/07/06/gridosdrawio.png)\n\n**Constraints:**\n\n- `2 <= k <= 400`\n- `1 <= rowConditions.length, colConditions.length <= 10^4`\n- `rowConditions[i].length == colConditions[i].length == 2`\n- `1 <= above_i, below_i, left_i, right_i <= k`\n- `above_i != below_i`\n- `left_i != right_i`",
+ "examples": [
+  {
+   "input": "k = 3, rowConditions = [[1,2],[3,2]], colConditions = [[2,1],[3,2]]",
+   "output": "[[3,0,0],[0,0,1],[0,2,0]]",
+   "explanation": "The diagram above shows a valid example of a matrix that satisfies all the conditions. The row conditions are the following: - Number 1 is in row 1, and number 2 is in row 2, so 1 is above 2 in the matrix. - Number 3 is in row 0, and number 2 is in row 2, so 3 is above 2 in the matrix. The column conditions are the following: - Number 2 is in column 1, and number 1 is in column 2, so 2 is left of 1 in the matrix. - Number 3 is in column 0, and number 2 is in column 1, so 3 is left of 2 in the matrix. Note that there may be multiple correct answers."
+  },
+  {
+   "input": "k = 3, rowConditions = [[1,2],[2,3],[3,1],[2,3]], colConditions = [[2,1]]",
+   "output": "[]",
+   "explanation": "From the first two conditions, 3 has to be below 1 but the third conditions needs 3 to be above 1 to be satisfied. No matrix can satisfy all the conditions, so we return the empty matrix."
+  }
+ ],
+ "functionName": "buildMatrix",
+ "params": [
+  {
+   "name": "k",
+   "type": "int"
+  },
+  {
+   "name": "rowConditions",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "colConditions",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[List[int]]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "k": "3",
+    "rowConditions": "[[1,2],[3,2]]",
+    "colConditions": "[[2,1],[3,2]]"
+   },
+   "expected": "[[0, 0, 1], [3, 0, 0], [0, 2, 0]]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "k": "3",
+    "rowConditions": "[[1,2],[2,3],[3,1],[2,3]]",
+    "colConditions": "[[2,1]]"
+   },
+   "expected": "[]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def build_matrix(\n        self, k: int, rowConditions: list[list[int]], colConditions: list[list[int]]\n    ) -> list[list[int]]:\n        def f(cond):\n            g = defaultdict(list)\n            indeg = [0] * (k + 1)\n            for a, b in cond:\n                g[a].append(b)\n                indeg[b] += 1\n            q = deque([i for i, v in enumerate(indeg[1:], 1) if v == 0])\n            res = []\n            while q:\n                for _ in range(len(q)):\n                    i = q.popleft()\n                    res.append(i)\n                    for j in g[i]:\n                        indeg[j] -= 1\n                        if indeg[j] == 0:\n                            q.append(j)\n            return None if len(res) != k else res\n\n        row = f(rowConditions)\n        col = f(colConditions)\n        if row is None or col is None:\n            return []\n        ans = [[0] * k for _ in range(k)]\n        m = [0] * (k + 1)\n        for i, v in enumerate(col):\n            m[v] = i\n        for i, v in enumerate(row):\n            ans[i][m[v]] = v\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def build_matrix(\n        self, k: int, rowConditions: list[list[int]], colConditions: list[list[int]]\n    ) -> list[list[int]]:\n        def f(cond):\n            g = defaultdict(list)\n            indeg = [0] * (k + 1)\n            for a, b in cond:\n                g[a].append(b)\n                indeg[b] += 1\n            q = deque([i for i, v in enumerate(indeg[1:], 1) if v == 0])\n            res = []\n            while q:\n                for _ in range(len(q)):\n                    i = q.popleft()\n                    res.append(i)\n                    for j in g[i]:\n                        indeg[j] -= 1\n                        if indeg[j] == 0:\n                            q.append(j)\n            return None if len(res) != k else res\n\n        row = f(rowConditions)\n        col = f(colConditions)\n        if row is None or col is None:\n            return []\n        ans = [[0] * k for _ in range(k)]\n        m = [0] * (k + 1)\n        for i, v in enumerate(col):\n            m[v] = i\n        for i, v in enumerate(row):\n            ans[i][m[v]] = v\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int k;\n\n    public int[][] buildMatrix(int k, int[][] rowConditions, int[][] colConditions) {\n        this.k = k;\n        List<Integer> row = f(rowConditions);\n        List<Integer> col = f(colConditions);\n        if (row == null || col == null) {\n            return new int[0][0];\n        }\n        int[][] ans = new int[k][k];\n        int[] m = new int[k + 1];\n        for (int i = 0; i < k; ++i) {\n            m[col.get(i)] = i;\n        }\n        for (int i = 0; i < k; ++i) {\n            ans[i][m[row.get(i)]] = row.get(i);\n        }\n        return ans;\n    }\n\n    private List<Integer> f(int[][] cond) {\n        List<Integer>[] g = new List[k + 1];\n        Arrays.setAll(g, key -> new ArrayList<>());\n        int[] indeg = new int[k + 1];\n        for (var e : cond) {\n            int a = e[0], b = e[1];\n            g[a].add(b);\n            ++indeg[b];\n        }\n        Deque<Integer> q = new ArrayDeque<>();\n        for (int i = 1; i < indeg.length; ++i) {\n            if (indeg[i] == 0) {\n                q.offer(i);\n            }\n        }\n        List<Integer> res = new ArrayList<>();\n        while (!q.isEmpty()) {\n            for (int n = q.size(); n > 0; --n) {\n                int i = q.pollFirst();\n                res.add(i);\n                for (int j : g[i]) {\n                    if (--indeg[j] == 0) {\n                        q.offer(j);\n                    }\n                }\n            }\n        }\n        return res.size() == k ? res : null;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int k;\n\n    vector<vector<int>> buildMatrix(int k, vector<vector<int>>& rowConditions, vector<vector<int>>& colConditions) {\n        this->k = k;\n        auto row = f(rowConditions);\n        auto col = f(colConditions);\n        if (row.empty() || col.empty()) return {};\n        vector<vector<int>> ans(k, vector<int>(k));\n        vector<int> m(k + 1);\n        for (int i = 0; i < k; ++i) {\n            m[col[i]] = i;\n        }\n        for (int i = 0; i < k; ++i) {\n            ans[i][m[row[i]]] = row[i];\n        }\n        return ans;\n    }\n\n    vector<int> f(vector<vector<int>>& cond) {\n        vector<vector<int>> g(k + 1);\n        vector<int> indeg(k + 1);\n        for (auto& e : cond) {\n            int a = e[0], b = e[1];\n            g[a].push_back(b);\n            ++indeg[b];\n        }\n        queue<int> q;\n        for (int i = 1; i < k + 1; ++i) {\n            if (!indeg[i]) {\n                q.push(i);\n            }\n        }\n        vector<int> res;\n        while (!q.empty()) {\n            for (int n = q.size(); n; --n) {\n                int i = q.front();\n                res.push_back(i);\n                q.pop();\n                for (int j : g[i]) {\n                    if (--indeg[j] == 0) {\n                        q.push(j);\n                    }\n                }\n            }\n        }\n        return res.size() == k ? res : vector<int>();\n    }\n};"
+  },
+  "go": {
+   "solution": "func buildMatrix(k int, rowConditions [][]int, colConditions [][]int) [][]int {\n\tf := func(cond [][]int) []int {\n\t\tg := make([][]int, k+1)\n\t\tindeg := make([]int, k+1)\n\t\tfor _, e := range cond {\n\t\t\ta, b := e[0], e[1]\n\t\t\tg[a] = append(g[a], b)\n\t\t\tindeg[b]++\n\t\t}\n\t\tq := []int{}\n\t\tfor i, v := range indeg[1:] {\n\t\t\tif v == 0 {\n\t\t\t\tq = append(q, i+1)\n\t\t\t}\n\t\t}\n\t\tres := []int{}\n\t\tfor len(q) > 0 {\n\t\t\tfor n := len(q); n > 0; n-- {\n\t\t\t\ti := q[0]\n\t\t\t\tq = q[1:]\n\t\t\t\tres = append(res, i)\n\t\t\t\tfor _, j := range g[i] {\n\t\t\t\t\tindeg[j]--\n\t\t\t\t\tif indeg[j] == 0 {\n\t\t\t\t\t\tq = append(q, j)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(res) == k {\n\t\t\treturn res\n\t\t}\n\t\treturn []int{}\n\t}\n\n\trow := f(rowConditions)\n\tcol := f(colConditions)\n\tif len(row) == 0 || len(col) == 0 {\n\t\treturn [][]int{}\n\t}\n\tm := make([]int, k+1)\n\tfor i, v := range col {\n\t\tm[v] = i\n\t}\n\tans := make([][]int, k)\n\tfor i := range ans {\n\t\tans[i] = make([]int, k)\n\t}\n\tfor i, v := range row {\n\t\tans[i][m[v]] = v\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function buildMatrix(k: number, rowConditions: number[][], colConditions: number[][]): number[][] {\n    function f(cond) {\n        const g = Array.from({ length: k + 1 }, () => []);\n        const indeg = new Array(k + 1).fill(0);\n        for (const [a, b] of cond) {\n            g[a].push(b);\n            ++indeg[b];\n        }\n        const q = [];\n        for (let i = 1; i < indeg.length; ++i) {\n            if (indeg[i] == 0) {\n                q.push(i);\n            }\n        }\n        const res = [];\n        while (q.length) {\n            for (let n = q.length; n; --n) {\n                const i = q.shift();\n                res.push(i);\n                for (const j of g[i]) {\n                    if (--indeg[j] == 0) {\n                        q.push(j);\n                    }\n                }\n            }\n        }\n        return res.length == k ? res : [];\n    }\n\n    const row = f(rowConditions);\n    const col = f(colConditions);\n    if (!row.length || !col.length) return [];\n    const ans = Array.from({ length: k }, () => new Array(k).fill(0));\n    const m = new Array(k + 1).fill(0);\n    for (let i = 0; i < k; ++i) {\n        m[col[i]] = i;\n    }\n    for (let i = 0; i < k; ++i) {\n        ans[i][m[row[i]]] = row[i];\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function buildMatrix(k, rowConditions, colConditions) {\n    function f(cond) {\n        const g = Array.from({ length: k + 1 }, () => []);\n        const indeg = new Array(k + 1).fill(0);\n        for (const [a, b] of cond) {\n            g[a].push(b);\n            ++indeg[b];\n        }\n        const q = [];\n        for (let i = 1; i < indeg.length; ++i) {\n            if (indeg[i] == 0) {\n                q.push(i);\n            }\n        }\n        const res = [];\n        while (q.length) {\n            for (let n = q.length; n; --n) {\n                const i = q.shift();\n                res.push(i);\n                for (const j of g[i]) {\n                    if (--indeg[j] == 0) {\n                        q.push(j);\n                    }\n                }\n            }\n        }\n        return res.length == k ? res : [];\n    }\n    const row = f(rowConditions);\n    const col = f(colConditions);\n    if (!row.length || !col.length)\n        return [];\n    const ans = Array.from({ length: k }, () => new Array(k).fill(0));\n    const m = new Array(k + 1).fill(0);\n    for (let i = 0; i < k; ++i) {\n        m[col[i]] = i;\n    }\n    for (let i = 0; i < k; ++i) {\n        ans[i][m[row[i]]] = row[i];\n    }\n    return ans;\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction buildMatrix($k, $rowConditions, $colConditions) {\n    $f = function ($cond) use ($k) {\n        $g = array_fill(0, $k + 1, []);\n        $indeg = array_fill(0, $k + 1, 0);\n\n        foreach ($cond as $e) {\n            $a = $e[0];\n            $b = $e[1];\n            $g[$a][] = $b;\n            $indeg[$b]++;\n        }\n\n        $q = [];\n        $head = 0;\n        for ($i = 1; $i <= $k; $i++) {\n            if ($indeg[$i] == 0) {\n                $q[] = $i;\n            }\n        }\n\n        $res = [];\n        while ($head < count($q)) {\n            $size = count($q) - $head;\n            for ($n = $size; $n > 0; $n--) {\n                $i = $q[$head++];\n                $res[] = $i;\n                foreach ($g[$i] as $j) {\n                    $indeg[$j]--;\n                    if ($indeg[$j] == 0) {\n                        $q[] = $j;\n                    }\n                }\n            }\n        }\n\n        return count($res) == $k ? $res : null;\n    };\n\n    $row = $f($rowConditions);\n    $col = $f($colConditions);\n    if ($row === null || $col === null) {\n        return [];\n    }\n\n    $ans = array_fill(0, $k, null);\n    for ($i = 0; $i < $k; $i++) {\n        $ans[$i] = array_fill(0, $k, 0);\n    }\n\n    $m = array_fill(0, $k + 1, 0);\n    for ($i = 0; $i < $k; $i++) {\n        $m[$col[$i]] = $i;\n    }\n\n    for ($i = 0; $i < $k; $i++) {\n        $v = $row[$i];\n        $ans[$i][$m[$v]] = $v;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def build_matrix(k, rowConditions, colConditions)\n  f = lambda do |cond|\n    g = Array.new(k + 1) { [] }\n    indeg = Array.new(k + 1, 0)\n\n    cond.each do |a, b|\n      g[a] << b\n      indeg[b] += 1\n    end\n\n    q = []\n    (1..k).each do |i|\n      q << i if indeg[i] == 0\n    end\n\n    res = []\n    head = 0\n    while head < q.length\n      batch_size = q.length - head\n      batch_size.times do\n        i = q[head]\n        head += 1\n        res << i\n        g[i].each do |j|\n          indeg[j] -= 1\n          q << j if indeg[j] == 0\n        end\n      end\n    end\n\n    res.length == k ? res : nil\n  end\n\n  row = f.call(rowConditions)\n  col = f.call(colConditions)\n  return [] if row.nil? || col.nil?\n\n  ans = Array.new(k) { Array.new(k, 0) }\n  m = Array.new(k + 1, 0)\n  col.each_with_index do |v, i|\n    m[v] = i\n  end\n  row.each_with_index do |v, i|\n    ans[i][m[v]] = v\n  end\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] BuildMatrix(int k, int[][] rowConditions, int[][] colConditions) {\n        int[] row = TopoSort(k, rowConditions);\n        int[] col = TopoSort(k, colConditions);\n        if (row.Length == 0 || col.Length == 0) {\n            return new int[0][];\n        }\n        int[] colPos = new int[k + 1];\n        for (int i = 0; i < k; ++i) {\n            colPos[col[i]] = i;\n        }\n        int[][] ans = new int[k][];\n        for (int i = 0; i < k; ++i) {\n            ans[i] = new int[k];\n            int val = row[i];\n            ans[i][colPos[val]] = val;\n        }\n        return ans;\n    }\n\n    private int[] TopoSort(int k, int[][] cond) {\n        var g = new List<int>[k + 1];\n        for (int i = 1; i <= k; ++i) {\n            g[i] = new List<int>();\n        }\n        int[] indeg = new int[k + 1];\n        foreach (var e in cond) {\n            int a = e[0], b = e[1];\n            g[a].Add(b);\n            indeg[b]++;\n        }\n        var q = new Queue<int>();\n        for (int i = 1; i <= k; ++i) {\n            if (indeg[i] == 0) {\n                q.Enqueue(i);\n            }\n        }\n        int[] res = new int[k];\n        int idx = 0;\n        while (q.Count > 0) {\n            int u = q.Dequeue();\n            res[idx++] = u;\n            foreach (int v in g[u]) {\n                if (--indeg[v] == 0) {\n                    q.Enqueue(v);\n                }\n            }\n        }\n        return idx == k ? res : new int[0];\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func buildMatrix(_ k: Int, _ rowConditions: [[Int]], _ colConditions: [[Int]]) -> [[Int]] {\n        func topoSort(_ cond: [[Int]]) -> [Int]? {\n            var g = [[Int]](repeating: [], count: k + 1)\n            var indeg = [Int](repeating: 0, count: k + 1)\n            for e in cond {\n                g[e[0]].append(e[1])\n                indeg[e[1]] += 1\n            }\n            var q: [Int] = []\n            for i in 1...k {\n                if indeg[i] == 0 {\n                    q.append(i)\n                }\n            }\n            var res: [Int] = []\n            var head = 0\n            while head < q.count {\n                let i = q[head]\n                head += 1\n                res.append(i)\n                for j in g[i] {\n                    indeg[j] -= 1\n                    if indeg[j] == 0 {\n                        q.append(j)\n                    }\n                }\n            }\n            return res.count == k ? res : nil\n        }\n\n        guard let row = topoSort(rowConditions), let col = topoSort(colConditions) else {\n            return []\n        }\n\n        var ans = [[Int]](repeating: [Int](repeating: 0, count: k), count: k)\n        var m = [Int](repeating: 0, count: k + 1)\n        for i in 0..<k {\n            m[col[i]] = i\n        }\n        for i in 0..<k {\n            ans[i][m[row[i]]] = row[i]\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Graph",
+  "Topological Sort",
+  "Array",
+  "Directed Acyclic Graph",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/build-a-matrix-with-conditions",
+ "premium": false,
+ "constraints": [
+  "2 <= k <= 400",
+  "1 <= rowConditions.length, colConditions.length <= 10^4",
+  "rowConditions[i].length == colConditions[i].length == 2",
+  "1 <= above_i, below_i, left_i, right_i <= k",
+  "above_i != below_i",
+  "left_i != right_i"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

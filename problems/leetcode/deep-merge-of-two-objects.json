@@ -1,0 +1,1665 @@
+{
+ "id": 2755,
+ "slug": "deep-merge-of-two-objects",
+ "title": "Deep Merge of Two Objects",
+ "group": "leetcode",
+ "companies": [
+  "Valve"
+ ],
+ "difficulty": "Medium",
+ "description": "Given two values `obj1` and `obj2`, return a **deepmerged** value.\n\nValues should be **deepmerged** according to these rules:\n\n- If the two values are objects, the resulting object should have all the keys that exist on either object. If a key belongs to both objects, **deepmerge** the two associated values. Otherwise, add the key-value pair to the resulting object.\n- If the two values are arrays, the resulting array should be the same length as the longer array. Apply the same logic as you would with objects, but treat the indices as keys.\n- Otherwise the resulting value is `obj2`.\n\nYou can assume `obj1` and `obj2` are the output of `JSON.parse()`.\n\n**Constraints:**\n\n- `obj1` and `obj2` are valid JSON values\n- `1 <= JSON.stringify(obj1).length <= 5 * 10^5`\n- `1 <= JSON.stringify(obj2).length <= 5 * 10^5`",
+ "examples": [
+  {
+   "input": "obj1 = {\"a\": 1, \"c\": 3}, obj2 = {\"a\": 2, \"b\": 2}",
+   "output": "{\"a\": 2, \"c\": 3, \"b\": 2}",
+   "explanation": "The value of obj1[\"a\"] changed to 2 because if both objects have the same key and their value is not an array or object then we change the obj1 value to the obj2 value. Key \"b\" with value was added to obj1 as it doesn't exist in obj1."
+  },
+  {
+   "input": "obj1 = [{}, 2, 3], obj2 = [[], 5]",
+   "output": "[[], 5, 3]",
+   "explanation": "result[0] = obj2[0] because obj1[0] and obj2[0] have different types. result[2] = obj1[2] because obj2[2] does not exist."
+  },
+  {
+   "input": "obj1 = {\"a\": 1, \"b\": {\"c\": [1 , [2, 7], 5], \"d\": 2}}, obj2 = {\"a\": 1, \"b\": {\"c\": [6, [6], [9]], \"e\": 3}}",
+   "output": "{\"a\": 1, \"b\": {\"c\": [6, [6, 7], [9]], \"d\": 2, \"e\": 3}}",
+   "explanation": "Arrays obj1[\"b\"][\"c\"] and obj2[\"b\"][\"c\"] have been merged in way that obj2 values overwrite obj1 values deeply only if they are not arrays or objects. obj2[\"b\"][\"c\"] has key \"e\" that obj1 doesn't have so it's added to obj1."
+  },
+  {
+   "input": "obj1 = true, obj2 = null",
+   "output": "null"
+  }
+ ],
+ "functionName": "deepMerge",
+ "params": [
+  {
+   "name": "obj1",
+   "type": "any"
+  },
+  {
+   "name": "obj2",
+   "type": "any"
+  }
+ ],
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "obj1": "{\"a\":1,\"c\":3}",
+    "obj2": "{\"a\":2,\"b\":2}"
+   },
+   "expected": "{\"a\":2,\"c\":3,\"b\":2}"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "obj1": "[{},2,3]",
+    "obj2": "[[],5]"
+   },
+   "expected": "[[],5,3]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "obj1": "{\"a\":1,\"b\":{\"c\":[1,[2,7],5],\"d\":2}}",
+    "obj2": "{\"a\":1,\"b\":{\"c\":[6,[6],[9]],\"e\":3}}"
+   },
+   "expected": "{\"a\":1,\"b\":{\"c\":[6,[6,7],[9]],\"d\":2,\"e\":3}}"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "obj1": "true",
+    "obj2": "null"
+   },
+   "expected": "null"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "obj1": "{\"value\":11}",
+    "obj2": "\"c\""
+   },
+   "expected": "\"c\""
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "obj1": "\"tgk\"",
+    "obj2": "[5,75]"
+   },
+   "expected": "[5,75]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "obj1": "29",
+    "obj2": "[22,-50,-86,11]"
+   },
+   "expected": "[22,-50,-86,11]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "obj1": "[3,-72]",
+    "obj2": "{\"value\":-3}"
+   },
+   "expected": "{\"value\":-3}"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "obj1": "{\"value\":51}",
+    "obj2": "\"hsqwt\""
+   },
+   "expected": "\"hsqwt\""
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "obj1": "{\"value\":-98}",
+    "obj2": "{\"value\":33}"
+   },
+   "expected": "{\"value\":33}"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "obj1": "{\"value\":-48}",
+    "obj2": "49"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "obj1": "35",
+    "obj2": "-2"
+   },
+   "expected": "-2"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "obj1": "\"b\"",
+    "obj2": "\"mgjp\""
+   },
+   "expected": "\"mgjp\""
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "obj1": "\"rexsl\"",
+    "obj2": "{\"value\":27}"
+   },
+   "expected": "{\"value\":27}"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "obj1": "7",
+    "obj2": "73"
+   },
+   "expected": "73"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "obj1": "\"vjlm\"",
+    "obj2": "{\"value\":-26}"
+   },
+   "expected": "{\"value\":-26}"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "obj1": "\"bgra\"",
+    "obj2": "-17"
+   },
+   "expected": "-17"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "obj1": "{\"value\":-24}",
+    "obj2": "[65,65,-69]"
+   },
+   "expected": "[65,65,-69]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "obj1": "-72",
+    "obj2": "-28"
+   },
+   "expected": "-28"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "obj1": "\"eo\"",
+    "obj2": "-67"
+   },
+   "expected": "-67"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "obj1": "-52",
+    "obj2": "-44"
+   },
+   "expected": "-44"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "obj1": "\"hh\"",
+    "obj2": "\"q\""
+   },
+   "expected": "\"q\""
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "obj1": "[61,-1,7]",
+    "obj2": "[74,84,-65]"
+   },
+   "expected": "[74,84,-65]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "obj1": "[63,-23,-55]",
+    "obj2": "[-26,30]"
+   },
+   "expected": "[-26,30,-55]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "obj1": "\"nkee\"",
+    "obj2": "[-48,25]"
+   },
+   "expected": "[-48,25]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "obj1": "\"v\"",
+    "obj2": "[73,-14]"
+   },
+   "expected": "[73,-14]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "obj1": "[-91,-26]",
+    "obj2": "\"ij\""
+   },
+   "expected": "\"ij\""
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "obj1": "{\"value\":-60}",
+    "obj2": "[65,-90]"
+   },
+   "expected": "[65,-90]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "obj1": "-96",
+    "obj2": "-50"
+   },
+   "expected": "-50"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "obj1": "{\"value\":88}",
+    "obj2": "[-2,-88,70,-72]"
+   },
+   "expected": "[-2,-88,70,-72]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "obj1": "\"outp\"",
+    "obj2": "93"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "obj1": "{\"value\":-58}",
+    "obj2": "[41,86,-14]"
+   },
+   "expected": "[41,86,-14]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "obj1": "\"dn\"",
+    "obj2": "[-73,-70,36,40]"
+   },
+   "expected": "[-73,-70,36,40]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "obj1": "-6",
+    "obj2": "\"chp\""
+   },
+   "expected": "\"chp\""
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "obj1": "{\"value\":15}",
+    "obj2": "\"ei\""
+   },
+   "expected": "\"ei\""
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "obj1": "29",
+    "obj2": "-90"
+   },
+   "expected": "-90"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "obj1": "-52",
+    "obj2": "\"fxw\""
+   },
+   "expected": "\"fxw\""
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "obj1": "46",
+    "obj2": "[-45,-15]"
+   },
+   "expected": "[-45,-15]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "obj1": "\"i\"",
+    "obj2": "\"x\""
+   },
+   "expected": "\"x\""
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "obj1": "\"x\"",
+    "obj2": "[66]"
+   },
+   "expected": "[66]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "obj1": "{\"value\":61}",
+    "obj2": "{\"value\":-24}"
+   },
+   "expected": "{\"value\":-24}"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "obj1": "63",
+    "obj2": "[20]"
+   },
+   "expected": "[20]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "obj1": "-68",
+    "obj2": "[-54,-100]"
+   },
+   "expected": "[-54,-100]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "obj1": "{\"value\":-79}",
+    "obj2": "{\"value\":14}"
+   },
+   "expected": "{\"value\":14}"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "obj1": "{\"value\":85}",
+    "obj2": "\"z\""
+   },
+   "expected": "\"z\""
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "obj1": "\"gfp\"",
+    "obj2": "[-95,-62,-27]"
+   },
+   "expected": "[-95,-62,-27]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "obj1": "\"t\"",
+    "obj2": "{\"value\":23}"
+   },
+   "expected": "{\"value\":23}"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "obj1": "[]",
+    "obj2": "\"yvhq\""
+   },
+   "expected": "\"yvhq\""
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "obj1": "{\"value\":-90}",
+    "obj2": "66"
+   },
+   "expected": "66"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "obj1": "\"mbgx\"",
+    "obj2": "[-60]"
+   },
+   "expected": "[-60]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "obj1": "{\"value\":63}",
+    "obj2": "{\"value\":-11}"
+   },
+   "expected": "{\"value\":-11}"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "obj1": "[-86,-74]",
+    "obj2": "[]"
+   },
+   "expected": "[-86,-74]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "obj1": "{\"value\":-41}",
+    "obj2": "{\"value\":-33}"
+   },
+   "expected": "{\"value\":-33}"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "obj1": "{\"value\":43}",
+    "obj2": "[6]"
+   },
+   "expected": "[6]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "obj1": "[-21]",
+    "obj2": "[-10]"
+   },
+   "expected": "[-10]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "obj1": "[-2,76]",
+    "obj2": "3"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "obj1": "[]",
+    "obj2": "{\"value\":-56}"
+   },
+   "expected": "{\"value\":-56}"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "obj1": "{\"value\":24}",
+    "obj2": "-26"
+   },
+   "expected": "-26"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "obj1": "\"x\"",
+    "obj2": "[83,-67,-91]"
+   },
+   "expected": "[83,-67,-91]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "obj1": "\"wnw\"",
+    "obj2": "46"
+   },
+   "expected": "46"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "obj1": "-1",
+    "obj2": "{\"value\":30}"
+   },
+   "expected": "{\"value\":30}"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "obj1": "{\"value\":-70}",
+    "obj2": "-60"
+   },
+   "expected": "-60"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "obj1": "{\"value\":-16}",
+    "obj2": "[79,-2]"
+   },
+   "expected": "[79,-2]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "obj1": "\"uob\"",
+    "obj2": "92"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "obj1": "51",
+    "obj2": "\"nz\""
+   },
+   "expected": "\"nz\""
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "obj1": "\"pfaes\"",
+    "obj2": "[38,-4,-61]"
+   },
+   "expected": "[38,-4,-61]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "obj1": "\"gm\"",
+    "obj2": "40"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "obj1": "[22,-71]",
+    "obj2": "{\"value\":-17}"
+   },
+   "expected": "{\"value\":-17}"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "obj1": "{\"value\":81}",
+    "obj2": "[51,6]"
+   },
+   "expected": "[51,6]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "obj1": "56",
+    "obj2": "\"ja\""
+   },
+   "expected": "\"ja\""
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "obj1": "\"lcxe\"",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "obj1": "-70",
+    "obj2": "20"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "obj1": "[]",
+    "obj2": "31"
+   },
+   "expected": "31"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "obj1": "\"hwn\"",
+    "obj2": "{\"value\":-24}"
+   },
+   "expected": "{\"value\":-24}"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "obj1": "{\"value\":-86}",
+    "obj2": "23"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "obj1": "{\"value\":53}",
+    "obj2": "[77,-25,-85,75]"
+   },
+   "expected": "[77,-25,-85,75]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "obj1": "1",
+    "obj2": "{\"value\":-99}"
+   },
+   "expected": "{\"value\":-99}"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "obj1": "\"giys\"",
+    "obj2": "{\"value\":90}"
+   },
+   "expected": "{\"value\":90}"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "obj1": "35",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "obj1": "[55,-86,18,-56]",
+    "obj2": "{\"value\":42}"
+   },
+   "expected": "{\"value\":42}"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "obj1": "\"o\"",
+    "obj2": "{\"value\":10}"
+   },
+   "expected": "{\"value\":10}"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "obj1": "[68,38,93,20]",
+    "obj2": "\"vbj\""
+   },
+   "expected": "\"vbj\""
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "obj1": "{\"value\":-52}",
+    "obj2": "\"bhmb\""
+   },
+   "expected": "\"bhmb\""
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "obj1": "\"wbmi\"",
+    "obj2": "-89"
+   },
+   "expected": "-89"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "obj1": "-44",
+    "obj2": "{\"value\":-40}"
+   },
+   "expected": "{\"value\":-40}"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "obj1": "\"ji\"",
+    "obj2": "40"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "obj1": "-44",
+    "obj2": "[34,8,96,80]"
+   },
+   "expected": "[34,8,96,80]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "obj1": "{\"value\":62}",
+    "obj2": "{\"value\":53}"
+   },
+   "expected": "{\"value\":53}"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "obj1": "61",
+    "obj2": "[40]"
+   },
+   "expected": "[40]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "obj1": "50",
+    "obj2": "{\"value\":-49}"
+   },
+   "expected": "{\"value\":-49}"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "obj1": "{\"value\":35}",
+    "obj2": "-28"
+   },
+   "expected": "-28"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "obj1": "\"zkbm\"",
+    "obj2": "{\"value\":97}"
+   },
+   "expected": "{\"value\":97}"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "obj1": "[92]",
+    "obj2": "\"k\""
+   },
+   "expected": "\"k\""
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "obj1": "-55",
+    "obj2": "27"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "obj1": "{\"value\":-9}",
+    "obj2": "\"g\""
+   },
+   "expected": "\"g\""
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "obj1": "\"nsw\"",
+    "obj2": "-15"
+   },
+   "expected": "-15"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "obj1": "\"wkm\"",
+    "obj2": "2"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "obj1": "[]",
+    "obj2": "56"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "obj1": "\"hpp\"",
+    "obj2": "{\"value\":84}"
+   },
+   "expected": "{\"value\":84}"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "obj1": "-61",
+    "obj2": "20"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "obj1": "-95",
+    "obj2": "-71"
+   },
+   "expected": "-71"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "obj1": "45",
+    "obj2": "\"dtgxi\""
+   },
+   "expected": "\"dtgxi\""
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "obj1": "[]",
+    "obj2": "28"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "obj1": "{\"value\":63}",
+    "obj2": "{\"value\":-18}"
+   },
+   "expected": "{\"value\":-18}"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "obj1": "\"e\"",
+    "obj2": "[9,59,-72]"
+   },
+   "expected": "[9,59,-72]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "obj1": "\"fret\"",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "obj1": "{\"value\":-18}",
+    "obj2": "-9"
+   },
+   "expected": "-9"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "obj1": "\"yeaj\"",
+    "obj2": "47"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "obj1": "[-13,-18,-89]",
+    "obj2": "\"ttz\""
+   },
+   "expected": "\"ttz\""
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "obj1": "[-92,-98]",
+    "obj2": "19"
+   },
+   "expected": "19"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "obj1": "{\"value\":23}",
+    "obj2": "\"ge\""
+   },
+   "expected": "\"ge\""
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "obj1": "\"qsli\"",
+    "obj2": "{\"value\":-39}"
+   },
+   "expected": "{\"value\":-39}"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "obj1": "[18,-42]",
+    "obj2": "27"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "obj1": "{\"value\":42}",
+    "obj2": "\"r\""
+   },
+   "expected": "\"r\""
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "obj1": "{\"value\":-62}",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "obj1": "[59,83,63,-82]",
+    "obj2": "{\"value\":79}"
+   },
+   "expected": "{\"value\":79}"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "obj1": "-78",
+    "obj2": "\"fwwb\""
+   },
+   "expected": "\"fwwb\""
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "obj1": "\"s\"",
+    "obj2": "{\"value\":-90}"
+   },
+   "expected": "{\"value\":-90}"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "obj1": "\"ht\"",
+    "obj2": "-18"
+   },
+   "expected": "-18"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "obj1": "[-27,71]",
+    "obj2": "{\"value\":-44}"
+   },
+   "expected": "{\"value\":-44}"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "obj1": "[1,-82,-96]",
+    "obj2": "89"
+   },
+   "expected": "89"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "obj1": "[53,-72]",
+    "obj2": "[-12]"
+   },
+   "expected": "[-12,-72]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "obj1": "\"jhefw\"",
+    "obj2": "[66]"
+   },
+   "expected": "[66]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "obj1": "[-74,-56,71,-44]",
+    "obj2": "{\"value\":-72}"
+   },
+   "expected": "{\"value\":-72}"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "obj1": "[15,-2,28]",
+    "obj2": "\"viz\""
+   },
+   "expected": "\"viz\""
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "obj1": "81",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "obj1": "\"tlxj\"",
+    "obj2": "{\"value\":33}"
+   },
+   "expected": "{\"value\":33}"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "obj1": "86",
+    "obj2": "[72]"
+   },
+   "expected": "[72]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "obj1": "\"riukf\"",
+    "obj2": "[-92]"
+   },
+   "expected": "[-92]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "obj1": "{\"value\":64}",
+    "obj2": "[-99,70,-47]"
+   },
+   "expected": "[-99,70,-47]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "obj1": "28",
+    "obj2": "[48,14]"
+   },
+   "expected": "[48,14]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "obj1": "-37",
+    "obj2": "\"t\""
+   },
+   "expected": "\"t\""
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "obj1": "{\"value\":-27}",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "obj1": "[-86,-84,-27]",
+    "obj2": "{\"value\":-95}"
+   },
+   "expected": "{\"value\":-95}"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "obj1": "-51",
+    "obj2": "{\"value\":9}"
+   },
+   "expected": "{\"value\":9}"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "obj1": "\"clnhb\"",
+    "obj2": "{\"value\":9}"
+   },
+   "expected": "{\"value\":9}"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "obj1": "-91",
+    "obj2": "-17"
+   },
+   "expected": "-17"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "obj1": "\"eqdfi\"",
+    "obj2": "20"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "obj1": "\"ffc\"",
+    "obj2": "{\"value\":70}"
+   },
+   "expected": "{\"value\":70}"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "obj1": "\"tu\"",
+    "obj2": "58"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "obj1": "[]",
+    "obj2": "\"aqbg\""
+   },
+   "expected": "\"aqbg\""
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "obj1": "\"rdph\"",
+    "obj2": "[-83,91]"
+   },
+   "expected": "[-83,91]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "obj1": "[]",
+    "obj2": "\"wtoih\""
+   },
+   "expected": "\"wtoih\""
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "obj1": "[-51,-96,-6,-99]",
+    "obj2": "-84"
+   },
+   "expected": "-84"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "obj1": "-20",
+    "obj2": "[24]"
+   },
+   "expected": "[24]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "obj1": "\"noh\"",
+    "obj2": "{\"value\":72}"
+   },
+   "expected": "{\"value\":72}"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "obj1": "87",
+    "obj2": "{\"value\":-55}"
+   },
+   "expected": "{\"value\":-55}"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "obj1": "[-5,-85,31]",
+    "obj2": "-63"
+   },
+   "expected": "-63"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "obj1": "[]",
+    "obj2": "81"
+   },
+   "expected": "81"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "obj1": "[47,-85,-74,-23]",
+    "obj2": "[26,55,-10,37]"
+   },
+   "expected": "[26,55,-10,37]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "obj1": "\"kspd\"",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "obj1": "{\"value\":-10}",
+    "obj2": "[-57]"
+   },
+   "expected": "[-57]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "obj1": "{\"value\":64}",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "obj1": "[-6,-94,37,-52]",
+    "obj2": "[-55,-45,-60]"
+   },
+   "expected": "[-55,-45,-60,-52]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "obj1": "{\"value\":20}",
+    "obj2": "5"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "obj1": "[38,-17,-72]",
+    "obj2": "[97,68,-88]"
+   },
+   "expected": "[97,68,-88]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "obj1": "[38]",
+    "obj2": "{\"value\":-67}"
+   },
+   "expected": "{\"value\":-67}"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "obj1": "{\"value\":-48}",
+    "obj2": "{\"value\":55}"
+   },
+   "expected": "{\"value\":55}"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "obj1": "-9",
+    "obj2": "{\"value\":-1}"
+   },
+   "expected": "{\"value\":-1}"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "obj1": "13",
+    "obj2": "{\"value\":-8}"
+   },
+   "expected": "{\"value\":-8}"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "obj1": "\"yazkp\"",
+    "obj2": "11"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "obj1": "78",
+    "obj2": "\"wknwd\""
+   },
+   "expected": "\"wknwd\""
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "obj1": "\"psdtd\"",
+    "obj2": "{\"value\":41}"
+   },
+   "expected": "{\"value\":41}"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "obj1": "{\"value\":-25}",
+    "obj2": "23"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "obj1": "{\"value\":-82}",
+    "obj2": "51"
+   },
+   "expected": "51"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "obj1": "{\"value\":-28}",
+    "obj2": "{\"value\":50}"
+   },
+   "expected": "{\"value\":50}"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "obj1": "{\"value\":96}",
+    "obj2": "\"hjst\""
+   },
+   "expected": "\"hjst\""
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "obj1": "[89,40,-36,92]",
+    "obj2": "-36"
+   },
+   "expected": "-36"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "obj1": "-86",
+    "obj2": "\"oyskn\""
+   },
+   "expected": "\"oyskn\""
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "obj1": "[30,22,84]",
+    "obj2": "\"iuf\""
+   },
+   "expected": "\"iuf\""
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "obj1": "\"e\"",
+    "obj2": "\"xly\""
+   },
+   "expected": "\"xly\""
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "obj1": "{\"value\":-67}",
+    "obj2": "{\"value\":-52}"
+   },
+   "expected": "{\"value\":-52}"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "obj1": "[-5,-24,-60,-74]",
+    "obj2": "-70"
+   },
+   "expected": "-70"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "obj1": "[-21,-42,49]",
+    "obj2": "{\"value\":-57}"
+   },
+   "expected": "{\"value\":-57}"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "obj1": "[48,-41,35]",
+    "obj2": "{\"value\":-34}"
+   },
+   "expected": "{\"value\":-34}"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "obj1": "\"avzzi\"",
+    "obj2": "71"
+   },
+   "expected": "71"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "obj1": "{\"value\":76}",
+    "obj2": "[-45,-98,-59]"
+   },
+   "expected": "[-45,-98,-59]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "obj1": "[-50]",
+    "obj2": "{\"value\":-23}"
+   },
+   "expected": "{\"value\":-23}"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "obj1": "[89,38,59,76]",
+    "obj2": "-39"
+   },
+   "expected": "-39"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "obj1": "{\"value\":3}",
+    "obj2": "\"yptkv\""
+   },
+   "expected": "\"yptkv\""
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "obj1": "{\"value\":-6}",
+    "obj2": "-19"
+   },
+   "expected": "-19"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "obj1": "{\"value\":25}",
+    "obj2": "\"ux\""
+   },
+   "expected": "\"ux\""
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "obj1": "[]",
+    "obj2": "{\"value\":-85}"
+   },
+   "expected": "{\"value\":-85}"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "obj1": "\"in\"",
+    "obj2": "-19"
+   },
+   "expected": "-19"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "obj1": "32",
+    "obj2": "{\"value\":-33}"
+   },
+   "expected": "{\"value\":-33}"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "obj1": "[]",
+    "obj2": "\"ichl\""
+   },
+   "expected": "\"ichl\""
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "obj1": "[-61,24]",
+    "obj2": "\"nlo\""
+   },
+   "expected": "\"nlo\""
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "obj1": "\"rls\"",
+    "obj2": "\"pgp\""
+   },
+   "expected": "\"pgp\""
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "obj1": "\"hnav\"",
+    "obj2": "-39"
+   },
+   "expected": "-39"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "obj1": "[-22,5]",
+    "obj2": "[7,75,44,-61]"
+   },
+   "expected": "[7,75,44,-61]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "obj1": "{\"value\":-44}",
+    "obj2": "27"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "obj1": "87",
+    "obj2": "{\"value\":-28}"
+   },
+   "expected": "{\"value\":-28}"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "obj1": "[49]",
+    "obj2": "[-7,83,-43,44]"
+   },
+   "expected": "[-7,83,-43,44]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "obj1": "[41]",
+    "obj2": "[-93,79,15]"
+   },
+   "expected": "[-93,79,15]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "obj1": "\"umg\"",
+    "obj2": "{\"value\":31}"
+   },
+   "expected": "{\"value\":31}"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "obj1": "[-62]",
+    "obj2": "[33,75,16,-8]"
+   },
+   "expected": "[33,75,16,-8]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "obj1": "[]",
+    "obj2": "[]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "obj1": "{\"value\":-66}",
+    "obj2": "{\"value\":85}"
+   },
+   "expected": "{\"value\":85}"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "obj1": "[-89]",
+    "obj2": "{\"value\":11}"
+   },
+   "expected": "{\"value\":11}"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "obj1": "[]",
+    "obj2": "-91"
+   },
+   "expected": "-91"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "function deepMerge(obj1: any, obj2: any): any {\n    const isObj = (obj: any) => obj && typeof obj === 'object';\n    const isArr = (obj: any) => Array.isArray(obj);\n    if (!isObj(obj1) || !isObj(obj2)) {\n        return obj2;\n    }\n    if (isArr(obj1) !== isArr(obj2)) {\n        return obj2;\n    }\n    for (const key of Object.keys(obj2)) {\n        const merged = deepMerge(own(obj1, key), own(obj2, key));\n        if (isArr(obj1)) {\n            obj1[key] = merged;\n        } else {\n            set(obj1, key, merged);\n        }\n    }\n    return obj1;\n}\n\nfunction own(target: object, key: string) {\n    return Object.getOwnPropertyDescriptor(target, key)?.value;\n}\n\nfunction set(target: object, key: string, value: any) {\n    Object.defineProperty(target, key, {\n        value,\n        writable: true,\n        enumerable: true,\n        configurable: true,\n    });\n}\n\n/**\n * let obj1 = {\"a\": 1, \"c\": 3}, obj2 = {\"a\": 2, \"b\": 2};\n * deepMerge(obj1, obj2); // {\"a\": 2, \"c\": 3, \"b\": 2}\n */"
+  },
+  "javascript": {
+   "solution": "function deepMerge(obj1, obj2) {\n    const isObj = (obj) => obj && typeof obj === 'object';\n    const isArr = (obj) => Array.isArray(obj);\n    if (!isObj(obj1) || !isObj(obj2)) {\n        return obj2;\n    }\n    if (isArr(obj1) !== isArr(obj2)) {\n        return obj2;\n    }\n    for (const key of Object.keys(obj2)) {\n        const merged = deepMerge(own(obj1, key), own(obj2, key));\n        if (isArr(obj1)) {\n            obj1[key] = merged;\n        }\n        else {\n            set(obj1, key, merged);\n        }\n    }\n    return obj1;\n}\nfunction own(target, key) {\n    return Object.getOwnPropertyDescriptor(target, key)?.value;\n}\nfunction set(target, key, value) {\n    Object.defineProperty(target, key, {\n        value,\n        writable: true,\n        enumerable: true,\n        configurable: true,\n    });\n}\n/**\n * let obj1 = {\"a\": 1, \"c\": 3}, obj2 = {\"a\": 2, \"b\": 2};\n * deepMerge(obj1, obj2); // {\"a\": 2, \"c\": 3, \"b\": 2}\n */"
+  }
+ },
+ "tags": [],
+ "category": "JavaScript",
+ "url": "https://leetcode.com/problems/deep-merge-of-two-objects",
+ "premium": true,
+ "constraints": [
+  "obj1 and obj2 are valid JSON values",
+  "1 <= JSON.stringify(obj1).length <= 5 * 10^5",
+  "1 <= JSON.stringify(obj2).length <= 5 * 10^5"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

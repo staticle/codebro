@@ -1,0 +1,119 @@
+{
+ "id": 1589,
+ "slug": "maximum-sum-obtained-of-any-permutation",
+ "title": "Maximum Sum Obtained of Any Permutation",
+ "group": "leetcode",
+ "companies": [
+  "PayPal",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "We have an array of integers, `nums`, and an array of `requests` where `requests[i] = [start_i, end_i]`. The `i^th` request asks for the sum of `nums[start_i] + nums[start_i + 1] + ... + nums[end_i - 1] + nums[end_i]`. Both `start_i` and `end_i` are *0-indexed*.\n\nReturn *the maximum total sum of all requests **among all permutations** of* `nums`.\n\nSince the answer may be too large, return it **modulo** `10^9 + 7`.\n\n**Constraints:**\n\n- `n == nums.length`\n- `1 <= n <= 10^5`\n- `0 <= nums[i] <= 10^5`\n- `1 <= requests.length <= 10^5`\n- `requests[i].length == 2`\n- `0 <= start_i <= end_i < n`",
+ "examples": [
+  {
+   "input": "nums = [1,2,3,4,5], requests = [[1,3],[0,1]]",
+   "output": "19",
+   "explanation": "One permutation of nums is [2,1,3,4,5] with the following result: requests[0] -> nums[1] + nums[2] + nums[3] = 1 + 3 + 4 = 8 requests[1] -> nums[0] + nums[1] = 2 + 1 = 3 Total sum: 8 + 3 = 11. A permutation with a higher total sum is [3,5,4,2,1] with the following result: requests[0] -> nums[1] + nums[2] + nums[3] = 5 + 4 + 2 = 11 requests[1] -> nums[0] + nums[1] = 3 + 5  = 8 Total sum: 11 + 8 = 19, which is the best that you can do."
+  },
+  {
+   "input": "nums = [1,2,3,4,5,6], requests = [[0,1]]",
+   "output": "11",
+   "explanation": "A permutation with the max total sum is [6,5,4,3,2,1] with request sums [11]."
+  },
+  {
+   "input": "nums = [1,2,3,4,5,10], requests = [[0,2],[1,3],[1,1]]",
+   "output": "47",
+   "explanation": "A permutation with the max total sum is [4,10,5,3,2,1] with request sums [19,18,10]."
+  }
+ ],
+ "functionName": "maxSumRangeQuery",
+ "params": [
+  {
+   "name": "nums",
+   "type": "list[int]"
+  },
+  {
+   "name": "requests",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[1,2,3,4,5]",
+    "requests": "[[1,3],[0,1]]"
+   },
+   "expected": "19"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[1,2,3,4,5,6]",
+    "requests": "[[0,1]]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[1,2,3,4,5,10]",
+    "requests": "[[0,2],[1,3],[1,1]]"
+   },
+   "expected": "47"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_sum_range_query(self, nums: list[int], requests: list[list[int]]) -> int:\n        n = len(nums)\n        d = [0] * n\n        for l, r in requests:\n            d[l] += 1\n            if r + 1 < n:\n                d[r + 1] -= 1\n        for i in range(1, n):\n            d[i] += d[i - 1]\n        nums.sort()\n        d.sort()\n        mod = 10**9 + 7\n        return sum(a * b for a, b in zip(nums, d)) % mod"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_sum_range_query(self, nums: list[int], requests: list[list[int]]) -> int:\n        n = len(nums)\n        d = [0] * n\n        for l, r in requests:\n            d[l] += 1\n            if r + 1 < n:\n                d[r + 1] -= 1\n        for i in range(1, n):\n            d[i] += d[i - 1]\n        nums.sort()\n        d.sort()\n        mod = 10**9 + 7\n        return sum(a * b for a, b in zip(nums, d)) % mod"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn max_sum_range_query(mut nums: Vec<i32>, requests: Vec<Vec<i32>>) -> i32 {\n        let n = nums.len();\n        let mut d = vec![0i32; n];\n\n        for req in requests.iter() {\n            let l = req[0] as usize;\n            let r = req[1] as usize;\n            d[l] += 1;\n            if r + 1 < n {\n                d[r + 1] -= 1;\n            }\n        }\n\n        for i in 1..n {\n            d[i] += d[i - 1];\n        }\n\n        nums.sort_unstable();\n        d.sort_unstable();\n\n        let modulus: i64 = 1_000_000_007;\n        let mut ans: i64 = 0;\n        for i in 0..n {\n            ans = (ans + (nums[i] as i64) * (d[i] as i64)) % modulus;\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxSumRangeQuery($nums, $requests) {\n    $n = count($nums);\n    $d = array_fill(0, $n, 0);\n\n    foreach ($requests as $req) {\n        $l = $req[0];\n        $r = $req[1];\n        $d[$l]++;\n        if ($r + 1 < $n) {\n            $d[$r + 1]--;\n        }\n    }\n\n    for ($i = 1; $i < $n; ++$i) {\n        $d[$i] += $d[$i - 1];\n    }\n\n    sort($nums);\n    sort($d);\n\n    $mod = 1000000007;\n    $ans = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        $ans = ($ans + ($nums[$i] * $d[$i])) % $mod;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_sum_range_query(nums, requests)\n  n = nums.length\n  d = Array.new(n, 0)\n\n  requests.each do |req|\n    l = req[0]\n    r = req[1]\n    d[l] += 1\n    if r + 1 < n\n      d[r + 1] -= 1\n    end\n  end\n\n  (1...n).each do |i|\n    d[i] += d[i - 1]\n  end\n\n  nums.sort!\n  d.sort!\n\n  mod = 1_000_000_007\n  ans = 0\n  (0...n).each do |i|\n    ans = (ans + nums[i] * d[i]) % mod\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maxSumRangeQuery(int[] nums, int[][] requests) {\n        int n = nums.length;\n        int[] d = new int[n];\n        for (var req : requests) {\n            int l = req[0], r = req[1];\n            d[l]++;\n            if (r + 1 < n) {\n                d[r + 1]--;\n            }\n        }\n        for (int i = 1; i < n; ++i) {\n            d[i] += d[i - 1];\n        }\n        Arrays.sort(nums);\n        Arrays.sort(d);\n        final int mod = (int) 1e9 + 7;\n        long ans = 0;\n        for (int i = 0; i < n; ++i) {\n            ans = (ans + 1L * nums[i] * d[i]) % mod;\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function maxSumRangeQuery(nums, requests) {\n    const n = nums.length;\n    const d = new Array(n).fill(0);\n    for (const [l, r] of requests) {\n        d[l]++;\n        if (r + 1 < n) {\n            d[r + 1]--;\n        }\n    }\n    for (let i = 1; i < n; ++i) {\n        d[i] += d[i - 1];\n    }\n    nums.sort((a, b) => a - b);\n    d.sort((a, b) => a - b);\n    let ans = 0;\n    const mod = 10 ** 9 + 7;\n    for (let i = 0; i < n; ++i) {\n        ans = (ans + nums[i] * d[i]) % mod;\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "static int cmpInt(const void* a, const void* b) {\n    int x = *(const int*)a;\n    int y = *(const int*)b;\n    return (x > y) - (x < y);\n}\n\nint maxSumRangeQuery(int* nums, int numsSize, int** requests, int requestsSize, int* requestsColSize) {\n    (void)requestsColSize;\n    int n = numsSize;\n    int* d = (int*)calloc((size_t)n, sizeof(int));\n    if (!d) {\n        return 0;\n    }\n\n    for (int i = 0; i < requestsSize; ++i) {\n        int l = requests[i][0];\n        int r = requests[i][1];\n        d[l] += 1;\n        if (r + 1 < n) {\n            d[r + 1] -= 1;\n        }\n    }\n\n    for (int i = 1; i < n; ++i) {\n        d[i] += d[i - 1];\n    }\n\n    qsort(nums, (size_t)n, sizeof(int), cmpInt);\n    qsort(d, (size_t)n, sizeof(int), cmpInt);\n\n    const long long mod = 1000000007LL;\n    long long ans = 0;\n    for (int i = 0; i < n; ++i) {\n        long long prod = ((long long)nums[i] * (long long)d[i]) % mod;\n        ans = (ans + prod) % mod;\n    }\n\n    free(d);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxSumRangeQuery(nums: List<Int>, requests: List<List<Int>>): Int {\n        val n = nums.size\n        val d = IntArray(n)\n        for (req in requests) {\n            val l = req[0]\n            val r = req[1]\n            d[l]++\n            if (r + 1 < n) {\n                d[r + 1]--\n            }\n        }\n        for (i in 1 until n) {\n            d[i] += d[i - 1]\n        }\n        val sortedNums = nums.sorted()\n        val sortedD = d.sorted()\n        val mod = 1000000007\n        var ans = 0L\n        for (i in 0 until n) {\n            ans = (ans + sortedNums[i].toLong() * sortedD[i].toLong()) % mod\n        }\n        return ans.toInt()\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func maxSumRangeQuery(nums: [Int], requests: [[Int]]) -> Int {\n        let n = nums.count\n        var d = [Int](repeating: 0, count: n)\n        for req in requests {\n            let l = req[0], r = req[1]\n            d[l] += 1\n            if r + 1 < n {\n                d[r + 1] -= 1\n            }\n        }\n        for i in 1..<n {\n            d[i] += d[i - 1]\n        }\n        let sortedNums = nums.sorted()\n        let sortedD = d.sorted()\n        let mod = 1_000_000_007\n        var ans = 0\n        for i in 0..<n {\n            ans = (ans + sortedNums[i] * sortedD[i]) % mod\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Array",
+  "Prefix Sum",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-sum-obtained-of-any-permutation",
+ "premium": false,
+ "constraints": [
+  "n == nums.length",
+  "1 <= n <= 10^5",
+  "0 <= nums[i] <= 10^5",
+  "1 <= requests.length <= 10^5",
+  "requests[i].length == 2",
+  "0 <= start_i <= end_i < n"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

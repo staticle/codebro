@@ -1,0 +1,167 @@
+{
+ "id": 2459,
+ "slug": "sort-array-by-moving-items-to-empty-space",
+ "title": "Sort Array by Moving Items to Empty Space",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given an integer array `nums` of size `n` containing **each** element from `0` to `n - 1` (** inclusive**). Each of the elements from `1` to `n - 1` represents an item, and the element `0` represents an empty space.\n\nIn one operation, you can move **any** item to the empty space. `nums` is considered to be sorted if the numbers of all the items are in ** ascending** order and the empty space is either at the beginning or at the end of the array.\n\nFor example, if `n = 4`, `nums` is sorted if:\n\n- `nums = [0,1,2,3]` or\n- `nums = [1,2,3,0]`\n\n...and considered to be unsorted otherwise.\n\nReturn *the **minimum** number of operations needed to sort*`nums`.\n\n**Constraints:**\n\n- `n == nums.length`\n- `2 <= n <= 10^5`\n- `0 <= nums[i] < n`\n- All the values of `nums` are **unique**.",
+ "examples": [
+  {
+   "input": "nums = [4,2,0,3,1]",
+   "output": "3",
+   "explanation": "- Move item 2 to the empty space. Now, nums = [4,0,2,3,1]. - Move item 1 to the empty space. Now, nums = [4,1,2,3,0]. - Move item 4 to the empty space. Now, nums = [0,1,2,3,4]. It can be proven that 3 is the minimum number of operations needed."
+  },
+  {
+   "input": "nums = [1,2,3,4,0]",
+   "output": "0",
+   "explanation": "nums is already sorted so return 0."
+  },
+  {
+   "input": "nums = [1,0,2,4,3]",
+   "output": "2",
+   "explanation": "- Move item 2 to the empty space. Now, nums = [1,2,0,4,3]. - Move item 3 to the empty space. Now, nums = [1,2,3,4,0]. It can be proven that 2 is the minimum number of operations needed."
+  }
+ ],
+ "functionName": "sortArray",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[4,2,0,3,1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[1,2,3,4,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[1,0,2,4,3]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums": "[0,1,2,3,4,5,6,7]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums": "[0,1,2,3,4]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums": "[0,1,2,3,4,5,6]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums": "[0,1,2,3,4,5]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums": "[0,1,2]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums": "[0,1,2,3]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums": "[0,1]"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def sort_array(self, nums: list[int]) -> int:\n        def f(nums, k):\n            vis = [False] * n\n            cnt = 0\n            for i, v in enumerate(nums):\n                if i == v or vis[i]:\n                    continue\n                cnt += 1\n                j = i\n                while not vis[j]:\n                    vis[j] = True\n                    cnt += 1\n                    j = nums[j]\n            return cnt - 2 * (nums[k] != k)\n\n        n = len(nums)\n        a = f(nums, 0)\n        b = f([(v - 1 + n) % n for v in nums], n - 1)\n        return min(a, b)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def sort_array(self, nums: list[int]) -> int:\n        def f(nums, k):\n            vis = [False] * n\n            cnt = 0\n            for i, v in enumerate(nums):\n                if i == v or vis[i]:\n                    continue\n                cnt += 1\n                j = i\n                while not vis[j]:\n                    vis[j] = True\n                    cnt += 1\n                    j = nums[j]\n            return cnt - 2 * (nums[k] != k)\n\n        n = len(nums)\n        a = f(nums, 0)\n        b = f([(v - 1 + n) % n for v in nums], n - 1)\n        return min(a, b)"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int sortArray(int[] nums) {\n        int n = nums.length;\n        int[] arr = new int[n];\n        for (int i = 0; i < n; ++i) {\n            arr[i] = (nums[i] - 1 + n) % n;\n        }\n        int a = f(nums, 0);\n        int b = f(arr, n - 1);\n        return Math.min(a, b);\n    }\n\n    private int f(int[] nums, int k) {\n        boolean[] vis = new boolean[nums.length];\n        int cnt = 0;\n        for (int i = 0; i < nums.length; ++i) {\n            if (i == nums[i] || vis[i]) {\n                continue;\n            }\n            ++cnt;\n            int j = nums[i];\n            while (!vis[j]) {\n                vis[j] = true;\n                ++cnt;\n                j = nums[j];\n            }\n        }\n        if (nums[k] != k) {\n            cnt -= 2;\n        }\n        return cnt;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int sortArray(vector<int>& nums) {\n        int n = nums.size();\n        auto f = [&](vector<int>& nums, int k) {\n            vector<bool> vis(n);\n            int cnt = 0;\n            for (int i = 0; i < n; ++i) {\n                if (i == nums[i] || vis[i]) continue;\n                int j = i;\n                ++cnt;\n                while (!vis[j]) {\n                    vis[j] = true;\n                    ++cnt;\n                    j = nums[j];\n                }\n            }\n            if (nums[k] != k) cnt -= 2;\n            return cnt;\n        };\n\n        int a = f(nums, 0);\n        vector<int> arr = nums;\n        for (int& v : arr) v = (v - 1 + n) % n;\n        int b = f(arr, n - 1);\n        return min(a, b);\n    }\n};"
+  },
+  "go": {
+   "solution": "func sortArray(nums []int) int {\n\tn := len(nums)\n\tf := func(nums []int, k int) int {\n\t\tvis := make([]bool, n)\n\t\tcnt := 0\n\t\tfor i, v := range nums {\n\t\t\tif i == v || vis[i] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tcnt++\n\t\t\tj := i\n\t\t\tfor !vis[j] {\n\t\t\t\tvis[j] = true\n\t\t\t\tcnt++\n\t\t\t\tj = nums[j]\n\t\t\t}\n\t\t}\n\t\tif nums[k] != k {\n\t\t\tcnt -= 2\n\t\t}\n\t\treturn cnt\n\t}\n\ta := f(nums, 0)\n\tarr := make([]int, n)\n\tfor i, v := range nums {\n\t\tarr[i] = (v - 1 + n) % n\n\t}\n\tb := f(arr, n-1)\n\treturn min(a, b)\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn sort_array(nums: Vec<i32>) -> i32 {\n        let n = nums.len() as i32;\n\n        fn f(nums: &[i32], k: usize) -> i32 {\n            let n = nums.len();\n            let mut vis = vec![false; n];\n            let mut cnt = 0;\n\n            for i in 0..n {\n                if i as i32 == nums[i] || vis[i] {\n                    continue;\n                }\n                cnt += 1;\n                let mut j = nums[i] as usize;\n                while !vis[j] {\n                    vis[j] = true;\n                    cnt += 1;\n                    j = nums[j] as usize;\n                }\n            }\n\n            if nums[k] as usize != k {\n                cnt -= 2;\n            }\n            cnt\n        }\n\n        let a = f(&nums, 0);\n\n        let arr: Vec<i32> = nums\n            .iter()\n            .map(|&v| (v - 1 + n) % n)\n            .collect();\n        let b = f(&arr, nums.len() - 1);\n\n        a.min(b)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction sortArray($nums) {\n    $n = count($nums);\n\n    $arr = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; ++$i) {\n        $arr[$i] = ($nums[$i] - 1 + $n) % $n;\n    }\n\n    $a = f($nums, 0);\n    $b = f($arr, $n - 1);\n    return min($a, $b);\n}\n\nfunction f($nums, $k) {\n    $n = count($nums);\n    $vis = array_fill(0, $n, false);\n    $cnt = 0;\n\n    for ($i = 0; $i < $n; ++$i) {\n        if ($i == $nums[$i] || $vis[$i]) {\n            continue;\n        }\n        ++$cnt;\n        $j = $nums[$i];\n        while (!$vis[$j]) {\n            $vis[$j] = true;\n            ++$cnt;\n            $j = $nums[$j];\n        }\n    }\n\n    if ($nums[$k] != $k) {\n        $cnt -= 2;\n    }\n    return $cnt;\n}"
+  },
+  "ruby": {
+   "solution": "def sort_array(nums)\n  n = nums.length\n\n  f = lambda do |arr, k|\n    vis = Array.new(n, false)\n    cnt = 0\n    arr.each_with_index do |v, i|\n      next if i == v || vis[i]\n\n      cnt += 1\n      j = v\n      until vis[j]\n        vis[j] = true\n        cnt += 1\n        j = arr[j]\n      end\n    end\n    cnt -= 2 if arr[k] != k\n    cnt\n  end\n\n  a = f.call(nums, 0)\n  shifted = nums.map { |v| (v - 1 + n) % n }\n  b = f.call(shifted, n - 1)\n  [a, b].min\nend"
+  },
+  "c": {
+   "solution": "static int calcOps(const int* nums, int n, int k) {\n    bool* vis = (bool*)calloc((size_t)n, sizeof(bool));\n    int cnt = 0;\n    for (int i = 0; i < n; ++i) {\n        if (i == nums[i] || vis[i]) {\n            continue;\n        }\n        ++cnt;\n        int j = i;\n        while (!vis[j]) {\n            vis[j] = true;\n            ++cnt;\n            j = nums[j];\n        }\n    }\n    if (nums[k] != k) {\n        cnt -= 2;\n    }\n    free(vis);\n    return cnt;\n}\n\nint sortArray(int* nums, int numsSize) {\n    int n = numsSize;\n    int* arr = (int*)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        arr[i] = (nums[i] - 1 + n) % n;\n    }\n    int a = calcOps(nums, n, 0);\n    int b = calcOps(arr, n, n - 1);\n    free(arr);\n    return a < b ? a : b;\n}"
+  },
+  "javascript": {
+   "solution": "var sortArray = function(nums) {\n    const n = nums.length;\n\n    const f = (a, k) => {\n        const vis = new Array(n).fill(false);\n        let cnt = 0;\n        for (let i = 0; i < n; ++i) {\n            if (i === a[i] || vis[i]) {\n                continue;\n            }\n            ++cnt;\n            let j = a[i];\n            while (!vis[j]) {\n                vis[j] = true;\n                ++cnt;\n                j = a[j];\n            }\n        }\n        if (a[k] !== k) {\n            cnt -= 2;\n        }\n        return cnt;\n    };\n\n    const arr = new Array(n);\n    for (let i = 0; i < n; ++i) {\n        arr[i] = (nums[i] - 1 + n) % n;\n    }\n\n    return Math.min(f(nums, 0), f(arr, n - 1));\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func sortArray(nums: [Int]) -> Int {\n        let n = nums.count\n        var arr = [Int](repeating: 0, count: n)\n        for i in 0..<n {\n            arr[i] = (nums[i] - 1 + n) % n\n        }\n        let a = f(nums, 0)\n        let b = f(arr, n - 1)\n        return min(a, b)\n    }\n\n    private func f(_ nums: [Int], _ k: Int) -> Int {\n        let n = nums.count\n        var vis = [Bool](repeating: false, count: n)\n        var cnt = 0\n        for i in 0..<n {\n            if i == nums[i] || vis[i] {\n                continue\n            }\n            cnt += 1\n            var j = nums[i]\n            while !vis[j] {\n                vis[j] = true\n                cnt += 1\n                j = nums[j]\n            }\n        }\n        if nums[k] != k {\n            cnt -= 2\n        }\n        return cnt\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/sort-array-by-moving-items-to-empty-space",
+ "premium": true,
+ "constraints": [
+  "n == nums.length",
+  "2 <= n <= 10^5",
+  "0 <= nums[i] < n",
+  "All the values of nums are **unique**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

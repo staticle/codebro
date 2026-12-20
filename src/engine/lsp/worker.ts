@@ -1,0 +1,212 @@
+/**
+ * A language server that runs in a Web Worker instead of the unkernel guest.
+ *
+ * The worker speaks the same JSON-RPC framing as an in-guest server, so it
+ * plugs into the same JsonRpcTransport and LspClient; only the byte channel
+ * changes, from the guest process's stdio to postMessage. That is what makes
+ * the worker path fast: native browser speed, no VM boot, no guest RAM and no
+ * distro image reads.
+ *
+ * Workers are pooled. JavaScript and TypeScript share one worker module and
+ * its parsed lib files, so switching between them does not pay the module load
+ * again; an idle worker is terminated after a short grace period and the pool
+ * is released outright when the panel moves to an in-guest server, so the
+ * worker's heap is not held while the guest boots.
+ */
+import { LspClient } from './client';
+import { JsonRpcTransport, type ByteChannel } from './transport';
+
+interface WorkerLanguageServerOptions {
+  /** LSP language id for didOpen, e.g. 'typescript' or 'javascript'. */
+  languageId: string;
+  /** The document's text; it is sent in didOpen. */
+  code: string;
+  /** URI of the open document, e.g. file:///work/solution.ts. */
+  documentUri: string;
+  /** Workspace root URI, e.g. file:///work. */
+  rootUri: string;
+  /** Per-request timeout; a worker answers in milliseconds. */
+  timeoutMs?: number;
+  /** The worker module; defaults to the TypeScript language server. */
+  worker?: WorkerServerModule;
+  onLog?(line: string): void;
+  onClose?(reason: Error): void;
+}
+
+/** A worker entry point, pooled by `id`. */
+interface WorkerServerModule {
+  /** Stable pool key; workers with the same id are interchangeable. */
+  id: string;
+  /**
+   * Creates the worker. The body must keep Vite's static
+   * `new Worker(new URL('./x-worker.ts', import.meta.url))` pattern so the
+   * module is bundled as a worker rather than copied as a source asset.
+   */
+  create(): Worker;
+}
+
+/** Worker startup and the first program build are fast, but not instant. */
+const DEFAULT_TIMEOUT_MS = 60_000;
+/** How long an unused worker is kept for a language switch before it is freed. */
+const IDLE_MS = 30_000;
+
+const TS_WORKER: WorkerServerModule = {
+  id: 'ts-worker',
+  create: () => new Worker(new URL('./ts-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The fast Python analyzer; the hybrid client starts pylsp only for extras. */
+export const PYTHON_WORKER: WorkerServerModule = {
+  id: 'python-worker',
+  create: () => new Worker(new URL('./python-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+interface PooledWorker {
+  readonly worker: Worker;
+  readonly key: string;
+  /** A client is attached; the worker must not be handed to a second one. */
+  leased: boolean;
+  /** The worker died or the pool is shutting down; terminate when released. */
+  retired: boolean;
+  idleTimer: ReturnType<typeof setTimeout> | null;
+}
+
+const pools = new Map<string, PooledWorker[]>();
+
+function poolFor(key: string): PooledWorker[] {
+  let pool = pools.get(key);
+  if (!pool) {
+    pool = [];
+    pools.set(key, pool);
+  }
+  return pool;
+}
+
+/** Takes an idle worker for `module`, or starts a new one when all are in use. */
+function acquireWorker(module: WorkerServerModule): PooledWorker {
+  const pool = poolFor(module.id);
+  let entry = pool.find((candidate) => !candidate.leased && !candidate.retired);
+  if (!entry) {
+    entry = {
+      worker: module.create(),
+      key: module.id,
+      leased: false,
+      retired: false,
+      idleTimer: null,
+    };
+    pool.push(entry);
+  }
+  if (entry.idleTimer !== null) {
+    clearTimeout(entry.idleTimer);
+    entry.idleTimer = null;
+  }
+  entry.leased = true;
+  return entry;
+}
+
+function removeFromPool(entry: PooledWorker): void {
+  const pool = pools.get(entry.key);
+  if (!pool) return;
+  const index = pool.indexOf(entry);
+  if (index >= 0) pool.splice(index, 1);
+  if (pool.length === 0) pools.delete(entry.key);
+}
+
+function terminate(entry: PooledWorker): void {
+  entry.retired = true;
+  // A leased worker is terminated when its client lets go: killing it here
+  // would tear the transport out from under a live client.
+  if (entry.leased) return;
+  if (entry.idleTimer !== null) {
+    clearTimeout(entry.idleTimer);
+    entry.idleTimer = null;
+  }
+  entry.worker.terminate();
+  removeFromPool(entry);
+}
+
+function releaseWorker(entry: PooledWorker): void {
+  if (!entry.leased) return;
+  entry.leased = false;
+  if (entry.retired) {
+    terminate(entry);
+    return;
+  }
+  if (entry.idleTimer !== null) clearTimeout(entry.idleTimer);
+  entry.idleTimer = setTimeout(() => {
+    entry.idleTimer = null;
+    if (!entry.leased) terminate(entry);
+  }, IDLE_MS);
+}
+
+/**
+ * Terminates every pooled worker. A worker with a live client is retired and
+ * terminated as soon as that client disposes.
+ */
+export function releaseWorkerServers(): void {
+  for (const pool of [...pools.values()]) {
+    for (const entry of [...pool]) terminate(entry);
+  }
+}
+
+/**
+ * Starts the worker-hosted server for `languageId` and opens the document.
+ * Disposing the returned client detaches it from the pooled worker; the
+ * worker stays warm for the next language that uses it.
+ */
+export async function startWorkerLanguageServer(
+  options: WorkerLanguageServerOptions,
+): Promise<LspClient> {
+  const entry = acquireWorker(options.worker ?? TS_WORKER);
+  const worker = entry.worker;
+  let dead = false;
+  const transport = new JsonRpcTransport(
+    {
+      write: async (data) => {
+        if (dead || entry.retired) throw new Error('The language server worker is gone');
+        worker.postMessage(data, [data.buffer]);
+      },
+      // Pooled: a disposed client detaches instead of closing the channel.
+      close: async () => undefined,
+    } satisfies ByteChannel,
+    { onLog: options.onLog },
+    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+  );
+  const release = (): void => releaseWorker(entry);
+  const fail = (reason: Error): void => {
+    if (dead) return;
+    dead = true;
+    terminate(entry);
+    void transport.dispose(reason);
+  };
+  worker.onmessage = (event: MessageEvent<Uint8Array>) => {
+    if (event.data instanceof Uint8Array) transport.push(event.data);
+  };
+  worker.onerror = (event) =>
+    fail(new Error(event.message || 'The language server worker failed'));
+  worker.onmessageerror = () =>
+    fail(new Error('The language server worker sent an unreadable message'));
+
+  const client = new LspClient({
+    transport,
+    languageId: options.languageId,
+    documentUri: options.documentUri,
+    rootUri: options.rootUri,
+    detach: true,
+    onLog: options.onLog,
+    onClose: (reason) => {
+      release();
+      options.onClose?.(reason);
+    },
+    onDispose: release,
+  });
+  try {
+    await client.initialize();
+    // didChange opens the document when it is not open yet.
+    client.didChange(options.code);
+    return client;
+  } catch (error) {
+    await client.dispose().catch(() => undefined);
+    throw error;
+  }
+}

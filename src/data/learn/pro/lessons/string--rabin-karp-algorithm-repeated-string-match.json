@@ -1,0 +1,57 @@
+{
+  "id": "pro:string/rabin-karp-algorithm-repeated-string-match",
+  "topic": "String",
+  "topicSlug": "string",
+  "slug": "rabin-karp-algorithm-repeated-string-match",
+  "title": "Rabin-Karp algorithm (Repeated String Match)",
+  "markdown": "Given two strings `a` and `b`, return *the minimum number of times you should repeat string*`a`*so that string* `b` *is a substring of it*. If it is impossible for `b`​​​​​​ to be a substring of `a` after repeating it, return `-1`.\n\n**Notice:** string `\"abc\"` repeated 0 times is `\"\"`, repeated 1 time is `\"abc\"` and repeated 2 times is `\"abcabc\"`.\n\n**Example 1:**\n\n```\nInput: a = \"abcd\", b = \"cdabcdab\"\nOutput: 3\nExplanation: We return 3 because by repeating a three times \"abcdabcdabcd\", b is a substring of it.\n```\n\n**Example 2:**\n\n```\nInput: a = \"a\", b = \"aa\"\nOutput: 2\n```\n\n**Constraints:**\n\n- `1 <= a.length, b.length <= 10^4`\n- `a` and `b` consist of lowercase English letters.\n\n### Solution\n\n#### How does Rabin Karp Algorithm Works\n\n1. Calculate hash value of *pattern*\n2. Calculate hash value of first *M* characters of *text*\n3. Compare both hash values\n4. If they are unequal, calculate hash value for next *M* characters of *text* and compare again.\n5. If they are equal, perform a brute force comparison.\n\nThis technique results in only one comparison per text sub-sequence and brute force is only required when the hash values match.\n\nThe task is to determine how many times we need to repeat string `a` such that string `b` becomes a substring of the repeated string `a`.\n\nHere are important things to note from the problem:\n\n- If it is not possible for `b` to be a substring of `a` no matter how many times `a` is repeated, we should return `-1`.\n- A string repeated 0 times is an empty string, repeated once remains the same, and so on.\n\nThe challenge lies in finding the minimum number of repetitions needed.\n\n```\nclass Solution {\nprivate:\n    int BASE = 1000000;\npublic:\n    int repeatedStringMatch(string A, string B) {\n        if(A == B) return 1;\n        int count = 1;\n        string source = A;\n        while(source.size() < B.size()){\n            count++;\n            source+=A;\n        }\n        if(source == B) return count;\n        if(Rabin_Karp(source,B) != -1) return count;\n        if(Rabin_Karp(source+A,B) != -1) return count+1;\n        return -1;\n    }\n    int Rabin_Karp(string source, string target){\n        if(source == \"\" or target == \"\") return -1;\n        int m = target.size();\n        int power = 1;\n        for(int i = 0;i<m;i++){\n            power = (power*31)%BASE;\n        }\n        int targetCode = 0;\n        for(int i = 0;i<m;i++){\n            targetCode = (targetCode*31+target[i])%BASE;\n        }\n        int hashCode = 0;\n        for(int i = 0;i<source.size();i++){\n            hashCode = (hashCode*31 + source[i])%BASE;\n            if(i<m-1) continue;\n            if(i>=m){\n                hashCode = (hashCode-source[i-m]*power)%BASE;\n            }\n            if(hashCode<0)\n                hashCode+=BASE;\n            if(hashCode == targetCode){\n                if(source.substr(i-m+1,m) == target)\n                    return i-m+1;\n            }\n        }\n        return -1;\n    }\n};\n```",
+  "lessonProblem": {
+    "id": 900033,
+    "slug": "learn-rabin-karp-algorithm-repeated-string-match",
+    "title": "Rabin-Karp algorithm (Repeated String Match)",
+    "difficulty": "Medium",
+    "description": "Given two strings `a` and `b`, return *the minimum number of times you should repeat string*`a`*so that string* `b` *is a substring of it*. If it is impossible for `b`​​​​​​ to be a substring of `a` after repeating it, return `-1`.\n\n**Notice:** string `\"abc\"` repeated 0 times is `\"\"`, repeated 1 time is `\"abc\"` and repeated 2 times is `\"abcabc\"`.\n\n**Example 1:**\n\n```\nInput: a = \"abcd\", b = \"cdabcdab\"\nOutput: 3\nExplanation: We return 3 because by repeating a three times \"abcdabcdabcd\", b is a substring of it.\n```\n\n**Example 2:**\n\n```\nInput: a = \"a\", b = \"aa\"\nOutput: 2\n```\n\n**Constraints:**\n\n- `1 <= a.length, b.length <= 10^4`\n- `a` and `b` consist of lowercase English letters.\n\n### Solution\n\n#### How does Rabin Karp Algorithm Works\n\n1. Calculate hash value of *pattern*\n2. Calculate hash value of first *M* characters of *text*\n3. Compare both hash values\n4. If they are unequal, calculate hash value for next *M* characters of *text* and compare again.\n5. If they are equal, perform a brute force comparison.\n\nThis technique results in only one comparison per text sub-sequence and brute force is only required when the hash values match.\n\nThe task is to determine how many times we need to repeat string `a` such that string `b` becomes a substring of the repeated string `a`.\n\nHere are important things to note from the problem:\n\n- If it is not possible for `b` to be a substring of `a` no matter how many times `a` is repeated, we should return `-1`.\n- A string repeated 0 times is an empty string, repeated once remains the same, and so on.\n\nThe challenge lies in finding the minimum number of repetitions needed.\n\n```\nclass Solution {\nprivate:\n    int BASE = 1000000;\npublic:\n    int repeatedStringMatch(string A, string B) {\n        if(A == B) return 1;\n        int count = 1;\n        string source = A;\n        while(source.size() < B.size()){\n            count++;\n            source+=A;\n        }\n        if(source == B) return count;\n        if(Rabin_Karp(source,B) != -1) return count;\n        if(Rabin_Karp(source+A,B) != -1) return count+1;\n        return -1;\n    }\n    int Rabin_Karp(string source, string target){\n        if(source == \"\" or target == \"\") return -1;\n        int m = target.size();\n        int power = 1;\n        for(int i = 0;i<m;i++){\n            power = (power*31)%BASE;\n        }\n        int targetCode = 0;\n        for(int i = 0;i<m;i++){\n            targetCode = (targetCode*31+target[i])%BASE;\n        }\n        int hashCode = 0;\n        for(int i = 0;i<source.size();i++){\n            hashCode = (hashCode*31 + source[i])%BASE;\n            if(i<m-1) continue;\n            if(i>=m){\n                hashCode = (hashCode-source[i-m]*power)%BASE;\n            }\n            if(hashCode<0)\n                hashCode+=BASE;\n            if(hashCode == targetCode){\n                if(source.substr(i-m+1,m) == target)\n                    return i-m+1;\n            }\n        }\n        return -1;\n    }\n};\n```",
+    "examples": [
+      {
+        "input": "a = \"abcd\", b = \"cdabcdab\"",
+        "output": "3"
+      },
+      {
+        "input": "a = \"a\", b = \"aa\"",
+        "output": "2"
+      }
+    ],
+    "functionName": "repeatedStringMatch",
+    "params": [
+      {
+        "name": "a",
+        "type": "string"
+      },
+      {
+        "name": "b",
+        "type": "string"
+      }
+    ],
+    "returns": "int",
+    "testCases": [
+      {
+        "id": "case-1",
+        "args": {
+          "a": "\"abcd\"",
+          "b": "\"cdabcdab\""
+        },
+        "expected": "3"
+      },
+      {
+        "id": "case-2",
+        "args": {
+          "a": "\"a\"",
+          "b": "\"aa\""
+        },
+        "expected": "2"
+      }
+    ],
+    "starter": {}
+  },
+  "images": 0
+}

@@ -1,0 +1,1484 @@
+{
+ "id": 1500,
+ "slug": "design-a-file-sharing-system",
+ "title": "Design a File Sharing System",
+ "group": "leetcode",
+ "companies": [
+  "Twitch",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "We will use a file-sharing system to share a very large file which consists of `m` small **chunks** with IDs from `1` to `m`.\n\nWhen users join the system, the system should assign **a unique** ID to them. The unique ID should be used ** once** for each user, but when a user leaves the system, the ID can be ** reused** again.\n\nUsers can request a certain chunk of the file, the system should return a list of IDs of all the users who own this chunk. If the user receives a non-empty list of IDs, they receive the requested chunk successfully.\n\nImplement the `FileSharing` class:\n\n- `FileSharing(int m)` Initializes the object with a file of `m` chunks.\n- `int join(int[] ownedChunks)`: A new user joined the system owning some chunks of the file, the system should assign an id to the user which is the **smallest positive integer** not taken by any other user. Return the assigned id.\n- `void leave(int userID)`: The user with `userID` will leave the system, you cannot take file chunks from them anymore.\n- `int[] request(int userID, int chunkID)`: The user `userID` requested the file chunk with `chunkID`. Return a list of the IDs of all users that own this chunk sorted in ascending order.\n\n**Example:**\n\n**Follow-up:**\n\n- What happens if the system identifies the user by their IP address instead of their unique ID and users disconnect and connect from the system with the same IP?\n- If the users in the system join and leave the system frequently without requesting any chunks, will your solution still be efficient?\n- If all users join the system one time, request all files, and then leave, will your solution still be efficient?\n- If the system will be used to share `n` files where the `ith` file consists of `m[i]`, what are the changes you have to make?\n\n**Constraints:**\n\n- `1 <= m <= 10^5`\n- `0 <= ownedChunks.length <= min(100, m)`\n- `1 <= ownedChunks[i] <= m`\n- Values of `ownedChunks` are unique.\n- `1 <= chunkID <= m`\n- `userID` is guaranteed to be a user in the system if you **assign** the IDs ** correctly**.\n- At most `10^4` calls will be made to `join`, `leave` and `request`.\n- Each call to `leave` will have a matching call for `join`.",
+ "examples": [
+  {
+   "input": "[\"FileSharing\",\"join\",\"join\",\"join\",\"request\",\"request\",\"leave\",\"request\",\"leave\",\"join\"] [[4],[[1,2]],[[2,3]],[[4]],[1,3],[2,2],[1],[2,1],[2],[[]]]",
+   "output": "[null,1,2,3,[2],[1,2],null,[],null,1]",
+   "explanation": "FileSharing fileSharing = new FileSharing(4); // We use the system to share a file of 4 chunks.  fileSharing.join([1, 2]);    // A user who has chunks [1,2] joined the system, assign id = 1 to them and return 1.  fileSharing.join([2, 3]);    // A user who has chunks [2,3] joined the system, assign id = 2 to them and return 2.  fileSharing.join([4]);       // A user who has chunk [4] joined the system, assign id = 3 to them and return 3.  fileSharing.request(1, 3);   // The user with id = 1 requested the third file chunk, as only the user with id = 2 has the file, return [2] . Notice that user 1 now has chunks [1,2,3].  fileSharing.request(2, 2);   // The user with id = 2 requested the second file chunk, users with ids [1,2] have this chunk, thus we return [1,2].  fileSharing.leave(1);        // The user with id = 1 left the system, all the file chunks with them are no longer available for other users.  fileSharing.request(2, 1);   // The user with id = 2 requested the first file chunk, no one in the system has this chunk, we return empty list [].  fileSharing.leave(2);        // The user with id = 2 left the system.  fileSharing.join([]);        // A user who doesn't have any chunks joined the system, assign id = 1 to them and return 1. Notice that ids 1 and 2 are free and we can reuse them."
+  }
+ ],
+ "functionName": "join",
+ "params": [
+  {
+   "name": "ownedChunks",
+   "type": "List<Integer>"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "ownedChunks": "[0,0,0,0,0,0,0,0,0,0]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "ownedChunks": "[69]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "ownedChunks": "[85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "ownedChunks": "[87]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "ownedChunks": "[47,-33,63]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "ownedChunks": "[26,-45,-86,-68,-8,78,-58]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "ownedChunks": "[-33,-61,-38]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "ownedChunks": "[0,78,3,-54]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "ownedChunks": "[-36,16,30,-18,40,70,-89,-80]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "ownedChunks": "[-21,59,-4,-83,-36,40]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "ownedChunks": "[98,74,16,-50,-88,90,-15,-30]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "ownedChunks": "[4,84,85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "ownedChunks": "[-64,10,86,40,-96,31,89]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "ownedChunks": "[-31,-87,-34,59,44,-49,53]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "ownedChunks": "[-16,-60,-59,-1,-3,1,-100,-92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "ownedChunks": "[-90]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "ownedChunks": "[-49,71,53,18,55,14]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "ownedChunks": "[-76,58,54,37,-37]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "ownedChunks": "[76,57]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "ownedChunks": "[47,-28,-47]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "ownedChunks": "[58,-8]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "ownedChunks": "[97]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "ownedChunks": "[32]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "ownedChunks": "[59,-2,-9,100,-3,15,-99]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "ownedChunks": "[-22,19,78,90,1,4,-29,-57]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "ownedChunks": "[-24]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "ownedChunks": "[21,6,-49,-17,66,-54,88,-86]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "ownedChunks": "[-66,-5,22]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "ownedChunks": "[36]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "ownedChunks": "[-38]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "ownedChunks": "[-83]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "ownedChunks": "[-85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "ownedChunks": "[-52]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "ownedChunks": "[59,24,-33,-14,-31,30,-42]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "ownedChunks": "[-45,24,94,92,16,29,-63,-73]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "ownedChunks": "[-56,-47,41,49,-41,73]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "ownedChunks": "[96]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "ownedChunks": "[-100,-53,95]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "ownedChunks": "[-100,41]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "ownedChunks": "[-50,-65,-30,95,67,-93]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "ownedChunks": "[-26]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "ownedChunks": "[12,-37,-20,7,18,-96,41]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "ownedChunks": "[33]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "ownedChunks": "[-92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "ownedChunks": "[-35]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "ownedChunks": "[-10,31,-83,52,49,-88]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "ownedChunks": "[-66,35,53,-32]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "ownedChunks": "[73]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "ownedChunks": "[49,-75,89,40]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "ownedChunks": "[-2,-5,29,64,97]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "ownedChunks": "[21,61,-96,-61,-94,6,17,-44]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "ownedChunks": "[34,58,-15,87,45,1,75,24]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "ownedChunks": "[72]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "ownedChunks": "[-43,-23,-78,-86]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "ownedChunks": "[-82]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "ownedChunks": "[50,-12,88,35]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "ownedChunks": "[-28,61,32,28,56,80]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "ownedChunks": "[43,-100,-80,3,77,80,-9,-54]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "ownedChunks": "[-50,63,16,83,45]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "ownedChunks": "[-11,88,-52,-45,30,25,-14]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "ownedChunks": "[-29,24,18,11]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "ownedChunks": "[19,15,-55,-75,28,-16]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "ownedChunks": "[-55,94,11,91]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "ownedChunks": "[-90,-25,21,24,-24,23,100]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "ownedChunks": "[-1,74,8,80,94,89,42,15]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "ownedChunks": "[76,-84,-40,-5,-74]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "ownedChunks": "[66]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "ownedChunks": "[-78,-77]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "ownedChunks": "[-64,-71]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "ownedChunks": "[74,-55,6,-86,-57,-94,92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "ownedChunks": "[59,-83,4,29,82,34,-60,28]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "ownedChunks": "[-71,-33,73,-93]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "ownedChunks": "[16,-74,98,19,51,20,-49,74]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "ownedChunks": "[19,-97,98,-8,79]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "ownedChunks": "[38,20,-11]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "ownedChunks": "[-56,-21,51,-74]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "ownedChunks": "[-15,37,-29]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "ownedChunks": "[94]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "ownedChunks": "[-34,-24,-21,87,91,88,-47,-22]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "ownedChunks": "[13,-17,-79,57,79,7,85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "ownedChunks": "[41,24,-34,29,-58]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "ownedChunks": "[-47,-29,-87,-28,93,49,-77,0]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "ownedChunks": "[-92,-85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "ownedChunks": "[17,5,-37,54,84,40,44,-75]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "ownedChunks": "[86,-2,98,-86,-88,18,95,61]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "ownedChunks": "[84]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "ownedChunks": "[-59,20,-91,52]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "ownedChunks": "[-14,-86,-89]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "ownedChunks": "[88,-19,-23,39,25,73,87,-21]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "ownedChunks": "[-10,11,-74,71,-45,-48,15]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "ownedChunks": "[-36,67,69,-62,36,6]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "ownedChunks": "[-94]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "ownedChunks": "[7]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "ownedChunks": "[-86]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "ownedChunks": "[-80]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "ownedChunks": "[75,-5,52,61]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "ownedChunks": "[56]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "ownedChunks": "[14,82,85,61]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "ownedChunks": "[-50,13,-29,43,-86,-73,64,94]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "ownedChunks": "[-27,-93,59,31,54,84,35]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "ownedChunks": "[-58,14,-6,-28]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "ownedChunks": "[-99,-72,-54,8,-36,35,92,-49]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "ownedChunks": "[97,66,-10,69,-24]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "ownedChunks": "[-49,28,37,-40,98,55]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "ownedChunks": "[31,64,-34,-42,-44,88,-94]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "ownedChunks": "[87,24,-92,65,49,64,-48,-35]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "ownedChunks": "[49,45,43,34]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "ownedChunks": "[27]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "ownedChunks": "[-92,32,-42,83,-3]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "ownedChunks": "[34,-40,-45,89,-39]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "ownedChunks": "[-40,-32,47,16,12,-30,-87,58]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "ownedChunks": "[-43,41,-12,4,-96]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "ownedChunks": "[98,42,-76,-89,-45,-70,79,-2]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "ownedChunks": "[36,0,-22,68,29]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "ownedChunks": "[69,85,79,-26,14]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "ownedChunks": "[-65,76,42,-73,58,-21,72,89]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "ownedChunks": "[72,0,-14,-29,2,50,-68,-19]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "ownedChunks": "[-39]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "ownedChunks": "[-45,-58,-26,-72,22,88,-35,70]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "ownedChunks": "[45,67,-20,13,25,-61,55,95]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "ownedChunks": "[-21,-99,92,71]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "ownedChunks": "[-49,-1,-35,-83,-75,17,97,80]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "ownedChunks": "[-89,-39,-91]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "ownedChunks": "[72,31,0,-40,-34,-64]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "ownedChunks": "[61,-29,18,-77]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "ownedChunks": "[86]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "ownedChunks": "[-99]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "ownedChunks": "[-2,-4,73,-6,-22,49,-61]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "ownedChunks": "[-77,84,60,-75,81,-48,23,-60]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "ownedChunks": "[-9,-26,-47,-10]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "ownedChunks": "[-78,97,-29,-35,65]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "ownedChunks": "[-58,-80,-4,-73,20,76,70]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "ownedChunks": "[-90,31,86,13,-38,19,89,18]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "ownedChunks": "[-14]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "ownedChunks": "[98,-90,-75,-5,-7,-29,14,-88]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "ownedChunks": "[-11,77,34,69,42,75]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "ownedChunks": "[25,21,100,82,-1,-9,70,15]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "ownedChunks": "[70,44,-38,83,-15]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "ownedChunks": "[2,-7,-66,-55,-63,-40,4]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "ownedChunks": "[-44,-55,68,-1]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "ownedChunks": "[-13,12,-45,-8,-27,6,-44,46]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "ownedChunks": "[68,-27,40,93]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "ownedChunks": "[-89,91,-95,22,-66,-91]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "ownedChunks": "[48]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "ownedChunks": "[-12,-72,43,54,-88,-84]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "ownedChunks": "[73,-63,-22,98,-41,-20]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "ownedChunks": "[9,43,-59,10,95,75]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "ownedChunks": "[54,-86,-40,-63,-33,72,2,27]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "ownedChunks": "[55,96]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "ownedChunks": "[59]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "ownedChunks": "[53,23,-99,96,17,57,-84,97]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "ownedChunks": "[91,73,72,35,19,-92,-58,-85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "ownedChunks": "[-64,-66,-80,-10,72]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "ownedChunks": "[94,-68,-89]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "ownedChunks": "[-96]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "ownedChunks": "[-36,71,-76,-79]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "ownedChunks": "[48,-95,-28,49,36]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "ownedChunks": "[86,12]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "ownedChunks": "[-25]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "ownedChunks": "[-73,-54]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "ownedChunks": "[-11]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "ownedChunks": "[-72]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "ownedChunks": "[-69,-18]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "ownedChunks": "[-80,-71,-9]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "ownedChunks": "[-53,-56,-42,8,-36,-75,72,-30]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "ownedChunks": "[81,42,23,-35,-83,-62,12]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "ownedChunks": "[94,-92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "ownedChunks": "[-18]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "ownedChunks": "[14,-15]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "ownedChunks": "[43,-98,-33]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "ownedChunks": "[77,-60,-34]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "ownedChunks": "[23,-1,2,-86,-52,-30,-28]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "ownedChunks": "[40,-43,-34]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "ownedChunks": "[85,59,-92,-83]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "ownedChunks": "[-55]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "ownedChunks": "[26,-54,44,70]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "ownedChunks": "[-72,-39,-34,62,-88]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "ownedChunks": "[74,-85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "ownedChunks": "[-16,48,11,-20,77,7,-85]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "ownedChunks": "[16,-87,-34,-39,24,78]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "ownedChunks": "[55,-13,72,-75]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "ownedChunks": "[48,91,-23,-24,74,-42,-30,92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "ownedChunks": "[25,79,98,30,51]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "ownedChunks": "[16]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "ownedChunks": "[-26,74,-98,-65,-73,-28,91]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "ownedChunks": "[-72,11,-55]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "ownedChunks": "[18,-72,-88]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "ownedChunks": "[64,-29,-83,-60,-66,-1,90,47]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "ownedChunks": "[55,89,82,30,72]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "ownedChunks": "[-38,99,-21,68,19,6]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "ownedChunks": "[91,-99,53,32,58]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "ownedChunks": "[-63,-49,-90,-15,6,26,-92]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "ownedChunks": "[76,62,32,11,99]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "ownedChunks": "[-10,96,-82,-84,-81]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "ownedChunks": "[-31,48,-33,-12,36,5,-7,87]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "ownedChunks": "[30,-75,96,55,-18,67]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "ownedChunks": "[-89,27]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "ownedChunks": "[-69,72,42,78]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "ownedChunks": "[-13,4,91]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "ownedChunks": "[-68,82,-10,-16,-76]"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "rust": {
+   "solution": "use std::collections::{BTreeMap, BTreeSet, HashSet};\n\nstruct FileSharing {\n    chunks: i32,\n    cur: i32,\n    reused: BTreeSet<i32>,\n    user_chunks: BTreeMap<i32, HashSet<i32>>,\n}\n\nimpl FileSharing {\n    fn new(m: i32) -> Self {\n        Self {\n            chunks: m,\n            cur: 0,\n            reused: BTreeSet::new(),\n            user_chunks: BTreeMap::new(),\n        }\n    }\n\n    fn join(&mut self, owned_chunks: Vec<i32>) -> i32 {\n        let user_id = if let Some(&id) = self.reused.iter().next() {\n            self.reused.remove(&id);\n            id\n        } else {\n            self.cur += 1;\n            self.cur\n        };\n\n        self.user_chunks.insert(user_id, owned_chunks.into_iter().collect());\n        user_id\n    }\n\n    fn leave(&mut self, user_id: i32) {\n        self.reused.insert(user_id);\n        self.user_chunks.remove(&user_id);\n    }\n\n    fn request(&mut self, user_id: i32, chunk_id: i32) -> Vec<i32> {\n        if chunk_id < 1 || chunk_id > self.chunks {\n            return Vec::new();\n        }\n\n        let mut res = Vec::new();\n        for (&id, chunks) in self.user_chunks.iter() {\n            if chunks.contains(&chunk_id) {\n                res.push(id);\n            }\n        }\n\n        if !res.is_empty() {\n            self.user_chunks\n                .entry(user_id)\n                .or_insert_with(HashSet::new)\n                .insert(chunk_id);\n        }\n\n        res\n    }\n}\n\nimpl Solution {\n    pub fn join(ownedChunks: Vec<i32>) -> i32 {\n        let mut obj = FileSharing::new(0);\n        obj.join(ownedChunks)\n    }\n}"
+  },
+  "python3": {
+   "solution": "import heapq\n\n\nclass Solution:\n    def join(self, ownedChunks):\n        # The harness exposes only the join entry point. Follow the reference's\n        # wrapper behavior: construct the object with m = 0 and call join once.\n        reused = []\n        cur = 0\n        user_chunks = {}\n\n        if not reused:\n            cur += 1\n            user_id = cur\n        else:\n            user_id = heapq.heappop(reused)\n\n        user_chunks[user_id] = set(ownedChunks)\n        return user_id"
+  },
+  "python": {
+   "solution": "import heapq\n\n\nclass Solution:\n    def join(self, ownedChunks):\n        # The harness exposes only the join entry point. Follow the reference's\n        # wrapper behavior: construct the object with m = 0 and call join once.\n        reused = []\n        cur = 0\n        user_chunks = {}\n\n        if not reused:\n            cur += 1\n            user_id = cur\n        else:\n            user_id = heapq.heappop(reused)\n\n        user_chunks[user_id] = set(ownedChunks)\n        return user_id"
+  },
+  "ruby": {
+   "solution": "def join(ownedChunks)\n  reused = []\n  cur = 0\n  user_chunks = {}\n\n  if reused.empty?\n    cur += 1\n    user_id = cur\n  else\n    user_id = reused.shift\n  end\n\n  user_chunks[user_id] = ownedChunks.to_set\n  user_id\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int join(vector<int> ownedChunks) {\n        // The harness exposes only the join entry point. Follow the reference's\n        // wrapper behavior: construct the object with m = 0 and call join once.\n        vector<int> reused;\n        int cur = 0;\n        map<int, set<int>> userChunks;\n\n        int userID;\n        if (reused.empty()) {\n            ++cur;\n            userID = cur;\n        } else {\n            userID = reused.front();\n            reused.erase(reused.begin());\n        }\n\n        userChunks[userID] = set<int>(ownedChunks.begin(), ownedChunks.end());\n        return userID;\n    }\n};"
+  },
+  "go": {
+   "solution": "func join(ownedChunks []int) int {\n\t// The harness exposes only the join entry point. Follow the reference's\n\t// wrapper behavior: construct the object with m = 0 and call join once.\n\treused := make([]int, 0)\n\tcur := 0\n\tuserChunks := make(map[int]map[int]bool)\n\n\tvar userID int\n\tif len(reused) == 0 {\n\t\tcur++\n\t\tuserID = cur\n\t} else {\n\t\t// Pop the smallest id out of the reused set (heap pop).\n\t\tminIdx := 0\n\t\tfor i := range reused {\n\t\t\tif reused[i] < reused[minIdx] {\n\t\t\t\tminIdx = i\n\t\t\t}\n\t\t}\n\t\tuserID = reused[minIdx]\n\t\treused = append(reused[:minIdx], reused[minIdx+1:]...)\n\t}\n\n\tchunks := make(map[int]bool, len(ownedChunks))\n\tfor _, c := range ownedChunks {\n\t\tchunks[c] = true\n\t}\n\tuserChunks[userID] = chunks\n\treturn userID\n}"
+  },
+  "c": {
+   "solution": "int join(int* ownedChunks, int ownedChunksSize) {\n    int cur = 0;\n    ++cur;\n    int userID = cur;\n\n    int* chunks = NULL;\n    int count = 0;\n    if (ownedChunks != NULL && ownedChunksSize > 0) {\n        chunks = (int*)malloc((size_t)ownedChunksSize * sizeof(int));\n        if (chunks != NULL) {\n            for (int i = 0; i < ownedChunksSize; ++i) {\n                int val = ownedChunks[i];\n                bool seen = false;\n                for (int j = 0; j < count; ++j) {\n                    if (chunks[j] == val) {\n                        seen = true;\n                        break;\n                    }\n                }\n                if (!seen) {\n                    chunks[count++] = val;\n                }\n            }\n        }\n    }\n\n    free(chunks);\n    return userID;\n}"
+  },
+  "javascript": {
+   "solution": "var join = function(ownedChunks) {\n    const reused = [];\n    let cur = 0;\n    const userChunks = new Map();\n\n    let userId;\n    if (reused.length === 0) {\n        cur += 1;\n        userId = cur;\n    } else {\n        userId = reused.shift();\n    }\n\n    userChunks.set(userId, new Set(ownedChunks));\n    return userId;\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func join(ownedChunks: [Int]) -> Int {\n        var reused: [Int] = []\n        var cur = 0\n        var userID: Int\n\n        if reused.isEmpty {\n            cur += 1\n            userID = cur\n        } else {\n            userID = reused.removeFirst()\n        }\n\n        _ = Set(ownedChunks)\n        return userID\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class CBSortedMap<K, V>(private val cmp: Comparator<K>) : AbstractMutableMap<K, V>() {\n    private val ks = ArrayList<K>()\n    private val vs = HashMap<K, V>()\n    override val size: Int get() = ks.size\n    override fun containsKey(key: K): Boolean = vs.containsKey(key)\n    override fun containsValue(value: V): Boolean = vs.containsValue(value)\n    override fun get(key: K): V? = vs[key]\n    override fun isEmpty(): Boolean = ks.isEmpty()\n    private fun lowerBound(x: K): Int { var lo = 0; var hi = ks.size; while (lo < hi) { var mid = (lo + hi) / 2; if (cmp.compare(ks[mid], x) < 0) lo = mid + 1 else hi = mid }; return lo }\n    override fun put(key: K, value: V): V? {\n        if (!vs.containsKey(key)) { var i = lowerBound(key); ks.add(i, key) }\n        return vs.put(key, value)\n    }\n    override fun remove(key: K): V? {\n        var i = lowerBound(key)\n        if (i < ks.size && cmp.compare(ks[i], key) == 0) ks.removeAt(i)\n        return vs.remove(key)\n    }\n    override fun clear() { ks.clear(); vs.clear() }\n    override val entries: MutableSet<MutableMap.MutableEntry<K, V>>\n        get() = object : AbstractMutableSet<MutableMap.MutableEntry<K, V>>() {\n            override val size: Int get() = ks.size\n            override fun add(element: MutableMap.MutableEntry<K, V>): Boolean { put(element.key, element.value); return true }\n            override fun iterator(): MutableIterator<MutableMap.MutableEntry<K, V>> {\n                var i = 0\n                return object : MutableIterator<MutableMap.MutableEntry<K, V>> {\n                    override fun hasNext(): Boolean = i < ks.size\n                    override fun next(): MutableMap.MutableEntry<K, V> {\n                        val k = ks[i++]\n                        return object : MutableMap.MutableEntry<K, V> {\n                            override val key: K get() = k\n                            override val value: V get() = vs[k]!!\n                            override fun setValue(newValue: V): V = vs.put(k, newValue)!!\n                        }\n                    }\n                    override fun remove() { vs.remove(ks[i - 1]); ks.removeAt(i - 1); i-- }\n                }\n            }\n        }\n    fun firstKey(): K = ks.first()\n    fun lastKey(): K = ks.last()\n    fun firstEntry(): MutableMap.MutableEntry<K, V> = entries.first()\n    fun pollFirstEntry(): MutableMap.MutableEntry<K, V>? { if (ks.isEmpty()) return null; var e = entries.first(); entries.remove(e); return e }\n    fun pollLastEntry(): MutableMap.MutableEntry<K, V>? { if (ks.isEmpty()) return null; val e = entries.last(); entries.remove(e); return e }\n    fun floorEntry(x: K): MutableMap.MutableEntry<K, V>? = entries.lastOrNull { cmp.compare(it.key, x) <= 0 }\n    fun ceilingEntry(x: K): MutableMap.MutableEntry<K, V>? = entries.firstOrNull { cmp.compare(it.key, x) >= 0 }\n    fun floorKey(x: K): K? = floorEntry(x)?.key\n    fun ceilingKey(x: K): K? = ceilingEntry(x)?.key\n}\n\nclass CBSortedSet<T>(private val cmp: Comparator<T>) : AbstractMutableSet<T>() {\n    private val items = ArrayList<T>()\n    override val size: Int get() = items.size\n    private fun lowerBound(x: T): Int { var lo = 0; var hi = items.size; while (lo < hi) { val mid = (lo + hi) / 2; if (cmp.compare(items[mid], x) < 0) lo = mid + 1 else hi = mid }; return lo }\n    override fun add(element: T): Boolean { var i = lowerBound(element); if (i < items.size && cmp.compare(items[i], element) == 0) return false; items.add(i, element); return true }\n    override fun contains(element: T): Boolean { var i = lowerBound(element); return i < items.size && cmp.compare(items[i], element) == 0 }\n    override fun remove(element: T): Boolean { var i = lowerBound(element); if (i < items.size && cmp.compare(items[i], element) == 0) { items.removeAt(i); return true }; return false }\n    override fun iterator(): MutableIterator<T> {\n        var i = 0\n        return object : MutableIterator<T> {\n            override fun hasNext(): Boolean = i < items.size\n            override fun next(): T = items[i++]\n            override fun remove() { items.removeAt(i - 1); i-- }\n        }\n    }\n    fun first(): T = items.first()\n    fun last(): T = items.last()\n    fun ceiling(x: T): T? = items.firstOrNull { cmp.compare(it, x) >= 0 }\n    fun higher(x: T): T? = items.firstOrNull { cmp.compare(it, x) > 0 }\n    fun floor(x: T): T? = items.lastOrNull { cmp.compare(it, x) <= 0 }\n    fun lower(x: T): T? = items.lastOrNull { cmp.compare(it, x) < 0 }\n    fun pollFirst(): T? { if (items.isEmpty()) return null; return items.removeAt(0) }\n    fun pollLast(): T? { if (items.isEmpty()) return null; return items.removeAt(items.size - 1) }\n    fun removeFirstOrNull(): T? = pollFirst()\n    fun removeLastOrNull(): T? = pollLast()\n}\n\nclass Solution {\n    private var cur = 0\n    private val reused = CBSortedSet<Int>(Comparator { a, b -> a.compareTo(b) })\n    private val userChunks = CBSortedMap<Int, MutableSet<Int>>(Comparator { a, b -> a.compareTo(b) })\n\n    fun join(ownedChunks: List<Int>): Int {\n        var userID: Int\n        if (reused.isEmpty()) {\n            cur++\n            userID = cur\n        } else {\n            userID = reused.first()\n            reused.remove(userID)\n        }\n        userChunks[userID] = ownedChunks.toMutableSet()\n        return userID\n    }\n\n    fun leave(userID: Int) {\n        reused.add(userID)\n        userChunks.remove(userID)\n    }\n\n    fun request(userID: Int, chunkID: Int): List<Int> {\n        val res = mutableListOf<Int>()\n        for ((uid, chunks) in userChunks) {\n            if (chunkID in chunks) {\n                res.add(uid)\n            }\n        }\n        if (res.isNotEmpty()) {\n            userChunks.getOrPut(userID) { mutableSetOf() }.add(chunkID)\n        }\n        return res\n    }\n}"
+  }
+ },
+ "tags": [
+  "Design",
+  "Hash Table",
+  "Data Stream",
+  "Sorting",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/design-a-file-sharing-system",
+ "premium": true,
+ "constraints": [
+  "1 <= m <= 10^5",
+  "0 <= ownedChunks.length <= min(100, m)",
+  "1 <= ownedChunks[i] <= m",
+  "Values of ownedChunks are unique.",
+  "1 <= chunkID <= m",
+  "userID is guaranteed to be a user in the system if you **assign** the IDs **correctly**.",
+  "At most 10^4 calls will be made to join, leave and request.",
+  "Each call to leave will have a matching call for join."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

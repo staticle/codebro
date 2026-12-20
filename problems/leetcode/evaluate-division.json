@@ -1,0 +1,729 @@
+{
+ "id": 399,
+ "slug": "evaluate-division",
+ "title": "Evaluate Division",
+ "group": "leetcode",
+ "companies": [
+  "Tower Research Capital",
+  "Urban Company",
+  "DP world",
+  "Citadel",
+  "Nuro",
+  "Uber",
+  "GE Healthcare",
+  "Snap",
+  "PhonePe",
+  "Bloomberg",
+  "Yahoo",
+  "Rippling",
+  "TikTok",
+  "Tesla",
+  "Amazon",
+  "Flipkart",
+  "Google",
+  "Goldman Sachs",
+  "Microsoft",
+  "Meta"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an array of variable pairs `equations` and an array of real numbers `values`, where `equations[i] = [A_i, B_i]` and `values[i]` represent the equation `A_i / B_i = values[i]`. Each `A_i` or `B_i` is a string that represents a single variable.\n\nYou are also given some `queries`, where `queries[j] = [C_j, D_j]` represents the `j^th` query where you must find the answer for `C_j / D_j = ?`.\n\nReturn *the answers to all queries*. If a single answer cannot be determined, return `-1.0`.\n\n**Note:** The input is always valid. You may assume that evaluating the queries will not result in division by zero and that there is no contradiction.\n\n**Note:** The variables that do not occur in the list of equations are undefined, so the answer cannot be determined for them.\n\n**Constraints:**\n\n- `1 <= equations.length <= 20`\n- `equations[i].length == 2`\n- `1 <= A_i.length, B_i.length <= 5`\n- `values.length == equations.length`\n- `0.0 < values[i] <= 20.0`\n- `1 <= queries.length <= 20`\n- `queries[i].length == 2`\n- `1 <= C_j.length, D_j.length <= 5`\n- `A_i, B_i, C_j, D_j` consist of lower case English letters and digits.",
+ "examples": [
+  {
+   "input": "equations = [[\"a\",\"b\"],[\"b\",\"c\"]], values = [2.0,3.0], queries = [[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]",
+   "output": "[6.00000,0.50000,-1.00000,1.00000,-1.00000]",
+   "explanation": "Given: a / b = 2.0, b / c = 3.0 queries are: a / c = ?, b / a = ?, a / e = ?, a / a = ?, x / x = ? return: [6.0, 0.5, -1.0, 1.0, -1.0 ] note: x is undefined => -1.0"
+  },
+  {
+   "input": "equations = [[\"a\",\"b\"],[\"b\",\"c\"],[\"bc\",\"cd\"]], values = [1.5,2.5,5.0], queries = [[\"a\",\"c\"],[\"c\",\"b\"],[\"bc\",\"cd\"],[\"cd\",\"bc\"]]",
+   "output": "[3.75000,0.40000,5.00000,0.20000]"
+  },
+  {
+   "input": "equations = [[\"a\",\"b\"]], values = [0.5], queries = [[\"a\",\"b\"],[\"b\",\"a\"],[\"a\",\"c\"],[\"x\",\"y\"]]",
+   "output": "[0.50000,2.00000,-1.00000,-1.00000]"
+  }
+ ],
+ "functionName": "calcEquation",
+ "params": [
+  {
+   "name": "equations",
+   "type": "List[List[str]]"
+  },
+  {
+   "name": "values",
+   "type": "List[float]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[str]]"
+  }
+ ],
+ "returns": "List[float]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "equations": "[[\"a\",\"b\"],[\"b\",\"c\"]]",
+    "values": "[2,3]",
+    "queries": "[[\"a\",\"c\"],[\"b\",\"a\"],[\"a\",\"e\"],[\"a\",\"a\"],[\"x\",\"x\"]]"
+   },
+   "expected": "[6.0, 0.5, -1, 1.0, -1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "equations": "[[\"a\",\"b\"],[\"b\",\"c\"],[\"bc\",\"cd\"]]",
+    "values": "[1.5,2.5,5]",
+    "queries": "[[\"a\",\"c\"],[\"c\",\"b\"],[\"bc\",\"cd\"],[\"cd\",\"bc\"]]"
+   },
+   "expected": "[3.75, 0.4, 5.0, 0.2]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "equations": "[[\"a\",\"b\"]]",
+    "values": "[0.5]",
+    "queries": "[[\"a\",\"b\"],[\"b\",\"a\"],[\"a\",\"c\"],[\"x\",\"y\"]]"
+   },
+   "expected": "[0.5, 2.0, -1, -1]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "equations": "[[\"dn\",\"zj\"]]",
+    "values": "[5.73]",
+    "queries": "[[\"oc\",\"fm\"],[\"dv\",\"no\"],[\"ns\",\"lc\"],[\"cm\",\"vw\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "equations": "[[\"nl\",\"rt\"],[\"fk\",\"qy\"],[\"ui\",\"pz\"],[\"zz\",\"tw\"]]",
+    "values": "[16.71,10.46,2.73]",
+    "queries": "[[\"lk\",\"jl\"],[\"tv\",\"yg\"],[\"hz\",\"ja\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "equations": "[[\"ad\",\"ld\"],[\"ed\",\"rd\"],[\"pa\",\"wu\"],[\"ka\",\"tc\"]]",
+    "values": "[16.04,7.69,17.81,14.18]",
+    "queries": "[[\"tf\",\"ds\"],[\"di\",\"lw\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "equations": "[[\"ia\",\"oj\"],[\"sq\",\"yt\"],[\"sk\",\"il\"],[\"ob\",\"pl\"]]",
+    "values": "[1.98]",
+    "queries": "[[\"lk\",\"bf\"],[\"lb\",\"ea\"],[\"lr\",\"lz\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "equations": "[[\"dj\",\"iy\"],[\"lw\",\"qi\"],[\"ps\",\"nl\"],[\"ff\",\"qk\"]]",
+    "values": "[17.69,17.07]",
+    "queries": "[[\"qe\",\"cn\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "equations": "[[\"lk\",\"ab\"],[\"bv\",\"dx\"],[\"fg\",\"yb\"],[\"iy\",\"rc\"]]",
+    "values": "[12.71,7.85,17.06]",
+    "queries": "[[\"fy\",\"lw\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "equations": "[[\"nn\",\"pb\"]]",
+    "values": "[14.34]",
+    "queries": "[[\"cl\",\"rn\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "equations": "[[\"mp\",\"qj\"],[\"xq\",\"ce\"]]",
+    "values": "[11.9]",
+    "queries": "[[\"nl\",\"gq\"],[\"mm\",\"gu\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "equations": "[[\"ba\",\"yq\"]]",
+    "values": "[11.37]",
+    "queries": "[[\"lg\",\"mv\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "equations": "[[\"nb\",\"dz\"],[\"dw\",\"jc\"],[\"kk\",\"hl\"],[\"fx\",\"bo\"]]",
+    "values": "[4.4]",
+    "queries": "[[\"wb\",\"bh\"],[\"ug\",\"di\"],[\"ap\",\"jp\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "equations": "[[\"mh\",\"jr\"],[\"ww\",\"bz\"],[\"qr\",\"ut\"]]",
+    "values": "[1.66]",
+    "queries": "[[\"lf\",\"vt\"],[\"lk\",\"ks\"],[\"eg\",\"cz\"],[\"qt\",\"rp\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "equations": "[[\"fm\",\"cj\"],[\"ur\",\"gw\"],[\"qx\",\"zl\"]]",
+    "values": "[2.67,14.36]",
+    "queries": "[[\"iu\",\"ea\"],[\"wf\",\"il\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "equations": "[[\"ig\",\"ur\"],[\"xs\",\"om\"]]",
+    "values": "[2.66]",
+    "queries": "[[\"fb\",\"ai\"],[\"wm\",\"gs\"],[\"ku\",\"zp\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "equations": "[[\"ky\",\"xn\"],[\"cv\",\"ut\"]]",
+    "values": "[10.2]",
+    "queries": "[[\"rf\",\"ny\"],[\"us\",\"io\"],[\"ya\",\"ry\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "equations": "[[\"ee\",\"me\"],[\"re\",\"vi\"],[\"xq\",\"xo\"],[\"zr\",\"io\"]]",
+    "values": "[8.16]",
+    "queries": "[[\"bi\",\"po\"],[\"jo\",\"aw\"],[\"mn\",\"wr\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "equations": "[[\"un\",\"uk\"],[\"ws\",\"jd\"],[\"ja\",\"vd\"]]",
+    "values": "[12.41,3.42]",
+    "queries": "[[\"zz\",\"wj\"],[\"xi\",\"rh\"],[\"xt\",\"xv\"],[\"mf\",\"wp\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "equations": "[[\"yk\",\"sj\"],[\"lo\",\"lr\"],[\"ba\",\"zy\"],[\"mi\",\"uw\"]]",
+    "values": "[17.01,16.43]",
+    "queries": "[[\"ug\",\"no\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "equations": "[[\"pt\",\"ge\"]]",
+    "values": "[16.15]",
+    "queries": "[[\"lc\",\"as\"],[\"qv\",\"rv\"],[\"rw\",\"lj\"],[\"en\",\"bo\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "equations": "[[\"if\",\"qn\"],[\"ix\",\"ev\"],[\"fe\",\"mw\"],[\"tr\",\"fn\"]]",
+    "values": "[18.2,8.87]",
+    "queries": "[[\"ab\",\"os\"],[\"jv\",\"fe\"],[\"iv\",\"vz\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "equations": "[[\"bx\",\"uf\"]]",
+    "values": "[9.2]",
+    "queries": "[[\"rh\",\"mg\"],[\"lk\",\"gb\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "equations": "[[\"xx\",\"vm\"],[\"pa\",\"cf\"],[\"ew\",\"xv\"],[\"wq\",\"pd\"]]",
+    "values": "[5.47,1.92,15.04,15.08]",
+    "queries": "[[\"pp\",\"lx\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "equations": "[[\"ll\",\"bu\"],[\"ll\",\"dr\"],[\"ww\",\"gy\"],[\"vd\",\"vm\"]]",
+    "values": "[11.75,16.18,18.98]",
+    "queries": "[[\"pk\",\"ov\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "equations": "[[\"hl\",\"gj\"],[\"bo\",\"fp\"],[\"jk\",\"dt\"],[\"lu\",\"lj\"]]",
+    "values": "[19.46]",
+    "queries": "[[\"kk\",\"ju\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "equations": "[[\"ks\",\"ht\"],[\"jc\",\"ht\"],[\"hm\",\"mr\"],[\"mu\",\"gw\"]]",
+    "values": "[9.76]",
+    "queries": "[[\"ur\",\"im\"],[\"ev\",\"wa\"],[\"bc\",\"gn\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "equations": "[[\"mh\",\"ti\"],[\"ko\",\"mx\"],[\"ke\",\"ag\"]]",
+    "values": "[10.56,9.5,5.98]",
+    "queries": "[[\"si\",\"tz\"],[\"oy\",\"ta\"],[\"vr\",\"ip\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "equations": "[[\"ts\",\"yt\"],[\"nu\",\"ch\"]]",
+    "values": "[11.08]",
+    "queries": "[[\"py\",\"ei\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "equations": "[[\"af\",\"kv\"],[\"xf\",\"vm\"],[\"zq\",\"ym\"]]",
+    "values": "[9.15,13.69]",
+    "queries": "[[\"ny\",\"oq\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "equations": "[[\"ej\",\"wf\"]]",
+    "values": "[18.88]",
+    "queries": "[[\"cw\",\"vt\"],[\"de\",\"hu\"],[\"vg\",\"gy\"],[\"xi\",\"pa\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "equations": "[[\"dj\",\"em\"],[\"ye\",\"hd\"],[\"uf\",\"jx\"],[\"rf\",\"la\"]]",
+    "values": "[10.48]",
+    "queries": "[[\"dt\",\"fc\"],[\"du\",\"eu\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "equations": "[[\"ml\",\"jc\"],[\"vj\",\"pa\"],[\"ey\",\"md\"],[\"cj\",\"fu\"]]",
+    "values": "[5.76]",
+    "queries": "[[\"kc\",\"nd\"],[\"pe\",\"ve\"],[\"zq\",\"mi\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "equations": "[[\"yn\",\"ep\"],[\"qz\",\"gx\"],[\"iy\",\"oa\"]]",
+    "values": "[15.81]",
+    "queries": "[[\"fg\",\"qe\"],[\"vt\",\"mu\"],[\"sg\",\"if\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "equations": "[[\"qf\",\"gi\"],[\"at\",\"kn\"],[\"uw\",\"vl\"]]",
+    "values": "[9.66,16.74,4.61]",
+    "queries": "[[\"zl\",\"at\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "equations": "[[\"vl\",\"cv\"]]",
+    "values": "[8.55]",
+    "queries": "[[\"ur\",\"oc\"],[\"cu\",\"ua\"],[\"ex\",\"gp\"],[\"gq\",\"tj\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "equations": "[[\"us\",\"hf\"],[\"vo\",\"kc\"],[\"wx\",\"sx\"],[\"dr\",\"um\"]]",
+    "values": "[19.43,3.4,9.95,14.81]",
+    "queries": "[[\"yy\",\"sr\"],[\"yf\",\"jb\"],[\"uq\",\"wd\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "equations": "[[\"no\",\"gm\"],[\"jb\",\"tb\"]]",
+    "values": "[9.73,12.11]",
+    "queries": "[[\"kk\",\"yr\"],[\"wm\",\"ev\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "equations": "[[\"pv\",\"kl\"],[\"kv\",\"hd\"],[\"rn\",\"mh\"],[\"gu\",\"ab\"]]",
+    "values": "[1.61,2.84,4.72,1.96]",
+    "queries": "[[\"iw\",\"li\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "equations": "[[\"ft\",\"kj\"],[\"gh\",\"bh\"],[\"rg\",\"qg\"],[\"gf\",\"mj\"]]",
+    "values": "[10.21]",
+    "queries": "[[\"dm\",\"em\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "equations": "[[\"qc\",\"js\"],[\"sm\",\"be\"]]",
+    "values": "[18.66,7.6]",
+    "queries": "[[\"gh\",\"yt\"],[\"rw\",\"oc\"],[\"xf\",\"ca\"],[\"nk\",\"id\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "equations": "[[\"vc\",\"fm\"],[\"ox\",\"qt\"],[\"uz\",\"dy\"],[\"of\",\"ii\"]]",
+    "values": "[8.45]",
+    "queries": "[[\"qv\",\"dl\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "equations": "[[\"ki\",\"mt\"],[\"bq\",\"kr\"]]",
+    "values": "[2.58]",
+    "queries": "[[\"nw\",\"oh\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "equations": "[[\"ql\",\"qp\"],[\"am\",\"ko\"],[\"hd\",\"rv\"],[\"ld\",\"ul\"]]",
+    "values": "[10.7,5.6]",
+    "queries": "[[\"hk\",\"ge\"],[\"vc\",\"xs\"],[\"ee\",\"bd\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "equations": "[[\"jm\",\"vq\"],[\"qa\",\"nv\"],[\"zy\",\"ip\"],[\"wz\",\"uv\"]]",
+    "values": "[10.1]",
+    "queries": "[[\"ny\",\"el\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "equations": "[[\"jq\",\"gi\"]]",
+    "values": "[5.91]",
+    "queries": "[[\"qo\",\"ps\"],[\"mi\",\"rh\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "equations": "[[\"ng\",\"wk\"],[\"ye\",\"am\"],[\"qn\",\"rz\"],[\"kn\",\"av\"]]",
+    "values": "[13.35,2.45,12.33,5.5]",
+    "queries": "[[\"vh\",\"wz\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "equations": "[[\"us\",\"rt\"]]",
+    "values": "[7.27]",
+    "queries": "[[\"qw\",\"os\"],[\"wz\",\"mb\"],[\"uk\",\"mf\"],[\"dd\",\"wi\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "equations": "[[\"xk\",\"uz\"],[\"vf\",\"is\"],[\"wj\",\"wt\"]]",
+    "values": "[6.93,1.59,8.48]",
+    "queries": "[[\"fr\",\"ae\"],[\"it\",\"ed\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "equations": "[[\"jf\",\"jw\"],[\"ns\",\"lg\"],[\"zq\",\"lw\"],[\"xi\",\"np\"]]",
+    "values": "[6.33,7.38,11.64,16.14]",
+    "queries": "[[\"wj\",\"ik\"],[\"ma\",\"qi\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "equations": "[[\"pc\",\"pf\"],[\"dx\",\"fz\"],[\"bg\",\"xv\"]]",
+    "values": "[11.82]",
+    "queries": "[[\"wh\",\"qt\"],[\"ri\",\"yh\"],[\"gm\",\"cb\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "equations": "[[\"nk\",\"fk\"]]",
+    "values": "[4.78]",
+    "queries": "[[\"of\",\"zv\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "equations": "[[\"oh\",\"zr\"],[\"gr\",\"mh\"],[\"kb\",\"ti\"],[\"qt\",\"ia\"]]",
+    "values": "[9.69,15]",
+    "queries": "[[\"lp\",\"ze\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "equations": "[[\"ie\",\"vn\"],[\"su\",\"ui\"],[\"kb\",\"vr\"]]",
+    "values": "[3.32,16.83,9.48]",
+    "queries": "[[\"bv\",\"kw\"],[\"uw\",\"kf\"],[\"tg\",\"dz\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "equations": "[[\"hc\",\"pa\"]]",
+    "values": "[5.8]",
+    "queries": "[[\"cc\",\"rg\"],[\"az\",\"eo\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "equations": "[[\"ch\",\"kd\"],[\"oj\",\"ri\"],[\"mf\",\"xd\"],[\"tr\",\"cx\"]]",
+    "values": "[13.3,14.21,7.28]",
+    "queries": "[[\"ke\",\"ll\"],[\"vn\",\"dk\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "equations": "[[\"fn\",\"ot\"],[\"hf\",\"ix\"],[\"ul\",\"wq\"]]",
+    "values": "[6.58,5.62,2.71]",
+    "queries": "[[\"kq\",\"rp\"],[\"fk\",\"hq\"],[\"nk\",\"go\"],[\"mo\",\"jo\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "equations": "[[\"js\",\"uu\"],[\"av\",\"ah\"],[\"jy\",\"eg\"],[\"zz\",\"ct\"]]",
+    "values": "[15.53,8.37,14.69]",
+    "queries": "[[\"pk\",\"yz\"],[\"gn\",\"jw\"],[\"lk\",\"so\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "equations": "[[\"mb\",\"hc\"],[\"kb\",\"ak\"],[\"vr\",\"su\"]]",
+    "values": "[2.97,17.4]",
+    "queries": "[[\"id\",\"hc\"],[\"pl\",\"pa\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "equations": "[[\"zv\",\"kj\"],[\"mb\",\"tq\"],[\"mo\",\"gt\"]]",
+    "values": "[4.05,15.81]",
+    "queries": "[[\"sv\",\"ob\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "equations": "[[\"ei\",\"xs\"],[\"zm\",\"vu\"],[\"wz\",\"iz\"]]",
+    "values": "[16.06,4.92]",
+    "queries": "[[\"si\",\"nm\"],[\"ne\",\"pd\"],[\"ab\",\"xq\"],[\"hb\",\"bc\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "equations": "[[\"da\",\"uf\"],[\"be\",\"et\"],[\"fy\",\"sl\"],[\"cl\",\"qc\"]]",
+    "values": "[6.55]",
+    "queries": "[[\"um\",\"mi\"],[\"qx\",\"wy\"],[\"jn\",\"dh\"],[\"yo\",\"wt\"]]"
+   },
+   "expected": "[-1, -1, -1, -1]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "equations": "[[\"fm\",\"yo\"]]",
+    "values": "[9.66]",
+    "queries": "[[\"nm\",\"kk\"]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "equations": "[[\"fl\",\"lc\"],[\"mj\",\"im\"],[\"hu\",\"qk\"],[\"jd\",\"cs\"]]",
+    "values": "[6.21,18.5,2.18,7.82]",
+    "queries": "[[\"xf\",\"db\"],[\"iv\",\"fi\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "equations": "[[\"kh\",\"zz\"],[\"oo\",\"ne\"],[\"sy\",\"ie\"],[\"tg\",\"lt\"]]",
+    "values": "[2.09,17.54,3.09,17.17]",
+    "queries": "[[\"un\",\"mn\"],[\"kw\",\"ms\"],[\"ab\",\"nc\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "equations": "[[\"go\",\"wh\"],[\"xp\",\"fl\"],[\"tr\",\"jt\"],[\"xn\",\"ng\"]]",
+    "values": "[19.23,9.55,10.58,2.6]",
+    "queries": "[[\"rj\",\"cn\"],[\"iv\",\"on\"]]"
+   },
+   "expected": "[-1, -1]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "equations": "[[\"rp\",\"oo\"],[\"uw\",\"ye\"],[\"nk\",\"ns\"],[\"bg\",\"xr\"]]",
+    "values": "[2.43]",
+    "queries": "[[\"rg\",\"ar\"],[\"xr\",\"aa\"],[\"hq\",\"tc\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "equations": "[[\"xg\",\"cp\"],[\"fx\",\"vi\"],[\"sw\",\"ab\"]]",
+    "values": "[13.62]",
+    "queries": "[[\"jy\",\"vb\"],[\"ih\",\"iq\"],[\"cy\",\"xy\"]]"
+   },
+   "expected": "[-1, -1, -1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def calc_equation(\n        self, equations: list[list[str]], values: list[float], queries: list[list[str]]\n    ) -> list[float]:\n        def find(x):\n            if p[x] != x:\n                origin = p[x]\n                p[x] = find(p[x])\n                w[x] *= w[origin]\n            return p[x]\n\n        w = defaultdict(lambda: 1)\n        p = defaultdict()\n        for a, b in equations:\n            p[a], p[b] = a, b\n        for i, v in enumerate(values):\n            a, b = equations[i]\n            pa, pb = find(a), find(b)\n            if pa == pb:\n                continue\n            p[pa] = pb\n            w[pa] = w[b] * v / w[a]\n        return [\n            -1 if c not in p or d not in p or find(c) != find(d) else w[c] / w[d]\n            for c, d in queries\n        ]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def calc_equation(\n        self, equations: list[list[str]], values: list[float], queries: list[list[str]]\n    ) -> list[float]:\n        def find(x):\n            if p[x] != x:\n                origin = p[x]\n                p[x] = find(p[x])\n                w[x] *= w[origin]\n            return p[x]\n\n        w = defaultdict(lambda: 1)\n        p = defaultdict()\n        for a, b in equations:\n            p[a], p[b] = a, b\n        for i, v in enumerate(values):\n            a, b = equations[i]\n            pa, pb = find(a), find(b)\n            if pa == pb:\n                continue\n            p[pa] = pb\n            w[pa] = w[b] * v / w[a]\n        return [\n            -1 if c not in p or d not in p or find(c) != find(d) else w[c] / w[d]\n            for c, d in queries\n        ]"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    unordered_map<string, string> p;\n    unordered_map<string, double> w;\n\n    vector<double> calcEquation(vector<vector<string>>& equations, vector<double>& values, vector<vector<string>>& queries) {\n        int n = equations.size();\n        for (auto e : equations) {\n            p[e[0]] = e[0];\n            p[e[1]] = e[1];\n            w[e[0]] = 1.0;\n            w[e[1]] = 1.0;\n        }\n        for (int i = 0; i < n; ++i) {\n            vector<string> e = equations[i];\n            string a = e[0], b = e[1];\n            string pa = find(a), pb = find(b);\n            if (pa == pb) continue;\n            p[pa] = pb;\n            w[pa] = w[b] * values[i] / w[a];\n        }\n        int m = queries.size();\n        vector<double> ans(m);\n        for (int i = 0; i < m; ++i) {\n            string c = queries[i][0], d = queries[i][1];\n            ans[i] = p.find(c) == p.end() || p.find(d) == p.end() || find(c) != find(d) ? -1.0 : w[c] / w[d];\n        }\n        return ans;\n    }\n\n    string find(string x) {\n        if (p[x] != x) {\n            string origin = p[x];\n            p[x] = find(p[x]);\n            w[x] *= w[origin];\n        }\n        return p[x];\n    }\n};"
+  },
+  "go": {
+   "solution": "func calcEquation(equations [][]string, values []float64, queries [][]string) []float64 {\n\tp := make(map[string]string)\n\tw := make(map[string]float64)\n\tfor _, e := range equations {\n\t\ta, b := e[0], e[1]\n\t\tp[a], p[b] = a, b\n\t\tw[a], w[b] = 1.0, 1.0\n\t}\n\n\tvar find func(x string) string\n\tfind = func(x string) string {\n\t\tif p[x] != x {\n\t\t\torigin := p[x]\n\t\t\tp[x] = find(p[x])\n\t\t\tw[x] *= w[origin]\n\t\t}\n\t\treturn p[x]\n\t}\n\n\tfor i, v := range values {\n\t\ta, b := equations[i][0], equations[i][1]\n\t\tpa, pb := find(a), find(b)\n\t\tif pa == pb {\n\t\t\tcontinue\n\t\t}\n\t\tp[pa] = pb\n\t\tw[pa] = w[b] * v / w[a]\n\t}\n\tvar ans []float64\n\tfor _, e := range queries {\n\t\tc, d := e[0], e[1]\n\t\tif p[c] == \"\" || p[d] == \"\" || find(c) != find(d) {\n\t\t\tans = append(ans, -1.0)\n\t\t} else {\n\t\t\tans = append(ans, w[c]/w[d])\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function calcEquation(equations: string[][], values: number[], queries: string[][]): number[] {\n    const g: Record<string, [string, number][]> = {};\n    const ans = Array.from({ length: queries.length }, () => -1);\n\n    for (let i = 0; i < equations.length; i++) {\n        const [a, b] = equations[i];\n        (g[a] ??= []).push([b, values[i]]);\n        (g[b] ??= []).push([a, 1 / values[i]]);\n    }\n\n    for (let i = 0; i < queries.length; i++) {\n        const [c, d] = queries[i];\n        const vis = new Set<string>();\n        const q: [string, number][] = [[c, 1]];\n\n        if (!g[c] || !g[d]) continue;\n        if (c === d) {\n            ans[i] = 1;\n            continue;\n        }\n\n        for (const [current, v] of q) {\n            if (vis.has(current)) continue;\n            vis.add(current);\n\n            for (const [intermediate, multiplier] of g[current]) {\n                if (vis.has(intermediate)) continue;\n\n                if (intermediate === d) {\n                    ans[i] = v * multiplier;\n                    break;\n                }\n\n                q.push([intermediate, v * multiplier]);\n            }\n\n            if (ans[i] !== -1) break;\n        }\n    }\n\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\n#[derive(Debug)]\npub struct DSUNode {\n    parent: String,\n    weight: f64,\n}\n\npub struct DisjointSetUnion {\n    nodes: HashMap<String, DSUNode>,\n}\n\nimpl DisjointSetUnion {\n    pub fn new(equations: &Vec<Vec<String>>) -> DisjointSetUnion {\n        let mut nodes = HashMap::new();\n        for equation in equations.iter() {\n            for iter in equation.iter() {\n                nodes.insert(\n                    iter.clone(),\n                    DSUNode {\n                        parent: iter.clone(),\n                        weight: 1.0,\n                    },\n                );\n            }\n        }\n        DisjointSetUnion { nodes }\n    }\n\n    pub fn find(&mut self, v: &String) -> String {\n        let origin = self.nodes[v].parent.clone();\n        if origin == *v {\n            return origin;\n        }\n\n        let root = self.find(&origin);\n        self.nodes.get_mut(v).unwrap().parent = root.clone();\n        self.nodes.get_mut(v).unwrap().weight *= self.nodes[&origin].weight;\n        root\n    }\n\n    pub fn union(&mut self, a: &String, b: &String, v: f64) {\n        let pa = self.find(a);\n        let pb = self.find(b);\n        if pa == pb {\n            return;\n        }\n        let (wa, wb) = (self.nodes[a].weight, self.nodes[b].weight);\n        self.nodes.get_mut(&pa).unwrap().parent = pb;\n        self.nodes.get_mut(&pa).unwrap().weight = (wb * v) / wa;\n    }\n\n    pub fn exist(&mut self, k: &String) -> bool {\n        self.nodes.contains_key(k)\n    }\n\n    pub fn calc_value(&mut self, a: &String, b: &String) -> f64 {\n        if !self.exist(a) || !self.exist(b) || self.find(a) != self.find(b) {\n            -1.0\n        } else {\n            let wa = self.nodes[a].weight;\n            let wb = self.nodes[b].weight;\n            wa / wb\n        }\n    }\n}\n\nimpl Solution {\n    pub fn calc_equation(\n        equations: Vec<Vec<String>>,\n        values: Vec<f64>,\n        queries: Vec<Vec<String>>,\n    ) -> Vec<f64> {\n        let mut dsu = DisjointSetUnion::new(&equations);\n        for (i, &v) in values.iter().enumerate() {\n            let (a, b) = (&equations[i][0], &equations[i][1]);\n            dsu.union(a, b, v);\n        }\n\n        let mut ans = vec![];\n        for querie in queries {\n            let (c, d) = (&querie[0], &querie[1]);\n            ans.push(dsu.calc_value(c, d));\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction calcEquation($equations, $values, $queries) {\n    $p = [];\n    $w = [];\n\n    foreach ($equations as $e) {\n        $p[$e[0]] = $e[0];\n        $p[$e[1]] = $e[1];\n        $w[$e[0]] = 1.0;\n        $w[$e[1]] = 1.0;\n    }\n\n    $find = function ($x) use (&$find, &$p, &$w) {\n        if ($p[$x] !== $x) {\n            $origin = $p[$x];\n            $p[$x] = $find($p[$x]);\n            $w[$x] = $w[$x] * $w[$origin];\n        }\n        return $p[$x];\n    };\n\n    $n = count($equations);\n    for ($i = 0; $i < $n; ++$i) {\n        $a = $equations[$i][0];\n        $b = $equations[$i][1];\n        $pa = $find($a);\n        $pb = $find($b);\n        if ($pa === $pb) {\n            continue;\n        }\n        $p[$pa] = $pb;\n        $w[$pa] = $w[$b] * $values[$i] / $w[$a];\n    }\n\n    $m = count($queries);\n    $ans = array_fill(0, $m, -1.0);\n    for ($i = 0; $i < $m; ++$i) {\n        $c = $queries[$i][0];\n        $d = $queries[$i][1];\n        if (!array_key_exists($c, $p) || !array_key_exists($d, $p)) {\n            continue;\n        }\n        $pc = $find($c);\n        $pd = $find($d);\n        if ($pc !== $pd) {\n            continue;\n        }\n        $ans[$i] = $w[$c] / $w[$d];\n    }\n    return $ans;\n}"
+  },
+  "javascript": {
+   "solution": "function calcEquation(equations, values, queries) {\n    const g = {};\n    const ans = Array.from({ length: queries.length }, () => -1);\n    for (let i = 0; i < equations.length; i++) {\n        const [a, b] = equations[i];\n        (g[a] ?? (g[a] = [])).push([b, values[i]]);\n        (g[b] ?? (g[b] = [])).push([a, 1 / values[i]]);\n    }\n    for (let i = 0; i < queries.length; i++) {\n        const [c, d] = queries[i];\n        const vis = new Set();\n        const q = [[c, 1]];\n        if (!g[c] || !g[d])\n            continue;\n        if (c === d) {\n            ans[i] = 1;\n            continue;\n        }\n        for (const [current, v] of q) {\n            if (vis.has(current))\n                continue;\n            vis.add(current);\n            for (const [intermediate, multiplier] of g[current]) {\n                if (vis.has(intermediate))\n                    continue;\n                if (intermediate === d) {\n                    ans[i] = v * multiplier;\n                    break;\n                }\n                q.push([intermediate, v * multiplier]);\n            }\n            if (ans[i] !== -1)\n                break;\n        }\n    }\n    return ans;\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Union Find",
+  "Graph",
+  "Array",
+  "String",
+  "Shortest Path",
+  "Floyd–Warshall",
+  "Bellman–Ford"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/evaluate-division",
+ "premium": false,
+ "constraints": [
+  "1 <= equations.length <= 20",
+  "equations[i].length == 2",
+  "1 <= A_i.length, B_i.length <= 5",
+  "values.length == equations.length",
+  "0.0 < values[i] <= 20.0",
+  "1 <= queries.length <= 20",
+  "queries[i].length == 2",
+  "1 <= C_j.length, D_j.length <= 5",
+  "A_i, B_i, C_j, D_j consist of lower case English letters and digits."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

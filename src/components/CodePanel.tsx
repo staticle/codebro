@@ -1,0 +1,945 @@
+import BookmarkIcon from '@mui/icons-material/Bookmark';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
+import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
+import CodeIcon from '@mui/icons-material/Code';
+import FormatAlignLeftIcon from '@mui/icons-material/FormatAlignLeft';
+import FullscreenIcon from '@mui/icons-material/Fullscreen';
+import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import OpenInFullIcon from '@mui/icons-material/OpenInFull';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import {
+  Box,
+  Chip,
+  CircularProgress,
+  IconButton,
+  MenuItem,
+  Select,
+  Tooltip,
+  Typography,
+} from '@mui/material';
+import { indentRange } from '@codemirror/language';
+import { Compartment, EditorState, Transaction, type Extension } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEventHandler,
+  type MutableRefObject,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import {
+  breakpointGutter,
+  executionLine,
+  setBreakpointLines,
+  setExecutionLineAt,
+} from '../codemirror/breakpoints';
+import { createEditor } from '../codemirror/editor';
+import {
+  driverLock,
+  lockLayoutField,
+  setLockLayout,
+  userTextOf,
+  type LockLayout,
+  type LockedRange,
+} from '../codemirror/driver-lock';
+import { languageExtensions } from '../codemirror/languages';
+import { clearServerDiagnostics, lspExtension, syntaxLinting } from '../codemirror/lsp';
+import { signatureLocks } from '../codemirror/signature-lock';
+import { driverSpecFor } from '../engine/driver';
+import { editorDocument, type DriverSections } from '../engine/driver-source';
+import type { LanguageClient } from '../engine/lsp/client';
+import { LSP_SERVERS } from '../engine/vm/lsp';
+import { LANGUAGES } from '../languages';
+import { useAppStore } from '../state/store';
+import { colors } from '../theme';
+import type { LanguageId, Problem } from '../types';
+import { useDriverPreview } from './use-driver-preview';
+
+interface CodePanelProps {
+  language: LanguageId;
+  problem: Problem;
+  code: string;
+  cursor: { line: number; col: number };
+  running: boolean;
+  onChange(code: string): void;
+  onLanguageChange(language: LanguageId): void;
+  onReset(): void;
+  onCursorChange(pos: { line: number; col: number }): void;
+}
+
+/** Connection state of the in-VM language server, shown in the footer. */
+type LspStatus = 'idle' | 'connecting' | 'ready' | 'error';
+
+const MONO = '"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace';
+const EMPTY_LINES: readonly number[] = [];
+
+/** One editor document: the program and the spans that stay read-only. */
+interface EditorLayout {
+  doc: string;
+  layout: LockLayout;
+}
+
+/**
+ * Composes the editor document and the spans that stay read-only: the imports
+ * and driver at the top, then the solution whose class name and entry-point
+ * signature are locked as well. The starter's writable section inside the
+ * entry-point body stays editable.
+ */
+function editorLayout(
+  language: LanguageId,
+  problem: Problem,
+  code: string,
+  sections: DriverSections | null,
+): EditorLayout {
+  const { doc, userFrom, userTo } = editorDocument(sections, code, language);
+  const ranges: LockedRange[] = [];
+  // The separator lines belong to the generated header too, so the whole block
+  // above the solution is read-only.
+  if (userFrom > 0) ranges.push({ from: 0, to: userFrom, kind: 'driver' });
+  // PHP and Racket keep their generated harness below the solution; it is
+  // read-only just like the driver above it.
+  if (userTo < doc.length) ranges.push({ from: userTo, to: doc.length, kind: 'driver' });
+  for (const span of signatureLocks(language, code, driverSpecFor(problem))) {
+    ranges.push({ from: userFrom + span.from, to: userFrom + span.to, kind: 'signature' });
+  }
+  return { doc, layout: { userFrom, userTo, ranges } };
+}
+
+/**
+ * Offset of the blank line inside the starter's writable section: the line
+ * after `write code below`, where typing starts. Zero when the buffer predates
+ * the marked section, so the cursor is left where it was.
+ */
+function writableOffset(code: string): number {
+  const marker = code.indexOf('write code below');
+  if (marker < 0) return 0;
+  const lineEnd = code.indexOf('\n', marker);
+  return lineEnd < 0 ? 0 : lineEnd + 1;
+}
+
+/**
+ * Re-indents a user buffer with the language's own indentation rules. It runs
+ * on a throwaway state so the locked signature and generated code are not
+ * involved: the result replaces the whole buffer through the normal external
+ * change path.
+ */
+function formatUserCode(language: LanguageId, code: string): string {
+  const state = EditorState.create({ doc: code, extensions: languageExtensions(language) });
+  const changes = indentRange(state, 0, code.length);
+  return changes.empty ? code : changes.apply(state.doc).toString();
+}
+
+/**
+ * The editor line showing a line of the debug program.
+ *
+ * The debugger runs the editor document itself, so breakpoints, the execution
+ * line and the language server all speak in editor coordinates and no mapping
+ * is needed.
+ */
+function editorLineOf(state: EditorState, line: number): number | null {
+  return line >= 1 && line <= state.doc.lines ? line : null;
+}
+
+/** Marks the stored breakpoints at their editor lines. */
+function showBreakpoints(view: EditorView, lines: readonly number[]): void {
+  const mapped = lines.flatMap((line) => {
+    const editorLine = editorLineOf(view.state, line);
+    return editorLine === null ? [] : [editorLine];
+  });
+  setBreakpointLines(view, mapped);
+}
+
+/** The breakpoints for a language; the empty list is shared to stay stable. */
+function breakpointsFor(
+  breakpoints: Record<string, number[]>,
+  language: LanguageId,
+): readonly number[] {
+  return breakpoints[language] ?? EMPTY_LINES;
+}
+
+/** Sends the buffer to the server when one is connected. */
+function notifyChange(
+  client: LanguageClient | null,
+  code: string,
+  editable?: { from: number; to: number },
+): void {
+  client?.didChange(code, editable);
+}
+
+/**
+ * Replaces only the generated prefix/suffix, keeping the user's text, cursor
+ * and undo history. Used when the driver arrives or changes under a buffer the
+ * user has already typed into.
+ */
+function syncGeneratedText(
+  view: EditorView,
+  next: EditorLayout,
+  layout: LockLayout,
+  breakpoints: readonly number[],
+): void {
+  const current = view.state.doc.toString();
+  const changes: { from: number; to: number; insert: string }[] = [];
+  const prefix = current.slice(0, layout.userFrom);
+  const nextPrefix = next.doc.slice(0, next.layout.userFrom);
+  if (prefix !== nextPrefix) {
+    changes.push({ from: 0, to: layout.userFrom, insert: nextPrefix });
+  }
+  const suffix = current.slice(layout.userTo);
+  const nextSuffix = next.doc.slice(next.layout.userTo);
+  if (suffix !== nextSuffix) {
+    changes.push({ from: layout.userTo, to: current.length, insert: nextSuffix });
+  }
+  if (!changes.length) return;
+  view.dispatch({
+    changes,
+    annotations: [setLockLayout.of(next.layout), Transaction.addToHistory.of(false)],
+  });
+  // The driver arrived above the solution: follow the cursor when it sits in
+  // the writable section, so that section stays on screen instead of the
+  // driver's top. A buffer without the marked section opens at its own first
+  // line.
+  if (layout.userFrom === 0 && next.layout.userFrom > 0) {
+    const head = view.state.selection.main.head;
+    const anchor = head >= next.layout.userFrom ? head : next.layout.userFrom;
+    view.dispatch({ effects: EditorView.scrollIntoView(anchor, { y: 'center' }) });
+  }
+  // The prefix may have gained or lost lines, so the dots move with it.
+  showBreakpoints(view, breakpoints);
+}
+
+/**
+ * Replaces the whole buffer (problem, language, reset, history) and puts the
+ * cursor back in the writable section when the starter has one.
+ */
+function replaceDocument(
+  view: EditorView,
+  next: EditorLayout,
+  code: string,
+  breakpoints: readonly number[],
+): void {
+  const anchor = next.layout.userFrom + writableOffset(code);
+  view.dispatch({
+    changes: { from: 0, to: view.state.doc.length, insert: next.doc },
+    annotations: setLockLayout.of(next.layout),
+    selection: { anchor },
+    effects: EditorView.scrollIntoView(anchor, { y: 'center' }),
+  });
+  showBreakpoints(view, breakpoints);
+}
+
+const ROOT_SX = {
+  height: '100%',
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: colors.editor,
+  overflow: 'hidden',
+} as const;
+
+const SELECT_SX = {
+  flexShrink: 0,
+  height: 28,
+  minWidth: { xs: 96, sm: 128 },
+  fontSize: 12.5,
+  color: colors.text,
+  backgroundColor: colors.panelAlt,
+  borderRadius: 1,
+  '& .MuiSelect-select': { py: 0.5, px: 1.25, display: 'flex', alignItems: 'center' },
+  '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
+  '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: colors.textMuted },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.orange, borderWidth: 1 },
+  '& .MuiSelect-icon': { color: colors.textSecondary, fontSize: 18, right: 6 },
+} as const;
+
+const LANGUAGE_MENU_PAPER_SX = {
+  mt: 0.5,
+  width: { xs: 'calc(100vw - 32px)', sm: 280 },
+  maxHeight: 340,
+  backgroundColor: colors.panelAlt,
+  border: `1px solid ${colors.border}`,
+  '& .MuiMenu-list': {
+    display: 'grid',
+    gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)' },
+    gap: 0.25,
+    p: 0.75,
+  },
+} as const;
+
+const LANGUAGE_ITEM_SX = {
+  minHeight: 30,
+  borderRadius: 1,
+  justifyContent: 'center',
+  fontSize: 12.5,
+  color: colors.textSecondary,
+  '&:hover': { backgroundColor: colors.hover, color: colors.text },
+  '&.Mui-selected': { backgroundColor: 'rgba(255, 161, 22, 0.12)', color: colors.orange },
+  '&.Mui-selected:hover': { backgroundColor: 'rgba(255, 161, 22, 0.2)' },
+} as const;
+
+function ToolButton({
+  title,
+  onClick,
+  active = false,
+  children,
+}: {
+  title: string;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+  active?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip title={title}>
+      <IconButton
+        size="small"
+        onClick={onClick}
+        aria-label={title}
+        sx={{
+          width: 26,
+          height: 26,
+          borderRadius: 1,
+          color: active ? colors.orange : colors.textSecondary,
+          '& svg': { fontSize: 16 },
+          '&:hover': { color: colors.text, backgroundColor: colors.hover },
+        }}
+      >
+        {children}
+      </IconButton>
+    </Tooltip>
+  );
+}
+
+function useCodeEditor(
+  hostRef: RefObject<HTMLDivElement | null>,
+  language: LanguageId,
+  problem: Problem,
+  code: string,
+  onChange: (
+    code: string,
+    source: 'user' | 'external',
+    doc: string,
+    editable?: { from: number; to: number },
+  ) => void,
+  onCursorChange: (pos: { line: number; col: number }) => void,
+  breakpoints: readonly number[],
+  onToggleBreakpoint: (line: number) => void,
+  pausedLine: number | null,
+  extraExtensions: Extension[],
+): RefObject<EditorView | null> {
+  const editorRef = useRef<EditorView | null>(null);
+  const syncingRef = useRef(false);
+  const callbacksRef = useRef({ onChange, onCursorChange, onToggleBreakpoint, breakpoints });
+  const codeRef = useRef(code);
+  const sections = useDriverPreview(language, problem, code);
+  const sectionsRef = useRef(sections);
+  callbacksRef.current = { onChange, onCursorChange, onToggleBreakpoint, breakpoints };
+  codeRef.current = code;
+  sectionsRef.current = sections;
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const initial = editorLayout(language, problem, codeRef.current, sectionsRef.current);
+    const view = createEditor(host, {
+      doc: initial.doc,
+      extensions: [
+        ...languageExtensions(language),
+        driverLock(),
+        // Any line of the program can carry a breakpoint, driver code
+        // included: the debugger runs the same document the editor shows.
+        breakpointGutter((line) => callbacksRef.current.onToggleBreakpoint(line)),
+        executionLine(null),
+        syntaxLinting(),
+        ...extraExtensions,
+      ],
+      onChange: (doc, source, state) => {
+        const layout = state.field(lockLayoutField, false);
+        callbacksRef.current.onChange(
+          userTextOf(state),
+          source,
+          doc,
+          layout ? { from: layout.userFrom, to: layout.userTo } : undefined,
+        );
+      },
+      isExternalChange: () => syncingRef.current,
+      onCursor: (line, col) => callbacksRef.current.onCursorChange({ line, col }),
+    });
+    editorRef.current = view;
+    view.dispatch({ annotations: setLockLayout.of(initial.layout) });
+    // Open on the writable section instead of the top of the generated driver,
+    // so the place to type is on screen however long the driver is.
+    const offset = writableOffset(codeRef.current);
+    if (offset > 0) {
+      const anchor = initial.layout.userFrom + offset;
+      view.dispatch({
+        selection: { anchor },
+        effects: EditorView.scrollIntoView(anchor, { y: 'center' }),
+      });
+    }
+    showBreakpoints(view, callbacksRef.current.breakpoints);
+    const head = view.state.selection.main.head;
+    const line = view.state.doc.lineAt(head);
+    callbacksRef.current.onCursorChange({ line: line.number, col: head - line.from + 1 });
+    return () => {
+      view.destroy();
+      editorRef.current = null;
+    };
+    // extraExtensions are only read when the editor is (re)created; the LSP
+    // extension is reconfigured through its compartment afterwards.
+  }, [hostRef, language]);
+
+  useEffect(() => {
+    const view = editorRef.current;
+    if (!view) return;
+    const next = editorLayout(language, problem, code, sections);
+    const current = view.state.doc.toString();
+    if (current === next.doc) return;
+    const layout = view.state.field(lockLayoutField, false);
+    const currentCode = userTextOf(view.state);
+    syncingRef.current = true;
+    try {
+      if (layout && currentCode === code) {
+        syncGeneratedText(view, next, layout, callbacksRef.current.breakpoints);
+      } else {
+        replaceDocument(view, next, code, callbacksRef.current.breakpoints);
+      }
+    } finally {
+      syncingRef.current = false;
+    }
+  }, [code, sections, language, problem]);
+
+  useEffect(() => {
+    const view = editorRef.current;
+    if (view) showBreakpoints(view, breakpoints);
+  }, [breakpoints]);
+
+  useEffect(() => {
+    const view = editorRef.current;
+    if (view) setExecutionLineAt(view, pausedLine === null ? null : editorLineOf(view.state, pausedLine));
+  }, [pausedLine]);
+
+  return editorRef;
+}
+
+function useFullscreen(rootRef: RefObject<HTMLElement | null>) {
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(document.fullscreenElement === rootRef.current);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, [rootRef]);
+
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+    if (rootRef.current) void rootRef.current.requestFullscreen().catch(() => undefined);
+  }, [rootRef]);
+
+  return { isFullscreen, toggle };
+}
+
+/** Backoff for a failed start or a server that died while in use. */
+const RETRY_MIN_MS = 1_000;
+const RETRY_MAX_MS = 10_000;
+/** A server that stayed up this long restarts immediately when it dies. */
+const STABLE_MS = 60_000;
+
+function retryDelay(attempt: number): number {
+  return Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** Math.min(attempt, 4));
+}
+
+/** Resolves after `ms`, or as soon as `signal` aborts. */
+function wait(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal.aborted) {
+      resolve();
+      return;
+    }
+    const done = (): void => {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal.addEventListener('abort', done, { once: true });
+  });
+}
+
+/** Starts a server for one document; `onClose` fires when it goes away. */
+type StartServer = (options: {
+  language: LanguageId;
+  code: string;
+  onClose?(reason: Error): void;
+}) => Promise<LanguageClient>;
+
+/** Everything the supervisor needs from the panel. */
+interface ServerContext {
+  language: LanguageId;
+  editorRef: RefObject<EditorView | null>;
+  /** The document the editor shows: the whole program, driver included. */
+  currentDocument(): string;
+  compartment: Compartment;
+  clientRef: MutableRefObject<LanguageClient | null>;
+  signal: AbortSignal;
+  setStatus(status: LspStatus): void;
+  setError(error: string | undefined): void;
+}
+
+/** The learner's writable span in an editor, when the driver layout is known. */
+function editableRangeOf(
+  view: EditorView | null,
+): { from: number; to: number } | undefined {
+  const layout = view?.state.field(lockLayoutField, false);
+  return layout ? { from: layout.userFrom, to: layout.userTo } : undefined;
+}
+
+/**
+ * Starts one server, attaches it to the editor and waits for it to go away.
+ * Returns 'aborted' when the panel moved on before the server was ready.
+ */
+async function runServer(start: StartServer, context: ServerContext): Promise<'closed' | 'aborted'> {
+  const code = context.currentDocument();
+  let resolveClosed = (_reason: Error): void => undefined;
+  const closed = new Promise<Error>((resolve) => {
+    resolveClosed = resolve;
+  });
+  const client = await start({ language: context.language, code, onClose: resolveClosed });
+  if (context.signal.aborted) {
+    await client.dispose().catch(() => undefined);
+    return 'aborted';
+  }
+  context.clientRef.current = client;
+  // The server opened the text it was started with; send the writable span
+  // (and any edits made during a slow VM boot) so its analysis has both.
+  client.didChange(context.currentDocument(), editableRangeOf(context.editorRef.current));
+  context.setStatus('ready');
+  context.setError(undefined);
+  context.editorRef.current?.dispatch({
+    effects: context.compartment.reconfigure(lspExtension(client)),
+  });
+  const reason = await closed;
+  if (context.signal.aborted) return 'aborted';
+  context.clientRef.current = null;
+  // Detach the dead client's lint/hover extensions and its diagnostics so
+  // stale errors do not linger while the server is restarted.
+  context.editorRef.current?.dispatch({
+    effects: [clearServerDiagnostics(), context.compartment.reconfigure([])],
+  });
+  context.setStatus('connecting');
+  context.setError(reason.message);
+  console.warn('[lsp] the language server closed; restarting', reason);
+  return 'closed';
+}
+
+/**
+ * Shows a failed start in the footer. Returns false when the panel moved on or
+ * the failure is deterministic and retrying cannot help.
+ */
+function recordStartFailure(
+  err: unknown,
+  isRetryable: (error: unknown) => boolean,
+  context: ServerContext,
+): boolean {
+  if (context.signal.aborted) return false;
+  const message = err instanceof Error ? err.message : String(err);
+  console.warn('[lsp] could not start the language server', err);
+  context.setStatus(isRetryable(err) ? 'connecting' : 'error');
+  context.setError(message);
+  return isRetryable(err);
+}
+
+/** Retries failed starts and restarts servers that died until the panel moves on. */
+async function superviseServer(
+  start: StartServer,
+  isRetryable: (error: unknown) => boolean,
+  context: ServerContext,
+): Promise<void> {
+  let attempt = 0;
+  while (!context.signal.aborted) {
+    const startedAt = Date.now();
+    try {
+      if ((await runServer(start, context)) === 'aborted') return;
+      attempt = Date.now() - startedAt >= STABLE_MS ? 0 : attempt + 1;
+    } catch (err) {
+      if (!recordStartFailure(err, isRetryable, context)) return;
+      attempt += 1;
+    }
+    await wait(retryDelay(attempt), context.signal);
+  }
+}
+
+/**
+ * Starts the language server registered for `language` in the VM and attaches
+ * its CodeMirror extension through the compartment. The server is supervised
+ * for the life of the panel: a start that fails because the guest is still
+ * booting (or lost its data-disk lock to another tab) is retried, and a server
+ * that exits while in use is started again, so the editor begins responding as
+ * soon as the VM is online instead of staying dead until the language changes.
+ * Only languages with a server in `LSP_SERVERS` boot the guest.
+ */
+function useLanguageServer(
+  language: LanguageId,
+  editorRef: RefObject<EditorView | null>,
+  currentDocument: () => string,
+  compartment: Compartment,
+  clientRef: MutableRefObject<LanguageClient | null>,
+): { status: LspStatus; error?: string } {
+  const [status, setStatus] = useState<LspStatus>('idle');
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    if (!LSP_SERVERS[language]) {
+      setStatus('idle');
+      setError(undefined);
+      // A language without a server still leaves the worker-hosted languages
+      // behind; free their pooled workers instead of holding the heap.
+      void import('../engine/lsp/worker').then((module) => module.releaseWorkerServers());
+      return;
+    }
+    const abort = new AbortController();
+    setStatus('connecting');
+    setError(undefined);
+
+    void (async () => {
+      const { startLanguageServer } = await import('../engine/lsp/start');
+      const { isRetryableStartError } = await import('../engine/lsp/errors');
+      await superviseServer(startLanguageServer, isRetryableStartError, {
+        language,
+        editorRef,
+        currentDocument,
+        compartment,
+        clientRef,
+        signal: abort.signal,
+        setStatus,
+        setError,
+      });
+    })();
+
+    return () => {
+      abort.abort();
+      const client = clientRef.current;
+      clientRef.current = null;
+      if (client) void client.dispose().catch(() => undefined);
+      setStatus('idle');
+    };
+  }, [language, compartment, editorRef, currentDocument, clientRef]);
+
+  return { status, error };
+}
+
+const CodePanelHeader = memo(function CodePanelHeader({
+  isFullscreen,
+  onToggleFullscreen,
+}: {
+  isFullscreen: boolean;
+  onToggleFullscreen(): void;
+}) {
+  return (
+    <Box
+      sx={{
+        height: 34,
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        px: 1.25,
+        borderBottom: `1px solid ${colors.borderSubtle}`,
+        backgroundColor: colors.panel,
+      }}
+    >
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+        <CodeIcon sx={{ fontSize: 16, color: colors.orange }} />
+        <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Code</Typography>
+      </Box>
+      <ToolButton
+        title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+        onClick={onToggleFullscreen}
+      >
+        {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+      </ToolButton>
+    </Box>
+  );
+});
+
+function LanguageSelect({
+  language,
+  onChange,
+}: {
+  language: LanguageId;
+  onChange(language: LanguageId): void;
+}) {
+  return (
+    <Select
+      size="small"
+      value={language}
+      onChange={(event) => onChange(event.target.value as LanguageId)}
+      inputProps={{ 'aria-label': 'Programming language' }}
+      renderValue={(value) => {
+        const id = value as LanguageId;
+        return LANGUAGES.find((item) => item.id === id)?.label ?? id;
+      }}
+      MenuProps={{ PaperProps: { sx: LANGUAGE_MENU_PAPER_SX } }}
+      sx={SELECT_SX}
+    >
+      {LANGUAGES.map((item) => (
+        <MenuItem key={item.id} value={item.id} sx={LANGUAGE_ITEM_SX}>
+          {item.label}
+        </MenuItem>
+      ))}
+    </Select>
+  );
+}
+
+function AutoChip() {
+  return (
+    <Chip
+      icon={<LockOutlinedIcon />}
+      label="Auto"
+      size="small"
+      variant="outlined"
+      sx={{
+        height: 24,
+        fontSize: 11,
+        color: colors.textSecondary,
+        borderColor: colors.border,
+        '& .MuiChip-icon': { ml: 0.75, mr: -0.25, fontSize: 13, color: 'inherit' },
+      }}
+    />
+  );
+}
+
+interface CodeToolbarProps {
+  language: LanguageId;
+  onLanguageChange(language: LanguageId): void;
+  bookmarked: boolean;
+  onToggleBookmark(): void;
+  onFormat(): void;
+  onReset(): void;
+  onExpand(): void;
+}
+
+type ToolbarActionsProps = Pick<
+  CodeToolbarProps,
+  'bookmarked' | 'onToggleBookmark' | 'onFormat' | 'onReset' | 'onExpand'
+>;
+
+function ToolbarActions(props: ToolbarActionsProps) {
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, flexShrink: 0 }}>
+      <ToolButton title="Format code" onClick={props.onFormat}>
+        <FormatAlignLeftIcon />
+      </ToolButton>
+      <ToolButton title={props.bookmarked ? 'Remove bookmark' : 'Bookmark'} active={props.bookmarked} onClick={props.onToggleBookmark}>
+        {props.bookmarked ? <BookmarkIcon /> : <BookmarkBorderIcon />}
+      </ToolButton>
+      <ToolButton title="Reset code" onClick={props.onReset}>
+        <RestartAltIcon />
+      </ToolButton>
+      <ToolButton title="Expand" onClick={props.onExpand}>
+        <OpenInFullIcon />
+      </ToolButton>
+    </Box>
+  );
+}
+
+const CodeToolbar = memo(function CodeToolbar(props: CodeToolbarProps) {
+  return (
+    <Box
+      sx={{
+        height: 40,
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0.75,
+        px: 1.25,
+        borderBottom: `1px solid ${colors.borderSubtle}`,
+        backgroundColor: colors.panel,
+        overflowX: 'auto',
+        '&::-webkit-scrollbar': { height: 0 },
+      }}
+    >
+      <LanguageSelect language={props.language} onChange={props.onLanguageChange} />
+      <Box sx={{ display: { xs: 'none', sm: 'block' }, flexShrink: 0 }}>
+        <AutoChip />
+      </Box>
+      <Box sx={{ flex: 1 }} />
+      <ToolbarActions {...props} />
+    </Box>
+  );
+});
+
+function EditorRegion({ hostRef }: { hostRef: RefObject<HTMLDivElement | null> }) {
+  return (
+    <Box
+      ref={hostRef}
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        overflow: 'hidden',
+        backgroundColor: colors.editor,
+        '& .cm-editor': { height: '100%' },
+        '& .cm-scroller': { overflow: 'auto' },
+      }}
+    />
+  );
+}
+
+function CodeFooter({
+  running,
+  cursor,
+  lspStatus,
+  lspError,
+}: {
+  running: boolean;
+  cursor: { line: number; col: number };
+  lspStatus: LspStatus;
+  lspError?: string;
+}) {
+  return (
+    <Box
+      sx={{
+        height: 28,
+        flexShrink: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        px: 1.5,
+        borderTop: `1px solid ${colors.borderSubtle}`,
+        backgroundColor: colors.panel,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          fontSize: 11.5,
+          color: colors.textMuted,
+        }}
+      >
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+          {running ? (
+            <CircularProgress size={10} sx={{ color: colors.orange }} />
+          ) : (
+            <CloudDoneOutlinedIcon sx={{ fontSize: 14, color: colors.green }} />
+          )}
+          {running ? 'Saving…' : 'Saved'}
+        </Box>
+        <LspIndicator status={lspStatus} error={lspError} />
+      </Box>
+      <Typography sx={{ fontSize: 11.5, color: colors.textMuted, fontFamily: MONO }}>
+        Ln {cursor.line}, Col {cursor.col}
+      </Typography>
+    </Box>
+  );
+}
+
+function LspIndicator({ status, error }: { status: LspStatus; error?: string }) {
+  if (status === 'idle') return null;
+  const color =
+    status === 'ready' ? colors.green : status === 'error' ? colors.hard : colors.textMuted;
+  const label =
+    status === 'ready'
+      ? 'LSP'
+      : status === 'error'
+        ? 'LSP error'
+        : error
+          ? 'LSP retrying'
+          : 'LSP…';
+  const indicator = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color }}>
+      {status === 'connecting' ? (
+        <CircularProgress size={9} sx={{ color }} />
+      ) : (
+        <Box sx={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: color }} />
+      )}
+      {label}
+    </Box>
+  );
+  return error ? <Tooltip title={error}>{indicator}</Tooltip> : indicator;
+}
+
+function CodePanel(props: CodePanelProps) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const lspCompartment = useMemo(() => new Compartment(), []);
+  const lspClientRef = useRef<LanguageClient | null>(null);
+  const codeRef = useRef(props.code);
+  codeRef.current = props.code;
+  const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(rootRef);
+  const breakpoints = useAppStore((state) => breakpointsFor(state.breakpoints, props.language));
+  const toggleBreakpoint = useAppStore((state) => state.toggleBreakpoint);
+  const pausedLine = useAppStore((state) => state.pausedLine);
+  const bookmarked = useAppStore((state) => state.bookmarks.includes(props.problem.id));
+  const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+
+  const editorRef = useCodeEditor(
+    hostRef,
+    props.language,
+    props.problem,
+    props.code,
+    (code, source, doc, editable) => {
+      if (source === 'user') props.onChange(code);
+      // The server sees the whole program, driver included, exactly as the
+      // editor shows it, so its positions need no translation.
+      notifyChange(lspClientRef.current, doc, editable);
+    },
+    props.onCursorChange,
+    breakpoints,
+    (line) => toggleBreakpoint(props.language, line),
+    pausedLine,
+    [lspCompartment.of([])],
+  );
+  const currentDocument = useCallback(
+    () => editorRef.current?.state.doc.toString() ?? '',
+    [editorRef],
+  );
+  const lsp = useLanguageServer(
+    props.language,
+    editorRef,
+    currentDocument,
+    lspCompartment,
+    lspClientRef,
+  );
+
+  /**
+   * Formats the whole user buffer, including the signature line, and pushes it
+   * through the store so the editor's external-change path applies it.
+   */
+  const formatCode = useCallback(() => {
+    const formatted = formatUserCode(props.language, codeRef.current);
+    if (formatted !== codeRef.current) props.onChange(formatted);
+  }, [props.language, props.onChange]);
+
+  return (
+    <Box ref={rootRef} sx={ROOT_SX}>
+      <CodePanelHeader isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} />
+      <CodeToolbar
+        language={props.language}
+        onLanguageChange={props.onLanguageChange}
+        bookmarked={bookmarked}
+        onToggleBookmark={() => toggleBookmark(props.problem.id)}
+        onFormat={formatCode}
+        onReset={props.onReset}
+        onExpand={toggleFullscreen}
+      />
+      <EditorRegion hostRef={hostRef} />
+      <CodeFooter
+        running={props.running}
+        cursor={props.cursor}
+        lspStatus={lsp.status}
+        lspError={lsp.error}
+      />
+    </Box>
+  );
+}
+
+export default memo(CodePanel);

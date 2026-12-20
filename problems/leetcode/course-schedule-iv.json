@@ -1,0 +1,156 @@
+{
+ "id": 1462,
+ "slug": "course-schedule-iv",
+ "title": "Course Schedule IV",
+ "group": "leetcode",
+ "companies": [
+  "Uber",
+  "TikTok",
+  "Amazon",
+  "Meta",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "There are a total of `numCourses` courses you have to take, labeled from `0` to `numCourses - 1`. You are given an array `prerequisites` where `prerequisites[i] = [a_i, b_i]` indicates that you **must** take course `a_i` first if you want to take course `b_i`.\n\n- For example, the pair `[0, 1]` indicates that you have to take course `0` before you can take course `1`.\n\nPrerequisites can also be **indirect**. If course `a` is a prerequisite of course `b`, and course `b` is a prerequisite of course `c`, then course `a` is a prerequisite of course `c`.\n\nYou are also given an array `queries` where `queries[j] = [u_j, v_j]`. For the `j^th` query, you should answer whether course `u_j` is a prerequisite of course `v_j` or not.\n\nReturn *a boolean array*`answer`*, where*`answer[j]`*is the answer to the*`j^th`*query.*\n\n![](https://assets.leetcode.com/uploads/2021/05/01/courses4-1-graph.jpg) ![](https://assets.leetcode.com/uploads/2021/05/01/courses4-3-graph.jpg)\n\n**Constraints:**\n\n- `2 <= numCourses <= 100`\n- `0 <= prerequisites.length <= (numCourses * (numCourses - 1) / 2)`\n- `prerequisites[i].length == 2`\n- `0 <= a_i, b_i <= numCourses - 1`\n- `a_i != b_i`\n- All the pairs `[a_i, b_i]` are **unique**.\n- The prerequisites graph has no cycles.\n- `1 <= queries.length <= 10^4`\n- `0 <= u_i, v_i <= numCourses - 1`\n- `u_i != v_i`",
+ "examples": [
+  {
+   "input": "numCourses = 2, prerequisites = [[1,0]], queries = [[0,1],[1,0]]",
+   "output": "[false,true]",
+   "explanation": "The pair [1, 0] indicates that you have to take course 1 before you can take course 0. Course 0 is not a prerequisite of course 1, but the opposite is true."
+  },
+  {
+   "input": "numCourses = 2, prerequisites = [], queries = [[1,0],[0,1]]",
+   "output": "[false,false]",
+   "explanation": "There are no prerequisites, and each course is independent."
+  },
+  {
+   "input": "numCourses = 3, prerequisites = [[1,2],[1,0],[2,0]], queries = [[1,0],[1,2]]",
+   "output": "[true,true]"
+  }
+ ],
+ "functionName": "checkIfPrerequisite",
+ "params": [
+  {
+   "name": "numCourses",
+   "type": "int"
+  },
+  {
+   "name": "prerequisites",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "queries",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[bool]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "numCourses": "2",
+    "prerequisites": "[[1,0]]",
+    "queries": "[[0,1],[1,0]]"
+   },
+   "expected": "[false, true]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "numCourses": "2",
+    "prerequisites": "[]",
+    "queries": "[[1,0],[0,1]]"
+   },
+   "expected": "[false, false]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "numCourses": "3",
+    "prerequisites": "[[1,2],[1,0],[2,0]]",
+    "queries": "[[1,0],[1,2]]"
+   },
+   "expected": "[true, true]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "numCourses": "75",
+    "queries": "[[-48,30]]",
+    "prerequisites": "[[13,63],[36,41],[25,34],[24,35]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "numCourses": "100",
+    "queries": "[[-100,-99]]",
+    "prerequisites": "[[0,99]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "numCourses": "96",
+    "queries": "[[-70,76]]",
+    "prerequisites": "[[17,27],[4,45]]"
+   },
+   "expected": "[false]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "numCourses": "100",
+    "queries": "[[-100,-99]]",
+    "prerequisites": "[[0,1]]"
+   },
+   "expected": "[true]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "numCourses": "93",
+    "queries": "[[13,54],[-60,87],[59,87],[55,74]]",
+    "prerequisites": "[[58,75],[16,20],[52,78]]"
+   },
+   "expected": "[false, false, false, false]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def check_if_prerequisite(\n        self, n: int, prerequisites: list[list[int]], queries: list[list[int]]\n    ) -> list[bool]:\n        f = [[False] * n for _ in range(n)]\n        for a, b in prerequisites:\n            f[a][b] = True\n        for k in range(n):\n            for i in range(n):\n                for j in range(n):\n                    if f[i][k] and f[k][j]:\n                        f[i][j] = True\n        return [f[a][b] for a, b in queries]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def check_if_prerequisite(\n        self, n: int, prerequisites: list[list[int]], queries: list[list[int]]\n    ) -> list[bool]:\n        f = [[False] * n for _ in range(n)]\n        for a, b in prerequisites:\n            f[a][b] = True\n        for k in range(n):\n            for i in range(n):\n                for j in range(n):\n                    if f[i][k] and f[k][j]:\n                        f[i][j] = True\n        return [f[a][b] for a, b in queries]"
+  },
+  "ruby": {
+   "solution": "def check_if_prerequisite(numCourses, prerequisites, queries)\n  n = numCourses\n  f = Array.new(n) { Array.new(n, false) }\n\n  prerequisites.each do |a, b|\n    f[a][b] = true\n  end\n\n  (0...n).each do |k|\n    (0...n).each do |i|\n      (0...n).each do |j|\n        f[i][j] = true if f[i][k] && f[k][j]\n      end\n    end\n  end\n\n  queries.map { |a, b| f[a][b] }\nend"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Graph",
+  "Topological Sort"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/course-schedule-iv",
+ "premium": false,
+ "constraints": [
+  "2 <= numCourses <= 100",
+  "0 <= prerequisites.length <= (numCourses * (numCourses - 1) / 2)",
+  "prerequisites[i].length == 2",
+  "0 <= a_i, b_i <= numCourses - 1",
+  "a_i != b_i",
+  "All the pairs [a_i, b_i] are **unique**.",
+  "The prerequisites graph has no cycles.",
+  "1 <= queries.length <= 10^4",
+  "0 <= u_i, v_i <= numCourses - 1",
+  "u_i != v_i"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

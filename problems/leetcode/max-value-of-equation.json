@@ -1,0 +1,1261 @@
+{
+ "id": 1499,
+ "slug": "max-value-of-equation",
+ "title": "Max Value of Equation",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given an array `points` containing the coordinates of points on a 2D plane, sorted by the x-values, where `points[i] = [x_i, y_i]` such that `x_i < x_j` for all `1 <= i < j <= points.length`. You are also given an integer `k`.\n\nReturn *the maximum value of the equation*`y_i + y_j + |x_i - x_j|` where `|x_i - x_j| <= k` and `1 <= i < j <= points.length`.\n\nIt is guaranteed that there exists at least one pair of points that satisfy the constraint `|x_i - x_j| <= k`.\n\n**Constraints:**\n\n- `2 <= points.length <= 10^5`\n- `points[i].length == 2`\n- `-10^8 <= x_i, y_i <= 10^8`\n- `0 <= k <= 2 * 10^8`\n- `x_i < x_j` for all `1 <= i < j <= points.length`\n- `x_i` form a strictly increasing sequence.",
+ "examples": [
+  {
+   "input": "points = [[1,3],[2,0],[5,10],[6,-10]], k = 1",
+   "output": "4",
+   "explanation": "The first two points satisfy the condition |xi - xj| <= 1 and if we calculate the equation we get 3 + 0 + |1 - 2| = 4. Third and fourth points also satisfy the condition and give a value of 10 + -10 + |5 - 6| = 1. No other pairs satisfy the condition, so we return the max of 4 and 1."
+  },
+  {
+   "input": "points = [[0,0],[3,0],[9,2]], k = 3",
+   "output": "3",
+   "explanation": "Only the first two points have an absolute difference of 3 or less in the x-values, and give the value of 0 + 0 + |0 - 3| = 3."
+  }
+ ],
+ "functionName": "findMaxValueOfEquation",
+ "params": [
+  {
+   "name": "points",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "points": "[[1,3],[2,0],[5,10],[6,-10]]",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "points": "[[0,0],[3,0],[9,2]]",
+    "k": "3"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "points": "[[3,3],[72,-81],[3,-54]]",
+    "k": "73030"
+   },
+   "expected": "-9"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "points": "[[-1,36],[58,-38],[-1,57]]",
+    "k": "273093"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "points": "[[-5,30],[84,96],[91,52],[-97,79]]",
+    "k": "639834"
+   },
+   "expected": "215"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "points": "[[87,3],[-46,-86]]",
+    "k": "260317"
+   },
+   "expected": "-216"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "points": "[[65,85],[-43,70],[-80,-90]]",
+    "k": "594569"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "points": "[[86,-39],[1,45],[68,10]]",
+    "k": "724121"
+   },
+   "expected": "122"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "points": "[[81,40],[-55,39]]",
+    "k": "645332"
+   },
+   "expected": "-57"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "points": "[[97,-39],[-19,-77]]",
+    "k": "575996"
+   },
+   "expected": "-232"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "points": "[[24,-43],[60,-99],[25,-48],[-13,-86]]",
+    "k": "530739"
+   },
+   "expected": "-90"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "points": "[[-67,-79],[-77,-35],[53,30],[50,-52]]",
+    "k": "138859"
+   },
+   "expected": "125"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "points": "[[17,-75],[-32,-79],[-4,-51]]",
+    "k": "559707"
+   },
+   "expected": "-102"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "points": "[[57,37],[-57,-12],[34,-74]]",
+    "k": "746204"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "points": "[[54,-79],[-100,-62]]",
+    "k": "503149"
+   },
+   "expected": "-295"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "points": "[[-100,100],[-100,100],[100,-100],[-100,100]]",
+    "k": "0"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "points": "[[-31,-64],[67,-34]]",
+    "k": "826396"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "points": "[[33,-85],[99,-35]]",
+    "k": "517981"
+   },
+   "expected": "-54"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "points": "[[35,78],[-49,79],[62,-54],[-5,38]]",
+    "k": "970103"
+   },
+   "expected": "161"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "points": "[[-49,9],[29,17]]",
+    "k": "476511"
+   },
+   "expected": "104"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "points": "[[-86,100],[-39,-47]]",
+    "k": "818781"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "points": "[[88,-6],[-29,40]]",
+    "k": "852368"
+   },
+   "expected": "-83"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "points": "[[-37,-36],[13,-65],[-64,94]]",
+    "k": "167945"
+   },
+   "expected": "31"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "points": "[[-31,-53],[91,-36],[74,30],[-1,-49]]",
+    "k": "575225"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "points": "[[19,17],[68,18]]",
+    "k": "892431"
+   },
+   "expected": "84"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "points": "[[-6,35],[-68,-31]]",
+    "k": "968366"
+   },
+   "expected": "-58"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "points": "[[89,13],[-34,-73]]",
+    "k": "552706"
+   },
+   "expected": "-183"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "points": "[[-100,-100],[-100,-100],[-100,100],[-100,-100]]",
+    "k": "0"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "points": "[[77,-54],[22,88]]",
+    "k": "994919"
+   },
+   "expected": "-21"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "points": "[[-57,-48],[-78,75],[-92,-29]]",
+    "k": "827133"
+   },
+   "expected": "32"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "points": "[[-70,-45],[92,-74],[-85,-82],[-43,11]]",
+    "k": "187572"
+   },
+   "expected": "43"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "points": "[[-57,45],[-43,-67]]",
+    "k": "815000"
+   },
+   "expected": "-8"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "points": "[[83,12],[18,65],[5,-14]]",
+    "k": "405344"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "points": "[[58,-63],[49,-75],[49,50],[-63,-39]]",
+    "k": "32922"
+   },
+   "expected": "-22"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "points": "[[-97,79],[40,-17]]",
+    "k": "760903"
+   },
+   "expected": "199"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "points": "[[-58,79],[29,19],[-15,-15]]",
+    "k": "176348"
+   },
+   "expected": "185"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "points": "[[77,-66],[26,-41],[53,13],[20,3]]",
+    "k": "627009"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "points": "[[-62,-83],[-18,91]]",
+    "k": "478063"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "points": "[[-90,-18],[16,-21]]",
+    "k": "455828"
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "points": "[[25,57],[-50,76]]",
+    "k": "978457"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "points": "[[11,85],[-13,37]]",
+    "k": "143805"
+   },
+   "expected": "98"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "points": "[[-69,4],[-41,25],[-44,11]]",
+    "k": "9470"
+   },
+   "expected": "57"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "points": "[[-58,8],[-88,22],[-70,-38]]",
+    "k": "41394"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "points": "[[-12,-80],[-75,49],[-70,38],[-51,-17]]",
+    "k": "956370"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "points": "[[-97,-15],[-88,-29],[83,77],[-22,53]]",
+    "k": "786340"
+   },
+   "expected": "242"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "points": "[[-52,-14],[-86,-49]]",
+    "k": "916965"
+   },
+   "expected": "-97"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "points": "[[-12,11],[78,-48]]",
+    "k": "977674"
+   },
+   "expected": "53"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "points": "[[-100,100],[-100,-100],[-100,100],[100,-100]]",
+    "k": "0"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "points": "[[84,74],[39,67],[-65,28]]",
+    "k": "971754"
+   },
+   "expected": "96"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "points": "[[-3,-6],[85,4]]",
+    "k": "454886"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "points": "[[-87,-39],[-42,23],[-60,35]]",
+    "k": "642421"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "points": "[[57,-8],[-29,77]]",
+    "k": "983115"
+   },
+   "expected": "-17"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "points": "[[51,40],[33,-83]]",
+    "k": "995362"
+   },
+   "expected": "-61"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "points": "[[5,29],[74,-28]]",
+    "k": "685729"
+   },
+   "expected": "70"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "points": "[[-90,-16],[53,-97],[47,-35]]",
+    "k": "769095"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "points": "[[47,-2],[-37,-6]]",
+    "k": "121568"
+   },
+   "expected": "-92"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "points": "[[-75,-69],[-9,-23],[59,-6]]",
+    "k": "556013"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "points": "[[-42,-3],[-91,-42],[-64,26]]",
+    "k": "922879"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "points": "[[-37,-35],[-12,58],[-38,76],[-90,-97]]",
+    "k": "286859"
+   },
+   "expected": "108"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "points": "[[-25,65],[46,-10],[1,-88]]",
+    "k": "589519"
+   },
+   "expected": "126"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "points": "[[-54,-18],[42,-78],[-7,-73]]",
+    "k": "65024"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "points": "[[94,86],[94,42]]",
+    "k": "411036"
+   },
+   "expected": "128"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "points": "[[20,-58],[84,-50],[-98,-39],[-9,47]]",
+    "k": "276814"
+   },
+   "expected": "97"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "points": "[[-100,-100],[100,100],[-100,100],[100,-100]]",
+    "k": "0"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "points": "[[-54,60],[-43,9]]",
+    "k": "622779"
+   },
+   "expected": "80"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "points": "[[-45,-43],[-43,-89],[89,14]]",
+    "k": "844532"
+   },
+   "expected": "105"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "points": "[[18,96],[-43,-68],[5,3]]",
+    "k": "913398"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "points": "[[-20,76],[88,62],[81,-76]]",
+    "k": "395152"
+   },
+   "expected": "246"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "points": "[[25,54],[92,47],[-45,-79]]",
+    "k": "245348"
+   },
+   "expected": "168"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "points": "[[35,-79],[-39,3]]",
+    "k": "425110"
+   },
+   "expected": "-150"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "points": "[[19,84],[-66,-33]]",
+    "k": "739003"
+   },
+   "expected": "-34"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "points": "[[-90,-51],[-46,76]]",
+    "k": "453289"
+   },
+   "expected": "69"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "points": "[[-91,42],[44,41],[14,-64]]",
+    "k": "465340"
+   },
+   "expected": "218"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "points": "[[49,-87],[46,-55],[54,-78],[-7,22]]",
+    "k": "275952"
+   },
+   "expected": "-86"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "points": "[[67,68],[-58,8],[-25,51]]",
+    "k": "811487"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "points": "[[88,-36],[91,22],[83,13]]",
+    "k": "186234"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "points": "[[-98,-40],[-41,0],[-31,66]]",
+    "k": "145395"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "points": "[[-86,-29],[26,85]]",
+    "k": "842244"
+   },
+   "expected": "168"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "points": "[[51,-26],[56,61],[-57,-3]]",
+    "k": "568022"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "points": "[[54,29],[9,49],[-14,-59],[34,-94]]",
+    "k": "801680"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "points": "[[-84,-94],[-56,-3],[-39,-28]]",
+    "k": "661758"
+   },
+   "expected": "-14"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "points": "[[64,41],[-90,-91],[-31,-67]]",
+    "k": "8275"
+   },
+   "expected": "-99"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "points": "[[-41,-36],[-81,-33],[-8,66]]",
+    "k": "695307"
+   },
+   "expected": "106"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "points": "[[-11,-34],[27,-4]]",
+    "k": "278789"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "points": "[[-58,-11],[-52,-32]]",
+    "k": "895223"
+   },
+   "expected": "-37"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "points": "[[87,-16],[-83,24],[-19,62]]",
+    "k": "436610"
+   },
+   "expected": "150"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "points": "[[-29,91],[-69,-4]]",
+    "k": "193333"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "points": "[[15,55],[78,-79],[-71,-50]]",
+    "k": "52834"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "points": "[[20,83],[61,-47]]",
+    "k": "199156"
+   },
+   "expected": "77"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "points": "[[8,74],[-78,79],[89,-12]]",
+    "k": "468050"
+   },
+   "expected": "234"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "points": "[[-86,-67],[69,14],[78,42]]",
+    "k": "151109"
+   },
+   "expected": "139"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "points": "[[100,-100],[100,100],[-100,-100],[100,100]]",
+    "k": "1000000"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "points": "[[94,47],[-100,-54],[79,-85],[-9,-71]]",
+    "k": "211989"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "points": "[[-88,98],[30,-32],[-51,-51]]",
+    "k": "25539"
+   },
+   "expected": "184"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "points": "[[-10,-70],[73,87],[-83,-28]]",
+    "k": "332730"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "points": "[[43,59],[98,62]]",
+    "k": "822534"
+   },
+   "expected": "176"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "points": "[[-5,-82],[-12,58]]",
+    "k": "697955"
+   },
+   "expected": "-31"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "points": "[[3,-95],[49,93]]",
+    "k": "620597"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "points": "[[49,20],[7,-16]]",
+    "k": "6649"
+   },
+   "expected": "-38"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "points": "[[-2,-92],[-77,-49],[-2,-30]]",
+    "k": "250810"
+   },
+   "expected": "-4"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "points": "[[42,-49],[48,-16],[41,30]]",
+    "k": "851751"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "points": "[[88,-70],[67,37],[-24,48],[-39,-70]]",
+    "k": "371957"
+   },
+   "expected": "-6"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "points": "[[-43,71],[66,-18],[-46,97]]",
+    "k": "137512"
+   },
+   "expected": "165"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "points": "[[-93,0],[-69,-73]]",
+    "k": "27464"
+   },
+   "expected": "-49"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "points": "[[-89,-46],[-80,-25],[-39,44]]",
+    "k": "976321"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "points": "[[48,-9],[42,-61]]",
+    "k": "713774"
+   },
+   "expected": "-76"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "points": "[[-28,-18],[-59,-65],[73,-72]]",
+    "k": "611070"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "points": "[[56,80],[13,53],[64,-43]]",
+    "k": "427364"
+   },
+   "expected": "90"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "points": "[[21,-55],[-67,-72],[20,-40],[85,92]]",
+    "k": "152390"
+   },
+   "expected": "172"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "points": "[[29,-8],[-70,-44],[45,30],[-37,66]]",
+    "k": "669923"
+   },
+   "expected": "101"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "points": "[[28,84],[60,79],[81,-14]]",
+    "k": "742800"
+   },
+   "expected": "195"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "points": "[[-80,49],[-18,22],[62,-28]]",
+    "k": "691085"
+   },
+   "expected": "163"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "points": "[[-38,-75],[-66,63],[32,-6],[-42,18]]",
+    "k": "397799"
+   },
+   "expected": "155"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "points": "[[100,100],[100,100],[100,-100],[-100,-100]]",
+    "k": "0"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "points": "[[-38,55],[12,97],[-23,-92],[58,99]]",
+    "k": "502768"
+   },
+   "expected": "250"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "points": "[[22,67],[18,20],[71,74],[-66,-22]]",
+    "k": "29482"
+   },
+   "expected": "190"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "points": "[[37,-19],[0,-25],[65,49],[-65,72]]",
+    "k": "638544"
+   },
+   "expected": "89"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "points": "[[-77,-25],[62,3],[12,46]]",
+    "k": "127499"
+   },
+   "expected": "117"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "points": "[[-96,48],[82,-64],[-66,45]]",
+    "k": "826200"
+   },
+   "expected": "162"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "points": "[[12,5],[4,88],[-28,-24],[42,-86]]",
+    "k": "952879"
+   },
+   "expected": "85"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "points": "[[36,55],[78,-3],[54,-15],[-66,99]]",
+    "k": "422734"
+   },
+   "expected": "94"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "points": "[[33,-78],[-94,-96],[-26,65],[-1,-3]]",
+    "k": "533392"
+   },
+   "expected": "87"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "points": "[[12,-26],[59,73],[52,62],[-88,-27]]",
+    "k": "522120"
+   },
+   "expected": "128"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "points": "[[4,74],[-32,100],[-98,37],[38,38]]",
+    "k": "675547"
+   },
+   "expected": "211"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "points": "[[-65,-40],[-57,-29]]",
+    "k": "231539"
+   },
+   "expected": "-61"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "points": "[[-23,60],[66,-37],[-17,1],[-21,-92]]",
+    "k": "575555"
+   },
+   "expected": "112"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "points": "[[-52,49],[11,95],[16,63],[-52,-87]]",
+    "k": "341266"
+   },
+   "expected": "207"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "points": "[[6,-65],[62,-79],[32,91]]",
+    "k": "367717"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "points": "[[-57,18],[33,-15]]",
+    "k": "583417"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "points": "[[-55,-100],[-66,45],[-64,31],[39,-8]]",
+    "k": "231538"
+   },
+   "expected": "142"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "points": "[[-74,-61],[7,-97],[32,40],[42,15]]",
+    "k": "753751"
+   },
+   "expected": "85"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "points": "[[60,10],[29,-10]]",
+    "k": "493735"
+   },
+   "expected": "-31"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "points": "[[-58,51],[93,-8],[23,99]]",
+    "k": "289228"
+   },
+   "expected": "231"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "points": "[[83,-42],[47,41]]",
+    "k": "131677"
+   },
+   "expected": "-37"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "points": "[[89,32],[-16,-37],[39,-9],[-93,-71]]",
+    "k": "404469"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "points": "[[-69,0],[-100,28]]",
+    "k": "440577"
+   },
+   "expected": "-3"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "points": "[[-95,26],[35,-61]]",
+    "k": "49564"
+   },
+   "expected": "95"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "points": "[[-64,-2],[-11,-63],[6,-81]]",
+    "k": "756688"
+   },
+   "expected": "-12"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "points": "[[64,-72],[-14,4],[-51,93],[-67,86]]",
+    "k": "437987"
+   },
+   "expected": "163"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "points": "[[100,-27],[-1,-3],[-74,-13]]",
+    "k": "378473"
+   },
+   "expected": "-89"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "points": "[[74,12],[-80,-11]]",
+    "k": "658505"
+   },
+   "expected": "-153"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "points": "[[98,-9],[14,49],[-61,19]]",
+    "k": "372371"
+   },
+   "expected": "-7"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "points": "[[-53,-79],[72,-84]]",
+    "k": "729912"
+   },
+   "expected": "-38"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "points": "[[15,-100],[-60,-11],[58,37]]",
+    "k": "489377"
+   },
+   "expected": "144"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "points": "[[50,-24],[17,-81],[-54,82]]",
+    "k": "891087"
+   },
+   "expected": "-46"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "points": "[[-84,71],[17,35],[-59,24]]",
+    "k": "619520"
+   },
+   "expected": "207"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "function findMaxValueOfEquation(points: number[][], k: number): number {\n    let ans = -(1 << 30);\n    const pq = new Heap<[number, number]>((a, b) => b[0] - a[0]);\n    for (const [x, y] of points) {\n        while (pq.size() && x - pq.top()[1] > k) {\n            pq.pop();\n        }\n        if (pq.size()) {\n            ans = Math.max(ans, x + y + pq.top()[0]);\n        }\n        pq.push([y - x, x]);\n    }\n    return ans;\n}\n\ntype Compare<T> = (lhs: T, rhs: T) => number;\n\nclass Heap<T = number> {\n    data: Array<T | null>;\n    lt: (i: number, j: number) => boolean;\n    constructor();\n    constructor(data: T[]);\n    constructor(compare: Compare<T>);\n    constructor(data: T[], compare: Compare<T>);\n    constructor(data: T[] | Compare<T>, compare?: (lhs: T, rhs: T) => number);\n    constructor(\n        data: T[] | Compare<T> = [],\n        compare: Compare<T> = (lhs: T, rhs: T) => (lhs < rhs ? -1 : lhs > rhs ? 1 : 0),\n    ) {\n        if (typeof data === 'function') {\n            compare = data;\n            data = [];\n        }\n        this.data = [null, ...data];\n        this.lt = (i, j) => compare(this.data[i]!, this.data[j]!) < 0;\n        for (let i = this.size(); i > 0; i--) this.heapify(i);\n    }\n\n    size(): number {\n        return this.data.length - 1;\n    }\n\n    push(v: T): void {\n        this.data.push(v);\n        let i = this.size();\n        while (i >> 1 !== 0 && this.lt(i, i >> 1)) this.swap(i, (i >>= 1));\n    }\n\n    pop(): T {\n        this.swap(1, this.size());\n        const top = this.data.pop();\n        this.heapify(1);\n        return top!;\n    }\n\n    top(): T {\n        return this.data[1]!;\n    }\n    heapify(i: number): void {\n        while (true) {\n            let min = i;\n            const [l, r, n] = [i * 2, i * 2 + 1, this.data.length];\n            if (l < n && this.lt(l, min)) min = l;\n            if (r < n && this.lt(r, min)) min = r;\n            if (min !== i) {\n                this.swap(i, min);\n                i = min;\n            } else break;\n        }\n    }\n\n    clear(): void {\n        this.data = [null];\n    }\n\n    private swap(i: number, j: number): void {\n        const d = this.data;\n        [d[i], d[j]] = [d[j], d[i]];\n    }\n}"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int findMaxValueOfEquation(int[][] points, int k) {\n        int ans = -(1 << 30);\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]);\n        for (var p : points) {\n            int x = p[0], y = p[1];\n            while (!pq.isEmpty() && x - pq.peek()[1] > k) {\n                pq.poll();\n            }\n            if (!pq.isEmpty()) {\n                ans = Math.max(ans, x + y + pq.peek()[0]);\n            }\n            pq.offer(new int[] {y - x, x});\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int findMaxValueOfEquation(vector<vector<int>>& points, int k) {\n        int ans = -(1 << 30);\n        priority_queue<pair<int, int>> pq;\n        for (auto& p : points) {\n            int x = p[0], y = p[1];\n            while (pq.size() && x - pq.top().second > k) {\n                pq.pop();\n            }\n            if (pq.size()) {\n                ans = max(ans, x + y + pq.top().first);\n            }\n            pq.emplace(y - x, x);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func findMaxValueOfEquation(points [][]int, k int) int {\n\tans := -(1 << 30)\n\thp := hp{}\n\tfor _, p := range points {\n\t\tx, y := p[0], p[1]\n\t\tfor hp.Len() > 0 && x-hp[0].x > k {\n\t\t\theap.Pop(&hp)\n\t\t}\n\t\tif hp.Len() > 0 {\n\t\t\tans = max(ans, x+y+hp[0].v)\n\t\t}\n\t\theap.Push(&hp, pair{y - x, x})\n\t}\n\treturn ans\n}\n\ntype pair struct{ v, x int }\n\ntype hp []pair\n\nfunc (h hp) Len() int { return len(h) }\nfunc (h hp) Less(i, j int) bool {\n\ta, b := h[i], h[j]\n\treturn a.v > b.v\n}\nfunc (h hp) Swap(i, j int) { h[i], h[j] = h[j], h[i] }\nfunc (h *hp) Push(v any)   { *h = append(*h, v.(pair)) }\nfunc (h *hp) Pop() any     { a := *h; v := a[len(a)-1]; *h = a[:len(a)-1]; return v }"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn find_max_value_of_equation(points: Vec<Vec<i32>>, k: i32) -> i32 {\n        let mut ans: i64 = i64::MIN;\n        let mut pq: BinaryHeap<(Reverse<i64>, i64)> = BinaryHeap::new();\n\n        for p in points.iter() {\n            let x = p[0] as i64;\n            let y = p[1] as i64;\n\n            while let Some(&(Reverse(_), px)) = pq.peek() {\n                if x - px > k as i64 {\n                    pq.pop();\n                } else {\n                    break;\n                }\n            }\n\n            if let Some(&(Reverse(best), _)) = pq.peek() {\n                ans = ans.max(x + y - best);\n            }\n\n            pq.push((Reverse(x - y), x));\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def find_max_value_of_equation(self, points: list[list[int]], k: int) -> int:\n        ans = -inf\n        pq = []\n        for x, y in points:\n            while pq and x - pq[0][1] > k:\n                heappop(pq)\n            if pq:\n                ans = max(ans, x + y - pq[0][0])\n            heappush(pq, (x - y, x))\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def find_max_value_of_equation(self, points: list[list[int]], k: int) -> int:\n        ans = -inf\n        pq = []\n        for x, y in points:\n            while pq and x - pq[0][1] > k:\n                heappop(pq)\n            if pq:\n                ans = max(ans, x + y - pq[0][0])\n            heappush(pq, (x - y, x))\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction findMaxValueOfEquation($points, $k) {\n    $ans = -PHP_INT_MAX;\n    $heap = [];\n\n    foreach ($points as $p) {\n        $x = $p[0];\n        $y = $p[1];\n\n        while (!empty($heap) && $x - $heap[0][1] > $k) {\n            array_shift($heap);\n        }\n\n        if (!empty($heap)) {\n            $ans = max($ans, $x + $y + $heap[0][0]);\n        }\n\n        $value = $y - $x;\n        $heap[] = [$value, $x];\n        usort($heap, function ($a, $b) {\n            if ($a[0] === $b[0]) {\n                return $b[1] <=> $a[1];\n            }\n            return $b[0] <=> $a[0];\n        });\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def find_max_value_of_equation(points, k)\n  ans = -(1 << 60)\n  pq = []\n\n  points.each do |p|\n    x = p[0]\n    y = p[1]\n\n    while !pq.empty? && x - pq[0][1] > k\n      pq.shift\n    end\n\n    if !pq.empty?\n      ans = [ans, x + y + pq[0][0]].max\n    end\n\n    value = y - x\n    index = pq.length\n    pq << [value, x]\n\n    while index > 0\n      parent = (index - 1) / 2\n      break if pq[parent][0] >= pq[index][0]\n      pq[parent], pq[index] = pq[index], pq[parent]\n      index = parent\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function findMaxValueOfEquation(points, k) {\n    let ans = -(1 << 30);\n    const pq = new Heap((a, b) => b[0] - a[0]);\n    for (const [x, y] of points) {\n        while (pq.size() && x - pq.top()[1] > k) {\n            pq.pop();\n        }\n        if (pq.size()) {\n            ans = Math.max(ans, x + y + pq.top()[0]);\n        }\n        pq.push([y - x, x]);\n    }\n    return ans;\n}\nclass Heap {\n    constructor(data = [], compare = (lhs, rhs) => (lhs < rhs ? -1 : lhs > rhs ? 1 : 0)) {\n        if (typeof data === 'function') {\n            compare = data;\n            data = [];\n        }\n        this.data = [null, ...data];\n        this.lt = (i, j) => compare(this.data[i], this.data[j]) < 0;\n        for (let i = this.size(); i > 0; i--)\n            this.heapify(i);\n    }\n    size() {\n        return this.data.length - 1;\n    }\n    push(v) {\n        this.data.push(v);\n        let i = this.size();\n        while (i >> 1 !== 0 && this.lt(i, i >> 1))\n            this.swap(i, (i >>= 1));\n    }\n    pop() {\n        this.swap(1, this.size());\n        const top = this.data.pop();\n        this.heapify(1);\n        return top;\n    }\n    top() {\n        return this.data[1];\n    }\n    heapify(i) {\n        while (true) {\n            let min = i;\n            const [l, r, n] = [i * 2, i * 2 + 1, this.data.length];\n            if (l < n && this.lt(l, min))\n                min = l;\n            if (r < n && this.lt(r, min))\n                min = r;\n            if (min !== i) {\n                this.swap(i, min);\n                i = min;\n            }\n            else\n                break;\n        }\n    }\n    clear() {\n        this.data = [null];\n    }\n    swap(i, j) {\n        const d = this.data;\n        [d[i], d[j]] = [d[j], d[i]];\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun findMaxValueOfEquation(points: List<List<Int>>, k: Int): Int {\n        var ans = Int.MIN_VALUE\n        val pq = ArrayDeque<Pair<Int, Int>>()\n        for (p in points) {\n            val x = p[0]\n            val y = p[1]\n            while (pq.isNotEmpty() && x - pq.first().second > k) {\n                pq.removeFirst()\n            }\n            if (pq.isNotEmpty()) {\n                ans = maxOf(ans, x + y + pq.first().first)\n            }\n            val item = Pair(y - x, x)\n            while (pq.isNotEmpty() && pq.last().first <= item.first) {\n                pq.removeLast()\n            }\n            pq.addLast(item)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Queue",
+  "Array",
+  "Sliding Window",
+  "Monotonic Queue",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/max-value-of-equation",
+ "premium": false,
+ "constraints": [
+  "2 <= points.length <= 10^5",
+  "points[i].length == 2",
+  "-10^8 <= x_i, y_i <= 10^8",
+  "0 <= k <= 2 * 10^8",
+  "x_i < x_j for all 1 <= i < j <= points.length",
+  "x_i form a strictly increasing sequence."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

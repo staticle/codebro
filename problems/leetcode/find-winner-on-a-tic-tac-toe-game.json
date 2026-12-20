@@ -1,0 +1,122 @@
+{
+ "id": 1275,
+ "slug": "find-winner-on-a-tic-tac-toe-game",
+ "title": "Find Winner on a Tic Tac Toe Game",
+ "group": "leetcode",
+ "companies": [
+  "Zoho",
+  "Meta",
+  "Bloomberg",
+  "Microsoft",
+  "Apple",
+  "Amazon",
+  "Google"
+ ],
+ "difficulty": "Easy",
+ "description": "**Tic-tac-toe** is played by two players `A` and `B` on a `3 x 3` grid. The rules of Tic-Tac-Toe are:\n\n- Players take turns placing characters into empty squares `' '`.\n- The first player `A` always places `'X'` characters, while the second player `B` always places `'O'` characters.\n- `'X'` and `'O'` characters are always placed into empty squares, never on filled ones.\n- The game ends when there are **three** of the same (non-empty) character filling any row, column, or diagonal.\n- The game also ends if all squares are non-empty.\n- No more moves can be played if the game is over.\n\nGiven a 2D integer array `moves` where `moves[i] = [row_i, col_i]` indicates that the `i^th` move will be played on `grid[row_i][col_i]`. return *the winner of the game if it exists* (`A` or `B`). In case the game ends in a draw return `\"Draw\"`. If there are still movements to play return `\"Pending\"`.\n\nYou can assume that `moves` is valid (i.e., it follows the rules of **Tic-Tac-Toe**), the grid is initially empty, and `A` will play first.\n\n![](https://assets.leetcode.com/uploads/2021/09/22/xo1-grid.jpg) ![](https://assets.leetcode.com/uploads/2021/09/22/xo2-grid.jpg) ![](https://assets.leetcode.com/uploads/2021/09/22/xo3-grid.jpg)\n\n**Constraints:**\n\n- `1 <= moves.length <= 9`\n- `moves[i].length == 2`\n- `0 <= row_i, col_i <= 2`\n- There are no repeated elements on `moves`.\n- `moves` follow the rules of tic tac toe.",
+ "examples": [
+  {
+   "input": "moves = [[0,0],[2,0],[1,1],[2,1],[2,2]]",
+   "output": "\"A\"",
+   "explanation": "A wins, they always play first."
+  },
+  {
+   "input": "moves = [[0,0],[1,1],[0,1],[0,2],[1,0],[2,0]]",
+   "output": "\"B\"",
+   "explanation": "B wins."
+  },
+  {
+   "input": "moves = [[0,0],[1,1],[2,0],[1,0],[1,2],[2,1],[0,1],[0,2],[2,2]]",
+   "output": "\"Draw\"",
+   "explanation": "The game ends in a draw since there are no moves to make."
+  }
+ ],
+ "functionName": "tictactoe",
+ "params": [
+  {
+   "name": "moves",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "moves": "[[0,0],[2,0],[1,1],[2,1],[2,2]]"
+   },
+   "expected": "\"A\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "moves": "[[0,0],[1,1],[0,1],[0,2],[1,0],[2,0]]"
+   },
+   "expected": "\"B\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "moves": "[[0,0],[1,1],[2,0],[1,0],[1,2],[2,1],[0,1],[0,2],[2,2]]"
+   },
+   "expected": "\"Draw\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def tictactoe(self, moves: list[list[int]]) -> str:\n        n = len(moves)\n        cnt = [0] * 8\n        for k in range(n - 1, -1, -2):\n            i, j = moves[k]\n            cnt[i] += 1\n            cnt[j + 3] += 1\n            if i == j:\n                cnt[6] += 1\n            if i + j == 2:\n                cnt[7] += 1\n            if any(v == 3 for v in cnt):\n                return \"B\" if k & 1 else \"A\"\n        return \"Draw\" if n == 9 else \"Pending\""
+  },
+  "python": {
+   "solution": "class Solution:\n    def tictactoe(self, moves: list[list[int]]) -> str:\n        n = len(moves)\n        cnt = [0] * 8\n        for k in range(n - 1, -1, -2):\n            i, j = moves[k]\n            cnt[i] += 1\n            cnt[j + 3] += 1\n            if i == j:\n                cnt[6] += 1\n            if i + j == 2:\n                cnt[7] += 1\n            if any(v == 3 for v in cnt):\n                return \"B\" if k & 1 else \"A\"\n        return \"Draw\" if n == 9 else \"Pending\""
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string tictactoe(vector<vector<int>>& moves) {\n        int n = moves.size();\n        int cnt[8]{};\n        for (int k = n - 1; k >= 0; k -= 2) {\n            int i = moves[k][0], j = moves[k][1];\n            cnt[i]++;\n            cnt[j + 3]++;\n            if (i == j) {\n                cnt[6]++;\n            }\n            if (i + j == 2) {\n                cnt[7]++;\n            }\n            if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n                return k % 2 == 0 ? \"A\" : \"B\";\n            }\n        }\n        return n == 9 ? \"Draw\" : \"Pending\";\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function tictactoe(moves: number[][]): string {\n    const n = moves.length;\n    const cnt = new Array(8).fill(0);\n    for (let k = n - 1; k >= 0; k -= 2) {\n        const [i, j] = moves[k];\n        cnt[i]++;\n        cnt[j + 3]++;\n        if (i == j) {\n            cnt[6]++;\n        }\n        if (i + j == 2) {\n            cnt[7]++;\n        }\n        if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n            return k % 2 == 0 ? 'A' : 'B';\n        }\n    }\n    return n == 9 ? 'Draw' : 'Pending';\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn tictactoe(moves: Vec<Vec<i32>>) -> String {\n        let n = moves.len();\n        let mut cnt = [0; 8];\n        let mut k = n - 1;\n        while k < n {\n            let i = moves[k][0] as usize;\n            let j = moves[k][1] as usize;\n            cnt[i] += 1;\n            cnt[j + 3] += 1;\n            if i == j {\n                cnt[6] += 1;\n            }\n            if i + j == 2 {\n                cnt[7] += 1;\n            }\n            if cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3 {\n                return if k % 2 == 0 { \"A\" } else { \"B\" }.to_string();\n            }\n            if k < 2 {\n                break;\n            }\n            k -= 2;\n        }\n        if n == 9 { \"Draw\" } else { \"Pending\" }.to_string()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction tictactoe($moves) {\n    $n = count($moves);\n    $cnt = array_fill(0, 8, 0);\n    for ($k = $n - 1; $k >= 0; $k -= 2) {\n        $i = $moves[$k][0];\n        $j = $moves[$k][1];\n        $cnt[$i]++;\n        $cnt[$j + 3]++;\n        if ($i == $j) {\n            $cnt[6]++;\n        }\n        if ($i + $j == 2) {\n            $cnt[7]++;\n        }\n        if ($cnt[$i] == 3 || $cnt[$j + 3] == 3 || $cnt[6] == 3 || $cnt[7] == 3) {\n            return $k % 2 == 0 ? \"A\" : \"B\";\n        }\n    }\n    return $n == 9 ? \"Draw\" : \"Pending\";\n}"
+  },
+  "ruby": {
+   "solution": "def tictactoe(moves)\n  n = moves.length\n  cnt = Array.new(8, 0)\n  k = n - 1\n  while k >= 0\n    i, j = moves[k]\n    cnt[i] += 1\n    cnt[j + 3] += 1\n    if i == j\n      cnt[6] += 1\n    end\n    if i + j == 2\n      cnt[7] += 1\n    end\n    if cnt.any? { |v| v == 3 }\n      return k.odd? ? \"B\" : \"A\"\n    end\n    k -= 2\n  end\n  n == 9 ? \"Draw\" : \"Pending\"\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String tictactoe(int[][] moves) {\n        int n = moves.length;\n        int[] cnt = new int[8];\n        for (int k = n - 1; k >= 0; k -= 2) {\n            int i = moves[k][0], j = moves[k][1];\n            cnt[i]++;\n            cnt[j + 3]++;\n            if (i == j) {\n                cnt[6]++;\n            }\n            if (i + j == 2) {\n                cnt[7]++;\n            }\n            if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n                return k % 2 == 0 ? \"A\" : \"B\";\n            }\n        }\n        return n == 9 ? \"Draw\" : \"Pending\";\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function tictactoe(moves) {\n    const n = moves.length;\n    const cnt = new Array(8).fill(0);\n    for (let k = n - 1; k >= 0; k -= 2) {\n        const [i, j] = moves[k];\n        cnt[i]++;\n        cnt[j + 3]++;\n        if (i == j) {\n            cnt[6]++;\n        }\n        if (i + j == 2) {\n            cnt[7]++;\n        }\n        if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n            return k % 2 == 0 ? 'A' : 'B';\n        }\n    }\n    return n == 9 ? 'Draw' : 'Pending';\n}"
+  },
+  "c": {
+   "solution": "char* tictactoe(int** moves, int movesSize, int* movesColSize) {\n    int cnt[8] = {0};\n    for (int k = movesSize - 1; k >= 0; k -= 2) {\n        int i = moves[k][0];\n        int j = moves[k][1];\n        cnt[i]++;\n        cnt[j + 3]++;\n        if (i == j) {\n            cnt[6]++;\n        }\n        if (i + j == 2) {\n            cnt[7]++;\n        }\n        if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n            return (k % 2 == 0) ? \"A\" : \"B\";\n        }\n    }\n    return (movesSize == 9) ? \"Draw\" : \"Pending\";\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func tictactoe(moves: [[Int]]) -> String {\n        let n = moves.count\n        var cnt = [Int](repeating: 0, count: 8)\n        var k = n - 1\n        while k >= 0 {\n            let i = moves[k][0], j = moves[k][1]\n            cnt[i] += 1\n            cnt[j + 3] += 1\n            if i == j {\n                cnt[6] += 1\n            }\n            if i + j == 2 {\n                cnt[7] += 1\n            }\n            if cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3 {\n                return k % 2 == 0 ? \"A\" : \"B\"\n            }\n            k -= 2\n        }\n        return n == 9 ? \"Draw\" : \"Pending\"\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun tictactoe(moves: List<List<Int>>): String {\n        val n = moves.size\n        val cnt = IntArray(8)\n        var k = n - 1\n        while (k >= 0) {\n            val i = moves[k][0]\n            val j = moves[k][1]\n            cnt[i]++\n            cnt[j + 3]++\n            if (i == j) cnt[6]++\n            if (i + j == 2) cnt[7]++\n            if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n                if (k % 2 == 0) return \"A\" else \"B\"\n            }\n            k -= 2\n        }\n        if (n == 9) return \"Draw\" else \"Pending\"\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "Matrix",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-winner-on-a-tic-tac-toe-game",
+ "premium": false,
+ "constraints": [
+  "1 <= moves.length <= 9",
+  "moves[i].length == 2",
+  "0 <= row_i, col_i <= 2",
+  "There are no repeated elements on moves.",
+  "moves follow the rules of tic tac toe."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

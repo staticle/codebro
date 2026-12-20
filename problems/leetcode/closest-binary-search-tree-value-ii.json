@@ -1,0 +1,1031 @@
+{
+ "id": 272,
+ "slug": "closest-binary-search-tree-value-ii",
+ "title": "Closest Binary Search Tree Value II",
+ "group": "leetcode",
+ "companies": [
+  "LinkedIn",
+  "Uber",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "Given the `root` of a binary search tree, a `target` value, and an integer `k`, return *the*`k`*values in the BST that are closest to the* `target`. You may return the answer in **any order**.\n\nYou are **guaranteed** to have only one unique set of `k` values in the BST that are closest to the `target`.\n\n![](https://assets.leetcode.com/uploads/2021/03/12/closest1-1-tree.jpg)\n\n**Follow up:** Assume that the BST is balanced. Could you solve it in less than `O(n)` runtime (where `n = total nodes`)?\n\n**Constraints:**\n\n- The number of nodes in the tree is `n`.\n- `1 <= k <= n <= 10^4`.\n- `0 <= Node.val <= 10^9`\n- `-10^9 <= target <= 10^9`",
+ "examples": [
+  {
+   "input": "root = [4,2,5,1,3], target = 3.714286, k = 2",
+   "output": "[4,3]"
+  },
+  {
+   "input": "root = [1], target = 0.000000, k = 1",
+   "output": "[1]"
+  }
+ ],
+ "functionName": "closestKValues",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "target",
+   "type": "float"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[1]",
+    "target": "0",
+    "k": "1"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[361319,57508,null,54430,955259,null,null,416579,null,null,308969,null,913852,null,113216]",
+    "target": "996834.19",
+    "k": "100"
+   },
+   "expected": "[54430,57508,416579,308969,913852,113216,955259,361319]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "root": "[179089,36881,881681,null,null,272081,null,null,252707]",
+    "target": "387889.65",
+    "k": "17"
+   },
+   "expected": "[36881,179089,272081,252707,881681]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "root": "[67256]",
+    "target": "-94862.04",
+    "k": "81"
+   },
+   "expected": "[67256]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "root": "[72131,582657,199934,null,null,925221,null,null,800420,null,64378]",
+    "target": "-127745.88",
+    "k": "93"
+   },
+   "expected": "[582657,72131,925221,800420,64378,199934]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "root": "[426907]",
+    "target": "-708461.65",
+    "k": "68"
+   },
+   "expected": "[426907]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "root": "[366669,331740,null,null,354833,804219,346501,null,55615,null,null,782569,null,null,69164]",
+    "target": "790888.75",
+    "k": "100"
+   },
+   "expected": "[331740,804219,782569,69164,55615,354833,346501,366669]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "root": "[16349,57388,778641,null,null,433227,136714,null,null,969319,null,null,942295]",
+    "target": "465143.37",
+    "k": "61"
+   },
+   "expected": "[57388,16349,433227,778641,969319,942295,136714]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "root": "[311980,17216,976998,null,null,490816,98268,null,null,928968,null,null,227066,null,201003]",
+    "target": "-192236.73",
+    "k": "9"
+   },
+   "expected": "[17216,311980,490816,976998,928968,227066,201003,98268]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "root": "[396312,834403,null,null,866976,120205,null,null,207769,null,507106]",
+    "target": "425439.49",
+    "k": "53"
+   },
+   "expected": "[834403,120205,207769,507106,866976,396312]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "root": "[656514,null,505415]",
+    "target": "680264.49",
+    "k": "6"
+   },
+   "expected": "[656514,505415]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "root": "[800933]",
+    "target": "-781689.12",
+    "k": "100"
+   },
+   "expected": "[800933]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "root": "[972952,743900,285120,null,540628,null,null,269266,null,null,699601,668281,null,null,342312]",
+    "target": "80238.2",
+    "k": "73"
+   },
+   "expected": "[743900,269266,668281,342312,699601,540628,972952,285120]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "root": "[768319]",
+    "target": "575839.46",
+    "k": "36"
+   },
+   "expected": "[768319]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "root": "[389681,481120,877338,null,365664,null,null,701887,null,null,519638]",
+    "target": "-109501.44",
+    "k": "32"
+   },
+   "expected": "[481120,701887,519638,365664,389681,877338]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "root": "[759866,null,240193]",
+    "target": "-558986.96",
+    "k": "27"
+   },
+   "expected": "[759866,240193]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "root": "[83270,null,888947,574394,null,null,729434,848440,null,null,658094,null,889400,null,617130]",
+    "target": "-176039.45",
+    "k": "10"
+   },
+   "expected": "[83270,574394,848440,658094,889400,617130,729434,888947]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "root": "[356217,null,463463,null,987093]",
+    "target": "-578458.27",
+    "k": "38"
+   },
+   "expected": "[356217,463463,987093]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "root": "[120383,null,908369]",
+    "target": "-331086.98",
+    "k": "35"
+   },
+   "expected": "[120383,908369]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "root": "[706359]",
+    "target": "-92747.01",
+    "k": "14"
+   },
+   "expected": "[706359]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "root": "[37755,null,715457]",
+    "target": "-16286.31",
+    "k": "34"
+   },
+   "expected": "[37755,715457]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "root": "[660353,null,312139,null,553275,220301,null,null,385094]",
+    "target": "495046.66",
+    "k": "85"
+   },
+   "expected": "[660353,312139,220301,385094,553275]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "root": "[499693,null,52163,null,34555]",
+    "target": "-940474.02",
+    "k": "24"
+   },
+   "expected": "[499693,52163,34555]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "root": "[992741,603790,null,226275,null,497214,null,735270,null,792525,null,null,298826,null,625295]",
+    "target": "-598743.26",
+    "k": "15"
+   },
+   "expected": "[792525,298826,625295,735270,497214,226275,603790,992741]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "root": "[683855]",
+    "target": "553944.48",
+    "k": "54"
+   },
+   "expected": "[683855]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "root": "[378129,854231,null,653235,null,914007,null,314846,null,null,356691]",
+    "target": "-72365.8",
+    "k": "95"
+   },
+   "expected": "[314846,356691,914007,653235,854231,378129]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "root": "[658087]",
+    "target": "-436086.56",
+    "k": "100"
+   },
+   "expected": "[658087]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "root": "[504277,475057,392502,null,null,426899,null,null,228045,84091,null,null,683585]",
+    "target": "239148.19",
+    "k": "46"
+   },
+   "expected": "[475057,504277,426899,84091,683585,228045,392502]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "root": "[775831,null,477482,null,450731]",
+    "target": "-211670.42",
+    "k": "64"
+   },
+   "expected": "[775831,477482,450731]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "root": "[248643,953062,952636,null,852343,null,null,96737,null,null,710529]",
+    "target": "-43796.38",
+    "k": "41"
+   },
+   "expected": "[953062,96737,710529,852343,248643,952636]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "root": "[506113,949804,null,null,625670]",
+    "target": "-531634.24",
+    "k": "83"
+   },
+   "expected": "[949804,625670,506113]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "root": "[332474]",
+    "target": "-221748.28",
+    "k": "19"
+   },
+   "expected": "[332474]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "root": "[82452]",
+    "target": "-40367.34",
+    "k": "66"
+   },
+   "expected": "[82452]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "root": "[299594,212283,null,741971,89534,null,null,37147,41608,null,null,381113,null,null,487634]",
+    "target": "-654101.68",
+    "k": "100"
+   },
+   "expected": "[741971,212283,37147,89534,381113,487634,41608,299594]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "root": "[241681,619150,null,null,759898,null,190020]",
+    "target": "30699.58",
+    "k": "21"
+   },
+   "expected": "[619150,759898,190020,241681]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "root": "[466421,53750,null,null,390693,892743,null,null,740439,null,429946]",
+    "target": "-941607.56",
+    "k": "15"
+   },
+   "expected": "[53750,892743,740439,429946,390693,466421]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "root": "[200941]",
+    "target": "-6102.28",
+    "k": "23"
+   },
+   "expected": "[200941]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "root": "[903184,958094,null,null,393263,350122,null,665775,null,null,290595,null,269862]",
+    "target": "-251340.21",
+    "k": "9"
+   },
+   "expected": "[958094,665775,290595,269862,350122,393263,903184]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "root": "[48786,831154,null,763658,85899,null,351716,null,985998,null,null,845933,null,null,275409]",
+    "target": "743740.1",
+    "k": "100"
+   },
+   "expected": "[763658,351716,831154,85899,845933,275409,985998,48786]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "root": "[595664,null,135838,934877,null,255484,null,null,934010,null,995537,null,272591]",
+    "target": "-519040.39",
+    "k": "47"
+   },
+   "expected": "[595664,255484,934010,995537,272591,934877,135838]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "root": "[583222,631133,null,11183,null,null,31613]",
+    "target": "-688273.47",
+    "k": "66"
+   },
+   "expected": "[11183,31613,631133,583222]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "root": "[423184,560856,null,823990,null,null,386312,null,368476,null,744400,879708,null,null,324289]",
+    "target": "628478.7",
+    "k": "100"
+   },
+   "expected": "[823990,386312,368476,879708,324289,744400,560856,423184]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "root": "[562332]",
+    "target": "247770.37",
+    "k": "68"
+   },
+   "expected": "[562332]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "root": "[338902]",
+    "target": "-175016.53",
+    "k": "9"
+   },
+   "expected": "[338902]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "root": "[48644]",
+    "target": "-571271.7",
+    "k": "97"
+   },
+   "expected": "[48644]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "root": "[841026,null,753808,471016,null,null,703031]",
+    "target": "479130.12",
+    "k": "34"
+   },
+   "expected": "[841026,471016,703031,753808]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "root": "[967748,47689,null,null,943628,null,166906,null,955316,null,142990]",
+    "target": "-674196.76",
+    "k": "6"
+   },
+   "expected": "[47689,943628,166906,955316,142990,967748]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "root": "[140886,644674,null,null,24868,null,882636,353884,null,null,706361,null,954756]",
+    "target": "473141.06",
+    "k": "46"
+   },
+   "expected": "[644674,24868,353884,706361,954756,882636,140886]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "root": "[908450,null,709061,null,94472]",
+    "target": "769212.28",
+    "k": "23"
+   },
+   "expected": "[908450,709061,94472]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "root": "[74900,null,475234]",
+    "target": "-156082.3",
+    "k": "90"
+   },
+   "expected": "[74900,475234]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "root": "[218318]",
+    "target": "563917.35",
+    "k": "100"
+   },
+   "expected": "[218318]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "root": "[13919,575754,null,null,843101]",
+    "target": "676233.44",
+    "k": "48"
+   },
+   "expected": "[575754,843101,13919]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "root": "[812352]",
+    "target": "-188363.5",
+    "k": "43"
+   },
+   "expected": "[812352]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "root": "[750507]",
+    "target": "267871.16",
+    "k": "29"
+   },
+   "expected": "[750507]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "root": "[962940,793664,null,null,892211,null,891688]",
+    "target": "686108.79",
+    "k": "37"
+   },
+   "expected": "[793664,892211,891688,962940]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "root": "[248077,null,900862]",
+    "target": "875699.69",
+    "k": "22"
+   },
+   "expected": "[248077,900862]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "root": "[503818,169462,751606,null,717297,null,null,695362,null,237533,null,904204,null,null,527421]",
+    "target": "44407.7",
+    "k": "77"
+   },
+   "expected": "[169462,904204,527421,237533,695362,717297,503818,751606]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "root": "[166859,784944,null,515459,818003,null,null,168789,null,191008,null,961162,null,null,42679]",
+    "target": "33201.73",
+    "k": "100"
+   },
+   "expected": "[515459,784944,961162,42679,191008,168789,818003,166859]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "root": "[527641,923195,null,710690,null,null,220516]",
+    "target": "811823.73",
+    "k": "3"
+   },
+   "expected": "[710690,220516,923195]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "root": "[723726,830852,null,329519,null,null,503829]",
+    "target": "-343171.34",
+    "k": "24"
+   },
+   "expected": "[329519,503829,830852,723726]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "root": "[568463]",
+    "target": "966576.25",
+    "k": "100"
+   },
+   "expected": "[568463]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "root": "[711015,253245,778773,null,882833,null,353087,null,null,428694,null,null,166395,null,198993]",
+    "target": "-5033.8",
+    "k": "34"
+   },
+   "expected": "[253245,882833,711015,778773,428694,166395,198993,353087]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "root": "[789476,null,575285,null,740496,946782,null,151050,null,null,481146]",
+    "target": "469908.31",
+    "k": "64"
+   },
+   "expected": "[789476,575285,151050,481146,946782,740496]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "root": "[740447,26656,789309,null,186798,null,206768,null,45082,null,null,861745,null,null,387952]",
+    "target": "-440653.88",
+    "k": "34"
+   },
+   "expected": "[26656,186798,861745,387952,45082,740447,789309,206768]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "root": "[445030,804326,null,356071,null,null,57442,null,455465]",
+    "target": "-101259.52",
+    "k": "79"
+   },
+   "expected": "[356071,57442,455465,804326,445030]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "root": "[702475,543400,null,null,335575]",
+    "target": "265875.63",
+    "k": "71"
+   },
+   "expected": "[543400,335575,702475]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "root": "[77847,32578,420774,null,711373,null,null,152342,null,null,107518]",
+    "target": "-743324.7",
+    "k": "72"
+   },
+   "expected": "[32578,152342,107518,711373,77847,420774]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "root": "[59894,null,395299,786757,null,462629,871739,null,null,839114,null,null,960545,null,846937]",
+    "target": "793716.29",
+    "k": "36"
+   },
+   "expected": "[59894,462629,786757,839114,960545,846937,871739,395299]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "root": "[520737,658835,null,null,776574]",
+    "target": "-893534.96",
+    "k": "75"
+   },
+   "expected": "[658835,776574,520737]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "root": "[7393]",
+    "target": "-843194.37",
+    "k": "100"
+   },
+   "expected": "[7393]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "root": "[84536,111500,null,null,444401,762581,null,6623,null,266260,null,971089,null,null,798885]",
+    "target": "807146.86",
+    "k": "100"
+   },
+   "expected": "[111500,971089,798885,266260,6623,762581,444401,84536]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "root": "[926126,null,341423]",
+    "target": "83150.78",
+    "k": "70"
+   },
+   "expected": "[926126,341423]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "root": "[215041,null,895960]",
+    "target": "-808246.68",
+    "k": "4"
+   },
+   "expected": "[215041,895960]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "root": "[748005,463312,null,791343,null,454326,null,null,74222]",
+    "target": "-492085.15",
+    "k": "39"
+   },
+   "expected": "[454326,74222,791343,463312,748005]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "root": "[628120,null,884863,null,472457]",
+    "target": "629528.4",
+    "k": "16"
+   },
+   "expected": "[628120,884863,472457]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "root": "[298501,784,null,null,664489,null,793209]",
+    "target": "-724410.08",
+    "k": "85"
+   },
+   "expected": "[784,664489,793209,298501]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "root": "[984082,717349,null,851558,null,null,979856,null,419999]",
+    "target": "-776740.74",
+    "k": "65"
+   },
+   "expected": "[851558,979856,419999,717349,984082]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "root": "[316601,null,42049,null,647556,null,187808]",
+    "target": "589584.33",
+    "k": "82"
+   },
+   "expected": "[316601,42049,647556,187808]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "root": "[821923,162060,655562,null,null,924686,null,null,54113,null,566042,null,540778]",
+    "target": "436367.96",
+    "k": "47"
+   },
+   "expected": "[162060,821923,924686,54113,566042,540778,655562]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "root": "[324175]",
+    "target": "229679.17",
+    "k": "86"
+   },
+   "expected": "[324175]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "root": "[669708,558318,null,null,725659,524428,null,null,72065]",
+    "target": "977642.98",
+    "k": "26"
+   },
+   "expected": "[558318,524428,72065,725659,669708]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "root": "[846143,356998,null,570516,82947,null,null,8748,null,null,781777]",
+    "target": "-693273.54",
+    "k": "41"
+   },
+   "expected": "[570516,356998,8748,781777,82947,846143]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "root": "[459317,303097,956892,null,null,150276,null,899147,85863,null,null,8611,null,null,734753]",
+    "target": "-417737.3",
+    "k": "100"
+   },
+   "expected": "[303097,459317,899147,150276,8611,734753,85863,956892]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "root": "[144741]",
+    "target": "16164.28",
+    "k": "100"
+   },
+   "expected": "[144741]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "root": "[554671,null,948864,923665,null,8951,null,null,327734,null,889410]",
+    "target": "260136.76",
+    "k": "24"
+   },
+   "expected": "[554671,8951,327734,889410,923665,948864]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "root": "[180785,983960,479217,null,null,265816,null,929989,956660,null,null,501720,null,null,836721]",
+    "target": "852354.23",
+    "k": "100"
+   },
+   "expected": "[983960,180785,929989,265816,501720,836721,956660,479217]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "root": "[289755,null,787984,null,176213]",
+    "target": "302340.96",
+    "k": "39"
+   },
+   "expected": "[289755,787984,176213]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "root": "[946464]",
+    "target": "862513.01",
+    "k": "78"
+   },
+   "expected": "[946464]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "root": "[988440,264633,null,415887,120285,null,null,927237,null,null,423060,null,212394,null,348150]",
+    "target": "-210003.37",
+    "k": "9"
+   },
+   "expected": "[415887,264633,927237,423060,212394,348150,120285,988440]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "root": "[140857,692032,null,947553,null,null,56308]",
+    "target": "949265.29",
+    "k": "87"
+   },
+   "expected": "[947553,56308,692032,140857]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "root": "[737549,null,452534,685284,null,null,751677,null,89076,738610,null,434026,null,null,467009]",
+    "target": "-46825.49",
+    "k": "100"
+   },
+   "expected": "[737549,685284,751677,434026,467009,738610,89076,452534]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "root": "[819621,null,460129]",
+    "target": "-718807.65",
+    "k": "81"
+   },
+   "expected": "[819621,460129]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "root": "[713036,null,277849,45172,76920,null,null,910408,null,634821,null,null,120470,null,927162]",
+    "target": "-161105.61",
+    "k": "48"
+   },
+   "expected": "[713036,45172,277849,634821,120470,927162,910408,76920]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "root": "[949117,657317,null,728746,null,251497,null,237182,null,328980,null,884835,null,null,595899]",
+    "target": "681259.63",
+    "k": "100"
+   },
+   "expected": "[884835,595899,328980,237182,251497,728746,657317,949117]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "root": "[125504]",
+    "target": "732470.6",
+    "k": "85"
+   },
+   "expected": "[125504]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "root": "[635798,262589,null,230832,null,627319,null,null,502684,366462,null,null,76076]",
+    "target": "503537.55",
+    "k": "54"
+   },
+   "expected": "[627319,366462,76076,502684,230832,262589,635798]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "root": "[168600]",
+    "target": "991565.05",
+    "k": "32"
+   },
+   "expected": "[168600]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "root": "[966020,null,731929,null,555151]",
+    "target": "-31325.4",
+    "k": "5"
+   },
+   "expected": "[966020,731929,555151]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "root": "[639114,7933,null,282505,null,28624,null,null,279422]",
+    "target": "-402325.71",
+    "k": "75"
+   },
+   "expected": "[28624,279422,282505,7933,639114]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "root": "[368618,827363,53032,null,719803,null,null,128874,null,457607,null,131410,null,null,794190]",
+    "target": "906044.88",
+    "k": "89"
+   },
+   "expected": "[827363,131410,794190,457607,128874,719803,368618,53032]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "root": "[443578,null,770360,null,126960,null,547065]",
+    "target": "-64398.99",
+    "k": "69"
+   },
+   "expected": "[443578,770360,126960,547065]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "root": "[654977,null,860397]",
+    "target": "-638074.29",
+    "k": "95"
+   },
+   "expected": "[654977,860397]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "root": "[40944,503851,971173,null,null,613679,null,null,679996,null,510692]",
+    "target": "777082.67",
+    "k": "41"
+   },
+   "expected": "[503851,40944,613679,679996,510692,971173]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "root": "[109797]",
+    "target": "-149155.72",
+    "k": "100"
+   },
+   "expected": "[109797]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "root": "[256875,146856,null,null,826989,664288,null,410229,null,431828,null,null,535113,null,210630]",
+    "target": "835078.99",
+    "k": "34"
+   },
+   "expected": "[146856,431828,535113,210630,410229,664288,826989,256875]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n\n    private List<Integer> ans;\n    private double target;\n    private int k;\n\n    public List<Integer> closestKValues(TreeNode root, double target, int k) {\n        ans = new LinkedList<>();\n        this.target = target;\n        this.k = k;\n        dfs(root);\n        return ans;\n    }\n\n    private void dfs(TreeNode root) {\n        if (root == null) {\n            return;\n        }\n        dfs(root.left);\n        if (ans.size() < k) {\n            ans.add(root.val);\n        } else {\n            if (Math.abs(root.val - target) >= Math.abs(ans.get(0) - target)) {\n                return;\n            }\n            ans.remove(0);\n            ans.add(root.val);\n        }\n        dfs(root.right);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    queue<int> q;\n    double target;\n    int k;\n\n    vector<int> closestKValues(TreeNode* root, double target, int k) {\n        this->target = target;\n        this->k = k;\n        dfs(root);\n        vector<int> ans;\n        while (!q.empty()) {\n            ans.push_back(q.front());\n            q.pop();\n        }\n        return ans;\n    }\n\n    void dfs(TreeNode* root) {\n        if (!root) return;\n        dfs(root->left);\n        if (q.size() < k)\n            q.push(root->val);\n        else {\n            if (abs(root->val - target) >= abs(q.front() - target)) return;\n            q.pop();\n            q.push(root->val);\n        }\n        dfs(root->right);\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc closestKValues(root *TreeNode, target float64, k int) []int {\n\tvar ans []int\n\tvar dfs func(root *TreeNode)\n\tdfs = func(root *TreeNode) {\n\t\tif root == nil {\n\t\t\treturn\n\t\t}\n\t\tdfs(root.Left)\n\t\tif len(ans) < k {\n\t\t\tans = append(ans, root.Val)\n\t\t} else {\n\t\t\tif math.Abs(float64(root.Val)-target) >= math.Abs(float64(ans[0])-target) {\n\t\t\t\treturn\n\t\t\t}\n\t\t\tans = ans[1:]\n\t\t\tans = append(ans, root.Val)\n\t\t}\n\t\tdfs(root.Right)\n\t}\n\tdfs(root)\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn closest_k_values(\n        root: Option<Rc<RefCell<TreeNode>>>,\n        target: f64,\n        k: i32,\n    ) -> Vec<i32> {\n        fn dfs(root: Option<Rc<RefCell<TreeNode>>>, target: f64, k: usize, q: &mut VecDeque<i32>) {\n            let Some(node) = root else {\n                return;\n            };\n\n            let (val, left, right) = {\n                let n = node.borrow();\n                (n.val, n.left.clone(), n.right.clone())\n            };\n\n            dfs(left, target, k, q);\n\n            if q.len() < k {\n                q.push_back(val);\n            } else {\n                let front = q.front().copied().unwrap_or(0);\n                if (val as f64 - target).abs() >= (front as f64 - target).abs() {\n                    return;\n                }\n                q.pop_front();\n                q.push_back(val);\n            }\n\n            dfs(right, target, k, q);\n        }\n\n        let mut q = VecDeque::new();\n        dfs(root, target, k as usize, &mut q);\n        q.into_iter().collect()\n    }\n}"
+  },
+  "c": {
+   "solution": "typedef struct {\n    int *buf;\n    int cap;\n    int head;\n    int count;\n    double target;\n} CBTQueue;\n\nstatic void cbt_dfs(struct TreeNode *root, CBTQueue *st) {\n    if (root == NULL) {\n        return;\n    }\n    cbt_dfs(root->left, st);\n    if (st->count < st->cap) {\n        st->buf[(st->head + st->count) % st->cap] = root->val;\n        st->count++;\n    } else {\n        double dNew = (double)root->val - st->target;\n        double dOld = (double)st->buf[st->head] - st->target;\n        if (dNew < 0.0) {\n            dNew = -dNew;\n        }\n        if (dOld < 0.0) {\n            dOld = -dOld;\n        }\n        if (dNew >= dOld) {\n            return;\n        }\n        st->head = (st->head + 1) % st->cap;\n        st->buf[st->head] = root->val;\n    }\n    cbt_dfs(root->right, st);\n}\n\nint* closestKValues(struct TreeNode* root, double target, int k, int* returnSize) {\n    *returnSize = 0;\n    if (k <= 0) {\n        return NULL;\n    }\n\n    CBTQueue st;\n    st.cap = k;\n    st.head = 0;\n    st.count = 0;\n    st.target = target;\n    st.buf = (int *)malloc(sizeof(int) * (size_t)k);\n    if (st.buf == NULL) {\n        return NULL;\n    }\n\n    cbt_dfs(root, &st);\n\n    int n = st.count;\n    int *ans = (int *)malloc(sizeof(int) * (size_t)(n > 0 ? n : 1));\n    if (ans == NULL) {\n        free(st.buf);\n        *returnSize = 0;\n        return NULL;\n    }\n    for (int i = 0; i < n; i++) {\n        ans[i] = st.buf[(st.head + i) % st.cap];\n    }\n    free(st.buf);\n    *returnSize = n;\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func closestKValues(root: TreeNode?, target: Double, k: Int) -> [Int] {\n        var q: [Int] = []\n        var stack: [TreeNode] = []\n        var curr: TreeNode? = root\n\n        while curr != nil || !stack.isEmpty {\n            while let node = curr {\n                stack.append(node)\n                curr = node.left\n            }\n            guard let node = stack.popLast() else {\n                break\n            }\n            if q.count < k {\n                q.append(node.val)\n            } else if let firstVal = q.first {\n                if abs(Double(node.val) - target) >= abs(Double(firstVal) - target) {\n                    break\n                }\n                q.removeFirst()\n                q.append(node.val)\n            }\n            curr = node.right\n        }\n\n        return q\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun closestKValues(root: TreeNode?, target: Double, k: Int): List<Int> {\n        val q = ArrayDeque<Int>(k + 1)\n        val stack = ArrayDeque<TreeNode>()\n        var curr = root\n\n        while (curr != null || stack.isNotEmpty()) {\n            while (curr != null) {\n                stack.addLast(curr)\n                curr = curr.left\n            }\n            val node = stack.removeLast()\n            if (q.size < k) {\n                q.addLast(node.`val`)\n            } else {\n                if (kotlin.math.abs(node.`val`.toDouble() - target) >= kotlin.math.abs(q.first().toDouble() - target)) {\n                    break\n                }\n                q.removeFirst()\n                q.addLast(node.`val`)\n            }\n            curr = node.right\n        }\n\n        return q.toList()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Stack",
+  "Tree",
+  "Depth-First Search",
+  "Binary Search Tree",
+  "Two Pointers",
+  "Binary Tree",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/closest-binary-search-tree-value-ii",
+ "premium": true,
+ "constraints": [
+  "The number of nodes in the tree is n.",
+  "1 <= k <= n <= 10^4.",
+  "0 <= Node.val <= 10^9",
+  "-10^9 <= target <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

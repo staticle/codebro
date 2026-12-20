@@ -1,0 +1,180 @@
+{
+ "id": 2438,
+ "slug": "range-product-queries-of-powers",
+ "title": "Range Product Queries of Powers",
+ "group": "leetcode",
+ "companies": [
+  "Trilogy",
+  "Goldman Sachs",
+  "Google",
+  "Amazon",
+  "Bloomberg",
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "Given a positive integer `n`, there exists a **0-indexed** array called `powers`, composed of the ** minimum** number of powers of `2` that sum to `n`. The array is sorted in ** non-decreasing** order, and there is ** only one** way to form the array.\n\nYou are also given a **0-indexed** 2D integer array `queries`, where `queries[i] = [left_i, right_i]`. Each `queries[i]` represents a query where you have to find the product of all `powers[j]` with `left_i <= j <= right_i`.\n\nReturn*an array*`answers`*, equal in length to*`queries`*, where*`answers[i]`*is the answer to the*`i^th`*query*. Since the answer to the `i^th` query may be too large, each `answers[i]` should be returned **modulo** `10^9 + 7`.\n\n**Constraints:**\n\n- `1 <= n <= 10^9`\n- `1 <= queries.length <= 10^5`\n- `0 <= start_i <= end_i < powers.length`",
+ "examples": [
+  {
+   "input": "n = 15, queries = [[0,1],[2,2],[0,3]]",
+   "output": "[2,4,64]",
+   "explanation": "For n = 15, powers = [1,2,4,8]. It can be shown that powers cannot be a smaller size. Answer to 1st query: powers[0] * powers[1] = 1 * 2 = 2. Answer to 2nd query: powers[2] = 4. Answer to 3rd query: powers[0] * powers[1] * powers[2] * powers[3] = 1 * 2 * 4 * 8 = 64. Each answer modulo 109 + 7 yields the same answer, so [2,4,64] is returned."
+  },
+  {
+   "input": "n = 2, queries = [[0,0]]",
+   "output": "[2]",
+   "explanation": "For n = 2, powers = [2]. The answer to the only query is powers[0] = 2. The answer modulo 109 + 7 is the same, so [2] is returned."
+  }
+ ],
+ "functionName": "productQueries",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "15",
+    "queries": "[[0,1],[2,2],[0,3]]"
+   },
+   "expected": "[2, 4, 64]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "queries": "[[0,0]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "n": "898182",
+    "queries": "[[-67,-88]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "n": "443110",
+    "queries": "[[53,-64],[80,54]]"
+   },
+   "expected": "[1, 1]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "n": "877070",
+    "queries": "[[88,-81]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "n": "1",
+    "queries": "[[100,-100]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "n": "626291",
+    "queries": "[[9,-62]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "n": "70408",
+    "queries": "[[96,47]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "n": "368974",
+    "queries": "[[62,43],[25,-30],[-23,-87]]"
+   },
+   "expected": "[1, 1, 1]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "n": "664965",
+    "queries": "[[-51,-97]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "n": "89123",
+    "queries": "[[99,40]]"
+   },
+   "expected": "[1]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "n": "89187",
+    "queries": "[[-10,-11],[55,48],[37,-74]]"
+   },
+   "expected": "[1, 1, 1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def product_queries(self, n: int, queries: list[list[int]]) -> list[int]:\n        powers = []\n        while n:\n            x = n & -n\n            powers.append(x)\n            n -= x\n        mod = 10**9 + 7\n        ans = []\n        for l, r in queries:\n            x = 1\n            for i in range(l, r + 1):\n                x = x * powers[i] % mod\n            ans.append(x)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def product_queries(self, n: int, queries: list[list[int]]) -> list[int]:\n        powers = []\n        while n:\n            x = n & -n\n            powers.append(x)\n            n -= x\n        mod = 10**9 + 7\n        ans = []\n        for l, r in queries:\n            x = 1\n            for i in range(l, r + 1):\n                x = x * powers[i] % mod\n            ans.append(x)\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction productQueries($n, $queries) {\n    $powers = [];\n    while ($n > 0) {\n        $x = $n & -$n;\n        $powers[] = $x;\n        $n -= $x;\n    }\n\n    $mod = 1000000007;\n    $ans = array_fill(0, count($queries), 0);\n\n    for ($i = 0; $i < count($queries); $i++) {\n        $l = $queries[$i][0];\n        $r = $queries[$i][1];\n        $x = 1;\n        for ($j = $l; $j <= $r; $j++) {\n            $x = ($x * $powers[$j]) % $mod;\n        }\n        $ans[$i] = $x;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def product_queries(n, queries)\n  powers = []\n  while n > 0\n    x = n & -n\n    powers << x\n    n -= x\n  end\n\n  mod = 1_000_000_007\n  ans = []\n  queries.each do |l, r|\n    x = 1\n    (l..r).each do |i|\n      x = x * powers[i] % mod\n    end\n    ans << x\n  end\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] productQueries(int n, int[][] queries) {\n        int[] powers = new int[Integer.bitCount(n)];\n        for (int i = 0; n > 0; ++i) {\n            int x = n & -n;\n            powers[i] = x;\n            n -= x;\n        }\n        int m = queries.length;\n        int[] ans = new int[m];\n        final int mod = (int) 1e9 + 7;\n        for (int i = 0; i < m; ++i) {\n            int l = queries[i][0], r = queries[i][1];\n            long x = 1;\n            for (int j = l; j <= r; ++j) {\n                x = x * powers[j] % mod;\n            }\n            ans[i] = (int) x;\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function productQueries(n, queries) {\n    const powers = [];\n    while (n > 0) {\n        const x = n & -n;\n        powers.push(x);\n        n -= x;\n    }\n    const mod = 1000000007;\n    const ans = [];\n    for (const [l, r] of queries) {\n        let x = 1;\n        for (let j = l; j <= r; j++) {\n            x = (x * powers[j]) % mod;\n        }\n        ans.push(x);\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int* productQueries(int n, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    int powers[32];\n    int pCount = 0;\n    while (n > 0) {\n        int x = n & -n;\n        powers[pCount++] = x;\n        n -= x;\n    }\n\n    const long long mod = 1000000007LL;\n    int* ans = (int*)malloc(sizeof(int) * (size_t)queriesSize);\n    *returnSize = queriesSize;\n\n    for (int i = 0; i < queriesSize; ++i) {\n        int l = queries[i][0];\n        int r = queries[i][1];\n        long long prod = 1;\n        for (int j = l; j <= r; ++j) {\n            prod = (prod * powers[j]) % mod;\n        }\n        ans[i] = (int)prod;\n    }\n\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun productQueries(n: Int, queries: List<List<Int>>): List<Int> {\n        val powers = mutableListOf<Int>()\n        var num = n\n        while (num > 0) {\n            val x = num and -num\n            powers.add(x)\n            num -= x\n        }\n        val mod = 1000000007\n        val ans = mutableListOf<Int>()\n        for (q in queries) {\n            val l = q[0]\n            val r = q[1]\n            var x = 1L\n            for (i in l..r) {\n                x = x * powers[i] % mod\n            }\n            ans.add(x.toInt())\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Bit Manipulation",
+  "Array",
+  "Prefix Sum"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/range-product-queries-of-powers",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 10^9",
+  "1 <= queries.length <= 10^5",
+  "0 <= start_i <= end_i < powers.length"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

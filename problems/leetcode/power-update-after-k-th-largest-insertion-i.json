@@ -1,0 +1,103 @@
+{
+ "id": 3935,
+ "slug": "power-update-after-k-th-largest-insertion-i",
+ "title": "Power Update After K-th Largest Insertion I",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an integer array `nums` and an integer `p`.\n\nYou are also given a 2D integer array `queries`, where each `queries[i] = [val_i, k_i]` and the difference between **consecutive** `k_i` values is always ** less** than 10.\n\nFor each query:\n\n- Insert `val_i` into `nums`.\n- Let `x` be the `k_i^th` **largest** element in the current `nums`.\n- **Update** `p` to `p^x % (10^9 + 7)`.\n\nReturn an array `ans` where the `ans[i]` represents the value of `p` after processing the `i^th` query.\n\n**Constraints:**\n\n- `1 <= nums.length <= 2 × 10^4`\n- `1 <= nums[i] <= 10^6`\n- `​​​​​​​1 <= p <= 10^6`\n- `1 <= queries.length <= 2 × 10^4`\n- `^​​​​​​​1 <= val_i <= 10^6`\n- `1 <= k_i <= n + i + 1`\n- `|k_i - k_i - 1| < 10` for `i > 0`",
+ "examples": [
+  {
+   "input": "nums = [2], p = 4, queries = [[3,1],[1,2]]",
+   "output": "[64,4096]"
+  },
+  {
+   "input": "nums = [7,5], p = 6, queries = [[4,3],[7,2]]",
+   "output": "[1296,220296870]"
+  }
+ ],
+ "functionName": "powerUpdate",
+ "params": [
+  {
+   "name": "nums",
+   "type": "list[int]"
+  },
+  {
+   "name": "p",
+   "type": "int"
+  },
+  {
+   "name": "queries",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[2]",
+    "p": "4",
+    "queries": "[[3,1],[1,2]]"
+   },
+   "expected": "[64,4096]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[7,5]",
+    "p": "6",
+    "queries": "[[4,3],[7,2]]"
+   },
+   "expected": "[1296,220296870]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "class Solution {\n    private void add(TreeMap<Integer, Integer> t, int x) {\n        t.merge(x, 1, Integer::sum);\n    }\n\n    private void remove(TreeMap<Integer, Integer> t, int x) {\n        int v = t.get(x);\n\n        if (v == 1) {\n            t.remove(x);\n        } else {\n            t.put(x, v - 1);\n        }\n    }\n\n    private long qpow(long a, int b, int mod) {\n        long ans = 1;\n\n        while (b > 0) {\n            if ((b & 1) == 1) {\n                ans = ans * a % mod;\n            }\n\n            a = a * a % mod;\n            b >>= 1;\n        }\n\n        return ans;\n    }\n\n    public List<Integer> powerUpdate(int[] nums, int p, int[][] queries) {\n        TreeMap<Integer, Integer> l = new TreeMap<>();\n        TreeMap<Integer, Integer> r = new TreeMap<>();\n\n        int sz1 = 0, sz2 = nums.length;\n\n        for (int x : nums) {\n            add(r, x);\n        }\n\n        int mod = 1_000_000_007;\n\n        List<Integer> ans = new ArrayList<>();\n\n        for (int[] q : queries) {\n            int val = q[0];\n            int k = q[1];\n\n            add(r, val);\n            ++sz2;\n\n            int v = r.firstKey();\n\n            remove(r, v);\n            --sz2;\n\n            add(l, v);\n            ++sz1;\n\n            while (sz2 < k) {\n                v = l.lastKey();\n\n                remove(l, v);\n                --sz1;\n\n                add(r, v);\n                ++sz2;\n            }\n\n            while (sz2 > k) {\n                v = r.firstKey();\n\n                remove(r, v);\n                --sz2;\n\n                add(l, v);\n                ++sz1;\n            }\n\n            int x = r.firstKey();\n\n            p = (int) qpow(p, x, mod);\n\n            ans.add(p);\n        }\n\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    using ll = long long;\n\n    void add(map<int, int>& mp, int x) {\n        ++mp[x];\n    }\n\n    void remove(map<int, int>& mp, int x) {\n        if (--mp[x] == 0) {\n            mp.erase(x);\n        }\n    }\n\n    ll qpow(ll a, int b, int mod) {\n        ll ans = 1;\n\n        while (b) {\n            if (b & 1) {\n                ans = ans * a % mod;\n            }\n\n            a = a * a % mod;\n            b >>= 1;\n        }\n\n        return ans;\n    }\n\n    vector<int> powerUpdate(vector<int>& nums, int p, vector<vector<int>>& queries) {\n        map<int, int> l, r;\n\n        int sz1 = 0, sz2 = nums.size();\n\n        for (int x : nums) {\n            add(r, x);\n        }\n\n        const int mod = 1e9 + 7;\n\n        vector<int> ans;\n\n        for (auto& q : queries) {\n            int val = q[0];\n            int k = q[1];\n\n            add(r, val);\n            ++sz2;\n\n            int v = r.begin()->first;\n\n            remove(r, v);\n            --sz2;\n\n            add(l, v);\n            ++sz1;\n\n            while (sz2 < k) {\n                v = l.rbegin()->first;\n\n                remove(l, v);\n                --sz1;\n\n                add(r, v);\n                ++sz2;\n            }\n\n            while (sz2 > k) {\n                v = r.begin()->first;\n\n                remove(r, v);\n                --sz2;\n\n                add(l, v);\n                ++sz1;\n            }\n\n            int x = r.begin()->first;\n\n            p = qpow(p, x, mod);\n\n            ans.push_back(p);\n        }\n\n        return ans;\n    }\n};"
+  },
+  "rust": {
+   "solution": "use std::collections::BTreeMap;\n\nimpl Solution {\n    fn add(t: &mut BTreeMap<i32, i32>, x: i32) {\n        *t.entry(x).or_insert(0) += 1;\n    }\n\n    fn remove(t: &mut BTreeMap<i32, i32>, x: i32) {\n        if let Some(v) = t.get_mut(&x) {\n            if *v == 1 {\n                t.remove(&x);\n            } else {\n                *v -= 1;\n            }\n        }\n    }\n\n    fn qpow(mut a: i64, mut b: i32, m: i64) -> i64 {\n        let mut ans = 1i64;\n        while b > 0 {\n            if (b & 1) == 1 {\n                ans = ans * a % m;\n            }\n            a = a * a % m;\n            b >>= 1;\n        }\n        ans\n    }\n\n    pub fn power_update(nums: Vec<i32>, mut p: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        let mut l: BTreeMap<i32, i32> = BTreeMap::new();\n        let mut r: BTreeMap<i32, i32> = BTreeMap::new();\n\n        let mut sz1: i32 = 0;\n        let mut sz2: i32 = nums.len() as i32;\n\n        for x in nums {\n            Self::add(&mut r, x);\n        }\n\n        let m: i64 = 1_000_000_007;\n        let mut ans = Vec::with_capacity(queries.len());\n\n        for q in queries {\n            let val = q[0];\n            let k = q[1];\n\n            Self::add(&mut r, val);\n            sz2 += 1;\n\n            let v = *r.keys().next().unwrap();\n            Self::remove(&mut r, v);\n            sz2 -= 1;\n\n            Self::add(&mut l, v);\n            sz1 += 1;\n\n            while sz2 < k {\n                let v = *l.keys().next_back().unwrap();\n                Self::remove(&mut l, v);\n                sz1 -= 1;\n\n                Self::add(&mut r, v);\n                sz2 += 1;\n            }\n\n            while sz2 > k {\n                let v = *r.keys().next().unwrap();\n                Self::remove(&mut r, v);\n                sz2 -= 1;\n\n                Self::add(&mut l, v);\n                sz1 += 1;\n            }\n\n            let x = *r.keys().next().unwrap();\n            p = Self::qpow(p as i64, x, m) as i32;\n            ans.push(p);\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction powerUpdate($nums, $p, $queries) {\n    $mod = 1000000007;\n\n    $l = [];\n    $r = [];\n    $sz1 = 0;\n    $sz2 = count($nums);\n\n    foreach ($nums as $x) {\n        if (isset($r[$x])) {\n            $r[$x]++;\n        } else {\n            $r[$x] = 1;\n        }\n    }\n    ksort($r, SORT_NUMERIC);\n\n    $ans = array_fill(0, count($queries), 0);\n    $idx = 0;\n\n    foreach ($queries as $q) {\n        $val = $q[0];\n        $k = $q[1];\n\n        if (isset($r[$val])) {\n            $r[$val]++;\n        } else {\n            $r[$val] = 1;\n            ksort($r, SORT_NUMERIC);\n        }\n        $sz2++;\n\n        reset($r);\n        $v = key($r);\n\n        if ($r[$v] == 1) {\n            unset($r[$v]);\n        } else {\n            $r[$v]--;\n        }\n        $sz2--;\n\n        if (isset($l[$v])) {\n            $l[$v]++;\n        } else {\n            $l[$v] = 1;\n            ksort($l, SORT_NUMERIC);\n        }\n        $sz1++;\n\n        while ($sz2 < $k) {\n            end($l);\n            $v = key($l);\n\n            if ($l[$v] == 1) {\n                unset($l[$v]);\n            } else {\n                $l[$v]--;\n            }\n            $sz1--;\n\n            if (isset($r[$v])) {\n                $r[$v]++;\n            } else {\n                $r[$v] = 1;\n                ksort($r, SORT_NUMERIC);\n            }\n            $sz2++;\n        }\n\n        while ($sz2 > $k) {\n            reset($r);\n            $v = key($r);\n\n            if ($r[$v] == 1) {\n                unset($r[$v]);\n            } else {\n                $r[$v]--;\n            }\n            $sz2--;\n\n            if (isset($l[$v])) {\n                $l[$v]++;\n            } else {\n                $l[$v] = 1;\n                ksort($l, SORT_NUMERIC);\n            }\n            $sz1++;\n        }\n\n        reset($r);\n        $x = key($r);\n\n        $a = $p;\n        $b = $x;\n        $res = 1;\n        while ($b > 0) {\n            if (($b & 1) == 1) {\n                $res = ($res * $a) % $mod;\n            }\n            $a = ($a * $a) % $mod;\n            $b >>= 1;\n        }\n        $p = $res;\n\n        $ans[$idx++] = $p;\n    }\n\n    return $ans;\n}"
+  },
+  "javascript": {
+   "solution": "var powerUpdate = function(nums, p, queries) {\n    const MOD = 1000000007;\n    const MOD_BIG = 1000000007n;\n\n    function lowerBound(arr, x) {\n        let lo = 0;\n        let hi = arr.length;\n        while (lo < hi) {\n            const mid = (lo + hi) >>> 1;\n            if (arr[mid][0] < x) {\n                lo = mid + 1;\n            } else {\n                hi = mid;\n            }\n        }\n        return lo;\n    }\n\n    function add(arr, x) {\n        const idx = lowerBound(arr, x);\n        if (idx < arr.length && arr[idx][0] === x) {\n            arr[idx][1] += 1;\n        } else {\n            arr.splice(idx, 0, [x, 1]);\n        }\n    }\n\n    function remove(arr, x) {\n        const idx = lowerBound(arr, x);\n        if (idx < arr.length && arr[idx][0] === x) {\n            if (arr[idx][1] === 1) {\n                arr.splice(idx, 1);\n            } else {\n                arr[idx][1] -= 1;\n            }\n        }\n    }\n\n    function qpow(base, exp) {\n        let res = 1n;\n        let a = BigInt(base % MOD) % MOD_BIG;\n        let b = BigInt(exp);\n        while (b > 0n) {\n            if (b & 1n) {\n                res = (res * a) % MOD_BIG;\n            }\n            a = (a * a) % MOD_BIG;\n            b >>= 1n;\n        }\n        return Number(res);\n    }\n\n    const l = [];\n    const r = [];\n    let sz1 = 0;\n    let sz2 = nums.length;\n\n    for (let i = 0; i < nums.length; i++) {\n        add(r, nums[i]);\n    }\n\n    const ans = [];\n    for (let i = 0; i < queries.length; i++) {\n        const val = queries[i][0];\n        const k = queries[i][1];\n\n        add(r, val);\n        sz2 += 1;\n\n        let v = r[0][0];\n        remove(r, v);\n        sz2 -= 1;\n\n        add(l, v);\n        sz1 += 1;\n\n        while (sz2 < k) {\n            v = l[l.length - 1][0];\n            remove(l, v);\n            sz1 -= 1;\n\n            add(r, v);\n            sz2 += 1;\n        }\n\n        while (sz2 > k) {\n            v = r[0][0];\n            remove(r, v);\n            sz2 -= 1;\n\n            add(l, v);\n            sz1 += 1;\n        }\n\n        const x = r[0][0];\n        p = qpow(p, x);\n        ans.push(p);\n    }\n\n    return ans;\n};"
+  },
+  "c": {
+   "solution": "typedef struct AvlNode {\n    int val;\n    int cnt;\n    int height;\n    struct AvlNode* left;\n    struct AvlNode* right;\n} AvlNode;\n\nstatic int avl_height(AvlNode* n) {\n    return n ? n->height : 0;\n}\n\nstatic int avl_max(int a, int b) {\n    return a > b ? a : b;\n}\n\nstatic void avl_update_height(AvlNode* n) {\n    if (n) {\n        n->height = 1 + avl_max(avl_height(n->left), avl_height(n->right));\n    }\n}\n\nstatic AvlNode* avl_rotate_right(AvlNode* y) {\n    AvlNode* x = y->left;\n    AvlNode* t2 = x->right;\n    x->right = y;\n    y->left = t2;\n    avl_update_height(y);\n    avl_update_height(x);\n    return x;\n}\n\nstatic AvlNode* avl_rotate_left(AvlNode* x) {\n    AvlNode* y = x->right;\n    AvlNode* t2 = y->left;\n    y->left = x;\n    x->right = t2;\n    avl_update_height(x);\n    avl_update_height(y);\n    return y;\n}\n\nstatic AvlNode* avl_rebalance(AvlNode* n) {\n    if (!n) return NULL;\n    avl_update_height(n);\n    int balance = avl_height(n->left) - avl_height(n->right);\n    if (balance > 1) {\n        if (avl_height(n->left->left) < avl_height(n->left->right)) {\n            n->left = avl_rotate_left(n->left);\n        }\n        return avl_rotate_right(n);\n    }\n    if (balance < -1) {\n        if (avl_height(n->right->right) < avl_height(n->right->left)) {\n            n->right = avl_rotate_right(n->right);\n        }\n        return avl_rotate_left(n);\n    }\n    return n;\n}\n\nstatic AvlNode* avl_new_node(int val) {\n    AvlNode* n = (AvlNode*)malloc(sizeof(AvlNode));\n    n->val = val;\n    n->cnt = 1;\n    n->height = 1;\n    n->left = NULL;\n    n->right = NULL;\n    return n;\n}\n\nstatic AvlNode* avl_add(AvlNode* root, int val) {\n    if (!root) return avl_new_node(val);\n    if (val < root->val) {\n        root->left = avl_add(root->left, val);\n    } else if (val > root->val) {\n        root->right = avl_add(root->right, val);\n    } else {\n        root->cnt += 1;\n        return root;\n    }\n    return avl_rebalance(root);\n}\n\nstatic AvlNode* avl_min_node(AvlNode* n) {\n    while (n && n->left) {\n        n = n->left;\n    }\n    return n;\n}\n\nstatic AvlNode* avl_max_node(AvlNode* n) {\n    while (n && n->right) {\n        n = n->right;\n    }\n    return n;\n}\n\nstatic AvlNode* avl_remove(AvlNode* root, int val) {\n    if (!root) return NULL;\n    if (val < root->val) {\n        root->left = avl_remove(root->left, val);\n    } else if (val > root->val) {\n        root->right = avl_remove(root->right, val);\n    } else {\n        if (root->cnt > 1) {\n            root->cnt -= 1;\n            return root;\n        }\n        if (!root->left || !root->right) {\n            AvlNode* temp = root->left ? root->left : root->right;\n            free(root);\n            return temp;\n        } else {\n            AvlNode* succ = avl_min_node(root->right);\n            root->val = succ->val;\n            root->cnt = succ->cnt;\n            succ->cnt = 1;\n            root->right = avl_remove(root->right, succ->val);\n        }\n    }\n    return avl_rebalance(root);\n}\n\nstatic void avl_free(AvlNode* root) {\n    if (!root) return;\n    avl_free(root->left);\n    avl_free(root->right);\n    free(root);\n}\n\nstatic long long qpow(long long a, long long b, long long mod) {\n    long long ans = 1 % mod;\n    a %= mod;\n    if (a < 0) a += mod;\n    while (b > 0) {\n        if (b & 1LL) {\n            ans = (ans * a) % mod;\n        }\n        a = (a * a) % mod;\n        b >>= 1;\n    }\n    return ans;\n}\n\nint* powerUpdate(int* nums, int numsSize, int p, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    if (queriesSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    AvlNode* l = NULL;\n    AvlNode* r = NULL;\n    long long sz1 = 0;\n    long long sz2 = numsSize;\n\n    for (int i = 0; i < numsSize; ++i) {\n        r = avl_add(r, nums[i]);\n    }\n\n    const long long mod = 1000000007LL;\n    long long cur_p = p;\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    *returnSize = queriesSize;\n\n    for (int i = 0; i < queriesSize; ++i) {\n        int val = queries[i][0];\n        long long k = queries[i][1];\n\n        r = avl_add(r, val);\n        ++sz2;\n\n        int v = avl_min_node(r)->val;\n        r = avl_remove(r, v);\n        --sz2;\n\n        l = avl_add(l, v);\n        ++sz1;\n\n        while (sz2 < k) {\n            v = avl_max_node(l)->val;\n            l = avl_remove(l, v);\n            --sz1;\n\n            r = avl_add(r, v);\n            ++sz2;\n        }\n\n        while (sz2 > k) {\n            v = avl_min_node(r)->val;\n            r = avl_remove(r, v);\n            --sz2;\n\n            l = avl_add(l, v);\n            ++sz1;\n        }\n\n        int x = avl_min_node(r)->val;\n        cur_p = qpow(cur_p, x, mod);\n        ans[i] = (int)cur_p;\n    }\n\n    avl_free(l);\n    avl_free(r);\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private func add(_ t: inout [Int: Int], _ x: Int) {\n        t[x, default: 0] += 1\n    }\n\n    private func remove(_ t: inout [Int: Int], _ x: Int) {\n        if let v = t[x] {\n            if v == 1 {\n                t.removeValue(forKey: x)\n            } else {\n                t[x] = v - 1\n            }\n        }\n    }\n\n    private func firstKey(_ t: [Int: Int]) -> Int {\n        var minKey = Int.max\n        for (k, v) in t {\n            if v > 0 && k < minKey {\n                minKey = k\n            }\n        }\n        return minKey\n    }\n\n    private func lastKey(_ t: [Int: Int]) -> Int {\n        var maxKey = Int.min\n        for (k, v) in t {\n            if v > 0 && k > maxKey {\n                maxKey = k\n            }\n        }\n        return maxKey\n    }\n\n    private func qpow(_ a: Int, _ b: Int, _ mod: Int) -> Int {\n        var ans = 1\n        var a = a % mod\n        var b = b\n        while b > 0 {\n            if b & 1 == 1 {\n                ans = ans * a % mod\n            }\n            a = a * a % mod\n            b >>= 1\n        }\n        return ans\n    }\n\n    func powerUpdate(nums: [Int], p: Int, queries: [[Int]]) -> [Int] {\n        let mod = 1_000_000_007\n\n        var l = [Int: Int]()\n        var r = [Int: Int]()\n        var sz1 = 0\n        var sz2 = nums.count\n\n        for x in nums {\n            add(&r, x)\n        }\n\n        var ans = [Int]()\n        var p = p\n\n        for q in queries {\n            let val = q[0]\n            let k = q[1]\n\n            add(&r, val)\n            sz2 += 1\n\n            let v = firstKey(r)\n            remove(&r, v)\n            sz2 -= 1\n\n            add(&l, v)\n            sz1 += 1\n\n            while sz2 < k {\n                let v = lastKey(l)\n                remove(&l, v)\n                sz1 -= 1\n\n                add(&r, v)\n                sz2 += 1\n            }\n\n            while sz2 > k {\n                let v = firstKey(r)\n                remove(&r, v)\n                sz2 -= 1\n\n                add(&l, v)\n                sz1 += 1\n            }\n\n            let x = firstKey(r)\n            p = qpow(p, x, mod)\n            ans.append(p)\n        }\n\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Segment Tree",
+  "Array",
+  "Hash Table",
+  "Math",
+  "Sorting",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/power-update-after-k-th-largest-insertion-i",
+ "premium": true,
+ "constraints": [
+  "1 <= nums.length <= 2 × 10^4",
+  "1 <= nums[i] <= 10^6",
+  "​​​​​​​1 <= p <= 10^6",
+  "1 <= queries.length <= 2 × 10^4",
+  "^​​​​​​​1 <= val_i <= 10^6",
+  "1 <= k_i <= n + i + 1",
+  "|k_i - k_i - 1| < 10 for i > 0"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

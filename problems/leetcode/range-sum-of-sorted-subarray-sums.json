@@ -1,0 +1,982 @@
+{
+ "id": 1508,
+ "slug": "range-sum-of-sorted-subarray-sums",
+ "title": "Range Sum of Sorted Subarray Sums",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Bloomberg"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given the array `nums` consisting of `n` positive integers. You computed the sum of all non-empty continuous subarrays from the array and then sorted them in non-decreasing order, creating a new array of `n * (n + 1) / 2` numbers.\n\n*Return the sum of the numbers from index*`left`*to index*`right` (**indexed from 1**)*, inclusive, in the new array.*Since the answer can be a huge number return it modulo `10^9 + 7`.\n\n**Constraints:**\n\n- `n == nums.length`\n- `1 <= nums.length <= 1000`\n- `1 <= nums[i] <= 100`\n- `1 <= left <= right <= n * (n + 1) / 2`",
+ "examples": [
+  {
+   "input": "nums = [1,2,3,4], n = 4, left = 1, right = 5",
+   "output": "13",
+   "explanation": "All subarray sums are 1, 3, 6, 10, 2, 5, 9, 3, 7, 4. After sorting them in non-decreasing order we have the new array [1, 2, 3, 3, 4, 5, 6, 7, 9, 10]. The sum of the numbers from index le = 1 to ri = 5 is 1 + 2 + 3 + 3 + 4 = 13."
+  },
+  {
+   "input": "nums = [1,2,3,4], n = 4, left = 3, right = 4",
+   "output": "6",
+   "explanation": "The given array is the same as example 1. We have the new array [1, 2, 3, 3, 4, 5, 6, 7, 9, 10]. The sum of the numbers from index le = 3 to ri = 4 is 3 + 3 = 6."
+  },
+  {
+   "input": "nums = [1,2,3,4], n = 4, left = 1, right = 10",
+   "output": "50"
+  }
+ ],
+ "functionName": "rangeSum",
+ "params": [
+  {
+   "name": "nums",
+   "type": "list[int]"
+  },
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "left",
+   "type": "int"
+  },
+  {
+   "name": "right",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[1,2,3,4]",
+    "n": "4",
+    "left": "1",
+    "right": "5"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[1,2,3,4]",
+    "n": "4",
+    "left": "3",
+    "right": "4"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[1,2,3,4]",
+    "n": "4",
+    "left": "1",
+    "right": "10"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums": "[24,75,70,8,53,71]",
+    "n": "-38",
+    "right": "70",
+    "left": "61"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums": "[90]",
+    "n": "-91",
+    "right": "45",
+    "left": "42"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums": "[100,100,100,1,1,1,1,100,1,100,1,100,100,1,100,1,1,1,100,100,1,1,100,100,100,1,1,100,1,1,1,1,100,1,1,1,100,100,1,100,1,100,100,1,100,1,100,100,1,100,1,100,100,100,1,100,100,1,100,1]",
+    "n": "-100",
+    "right": "-100",
+    "left": "100"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums": "[4,92]",
+    "n": "-35",
+    "right": "-81",
+    "left": "10"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums": "[28,1,13,78]",
+    "n": "-15",
+    "right": "-66",
+    "left": "65"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums": "[28]",
+    "n": "-81",
+    "right": "14",
+    "left": "5"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums": "[32,100,65,84,73,33,89,28]",
+    "n": "-33",
+    "right": "-81",
+    "left": "-37"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums": "[1]",
+    "n": "-100",
+    "right": "100",
+    "left": "100"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nums": "[89,20,12,78,80,36,52,69,85,81]",
+    "n": "-24",
+    "right": "-44",
+    "left": "50"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nums": "[53,84,95,55,87,5]",
+    "n": "-60",
+    "right": "53",
+    "left": "11"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nums": "[72,61,11]",
+    "n": "-24",
+    "right": "89",
+    "left": "79"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nums": "[60,78,38,31,77,76,64,41,57,21,4,45]",
+    "n": "-4",
+    "right": "1",
+    "left": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "nums": "[78,60,64,89,58,7,55,84,18,87,41]",
+    "n": "-83",
+    "right": "33",
+    "left": "20"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "nums": "[27,50,79,81,40,71]",
+    "n": "-86",
+    "right": "23",
+    "left": "9"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "nums": "[100]",
+    "n": "-100",
+    "right": "-100",
+    "left": "100"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "nums": "[75,79,39,21,34,24,100,37]",
+    "n": "-81",
+    "right": "29",
+    "left": "15"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "nums": "[64,9,66,61,19,68,99,27]",
+    "n": "-25",
+    "right": "51",
+    "left": "26"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "nums": "[26,67,37,64,99,4,74,97,88,68,64]",
+    "n": "-16",
+    "right": "-43",
+    "left": "-37"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "nums": "[44,78,38,58,90,14,37,74]",
+    "n": "-74",
+    "right": "92",
+    "left": "87"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "nums": "[60,71,57,34,54,34,44,70,89,74]",
+    "n": "-88",
+    "right": "64",
+    "left": "25"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "nums": "[92,60,25,86,47,94,21,40,29]",
+    "n": "-86",
+    "right": "-58",
+    "left": "-56"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "nums": "[77,27,27,66]",
+    "n": "-62",
+    "right": "-35",
+    "left": "13"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "nums": "[77,86,2,59,14,70,37,62,45,36,47]",
+    "n": "-80",
+    "right": "-63",
+    "left": "92"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "nums": "[9,21,96,98,68]",
+    "n": "-68",
+    "right": "78",
+    "left": "14"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "nums": "[92,21,6,57,100,41,85]",
+    "n": "-80",
+    "right": "24",
+    "left": "14"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "nums": "[84,78,70,41,77]",
+    "n": "-100",
+    "right": "92",
+    "left": "81"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "nums": "[90,89,88,61,52,36,19,35,83]",
+    "n": "-33",
+    "right": "-97",
+    "left": "38"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "nums": "[8,16,22,3,22,17,37,64,91]",
+    "n": "-77",
+    "right": "-32",
+    "left": "99"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "nums": "[34,42]",
+    "n": "-18",
+    "right": "-58",
+    "left": "4"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "nums": "[98,16,90,60,99,71,47,48]",
+    "n": "-32",
+    "right": "81",
+    "left": "66"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "nums": "[5,100,96,28,97,94,12]",
+    "n": "-88",
+    "right": "25",
+    "left": "6"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "nums": "[29,74,44,65,90,85,27,54]",
+    "n": "-97",
+    "right": "-97",
+    "left": "-89"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "nums": "[95,78,24,66,47,1,2,89,12,25,59,96]",
+    "n": "-5",
+    "right": "-65",
+    "left": "24"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "nums": "[100]",
+    "n": "-100",
+    "right": "100",
+    "left": "100"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "nums": "[52,58]",
+    "n": "-16",
+    "right": "61",
+    "left": "41"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "nums": "[49,94]",
+    "n": "-23",
+    "right": "-64",
+    "left": "86"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "nums": "[33]",
+    "n": "-89",
+    "right": "-26",
+    "left": "24"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "nums": "[84,94,97,44]",
+    "n": "-95",
+    "right": "-95",
+    "left": "23"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "nums": "[77,58]",
+    "n": "-90",
+    "right": "-28",
+    "left": "17"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "nums": "[21,93,34]",
+    "n": "-62",
+    "right": "-24",
+    "left": "-2"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "nums": "[80,67,62,75,61,53,50,87,86,32,79,7]",
+    "n": "-2",
+    "right": "-49",
+    "left": "-45"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "nums": "[40,91,49,90,8,96,57]",
+    "n": "-86",
+    "right": "49",
+    "left": "28"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "nums": "[62,4,36]",
+    "n": "-18",
+    "right": "-4",
+    "left": "41"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "nums": "[50,87,98,6,71]",
+    "n": "-85",
+    "right": "-88",
+    "left": "54"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "nums": "[60,23,41,70,18,53,73]",
+    "n": "-60",
+    "right": "92",
+    "left": "63"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "nums": "[50,57,27]",
+    "n": "-11",
+    "right": "-26",
+    "left": "41"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "nums": "[46,48,60,85,17,86,68,43]",
+    "n": "-7",
+    "right": "-98",
+    "left": "63"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "nums": "[73,99,48,100,30,89,99]",
+    "n": "-64",
+    "right": "-78",
+    "left": "23"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "nums": "[78,87]",
+    "n": "-44",
+    "right": "-5",
+    "left": "4"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "nums": "[42,28,56,82,93,5]",
+    "n": "-54",
+    "right": "80",
+    "left": "16"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "nums": "[18,83,36,56,48]",
+    "n": "-25",
+    "right": "85",
+    "left": "65"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "nums": "[35,41,40,51,1,17]",
+    "n": "-67",
+    "right": "6",
+    "left": "4"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "nums": "[21,95]",
+    "n": "-83",
+    "right": "-77",
+    "left": "-1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "nums": "[80,30]",
+    "n": "-8",
+    "right": "25",
+    "left": "15"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "nums": "[58,37,51,89,42,45,57,68,58,52,31]",
+    "n": "-26",
+    "right": "22",
+    "left": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "nums": "[88,38,57,58,92,65,41]",
+    "n": "-29",
+    "right": "99",
+    "left": "80"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "nums": "[66,75,10,47,10,80,39,80]",
+    "n": "-74",
+    "right": "-7",
+    "left": "58"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "nums": "[12,95]",
+    "n": "-11",
+    "right": "-90",
+    "left": "-31"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "nums": "[45,27,88,11,61,35,8]",
+    "n": "-77",
+    "right": "83",
+    "left": "82"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "nums": "[26]",
+    "n": "-20",
+    "right": "30",
+    "left": "3"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "nums": "[89,51,4,61,39,80,81,96,26,23,1]",
+    "n": "-23",
+    "right": "70",
+    "left": "48"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "nums": "[100,100,1,100,1,1,1,100,100,1,1,1,100,1,1,100,1,1,100,100,100,1,1,1,1,100,100,1,100,100,1,100,100,1,1,1,1,1,100,1,1,100,100,100,100,1,1,1,1,100,1,1,100,100,100,100,100,100,100,1]",
+    "n": "-100",
+    "right": "100",
+    "left": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "nums": "[12,8,30,84,64,69,16,76]",
+    "n": "1",
+    "right": "-72",
+    "left": "29"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "nums": "[35,75,82,44,19,23]",
+    "n": "-17",
+    "right": "80",
+    "left": "31"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "nums": "[94,5,28,39,34,6,43,48,34,26,56,68]",
+    "n": "-43",
+    "right": "69",
+    "left": "22"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "nums": "[88,33,82,28,74,56,77,50,43,15]",
+    "n": "-13",
+    "right": "66",
+    "left": "20"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "nums": "[20,49,65,43,64,83,8,57]",
+    "n": "-42",
+    "right": "-19",
+    "left": "92"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "nums": "[18,66,68,58,79,87]",
+    "n": "-28",
+    "right": "49",
+    "left": "18"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "nums": "[32,77,11,22,65,88,71,96,33,22,86,4]",
+    "n": "-67",
+    "right": "97",
+    "left": "74"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "nums": "[76,34,85,89,9,71,73,87,44,29]",
+    "n": "-58",
+    "right": "25",
+    "left": "14"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "nums": "[6,11,86,8,20,74,61]",
+    "n": "-18",
+    "right": "69",
+    "left": "37"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "nums": "[39,61,85,52,67,59,69,10,81,52,50]",
+    "n": "-45",
+    "right": "33",
+    "left": "33"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "nums": "[60,99]",
+    "n": "-10",
+    "right": "-61",
+    "left": "-17"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "nums": "[9,99,42]",
+    "n": "-42",
+    "right": "96",
+    "left": "36"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "nums": "[1,100,1,100,100,100,1,1,1,100,1,100,1,100,100,100,100,1,100,100,100,100,1,100,1,100,1,100,100,100,100,100,100,1,1,100,100,100,1,100,100,1,100,100,100,1,100,100,1,100,100,1,100,100,1,1,1,100,100,100]",
+    "n": "-100",
+    "right": "100",
+    "left": "100"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "nums": "[3,64,56,43]",
+    "n": "-85",
+    "right": "-68",
+    "left": "-26"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "nums": "[30,40,89,16,36,64]",
+    "n": "-19",
+    "right": "-6",
+    "left": "96"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "nums": "[1,8,72,73,88,56,59,6]",
+    "n": "-26",
+    "right": "18",
+    "left": "17"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "nums": "[7]",
+    "n": "-40",
+    "right": "81",
+    "left": "3"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "nums": "[52]",
+    "n": "-17",
+    "right": "79",
+    "left": "62"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "nums": "[23,96,94,19,30,24,85,59,56,37,83,5]",
+    "n": "-65",
+    "right": "32",
+    "left": "6"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "nums": "[7,6,57]",
+    "n": "-28",
+    "right": "47",
+    "left": "34"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "nums": "[23,81,20,52,61,32]",
+    "n": "-74",
+    "right": "56",
+    "left": "45"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "nums": "[13,70]",
+    "n": "-10",
+    "right": "-40",
+    "left": "37"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "nums": "[24,6,15,96,49,94,40,84,100]",
+    "n": "-85",
+    "right": "-18",
+    "left": "84"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "nums": "[37,7,76]",
+    "n": "-86",
+    "right": "76",
+    "left": "57"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def range_sum(self, nums: list[int], n: int, left: int, right: int) -> int:\n        arr = []\n        for i in range(n):\n            s = 0\n            for j in range(i, n):\n                s += nums[j]\n                arr.append(s)\n        arr.sort()\n        mod = 10**9 + 7\n        return sum(arr[left - 1 : right]) % mod"
+  },
+  "python": {
+   "solution": "class Solution:\n    def range_sum(self, nums: list[int], n: int, left: int, right: int) -> int:\n        arr = []\n        for i in range(n):\n            s = 0\n            for j in range(i, n):\n                s += nums[j]\n                arr.append(s)\n        arr.sort()\n        mod = 10**9 + 7\n        return sum(arr[left - 1 : right]) % mod"
+  },
+  "php": {
+   "solution": "<?php\nfunction rangeSum($nums, $n, $left, $right) {\n    $arr = array_fill(0, $n * ($n + 1) / 2, 0);\n    $k = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        $s = 0;\n        for ($j = $i; $j < $n; ++$j) {\n            $s += $nums[$j];\n            $arr[$k++] = $s;\n        }\n    }\n    sort($arr, SORT_NUMERIC);\n    $ans = 0;\n    $mod = 1000000007;\n    for ($i = $left - 1; $i < $right; ++$i) {\n        $ans = ($ans + $arr[$i]) % $mod;\n    }\n    return $ans;\n}"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int rangeSum(int[] nums, int n, int left, int right) {\n        int[] arr = new int[n * (n + 1) / 2];\n        for (int i = 0, k = 0; i < n; ++i) {\n            int s = 0;\n            for (int j = i; j < n; ++j) {\n                s += nums[j];\n                arr[k++] = s;\n            }\n        }\n        Arrays.sort(arr);\n        int ans = 0;\n        final int mod = (int) 1e9 + 7;\n        for (int i = left - 1; i < right; ++i) {\n            ans = (ans + arr[i]) % mod;\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function rangeSum(nums, n, left, right) {\n    let arr = Array((n * (n + 1)) / 2).fill(0);\n    const mod = 10 ** 9 + 7;\n\n    for (let i = 0, s = 0, k = 0; i < n; i++, s = 0) {\n        for (let j = i; j < n; j++, k++) {\n            s += nums[j];\n            arr[k] = s;\n        }\n    }\n\n    arr = arr.sort((a, b) => a - b).slice(left - 1, right);\n    return arr.reduce((acc, cur) => acc + cur, 0) % mod;\n}"
+  },
+  "c": {
+   "solution": "static int cmp_ll(const void* a, const void* b) {\n    long long va = *(const long long*)a;\n    long long vb = *(const long long*)b;\n    if (va < vb) return -1;\n    if (va > vb) return 1;\n    return 0;\n}\n\nint rangeSum(int* nums, int numsSize, int n, int left, int right) {\n    long long total = (long long)n * (n + 1) / 2;\n    long long* arr = (long long*)malloc((size_t)total * sizeof(long long));\n    size_t k = 0;\n\n    for (int i = 0; i < n; ++i) {\n        long long s = 0;\n        for (int j = i; j < n; ++j) {\n            s += (long long)nums[j];\n            arr[k++] = s;\n        }\n    }\n\n    qsort(arr, (size_t)total, sizeof(long long), cmp_ll);\n\n    const long long mod = 1000000007LL;\n    long long ans = 0;\n    for (int i = left - 1; i < right; ++i) {\n        ans = (ans + arr[i]) % mod;\n    }\n\n    free(arr);\n    return (int)ans;\n}"
+  },
+  "typescript": {
+   "solution": "function rangeSum(nums: number[], n: number, left: number, right: number): number {\n    let arr = Array((n * (n + 1)) / 2).fill(0);\n    const mod = 10 ** 9 + 7;\n\n    for (let i = 0, s = 0, k = 0; i < n; i++, s = 0) {\n        for (let j = i; j < n; j++, k++) {\n            s += nums[j];\n            arr[k] = s;\n        }\n    }\n\n    arr = arr.sort((a, b) => a - b).slice(left - 1, right);\n    return arr.reduce((acc, cur) => (acc + cur) % mod, 0);\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Two Pointers",
+  "Binary Search",
+  "Prefix Sum",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/range-sum-of-sorted-subarray-sums",
+ "premium": false,
+ "constraints": [
+  "n == nums.length",
+  "1 <= nums.length <= 1000",
+  "1 <= nums[i] <= 100",
+  "1 <= left <= right <= n * (n + 1) / 2"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

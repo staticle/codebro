@@ -1,0 +1,2099 @@
+{
+ "id": 2162,
+ "slug": "minimum-cost-to-set-cooking-time",
+ "title": "Minimum Cost to Set Cooking Time",
+ "group": "leetcode",
+ "companies": [
+  "GE Digital",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "A generic microwave supports cooking times for:\n\n- at least `1` second.\n- at most `99` minutes and `99` seconds.\n\nTo set the cooking time, you push **at most four digits**. The microwave normalizes what you push as four digits by ** prepending zeroes**. It interprets the ** first** two digits as the minutes and the ** last** two digits as the seconds. It then ** adds** them up as the cooking time. For example,\n\n- You push `9` `5` `4` (three digits). It is normalized as `0954` and interpreted as `9` minutes and `54` seconds.\n- You push `0` `0` `0` `8` (four digits). It is interpreted as `0` minutes and `8` seconds.\n- You push `8` `0` `9` `0`. It is interpreted as `80` minutes and `90` seconds.\n- You push `8` `1` `3` `0`. It is interpreted as `81` minutes and `30` seconds.\n\nYou are given integers `startAt`, `moveCost`, `pushCost`, and `targetSeconds`. **Initially**, your finger is on the digit `startAt`. Moving the finger above ** any specific digit** costs `moveCost` units of fatigue. Pushing the digit below the finger ** once** costs `pushCost` units of fatigue.\n\nThere can be multiple ways to set the microwave to cook for `targetSeconds` seconds but you are interested in the way with the minimum cost.\n\nReturn *the **minimum cost** to set* `targetSeconds` *seconds of cooking time*.\n\nRemember that one minute consists of `60` seconds.\n\n![](https://assets.leetcode.com/uploads/2021/12/30/1.png) ![](https://assets.leetcode.com/uploads/2021/12/30/2.png)\n\n**Constraints:**\n\n- `0 <= startAt <= 9`\n- `1 <= moveCost, pushCost <= 10^5`\n- `1 <= targetSeconds <= 6039`",
+ "examples": [
+  {
+   "input": "startAt = 1, moveCost = 2, pushCost = 1, targetSeconds = 600",
+   "output": "6",
+   "explanation": "The following are the possible ways to set the cooking time. - 1 0 0 0, interpreted as 10 minutes and 0 seconds. The finger is already on digit 1, pushes 1 (with cost 1), moves to 0 (with cost 2), pushes 0 (with cost 1), pushes 0 (with cost 1), and pushes 0 (with cost 1). The cost is: 1 + 2 + 1 + 1 + 1 = 6. This is the minimum cost. - 0 9 6 0, interpreted as 9 minutes and 60 seconds. That is also 600 seconds. The finger moves to 0 (with cost 2), pushes 0 (with cost 1), moves to 9 (with cost 2), pushes 9 (with cost 1), moves to 6 (with cost 2), pushes 6 (with cost 1), moves to 0 (with cost 2), and pushes 0 (with cost 1). The cost is: 2 + 1 + 2 + 1 + 2 + 1 + 2 + 1 = 12. - 9 6 0, normalized as 0960 and interpreted as 9 minutes and 60 seconds. The finger moves to 9 (with cost 2), pushes 9 (with cost 1), moves to 6 (with cost 2), pushes 6 (with cost 1), moves to 0 (with cost 2), and pushes 0 (with cost 1). The cost is: 2 + 1 + 2 + 1 + 2 + 1 = 9."
+  },
+  {
+   "input": "startAt = 0, moveCost = 1, pushCost = 2, targetSeconds = 76",
+   "output": "6",
+   "explanation": "The optimal way is to push two digits: 7 6, interpreted as 76 seconds. The finger moves to 7 (with cost 1), pushes 7 (with cost 2), moves to 6 (with cost 1), and pushes 6 (with cost 2). The total cost is: 1 + 2 + 1 + 2 = 6 Note other possible ways are 0076, 076, 0116, and 116, but none of them produces the minimum cost."
+  }
+ ],
+ "functionName": "minCostSetTime",
+ "params": [
+  {
+   "name": "startAt",
+   "type": "int"
+  },
+  {
+   "name": "moveCost",
+   "type": "int"
+  },
+  {
+   "name": "pushCost",
+   "type": "int"
+  },
+  {
+   "name": "targetSeconds",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "startAt": "1",
+    "moveCost": "2",
+    "pushCost": "1",
+    "targetSeconds": "600"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "startAt": "0",
+    "moveCost": "1",
+    "pushCost": "2",
+    "targetSeconds": "76"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "startAt": "0",
+    "moveCost": "1",
+    "pushCost": "100000",
+    "targetSeconds": "1"
+   },
+   "expected": "100001"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "startAt": "9",
+    "moveCost": "7529",
+    "pushCost": "13738",
+    "targetSeconds": "1423"
+   },
+   "expected": "85068"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "startAt": "9",
+    "moveCost": "69772",
+    "pushCost": "39747",
+    "targetSeconds": "4277"
+   },
+   "expected": "368304"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "startAt": "5",
+    "moveCost": "17999",
+    "pushCost": "19077",
+    "targetSeconds": "1384"
+   },
+   "expected": "130305"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "startAt": "9",
+    "moveCost": "17710",
+    "pushCost": "92844",
+    "targetSeconds": "5619"
+   },
+   "expected": "406796"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "startAt": "4",
+    "moveCost": "4643",
+    "pushCost": "81980",
+    "targetSeconds": "2098"
+   },
+   "expected": "346492"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "startAt": "1",
+    "moveCost": "80526",
+    "pushCost": "90559",
+    "targetSeconds": "1953"
+   },
+   "expected": "603814"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "startAt": "9",
+    "moveCost": "100000",
+    "pushCost": "1",
+    "targetSeconds": "1"
+   },
+   "expected": "100001"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "startAt": "4",
+    "moveCost": "53367",
+    "pushCost": "38456",
+    "targetSeconds": "3433"
+   },
+   "expected": "367292"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "startAt": "9",
+    "moveCost": "19284",
+    "pushCost": "43005",
+    "targetSeconds": "3030"
+   },
+   "expected": "229872"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "startAt": "9",
+    "moveCost": "64013",
+    "pushCost": "30322",
+    "targetSeconds": "3820"
+   },
+   "expected": "377340"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "startAt": "0",
+    "moveCost": "15374",
+    "pushCost": "73676",
+    "targetSeconds": "6008"
+   },
+   "expected": "340826"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "startAt": "3",
+    "moveCost": "96580",
+    "pushCost": "3753",
+    "targetSeconds": "3308"
+   },
+   "expected": "304752"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "startAt": "0",
+    "moveCost": "32261",
+    "pushCost": "246",
+    "targetSeconds": "665"
+   },
+   "expected": "97767"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "startAt": "9",
+    "moveCost": "1",
+    "pushCost": "100000",
+    "targetSeconds": "6039"
+   },
+   "expected": "400000"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "startAt": "2",
+    "moveCost": "12891",
+    "pushCost": "10880",
+    "targetSeconds": "2051"
+   },
+   "expected": "82193"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "startAt": "9",
+    "moveCost": "19011",
+    "pushCost": "4985",
+    "targetSeconds": "4632"
+   },
+   "expected": "76973"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "startAt": "6",
+    "moveCost": "26807",
+    "pushCost": "64385",
+    "targetSeconds": "3540"
+   },
+   "expected": "337961"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "startAt": "8",
+    "moveCost": "61668",
+    "pushCost": "93299",
+    "targetSeconds": "182"
+   },
+   "expected": "464901"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "startAt": "0",
+    "moveCost": "12145",
+    "pushCost": "10292",
+    "targetSeconds": "294"
+   },
+   "expected": "67311"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "startAt": "5",
+    "moveCost": "72720",
+    "pushCost": "52993",
+    "targetSeconds": "319"
+   },
+   "expected": "304419"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "startAt": "9",
+    "moveCost": "100000",
+    "pushCost": "1",
+    "targetSeconds": "6039"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "startAt": "2",
+    "moveCost": "62400",
+    "pushCost": "62175",
+    "targetSeconds": "5878"
+   },
+   "expected": "498300"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "startAt": "7",
+    "moveCost": "11927",
+    "pushCost": "80716",
+    "targetSeconds": "1479"
+   },
+   "expected": "358645"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "startAt": "1",
+    "moveCost": "92849",
+    "pushCost": "85431",
+    "targetSeconds": "2156"
+   },
+   "expected": "620271"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "startAt": "4",
+    "moveCost": "87113",
+    "pushCost": "88644",
+    "targetSeconds": "4963"
+   },
+   "expected": "703028"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "startAt": "0",
+    "moveCost": "47377",
+    "pushCost": "75285",
+    "targetSeconds": "5300"
+   },
+   "expected": "443271"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "startAt": "2",
+    "moveCost": "54641",
+    "pushCost": "27041",
+    "targetSeconds": "744"
+   },
+   "expected": "272087"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "startAt": "9",
+    "moveCost": "100000",
+    "pushCost": "100000",
+    "targetSeconds": "6039"
+   },
+   "expected": "400000"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "startAt": "5",
+    "moveCost": "66990",
+    "pushCost": "88582",
+    "targetSeconds": "1736"
+   },
+   "expected": "622288"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "startAt": "9",
+    "moveCost": "75268",
+    "pushCost": "65612",
+    "targetSeconds": "1635"
+   },
+   "expected": "563520"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "startAt": "6",
+    "moveCost": "52995",
+    "pushCost": "52999",
+    "targetSeconds": "2074"
+   },
+   "expected": "370981"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "startAt": "3",
+    "moveCost": "55055",
+    "pushCost": "46288",
+    "targetSeconds": "5335"
+   },
+   "expected": "295262"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "startAt": "5",
+    "moveCost": "15867",
+    "pushCost": "27872",
+    "targetSeconds": "675"
+   },
+   "expected": "143222"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "startAt": "7",
+    "moveCost": "68394",
+    "pushCost": "45357",
+    "targetSeconds": "1734"
+   },
+   "expected": "455004"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "startAt": "9",
+    "moveCost": "100000",
+    "pushCost": "100000",
+    "targetSeconds": "1"
+   },
+   "expected": "200000"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "startAt": "7",
+    "moveCost": "59833",
+    "pushCost": "21519",
+    "targetSeconds": "2565"
+   },
+   "expected": "325408"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "startAt": "7",
+    "moveCost": "7005",
+    "pushCost": "65894",
+    "targetSeconds": "5547"
+   },
+   "expected": "284591"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "startAt": "2",
+    "moveCost": "43774",
+    "pushCost": "40194",
+    "targetSeconds": "1795"
+   },
+   "expected": "248324"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "startAt": "9",
+    "moveCost": "98765",
+    "pushCost": "70195",
+    "targetSeconds": "3545"
+   },
+   "expected": "675840"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "startAt": "6",
+    "moveCost": "75451",
+    "pushCost": "25273",
+    "targetSeconds": "1926"
+   },
+   "expected": "327445"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "startAt": "9",
+    "moveCost": "85190",
+    "pushCost": "36202",
+    "targetSeconds": "1318"
+   },
+   "expected": "485568"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "startAt": "9",
+    "moveCost": "1",
+    "pushCost": "100000",
+    "targetSeconds": "1"
+   },
+   "expected": "100001"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "startAt": "8",
+    "moveCost": "34084",
+    "pushCost": "38495",
+    "targetSeconds": "2012"
+   },
+   "expected": "222148"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "startAt": "7",
+    "moveCost": "93451",
+    "pushCost": "13723",
+    "targetSeconds": "3078"
+   },
+   "expected": "335245"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "startAt": "6",
+    "moveCost": "55394",
+    "pushCost": "60927",
+    "targetSeconds": "5382"
+   },
+   "expected": "465284"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "startAt": "0",
+    "moveCost": "5960",
+    "pushCost": "38999",
+    "targetSeconds": "5122"
+   },
+   "expected": "173876"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "startAt": "3",
+    "moveCost": "9186",
+    "pushCost": "98145",
+    "targetSeconds": "4390"
+   },
+   "expected": "429324"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "startAt": "2",
+    "moveCost": "47146",
+    "pushCost": "39746",
+    "targetSeconds": "5455"
+   },
+   "expected": "300422"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "startAt": "3",
+    "moveCost": "34687",
+    "pushCost": "30995",
+    "targetSeconds": "2430"
+   },
+   "expected": "193354"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "startAt": "6",
+    "moveCost": "24079",
+    "pushCost": "39543",
+    "targetSeconds": "4694"
+   },
+   "expected": "206330"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "startAt": "0",
+    "moveCost": "4590",
+    "pushCost": "25424",
+    "targetSeconds": "2226"
+   },
+   "expected": "110876"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "startAt": "9",
+    "moveCost": "5017",
+    "pushCost": "47670",
+    "targetSeconds": "2652"
+   },
+   "expected": "205731"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "startAt": "4",
+    "moveCost": "70029",
+    "pushCost": "85262",
+    "targetSeconds": "4002"
+   },
+   "expected": "551135"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "startAt": "2",
+    "moveCost": "83131",
+    "pushCost": "85563",
+    "targetSeconds": "5228"
+   },
+   "expected": "591645"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "startAt": "0",
+    "moveCost": "68830",
+    "pushCost": "18586",
+    "targetSeconds": "3152"
+   },
+   "expected": "349664"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "startAt": "3",
+    "moveCost": "83364",
+    "pushCost": "90984",
+    "targetSeconds": "4707"
+   },
+   "expected": "614028"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "startAt": "9",
+    "moveCost": "72562",
+    "pushCost": "83738",
+    "targetSeconds": "104"
+   },
+   "expected": "396338"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "startAt": "4",
+    "moveCost": "15413",
+    "pushCost": "33071",
+    "targetSeconds": "4222"
+   },
+   "expected": "178523"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "startAt": "8",
+    "moveCost": "64204",
+    "pushCost": "60424",
+    "targetSeconds": "5871"
+   },
+   "expected": "498512"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "startAt": "9",
+    "moveCost": "42050",
+    "pushCost": "99450",
+    "targetSeconds": "4243"
+   },
+   "expected": "566000"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "startAt": "0",
+    "moveCost": "100000",
+    "pushCost": "100000",
+    "targetSeconds": "6039"
+   },
+   "expected": "500000"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "startAt": "8",
+    "moveCost": "11073",
+    "pushCost": "13656",
+    "targetSeconds": "3312"
+   },
+   "expected": "87843"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "startAt": "8",
+    "moveCost": "35394",
+    "pushCost": "96933",
+    "targetSeconds": "280"
+   },
+   "expected": "361587"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "startAt": "6",
+    "moveCost": "86252",
+    "pushCost": "12516",
+    "targetSeconds": "3005"
+   },
+   "expected": "308820"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "startAt": "6",
+    "moveCost": "77823",
+    "pushCost": "26065",
+    "targetSeconds": "900"
+   },
+   "expected": "337729"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "startAt": "0",
+    "moveCost": "37983",
+    "pushCost": "96495",
+    "targetSeconds": "3151"
+   },
+   "expected": "537912"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "startAt": "1",
+    "moveCost": "46341",
+    "pushCost": "26041",
+    "targetSeconds": "1338"
+   },
+   "expected": "243187"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "startAt": "0",
+    "moveCost": "1",
+    "pushCost": "100000",
+    "targetSeconds": "6039"
+   },
+   "expected": "400001"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "startAt": "6",
+    "moveCost": "83277",
+    "pushCost": "11301",
+    "targetSeconds": "4444"
+   },
+   "expected": "378312"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "startAt": "9",
+    "moveCost": "21434",
+    "pushCost": "27549",
+    "targetSeconds": "1683"
+   },
+   "expected": "195932"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "startAt": "4",
+    "moveCost": "33964",
+    "pushCost": "37614",
+    "targetSeconds": "5043"
+   },
+   "expected": "286312"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "startAt": "5",
+    "moveCost": "32806",
+    "pushCost": "67989",
+    "targetSeconds": "15"
+   },
+   "expected": "201590"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "startAt": "2",
+    "moveCost": "14483",
+    "pushCost": "6019",
+    "targetSeconds": "4662"
+   },
+   "expected": "67525"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "startAt": "0",
+    "moveCost": "9023",
+    "pushCost": "2422",
+    "targetSeconds": "5797"
+   },
+   "expected": "45780"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "startAt": "9",
+    "moveCost": "3734",
+    "pushCost": "36638",
+    "targetSeconds": "6032"
+   },
+   "expected": "150286"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "startAt": "4",
+    "moveCost": "69309",
+    "pushCost": "48314",
+    "targetSeconds": "2002"
+   },
+   "expected": "331874"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "startAt": "5",
+    "moveCost": "19065",
+    "pushCost": "87367",
+    "targetSeconds": "1372"
+   },
+   "expected": "406663"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "startAt": "9",
+    "moveCost": "39834",
+    "pushCost": "98730",
+    "targetSeconds": "3761"
+   },
+   "expected": "554256"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "startAt": "1",
+    "moveCost": "29015",
+    "pushCost": "56863",
+    "targetSeconds": "2218"
+   },
+   "expected": "343512"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "startAt": "0",
+    "moveCost": "78645",
+    "pushCost": "93084",
+    "targetSeconds": "728"
+   },
+   "expected": "608271"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "startAt": "9",
+    "moveCost": "28077",
+    "pushCost": "71699",
+    "targetSeconds": "6"
+   },
+   "expected": "99776"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "startAt": "6",
+    "moveCost": "16091",
+    "pushCost": "20911",
+    "targetSeconds": "1854"
+   },
+   "expected": "148008"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "startAt": "4",
+    "moveCost": "51652",
+    "pushCost": "91898",
+    "targetSeconds": "3856"
+   },
+   "expected": "574200"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "startAt": "7",
+    "moveCost": "14610",
+    "pushCost": "60358",
+    "targetSeconds": "4013"
+   },
+   "expected": "285262"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "startAt": "5",
+    "moveCost": "14883",
+    "pushCost": "8292",
+    "targetSeconds": "2652"
+   },
+   "expected": "77817"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "startAt": "5",
+    "moveCost": "89461",
+    "pushCost": "27340",
+    "targetSeconds": "3686"
+   },
+   "expected": "467204"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "startAt": "0",
+    "moveCost": "1",
+    "pushCost": "1",
+    "targetSeconds": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "startAt": "0",
+    "moveCost": "89403",
+    "pushCost": "62438",
+    "targetSeconds": "5876"
+   },
+   "expected": "607364"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "startAt": "5",
+    "moveCost": "14366",
+    "pushCost": "43870",
+    "targetSeconds": "1768"
+   },
+   "expected": "204212"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "startAt": "8",
+    "moveCost": "67209",
+    "pushCost": "25958",
+    "targetSeconds": "886"
+   },
+   "expected": "305459"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "startAt": "8",
+    "moveCost": "98415",
+    "pushCost": "39505",
+    "targetSeconds": "3777"
+   },
+   "expected": "551680"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "startAt": "0",
+    "moveCost": "10466",
+    "pushCost": "93483",
+    "targetSeconds": "2562"
+   },
+   "expected": "415796"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "startAt": "5",
+    "moveCost": "94721",
+    "pushCost": "80293",
+    "targetSeconds": "2595"
+   },
+   "expected": "700056"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "startAt": "2",
+    "moveCost": "37113",
+    "pushCost": "66834",
+    "targetSeconds": "5774"
+   },
+   "expected": "415788"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "startAt": "3",
+    "moveCost": "13803",
+    "pushCost": "31932",
+    "targetSeconds": "2499"
+   },
+   "expected": "169137"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "startAt": "4",
+    "moveCost": "87753",
+    "pushCost": "31963",
+    "targetSeconds": "173"
+   },
+   "expected": "359148"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "startAt": "4",
+    "moveCost": "46478",
+    "pushCost": "77799",
+    "targetSeconds": "4103"
+   },
+   "expected": "497108"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "startAt": "0",
+    "moveCost": "12723",
+    "pushCost": "46881",
+    "targetSeconds": "1578"
+   },
+   "expected": "238416"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "startAt": "9",
+    "moveCost": "31703",
+    "pushCost": "56",
+    "targetSeconds": "4135"
+   },
+   "expected": "95333"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "startAt": "0",
+    "moveCost": "100000",
+    "pushCost": "1",
+    "targetSeconds": "6039"
+   },
+   "expected": "100004"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "startAt": "1",
+    "moveCost": "98895",
+    "pushCost": "65641",
+    "targetSeconds": "127"
+   },
+   "expected": "394713"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "startAt": "3",
+    "moveCost": "37987",
+    "pushCost": "49618",
+    "targetSeconds": "4308"
+   },
+   "expected": "350420"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "startAt": "3",
+    "moveCost": "17389",
+    "pushCost": "19792",
+    "targetSeconds": "1475"
+   },
+   "expected": "148724"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "startAt": "3",
+    "moveCost": "55088",
+    "pushCost": "75190",
+    "targetSeconds": "424"
+   },
+   "expected": "335746"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "startAt": "4",
+    "moveCost": "29914",
+    "pushCost": "43382",
+    "targetSeconds": "5160"
+   },
+   "expected": "263270"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "startAt": "6",
+    "moveCost": "34932",
+    "pushCost": "58839",
+    "targetSeconds": "3026"
+   },
+   "expected": "375084"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "startAt": "2",
+    "moveCost": "82971",
+    "pushCost": "75688",
+    "targetSeconds": "3744"
+   },
+   "expected": "551665"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "startAt": "3",
+    "moveCost": "44573",
+    "pushCost": "76710",
+    "targetSeconds": "594"
+   },
+   "expected": "363849"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "startAt": "4",
+    "moveCost": "18505",
+    "pushCost": "99323",
+    "targetSeconds": "4289"
+   },
+   "expected": "471312"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "startAt": "9",
+    "moveCost": "5138",
+    "pushCost": "50283",
+    "targetSeconds": "866"
+   },
+   "expected": "221684"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "startAt": "2",
+    "moveCost": "62517",
+    "pushCost": "8089",
+    "targetSeconds": "2752"
+   },
+   "expected": "219907"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "startAt": "6",
+    "moveCost": "83625",
+    "pushCost": "4243",
+    "targetSeconds": "2877"
+   },
+   "expected": "351472"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "startAt": "9",
+    "moveCost": "1",
+    "pushCost": "1",
+    "targetSeconds": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "startAt": "4",
+    "moveCost": "42550",
+    "pushCost": "69136",
+    "targetSeconds": "4640"
+   },
+   "expected": "404194"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "startAt": "7",
+    "moveCost": "21187",
+    "pushCost": "9977",
+    "targetSeconds": "3540"
+   },
+   "expected": "103469"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "startAt": "2",
+    "moveCost": "11195",
+    "pushCost": "46759",
+    "targetSeconds": "554"
+   },
+   "expected": "173862"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "startAt": "9",
+    "moveCost": "11268",
+    "pushCost": "19800",
+    "targetSeconds": "408"
+   },
+   "expected": "93204"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "startAt": "5",
+    "moveCost": "35675",
+    "pushCost": "12940",
+    "targetSeconds": "3487"
+   },
+   "expected": "158785"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "startAt": "6",
+    "moveCost": "1730",
+    "pushCost": "28587",
+    "targetSeconds": "1972"
+   },
+   "expected": "121268"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "startAt": "8",
+    "moveCost": "47263",
+    "pushCost": "33635",
+    "targetSeconds": "2836"
+   },
+   "expected": "323592"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "startAt": "1",
+    "moveCost": "65265",
+    "pushCost": "39864",
+    "targetSeconds": "1432"
+   },
+   "expected": "420516"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "startAt": "0",
+    "moveCost": "50481",
+    "pushCost": "3807",
+    "targetSeconds": "6019"
+   },
+   "expected": "166671"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "startAt": "4",
+    "moveCost": "98865",
+    "pushCost": "49172",
+    "targetSeconds": "5294"
+   },
+   "expected": "493283"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "startAt": "0",
+    "moveCost": "85638",
+    "pushCost": "76733",
+    "targetSeconds": "2225"
+   },
+   "expected": "563846"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "startAt": "4",
+    "moveCost": "62111",
+    "pushCost": "7705",
+    "targetSeconds": "1096"
+   },
+   "expected": "217153"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "startAt": "6",
+    "moveCost": "40504",
+    "pushCost": "99203",
+    "targetSeconds": "4853"
+   },
+   "expected": "558828"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "startAt": "6",
+    "moveCost": "29865",
+    "pushCost": "84964",
+    "targetSeconds": "4771"
+   },
+   "expected": "459316"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "startAt": "0",
+    "moveCost": "80263",
+    "pushCost": "96032",
+    "targetSeconds": "4204"
+   },
+   "expected": "624917"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "startAt": "0",
+    "moveCost": "96975",
+    "pushCost": "5500",
+    "targetSeconds": "5853"
+   },
+   "expected": "312925"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "startAt": "7",
+    "moveCost": "20846",
+    "pushCost": "68213",
+    "targetSeconds": "4290"
+   },
+   "expected": "335390"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "startAt": "8",
+    "moveCost": "5024",
+    "pushCost": "37728",
+    "targetSeconds": "2430"
+   },
+   "expected": "165984"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "startAt": "6",
+    "moveCost": "71459",
+    "pushCost": "52183",
+    "targetSeconds": "3425"
+   },
+   "expected": "423109"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "startAt": "7",
+    "moveCost": "37240",
+    "pushCost": "35054",
+    "targetSeconds": "5380"
+   },
+   "expected": "289176"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "startAt": "6",
+    "moveCost": "86795",
+    "pushCost": "78627",
+    "targetSeconds": "415"
+   },
+   "expected": "322676"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "startAt": "4",
+    "moveCost": "67313",
+    "pushCost": "33870",
+    "targetSeconds": "3652"
+   },
+   "expected": "404732"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "startAt": "5",
+    "moveCost": "38982",
+    "pushCost": "54518",
+    "targetSeconds": "3794"
+   },
+   "expected": "374000"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "startAt": "8",
+    "moveCost": "86349",
+    "pushCost": "91062",
+    "targetSeconds": "3961"
+   },
+   "expected": "623295"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "startAt": "2",
+    "moveCost": "29341",
+    "pushCost": "82863",
+    "targetSeconds": "860"
+   },
+   "expected": "448816"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "startAt": "6",
+    "moveCost": "70584",
+    "pushCost": "18935",
+    "targetSeconds": "979"
+   },
+   "expected": "358076"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "startAt": "7",
+    "moveCost": "17480",
+    "pushCost": "51931",
+    "targetSeconds": "5025"
+   },
+   "expected": "277644"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "startAt": "0",
+    "moveCost": "15592",
+    "pushCost": "93741",
+    "targetSeconds": "3660"
+   },
+   "expected": "421740"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "startAt": "1",
+    "moveCost": "15978",
+    "pushCost": "20522",
+    "targetSeconds": "5480"
+   },
+   "expected": "146000"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "startAt": "9",
+    "moveCost": "12835",
+    "pushCost": "38489",
+    "targetSeconds": "3921"
+   },
+   "expected": "205296"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "startAt": "5",
+    "moveCost": "86796",
+    "pushCost": "70788",
+    "targetSeconds": "1425"
+   },
+   "expected": "630336"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "startAt": "7",
+    "moveCost": "67118",
+    "pushCost": "93872",
+    "targetSeconds": "2410"
+   },
+   "expected": "643960"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "startAt": "2",
+    "moveCost": "31122",
+    "pushCost": "92500",
+    "targetSeconds": "590"
+   },
+   "expected": "370866"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "startAt": "7",
+    "moveCost": "53678",
+    "pushCost": "1920",
+    "targetSeconds": "1122"
+   },
+   "expected": "222392"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "startAt": "5",
+    "moveCost": "76945",
+    "pushCost": "41055",
+    "targetSeconds": "4798"
+   },
+   "expected": "472000"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "startAt": "1",
+    "moveCost": "30315",
+    "pushCost": "47233",
+    "targetSeconds": "3025"
+   },
+   "expected": "310192"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "startAt": "0",
+    "moveCost": "100000",
+    "pushCost": "1",
+    "targetSeconds": "1"
+   },
+   "expected": "100001"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "startAt": "5",
+    "moveCost": "92954",
+    "pushCost": "30478",
+    "targetSeconds": "2533"
+   },
+   "expected": "493728"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "startAt": "0",
+    "moveCost": "17229",
+    "pushCost": "30643",
+    "targetSeconds": "1356"
+   },
+   "expected": "174259"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "startAt": "5",
+    "moveCost": "19133",
+    "pushCost": "14548",
+    "targetSeconds": "5372"
+   },
+   "expected": "115591"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "startAt": "2",
+    "moveCost": "72173",
+    "pushCost": "39603",
+    "targetSeconds": "3931"
+   },
+   "expected": "447104"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "startAt": "6",
+    "moveCost": "15430",
+    "pushCost": "17706",
+    "targetSeconds": "5397"
+   },
+   "expected": "132544"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "startAt": "0",
+    "moveCost": "3603",
+    "pushCost": "58739",
+    "targetSeconds": "1233"
+   },
+   "expected": "245765"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "startAt": "7",
+    "moveCost": "17488",
+    "pushCost": "69372",
+    "targetSeconds": "5074"
+   },
+   "expected": "347440"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "startAt": "1",
+    "moveCost": "73553",
+    "pushCost": "69453",
+    "targetSeconds": "5999"
+   },
+   "expected": "498471"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "startAt": "0",
+    "moveCost": "11255",
+    "pushCost": "76905",
+    "targetSeconds": "1797"
+   },
+   "expected": "352640"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "startAt": "1",
+    "moveCost": "89707",
+    "pushCost": "76475",
+    "targetSeconds": "2840"
+   },
+   "expected": "664728"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "startAt": "7",
+    "moveCost": "68172",
+    "pushCost": "1396",
+    "targetSeconds": "4916"
+   },
+   "expected": "278272"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "startAt": "0",
+    "moveCost": "6660",
+    "pushCost": "25538",
+    "targetSeconds": "1017"
+   },
+   "expected": "128792"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "startAt": "0",
+    "moveCost": "1",
+    "pushCost": "1",
+    "targetSeconds": "6039"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "startAt": "7",
+    "moveCost": "33673",
+    "pushCost": "84762",
+    "targetSeconds": "91"
+   },
+   "expected": "236870"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "startAt": "4",
+    "moveCost": "76695",
+    "pushCost": "4428",
+    "targetSeconds": "4399"
+   },
+   "expected": "324492"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "startAt": "6",
+    "moveCost": "17240",
+    "pushCost": "81327",
+    "targetSeconds": "3588"
+   },
+   "expected": "394268"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "startAt": "7",
+    "moveCost": "58010",
+    "pushCost": "28653",
+    "targetSeconds": "1261"
+   },
+   "expected": "346652"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "startAt": "5",
+    "moveCost": "37591",
+    "pushCost": "71165",
+    "targetSeconds": "1018"
+   },
+   "expected": "435024"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "startAt": "7",
+    "moveCost": "71494",
+    "pushCost": "78825",
+    "targetSeconds": "3717"
+   },
+   "expected": "601276"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "startAt": "6",
+    "moveCost": "91833",
+    "pushCost": "93072",
+    "targetSeconds": "2571"
+   },
+   "expected": "739620"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "startAt": "8",
+    "moveCost": "18099",
+    "pushCost": "64242",
+    "targetSeconds": "5556"
+   },
+   "expected": "329364"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "startAt": "0",
+    "moveCost": "33581",
+    "pushCost": "69657",
+    "targetSeconds": "3864"
+   },
+   "expected": "412952"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "startAt": "4",
+    "moveCost": "52693",
+    "pushCost": "70154",
+    "targetSeconds": "3561"
+   },
+   "expected": "438695"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "startAt": "5",
+    "moveCost": "66451",
+    "pushCost": "79804",
+    "targetSeconds": "3184"
+   },
+   "expected": "518569"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "startAt": "9",
+    "moveCost": "71704",
+    "pushCost": "22765",
+    "targetSeconds": "3643"
+   },
+   "expected": "377876"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "startAt": "6",
+    "moveCost": "97432",
+    "pushCost": "43673",
+    "targetSeconds": "5115"
+   },
+   "expected": "564420"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "startAt": "5",
+    "moveCost": "93673",
+    "pushCost": "40855",
+    "targetSeconds": "1315"
+   },
+   "expected": "444439"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "startAt": "4",
+    "moveCost": "73248",
+    "pushCost": "41022",
+    "targetSeconds": "2108"
+   },
+   "expected": "457080"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "startAt": "1",
+    "moveCost": "58092",
+    "pushCost": "20761",
+    "targetSeconds": "5825"
+   },
+   "expected": "257320"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "startAt": "2",
+    "moveCost": "27170",
+    "pushCost": "84488",
+    "targetSeconds": "4355"
+   },
+   "expected": "446632"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "startAt": "9",
+    "moveCost": "126",
+    "pushCost": "25060",
+    "targetSeconds": "2446"
+   },
+   "expected": "100744"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "startAt": "5",
+    "moveCost": "8934",
+    "pushCost": "87905",
+    "targetSeconds": "254"
+   },
+   "expected": "290517"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "startAt": "8",
+    "moveCost": "38424",
+    "pushCost": "61763",
+    "targetSeconds": "5040"
+   },
+   "expected": "323900"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "startAt": "1",
+    "moveCost": "15508",
+    "pushCost": "65798",
+    "targetSeconds": "4321"
+   },
+   "expected": "325224"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "startAt": "5",
+    "moveCost": "28511",
+    "pushCost": "31426",
+    "targetSeconds": "1165"
+   },
+   "expected": "211237"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "startAt": "4",
+    "moveCost": "29796",
+    "pushCost": "92616",
+    "targetSeconds": "3115"
+   },
+   "expected": "459852"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "startAt": "2",
+    "moveCost": "39978",
+    "pushCost": "51959",
+    "targetSeconds": "287"
+   },
+   "expected": "235833"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "startAt": "9",
+    "moveCost": "31230",
+    "pushCost": "56963",
+    "targetSeconds": "2132"
+   },
+   "expected": "352772"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "startAt": "8",
+    "moveCost": "53071",
+    "pushCost": "69961",
+    "targetSeconds": "2746"
+   },
+   "expected": "492128"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "startAt": "9",
+    "moveCost": "6278",
+    "pushCost": "99779",
+    "targetSeconds": "3217"
+   },
+   "expected": "417950"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "startAt": "7",
+    "moveCost": "51871",
+    "pushCost": "1510",
+    "targetSeconds": "4358"
+   },
+   "expected": "161653"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "startAt": "8",
+    "moveCost": "77978",
+    "pushCost": "80758",
+    "targetSeconds": "5852"
+   },
+   "expected": "634944"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "startAt": "3",
+    "moveCost": "45060",
+    "pushCost": "63417",
+    "targetSeconds": "2259"
+   },
+   "expected": "343788"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "startAt": "3",
+    "moveCost": "33078",
+    "pushCost": "59845",
+    "targetSeconds": "4293"
+   },
+   "expected": "338614"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "startAt": "4",
+    "moveCost": "90216",
+    "pushCost": "21056",
+    "targetSeconds": "1686"
+   },
+   "expected": "354872"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "startAt": "2",
+    "moveCost": "71536",
+    "pushCost": "21352",
+    "targetSeconds": "2955"
+   },
+   "expected": "371552"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "startAt": "7",
+    "moveCost": "22580",
+    "pushCost": "33645",
+    "targetSeconds": "4561"
+   },
+   "expected": "202320"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def min_cost_set_time(\n        self, startAt: int, moveCost: int, pushCost: int, targetSeconds: int\n    ) -> int:\n        def f(m, s):\n            if not 0 <= m < 100 or not 0 <= s < 100:\n                return inf\n            arr = [m // 10, m % 10, s // 10, s % 10]\n            i = 0\n            while i < 4 and arr[i] == 0:\n                i += 1\n            t = 0\n            prev = startAt\n            for v in arr[i:]:\n                if v != prev:\n                    t += moveCost\n                t += pushCost\n                prev = v\n            return t\n\n        m, s = divmod(targetSeconds, 60)\n        ans = min(f(m, s), f(m - 1, s + 60))\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def min_cost_set_time(\n        self, startAt: int, moveCost: int, pushCost: int, targetSeconds: int\n    ) -> int:\n        def f(m, s):\n            if not 0 <= m < 100 or not 0 <= s < 100:\n                return inf\n            arr = [m // 10, m % 10, s // 10, s % 10]\n            i = 0\n            while i < 4 and arr[i] == 0:\n                i += 1\n            t = 0\n            prev = startAt\n            for v in arr[i:]:\n                if v != prev:\n                    t += moveCost\n                t += pushCost\n                prev = v\n            return t\n\n        m, s = divmod(targetSeconds, 60)\n        ans = min(f(m, s), f(m - 1, s + 60))\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int minCostSetTime(int startAt, int moveCost, int pushCost, int targetSeconds) {\n        int m = targetSeconds / 60;\n        int s = targetSeconds % 60;\n        return Math.min(\n            f(m, s, startAt, moveCost, pushCost), f(m - 1, s + 60, startAt, moveCost, pushCost));\n    }\n\n    private int f(int m, int s, int prev, int moveCost, int pushCost) {\n        if (m < 0 || m > 99 || s < 0 || s > 99) {\n            return Integer.MAX_VALUE;\n        }\n        int[] arr = new int[] {m / 10, m % 10, s / 10, s % 10};\n        int i = 0;\n        for (; i < 4 && arr[i] == 0; ++i)\n            ;\n        int t = 0;\n        for (; i < 4; ++i) {\n            if (arr[i] != prev) {\n                t += moveCost;\n            }\n            t += pushCost;\n            prev = arr[i];\n        }\n        return t;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minCostSetTime(int startAt, int moveCost, int pushCost, int targetSeconds) {\n        int m = targetSeconds / 60, s = targetSeconds % 60;\n        return min(f(m, s, startAt, moveCost, pushCost), f(m - 1, s + 60, startAt, moveCost, pushCost));\n    }\n\n    int f(int m, int s, int prev, int moveCost, int pushCost) {\n        if (m < 0 || m > 99 || s < 0 || s > 99) return INT_MAX;\n        vector<int> arr = {m / 10, m % 10, s / 10, s % 10};\n        int i = 0;\n        for (; i < 4 && arr[i] == 0; ++i)\n            ;\n        int t = 0;\n        for (; i < 4; ++i) {\n            if (arr[i] != prev) t += moveCost;\n            t += pushCost;\n            prev = arr[i];\n        }\n        return t;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minCostSetTime(startAt int, moveCost int, pushCost int, targetSeconds int) int {\n\tm, s := targetSeconds/60, targetSeconds%60\n\tf := func(m, s int) int {\n\t\tif m < 0 || m > 99 || s < 0 || s > 99 {\n\t\t\treturn 0x3f3f3f3f\n\t\t}\n\t\tarr := []int{m / 10, m % 10, s / 10, s % 10}\n\t\ti := 0\n\t\tfor ; i < 4 && arr[i] == 0; i++ {\n\t\t}\n\t\tt := 0\n\t\tprev := startAt\n\t\tfor ; i < 4; i++ {\n\t\t\tif arr[i] != prev {\n\t\t\t\tt += moveCost\n\t\t\t}\n\t\t\tt += pushCost\n\t\t\tprev = arr[i]\n\t\t}\n\t\treturn t\n\t}\n\treturn min(f(m, s), f(m-1, s+60))\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn min_cost_set_time(\n        startAt: i32,\n        moveCost: i32,\n        pushCost: i32,\n        targetSeconds: i32,\n    ) -> i32 {\n        fn f(m: i32, s: i32, prev: i32, move_cost: i32, push_cost: i32) -> i32 {\n            if m < 0 || m > 99 || s < 0 || s > 99 {\n                return i32::MAX;\n            }\n            let arr = [m / 10, m % 10, s / 10, s % 10];\n            let mut i = 0;\n            while i < 4 && arr[i] == 0 {\n                i += 1;\n            }\n            let mut t = 0;\n            let mut prev = prev;\n            while i < 4 {\n                if arr[i] != prev {\n                    t += move_cost;\n                }\n                t += push_cost;\n                prev = arr[i];\n                i += 1;\n            }\n            t\n        }\n\n        let m = targetSeconds / 60;\n        let s = targetSeconds % 60;\n        f(m, s, startAt, moveCost, pushCost).min(f(m - 1, s + 60, startAt, moveCost, pushCost))\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minCostSetTime($startAt, $moveCost, $pushCost, $targetSeconds) {\n    $f = function ($m, $s) use ($startAt, $moveCost, $pushCost) {\n        if ($m < 0 || $m > 99 || $s < 0 || $s > 99) {\n            return PHP_INT_MAX;\n        }\n        $arr = array(intdiv($m, 10), $m % 10, intdiv($s, 10), $s % 10);\n        $i = 0;\n        while ($i < 4 && $arr[$i] == 0) {\n            $i++;\n        }\n        $t = 0;\n        $prev = $startAt;\n        for (; $i < 4; $i++) {\n            if ($arr[$i] != $prev) {\n                $t += $moveCost;\n            }\n            $t += $pushCost;\n            $prev = $arr[$i];\n        }\n        return $t;\n    };\n\n    $m = intdiv($targetSeconds, 60);\n    $s = $targetSeconds % 60;\n    return min($f($m, $s), $f($m - 1, $s + 60));\n}"
+  },
+  "ruby": {
+   "solution": "def min_cost_set_time(startAt, moveCost, pushCost, targetSeconds)\n  f = lambda do |m, s|\n    return Float::INFINITY if m < 0 || m > 99 || s < 0 || s > 99\n\n    arr = [m / 10, m % 10, s / 10, s % 10]\n    i = 0\n    i += 1 while i < 4 && arr[i] == 0\n\n    t = 0\n    prev = startAt\n    while i < 4\n      t += moveCost if arr[i] != prev\n      t += pushCost\n      prev = arr[i]\n      i += 1\n    end\n    t\n  end\n\n  m, s = targetSeconds.divmod(60)\n  [f.call(m, s), f.call(m - 1, s + 60)].min\nend"
+  },
+  "c": {
+   "solution": "static long long calc_cost(int m, int s, int prev, int moveCost, int pushCost) {\n    if (m < 0 || m > 99 || s < 0 || s > 99) {\n        return 1LL << 60;\n    }\n    int arr[4] = {m / 10, m % 10, s / 10, s % 10};\n    int i = 0;\n    while (i < 4 && arr[i] == 0) {\n        i++;\n    }\n    long long cost = 0;\n    long long mc = moveCost;\n    long long pc = pushCost;\n    for (; i < 4; i++) {\n        if (arr[i] != prev) {\n            cost += mc;\n        }\n        cost += pc;\n        prev = arr[i];\n    }\n    return cost;\n}\n\nint minCostSetTime(int startAt, int moveCost, int pushCost, int targetSeconds) {\n    int m = targetSeconds / 60;\n    int s = targetSeconds % 60;\n    long long c1 = calc_cost(m, s, startAt, moveCost, pushCost);\n    long long c2 = calc_cost(m - 1, s + 60, startAt, moveCost, pushCost);\n    return (int)(c1 < c2 ? c1 : c2);\n}"
+  },
+  "javascript": {
+   "solution": "var minCostSetTime = function(startAt, moveCost, pushCost, targetSeconds) {\n    const costForMinutesSeconds = (m, s) => {\n        if (m < 0 || m > 99 || s < 0 || s > 99) {\n            return Infinity;\n        }\n        const digits = [\n            Math.floor(m / 10),\n            m % 10,\n            Math.floor(s / 10),\n            s % 10\n        ];\n        let i = 0;\n        while (i < 4 && digits[i] === 0) {\n            i++;\n        }\n        let total = 0;\n        let prev = startAt;\n        for (; i < 4; i++) {\n            if (digits[i] !== prev) {\n                total += moveCost;\n            }\n            total += pushCost;\n            prev = digits[i];\n        }\n        return total;\n    };\n\n    const m = Math.floor(targetSeconds / 60);\n    const s = targetSeconds % 60;\n    return Math.min(costForMinutesSeconds(m, s), costForMinutesSeconds(m - 1, s + 60));\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minCostSetTime(startAt: Int, moveCost: Int, pushCost: Int, targetSeconds: Int): Int {\n        val m = targetSeconds / 60\n        val s = targetSeconds % 60\n        return minOf(f(m, s, startAt, moveCost, pushCost), f(m - 1, s + 60, startAt, moveCost, pushCost))\n    }\n\n    private fun f(m: Int, s: Int, startAt: Int, moveCost: Int, pushCost: Int): Int {\n        if (m < 0 || m > 99 || s < 0 || s > 99) {\n            return Int.MAX_VALUE\n        }\n        val arr = intArrayOf(m / 10, m % 10, s / 10, s % 10)\n        var i = 0\n        while (i < 4 && arr[i] == 0) {\n            i++\n        }\n        var t = 0\n        var prev = startAt\n        for (j in i until 4) {\n            if (arr[j] != prev) {\n                t += moveCost\n            }\n            t += pushCost\n            prev = arr[j]\n        }\n        return t\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minCostSetTime(startAt: Int, moveCost: Int, pushCost: Int, targetSeconds: Int) -> Int {\n        func f(_ m: Int, _ s: Int) -> Int {\n            if m < 0 || m > 99 || s < 0 || s > 99 {\n                return Int.max\n            }\n            let arr = [m / 10, m % 10, s / 10, s % 10]\n            var i = 0\n            while i < 4 && arr[i] == 0 {\n                i += 1\n            }\n            var t = 0\n            var prev = startAt\n            for j in i..<4 {\n                if arr[j] != prev {\n                    t += moveCost\n                }\n                t += pushCost\n                prev = arr[j]\n            }\n            return t\n        }\n        let m = targetSeconds / 60\n        let s = targetSeconds % 60\n        return min(f(m, s), f(m - 1, s + 60))\n    }\n}"
+  }
+ },
+ "tags": [
+  "Math",
+  "Enumeration"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-cost-to-set-cooking-time",
+ "premium": false,
+ "constraints": [
+  "0 <= startAt <= 9",
+  "1 <= moveCost, pushCost <= 10^5",
+  "1 <= targetSeconds <= 6039"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

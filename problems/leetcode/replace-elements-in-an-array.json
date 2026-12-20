@@ -1,0 +1,115 @@
+{
+ "id": 2295,
+ "slug": "replace-elements-in-an-array",
+ "title": "Replace Elements in an Array",
+ "group": "leetcode",
+ "companies": [
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** array `nums` that consists of `n` ** distinct** positive integers. Apply `m` operations to this array, where in the `i^th` operation you replace the number `operations[i][0]` with `operations[i][1]`.\n\nIt is guaranteed that in the `i^th` operation:\n\n- `operations[i][0]` **exists** in `nums`.\n- `operations[i][1]` does **not** exist in `nums`.\n\nReturn *the array obtained after applying all the operations*.\n\n**Constraints:**\n\n- `n == nums.length`\n- `m == operations.length`\n- `1 <= n, m <= 10^5`\n- All the values of `nums` are **distinct**.\n- `operations[i].length == 2`\n- `1 <= nums[i], operations[i][0], operations[i][1] <= 10^6`\n- `operations[i][0]` will exist in `nums` when applying the `i^th` operation.\n- `operations[i][1]` will not exist in `nums` when applying the `i^th` operation.",
+ "examples": [
+  {
+   "input": "nums = [1,2,4,6], operations = [[1,3],[4,7],[6,1]]",
+   "output": "[3,2,7,1]",
+   "explanation": "We perform the following operations on nums: - Replace the number 1 with 3. nums becomes [3,2,4,6]. - Replace the number 4 with 7. nums becomes [3,2,7,6]. - Replace the number 6 with 1. nums becomes [3,2,7,1]. We return the final array [3,2,7,1]."
+  },
+  {
+   "input": "nums = [1,2], operations = [[1,3],[2,1],[3,2]]",
+   "output": "[2,1]",
+   "explanation": "We perform the following operations to nums: - Replace the number 1 with 3. nums becomes [3,2]. - Replace the number 2 with 1. nums becomes [3,1]. - Replace the number 3 with 2. nums becomes [2,1]. We return the array [2,1]."
+  }
+ ],
+ "functionName": "arrayChange",
+ "params": [
+  {
+   "name": "nums",
+   "type": "list[int]"
+  },
+  {
+   "name": "operations",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "list[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[1,2,4,6]",
+    "operations": "[[1,3],[4,7],[6,1]]"
+   },
+   "expected": "[3, 2, 7, 1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[1,2]",
+    "operations": "[[1,3],[2,1],[3,2]]"
+   },
+   "expected": "[2, 1]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def array_change(self, nums: list[int], operations: list[list[int]]) -> list[int]:\n        d = {x: i for i, x in enumerate(nums)}\n        for x, y in operations:\n            nums[d[x]] = y\n            d[y] = d[x]\n        return nums"
+  },
+  "python": {
+   "solution": "class Solution:\n    def array_change(self, nums: list[int], operations: list[list[int]]) -> list[int]:\n        d = {x: i for i, x in enumerate(nums)}\n        for x, y in operations:\n            nums[d[x]] = y\n            d[y] = d[x]\n        return nums"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] arrayChange(int[] nums, int[][] operations) {\n        int n = nums.length;\n        Map<Integer, Integer> d = new HashMap<>(n);\n        for (int i = 0; i < n; ++i) {\n            d.put(nums[i], i);\n        }\n        for (var op : operations) {\n            int x = op[0], y = op[1];\n            nums[d.get(x)] = y;\n            d.put(y, d.get(x));\n        }\n        return nums;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> arrayChange(vector<int>& nums, vector<vector<int>>& operations) {\n        unordered_map<int, int> d;\n        for (int i = 0; i < nums.size(); ++i) {\n            d[nums[i]] = i;\n        }\n        for (auto& op : operations) {\n            int x = op[0], y = op[1];\n            nums[d[x]] = y;\n            d[y] = d[x];\n        }\n        return nums;\n    }\n};"
+  },
+  "go": {
+   "solution": "func arrayChange(nums []int, operations [][]int) []int {\n\td := map[int]int{}\n\tfor i, x := range nums {\n\t\td[x] = i\n\t}\n\tfor _, op := range operations {\n\t\tx, y := op[0], op[1]\n\t\tnums[d[x]] = y\n\t\td[y] = d[x]\n\t}\n\treturn nums\n}"
+  },
+  "typescript": {
+   "solution": "function arrayChange(nums: number[], operations: number[][]): number[] {\n    const d: Map<number, number> = new Map(nums.map((x, i) => [x, i]));\n    for (const [x, y] of operations) {\n        nums[d.get(x)!] = y;\n        d.set(y, d.get(x)!);\n    }\n    return nums;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\nimpl Solution {\n    pub fn array_change(mut nums: Vec<i32>, operations: Vec<Vec<i32>>) -> Vec<i32> {\n        let mut d: HashMap<i32, usize> = HashMap::with_capacity(nums.len());\n        for (i, &x) in nums.iter().enumerate() {\n            d.insert(x, i);\n        }\n\n        for op in operations.iter() {\n            let x = op[0];\n            let y = op[1];\n            let idx = d[&x];\n            nums[idx] = y;\n            d.insert(y, idx);\n        }\n\n        nums\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction arrayChange($nums, $operations) {\n    $d = [];\n    $n = count($nums);\n    for ($i = 0; $i < $n; ++$i) {\n        $d[$nums[$i]] = $i;\n    }\n    foreach ($operations as $op) {\n        $x = $op[0];\n        $y = $op[1];\n        $idx = $d[$x];\n        $nums[$idx] = $y;\n        $d[$y] = $idx;\n    }\n    return $nums;\n}"
+  },
+  "ruby": {
+   "solution": "def array_change(nums, operations)\n  d = {}\n  nums.each_with_index do |x, i|\n    d[x] = i\n  end\n\n  operations.each do |x, y|\n    idx = d[x]\n    nums[idx] = y\n    d[y] = idx\n  end\n\n  nums\nend"
+  },
+  "javascript": {
+   "solution": "function arrayChange(nums, operations) {\n    const d = new Map(nums.map((x, i) => [x, i]));\n    for (const [x, y] of operations) {\n        nums[d.get(x)] = y;\n        d.set(y, d.get(x));\n    }\n    return nums;\n}"
+  },
+  "c": {
+   "solution": "int* arrayChange(int* nums, int numsSize, int** operations, int operationsSize, int* operationsColSize, int* returnSize) {\n    int maxVal = 1000000;\n    for (int i = 0; i < numsSize; ++i) {\n        if (nums[i] > maxVal) {\n            maxVal = nums[i];\n        }\n    }\n    for (int i = 0; i < operationsSize; ++i) {\n        if (operationsColSize && operationsColSize[i] < 2) {\n            continue;\n        }\n        if (operations[i][0] > maxVal) {\n            maxVal = operations[i][0];\n        }\n        if (operations[i][1] > maxVal) {\n            maxVal = operations[i][1];\n        }\n    }\n\n    int* pos = (int*)malloc((size_t)(maxVal + 1) * sizeof(int));\n    int* ans = (int*)malloc((size_t)numsSize * sizeof(int));\n    if (!pos || !ans) {\n        free(pos);\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 0; i < numsSize; ++i) {\n        ans[i] = nums[i];\n        pos[nums[i]] = i;\n    }\n\n    for (int i = 0; i < operationsSize; ++i) {\n        if (operationsColSize && operationsColSize[i] < 2) {\n            continue;\n        }\n        int x = operations[i][0];\n        int y = operations[i][1];\n        int idx = pos[x];\n        ans[idx] = y;\n        pos[y] = idx;\n    }\n\n    free(pos);\n    *returnSize = numsSize;\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun arrayChange(nums: List<Int>, operations: List<List<Int>>): List<Int> {\n        val result = nums.toMutableList()\n        val d = HashMap<Int, Int>()\n        for (i in result.indices) {\n            d[result[i]] = i\n        }\n        for (op in operations) {\n            val x = op[0]\n            val y = op[1]\n            val idx = d[x]!!\n            result[idx] = y\n            d[y] = idx\n        }\n        return result\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func arrayChange(nums: [Int], operations: [[Int]]) -> [Int] {\n        var nums = nums\n        var d = [Int: Int]()\n        for (i, x) in nums.enumerated() {\n            d[x] = i\n        }\n        for op in operations {\n            let x = op[0], y = op[1]\n            let idx = d[x]!\n            nums[idx] = y\n            d[y] = idx\n        }\n        return nums\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/replace-elements-in-an-array",
+ "premium": false,
+ "constraints": [
+  "n == nums.length",
+  "m == operations.length",
+  "1 <= n, m <= 10^5",
+  "All the values of nums are **distinct**.",
+  "operations[i].length == 2",
+  "1 <= nums[i], operations[i][0], operations[i][1] <= 10^6",
+  "operations[i][0] will exist in nums when applying the i^th operation.",
+  "operations[i][1] will not exist in nums when applying the i^th operation."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

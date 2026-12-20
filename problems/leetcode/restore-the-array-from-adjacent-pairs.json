@@ -1,0 +1,153 @@
+{
+ "id": 1743,
+ "slug": "restore-the-array-from-adjacent-pairs",
+ "title": "Restore the Array From Adjacent Pairs",
+ "group": "leetcode",
+ "companies": [
+  "Robinhood",
+  "SIG",
+  "Capital One",
+  "eBay",
+  "Visa",
+  "Roblox",
+  "Yandex",
+  "Meta",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "There is an integer array `nums` that consists of `n` **unique** elements, but you have forgotten it. However, you do remember every pair of adjacent elements in `nums`.\n\nYou are given a 2D integer array `adjacentPairs` of size `n - 1` where each `adjacentPairs[i] = [u_i, v_i]` indicates that the elements `u_i` and `v_i` are adjacent in `nums`.\n\nIt is guaranteed that every adjacent pair of elements `nums[i]` and `nums[i+1]` will exist in `adjacentPairs`, either as `[nums[i], nums[i+1]]` or `[nums[i+1], nums[i]]`. The pairs can appear **in any order**.\n\nReturn *the original array*`nums`*. If there are multiple solutions, return **any of them***.\n\n**Constraints:**\n\n- `nums.length == n`\n- `adjacentPairs.length == n - 1`\n- `adjacentPairs[i].length == 2`\n- `2 <= n <= 10^5`\n- `-10^5 <= nums[i], u_i, v_i <= 10^5`\n- There exists some `nums` that has `adjacentPairs` as its pairs.",
+ "examples": [
+  {
+   "input": "adjacentPairs = [[2,1],[3,4],[3,2]]",
+   "output": "[1,2,3,4]",
+   "explanation": "This array has all its adjacent pairs in adjacentPairs. Notice that adjacentPairs[i] may not be in left-to-right order."
+  },
+  {
+   "input": "adjacentPairs = [[4,-2],[1,4],[-3,1]]",
+   "output": "[-2,4,1,-3]",
+   "explanation": "There can be negative numbers. Another solution is [-3,1,4,-2], which would also be accepted."
+  },
+  {
+   "input": "adjacentPairs = [[100000,-100000]]",
+   "output": "[100000,-100000]"
+  }
+ ],
+ "functionName": "restoreArray",
+ "params": [
+  {
+   "name": "adjacentPairs",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "adjacentPairs": "[[2,1],[3,4],[3,2]]"
+   },
+   "expected": "[1, 2, 3, 4]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "adjacentPairs": "[[35,40]]"
+   },
+   "expected": "[35, 40]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "adjacentPairs": "[[-33,67]]"
+   },
+   "expected": "[-33, 67]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "adjacentPairs": "[[-72,59]]"
+   },
+   "expected": "[-72, 59]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "adjacentPairs": "[[-99,43]]"
+   },
+   "expected": "[-99, 43]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "adjacentPairs": "[[-69,9]]"
+   },
+   "expected": "[-69, 9]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "adjacentPairs": "[[-9,15]]"
+   },
+   "expected": "[-9, 15]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "adjacentPairs": "[[43,62]]"
+   },
+   "expected": "[43, 62]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "adjacentPairs": "[[5,11]]"
+   },
+   "expected": "[5, 11]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def restore_array(self, adjacentPairs: list[list[int]]) -> list[int]:\n        g = defaultdict(list)\n        for a, b in adjacentPairs:\n            g[a].append(b)\n            g[b].append(a)\n        n = len(adjacentPairs) + 1\n        ans = [0] * n\n        for i, v in g.items():\n            if len(v) == 1:\n                ans[0] = i\n                ans[1] = v[0]\n                break\n        for i in range(2, n):\n            v = g[ans[i - 1]]\n            ans[i] = v[0] if v[1] == ans[i - 2] else v[1]\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def restore_array(self, adjacentPairs: list[list[int]]) -> list[int]:\n        g = defaultdict(list)\n        for a, b in adjacentPairs:\n            g[a].append(b)\n            g[b].append(a)\n        n = len(adjacentPairs) + 1\n        ans = [0] * n\n        for i, v in g.items():\n            if len(v) == 1:\n                ans[0] = i\n                ans[1] = v[0]\n                break\n        for i in range(2, n):\n            v = g[ans[i - 1]]\n            ans[i] = v[0] if v[1] == ans[i - 2] else v[1]\n        return ans"
+  },
+  "php": {
+   "solution": "<?php\nfunction restoreArray($adjacentPairs) {\n    $g = [];\n    foreach ($adjacentPairs as $e) {\n        $a = $e[0];\n        $b = $e[1];\n        if (!isset($g[$a])) {\n            $g[$a] = [];\n        }\n        if (!isset($g[$b])) {\n            $g[$b] = [];\n        }\n        $g[$a][] = $b;\n        $g[$b][] = $a;\n    }\n\n    $n = count($adjacentPairs) + 1;\n    $ans = array_fill(0, $n, 0);\n\n    foreach ($g as $key => $neighbors) {\n        if (count($neighbors) == 1) {\n            $ans[0] = $key;\n            $ans[1] = $neighbors[0];\n            break;\n        }\n    }\n\n    for ($i = 2; $i < $n; ++$i) {\n        $v = $g[$ans[$i - 1]];\n        $ans[$i] = ($v[1] == $ans[$i - 2]) ? $v[0] : $v[1];\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def restore_array(adjacentPairs)\n  g = Hash.new { |h, k| h[k] = [] }\n\n  adjacentPairs.each do |e|\n    a = e[0]\n    b = e[1]\n    g[a] << b\n    g[b] << a\n  end\n\n  n = adjacentPairs.length + 1\n  ans = Array.new(n, 0)\n\n  g.each do |key, neighbors|\n    if neighbors.length == 1\n      ans[0] = key\n      ans[1] = neighbors[0]\n      break\n    end\n  end\n\n  (2...n).each do |i|\n    neighbors = g[ans[i - 1]]\n    ans[i] = neighbors[1] == ans[i - 2] ? neighbors[0] : neighbors[1]\n  end\n\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] restoreArray(int[][] adjacentPairs) {\n        int n = adjacentPairs.length + 1;\n        Map<Integer, List<Integer>> g = new HashMap<>();\n        for (int[] e : adjacentPairs) {\n            int a = e[0], b = e[1];\n            g.computeIfAbsent(a, k -> new ArrayList<>()).add(b);\n            g.computeIfAbsent(b, k -> new ArrayList<>()).add(a);\n        }\n        int[] ans = new int[n];\n        for (Map.Entry<Integer, List<Integer>> entry : g.entrySet()) {\n            if (entry.getValue().size() == 1) {\n                ans[0] = entry.getKey();\n                ans[1] = entry.getValue().get(0);\n                break;\n            }\n        }\n        for (int i = 2; i < n; ++i) {\n            List<Integer> v = g.get(ans[i - 1]);\n            ans[i] = v.get(1) == ans[i - 2] ? v.get(0) : v.get(1);\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "var restoreArray = function(adjacentPairs) {\n    const g = new Map();\n    for (const [a, b] of adjacentPairs) {\n        if (!g.has(a)) g.set(a, []);\n        if (!g.has(b)) g.set(b, []);\n        g.get(a).push(b);\n        g.get(b).push(a);\n    }\n\n    const n = adjacentPairs.length + 1;\n    const ans = new Array(n);\n\n    for (const [node, neighbors] of g.entries()) {\n        if (neighbors.length === 1) {\n            ans[0] = node;\n            ans[1] = neighbors[0];\n            break;\n        }\n    }\n\n    for (let i = 2; i < n; i++) {\n        const neighbors = g.get(ans[i - 1]);\n        ans[i] = neighbors[1] === ans[i - 2] ? neighbors[0] : neighbors[1];\n    }\n\n    return ans;\n};"
+  },
+  "c": {
+   "solution": "int* restoreArray(int** adjacentPairs, int adjacentPairsSize, int* adjacentPairsColSize, int* returnSize) {\n    (void)adjacentPairsColSize;\n    if (adjacentPairs == NULL || adjacentPairsSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    const int OFFSET = 100000;\n    const int RANGE = 200001;\n    int n = adjacentPairsSize + 1;\n\n    int* deg = (int*)calloc((size_t)RANGE, sizeof(int));\n    int* adj0 = (int*)malloc((size_t)RANGE * sizeof(int));\n    int* adj1 = (int*)malloc((size_t)RANGE * sizeof(int));\n    int* ans = (int*)malloc((size_t)n * sizeof(int));\n\n    if (!deg || !adj0 || !adj1 || !ans) {\n        free(deg);\n        free(adj0);\n        free(adj1);\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 0; i < adjacentPairsSize; ++i) {\n        int u = adjacentPairs[i][0] + OFFSET;\n        int v = adjacentPairs[i][1] + OFFSET;\n\n        if (deg[u] == 0) {\n            adj0[u] = v;\n        } else {\n            adj1[u] = v;\n        }\n        deg[u]++;\n\n        if (deg[v] == 0) {\n            adj0[v] = u;\n        } else {\n            adj1[v] = u;\n        }\n        deg[v]++;\n    }\n\n    int start = -1;\n    for (int idx = 0; idx < RANGE; ++idx) {\n        if (deg[idx] == 1) {\n            start = idx;\n            break;\n        }\n    }\n\n    ans[0] = start - OFFSET;\n    ans[1] = adj0[start] - OFFSET;\n\n    for (int i = 2; i < n; ++i) {\n        int prev = ans[i - 2] + OFFSET;\n        int curr = ans[i - 1] + OFFSET;\n        int next = (adj0[curr] == prev) ? adj1[curr] : adj0[curr];\n        ans[i] = next - OFFSET;\n    }\n\n    free(deg);\n    free(adj0);\n    free(adj1);\n\n    *returnSize = n;\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] RestoreArray(int[][] adjacentPairs) {\n        int n = adjacentPairs.Length + 1;\n        Dictionary<int, List<int>> g = new Dictionary<int, List<int>>();\n\n        foreach (int[] e in adjacentPairs) {\n            int a = e[0], b = e[1];\n            if (!g.ContainsKey(a)) {\n                g[a] = new List<int>();\n            }\n            if (!g.ContainsKey(b)) {\n                g[b] = new List<int>();\n            }\n            g[a].Add(b);\n            g[b].Add(a);\n        }\n\n        int[] ans = new int[n];\n\n        foreach (var entry in g) {\n            if (entry.Value.Count == 1) {\n                ans[0] = entry.Key;\n                ans[1] = entry.Value[0];\n                break;\n            }\n        }\n\n        for (int i = 2; i < n; ++i) {\n            List<int> v = g[ans[i - 1]];\n            ans[i] = v[1] == ans[i - 2] ? v[0] : v[1];\n        }\n\n        return ans;\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Array",
+  "Hash Table"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/restore-the-array-from-adjacent-pairs",
+ "premium": false,
+ "constraints": [
+  "nums.length == n",
+  "adjacentPairs.length == n - 1",
+  "adjacentPairs[i].length == 2",
+  "2 <= n <= 10^5",
+  "-10^5 <= nums[i], u_i, v_i <= 10^5",
+  "There exists some nums that has adjacentPairs as its pairs."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "id": 640,
+ "slug": "solve-the-equation",
+ "title": "Solve the Equation",
+ "group": "leetcode",
+ "companies": [
+  "Amazon",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "Solve a given equation and return the value of `'x'` in the form of a string `\"x=#value\"`. The equation contains only `'+'`, `'-'` operation, the variable `'x'` and its coefficient. You should return `\"No solution\"` if there is no solution for the equation, or `\"Infinite solutions\"` if there are infinite solutions for the equation.\n\nIf there is exactly one solution for the equation, we ensure that the value of `'x'` is an integer.\n\n**Constraints:**\n\n- `3 <= equation.length <= 1000`\n- `equation` has exactly one `'='`.\n- `equation` consists of integers with an absolute value in the range `[0, 100]` without any leading zeros, and the variable `'x'`.\n- The input is generated that if there is a single solution, it will be an integer.",
+ "examples": [
+  {
+   "input": "equation = \"x+5-3+x=6+x-2\"",
+   "output": "\"x=2\""
+  },
+  {
+   "input": "equation = \"x=x\"",
+   "output": "\"Infinite solutions\""
+  },
+  {
+   "input": "equation = \"2x=x\"",
+   "output": "\"x=0\""
+  }
+ ],
+ "functionName": "solveEquation",
+ "params": [
+  {
+   "name": "equation",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "equation": "\"x+5-3+x=6+x-2\""
+   },
+   "expected": "\"x=2\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "equation": "\"x=x\""
+   },
+   "expected": "\"Infinite solutions\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "equation": "\"2x=x\""
+   },
+   "expected": "\"x=0\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def solve_equation(self, equation: str) -> str:\n        def f(s):\n            x = y = 0\n            if s[0] != '-':\n                s = '+' + s\n            i, n = 0, len(s)\n            while i < n:\n                sign = 1 if s[i] == '+' else -1\n                i += 1\n                j = i\n                while j < n and s[j] not in '+-':\n                    j += 1\n                v = s[i:j]\n                if v[-1] == 'x':\n                    x += sign * (int(v[:-1]) if len(v) > 1 else 1)\n                else:\n                    y += sign * int(v)\n                i = j\n            return x, y\n\n        a, b = equation.split('=')\n        x1, y1 = f(a)\n        x2, y2 = f(b)\n        if x1 == x2:\n            return 'Infinite solutions' if y1 == y2 else 'No solution'\n        return f'x={(y2 - y1) // (x1 - x2)}'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def solve_equation(self, equation: str) -> str:\n        def f(s):\n            x = y = 0\n            if s[0] != '-':\n                s = '+' + s\n            i, n = 0, len(s)\n            while i < n:\n                sign = 1 if s[i] == '+' else -1\n                i += 1\n                j = i\n                while j < n and s[j] not in '+-':\n                    j += 1\n                v = s[i:j]\n                if v[-1] == 'x':\n                    x += sign * (int(v[:-1]) if len(v) > 1 else 1)\n                else:\n                    y += sign * int(v)\n                i = j\n            return x, y\n\n        a, b = equation.split('=')\n        x1, y1 = f(a)\n        x2, y2 = f(b)\n        if x1 == x2:\n            return 'Infinite solutions' if y1 == y2 else 'No solution'\n        return f'x={(y2 - y1) // (x1 - x2)}'"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String solveEquation(String equation) {\n        String[] es = equation.split(\"=\");\n        int[] a = f(es[0]), b = f(es[1]);\n        int x1 = a[0], y1 = a[1];\n        int x2 = b[0], y2 = b[1];\n        if (x1 == x2) {\n            return y1 == y2 ? \"Infinite solutions\" : \"No solution\";\n        }\n        return \"x=\" + (y2 - y1) / (x1 - x2);\n    }\n\n    private int[] f(String s) {\n        int x = 0, y = 0;\n        if (s.charAt(0) != '-') {\n            s = \"+\" + s;\n        }\n        int i = 0, n = s.length();\n        while (i < n) {\n            int sign = s.charAt(i) == '+' ? 1 : -1;\n            ++i;\n            int j = i;\n            while (j < n && s.charAt(j) != '+' && s.charAt(j) != '-') {\n                ++j;\n            }\n            String v = s.substring(i, j);\n            if (s.charAt(j - 1) == 'x') {\n                x += sign * (v.length() > 1 ? Integer.parseInt(v.substring(0, v.length() - 1)) : 1);\n            } else {\n                y += sign * Integer.parseInt(v);\n            }\n            i = j;\n        }\n        return new int[] {x, y};\n    }\n}"
+  },
+  "go": {
+   "solution": "func solveEquation(equation string) string {\n\tf := func(s string) []int {\n\t\tx, y := 0, 0\n\t\tif s[0] != '-' {\n\t\t\ts = \"+\" + s\n\t\t}\n\t\ti, n := 0, len(s)\n\t\tfor i < n {\n\t\t\tsign := 1\n\t\t\tif s[i] == '-' {\n\t\t\t\tsign = -1\n\t\t\t}\n\t\t\ti++\n\t\t\tj := i\n\t\t\tfor j < n && s[j] != '+' && s[j] != '-' {\n\t\t\t\tj++\n\t\t\t}\n\t\t\tv := s[i:j]\n\t\t\tif s[j-1] == 'x' {\n\t\t\t\ta := 1\n\t\t\t\tif len(v) > 1 {\n\t\t\t\t\ta, _ = strconv.Atoi(v[:len(v)-1])\n\t\t\t\t}\n\t\t\t\tx += sign * a\n\t\t\t} else {\n\t\t\t\ta, _ := strconv.Atoi(v)\n\t\t\t\ty += sign * a\n\t\t\t}\n\t\t\ti = j\n\t\t}\n\t\treturn []int{x, y}\n\t}\n\n\tes := strings.Split(equation, \"=\")\n\ta, b := f(es[0]), f(es[1])\n\tx1, y1 := a[0], a[1]\n\tx2, y2 := b[0], b[1]\n\tif x1 == x2 {\n\t\tif y1 == y2 {\n\t\t\treturn \"Infinite solutions\"\n\t\t} else {\n\t\t\treturn \"No solution\"\n\t\t}\n\t}\n\treturn fmt.Sprintf(\"x=%d\", (y2-y1)/(x1-x2))\n}"
+  },
+  "typescript": {
+   "solution": "function solveEquation(equation: string): string {\n    const [left, right] = equation.split('=');\n    const createExpr = (s: string) => {\n        let x = 0;\n        let n = 0;\n        let i = 0;\n        let sym = 1;\n        let cur = 0;\n        let isX = false;\n        for (const c of s) {\n            if (c === '+' || c === '-') {\n                if (isX) {\n                    if (i === 0 && cur === 0) {\n                        cur = 1;\n                    }\n                    x += cur * sym;\n                } else {\n                    n += cur * sym;\n                }\n                isX = false;\n                cur = 0;\n                i = 0;\n                if (c === '+') {\n                    sym = 1;\n                } else {\n                    sym = -1;\n                }\n            } else if (c === 'x') {\n                isX = true;\n            } else {\n                i++;\n                cur *= 10;\n                cur += Number(c);\n            }\n        }\n        if (isX) {\n            if (i === 0 && cur === 0) {\n                cur = 1;\n            }\n            x += cur * sym;\n        } else {\n            n += cur * sym;\n        }\n        return [x, n];\n    };\n    const lExpr = createExpr(left);\n    const rExpr = createExpr(right);\n    if (lExpr[0] === rExpr[0]) {\n        if (lExpr[1] !== rExpr[1]) {\n            return 'No solution';\n        }\n        return 'Infinite solutions';\n    }\n    return `x=${(lExpr[1] - rExpr[1]) / (rExpr[0] - lExpr[0])}`;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn solve_equation(equation: String) -> String {\n        fn f(s: &str) -> (i64, i64) {\n            let mut x: i64 = 0;\n            let mut y: i64 = 0;\n\n            let owned;\n            let s = if !s.starts_with('-') {\n                owned = format!(\"+\n{}\", s);\n                owned.replace('\\n', \"\")\n            } else {\n                s.to_string()\n            };\n\n            let bytes = s.as_bytes();\n            let mut i = 0usize;\n            let n = bytes.len();\n            while i < n {\n                let sign = if bytes[i] == b'+' { 1 } else { -1 };\n                i += 1;\n                let mut j = i;\n                while j < n && bytes[j] != b'+' && bytes[j] != b'-' {\n                    j += 1;\n                }\n                let v = &s[i..j];\n                if v.ends_with('x') {\n                    let coef = if v.len() > 1 {\n                        v[..v.len() - 1].parse::<i64>().unwrap()\n                    } else {\n                        1\n                    };\n                    x += sign * coef;\n                } else {\n                    y += sign * v.parse::<i64>().unwrap();\n                }\n                i = j;\n            }\n            (x, y)\n        }\n\n        let mut parts = equation.split('=');\n        let left = parts.next().unwrap_or(\"\");\n        let right = parts.next().unwrap_or(\"\");\n        let (x1, y1) = f(left);\n        let (x2, y2) = f(right);\n\n        if x1 == x2 {\n            if y1 == y2 {\n                \"Infinite solutions\".to_string()\n            } else {\n                \"No solution\".to_string()\n            }\n        } else {\n            format!(\"x={}\", (y2 - y1) / (x1 - x2))\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction solveEquation($equation) {\n    $f = function($s) {\n        $x = 0;\n        $y = 0;\n        if ($s[0] != '-') {\n            $s = '+' . $s;\n        }\n        $i = 0;\n        $n = strlen($s);\n        while ($i < $n) {\n            $sign = $s[$i] == '+' ? 1 : -1;\n            ++$i;\n            $j = $i;\n            while ($j < $n && $s[$j] != '+' && $s[$j] != '-') {\n                ++$j;\n            }\n            $v = substr($s, $i, $j - $i);\n            if ($s[$j - 1] == 'x') {\n                $x += $sign * (strlen($v) > 1 ? intval(substr($v, 0, strlen($v) - 1)) : 1);\n            } else {\n                $y += $sign * intval($v);\n            }\n            $i = $j;\n        }\n        return array($x, $y);\n    };\n\n    $es = explode('=', $equation);\n    $a = $f($es[0]);\n    $b = $f($es[1]);\n    $x1 = $a[0];\n    $y1 = $a[1];\n    $x2 = $b[0];\n    $y2 = $b[1];\n\n    if ($x1 == $x2) {\n        return $y1 == $y2 ? \"Infinite solutions\" : \"No solution\";\n    }\n    return \"x=\" . intdiv($y2 - $y1, $x1 - $x2);\n}"
+  },
+  "ruby": {
+   "solution": "def solve_equation(equation)\n  f = lambda do |s|\n    x = 0\n    y = 0\n    s = '+' + s if s[0] != '-'\n    i = 0\n    n = s.length\n    while i < n\n      sign = s[i] == '+' ? 1 : -1\n      i += 1\n      j = i\n      while j < n && s[j] != '+' && s[j] != '-'\n        j += 1\n      end\n      v = s[i...j]\n      if s[j - 1] == 'x'\n        x += sign * (v.length > 1 ? v[0...-1].to_i : 1)\n      else\n        y += sign * v.to_i\n      end\n      i = j\n    end\n    [x, y]\n  end\n\n  left, right = equation.split('=')\n  x1, y1 = f.call(left)\n  x2, y2 = f.call(right)\n  if x1 == x2\n    return y1 == y2 ? 'Infinite solutions' : 'No solution'\n  end\n  \"x=#{(y2 - y1) / (x1 - x2)}\"\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string solveEquation(string equation) {\n        size_t pos = equation.find('=');\n        string left = (pos == string::npos) ? equation : equation.substr(0, pos);\n        string right = (pos == string::npos) ? string() : equation.substr(pos + 1);\n\n        vector<int> a = f(left);\n        vector<int> b = f(right);\n        int x1 = a[0], y1 = a[1];\n        int x2 = b[0], y2 = b[1];\n\n        if (x1 == x2) {\n            return y1 == y2 ? \"Infinite solutions\" : \"No solution\";\n        }\n        return \"x=\" + to_string((y2 - y1) / (x1 - x2));\n    }\n\nprivate:\n    vector<int> f(const string& input) {\n        int x = 0, y = 0;\n        string s = input;\n        if (s.empty() || s[0] != '-') {\n            s = \"+\" + s;\n        }\n        int i = 0;\n        int n = (int)s.size();\n        while (i < n) {\n            int sign = (s[i] == '+') ? 1 : -1;\n            ++i;\n            int j = i;\n            while (j < n && s[j] != '+' && s[j] != '-') {\n                ++j;\n            }\n            string v = s.substr(i, j - i);\n            if (!v.empty() && v[v.size() - 1] == 'x') {\n                if (v.size() > 1) {\n                    x += sign * parseNum(v.substr(0, v.size() - 1));\n                } else {\n                    x += sign * 1;\n                }\n            } else if (!v.empty()) {\n                y += sign * parseNum(v);\n            }\n            i = j;\n        }\n        return vector<int>{x, y};\n    }\n\n    static int parseNum(const string& t) {\n        int val = 0;\n        for (size_t k = 0; k < t.size(); ++k) {\n            char c = t[k];\n            if (c < '0' || c > '9') {\n                break;\n            }\n            val = val * 10 + (c - '0');\n        }\n        return val;\n    }\n};"
+  },
+  "javascript": {
+   "solution": "function solveEquation(equation) {\n    const [left, right] = equation.split('=');\n    const createExpr = (s) => {\n        let x = 0;\n        let n = 0;\n        let i = 0;\n        let sym = 1;\n        let cur = 0;\n        let isX = false;\n        for (const c of s) {\n            if (c === '+' || c === '-') {\n                if (isX) {\n                    if (i === 0 && cur === 0) {\n                        cur = 1;\n                    }\n                    x += cur * sym;\n                }\n                else {\n                    n += cur * sym;\n                }\n                isX = false;\n                cur = 0;\n                i = 0;\n                if (c === '+') {\n                    sym = 1;\n                }\n                else {\n                    sym = -1;\n                }\n            }\n            else if (c === 'x') {\n                isX = true;\n            }\n            else {\n                i++;\n                cur *= 10;\n                cur += Number(c);\n            }\n        }\n        if (isX) {\n            if (i === 0 && cur === 0) {\n                cur = 1;\n            }\n            x += cur * sym;\n        }\n        else {\n            n += cur * sym;\n        }\n        return [x, n];\n    };\n    const lExpr = createExpr(left);\n    const rExpr = createExpr(right);\n    if (lExpr[0] === rExpr[0]) {\n        if (lExpr[1] !== rExpr[1]) {\n            return 'No solution';\n        }\n        return 'Infinite solutions';\n    }\n    return `x=${(lExpr[1] - rExpr[1]) / (rExpr[0] - lExpr[0])}`;\n}"
+  },
+  "c": {
+   "solution": "static void parseSide(const char* s, int start, int end, long long* outX, long long* outC) {\n    long long x = 0;\n    long long c = 0;\n    int i = start;\n\n    while (i < end) {\n        long long sign = 1;\n        if (s[i] == '+' || s[i] == '-') {\n            sign = (s[i] == '-') ? -1 : 1;\n            i++;\n        }\n\n        int j = i;\n        while (j < end && s[j] != '+' && s[j] != '-') {\n            j++;\n        }\n\n        if (j > i) {\n            if (s[j - 1] == 'x') {\n                long long coeff = 1;\n                if (j - 1 > i) {\n                    coeff = 0;\n                    for (int k = i; k < j - 1; k++) {\n                        coeff = coeff * 10 + (s[k] - '0');\n                    }\n                }\n                x += sign * coeff;\n            } else {\n                long long val = 0;\n                for (int k = i; k < j; k++) {\n                    val = val * 10 + (s[k] - '0');\n                }\n                c += sign * val;\n            }\n        }\n\n        i = j;\n    }\n\n    *outX = x;\n    *outC = c;\n}\n\nstatic char* allocLiteral(const char* str) {\n    size_t len = strlen(str);\n    char* res = (char*)malloc(len + 1);\n    if (res) {\n        memcpy(res, str, len + 1);\n    }\n    return res;\n}\n\nchar* solveEquation(char* equation) {\n    int len = (int)strlen(equation);\n    int eqPos = 0;\n    while (eqPos < len && equation[eqPos] != '=') {\n        eqPos++;\n    }\n\n    long long x1 = 0, y1 = 0, x2 = 0, y2 = 0;\n    parseSide(equation, 0, eqPos, &x1, &y1);\n    parseSide(equation, eqPos + 1, len, &x2, &y2);\n\n    long long dx = x1 - x2;\n    if (dx == 0) {\n        if (y1 == y2) {\n            return allocLiteral(\"Infinite solutions\");\n        }\n        return allocLiteral(\"No solution\");\n    }\n\n    long long ans = (y2 - y1) / dx;\n    char* res = (char*)malloc(32);\n    if (res) {\n        snprintf(res, 32, \"x=%lld\", ans);\n    }\n    return res;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun solveEquation(equation: String): String {\n        val parts = equation.split(\"=\")\n        val a = f(parts[0])\n        val b = f(parts[1])\n        val x1 = a[0]\n        val y1 = a[1]\n        val x2 = b[0]\n        val y2 = b[1]\n        if (x1 == x2) {\n            if (y1 == y2) return \"Infinite solutions\" else \"No solution\"\n        }\n        return \"x=${(y2 - y1) / (x1 - x2)}\"\n    }\n\n    private fun f(s: String): IntArray {\n        var x = 0\n        var y = 0\n        var str = s\n        if (str[0] != '-') {\n            str = \"+\" + str\n        }\n        var i = 0\n        val n = str.length\n        while (i < n) {\n            val sign = if (str[i] == '+') 1 else -1\n            i++\n            var j = i\n            while (j < n && str[j] != '+' && str[j] != '-') {\n                j++\n            }\n            val v = str.substring(i, j)\n            if (v[v.length - 1] == 'x') {\n                x += sign * (if (v.length > 1) v.substring(0, v.length - 1).toInt() else 1)\n            } else {\n                y += sign * v.toInt()\n            }\n            i = j\n        }\n        return intArrayOf(x, y)\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func solveEquation(equation: String) -> String {\n        let parts = equation.components(separatedBy: \"=\")\n        let a = f(parts[0])\n        let b = f(parts[1])\n        let x1 = a.0, y1 = a.1\n        let x2 = b.0, y2 = b.1\n        if x1 == x2 {\n            return y1 == y2 ? \"Infinite solutions\" : \"No solution\"\n        }\n        return \"x=\\((y2 - y1) / (x1 - x2))\"\n    }\n\n    private func f(_ s: String) -> (Int, Int) {\n        var x = 0, y = 0\n        var str = Array(s)\n        if str[0] != \"-\" {\n            str.insert(\"+\", at: 0)\n        }\n        let n = str.count\n        var i = 0\n        while i < n {\n            let sign = str[i] == \"+\" ? 1 : -1\n            i += 1\n            var j = i\n            while j < n && str[j] != \"+\" && str[j] != \"-\" {\n                j += 1\n            }\n            let v = String(str[i..<j])\n            if str[j - 1] == Character(\"x\") {\n                if v.count > 1 {\n                    x += sign * Int(v.dropLast())!\n                } else {\n                    x += sign * 1\n                }\n            } else {\n                y += sign * Int(v)!\n            }\n            i = j\n        }\n        return (x, y)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Math",
+  "String",
+  "Linear Algebra",
+  "Simulation"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/solve-the-equation",
+ "premium": false,
+ "constraints": [
+  "3 <= equation.length <= 1000",
+  "equation has exactly one '='.",
+  "equation consists of integers with an absolute value in the range [0, 100] without any leading zeros, and the variable 'x'.",
+  "The input is generated that if there is a single solution, it will be an integer."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,477 @@
+{
+ "id": 2569,
+ "slug": "handling-sum-queries-after-update",
+ "title": "Handling Sum Queries After Update",
+ "group": "leetcode",
+ "companies": [
+  "Trilogy"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given two **0-indexed** arrays `nums1` and `nums2` and a 2D array `queries` of queries. There are three types of queries:\n\n1. For a query of type 1, `queries[i] = [1, l, r]`. Flip the values from `0` to `1` and from `1` to `0` in `nums1` from index `l` to index `r`. Both `l` and `r` are **0-indexed**.\n2. For a query of type 2, `queries[i] = [2, p, 0]`. For every index `0 <= i < n`, set `nums2[i] = nums2[i] + nums1[i] * p`.\n3. For a query of type 3, `queries[i] = [3, 0, 0]`. Find the sum of the elements in `nums2`.\n\nReturn *an array containing all the answers to the third type queries.*\n\n**Constraints:**\n\n- `1 <= nums1.length,nums2.length <= 10^5`\n- `nums1.length = nums2.length`\n- `1 <= queries.length <= 10^5`\n- `queries[i].length = 3`\n- `0 <= l <= r <= nums1.length - 1`\n- `0 <= p <= 106`\n- `0 <= nums1[i] <= 1`\n- `0 <= nums2[i] <= 10^9`",
+ "examples": [
+  {
+   "input": "nums1 = [1,0,1], nums2 = [0,0,0], queries = [[1,1,1],[2,1,0],[3,0,0]]",
+   "output": "[3]",
+   "explanation": "After the first query nums1 becomes [1,1,1]. After the second query, nums2 becomes [1,1,1], so the answer to the third query is 3. Thus, [3] is returned."
+  },
+  {
+   "input": "nums1 = [1], nums2 = [5], queries = [[2,0,0],[3,0,0]]",
+   "output": "[5]",
+   "explanation": "After the first query, nums2 remains [5], so the answer to the second query is 5. Thus, [5] is returned."
+  }
+ ],
+ "functionName": "handleQuery",
+ "params": [
+  {
+   "name": "nums1",
+   "type": "List[int]"
+  },
+  {
+   "name": "nums2",
+   "type": "List[int]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums1": "[1,0,1]",
+    "nums2": "[0,0,0]",
+    "queries": "[[1,1,1],[2,1,0],[3,0,0]]"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums1": "[1]",
+    "nums2": "[5]",
+    "queries": "[[2,0,0],[3,0,0]]"
+   },
+   "expected": "[5]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums2": "[40,48,67]",
+    "queries": "[[-14,-87,-68],[84,-43,-91],[81,53,30],[-66,45,-36]]",
+    "nums1": "[0,0,0,0,0,1,1,0]"
+   },
+   "expected": "[155, 155, 155, 155]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums2": "[80,99,9,78,28,5,86]",
+    "queries": "[[-46,35,-76]]",
+    "nums1": "[1,0,1]"
+   },
+   "expected": "[385]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums2": "[48,43,8,0,72]",
+    "queries": "[[-25,-98,-16],[-83,55,21],[-46,57,-30]]",
+    "nums1": "[0,0,0,0,1,1,1]"
+   },
+   "expected": "[171, 171, 171]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums2": "[63]",
+    "queries": "[[24,19,23],[76,-2,-31],[-52,-7,-11]]",
+    "nums1": "[1,0,1,1,1,1]"
+   },
+   "expected": "[63, 63, 63]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums2": "[99,49,19]",
+    "queries": "[[45,-69,-72],[-27,-93,-79],[75,-80,-81]]",
+    "nums1": "[1,0,0,0,1,0,0,1]"
+   },
+   "expected": "[167, 167, 167]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums2": "[100]",
+    "queries": "[[100,100,100],[100,-100,100],[100,100,100],[100,-100,100]]",
+    "nums1": "[1]"
+   },
+   "expected": "[100, 100, 100, 100]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums2": "[79,99,46,26,61,71,90,76]",
+    "queries": "[[-85,71,-83],[-59,6,-3],[-74,-20,-98],[-3,19,54]]",
+    "nums1": "[0,1,0,1,1,0,0]"
+   },
+   "expected": "[548, 548, 548, 548]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums2": "[77,24,95]",
+    "queries": "[[97,51,23],[-90,-33,-72],[99,28,95],[-22,0,-11]]",
+    "nums1": "[1,0,0,0,0,1,0]"
+   },
+   "expected": "[196, 196, 196, 196]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums2": "[75,82,36,48]",
+    "queries": "[[-98,-97,-24],[66,-68,43],[-29,47,67],[-54,100,-66]]",
+    "nums1": "[0,1,0,1,0,1,1,0]"
+   },
+   "expected": "[241, 241, 241, 241]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nums2": "[25,3,10,92,38,16,81,42]",
+    "queries": "[[-76,14,41]]",
+    "nums1": "[0,0,1,1,0,0,0]"
+   },
+   "expected": "[307]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nums2": "[85]",
+    "queries": "[[-69,65,-64],[-42,48,26],[70,32,-5]]",
+    "nums1": "[1,0,1,1,0,1]"
+   },
+   "expected": "[85, 85, 85]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nums2": "[33,3,64]",
+    "queries": "[[-64,-58,68],[-53,69,35],[-90,-51,97],[-96,-85,-95]]",
+    "nums1": "[0,0,0,1]"
+   },
+   "expected": "[100, 100, 100, 100]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nums2": "[63,16,29,84]",
+    "queries": "[[-54,15,85],[-49,-56,-63],[39,31,74]]",
+    "nums1": "[1,1,0,1]"
+   },
+   "expected": "[192, 192, 192]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "nums2": "[100,100,100,100,0,0,100,100]",
+    "queries": "[[100,-100,-100],[-100,100,-100],[100,100,100],[-100,100,-100]]",
+    "nums1": "[0]"
+   },
+   "expected": "[600, 600, 600, 600]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "nums2": "[57,42,71,76]",
+    "queries": "[[-65,-58,7],[38,78,60]]",
+    "nums1": "[1,1,1,0,1,0]"
+   },
+   "expected": "[246, 246]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "nums2": "[84,50]",
+    "queries": "[[32,71,85],[64,-18,-75],[-14,-3,14]]",
+    "nums1": "[1,1,0,0,0,0,1,0]"
+   },
+   "expected": "[134, 134, 134]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "nums2": "[42,41,41,56]",
+    "queries": "[[-28,-64,-58],[-15,-90,24],[-74,-92,-8]]",
+    "nums1": "[1,0,1,1]"
+   },
+   "expected": "[180, 180, 180]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "nums2": "[10,71,36,36,59,41,60]",
+    "queries": "[[12,80,-54],[25,65,-10],[-45,44,-50]]",
+    "nums1": "[0,1,1,0,1,0,1,1]"
+   },
+   "expected": "[313, 313, 313]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "nums2": "[97,26,32,68,48]",
+    "queries": "[[75,-59,-56],[-16,-7,-98],[2,-16,88],[-55,59,51]]",
+    "nums1": "[0,1,1,1,0,0]"
+   },
+   "expected": "[271, 271, 223]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "nums2": "[62,10,40,19,20,42,14,39]",
+    "queries": "[[21,-26,-28],[-74,-18,24]]",
+    "nums1": "[1,0,1,1,0,1,1]"
+   },
+   "expected": "[246, 246]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "nums2": "[0,100,100,100,0,100,100,0]",
+    "queries": "[[-100,100,100]]",
+    "nums1": "[0,1,0,0,1,1,0,0]"
+   },
+   "expected": "[500]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "nums2": "[28,96]",
+    "queries": "[[21,58,16],[-88,64,19],[-90,-73,50]]",
+    "nums1": "[0,1,0,1,1,0,1,1]"
+   },
+   "expected": "[124, 124, 124]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "nums2": "[38,93,81,12,0,42,53,68]",
+    "queries": "[[-56,-79,-58],[90,-76,3],[-38,-55,96]]",
+    "nums1": "[0,1,1,0]"
+   },
+   "expected": "[387, 387, 387]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "nums2": "[27,100,27,21,81]",
+    "queries": "[[-78,-50,-66]]",
+    "nums1": "[0,0,0]"
+   },
+   "expected": "[256]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "nums2": "[30,46]",
+    "queries": "[[13,15,75]]",
+    "nums1": "[1,0,0,0,0,0,1]"
+   },
+   "expected": "[76]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "nums2": "[55,33,43,17,37,23,44,49]",
+    "queries": "[[-44,-49,-54],[-43,99,-95],[69,-83,56]]",
+    "nums1": "[0,1]"
+   },
+   "expected": "[301, 301, 301]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "nums2": "[84,23]",
+    "queries": "[[82,78,1],[89,-69,11]]",
+    "nums1": "[0,0]"
+   },
+   "expected": "[107, 107]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "nums2": "[58,41,75,100,12,14,75,99]",
+    "queries": "[[89,74,15],[-16,8,-82],[-62,-41,81],[76,44,-55]]",
+    "nums1": "[0,1,0,1,0]"
+   },
+   "expected": "[474, 474, 474, 474]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "nums2": "[87,14]",
+    "queries": "[[-5,37,-1],[82,-39,36]]",
+    "nums1": "[0,0]"
+   },
+   "expected": "[101, 101]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "nums2": "[62,64]",
+    "queries": "[[-78,63,47],[-59,-8,-9]]",
+    "nums1": "[1,0,1,1,1,1]"
+   },
+   "expected": "[126, 126]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "nums2": "[100]",
+    "queries": "[[-100,100,-100]]",
+    "nums1": "[1]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "nums2": "[0]",
+    "queries": "[[100,100,-100],[-100,-100,100],[100,-100,-100],[-100,100,-100]]",
+    "nums1": "[1]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "nums2": "[25,54,71,82,1]",
+    "queries": "[[-45,-100,-22],[-14,38,16]]",
+    "nums1": "[1,0,1]"
+   },
+   "expected": "[233, 233]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "nums2": "[17]",
+    "queries": "[[66,67,-25],[39,-38,89],[58,98,50]]",
+    "nums1": "[0,0,1,1,1,1]"
+   },
+   "expected": "[17, 17, 17]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "nums2": "[50,51]",
+    "queries": "[[5,-49,17],[-44,73,-10],[99,-8,7],[4,25,42]]",
+    "nums1": "[1,0,0,1,1]"
+   },
+   "expected": "[101, 101, 101, 101]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "nums2": "[64,25,50,88,57,19,80]",
+    "queries": "[[72,-46,64],[-68,14,-75],[25,-61,-11]]",
+    "nums1": "[1,0,0]"
+   },
+   "expected": "[383, 383, 383]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "nums2": "[45,78,43,46]",
+    "queries": "[[-7,80,77],[-22,-36,-59],[-89,98,-22],[32,-39,-83]]",
+    "nums1": "[1]"
+   },
+   "expected": "[212, 212, 212, 212]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "nums2": "[93,11,46,44,87]",
+    "queries": "[[-63,-32,5],[-28,92,-52]]",
+    "nums1": "[0,0,0,0,0]"
+   },
+   "expected": "[281, 281]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "nums2": "[88,47,8,30,58,2,4]",
+    "queries": "[[-44,10,27],[-32,-48,-74],[-10,-54,1],[-28,-36,23]]",
+    "nums1": "[1,0,1,0,1]"
+   },
+   "expected": "[237, 237, 237, 237]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "nums2": "[0,100,100,0,0,0,100,0]",
+    "queries": "[[-100,-100,-100],[100,-100,100],[100,-100,-100],[100,100,100]]",
+    "nums1": "[1]"
+   },
+   "expected": "[300, 300, 300, 300]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "nums2": "[65,90,39,18,53,96,53]",
+    "queries": "[[18,-73,26],[-10,-35,26]]",
+    "nums1": "[0,1,1,1]"
+   },
+   "expected": "[414, 414]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Node:\n    def __init__(self):\n        self.l = self.r = 0\n        self.s = self.lazy = 0\n\n\nclass SegmentTree:\n    def __init__(self, nums):\n        self.nums = nums\n        n = len(nums)\n        self.tr = [Node() for _ in range(n << 2)]\n        self.build(1, 1, n)\n\n    def build(self, u, l, r):\n        self.tr[u].l, self.tr[u].r = l, r\n        if l == r:\n            self.tr[u].s = self.nums[l - 1]\n            return\n        mid = (l + r) >> 1\n        self.build(u << 1, l, mid)\n        self.build(u << 1 | 1, mid + 1, r)\n        self.pushup(u)\n\n    def modify(self, u, l, r):\n        if self.tr[u].l >= l and self.tr[u].r <= r:\n            self.tr[u].lazy ^= 1\n            self.tr[u].s = self.tr[u].r - self.tr[u].l + 1 - self.tr[u].s\n            return\n        self.pushdown(u)\n        mid = (self.tr[u].l + self.tr[u].r) >> 1\n        if l <= mid:\n            self.modify(u << 1, l, r)\n        if r > mid:\n            self.modify(u << 1 | 1, l, r)\n        self.pushup(u)\n\n    def query(self, u, l, r):\n        if self.tr[u].l >= l and self.tr[u].r <= r:\n            return self.tr[u].s\n        self.pushdown(u)\n        mid = (self.tr[u].l + self.tr[u].r) >> 1\n        res = 0\n        if l <= mid:\n            res += self.query(u << 1, l, r)\n        if r > mid:\n            res += self.query(u << 1 | 1, l, r)\n        return res\n\n    def pushup(self, u):\n        self.tr[u].s = self.tr[u << 1].s + self.tr[u << 1 | 1].s\n\n    def pushdown(self, u):\n        if self.tr[u].lazy:\n            mid = (self.tr[u].l + self.tr[u].r) >> 1\n            self.tr[u << 1].s = mid - self.tr[u].l + 1 - self.tr[u << 1].s\n            self.tr[u << 1].lazy ^= 1\n            self.tr[u << 1 | 1].s = self.tr[u].r - mid - self.tr[u << 1 | 1].s\n            self.tr[u << 1 | 1].lazy ^= 1\n            self.tr[u].lazy ^= 1\n\n\nclass Solution:\n    def handle_query(\n        self, nums1: list[int], nums2: list[int], queries: list[list[int]]\n    ) -> list[int]:\n        tree = SegmentTree(nums1)\n        s = sum(nums2)\n        ans = []\n        for op, a, b in queries:\n            if op == 1:\n                tree.modify(1, a + 1, b + 1)\n            elif op == 2:\n                s += a * tree.query(1, 1, len(nums1))\n            else:\n                ans.append(s)\n        return ans"
+  },
+  "python": {
+   "solution": "class Node:\n    def __init__(self):\n        self.l = self.r = 0\n        self.s = self.lazy = 0\n\n\nclass SegmentTree:\n    def __init__(self, nums):\n        self.nums = nums\n        n = len(nums)\n        self.tr = [Node() for _ in range(n << 2)]\n        self.build(1, 1, n)\n\n    def build(self, u, l, r):\n        self.tr[u].l, self.tr[u].r = l, r\n        if l == r:\n            self.tr[u].s = self.nums[l - 1]\n            return\n        mid = (l + r) >> 1\n        self.build(u << 1, l, mid)\n        self.build(u << 1 | 1, mid + 1, r)\n        self.pushup(u)\n\n    def modify(self, u, l, r):\n        if self.tr[u].l >= l and self.tr[u].r <= r:\n            self.tr[u].lazy ^= 1\n            self.tr[u].s = self.tr[u].r - self.tr[u].l + 1 - self.tr[u].s\n            return\n        self.pushdown(u)\n        mid = (self.tr[u].l + self.tr[u].r) >> 1\n        if l <= mid:\n            self.modify(u << 1, l, r)\n        if r > mid:\n            self.modify(u << 1 | 1, l, r)\n        self.pushup(u)\n\n    def query(self, u, l, r):\n        if self.tr[u].l >= l and self.tr[u].r <= r:\n            return self.tr[u].s\n        self.pushdown(u)\n        mid = (self.tr[u].l + self.tr[u].r) >> 1\n        res = 0\n        if l <= mid:\n            res += self.query(u << 1, l, r)\n        if r > mid:\n            res += self.query(u << 1 | 1, l, r)\n        return res\n\n    def pushup(self, u):\n        self.tr[u].s = self.tr[u << 1].s + self.tr[u << 1 | 1].s\n\n    def pushdown(self, u):\n        if self.tr[u].lazy:\n            mid = (self.tr[u].l + self.tr[u].r) >> 1\n            self.tr[u << 1].s = mid - self.tr[u].l + 1 - self.tr[u << 1].s\n            self.tr[u << 1].lazy ^= 1\n            self.tr[u << 1 | 1].s = self.tr[u].r - mid - self.tr[u << 1 | 1].s\n            self.tr[u << 1 | 1].lazy ^= 1\n            self.tr[u].lazy ^= 1\n\n\nclass Solution:\n    def handle_query(\n        self, nums1: list[int], nums2: list[int], queries: list[list[int]]\n    ) -> list[int]:\n        tree = SegmentTree(nums1)\n        s = sum(nums2)\n        ans = []\n        for op, a, b in queries:\n            if op == 1:\n                tree.modify(1, a + 1, b + 1)\n            elif op == 2:\n                s += a * tree.query(1, 1, len(nums1))\n            else:\n                ans.append(s)\n        return ans"
+  },
+  "cpp": {
+   "solution": "class Node {\npublic:\n    int l = 0, r = 0;\n    int s = 0, lazy = 0;\n};\n\nclass SegmentTree {\npublic:\n    SegmentTree(vector<int>& nums) {\n        this->nums = nums;\n        int n = nums.size();\n        tr.resize(n << 2);\n        for (int i = 0; i < tr.size(); ++i) {\n            tr[i] = new Node();\n        }\n        build(1, 1, n);\n    }\n\n    void modify(int u, int l, int r) {\n        if (tr[u]->l >= l && tr[u]->r <= r) {\n            tr[u]->lazy ^= 1;\n            tr[u]->s = tr[u]->r - tr[u]->l + 1 - tr[u]->s;\n            return;\n        }\n        pushdown(u);\n        int mid = (tr[u]->l + tr[u]->r) >> 1;\n        if (l <= mid) {\n            modify(u << 1, l, r);\n        }\n        if (r > mid) {\n            modify(u << 1 | 1, l, r);\n        }\n        pushup(u);\n    }\n\n    int query(int u, int l, int r) {\n        if (tr[u]->l >= l && tr[u]->r <= r) {\n            return tr[u]->s;\n        }\n        pushdown(u);\n        int mid = (tr[u]->l + tr[u]->r) >> 1;\n        int res = 0;\n        if (l <= mid) {\n            res += query(u << 1, l, r);\n        }\n        if (r > mid) {\n            res += query(u << 1 | 1, l, r);\n        }\n        return res;\n    }\n\nprivate:\n    vector<Node*> tr;\n    vector<int> nums;\n\n    void build(int u, int l, int r) {\n        tr[u]->l = l;\n        tr[u]->r = r;\n        if (l == r) {\n            tr[u]->s = nums[l - 1];\n            return;\n        }\n        int mid = (l + r) >> 1;\n        build(u << 1, l, mid);\n        build(u << 1 | 1, mid + 1, r);\n        pushup(u);\n    }\n\n    void pushup(int u) {\n        tr[u]->s = tr[u << 1]->s + tr[u << 1 | 1]->s;\n    }\n\n    void pushdown(int u) {\n        if (tr[u]->lazy) {\n            int mid = (tr[u]->l + tr[u]->r) >> 1;\n            tr[u << 1]->s = mid - tr[u]->l + 1 - tr[u << 1]->s;\n            tr[u << 1]->lazy ^= 1;\n            tr[u << 1 | 1]->s = tr[u]->r - mid - tr[u << 1 | 1]->s;\n            tr[u << 1 | 1]->lazy ^= 1;\n            tr[u]->lazy ^= 1;\n        }\n    }\n};\n\nclass Solution {\npublic:\n    vector<long long> handleQuery(vector<int>& nums1, vector<int>& nums2, vector<vector<int>>& queries) {\n        SegmentTree* tree = new SegmentTree(nums1);\n        long long s = 0;\n        for (int& x : nums2) {\n            s += x;\n        }\n        vector<long long> ans;\n        for (auto& q : queries) {\n            if (q[0] == 1) {\n                tree->modify(1, q[1] + 1, q[2] + 1);\n            } else if (q[0] == 2) {\n                s += 1LL * q[1] * tree->query(1, 1, nums1.size());\n            } else {\n                ans.push_back(s);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "type node struct {\n\tl, r, s, lazy int\n}\n\ntype segmentTree struct {\n\tnums []int\n\ttr   []*node\n}\n\nfunc newSegmentTree(nums []int) *segmentTree {\n\tn := len(nums)\n\ttr := make([]*node, n<<2)\n\tfor i := range tr {\n\t\ttr[i] = &node{}\n\t}\n\tt := &segmentTree{nums, tr}\n\tt.build(1, 1, n)\n\treturn t\n}\n\nfunc (t *segmentTree) build(u, l, r int) {\n\tt.tr[u].l, t.tr[u].r = l, r\n\tif l == r {\n\t\tt.tr[u].s = t.nums[l-1]\n\t\treturn\n\t}\n\tmid := (l + r) >> 1\n\tt.build(u<<1, l, mid)\n\tt.build(u<<1|1, mid+1, r)\n\tt.pushup(u)\n}\n\nfunc (t *segmentTree) modify(u, l, r int) {\n\tif t.tr[u].l >= l && t.tr[u].r <= r {\n\t\tt.tr[u].lazy ^= 1\n\t\tt.tr[u].s = t.tr[u].r - t.tr[u].l + 1 - t.tr[u].s\n\t\treturn\n\t}\n\tt.pushdown(u)\n\tmid := (t.tr[u].l + t.tr[u].r) >> 1\n\tif l <= mid {\n\t\tt.modify(u<<1, l, r)\n\t}\n\tif r > mid {\n\t\tt.modify(u<<1|1, l, r)\n\t}\n\tt.pushup(u)\n}\n\nfunc (t *segmentTree) query(u, l, r int) int {\n\tif t.tr[u].l >= l && t.tr[u].r <= r {\n\t\treturn t.tr[u].s\n\t}\n\tt.pushdown(u)\n\tmid := (t.tr[u].l + t.tr[u].r) >> 1\n\tres := 0\n\tif l <= mid {\n\t\tres += t.query(u<<1, l, r)\n\t}\n\tif r > mid {\n\t\tres += t.query(u<<1|1, l, r)\n\t}\n\treturn res\n}\n\nfunc (t *segmentTree) pushup(u int) {\n\tt.tr[u].s = t.tr[u<<1].s + t.tr[u<<1|1].s\n}\n\nfunc (t *segmentTree) pushdown(u int) {\n\tif t.tr[u].lazy == 1 {\n\t\tmid := (t.tr[u].l + t.tr[u].r) >> 1\n\t\tt.tr[u<<1].s = mid - t.tr[u].l + 1 - t.tr[u<<1].s\n\t\tt.tr[u<<1].lazy ^= 1\n\t\tt.tr[u<<1|1].s = t.tr[u].r - mid - t.tr[u<<1|1].s\n\t\tt.tr[u<<1|1].lazy ^= 1\n\t\tt.tr[u].lazy ^= 1\n\t}\n}\n\nfunc handleQuery(nums1 []int, nums2 []int, queries [][]int) (ans []int64) {\n\ttree := newSegmentTree(nums1)\n\tvar s int64\n\tfor _, x := range nums2 {\n\t\ts += int64(x)\n\t}\n\tfor _, q := range queries {\n\t\tif q[0] == 1 {\n\t\t\ttree.modify(1, q[1]+1, q[2]+1)\n\t\t} else if q[0] == 2 {\n\t\t\ts += int64(q[1] * tree.query(1, 1, len(nums1)))\n\t\t} else {\n\t\t\tans = append(ans, s)\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction handleQuery($nums1, $nums2, $queries) {\n    $n = count($nums1);\n\n    $l = array_fill(0, $n << 2, 0);\n    $r = array_fill(0, $n << 2, 0);\n    $s = array_fill(0, $n << 2, 0);\n    $lazy = array_fill(0, $n << 2, 0);\n\n    $build = function ($u, $left, $right) use (&$build, &$l, &$r, &$s, $nums1) {\n        $l[$u] = $left;\n        $r[$u] = $right;\n        if ($left == $right) {\n            $s[$u] = $nums1[$left - 1];\n            return;\n        }\n        $mid = ($left + $right) >> 1;\n        $build($u << 1, $left, $mid);\n        $build($u << 1 | 1, $mid + 1, $right);\n        $s[$u] = $s[$u << 1] + $s[$u << 1 | 1];\n    };\n\n    $pushdown = function ($u) use (&$l, &$r, &$s, &$lazy) {\n        if ($lazy[$u] == 1) {\n            $mid = ($l[$u] + $r[$u]) >> 1;\n            $leftChild = $u << 1;\n            $rightChild = $u << 1 | 1;\n\n            $s[$leftChild] = $mid - $l[$leftChild] + 1 - $s[$leftChild];\n            $lazy[$leftChild] ^= 1;\n\n            $s[$rightChild] = $r[$rightChild] - $mid - $s[$rightChild];\n            $lazy[$rightChild] ^= 1;\n\n            $lazy[$u] ^= 1;\n        }\n    };\n\n    $modify = function ($u, $left, $right) use (&$modify, &$pushdown, &$l, &$r, &$s, &$lazy) {\n        if ($l[$u] >= $left && $r[$u] <= $right) {\n            $lazy[$u] ^= 1;\n            $s[$u] = $r[$u] - $l[$u] + 1 - $s[$u];\n            return;\n        }\n        $pushdown($u);\n        $mid = ($l[$u] + $r[$u]) >> 1;\n        if ($left <= $mid) {\n            $modify($u << 1, $left, $right);\n        }\n        if ($right > $mid) {\n            $modify($u << 1 | 1, $left, $right);\n        }\n        $s[$u] = $s[$u << 1] + $s[$u << 1 | 1];\n    };\n\n    $query = function ($u, $left, $right) use (&$query, &$pushdown, &$l, &$r, &$s) {\n        if ($l[$u] >= $left && $r[$u] <= $right) {\n            return $s[$u];\n        }\n        $pushdown($u);\n        $mid = ($l[$u] + $r[$u]) >> 1;\n        $res = 0;\n        if ($left <= $mid) {\n            $res += $query($u << 1, $left, $right);\n        }\n        if ($right > $mid) {\n            $res += $query($u << 1 | 1, $left, $right);\n        }\n        return $res;\n    };\n\n    $build(1, 1, $n);\n\n    $sum = 0;\n    foreach ($nums2 as $x) {\n        $sum += $x;\n    }\n\n    $m = 0;\n    foreach ($queries as $q) {\n        if ($q[0] == 3) {\n            ++$m;\n        }\n    }\n\n    $ans = array_fill(0, $m, 0);\n    $idx = 0;\n    foreach ($queries as $q) {\n        if ($q[0] == 1) {\n            $modify(1, $q[1] + 1, $q[2] + 1);\n        } elseif ($q[0] == 2) {\n            $sum += $q[1] * $query(1, 1, $n);\n        } else {\n            $ans[$idx++] = $sum;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "class Node\n  attr_accessor :l, :r, :s, :lazy\n\n  def initialize\n    @l = 0\n    @r = 0\n    @s = 0\n    @lazy = 0\n  end\nend\n\nclass SegmentTree\n  def initialize(nums)\n    @nums = nums\n    n = nums.length\n    @tr = Array.new(n << 2) { Node.new }\n    build(1, 1, n)\n  end\n\n  def build(u, l, r)\n    @tr[u].l = l\n    @tr[u].r = r\n    if l == r\n      @tr[u].s = @nums[l - 1]\n      return\n    end\n    mid = (l + r) >> 1\n    build(u << 1, l, mid)\n    build(u << 1 | 1, mid + 1, r)\n    pushup(u)\n  end\n\n  def modify(u, l, r)\n    if @tr[u].l >= l && @tr[u].r <= r\n      @tr[u].lazy ^= 1\n      @tr[u].s = @tr[u].r - @tr[u].l + 1 - @tr[u].s\n      return\n    end\n    pushdown(u)\n    mid = (@tr[u].l + @tr[u].r) >> 1\n    modify(u << 1, l, r) if l <= mid\n    modify(u << 1 | 1, l, r) if r > mid\n    pushup(u)\n  end\n\n  def query(u, l, r)\n    if @tr[u].l >= l && @tr[u].r <= r\n      return @tr[u].s\n    end\n    pushdown(u)\n    mid = (@tr[u].l + @tr[u].r) >> 1\n    res = 0\n    res += query(u << 1, l, r) if l <= mid\n    res += query(u << 1 | 1, l, r) if r > mid\n    res\n  end\n\n  def pushup(u)\n    @tr[u].s = @tr[u << 1].s + @tr[u << 1 | 1].s\n  end\n\n  def pushdown(u)\n    if @tr[u].lazy == 1\n      mid = (@tr[u].l + @tr[u].r) >> 1\n      @tr[u << 1].s = mid - @tr[u].l + 1 - @tr[u << 1].s\n      @tr[u << 1].lazy ^= 1\n      @tr[u << 1 | 1].s = @tr[u].r - mid - @tr[u << 1 | 1].s\n      @tr[u << 1 | 1].lazy ^= 1\n      @tr[u].lazy ^= 1\n    end\n  end\nend\n\ndef handle_query(nums1, nums2, queries)\n  tree = SegmentTree.new(nums1)\n  s = 0\n  nums2.each { |x| s += x }\n  ans = []\n  queries.each do |q|\n    op = q[0]\n    a = q[1]\n    b = q[2]\n    if op == 1\n      tree.modify(1, a + 1, b + 1)\n    elsif op == 2\n      s += a * tree.query(1, 1, nums1.length)\n    else\n      ans << s\n    end\n  end\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "class Node {\n    constructor() {\n        this.l = 0;\n        this.r = 0;\n        this.s = 0;\n        this.lazy = 0;\n    }\n}\n\nclass SegmentTree {\n    constructor(nums) {\n        this.nums = nums;\n        const n = nums.length;\n        this.tr = Array.from({ length: n << 2 }, () => new Node());\n        this.build(1, 1, n);\n    }\n\n    build(u, l, r) {\n        this.tr[u].l = l;\n        this.tr[u].r = r;\n        if (l === r) {\n            this.tr[u].s = this.nums[l - 1];\n            return;\n        }\n        const mid = (l + r) >> 1;\n        this.build(u << 1, l, mid);\n        this.build((u << 1) | 1, mid + 1, r);\n        this.pushup(u);\n    }\n\n    modify(u, l, r) {\n        if (this.tr[u].l >= l && this.tr[u].r <= r) {\n            this.tr[u].lazy ^= 1;\n            this.tr[u].s = this.tr[u].r - this.tr[u].l + 1 - this.tr[u].s;\n            return;\n        }\n        this.pushdown(u);\n        const mid = (this.tr[u].l + this.tr[u].r) >> 1;\n        if (l <= mid) {\n            this.modify(u << 1, l, r);\n        }\n        if (r > mid) {\n            this.modify((u << 1) | 1, l, r);\n        }\n        this.pushup(u);\n    }\n\n    query(u, l, r) {\n        if (this.tr[u].l >= l && this.tr[u].r <= r) {\n            return this.tr[u].s;\n        }\n        this.pushdown(u);\n        const mid = (this.tr[u].l + this.tr[u].r) >> 1;\n        let res = 0;\n        if (l <= mid) {\n            res += this.query(u << 1, l, r);\n        }\n        if (r > mid) {\n            res += this.query((u << 1) | 1, l, r);\n        }\n        return res;\n    }\n\n    pushup(u) {\n        this.tr[u].s = this.tr[u << 1].s + this.tr[(u << 1) | 1].s;\n    }\n\n    pushdown(u) {\n        if (this.tr[u].lazy) {\n            const mid = (this.tr[u].l + this.tr[u].r) >> 1;\n            this.tr[u << 1].s = mid - this.tr[u << 1].l + 1 - this.tr[u << 1].s;\n            this.tr[u << 1].lazy ^= 1;\n            this.tr[(u << 1) | 1].s = this.tr[(u << 1) | 1].r - mid - this.tr[(u << 1) | 1].s;\n            this.tr[(u << 1) | 1].lazy ^= 1;\n            this.tr[u].lazy ^= 1;\n        }\n    }\n}\n\nvar handleQuery = function(nums1, nums2, queries) {\n    const tree = new SegmentTree(nums1);\n    let s = 0;\n    for (const x of nums2) {\n        s += x;\n    }\n    const ans = [];\n    for (const [op, a, b] of queries) {\n        if (op === 1) {\n            tree.modify(1, a + 1, b + 1);\n        } else if (op === 2) {\n            s += a * tree.query(1, 1, nums1.length);\n        } else {\n            ans.push(s);\n        }\n    }\n    return ans;\n};"
+  },
+  "swift": {
+   "solution": "class Node {\n    var l: Int = 0\n    var r: Int = 0\n    var s: Int = 0\n    var lazy: Int = 0\n}\n\nclass SegmentTree {\n    var tr: [Node]\n    var nums: [Int]\n\n    init(_ nums: [Int]) {\n        self.nums = nums\n        let n = nums.count\n        tr = (0..<(n << 2)).map { _ in Node() }\n        build(1, 1, n)\n    }\n\n    func build(_ u: Int, _ l: Int, _ r: Int) {\n        tr[u].l = l\n        tr[u].r = r\n        if l == r {\n            tr[u].s = nums[l - 1]\n            return\n        }\n        let mid = (l + r) >> 1\n        build(u << 1, l, mid)\n        build(u << 1 | 1, mid + 1, r)\n        pushup(u)\n    }\n\n    func modify(_ u: Int, _ l: Int, _ r: Int) {\n        if tr[u].l >= l && tr[u].r <= r {\n            tr[u].lazy ^= 1\n            tr[u].s = tr[u].r - tr[u].l + 1 - tr[u].s\n            return\n        }\n        pushdown(u)\n        let mid = (tr[u].l + tr[u].r) >> 1\n        if l <= mid {\n            modify(u << 1, l, r)\n        }\n        if r > mid {\n            modify(u << 1 | 1, l, r)\n        }\n        pushup(u)\n    }\n\n    func query(_ u: Int, _ l: Int, _ r: Int) -> Int {\n        if tr[u].l >= l && tr[u].r <= r {\n            return tr[u].s\n        }\n        pushdown(u)\n        let mid = (tr[u].l + tr[u].r) >> 1\n        var res = 0\n        if l <= mid {\n            res += query(u << 1, l, r)\n        }\n        if r > mid {\n            res += query(u << 1 | 1, l, r)\n        }\n        return res\n    }\n\n    func pushup(_ u: Int) {\n        tr[u].s = tr[u << 1].s + tr[u << 1 | 1].s\n    }\n\n    func pushdown(_ u: Int) {\n        if tr[u].lazy == 1 {\n            let mid = (tr[u].l + tr[u].r) >> 1\n            tr[u << 1].s = mid - tr[u].l + 1 - tr[u << 1].s\n            tr[u << 1].lazy ^= 1\n            tr[u << 1 | 1].s = tr[u].r - mid - tr[u << 1 | 1].s\n            tr[u << 1 | 1].lazy ^= 1\n            tr[u].lazy ^= 1\n        }\n    }\n}\n\nclass Solution {\n    func handleQuery(_ nums1: [Int], _ nums2: [Int], _ queries: [[Int]]) -> [Int] {\n        let tree = SegmentTree(nums1)\n        var s = 0\n        for x in nums2 {\n            s += x\n        }\n        var ans: [Int] = []\n        for q in queries {\n            if q[0] == 1 {\n                tree.modify(1, q[1] + 1, q[2] + 1)\n            } else if q[0] == 2 {\n                s += q[1] * tree.query(1, 1, nums1.count)\n            } else {\n                ans.append(s)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Node {\n    var l = 0\n    var r = 0\n    var s = 0\n    var lazy = 0\n}\n\nclass SegmentTree(nums: IntArray) {\n    private val tr = Array(4 * nums.size) { Node() }\n    private val nums = nums\n\n    init {\n        build(1, 1, nums.size)\n    }\n\n    private fun build(u: Int, l: Int, r: Int) {\n        tr[u].l = l\n        tr[u].r = r\n        if (l == r) {\n            tr[u].s = nums[l - 1]\n            return\n        }\n        var mid = (l + r) / 2\n        build(u * 2, l, mid)\n        build(u * 2 + 1, mid + 1, r)\n        pushup(u)\n    }\n\n    fun modify(u: Int, l: Int, r: Int) {\n        if (tr[u].l >= l && tr[u].r <= r) {\n            tr[u].lazy = tr[u].lazy xor 1\n            tr[u].s = tr[u].r - tr[u].l + 1 - tr[u].s\n            return\n        }\n        pushdown(u)\n        var mid = (tr[u].l + tr[u].r) / 2\n        if (l <= mid) {\n            modify(u * 2, l, r)\n        }\n        if (r > mid) {\n            modify(u * 2 + 1, l, r)\n        }\n        pushup(u)\n    }\n\n    fun query(u: Int, l: Int, r: Int): Int {\n        if (tr[u].l >= l && tr[u].r <= r) {\n            return tr[u].s\n        }\n        pushdown(u)\n        var mid = (tr[u].l + tr[u].r) / 2\n        var res = 0\n        if (l <= mid) {\n            res += query(u * 2, l, r)\n        }\n        if (r > mid) {\n            res += query(u * 2 + 1, l, r)\n        }\n        return res\n    }\n\n    private fun pushup(u: Int) {\n        tr[u].s = tr[u * 2].s + tr[u * 2 + 1].s\n    }\n\n    private fun pushdown(u: Int) {\n        if (tr[u].lazy == 1) {\n            val mid = (tr[u].l + tr[u].r) / 2\n            tr[u * 2].s = mid - tr[u].l + 1 - tr[u * 2].s\n            tr[u * 2].lazy = tr[u * 2].lazy xor 1\n            tr[u * 2 + 1].s = tr[u].r - mid - tr[u * 2 + 1].s\n            tr[u * 2 + 1].lazy = tr[u * 2 + 1].lazy xor 1\n            tr[u].lazy = tr[u].lazy xor 1\n        }\n    }\n}\n\nclass Solution {\n    fun handleQuery(nums1: List<Int>, nums2: List<Int>, queries: List<List<Int>>): List<Int> {\n        val n1 = IntArray(nums1.size) { nums1[it] }\n        val tree = SegmentTree(n1)\n        var s = 0L\n        for (x in nums2) {\n            s += x\n        }\n        val ans = mutableListOf<Int>()\n        for (q in queries) {\n            when (q[0]) {\n                1 -> tree.modify(1, q[1] + 1, q[2] + 1)\n                2 -> s += q[1].toLong() * tree.query(1, 1, nums1.size)\n                else -> ans.add(s.toInt())\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Segment Tree",
+  "Array"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/handling-sum-queries-after-update",
+ "premium": false,
+ "constraints": [
+  "1 <= nums1.length,nums2.length <= 10^5",
+  "nums1.length = nums2.length",
+  "1 <= queries.length <= 10^5",
+  "queries[i].length = 3",
+  "0 <= l <= r <= nums1.length - 1",
+  "0 <= p <= 106",
+  "0 <= nums1[i] <= 1",
+  "0 <= nums2[i] <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

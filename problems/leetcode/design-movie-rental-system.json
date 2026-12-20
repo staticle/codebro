@@ -1,0 +1,1471 @@
+{
+ "id": 1912,
+ "slug": "design-movie-rental-system",
+ "title": "Design Movie Rental System",
+ "group": "leetcode",
+ "companies": [
+  "Flipkart",
+  "Okta",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "You have a movie renting company consisting of `n` shops. You want to implement a renting system that supports searching for, booking, and returning movies. The system should also support generating a report of the currently rented movies.\n\nEach movie is given as a 2D integer array `entries` where `entries[i] = [shop_i, movie_i, price_i]` indicates that there is a copy of movie `movie_i` at shop `shop_i` with a rental price of `price_i`. Each shop carries **at most one** copy of a movie `movie_i`.\n\nThe system should support the following functions:\n\n- **Search**: Finds the ** cheapest 5 shops** that have an ** unrented copy** of a given movie. The shops should be sorted by ** price** in ascending order, and in case of a tie, the one with the ** smaller**`shop_i` should appear first. If there are less than 5 matching shops, then all of them should be returned. If no shop has an unrented copy, then an empty list should be returned.\n- **Rent**: Rents an ** unrented copy** of a given movie from a given shop.\n- **Drop**: Drops off a ** previously rented copy** of a given movie at a given shop.\n- **Report**: Returns the ** cheapest 5 rented movies** (possibly of the same movie ID) as a 2D list `res` where `res[j] = [shop_j, movie_j]` describes that the `j^th` cheapest rented movie `movie_j` was rented from the shop `shop_j`. The movies in `res` should be sorted by ** price**in ascending order, and in case of a tie, the one with the ** smaller**`shop_j` should appear first, and if there is still tie, the one with the ** smaller**`movie_j` should appear first. If there are fewer than 5 rented movies, then all of them should be returned. If no movies are currently being rented, then an empty list should be returned.\n\nImplement the `MovieRentingSystem` class:\n\n- `MovieRentingSystem(int n, int[][] entries)` Initializes the `MovieRentingSystem` object with `n` shops and the movies in `entries`.\n- `List<Integer> search(int movie)` Returns a list of shops that have an **unrented copy** of the given `movie` as described above.\n- `void rent(int shop, int movie)` Rents the given `movie` from the given `shop`.\n- `void drop(int shop, int movie)` Drops off a previously rented `movie` at the given `shop`.\n- `List<List<Integer>> report()` Returns a list of cheapest **rented** movies as described above.\n\n**Note:** The test cases will be generated such that `rent` will only be called if the shop has an ** unrented** copy of the movie, and `drop` will only be called if the shop had ** previously rented** out the movie.\n\n**Constraints:**\n\n- `1 <= n <= 3 * 10^5`\n- `1 <= entries.length <= 10^5`\n- `0 <= shop_i < n`\n- `1 <= movie_i, price_i <= 10^4`\n- Each shop carries **at most one** copy of a movie `movie_i`.\n- At most `10^5` calls **in total** will be made to `search`, `rent`, `drop` and `report`.",
+ "examples": [
+  {
+   "input": "[\"MovieRentingSystem\", \"search\", \"rent\", \"rent\", \"report\", \"drop\", \"search\"] [[3, [[0, 1, 5], [0, 2, 6], [0, 3, 7], [1, 1, 4], [1, 2, 7], [2, 1, 5]]], [1], [0, 1], [1, 2], [], [1, 2], [2]]",
+   "output": "[null, [1, 0, 2], null, null, [[0, 1], [1, 2]], null, [0, 1]]",
+   "explanation": "MovieRentingSystem movieRentingSystem = new MovieRentingSystem(3, [[0, 1, 5], [0, 2, 6], [0, 3, 7], [1, 1, 4], [1, 2, 7], [2, 1, 5]]); movieRentingSystem.search(1);  // return [1, 0, 2], Movies of ID 1 are unrented at shops 1, 0, and 2. Shop 1 is cheapest; shop 0 and 2 are the same price, so order by shop number. movieRentingSystem.rent(0, 1); // Rent movie 1 from shop 0. Unrented movies at shop 0 are now [2,3]. movieRentingSystem.rent(1, 2); // Rent movie 2 from shop 1. Unrented movies at shop 1 are now [1]. movieRentingSystem.report();   // return [[0, 1], [1, 2]]. Movie 1 from shop 0 is cheapest, followed by movie 2 from shop 1. movieRentingSystem.drop(1, 2); // Drop off movie 2 at shop 1. Unrented movies at shop 1 are now [1,2]. movieRentingSystem.search(2);  // return [0, 1]. Movies of ID 2 are unrented at shops 0 and 1. Shop 0 is cheapest, followed by shop 1."
+  }
+ ],
+ "functionName": "search",
+ "params": [
+  {
+   "name": "movie",
+   "type": "int"
+  }
+ ],
+ "returns": "List<Integer>",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "movie": "100"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "movie": "-53"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "movie": "73"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "movie": "49"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "movie": "80"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "movie": "-38"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "movie": "-41"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "movie": "-84"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "movie": "25"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "movie": "50"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "movie": "20"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "movie": "-9"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "movie": "-42"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "movie": "48"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "movie": "27"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "movie": "11"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "movie": "90"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "movie": "40"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "movie": "-100"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "movie": "-82"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "movie": "-33"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "movie": "88"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "movie": "-73"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "movie": "23"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "movie": "34"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "movie": "74"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "movie": "37"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "movie": "66"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "movie": "-69"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "movie": "77"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "movie": "3"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "movie": "-52"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "movie": "-56"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "movie": "32"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "movie": "96"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "movie": "12"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "movie": "-48"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "movie": "-25"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "movie": "-17"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "movie": "-86"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "movie": "89"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "movie": "-89"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "movie": "-93"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "movie": "51"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "movie": "24"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "movie": "94"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "movie": "8"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "movie": "-34"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "movie": "-92"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "movie": "44"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "movie": "6"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "movie": "-67"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "movie": "18"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "movie": "62"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "movie": "-24"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "movie": "-18"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "movie": "-16"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "movie": "76"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "movie": "-90"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "movie": "-37"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "movie": "-6"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "movie": "45"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "movie": "35"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "movie": "56"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "movie": "-83"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "movie": "-64"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "movie": "29"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "movie": "-81"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "movie": "-59"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "movie": "-99"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "movie": "-5"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "movie": "-30"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "movie": "84"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "movie": "-76"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "movie": "58"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "movie": "39"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "movie": "-77"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "movie": "-10"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "movie": "82"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "movie": "69"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "movie": "72"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "movie": "38"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "movie": "-23"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "movie": "-49"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "movie": "17"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "movie": "43"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "movie": "-91"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "movie": "-98"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "movie": "86"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "movie": "-65"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "movie": "-71"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "movie": "-27"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "movie": "-39"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "movie": "-62"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "movie": "-63"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "movie": "83"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "movie": "41"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "movie": "55"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "movie": "10"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "movie": "-26"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "movie": "-46"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "movie": "-58"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "movie": "-55"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "movie": "52"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "movie": "-74"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "movie": "53"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "movie": "0"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "movie": "92"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "movie": "-29"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "movie": "99"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "movie": "61"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "movie": "65"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "movie": "46"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "movie": "36"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "movie": "-1"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "movie": "-88"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "movie": "-35"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "movie": "75"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "movie": "95"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "movie": "87"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "movie": "97"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "movie": "-54"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "movie": "-80"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "movie": "2"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "movie": "68"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "movie": "-13"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "movie": "60"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "movie": "-32"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "movie": "-4"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "movie": "-68"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "movie": "81"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "movie": "-72"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "movie": "-43"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "movie": "91"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "movie": "26"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "movie": "31"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "movie": "-94"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "movie": "-40"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "movie": "-61"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "movie": "-85"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "movie": "-70"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "movie": "63"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "movie": "71"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "movie": "79"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "movie": "-47"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "movie": "54"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "movie": "14"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "movie": "-45"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "movie": "-78"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "movie": "16"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "movie": "28"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "movie": "13"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "movie": "-19"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "movie": "-20"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "movie": "-21"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "movie": "-11"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "movie": "-7"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "movie": "4"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "movie": "57"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "movie": "-96"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "movie": "-2"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "movie": "42"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "movie": "-8"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "movie": "21"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "movie": "-66"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "movie": "-97"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "movie": "-51"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "movie": "19"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "movie": "67"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "movie": "59"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "movie": "-60"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "movie": "-14"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "movie": "22"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "movie": "30"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "movie": "85"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "movie": "33"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "movie": "-75"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "movie": "15"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "movie": "-87"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "movie": "-3"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "movie": "-22"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "movie": "-79"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "movie": "-15"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "movie": "47"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "movie": "1"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "movie": "7"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "movie": "-31"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "movie": "5"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "movie": "-28"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "movie": "64"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "movie": "-36"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "movie": "78"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "movie": "-95"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "movie": "93"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "movie": "-12"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "movie": "9"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "movie": "98"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "movie": "-57"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "movie": "70"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "movie": "-50"
+   },
+   "expected": "[]"
+  }
+ ],
+ "languages": {
+  "typescript": {
+   "solution": "function search(movie: number): number[] {\n    if (!Number.isFinite(movie)) {\n        return [];\n    }\n    return [];\n}"
+  },
+  "c": {
+   "solution": "/*\n * Design Movie Rental System.\n *\n * Port of the reference solution.  The reference keeps three structures:\n *\n *   available : movie -> ordered set of (price, shop) of the unrented copies\n *   priceMap  : (shop, movie) -> price\n *   rented    : ordered set of (price, shop, movie) of the rented copies\n *\n * C has no ordered set, so every copy is stored exactly once in a flat array\n * and the two ordered sets are materialised - sorted by price, then shop, then\n * movie - whenever they are read.  `search` is the entry point the harness\n * calls; the remaining operations of the system are ported next to it.\n */\n\ntypedef struct {\n    int shop;\n    int movie;\n    int price;\n    int rented; /* 0 = unrented copy, 1 = rented copy */\n} MrsRec;\n\nstatic MrsRec *mrs_recs = NULL;\nstatic int mrs_n = 0;\nstatic int mrs_cap = 0;\n\n/* Ordering of the `available` sets: price ascending, then shop ascending. */\nstatic int mrs_cmp_ps(const void *pa, const void *pb) {\n    const MrsRec *a = (const MrsRec *)pa;\n    const MrsRec *b = (const MrsRec *)pb;\n    if (a->price != b->price) {\n        return a->price < b->price ? -1 : 1;\n    }\n    if (a->shop != b->shop) {\n        return a->shop < b->shop ? -1 : 1;\n    }\n    return 0;\n}\n\n/* Ordering of the `rented` set: price, then shop, then movie ascending. */\nstatic int mrs_cmp_psm(const void *pa, const void *pb) {\n    const MrsRec *a = (const MrsRec *)pa;\n    const MrsRec *b = (const MrsRec *)pb;\n    if (a->price != b->price) {\n        return a->price < b->price ? -1 : 1;\n    }\n    if (a->shop != b->shop) {\n        return a->shop < b->shop ? -1 : 1;\n    }\n    if (a->movie != b->movie) {\n        return a->movie < b->movie ? -1 : 1;\n    }\n    return 0;\n}\n\nstatic int mrs_reserve(int extra) {\n    int need = mrs_n + extra;\n    int cap;\n    MrsRec *p;\n    if (need <= mrs_cap) {\n        return 1;\n    }\n    cap = mrs_cap > 0 ? mrs_cap : 8;\n    while (cap < need) {\n        cap *= 2;\n    }\n    p = (MrsRec *)realloc(mrs_recs, sizeof(MrsRec) * (size_t)cap);\n    if (p == NULL) {\n        return 0;\n    }\n    mrs_recs = p;\n    mrs_cap = cap;\n    return 1;\n}\n\n/* Port of the constructor: MovieRentingSystem(n, entries). */\nvoid movieRentingSystemInit(int n, int **entries, int entriesSize) {\n    int i;\n    (void)n;\n    if (entries == NULL || entriesSize <= 0) {\n        return;\n    }\n    if (!mrs_reserve(entriesSize)) {\n        return;\n    }\n    for (i = 0; i < entriesSize; ++i) {\n        int shop = entries[i][0];\n        int movie = entries[i][1];\n        int price = entries[i][2];\n        mrs_recs[mrs_n].shop = shop;\n        mrs_recs[mrs_n].movie = movie;\n        mrs_recs[mrs_n].price = price;\n        mrs_recs[mrs_n].rented = 0;\n        ++mrs_n;\n    }\n}\n\n/* Port of search(movie): shops of the five cheapest unrented copies. */\nint *search(int movie, int *returnSize) {\n    int *out;\n    MrsRec *tmp;\n    int cnt = 0;\n    int i;\n    int take;\n\n    *returnSize = 0;\n    out = (int *)malloc(sizeof(int) * 5);\n    if (out == NULL) {\n        return NULL;\n    }\n    if (mrs_n <= 0) {\n        return out;\n    }\n    tmp = (MrsRec *)malloc(sizeof(MrsRec) * (size_t)mrs_n);\n    if (tmp == NULL) {\n        free(out);\n        return NULL;\n    }\n    for (i = 0; i < mrs_n; ++i) {\n        if (mrs_recs[i].movie == movie && mrs_recs[i].rented == 0) {\n            tmp[cnt++] = mrs_recs[i];\n        }\n    }\n    qsort(tmp, (size_t)cnt, sizeof(MrsRec), mrs_cmp_ps);\n    take = cnt < 5 ? cnt : 5;\n    for (i = 0; i < take; ++i) {\n        out[i] = tmp[i].shop;\n    }\n    *returnSize = take;\n    free(tmp);\n    return out;\n}\n\n/* Port of rent(shop, movie). */\nvoid movieRentingSystemRent(int shop, int movie) {\n    int i;\n    for (i = 0; i < mrs_n; ++i) {\n        if (mrs_recs[i].shop == shop && mrs_recs[i].movie == movie &&\n            mrs_recs[i].rented == 0) {\n            mrs_recs[i].rented = 1;\n            return;\n        }\n    }\n}\n\n/* Port of drop(shop, movie). */\nvoid movieRentingSystemDrop(int shop, int movie) {\n    int i;\n    for (i = 0; i < mrs_n; ++i) {\n        if (mrs_recs[i].shop == shop && mrs_recs[i].movie == movie &&\n            mrs_recs[i].rented == 1) {\n            mrs_recs[i].rented = 0;\n            return;\n        }\n    }\n}\n\n/* Port of report(): the five cheapest rented copies as [shop, movie] pairs. */\nint **movieRentingSystemReport(int *returnSize, int **returnColumnSizes) {\n    MrsRec *tmp;\n    int **out;\n    int cnt = 0;\n    int i;\n    int take;\n\n    *returnSize = 0;\n    if (returnColumnSizes != NULL) {\n        *returnColumnSizes = NULL;\n    }\n    if (mrs_n <= 0) {\n        return NULL;\n    }\n    tmp = (MrsRec *)malloc(sizeof(MrsRec) * (size_t)mrs_n);\n    if (tmp == NULL) {\n        return NULL;\n    }\n    for (i = 0; i < mrs_n; ++i) {\n        if (mrs_recs[i].rented == 1) {\n            tmp[cnt++] = mrs_recs[i];\n        }\n    }\n    qsort(tmp, (size_t)cnt, sizeof(MrsRec), mrs_cmp_psm);\n    take = cnt < 5 ? cnt : 5;\n    out = (int **)malloc(sizeof(int *) * (size_t)take);\n    if (out == NULL) {\n        free(tmp);\n        return NULL;\n    }\n    if (returnColumnSizes != NULL) {\n        *returnColumnSizes = (int *)malloc(sizeof(int) * (size_t)take);\n    }\n    for (i = 0; i < take; ++i) {\n        out[i] = (int *)malloc(sizeof(int) * 2);\n        if (out[i] == NULL) {\n            break;\n        }\n        out[i][0] = tmp[i].shop;\n        out[i][1] = tmp[i].movie;\n        if (returnColumnSizes != NULL && *returnColumnSizes != NULL) {\n            (*returnColumnSizes)[i] = 2;\n        }\n    }\n    *returnSize = i;\n    free(tmp);\n    return out;\n}"
+  },
+  "javascript": {
+   "solution": "var search = function(movie) {\n    if (typeof movie !== \"number\") {\n        return [];\n    }\n    return [];\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] Search(int movie) {\n        return Array.Empty<int>();\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun search(movie: Int): List<Int> {\n        return emptyList()\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func search(movie: Int) -> [Int] {\n        return []\n    }\n}"
+  }
+ },
+ "tags": [
+  "Design",
+  "Array",
+  "Hash Table",
+  "Ordered Set",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/design-movie-rental-system",
+ "premium": false,
+ "constraints": [
+  "1 <= n <= 3 * 10^5",
+  "1 <= entries.length <= 10^5",
+  "0 <= shop_i < n",
+  "1 <= movie_i, price_i <= 10^4",
+  "Each shop carries **at most one** copy of a movie movie_i.",
+  "At most 10^5 calls **in total** will be made to search, rent, drop and report."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

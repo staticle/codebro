@@ -1,0 +1,827 @@
+{
+ "id": 3363,
+ "slug": "find-the-maximum-number-of-fruits-collected",
+ "title": "Find the Maximum Number of Fruits Collected",
+ "group": "leetcode",
+ "companies": [
+  "Bloomberg",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "There is a game dungeon comprised of `n x n` rooms arranged in a grid.\n\nYou are given a 2D array `fruits` of size `n x n`, where `fruits[i][j]` represents the number of fruits in the room `(i, j)`. Three children will play in the game dungeon, with **initial** positions at the corner rooms `(0, 0)`, `(0, n - 1)`, and `(n - 1, 0)`.\n\nThe children will make **exactly** `n - 1` moves according to the following rules to reach the room `(n - 1, n - 1)`:\n\n- The child starting from `(0, 0)` must move from their current room `(i, j)` to one of the rooms `(i + 1, j + 1)`, `(i + 1, j)`, and `(i, j + 1)` if the target room exists.\n- The child starting from `(0, n - 1)` must move from their current room `(i, j)` to one of the rooms `(i + 1, j - 1)`, `(i + 1, j)`, and `(i + 1, j + 1)` if the target room exists.\n- The child starting from `(n - 1, 0)` must move from their current room `(i, j)` to one of the rooms `(i - 1, j + 1)`, `(i, j + 1)`, and `(i + 1, j + 1)` if the target room exists.\n\nWhen a child enters a room, they will collect all the fruits there. If two or more children enter the same room, only one child will collect the fruits, and the room will be emptied after they leave.\n\nReturn the **maximum** number of fruits the children can collect from the dungeon.\n\n**Constraints:**\n\n- `2 <= n == fruits.length == fruits[i].length <= 1000`\n- `0 <= fruits[i][j] <= 1000`",
+ "examples": [
+  {
+   "input": "fruits = [[1,2,3,4],[5,6,8,7],[9,10,11,12],[13,14,15,16]]",
+   "output": "100",
+   "explanation": "The 1st child (green) moves on the path (0,0) -> (1,1) -> (2,2) -> (3, 3). The 2nd child (red) moves on the path (0,3) -> (1,2) -> (2,3) -> (3, 3). The 3rd child (blue) moves on the path (3,0) -> (3,1) -> (3,2) -> (3, 3)."
+  },
+  {
+   "input": "fruits = [[1,1],[1,1]]",
+   "output": "4",
+   "explanation": "The 1st child moves on the path (0,0) -> (1,1). The 2nd child moves on the path (0,1) -> (1,1). The 3rd child moves on the path (1,0) -> (1,1)."
+  }
+ ],
+ "functionName": "maxCollectedFruits",
+ "params": [
+  {
+   "name": "fruits",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "fruits": "[[1,2,3,4],[5,6,8,7],[9,10,11,12],[13,14,15,16]]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "fruits": "[[1,1],[1,1]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "fruits": "[[1000,0,0,0,0],[1000,1000,1000,0,0],[0,1000,1000,1000,0],[0,1000,0,1000,0]]"
+   },
+   "expected": "7000"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "fruits": "[[390,23],[973,705]]"
+   },
+   "expected": "2091"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "fruits": "[[442,71,511,308,434,116],[74,364,521,731,560,7],[374,312,703,61,654,784],[987,859,103,170,791,138]]"
+   },
+   "expected": "4728"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "fruits": "[[192,497,21],[380,686,155]]"
+   },
+   "expected": "1755"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "fruits": "[[312,866,251,646,102,895,450],[911,537,78,9,1000,82,529],[546,437,536,214,775,649,45]]"
+   },
+   "expected": "2697"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "fruits": "[[196,191,795,571],[914,551,377,909]]"
+   },
+   "expected": "1852"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "fruits": "[[986,280,380,897,47,957,233],[118,187,47,49,8,700,546],[703,752,8,599,150,499,573]]"
+   },
+   "expected": "3063"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "fruits": "[[496,95,415,428,876,527],[428,491,96,854,100,897]]"
+   },
+   "expected": "1510"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "fruits": "[[682,597,664,416,115,802,59,45],[692,197,564,722,580,812,826,537]]"
+   },
+   "expected": "2168"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "fruits": "[[276,750,383,490,130],[181,536,660,940,286]]"
+   },
+   "expected": "1743"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "fruits": "[[943,33,26,611,480,30,389,229],[94,901,851,259,7,405,639,231],[54,510,86,614,309,614,629,145],[793,680,771,143,945,86,365,219]]"
+   },
+   "expected": "6393"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "fruits": "[[664,227,772,766,833,163,936,411],[926,725,689,336,927,342,839,112],[609,859,149,594,670,878,981,340]]"
+   },
+   "expected": "4467"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "fruits": "[[384,852],[124,832]]"
+   },
+   "expected": "2192"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "fruits": "[[732,894,812,395,398,370,105,605],[735,237,875,935,701,837,856,867]]"
+   },
+   "expected": "2598"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "fruits": "[[288,536,366,220,540,842,133,844],[87,273,573,829,189,419,618,474],[408,624,203,831,80,668,278,339]]"
+   },
+   "expected": "2735"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "fruits": "[[1000,1000,0,1000,0],[1000,0,1000,1000,1000],[0,0,0,0,1000],[1000,0,0,1000,0]]"
+   },
+   "expected": "5000"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "fruits": "[[369,682,896,540],[883,442,150,52],[901,857,638,394]]"
+   },
+   "expected": "4253"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "fruits": "[[994,461,321,768,154,956],[741,857,203,824,351,275],[790,381,299,454,899,96]]"
+   },
+   "expected": "3845"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "fruits": "[[263,144,927],[999,173,54]]"
+   },
+   "expected": "1579"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "fruits": "[[163,995,30,658,657,141,167],[632,113,451,197,908,326,943]]"
+   },
+   "expected": "1903"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "fruits": "[[153,449,151],[530,974,390]]"
+   },
+   "expected": "2106"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "fruits": "[[1000,0,1000,1000,0,1000,1000,0],[0,1000,1000,1000,1000,0,0,1000],[1000,1000,1000,0,1000,0,0,1000],[1000,1000,1000,1000,1000,0,1000,1000]]"
+   },
+   "expected": "9000"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "fruits": "[[648,588,331,268,53,737,532,57],[222,325,208,728,18,187,628,700],[977,525,408,969,964,542,970,874],[171,848,212,244,210,999,661,740]]"
+   },
+   "expected": "4821"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "fruits": "[[313,760,269,90,234,985,853,804],[679,958,400,320,176,368,595,641],[464,807,420,984,509,910,38,930],[713,100,768,489,880,161,676,755]]"
+   },
+   "expected": "5942"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "fruits": "[[574,915,404,628,445,979,831,290],[976,69,731,892,354,520,876,320],[181,504,399,940,810,516,132,337],[265,266,382,904,307,922,970,986]]"
+   },
+   "expected": "5557"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "fruits": "[[256,774,843,631,253,603,857],[850,746,754,540,578,406,783]]"
+   },
+   "expected": "2626"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "fruits": "[[543,754,597,369,891,566,387,710],[298,681,900,69,661,496,991,719],[981,285,998,158,832,445,695,378],[311,626,61,281,778,302,56,798]]"
+   },
+   "expected": "4928"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "fruits": "[[0,1000,0,0,1000,0],[0,1000,0,1000,1000,0],[0,0,1000,1000,0,0],[1000,1000,0,0,1000,0]]"
+   },
+   "expected": "6000"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "fruits": "[[814,553,106,91,553],[846,728,391,478,396]]"
+   },
+   "expected": "2941"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "fruits": "[[361,38,19,616],[83,589,96,659],[665,389,920,584],[523,455,466,167]]"
+   },
+   "expected": "5340"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "fruits": "[[985,955,165,585,818,946,994,514],[20,310,766,619,937,661,282,126]]"
+   },
+   "expected": "2270"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "fruits": "[[891,632,916,600,12,192],[790,799,987,144,405,162]]"
+   },
+   "expected": "3112"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "fruits": "[[511,877,447,838,787,602],[643,14,538,799,324,470]]"
+   },
+   "expected": "2045"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "fruits": "[[981,842,715,317],[846,130,117,213],[716,425,68,132]]"
+   },
+   "expected": "3152"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "fruits": "[[160,457,916,519],[1000,539,972,548],[455,108,177,896]]"
+   },
+   "expected": "3327"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "fruits": "[[330,758,305,150,861,710],[675,968,887,25,677,369],[434,38,990,84,147,41]]"
+   },
+   "expected": "3952"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "fruits": "[[571,221,360,165,103,727],[399,162,242,339,763,885],[281,972,955,513,194,854]]"
+   },
+   "expected": "3543"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "fruits": "[[376,977,338,808,720,49,930],[440,524,64,824,3,410,969],[139,681,714,656,803,161,92]]"
+   },
+   "expected": "2836"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "fruits": "[[940,58,698,741,896,154,764,849],[412,360,130,645,179,4,428,456]]"
+   },
+   "expected": "1770"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "fruits": "[[534,115,346,314,107,963,220],[440,375,123,66,103,529,652],[880,617,944,368,957,889,685],[868,701,409,75,71,464,536]]"
+   },
+   "expected": "4711"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "fruits": "[[1000,0,0,0,0],[0,1000,1000,1000,0],[0,1000,0,0,1000],[1000,0,1000,0,1000]]"
+   },
+   "expected": "6000"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "fruits": "[[746,132,587,151],[67,67,715,547],[327,536,540,88],[616,505,907,935]]"
+   },
+   "expected": "5301"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "fruits": "[[664,479,436,570,959,420,289],[891,21,314,448,301,259,304],[569,29,512,532,813,208,943]]"
+   },
+   "expected": "2545"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "fruits": "[[741,983,885,125,278],[753,51,137,91,238],[716,602,101,283,915],[705,547,459,26,538]]"
+   },
+   "expected": "3230"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "fruits": "[[711,118,193,451,143],[869,40,177,602,158],[196,919,608,398,106],[272,88,831,163,215]]"
+   },
+   "expected": "4995"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "fruits": "[[383,16,538,160,391,863],[469,801,561,397,926,548]]"
+   },
+   "expected": "1669"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "fruits": "[[849,348,494,3],[680,865,835,361]]"
+   },
+   "expected": "2742"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "fruits": "[[348,702,596],[343,388,702]]"
+   },
+   "expected": "1781"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "fruits": "[[327,731,539,22,701,177],[219,918,312,265,934,1]]"
+   },
+   "expected": "2195"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "fruits": "[[524,481,103],[770,433,558],[776,604,342]]"
+   },
+   "expected": "3340"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "fruits": "[[591,355,676,214,65],[562,9,308,466,564],[473,844,681,222,663],[358,227,297,241,722]]"
+   },
+   "expected": "3923"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "fruits": "[[451,696,168,14,860],[798,34,481,941,366],[815,53,221,491,959],[348,361,557,85,348]]"
+   },
+   "expected": "3503"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "fruits": "[[443,952,358,392,309,754],[124,973,996,447,450,856],[200,783,842,767,202,991]]"
+   },
+   "expected": "4595"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "fruits": "[[563,735,478,234,553,654,927,49],[93,574,925,337,430,655,111,389]]"
+   },
+   "expected": "1965"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "fruits": "[[747,866,292,959],[536,996,323,298],[867,694,138,877]]"
+   },
+   "expected": "4057"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "fruits": "[[721,818,16,770,706,285],[940,933,815,798,601,508]]"
+   },
+   "expected": "3412"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "fruits": "[[857,307,616],[764,973,734],[62,685,914]]"
+   },
+   "expected": "4841"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "fruits": "[[350,928,667,409,486,255,429],[378,206,928,883,815,22,460],[455,726,174,354,51,684,534]]"
+   },
+   "expected": "3506"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "fruits": "[[970,968,721,768,813,867,906],[533,522,767,492,269,35,865],[536,365,81,407,202,598,863]]"
+   },
+   "expected": "3962"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "fruits": "[[689,83,953,735,412,12,484],[612,687,675,20,486,235,298],[987,19,410,198,103,474,45]]"
+   },
+   "expected": "4420"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "fruits": "[[73,886,460,181],[621,107,959,636],[410,299,673,911]]"
+   },
+   "expected": "2981"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "fruits": "[[73,798,613,666,879,905,38,432],[841,557,160,564,537,670,696,857]]"
+   },
+   "expected": "2269"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "fruits": "[[958,8,457,902],[937,412,23,174]]"
+   },
+   "expected": "2315"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "fruits": "[[923,174,149,610,666,778],[593,894,398,334,156,184],[623,124,789,697,66,752],[299,65,629,800,92,747]]"
+   },
+   "expected": "6163"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "fruits": "[[300,736,190,436,129,259,991,82],[655,475,516,393,619,164,773,14]]"
+   },
+   "expected": "2166"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "fruits": "[[237,325,20,273,401,477],[706,941,485,81,122,896]]"
+   },
+   "expected": "2209"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "fruits": "[[18,33,168,613,166,380],[695,188,6,272,244,748],[384,14,843,107,260,999]]"
+   },
+   "expected": "1621"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "fruits": "[[591,308,347,967,38,755,416,460],[811,53,960,675,78,983,143,256],[247,844,125,212,134,902,847,484],[121,348,873,734,506,422,660,466]]"
+   },
+   "expected": "5480"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "fruits": "[[109,970,111,577,859],[711,586,71,895,115]]"
+   },
+   "expected": "2376"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "fruits": "[[893,69,52,914,283],[37,635,106,895,853],[435,467,232,322,281]]"
+   },
+   "expected": "2820"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "fruits": "[[859,229,570,319,685,806],[351,277,919,885,421,956],[978,78,194,305,328,684]]"
+   },
+   "expected": "3875"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "fruits": "[[651,101,310,859,541,750,694],[727,889,599,60,90,543,4],[664,565,916,507,501,197,946],[523,186,669,337,87,777,597]]"
+   },
+   "expected": "6515"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "fruits": "[[611,727,999,507],[883,638,522,76],[342,774,608,78],[129,187,474,253]]"
+   },
+   "expected": "4594"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "fruits": "[[796,795,767],[745,765,646]]"
+   },
+   "expected": "3101"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "fruits": "[[642,198,815,864,339],[224,308,218,888,24]]"
+   },
+   "expected": "1372"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "fruits": "[[506,935,491,251,240],[739,730,831,195,14]]"
+   },
+   "expected": "2910"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "fruits": "[[698,636,875,255,626],[290,942,788,673,932],[789,400,36,186,278]]"
+   },
+   "expected": "4528"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "fruits": "[[513,350,14,86,754,82],[312,788,44,385,538,461]]"
+   },
+   "expected": "1963"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "fruits": "[[89,538,786,201,185],[156,507,677,519,355],[800,891,492,932,12],[831,563,537,48,748]]"
+   },
+   "expected": "5205"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "fruits": "[[553,799,105,532,398,101,936],[581,259,365,337,715,443,685],[567,919,382,846,808,927,545],[693,305,891,776,521,967,399]]"
+   },
+   "expected": "6216"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "fruits": "[[857,716,60,494,87,868,708],[984,354,170,59,396,404,295],[247,100,522,489,38,879,732]]"
+   },
+   "expected": "2310"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "fruits": "[[108,773],[29,630]]"
+   },
+   "expected": "1540"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "fruits": "[[585,230,664,694,899],[757,620,654,368,375],[771,723,183,507,822]]"
+   },
+   "expected": "4200"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "fruits": "[[792,804,428,216,384,124],[42,876,425,264,638,327],[36,174,244,18,304,0],[35,718,204,623,216,876]]"
+   },
+   "expected": "4151"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "fruits": "[[505,576,707,878,245,992,821,236],[855,388,940,243,282,726,234,706],[535,358,871,177,133,771,678,522],[690,190,261,923,837,471,884,737]]"
+   },
+   "expected": "5991"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "fruits": "[[337,54,536,428,907],[192,851,774,442,326]]"
+   },
+   "expected": "1434"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "fruits": "[[551,452],[294,264]]"
+   },
+   "expected": "1561"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "fruits": "[[460,183,652,589,295,370],[384,995,610,777,699,778],[560,743,966,304,363,765]]"
+   },
+   "expected": "4986"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "fruits": "[[0,0,0,0,1000,0],[1000,0,0,1000,0,0],[0,0,1000,1000,1000,0],[1000,1000,0,1000,1000,1000]]"
+   },
+   "expected": "6000"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "fruits": "[[719,244,993,907,347,937,156,349],[224,706,865,15,292,178,822,703],[601,882,875,713,329,900,338,992],[246,834,416,635,656,486,588,649]]"
+   },
+   "expected": "6964"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "fruits": "[[836,840,581,529,382,761,595,221],[101,510,906,55,920,620,408,2],[514,964,256,290,564,488,177,262],[937,881,101,226,345,583,269,574]]"
+   },
+   "expected": "5555"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "fruits": "[[323,19],[91,843]]"
+   },
+   "expected": "1276"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "fruits": "[[977,783,96,89,149],[75,67,825,660,787]]"
+   },
+   "expected": "1902"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "fruits": "[[1000,1000,1000,0,1000,0,1000,0],[1000,1000,0,0,1000,0,0,0],[0,1000,1000,1000,0,1000,1000,0],[1000,0,0,0,0,0,0,0]]"
+   },
+   "expected": "6000"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "fruits": "[[788,274,550,889,687,678,916,927],[496,952,766,704,846,787,863,640],[678,72,316,693,707,83,934,955],[164,512,513,306,534,67,384,544]]"
+   },
+   "expected": "5899"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "fruits": "[[574,110,117,454,712],[444,872,885,36,283],[209,76,140,288,583]]"
+   },
+   "expected": "2873"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "fruits": "[[291,278,57,492,931,624],[41,781,727,904,16,327],[314,318,495,498,78,828],[141,729,114,228,582,766]]"
+   },
+   "expected": "4673"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "fruits": "[[801,371],[849,19]]"
+   },
+   "expected": "2040"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "fruits": "[[700,288,462,561,526,552,504,11],[79,267,928,718,445,130,522,427],[977,984,711,78,724,27,199,468],[641,969,632,853,608,322,239,795]]"
+   },
+   "expected": "6355"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "fruits": "[[859,300,786,332,863,35],[808,225,283,668,551,405],[739,683,647,486,299,362],[975,998,355,55,86,24]]"
+   },
+   "expected": "5600"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "fruits": "[[492,850,325,77,441],[959,373,148,595,297]]"
+   },
+   "expected": "2674"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "fruits": "[[270,670,935,500,840,511,17],[937,959,878,462,585,740,856],[997,547,849,472,706,730,962]]"
+   },
+   "expected": "5435"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "fruits": "[[0,1000,0,1000,0,1000,1000],[0,0,1000,0,0,1000,1000],[1000,0,1000,0,0,1000,0],[0,1000,0,1000,0,1000,0]]"
+   },
+   "expected": "5000"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "fruits": "[[464,631,431,554,144],[249,72,207,279,955],[721,1,78,346,994],[744,187,237,679,566]]"
+   },
+   "expected": "3640"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "fruits": "[[717,575,946,104],[265,24,450,934],[80,795,385,470]]"
+   },
+   "expected": "3397"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_collected_fruits(self, fruits: list[list[int]]) -> int:\n        n = len(fruits)\n        f = [[-inf] * n for _ in range(n)]\n        f[0][n - 1] = fruits[0][n - 1]\n        for i in range(1, n):\n            for j in range(i + 1, n):\n                f[i][j] = max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j]\n                if j + 1 < n:\n                    f[i][j] = max(f[i][j], f[i - 1][j + 1] + fruits[i][j])\n        f[n - 1][0] = fruits[n - 1][0]\n        for j in range(1, n):\n            for i in range(j + 1, n):\n                f[i][j] = max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j]\n                if i + 1 < n:\n                    f[i][j] = max(f[i][j], f[i + 1][j - 1] + fruits[i][j])\n        return sum(fruits[i][i] for i in range(n)) + f[n - 2][n - 1] + f[n - 1][n - 2]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_collected_fruits(self, fruits: list[list[int]]) -> int:\n        n = len(fruits)\n        f = [[-inf] * n for _ in range(n)]\n        f[0][n - 1] = fruits[0][n - 1]\n        for i in range(1, n):\n            for j in range(i + 1, n):\n                f[i][j] = max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j]\n                if j + 1 < n:\n                    f[i][j] = max(f[i][j], f[i - 1][j + 1] + fruits[i][j])\n        f[n - 1][0] = fruits[n - 1][0]\n        for j in range(1, n):\n            for i in range(j + 1, n):\n                f[i][j] = max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j]\n                if i + 1 < n:\n                    f[i][j] = max(f[i][j], f[i + 1][j - 1] + fruits[i][j])\n        return sum(fruits[i][i] for i in range(n)) + f[n - 2][n - 1] + f[n - 1][n - 2]"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxCollectedFruits($fruits) {\n    $n = count($fruits);\n    $inf = 1 << 29;\n\n    $f = [];\n    for ($i = 0; $i < $n; $i++) {\n        $f[$i] = array_fill(0, $n, -$inf);\n    }\n\n    $f[0][$n - 1] = $fruits[0][$n - 1];\n    for ($i = 1; $i < $n; $i++) {\n        for ($j = $i + 1; $j < $n; $j++) {\n            $f[$i][$j] = max($f[$i - 1][$j], $f[$i - 1][$j - 1]) + $fruits[$i][$j];\n            if ($j + 1 < $n) {\n                $f[$i][$j] = max($f[$i][$j], $f[$i - 1][$j + 1] + $fruits[$i][$j]);\n            }\n        }\n    }\n\n    $f[$n - 1][0] = $fruits[$n - 1][0];\n    for ($j = 1; $j < $n; $j++) {\n        for ($i = $j + 1; $i < $n; $i++) {\n            $f[$i][$j] = max($f[$i][$j - 1], $f[$i - 1][$j - 1]) + $fruits[$i][$j];\n            if ($i + 1 < $n) {\n                $f[$i][$j] = max($f[$i][$j], $f[$i + 1][$j - 1] + $fruits[$i][$j]);\n            }\n        }\n    }\n\n    $ans = $f[$n - 2][$n - 1] + $f[$n - 1][$n - 2];\n    for ($i = 0; $i < $n; $i++) {\n        $ans += $fruits[$i][$i];\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_collected_fruits(fruits)\n  n = fruits.length\n  neg_inf = -(1 << 60)\n  f = Array.new(n) { Array.new(n, neg_inf) }\n\n  f[0][n - 1] = fruits[0][n - 1]\n  (1...n).each do |i|\n    ((i + 1)...n).each do |j|\n      f[i][j] = [f[i - 1][j], f[i - 1][j - 1]].max + fruits[i][j]\n      if j + 1 < n\n        f[i][j] = [f[i][j], f[i - 1][j + 1] + fruits[i][j]].max\n      end\n    end\n  end\n\n  f[n - 1][0] = fruits[n - 1][0]\n  (1...n).each do |j|\n    ((j + 1)...n).each do |i|\n      f[i][j] = [f[i][j - 1], f[i - 1][j - 1]].max + fruits[i][j]\n      if i + 1 < n\n        f[i][j] = [f[i][j], f[i + 1][j - 1] + fruits[i][j]].max\n      end\n    end\n  end\n\n  ans = f[n - 2][n - 1] + f[n - 1][n - 2]\n  (0...n).each do |i|\n    ans += fruits[i][i]\n  end\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maxCollectedFruits(int[][] fruits) {\n        int n = fruits.length;\n        final int inf = 1 << 29;\n        int[][] f = new int[n][n];\n        for (var row : f) {\n            Arrays.fill(row, -inf);\n        }\n        f[0][n - 1] = fruits[0][n - 1];\n        for (int i = 1; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                f[i][j] = Math.max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j];\n                if (j + 1 < n) {\n                    f[i][j] = Math.max(f[i][j], f[i - 1][j + 1] + fruits[i][j]);\n                }\n            }\n        }\n        f[n - 1][0] = fruits[n - 1][0];\n        for (int j = 1; j < n; j++) {\n            for (int i = j + 1; i < n; i++) {\n                f[i][j] = Math.max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j];\n                if (i + 1 < n) {\n                    f[i][j] = Math.max(f[i][j], f[i + 1][j - 1] + fruits[i][j]);\n                }\n            }\n        }\n        int ans = f[n - 2][n - 1] + f[n - 1][n - 2];\n        for (int i = 0; i < n; i++) {\n            ans += fruits[i][i];\n        }\n        return ans;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function maxCollectedFruits(fruits) {\n    const n = fruits.length;\n    const inf = 1 << 29;\n    const f = Array.from({ length: n }, () => Array(n).fill(-inf));\n    f[0][n - 1] = fruits[0][n - 1];\n    for (let i = 1; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            f[i][j] = Math.max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j];\n            if (j + 1 < n) {\n                f[i][j] = Math.max(f[i][j], f[i - 1][j + 1] + fruits[i][j]);\n            }\n        }\n    }\n    f[n - 1][0] = fruits[n - 1][0];\n    for (let j = 1; j < n; j++) {\n        for (let i = j + 1; i < n; i++) {\n            f[i][j] = Math.max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j];\n            if (i + 1 < n) {\n                f[i][j] = Math.max(f[i][j], f[i + 1][j - 1] + fruits[i][j]);\n            }\n        }\n    }\n    let ans = f[n - 2][n - 1] + f[n - 1][n - 2];\n    for (let i = 0; i < n; i++) {\n        ans += fruits[i][i];\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int maxCollectedFruits(int** fruits, int fruitsSize, int* fruitsColSize) {\n    int n = fruitsSize;\n    const long long inf = (long long)4e18;\n    long long* f = (long long*)malloc((size_t)n * (size_t)n * sizeof(long long));\n    for (int i = 0; i < n * n; i++) {\n        f[i] = -inf;\n    }\n\n    f[0 * n + (n - 1)] = fruits[0][n - 1];\n    for (int i = 1; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            long long best = f[(i - 1) * n + j];\n            if (f[(i - 1) * n + (j - 1)] > best) {\n                best = f[(i - 1) * n + (j - 1)];\n            }\n            if (j + 1 < n && f[(i - 1) * n + (j + 1)] > best) {\n                best = f[(i - 1) * n + (j + 1)];\n            }\n            f[i * n + j] = best + (long long)fruits[i][j];\n        }\n    }\n\n    f[(n - 1) * n + 0] = fruits[n - 1][0];\n    for (int j = 1; j < n; j++) {\n        for (int i = j + 1; i < n; i++) {\n            long long best = f[i * n + (j - 1)];\n            if (f[(i - 1) * n + (j - 1)] > best) {\n                best = f[(i - 1) * n + (j - 1)];\n            }\n            if (i + 1 < n && f[(i + 1) * n + (j - 1)] > best) {\n                best = f[(i + 1) * n + (j - 1)];\n            }\n            f[i * n + j] = best + (long long)fruits[i][j];\n        }\n    }\n\n    long long ans = f[(n - 2) * n + (n - 1)] + f[(n - 1) * n + (n - 2)];\n    for (int i = 0; i < n; i++) {\n        ans += (long long)fruits[i][i];\n    }\n\n    free(f);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maxCollectedFruits(fruits: List<List<Int>>): Int {\n        val n = fruits.size\n        val inf = 1 shl 29\n        val f = Array(n) { IntArray(n) { -inf } }\n        f[0][n - 1] = fruits[0][n - 1]\n        for (i in 1 until n) {\n            for (j in i + 1 until n) {\n                f[i][j] = maxOf(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j]\n                if (j + 1 < n) {\n                    f[i][j] = maxOf(f[i][j], f[i - 1][j + 1] + fruits[i][j])\n                }\n            }\n        }\n        f[n - 1][0] = fruits[n - 1][0]\n        for (j in 1 until n) {\n            for (i in j + 1 until n) {\n                f[i][j] = maxOf(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j]\n                if (i + 1 < n) {\n                    f[i][j] = maxOf(f[i][j], f[i + 1][j - 1] + fruits[i][j])\n                }\n            }\n        }\n        var ans = f[n - 2][n - 1] + f[n - 1][n - 2]\n        for (i in 0 until n) {\n            ans += fruits[i][i]\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxCollectedFruits(fruits: [[Int]]) -> Int {\n        let n = fruits.count\n        let negInf = -(1 << 29)\n        var f = Array(repeating: Array(repeating: negInf, count: n), count: n)\n        f[0][n - 1] = fruits[0][n - 1]\n        for i in 1..<n {\n            for j in (i + 1)..<n {\n                f[i][j] = max(f[i - 1][j], f[i - 1][j - 1]) + fruits[i][j]\n                if j + 1 < n {\n                    f[i][j] = max(f[i][j], f[i - 1][j + 1] + fruits[i][j])\n                }\n            }\n        }\n        f[n - 1][0] = fruits[n - 1][0]\n        for j in 1..<n {\n            for i in (j + 1)..<n {\n                f[i][j] = max(f[i][j - 1], f[i - 1][j - 1]) + fruits[i][j]\n                if i + 1 < n {\n                    f[i][j] = max(f[i][j], f[i + 1][j - 1] + fruits[i][j])\n                }\n            }\n        }\n        var ans = f[n - 2][n - 1] + f[n - 1][n - 2]\n        for i in 0..<n {\n            ans += fruits[i][i]\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Dynamic Programming",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-the-maximum-number-of-fruits-collected",
+ "premium": false,
+ "constraints": [
+  "2 <= n == fruits.length == fruits[i].length <= 1000",
+  "0 <= fruits[i][j] <= 1000"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

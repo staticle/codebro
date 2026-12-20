@@ -1,0 +1,1196 @@
+{
+ "id": 833,
+ "slug": "find-and-replace-in-string",
+ "title": "Find And Replace in String",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Bloomberg"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** string `s` that you must perform `k` replacement operations on. The replacement operations are given as three **0-indexed** parallel arrays, `indices`, `sources`, and `targets`, all of length `k`.\n\nTo complete the `i^th` replacement operation:\n\n1. Check if the **substring** `sources[i]` occurs at index `indices[i]` in the ** original string** `s`.\n2. If it does not occur, **do nothing**.\n3. Otherwise if it does occur, **replace** that substring with `targets[i]`.\n\nFor example, if `s = \"abcd\"`, `indices[i] = 0`, `sources[i] = \"ab\"`, and `targets[i] = \"eee\"`, then the result of this replacement will be `\"eeecd\"`.\n\nAll replacement operations must occur **simultaneously**, meaning the replacement operations should not affect the indexing of each other. The testcases will be generated such that the replacements will ** not overlap**.\n\n- For example, a testcase with `s = \"abc\"`, `indices = [0, 1]`, and `sources = [\"ab\",\"bc\"]` will not be generated because the `\"ab\"` and `\"bc\"` replacements overlap.\n\nReturn *the **resulting string** after performing all replacement operations on*`s`.\n\nA **substring** is a contiguous sequence of characters in a string.\n\n![](https://assets.leetcode.com/uploads/2021/06/12/833-ex1.png) ![](https://assets.leetcode.com/uploads/2021/06/12/833-ex2-1.png)\n\n**Constraints:**\n\n- `1 <= s.length <= 1000`\n- `k == indices.length == sources.length == targets.length`\n- `1 <= k <= 100`\n- `0 <= indexes[i] < s.length`\n- `1 <= sources[i].length, targets[i].length <= 50`\n- `s` consists of only lowercase English letters.\n- `sources[i]` and `targets[i]` consist of only lowercase English letters.",
+ "examples": [
+  {
+   "input": "s = \"abcd\", indices = [0, 2], sources = [\"a\", \"cd\"], targets = [\"eee\", \"ffff\"]",
+   "output": "\"eeebffff\"",
+   "explanation": "\"a\" occurs at index 0 in s, so we replace it with \"eee\". \"cd\" occurs at index 2 in s, so we replace it with \"ffff\"."
+  },
+  {
+   "input": "s = \"abcd\", indices = [0, 2], sources = [\"ab\",\"ec\"], targets = [\"eee\",\"ffff\"]",
+   "output": "\"eeecd\"",
+   "explanation": "\"ab\" occurs at index 0 in s, so we replace it with \"eee\". \"ec\" does not occur at index 2 in s, so we do nothing."
+  }
+ ],
+ "functionName": "findReplaceString",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  },
+  {
+   "name": "indices",
+   "type": "List[int]"
+  },
+  {
+   "name": "sources",
+   "type": "List[str]"
+  },
+  {
+   "name": "targets",
+   "type": "List[str]"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"abcd\"",
+    "indices": "[0,2]",
+    "sources": "[\"a\",\"cd\"]",
+    "targets": "[\"eee\",\"ffff\"]"
+   },
+   "expected": "\"eeebffff\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"abcd\"",
+    "indices": "[0,2]",
+    "sources": "[\"ab\",\"ec\"]",
+    "targets": "[\"eee\",\"ffff\"]"
+   },
+   "expected": "\"eeecd\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"gofdflphzxapuuibgaxmkdhvmgxugqyvevavxuli\"",
+    "indices": "[100]",
+    "sources": "[\"ofvzimtssokqswhsokua\"]",
+    "targets": "[\"c\",\"l\",\"y\",\"i\",\"t\",\"gxpnkecmqmqlarhhdqfo\",\"uloflngutnikkuhevzsg\",\"epwrcgbfovwffqhmpden\"]"
+   },
+   "expected": "\"gofdflphzxapuuibgaxmkdhvmgxugqyvevavxuli\""
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"mukkeybtxg\"",
+    "indices": "[-92,16,-44]",
+    "sources": "[\"dec\",\"hhj\",\"ixoankj\",\"iozeboxgraz\"]",
+    "targets": "[\"fxpjuraprsw\"]"
+   },
+   "expected": "\"mukkeybtxg\""
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"mhezckzzyw\"",
+    "indices": "[-52]",
+    "sources": "[\"dbidewkogs\",\"u\"]",
+    "targets": "[\"gjj\",\"u\",\"ibemh\"]"
+   },
+   "expected": "\"mhezckzzyw\""
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"gcddtleztaolfmmaqqtzkezlqblukejlmnmatspm\"",
+    "indices": "[100,-100,-100,-100,-100,100,-100,-100]",
+    "sources": "[\"ovnxebpbtuwlidjzsvxs\",\"lgwljftexbneoaputqef\",\"t\",\"ioorlxpvchmkyanbpdew\",\"k\",\"d\",\"o\",\"d\"]",
+    "targets": "[\"ncaljodvuaududvtzzta\"]"
+   },
+   "expected": "\"gcddtleztaolfmmaqqtzkezlqblukejlmnmatspm\""
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"spenoonmo\"",
+    "indices": "[-100,1,-68,9,-15,-48]",
+    "sources": "[\"ywkpjdzmllaw\",\"indxau\",\"tthbtgqe\",\"fllsezuuq\",\"go\",\"bwp\",\"pizbi\",\"sebrxg\"]",
+    "targets": "[\"zpxqiueydt\",\"bbw\"]"
+   },
+   "expected": "\"spenoonmo\""
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"uc\"",
+    "indices": "[4,-85,-58,44]",
+    "sources": "[\"vemiag\",\"rl\",\"uiskgxp\",\"chsyrvbkz\",\"zzmlnd\",\"ugvlwdh\",\"tuy\"]",
+    "targets": "[\"yycmurenkbff\",\"loibgmaija\",\"unxbfna\"]"
+   },
+   "expected": "\"uc\""
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"zbpcwsiakustiradaprlcdtrsiljkmzhlkvoxnil\"",
+    "indices": "[100,-100,100,-100,-100,100,-100,-100]",
+    "sources": "[\"nwdhgsukspeyquqvzekf\",\"h\",\"gycigtbmepksaqdfhxna\",\"n\",\"zcdngbklzngjprvayuef\",\"k\",\"tteqcjgrgcmvhnmcfile\",\"hrdikgmkmyyjmskwdhre\"]",
+    "targets": "[\"y\",\"zassyvcblftmiwrcbjyd\",\"nxoqttlwctbbcibfabut\",\"pzsylrndcunrwhncdfnk\",\"dcmxwauoangqbsmvtcql\",\"t\",\"g\",\"uquqdxrbegxpxrrqgovh\"]"
+   },
+   "expected": "\"zbpcwsiakustiradaprlcdtrsiljkmzhlkvoxnil\""
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"negwrrgfosnu\"",
+    "indices": "[-94,42,92,-76,-77,-17]",
+    "sources": "[\"qzkeodhka\",\"nznqstss\",\"qsngrstxve\",\"utc\",\"nexoer\",\"artkrzmm\"]",
+    "targets": "[\"cor\",\"itdwjebe\",\"vlbmcqlkz\",\"jnhtaqez\",\"vskawnuke\",\"qzyvw\",\"expiycoweudl\"]"
+   },
+   "expected": "\"negwrrgfosnu\""
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"pmpykxqoyn\"",
+    "indices": "[67,-64,95,38,18]",
+    "sources": "[\"oqetu\",\"o\",\"vdptzkj\",\"cmsdmbgkreef\",\"iu\"]",
+    "targets": "[\"zxzsgrdhnj\"]"
+   },
+   "expected": "\"pmpykxqoyn\""
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"auomen\"",
+    "indices": "[41,-17,56,-67,-18]",
+    "sources": "[\"qzk\",\"mwvfpfki\",\"xpgbxbgg\",\"ufwrlwytmxxz\",\"wvjcuafkfu\",\"ayxvvbklaake\",\"ukuoakpdtq\"]",
+    "targets": "[\"xwyy\",\"biqfqmrp\",\"clkzbaxk\",\"bygumoatxw\",\"mupfyvqcrg\"]"
+   },
+   "expected": "\"auomen\""
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"yffd\"",
+    "indices": "[88,-14,20,91,99,-98]",
+    "sources": "[\"xgg\",\"ogdfhlxgjcd\",\"eava\",\"jvy\",\"goljqeja\",\"m\",\"rs\"]",
+    "targets": "[\"ng\",\"qesaycxjm\",\"wkpwbp\",\"ayogyoykcm\",\"e\",\"gmachophsm\",\"kxfro\"]"
+   },
+   "expected": "\"yffd\""
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"lj\"",
+    "indices": "[-33,2,-4,-31]",
+    "sources": "[\"keux\",\"k\",\"ky\",\"orwkbfocgle\"]",
+    "targets": "[\"yxa\",\"ogeg\",\"qumxamqailr\"]"
+   },
+   "expected": "\"lj\""
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100,-100,100,100,-100,100,100,-100]",
+    "sources": "[\"o\",\"d\",\"nzhhnenkxknpshdkousi\",\"vbajxlolpjhbwnsvztbd\",\"hudrpqjglfbagjoqmpbk\",\"unlofawxihvceezaonwd\",\"y\",\"tzxvwvmaswogxnjioxgd\"]",
+    "targets": "[\"a\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"fhpysgqyz\"",
+    "indices": "[42,-53,-43,44,29,63,88]",
+    "sources": "[\"fmm\",\"vvwwgdnmby\",\"eeqydgl\",\"kvku\",\"lcpo\",\"lgdxcg\",\"ssyx\"]",
+    "targets": "[\"tpskzvupirtw\",\"qwd\",\"aunypknvfra\",\"zteauxwq\",\"owjmrlhtfwqe\",\"dgnbezspaly\",\"mt\"]"
+   },
+   "expected": "\"fhpysgqyz\""
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\"\"",
+    "indices": "[21]",
+    "sources": "[\"cqkjykdzjvc\",\"jpbtbmfjmvt\",\"evfaohc\",\"vjfdnb\",\"goei\",\"dukmd\"]",
+    "targets": "[\"gxct\",\"dytqksi\",\"wbhsvrqi\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-95]",
+    "sources": "[\"ttylcqzrj\",\"oixw\",\"ksbahd\",\"dm\",\"whhitnmioo\",\"cnzf\"]",
+    "targets": "[\"q\",\"cbdekoicttu\",\"tjc\",\"yxrhzb\",\"py\",\"i\",\"q\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"mukijxnw\"",
+    "indices": "[-3,44]",
+    "sources": "[\"v\",\"djvqjpgpf\",\"tvjfhddhtv\",\"va\",\"xyyzkqnoli\",\"liyfpqurxicn\",\"xxb\"]",
+    "targets": "[\"vtwixrayiz\",\"qgrcorgnf\",\"ireq\",\"l\",\"efvpfsqjyt\",\"cduuynz\",\"aybzngdxlppm\",\"zamvtcwz\"]"
+   },
+   "expected": "\"mukijxnw\""
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"gyg\"",
+    "indices": "[-50,-14,50,-78,3]",
+    "sources": "[\"vjvedwt\",\"ze\",\"bkujhvne\",\"giwyx\",\"um\"]",
+    "targets": "[\"qdxahrfsw\",\"kig\",\"agjrcdpazjbc\",\"twpnptkb\",\"jcvrxtp\",\"csihewql\",\"fyivsznh\"]"
+   },
+   "expected": "\"gyg\""
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-20,-84,-60]",
+    "sources": "[\"psdblk\",\"tygjihxvu\",\"lawrn\"]",
+    "targets": "[\"mgn\",\"m\",\"qmucypltggqp\",\"gxhyzez\",\"tdnzzlldxj\",\"rr\",\"lnzjekscd\",\"dmcfepgbh\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-17]",
+    "sources": "[\"eyocersve\",\"udikyqnen\",\"mehtpde\",\"okzja\",\"tzbz\",\"lbs\",\"olwdonxmbfpp\"]",
+    "targets": "[\"li\",\"ytyuobdzzl\",\"qmuorfslivmy\",\"wwejm\",\"fjec\",\"cnmsa\",\"vajiqdwsfbl\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-100]",
+    "sources": "[\"tsknnyficnnnavyltpop\",\"x\",\"oklvipshxibhzgznvboo\",\"e\",\"f\",\"h\",\"hubvncbequuronnntgnw\",\"g\"]",
+    "targets": "[\"f\",\"qfyikhvuglkopziximnq\",\"e\",\"m\",\"t\",\"adomolhdlgylyncuavci\",\"k\",\"budoeydjlokrmizmwbsa\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\"wn\"",
+    "indices": "[-18,66,-70,-74,-67]",
+    "sources": "[\"mygyh\",\"exledf\",\"rkejscv\",\"mwmnjkp\",\"gkejvyrc\",\"wiovlhvdywch\",\"piozczpf\"]",
+    "targets": "[\"njhapyuxafvj\",\"jmixem\",\"bdob\",\"gr\",\"giptiejl\",\"kjbsktha\"]"
+   },
+   "expected": "\"wn\""
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"bbhzawendhk\"",
+    "indices": "[-22,29,-95,-99,-30,29]",
+    "sources": "[\"wfiq\",\"qfjdnw\",\"uoxbv\",\"dzhnmdowls\",\"ypviaai\",\"ygkzf\",\"dykvtw\",\"hgqvrocww\"]",
+    "targets": "[\"qnvnahp\",\"perzowcmjxd\",\"dctaaykhxfxa\",\"n\",\"xkqyjssw\",\"qlrmuppajkv\",\"zexpmb\",\"sfqtgayl\"]"
+   },
+   "expected": "\"bbhzawendhk\""
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"entrnagqyyke\"",
+    "indices": "[6,-27,10,27]",
+    "sources": "[\"adxdo\",\"kltvjvlj\",\"vymcofksclqu\",\"pntavnjqu\",\"bwnuekh\",\"wmutvx\",\"ega\",\"jtwbf\"]",
+    "targets": "[\"cmhehma\",\"yowgbkksbw\",\"zo\",\"orqwhddzc\",\"dzgfgnfg\",\"nbpbnmawlfvv\"]"
+   },
+   "expected": "\"entrnagqyyke\""
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"lhp\"",
+    "indices": "[17,68,-56,-39]",
+    "sources": "[\"arudositgm\",\"wdsrixnqes\",\"egzqntch\",\"pqcnqa\",\"nlagusiplz\",\"mbmaicy\"]",
+    "targets": "[\"apvz\"]"
+   },
+   "expected": "\"lhp\""
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"vumnhedxlzoz\"",
+    "indices": "[42,-39,-4,23,-19]",
+    "sources": "[\"rqcbqbimnf\",\"jmblje\",\"qxrm\",\"trasskhalr\",\"qrvxnxu\"]",
+    "targets": "[\"awalindid\",\"cibk\",\"jjwlylatxvc\",\"ggmvezjyy\",\"fhn\"]"
+   },
+   "expected": "\"vumnhedxlzoz\""
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-57]",
+    "sources": "[\"caezmhvcm\",\"ddmbgnqcu\",\"qq\",\"rvqvqaduegkb\",\"miya\",\"vgrmcyplv\"]",
+    "targets": "[\"jxt\",\"wutvlezu\",\"vjlswxcyd\",\"wdblsrqvik\",\"xg\",\"mrs\",\"cvzbmzymj\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"gjnogbefmtntujzowghp\"]",
+    "targets": "[\"d\",\"hojndzrmbwriuigkxmwd\",\"mvcxqlnahvixcdhpepxj\",\"f\",\"e\",\"ecpcfsfzgqrdbqkaoqnf\",\"bpngirvffqwqhfmdahxd\",\"hzczgvzftphvuwwylwvn\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"uushrhrappz\"",
+    "indices": "[75,20,64]",
+    "sources": "[\"aepdtqscf\",\"jbdksszc\",\"gtrmrfxpu\",\"cvq\",\"t\"]",
+    "targets": "[\"rawhadex\",\"glruhrttax\",\"ijfwpid\",\"c\",\"yoqazbkf\",\"mhbflypgoyfr\",\"xqcmtgvszx\",\"dph\"]"
+   },
+   "expected": "\"uushrhrappz\""
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\"uqxxf\"",
+    "indices": "[-13]",
+    "sources": "[\"utpfnhywsxhe\",\"gbkunmez\",\"liua\",\"glsgyybu\",\"atmojv\",\"a\"]",
+    "targets": "[\"jyweugw\",\"yxagrsfjr\",\"uqf\"]"
+   },
+   "expected": "\"uqxxf\""
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"vtlxzwiorl\"",
+    "indices": "[68,-81,78,75,2]",
+    "sources": "[\"vqewkekxqh\",\"hfp\",\"td\",\"q\",\"vmklsap\",\"p\",\"tkc\"]",
+    "targets": "[\"cevo\",\"fcgjxohzz\",\"div\"]"
+   },
+   "expected": "\"vtlxzwiorl\""
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"kgadmjddtjzqjlhjybofovctteyrtuymtxhqptkc\"",
+    "indices": "[100]",
+    "sources": "[\"s\"]",
+    "targets": "[\"zfjxyxerxfoqjpscreqp\"]"
+   },
+   "expected": "\"kgadmjddtjzqjlhjybofovctteyrtuymtxhqptkc\""
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"ou\"",
+    "indices": "[-65]",
+    "sources": "[\"jdr\",\"upskuumicq\",\"rrxulzjvfpwq\",\"dykiaw\",\"kwkdlrqqm\",\"anfs\",\"gpmjbh\"]",
+    "targets": "[\"buuhnmzrijb\",\"wxfiffdqhtn\",\"totfmchdmx\",\"hrwydpov\",\"hbrxwe\",\"um\",\"xfkdnyjf\",\"ulcbwtbv\"]"
+   },
+   "expected": "\"ou\""
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"pneyxptnc\"",
+    "indices": "[78]",
+    "sources": "[\"cgghypnuurz\",\"tn\",\"utbjl\",\"a\",\"hvnlwkorn\",\"pegmh\",\"wx\",\"awbfvrsiog\"]",
+    "targets": "[\"pfxippoch\",\"rpy\",\"lf\",\"yeykgcym\",\"aouk\",\"vsywjrcgepwa\",\"lfitlvo\",\"wvankbmzri\"]"
+   },
+   "expected": "\"pneyxptnc\""
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"gjfti\"",
+    "indices": "[-31,-6,92,98,65]",
+    "sources": "[\"ynij\",\"rkoz\",\"pywvxktvvu\",\"xwxg\",\"qd\"]",
+    "targets": "[\"a\",\"jwgxrzd\",\"pbqw\",\"zoifkliw\",\"o\",\"xhntb\",\"kpvurbizgs\"]"
+   },
+   "expected": "\"gjfti\""
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"lja\"",
+    "indices": "[-73,-31,72,-20,-85,-35,-99]",
+    "sources": "[\"esdaxkvhopd\",\"hiasxqxmgxd\",\"mpdiwosgazx\",\"frhcsqx\",\"egmylskqwvej\",\"ez\",\"aoy\"]",
+    "targets": "[\"pqaqa\",\"rkyqegxeq\",\"qlsuzqcbzw\",\"kbt\",\"wybcmsebvq\",\"slqj\",\"cjg\"]"
+   },
+   "expected": "\"lja\""
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "s": "\"rdbukql\"",
+    "indices": "[-16,48,64,67]",
+    "sources": "[\"xznsadr\",\"qtpkruttv\",\"cejr\",\"xoxxtxp\",\"vhgbgbigmdw\",\"ckuyfflifpd\"]",
+    "targets": "[\"kksdmcc\"]"
+   },
+   "expected": "\"rdbukql\""
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "s": "\"hyzdhepg\"",
+    "indices": "[29,-82,-24,76]",
+    "sources": "[\"drvxzp\",\"hr\",\"hykkjiygcnv\",\"xegkfcol\",\"pkbzymxv\"]",
+    "targets": "[\"qbmjrya\"]"
+   },
+   "expected": "\"hyzdhepg\""
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "s": "\"yh\"",
+    "indices": "[-60]",
+    "sources": "[\"wfxeizka\",\"qluqwhaluq\",\"dpvxpiqkxacj\"]",
+    "targets": "[\"odippyso\",\"izzppbe\",\"dlyo\",\"buxcst\",\"etw\",\"swfxo\",\"bgbvghjsy\"]"
+   },
+   "expected": "\"yh\""
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "s": "\"kjwvlcditexx\"",
+    "indices": "[83,-97]",
+    "sources": "[\"yrsugxobo\",\"jydcqjjjean\",\"tehpkvsvn\",\"ivaotj\",\"mgmrvbjwvc\"]",
+    "targets": "[\"bz\",\"zrnnqhptm\",\"dejxbnp\",\"kjjk\",\"u\",\"ziafqfqwfy\",\"crm\"]"
+   },
+   "expected": "\"kjwvlcditexx\""
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "s": "\"nuyhiawdgzx\"",
+    "indices": "[86]",
+    "sources": "[\"bjclh\",\"iqvqrell\",\"jznjfqjjvh\",\"iaynfg\",\"cjbfpjwa\",\"dpdpdjjgwk\",\"bxtmulfuugeu\"]",
+    "targets": "[\"gmo\",\"chsxfyq\",\"fnqjyggv\",\"jtgocuzq\",\"i\",\"o\",\"rso\"]"
+   },
+   "expected": "\"nuyhiawdgzx\""
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "s": "\"motzwtg\"",
+    "indices": "[39,-85,-97,-93,22,-30,-89,96]",
+    "sources": "[\"ifxaap\",\"eqholccsubo\",\"xlawqjb\",\"xwnokkizgkg\",\"vyyzxnpes\",\"fwkefhoub\",\"idinebf\",\"defuisg\"]",
+    "targets": "[\"der\",\"ipziia\",\"grwuzpfurnmp\"]"
+   },
+   "expected": "\"motzwtg\""
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "s": "\"xne\"",
+    "indices": "[80,58,-32,-10,-67,18]",
+    "sources": "[\"lfzrxxn\",\"boxvhratxhjq\",\"bomiuwnw\",\"mervrchowr\",\"saegiypzwzu\",\"psjnqlefyq\",\"nwopcc\"]",
+    "targets": "[\"qbliexg\",\"uxbasye\",\"xtnozrfvia\",\"qelcscwwl\",\"oqnvnesw\",\"gbijl\",\"f\",\"czenljao\"]"
+   },
+   "expected": "\"xne\""
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "s": "\"ztyiwbzayyqufnvtrkmbmpkvxcboduoenphtieuk\"",
+    "indices": "[100]",
+    "sources": "[\"b\"]",
+    "targets": "[\"n\",\"nnkgurnhrcexhfkzzydm\",\"mpmmuyaeawvtswngtjlo\",\"wqsgemrfxujefgxojqgo\",\"b\",\"ucijjnxevcdbrxvudizo\",\"hmvfdtgmkhcvinbsowqo\",\"rjfwjqvnktmtfuytitwr\"]"
+   },
+   "expected": "\"ztyiwbzayyqufnvtrkmbmpkvxcboduoenphtieuk\""
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "s": "\"gppwpz\"",
+    "indices": "[8]",
+    "sources": "[\"nlixkmoy\",\"qbcdmdcokr\",\"rg\",\"wnbchcopld\"]",
+    "targets": "[\"qajqgalzca\",\"aiurwtkes\"]"
+   },
+   "expected": "\"gppwpz\""
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-100,-100,-100,100,-100,100,-100,100]",
+    "sources": "[\"xoyvnfkasbtopwbrnlwx\",\"safwnrkzaqaxzcqdrpfl\",\"b\",\"yueylvwvrmkeemaofoem\",\"d\",\"ndsxjaycocqaesovgqfu\",\"fxdhbzpnxjquuzwtpjln\",\"w\"]",
+    "targets": "[\"xpmcovgukqjrnvyogbai\",\"qkgodavftrrobytyhfxf\",\"cxurezsuduocezlhdcev\",\"xhcpullithafkhxpxqku\",\"tkriqyoawpztuboqszdr\",\"s\",\"mzomfnkozsmmgipvjlcg\",\"j\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "s": "\"unduokya\"",
+    "indices": "[91,83]",
+    "sources": "[\"b\",\"rkao\",\"arvb\",\"kbeslcdhs\",\"cgl\",\"pbbjq\",\"civbehnq\",\"w\"]",
+    "targets": "[\"svilcfld\",\"rxhyygjusazi\",\"ypb\",\"jbyk\",\"hce\"]"
+   },
+   "expected": "\"unduokya\""
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "s": "\"wbtuo\"",
+    "indices": "[-16,80]",
+    "sources": "[\"pq\",\"spezm\",\"b\",\"ftkwin\"]",
+    "targets": "[\"j\",\"lceglvgbqvk\",\"aostspzasn\",\"jcqqtu\",\"qxz\",\"frrkakvi\"]"
+   },
+   "expected": "\"wbtuo\""
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "s": "\"qqtcafipxtxh\"",
+    "indices": "[47,40,-68,-95,-35,-92]",
+    "sources": "[\"wcgfldw\",\"c\",\"pzwkbyoxcf\",\"cmhrkwooqt\",\"skdldeqzozan\",\"ho\",\"ynddzmp\"]",
+    "targets": "[\"zaek\",\"rqnlhitsxdv\",\"cqhzaxfrjl\",\"bpbbhdlr\",\"sv\",\"qz\"]"
+   },
+   "expected": "\"qqtcafipxtxh\""
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "s": "\"dblkszbnxtwysrncxjalavgrdsgqafcnohltufmm\"",
+    "indices": "[-100]",
+    "sources": "[\"bhsfmimbhkvclfnbhvme\"]",
+    "targets": "[\"l\"]"
+   },
+   "expected": "\"dblkszbnxtwysrncxjalavgrdsgqafcnohltufmm\""
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "s": "\"owux\"",
+    "indices": "[-75]",
+    "sources": "[\"eirybpbp\",\"yiwcm\",\"ty\",\"nlbxesskg\"]",
+    "targets": "[\"nkjyujebiw\",\"mmihxpe\"]"
+   },
+   "expected": "\"owux\""
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "s": "\"ymhkrtmjef\"",
+    "indices": "[-19,-99,-6]",
+    "sources": "[\"dtq\",\"ly\",\"aztxcvpgycuh\",\"grfmncihut\",\"elud\",\"gcpsdvdyegni\",\"kqrxsrm\"]",
+    "targets": "[\"corxqaqmumqz\",\"haxldophj\",\"pfoujmjra\",\"fey\",\"pmovveqib\",\"sjwwu\",\"sgmygek\",\"ockrrpebv\"]"
+   },
+   "expected": "\"ymhkrtmjef\""
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "s": "\"yaefscb\"",
+    "indices": "[-22,13,4,-50,-23,-87]",
+    "sources": "[\"hxidjpanyegw\",\"tuluoob\",\"xvlvm\",\"fw\",\"a\",\"tpgrnaqjgcc\"]",
+    "targets": "[\"vdf\",\"qcwvjhbzmyb\",\"wwxug\",\"dbu\",\"i\",\"dujpukthha\",\"myelejoullgl\"]"
+   },
+   "expected": "\"yaefscb\""
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "s": "\"hhd\"",
+    "indices": "[-89]",
+    "sources": "[\"dpbgzw\",\"asvh\",\"xqz\",\"tegdbdhmoo\"]",
+    "targets": "[\"ch\",\"uppcfksg\",\"hnkulczgsrlm\",\"ezvhvnjyqgoi\",\"e\"]"
+   },
+   "expected": "\"hhd\""
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "s": "\"oyyzzhmuo\"",
+    "indices": "[-96,3]",
+    "sources": "[\"rt\",\"kstw\"]",
+    "targets": "[\"ki\",\"nk\",\"qxcjdounwsm\",\"tzisdxqnchn\"]"
+   },
+   "expected": "\"oyyzzhmuo\""
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "s": "\"wd\"",
+    "indices": "[-30,40,81,48,54,-24,-94]",
+    "sources": "[\"ydwhfgxavgql\",\"jhag\",\"cfor\",\"lisvirvmqs\",\"likynocrtb\",\"sbrpv\",\"uwqooz\"]",
+    "targets": "[\"vxzmxmvtz\",\"jbbx\",\"wg\",\"jqiydvglaj\",\"rs\"]"
+   },
+   "expected": "\"wd\""
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "s": "\"pa\"",
+    "indices": "[-13,34,-24]",
+    "sources": "[\"tueqmpdutwm\",\"zyvkj\",\"ybsii\",\"wsibrpdntf\",\"wlqotdoea\",\"yk\"]",
+    "targets": "[\"qrrngrkze\"]"
+   },
+   "expected": "\"pa\""
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "s": "\"rhocv\"",
+    "indices": "[-32,-81,39]",
+    "sources": "[\"ulhdzkdolit\",\"mpsidrdwoevx\",\"dxibkof\",\"zfotfg\",\"silmnl\",\"mvkh\",\"bbck\",\"bowrmtq\"]",
+    "targets": "[\"dxtt\",\"fmeg\",\"stgdrsrzb\",\"efdyol\",\"wzacgpixo\",\"pfrtjeedw\"]"
+   },
+   "expected": "\"rhocv\""
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "s": "\"igmghoyieu\"",
+    "indices": "[15]",
+    "sources": "[\"kewrssyz\",\"rlqkb\",\"cdimdpx\",\"djofogookp\",\"epvtnzdih\",\"o\",\"nirfmvzteell\",\"dbmk\"]",
+    "targets": "[\"jlirmud\",\"p\",\"erwdfhymcx\",\"ayiastsfg\",\"fycscz\",\"xtwjoijbwr\"]"
+   },
+   "expected": "\"igmghoyieu\""
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-10,46,37,-68,73]",
+    "sources": "[\"qm\",\"ax\",\"m\",\"vffkdwyybvsu\",\"czq\",\"rszlplpp\"]",
+    "targets": "[\"angnctntx\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "s": "\"bpemwo\"",
+    "indices": "[-90,3,94,53,-4,42,-19]",
+    "sources": "[\"bm\",\"imrthi\",\"zvyza\",\"fyveo\",\"bqemjqjqjej\",\"pbtn\",\"axdxhmiuflbk\",\"uypmzrufby\"]",
+    "targets": "[\"od\",\"lstz\",\"ygchqms\",\"zbhvi\"]"
+   },
+   "expected": "\"bpemwo\""
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"ugtjnfokkvrcjkkrrimm\"]",
+    "targets": "[\"s\",\"khavcoduxuetjuulzsfp\",\"fjdhptpjodotdzwfdefh\",\"tmuujjsrwiwultrtbvqz\",\"z\",\"plohixaovfdbvlbhypjo\",\"evflevezwvjfkjkxsagj\",\"r\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "s": "\"gzkttputwsc\"",
+    "indices": "[52,78]",
+    "sources": "[\"nadknbajd\",\"w\",\"icrz\",\"lpzok\"]",
+    "targets": "[\"wingfh\",\"fyaltghps\",\"nfmvlensndov\",\"ucutdgbg\"]"
+   },
+   "expected": "\"gzkttputwsc\""
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "s": "\"abpkrftcsrwx\"",
+    "indices": "[-46]",
+    "sources": "[\"ozk\",\"vekwjn\",\"wp\"]",
+    "targets": "[\"bkshzivtr\",\"splhwsvnwnc\",\"acgju\",\"wdljutd\",\"sl\",\"flid\"]"
+   },
+   "expected": "\"abpkrftcsrwx\""
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"ciertxnhkpwkufaodres\"]",
+    "targets": "[\"tjaqnswftyriwizmxkjn\",\"a\",\"k\",\"zlrzhvicqnjqyuqddmet\",\"a\",\"o\",\"o\",\"i\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "s": "\"\"",
+    "indices": "[25]",
+    "sources": "[\"mimi\",\"ykor\",\"e\",\"ulcfajigti\",\"tyqm\",\"qukzmus\",\"edavzdeswc\",\"ai\"]",
+    "targets": "[\"uxrqcsx\",\"uf\",\"xpy\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "s": "\"eybac\"",
+    "indices": "[59,47,74]",
+    "sources": "[\"ywhkfv\",\"nqwbvkk\",\"kawrp\",\"gwbhuhnigzqg\",\"smrhgm\",\"k\"]",
+    "targets": "[\"ijq\",\"neuunswwzs\",\"pnwqf\",\"uctsszp\",\"nejiyfgo\"]"
+   },
+   "expected": "\"eybac\""
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "s": "\"qonfzobayyy\"",
+    "indices": "[87,62,-73]",
+    "sources": "[\"fqre\",\"iexgekvapcc\",\"pm\",\"giign\"]",
+    "targets": "[\"dzqkvod\",\"ykyyfbnoya\"]"
+   },
+   "expected": "\"qonfzobayyy\""
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"ywouhxlugamynbiqzush\"]",
+    "targets": "[\"rrrwkmyjulrpzuqlmiie\",\"f\",\"pjnuwsmcgtmemzkubmtm\",\"pwmdgcjifmxwielfkdwz\",\"d\",\"vwcqfcriaeuixgsmreus\",\"ohmokaydsetmrdhbnltn\",\"bijqesomnowofjczvhmf\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "s": "\"jqewgwsnsztj\"",
+    "indices": "[-83,46]",
+    "sources": "[\"lmd\",\"uzgnqcbycc\",\"txfwuosy\",\"jhnzi\",\"wtlpoobdlr\",\"jhugtpdz\"]",
+    "targets": "[\"jogj\"]"
+   },
+   "expected": "\"jqewgwsnsztj\""
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "s": "\"aeryjpbo\"",
+    "indices": "[-77,-8]",
+    "sources": "[\"lpbn\",\"tjzm\",\"bbpzpywpok\"]",
+    "targets": "[\"myrjlan\"]"
+   },
+   "expected": "\"aeryjpbo\""
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "s": "\"ahhjehhmmdsvbhujmljvsbigrytnzoqspkawmkih\"",
+    "indices": "[100]",
+    "sources": "[\"f\"]",
+    "targets": "[\"t\"]"
+   },
+   "expected": "\"ahhjehhmmdsvbhujmljvsbigrytnzoqspkawmkih\""
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "s": "\"qfzads\"",
+    "indices": "[6,-42,21,-53,-50,-32,-43,77]",
+    "sources": "[\"lgvv\",\"atyoiu\",\"mwedgw\",\"cvluyn\",\"k\",\"lvhvx\",\"gufhktqjbebx\",\"caynwbmgw\"]",
+    "targets": "[\"xwrtmnlpkwfo\"]"
+   },
+   "expected": "\"qfzads\""
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-100,100,100,-100,100,-100,-100,100]",
+    "sources": "[\"dmcxvjtvtclktxdwvvdv\",\"g\",\"n\",\"xmjutmfjqdrdsjxkqqrf\",\"unwogwsbancbvfgmzrrf\",\"e\",\"x\",\"a\"]",
+    "targets": "[\"d\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "s": "\"l\"",
+    "indices": "[-58,-95,-68,59,-43,48]",
+    "sources": "[\"hfwxs\",\"xhnuibrsrmbd\",\"oudbrra\",\"mtkdnscw\",\"txshdqvnej\",\"iifthqi\",\"qpccvhqvnrf\",\"sgyybtj\"]",
+    "targets": "[\"yiirwxzm\",\"alwhtx\",\"lg\",\"ekyjjijfxpik\",\"p\",\"ap\",\"tvmzf\"]"
+   },
+   "expected": "\"l\""
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "s": "\"m\"",
+    "indices": "[-4,-66,-15,-10,-25,40,8]",
+    "sources": "[\"sfycxtiywydb\",\"egkmpr\",\"qb\",\"vkrzsmfktl\",\"hhqimdlhn\",\"oljbbhctnnh\",\"almir\"]",
+    "targets": "[\"scxqvvkgachi\",\"fbodhvuk\"]"
+   },
+   "expected": "\"m\""
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "s": "\"akutlcmlyqn\"",
+    "indices": "[-66]",
+    "sources": "[\"lmeeaes\",\"nxxj\",\"btofruncchx\",\"zxpgxb\",\"clp\",\"xgwuvqetyzi\",\"vmjz\"]",
+    "targets": "[\"dajbvvfk\",\"aplhsmtqzrvk\",\"zi\",\"zrqhpvqnkgku\",\"nnanlm\",\"jipbxvkr\"]"
+   },
+   "expected": "\"akutlcmlyqn\""
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"womruajrtowbqidvwmcu\"]",
+    "targets": "[\"bbcizpmikeaxoyqvfrxa\",\"r\",\"l\",\"smtafirslnjisecfylmi\",\"j\",\"wimpkjxjtomtdpuggsxr\",\"lfmixwkphkqkwxxudibx\",\"uoiaqybawetsguzsuoal\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "s": "\"fc\"",
+    "indices": "[39,-73,50,-30]",
+    "sources": "[\"jyfdalq\",\"pgbaonzlw\",\"zwij\",\"ooz\",\"tueighfggdy\"]",
+    "targets": "[\"wvqgzsdjxx\",\"ssaybisg\",\"q\"]"
+   },
+   "expected": "\"fc\""
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "s": "\"wxwzxmeqt\"",
+    "indices": "[100]",
+    "sources": "[\"bvdn\",\"i\",\"wuioskgx\",\"ediafsi\",\"iagxzljtras\"]",
+    "targets": "[\"ojpjwhc\",\"qwtmchvseonh\",\"nx\",\"smysaoxnhe\",\"ikbmx\",\"mjziyth\",\"wevvlalrm\",\"smsgtqub\"]"
+   },
+   "expected": "\"wxwzxmeqt\""
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "s": "\"gm\"",
+    "indices": "[-81]",
+    "sources": "[\"df\",\"qefyrcgr\",\"ihyhmwfy\",\"vohwhcsyjb\",\"stmtuvugddky\"]",
+    "targets": "[\"zuu\",\"xpvhdgkbkst\",\"iga\",\"djpovntegf\"]"
+   },
+   "expected": "\"gm\""
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "s": "\"fhdpqzxfvpvnmqyiholtxajlepkeoxfvnyktpzfl\"",
+    "indices": "[-100]",
+    "sources": "[\"pcguezkutvboqwhhosob\"]",
+    "targets": "[\"pejivllgwwzpargovbws\",\"sblyzttdidsogsdbthdf\",\"nztrrqcfdqbgtafaqvzs\",\"fklraowlrxjlwavvdiqu\",\"y\",\"gzoyjkumohemnupmbedm\",\"l\",\"rghvllakffbhpsvovckb\"]"
+   },
+   "expected": "\"fhdpqzxfvpvnmqyiholtxajlepkeoxfvnyktpzfl\""
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "s": "\"zyjdgamspzb\"",
+    "indices": "[-54,-26,-54,-47,-99,94]",
+    "sources": "[\"cgeftr\",\"kwcaxznzxr\",\"lioosemzs\",\"jwsw\",\"mcawewotjd\",\"wmymz\",\"td\",\"cxjnamcl\"]",
+    "targets": "[\"madchht\",\"hhrfccgvoa\",\"jncgra\",\"ixoee\",\"jbz\",\"pc\",\"dwkwo\"]"
+   },
+   "expected": "\"zyjdgamspzb\""
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "s": "\"snyxtxbaw\"",
+    "indices": "[-7,72,-89,5,-15,-19]",
+    "sources": "[\"ir\",\"r\",\"jm\",\"lzjgxphl\",\"oohrkqytmhsa\",\"wn\",\"nheawxew\",\"futouqz\"]",
+    "targets": "[\"hgfinytm\",\"vwusjkuac\",\"fi\",\"fxwrs\",\"xevfgtaxpkp\",\"bbfhu\",\"zisrcqc\"]"
+   },
+   "expected": "\"snyxtxbaw\""
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "s": "\"\"",
+    "indices": "[100]",
+    "sources": "[\"c\",\"vfdjbnnizzdaakwlaicc\",\"oomfpnmvejjhaguzulnm\",\"x\",\"gtegyhkahmamhamxpdca\",\"b\",\"z\",\"fruwwrkxosyochbxwbtk\"]",
+    "targets": "[\"b\",\"o\",\"idggcgzognokwntapisu\",\"wtziqtikvsxbucohxtjg\",\"zurrgkskixpblbmystga\",\"w\",\"abtdkaybwcpdnkkuzzqz\",\"jgtnrxvpyjsskkjddbzz\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "s": "\"ed\"",
+    "indices": "[-46,96,85]",
+    "sources": "[\"ibxduvg\",\"ezlprbuzr\",\"cgnkobelm\"]",
+    "targets": "[\"mpcnqpazkypl\",\"fxoridsk\"]"
+   },
+   "expected": "\"ed\""
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "s": "\"ikjskwwucx\"",
+    "indices": "[-49,-77,-86,93]",
+    "sources": "[\"obckskyt\",\"hsqaafnfdfs\",\"kauu\",\"ss\",\"krfyup\",\"whoftwftw\",\"kl\"]",
+    "targets": "[\"ywvhi\",\"p\",\"jsmccbbwsv\",\"dzioabvrj\"]"
+   },
+   "expected": "\"ikjskwwucx\""
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "s": "\"bhjedjz\"",
+    "indices": "[-23,31,-27,-9]",
+    "sources": "[\"zotzvy\",\"rmtpeiqunwiy\",\"vlfcu\",\"onlowxsi\",\"ijebnpszg\",\"johgsg\"]",
+    "targets": "[\"esd\",\"scqurtw\",\"mmmfku\",\"uayu\"]"
+   },
+   "expected": "\"bhjedjz\""
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "s": "\"gvjvpns\"",
+    "indices": "[-63]",
+    "sources": "[\"kaulzvns\",\"gjdiwlrvvpkv\",\"toccokxi\"]",
+    "targets": "[\"wqoz\",\"tatcemn\"]"
+   },
+   "expected": "\"gvjvpns\""
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "s": "\"fsygyjhafbgxqxvzqnnmdtammmizswwnxyxmbdfx\"",
+    "indices": "[-100]",
+    "sources": "[\"q\"]",
+    "targets": "[\"m\",\"zlcbxyjuhzqakprzgfma\",\"y\",\"m\",\"bbzjxktgfapxbunzvldu\",\"fhhgpstkoohalksypoop\",\"k\",\"e\"]"
+   },
+   "expected": "\"fsygyjhafbgxqxvzqnnmdtammmizswwnxyxmbdfx\""
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "s": "\"yoifhtv\"",
+    "indices": "[78,-46,8]",
+    "sources": "[\"dhr\",\"jlv\",\"cvr\",\"ftultqvc\",\"hyhgpgfcak\",\"rcey\",\"dwvacn\"]",
+    "targets": "[\"rnkrvlt\"]"
+   },
+   "expected": "\"yoifhtv\""
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "s": "\"b\"",
+    "indices": "[11,48,-11,76,-89,99,54]",
+    "sources": "[\"ftozwyopnj\",\"kpg\",\"tbvnkh\",\"mfhn\",\"awhnzt\",\"nnpwhtwm\",\"ralrsavc\",\"pkyuhjsqkqfc\"]",
+    "targets": "[\"trkphrmabe\",\"thzykichxu\",\"imawwc\",\"upcsuze\"]"
+   },
+   "expected": "\"b\""
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "s": "\"zujqjyorf\"",
+    "indices": "[42,-64,-65,-81]",
+    "sources": "[\"xxvlv\",\"arjnrnzpmil\",\"si\",\"ffkmwtcmglaf\",\"iiygpuuzwzo\",\"nkj\"]",
+    "targets": "[\"qfz\",\"ve\"]"
+   },
+   "expected": "\"zujqjyorf\""
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "s": "\"dqhrjndjahmjboggfyyppmslfmqzdoddbrztfwui\"",
+    "indices": "[100,-100,100,-100,-100,100,100,-100]",
+    "sources": "[\"z\",\"yglqzbyxpfnbdrvpmibp\",\"o\",\"bbsxextfgiwwnmwjykwl\",\"q\",\"wespgxtevuanoxqhjber\",\"e\",\"a\"]",
+    "targets": "[\"opqbbshfscxxvfbniaja\",\"n\",\"v\",\"k\",\"w\",\"n\",\"s\",\"vgdzbbviitfllhyllbyq\"]"
+   },
+   "expected": "\"dqhrjndjahmjboggfyyppmslfmqzdoddbrztfwui\""
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "s": "\"h\"",
+    "indices": "[-97,-46,-25,16,51]",
+    "sources": "[\"erjs\",\"qsgivsnanvnp\",\"merojgvkla\",\"f\",\"nb\",\"wbsw\",\"qdorxxeyg\",\"hpbnip\"]",
+    "targets": "[\"xvp\",\"mto\",\"iijnaj\",\"hnfszxfv\",\"ntwaxfxkeu\",\"o\",\"qkdlpimptqs\"]"
+   },
+   "expected": "\"h\""
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "s": "\"rcwzzhswctw\"",
+    "indices": "[-16,-36,35,-56]",
+    "sources": "[\"uilk\",\"ng\",\"b\",\"q\",\"ygqxosiklu\",\"ik\",\"oo\",\"ojv\"]",
+    "targets": "[\"ojjmgfnzehss\",\"sooyazfsgmrv\",\"ivexasscmg\",\"fliqukzqkm\",\"zwmclgnvvvcs\",\"oepsc\",\"cjievq\",\"jawdponb\"]"
+   },
+   "expected": "\"rcwzzhswctw\""
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "s": "\"\"",
+    "indices": "[-47,-78]",
+    "sources": "[\"ultdkhiit\",\"ytg\",\"guocf\",\"yunbjswsjew\",\"qqtuf\",\"nfdzquomxmq\",\"jvwgfq\"]",
+    "targets": "[\"lqp\"]"
+   },
+   "expected": "\"\""
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "s": "\"jeylmhpmcopeujwnsqjpmeaomphaxnbwyyeufrcj\"",
+    "indices": "[-100]",
+    "sources": "[\"lclcvsrhvxmugfsntjnf\"]",
+    "targets": "[\"c\",\"mxdrmupaumrswkntgwyg\",\"b\",\"ukdhvyumjuekyeubpkrk\",\"x\",\"d\",\"pjurdegstzchuddvbwyk\",\"d\"]"
+   },
+   "expected": "\"jeylmhpmcopeujwnsqjpmeaomphaxnbwyyeufrcj\""
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "s": "\"ilazowtjq\"",
+    "indices": "[2]",
+    "sources": "[\"msonvifhcvi\",\"fctmwc\",\"rxxwqcykwpwz\",\"crwjbljo\",\"tvnc\",\"rifbl\",\"cijqiofkmkhn\",\"irwuekxax\"]",
+    "targets": "[\"xuedbdk\",\"ajodbn\",\"xdiiwx\",\"rgufsbhvqdyj\",\"vuus\",\"muegbcirg\",\"tbkvf\",\"tuvl\"]"
+   },
+   "expected": "\"ilazowtjq\""
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "s": "\"yuqgzf\"",
+    "indices": "[-59,3,99,-15,12,26,-4]",
+    "sources": "[\"xdotzpwmtd\",\"fyokh\",\"ftixr\",\"myjkzbunfihx\",\"b\",\"hyo\",\"bteipirtor\",\"gculp\"]",
+    "targets": "[\"f\",\"rffc\",\"hghuhutli\",\"eppwehwhcq\",\"unibu\",\"tl\",\"tkhwrcdt\",\"utfeosp\"]"
+   },
+   "expected": "\"yuqgzf\""
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "s": "\"fm\"",
+    "indices": "[100,37,-70,55]",
+    "sources": "[\"oxkxbyxlvjgt\",\"kksotjgyy\",\"kiaunpqrw\",\"wujqdpbku\",\"z\",\"muqoggyk\"]",
+    "targets": "[\"eoqr\",\"ic\",\"nzzwuj\",\"cbcozwxgt\"]"
+   },
+   "expected": "\"fm\""
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "s": "\"bvzmcrivvvdt\"",
+    "indices": "[-50,17]",
+    "sources": "[\"qupiojalg\",\"fvizlmp\",\"wx\"]",
+    "targets": "[\"tcy\",\"faf\",\"mwahrecjnjb\",\"kspsdurxlfem\"]"
+   },
+   "expected": "\"bvzmcrivvvdt\""
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "s": "\"fpropseeu\"",
+    "indices": "[4,-83,26]",
+    "sources": "[\"evobttubgdw\",\"mtiwx\",\"oo\",\"lfkwwck\",\"qnqoxmcx\"]",
+    "targets": "[\"beoujfmw\",\"qpsmbgqjff\",\"ltbuwr\",\"juuyjub\",\"ymttbptnfh\",\"s\",\"sy\"]"
+   },
+   "expected": "\"fpropseeu\""
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "s": "\"nckuoyxwgueaxjhyazoratrmfqoekxqxeazfqgks\"",
+    "indices": "[100,-100,100,-100,-100,-100,-100,100]",
+    "sources": "[\"lrvaouzsghvlpnhuwtku\",\"akiefflkaovjcjziuipr\",\"z\",\"oknvofzrccamwkagibwr\",\"rfkmxeaicycoisntqkuw\",\"h\",\"z\",\"g\"]",
+    "targets": "[\"hqgqgkzeatidhauouxhl\",\"abpgviqmhnizwtvcgnun\",\"mumvmilstyjlwqaxokft\",\"cegotbqgeuvgdcrskuih\",\"k\",\"g\",\"a\",\"z\"]"
+   },
+   "expected": "\"nckuoyxwgueaxjhyazoratrmfqoekxqxeazfqgks\""
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "s": "\"mh\"",
+    "indices": "[-42,-88,-33,-26,78,-47,76]",
+    "sources": "[\"i\",\"sqomrhgyfc\",\"kngwzdvp\",\"lytpe\",\"uxux\",\"pnyijfuazcy\",\"fcrbikshpk\"]",
+    "targets": "[\"iec\",\"sjgtpulmpjpi\",\"uyemzbsrt\",\"dshdqi\",\"wtjhdx\",\"zaawkw\",\"lfswcnohkhjf\"]"
+   },
+   "expected": "\"mh\""
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "s": "\"ovlch\"",
+    "indices": "[-25,85,76,-57]",
+    "sources": "[\"jqxgzagceq\",\"hbfv\",\"hxtuyy\",\"flugdxppa\",\"vpdxnqvu\",\"ojovrcqbpr\",\"przenvle\"]",
+    "targets": "[\"uowunggjemp\",\"cyczgaltgitl\"]"
+   },
+   "expected": "\"ovlch\""
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "s": "\"uaxtxbgzuqx\"",
+    "indices": "[78,25,74,29,83,-18]",
+    "sources": "[\"dxjqnjwit\",\"vkzr\",\"hhfkufv\",\"dyxd\",\"a\",\"bnul\",\"epxgx\",\"rkdsweit\"]",
+    "targets": "[\"schfsj\",\"dollbabxm\",\"vzladhk\",\"etfe\"]"
+   },
+   "expected": "\"uaxtxbgzuqx\""
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "s": "\"pabxrzyxjhrcmcnagaluvhtnuntoayebqfmhteju\"",
+    "indices": "[-100]",
+    "sources": "[\"qvhbvuzdhcpmjdpoptug\",\"yeyeruhfyoiczwwhgtcq\",\"b\",\"jnersvyonkfyzphgfpcq\",\"epmufbfpagouwzjinslv\",\"u\",\"pautdzjndmhkzdoumrln\",\"r\"]",
+    "targets": "[\"y\",\"n\",\"hllfwnwjgsamvacnkmmj\",\"k\",\"dgpbqfeupnhelpmvxqcx\",\"rbyusjdphqrhwolutlgq\",\"widplyaimoostifcfqva\",\"ttshcdyugycupkfkcumc\"]"
+   },
+   "expected": "\"pabxrzyxjhrcmcnagaluvhtnuntoayebqfmhteju\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def find_replace_string(\n        self, s: str, indices: list[int], sources: list[str], targets: list[str]\n    ) -> str:\n        n = len(s)\n        d = [-1] * n\n        for k, (i, src) in enumerate(zip(indices, sources)):\n            if s.startswith(src, i):\n                d[i] = k\n        ans = []\n        i = 0\n        while i < n:\n            if ~d[i]:\n                ans.append(targets[d[i]])\n                i += len(sources[d[i]])\n            else:\n                ans.append(s[i])\n                i += 1\n        return \"\".join(ans)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def find_replace_string(\n        self, s: str, indices: list[int], sources: list[str], targets: list[str]\n    ) -> str:\n        n = len(s)\n        d = [-1] * n\n        for k, (i, src) in enumerate(zip(indices, sources)):\n            if s.startswith(src, i):\n                d[i] = k\n        ans = []\n        i = 0\n        while i < n:\n            if ~d[i]:\n                ans.append(targets[d[i]])\n                i += len(sources[d[i]])\n            else:\n                ans.append(s[i])\n                i += 1\n        return \"\".join(ans)"
+  },
+  "typescript": {
+   "solution": "function findReplaceString(\n    s: string,\n    indices: number[],\n    sources: string[],\n    targets: string[],\n): string {\n    const n = s.length;\n    const d: number[] = Array(n).fill(-1);\n    for (let k = 0; k < indices.length; ++k) {\n        const [i, src] = [indices[k], sources[k]];\n        if (s.startsWith(src, i)) {\n            d[i] = k;\n        }\n    }\n    const ans: string[] = [];\n    for (let i = 0; i < n;) {\n        if (d[i] >= 0) {\n            ans.push(targets[d[i]]);\n            i += sources[d[i]].length;\n        } else {\n            ans.push(s[i++]);\n        }\n    }\n    return ans.join('');\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction findReplaceString($s, $indices, $sources, $targets) {\n    $n = strlen($s);\n    $d = array_fill(0, $n, -1);\n\n    for ($k = 0; $k < count($indices); ++$k) {\n        $i = $indices[$k];\n        if (substr($s, $i, strlen($sources[$k])) === $sources[$k]) {\n            $d[$i] = $k;\n        }\n    }\n\n    $ans = '';\n    $i = 0;\n    while ($i < $n) {\n        if ($d[$i] >= 0) {\n            $idx = $d[$i];\n            $ans .= $targets[$idx];\n            $i += strlen($sources[$idx]);\n        } else {\n            $ans .= $s[$i];\n            ++$i;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def find_replace_string(s, indices, sources, targets)\n  n = s.length\n  d = Array.new(n, -1)\n\n  indices.each_with_index do |i, k|\n    src = sources[k]\n    if s[i, src.length] == src\n      d[i] = k\n    end\n  end\n\n  ans = []\n  i = 0\n  while i < n\n    if d[i] >= 0\n      k = d[i]\n      ans << targets[k]\n      i += sources[k].length\n    else\n      ans << s[i]\n      i += 1\n    end\n  end\n\n  ans.join\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String findReplaceString(String s, int[] indices, String[] sources, String[] targets) {\n        int n = s.length();\n        var d = new int[n];\n        Arrays.fill(d, -1);\n        for (int k = 0; k < indices.length; ++k) {\n            int i = indices[k];\n            if (s.startsWith(sources[k], i)) {\n                d[i] = k;\n            }\n        }\n        var ans = new StringBuilder();\n        for (int i = 0; i < n;) {\n            if (d[i] >= 0) {\n                ans.append(targets[d[i]]);\n                i += sources[d[i]].length();\n            } else {\n                ans.append(s.charAt(i++));\n            }\n        }\n        return ans.toString();\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function findReplaceString(s, indices, sources, targets) {\n    const n = s.length;\n    const d = Array(n).fill(-1);\n    for (let k = 0; k < indices.length; ++k) {\n        const [i, src] = [indices[k], sources[k]];\n        if (s.startsWith(src, i)) {\n            d[i] = k;\n        }\n    }\n    const ans = [];\n    for (let i = 0; i < n;) {\n        if (d[i] >= 0) {\n            ans.push(targets[d[i]]);\n            i += sources[d[i]].length;\n        }\n        else {\n            ans.push(s[i++]);\n        }\n    }\n    return ans.join('');\n}"
+  },
+  "c": {
+   "solution": "char* findReplaceString(char* s, int* indices, int indicesSize, char** sources, int sourcesSize, char** targets, int targetsSize) {\n    int n = (int)strlen(s);\n    int* d = (int*)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        d[i] = -1;\n    }\n\n    int kLimit = indicesSize;\n    if (sourcesSize < kLimit) kLimit = sourcesSize;\n    if (targetsSize < kLimit) kLimit = targetsSize;\n\n    for (int k = 0; k < kLimit; ++k) {\n        int idx = indices[k];\n        if (idx >= 0 && idx < n) {\n            int srcLen = (int)strlen(sources[k]);\n            if (idx + srcLen <= n && strncmp(s + idx, sources[k], (size_t)srcLen) == 0) {\n                d[idx] = k;\n            }\n        }\n    }\n\n    size_t cap = (size_t)n + 1;\n    for (int k = 0; k < kLimit; ++k) {\n        if (d[indices[k]] == k) {\n            int idx = indices[k];\n            size_t srcLen = strlen(sources[k]);\n            size_t tgtLen = strlen(targets[k]);\n            if (tgtLen > srcLen) {\n                cap += (tgtLen - srcLen);\n            }\n        }\n    }\n\n    char* ans = (char*)malloc(cap);\n    size_t pos = 0;\n    int i = 0;\n    while (i < n) {\n        if (d[i] >= 0) {\n            int k = d[i];\n            size_t tgtLen = strlen(targets[k]);\n            memcpy(ans + pos, targets[k], tgtLen);\n            pos += tgtLen;\n            i += (int)strlen(sources[k]);\n        } else {\n            ans[pos++] = s[i++];\n        }\n    }\n    ans[pos] = '\\0';\n\n    free(d);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun findReplaceString(s: String, indices: List<Int>, sources: List<String>, targets: List<String>): String {\n        val n = s.length\n        val d = IntArray(n) { -1 }\n        for (k in indices.indices) {\n            val i = indices[k]\n            val src = sources[k]\n            if (i + src.length <= n && s.substring(i, i + src.length) == src) {\n                d[i] = k\n            }\n        }\n        val ans = StringBuilder()\n        var i = 0\n        while (i < n) {\n            if (d[i] >= 0) {\n                ans.append(targets[d[i]])\n                i += sources[d[i]].length\n            } else {\n                ans.append(s[i])\n                i++\n            }\n        }\n        return ans.toString()\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Hash Table",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/find-and-replace-in-string",
+ "premium": false,
+ "constraints": [
+  "1 <= s.length <= 1000",
+  "k == indices.length == sources.length == targets.length",
+  "1 <= k <= 100",
+  "0 <= indexes[i] < s.length",
+  "1 <= sources[i].length, targets[i].length <= 50",
+  "s consists of only lowercase English letters.",
+  "sources[i] and targets[i] consist of only lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

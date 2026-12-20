@@ -1,0 +1,892 @@
+{
+ "id": 100353,
+ "slug": "lcci-16-13",
+ "title": "Bisect Squares",
+ "displayId": "Interview 16.13",
+ "group": "lcci",
+ "difficulty": "Medium",
+ "description": "Given two squares on a two-dimensional plane, find a line that would cut these two squares in half. Assume that the top and the bottom sides of the square run parallel to the x-axis.\n\nEach square consists of three values, the coordinate of bottom left corner `[X,Y] = [square[0],square[1]]`, and the side length of the square `square[2]`. The line will intersect to the two squares in four points. Return the coordinates of two intersection points `[X_1,Y_1]` and `[X_2,Y_2]` that the forming segment covers the other two intersection points in format of `{X_1,Y_1,X_2,Y_2}`. If `X_1 != X_2`, there should be `X_1 < X_2`, otherwise there should be `Y_1 <= Y_2`.\n\nIf there are more than one line that can cut these two squares in half, return the one that has biggest slope (slope of a line parallel to the y-axis is considered as infinity).\n\n**Example:**\n\n**Constraints:**\n\n- `square.length == 3`\n- `square[2] > 0`",
+ "examples": [
+  {
+   "input": "square1 = {-1, -1, 2} square2 = {0, -1, 2}",
+   "output": "{-1,0,2,0}",
+   "explanation": "y = 0 is the line that can cut these two squares in half."
+  }
+ ],
+ "functionName": "cutSquares",
+ "params": [
+  {
+   "name": "square1",
+   "type": "list[int]"
+  },
+  {
+   "name": "square2",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "list[float]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "square1": "[-51,-53,35,-57,-88,54]",
+    "square2": "[3,29,-2,36,-34,-63,-39]"
+   },
+   "expected": "[-43.28346456692914, -53, 1.4409448818897626, 27]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "square1": "[34,-28,-71]",
+    "square2": "[-81,12,81,-3,-4,-46,50]"
+   },
+   "expected": "[-54.116379310344826, 93, -13.435344827586208, -28]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "square1": "[-80,69,-87,-11,52,69,-90]",
+    "square2": "[-19,-28,78,98,4]"
+   },
+   "expected": "[-80, 21.10452961672474, 59, 7.059233449477352]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "square1": "[98,37,-72,85,100,-88,74,-68]",
+    "square2": "[34,-67,-87,69,-25]"
+   },
+   "expected": "[18.394618834080713, -67, 38.91479820627802, -35]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "square1": "[-100,100,-100,100,100,-100,100,-100]",
+    "square2": "[-100,-100,-100,100,100,100,-100,-100]"
+   },
+   "expected": "[-150.0, -100, -150.0, 0]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "square1": "[19,-3,36,6,-87,35,89]",
+    "square2": "[95,-14,-27,-12]"
+   },
+   "expected": "[19, 32.19101123595506, 68, -14.606741573033709]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "square1": "[77,55,-45,28,28]",
+    "square2": "[80,48,-23,-5,0,-94,67,-54]"
+   },
+   "expected": "[77, 38.92857142857143, 57, 33.214285714285715]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "square1": "[62,3,-68,-24,-6,-10,-98,-72]",
+    "square2": "[-13,86,-99,19,-20,16,-22,-4]"
+   },
+   "expected": "[-13, -0.4198895027624303, -6, -5.640883977900551]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "square1": "[63,95,-1,-87]",
+    "square2": "[-89,-99,6,70,-25,-69,-39,-63]"
+   },
+   "expected": "[-88.33858267716535, -99, 62.110236220472444, 94]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "square1": "[77,-14,-50,63,61]",
+    "square2": "[10,-98,-84,42,-72,94,-90]"
+   },
+   "expected": "[2.930693069306926, -98, 31.207920792079204, -64]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "square1": "[-49,74,-74,8,50]",
+    "square2": "[-21,-17,-75]"
+   },
+   "expected": "[-74.87978142076503, 0, -69.77049180327869, -17]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "square1": "[42,96,91,-21]",
+    "square2": "[-40,74,-52,-28]"
+   },
+   "expected": "[-40, 63.837133550488595, 133, 169.21498371335505]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "square1": "[-52,54,33,1,55,42]",
+    "square2": "[-16,21,76,-81]"
+   },
+   "expected": "[-52, 73.8, 60, 51.4]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "square1": "[48,-5,-77,70,-76,69,-85]",
+    "square2": "[83,-34,30,-93,-61,32,-32]"
+   },
+   "expected": "[48, -32.84180790960452, 113, -14.847457627118644]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "square1": "[71,90,-2]",
+    "square2": "[-82,-80,-33,61,-43,-73]"
+   },
+   "expected": "[-83.51212938005392, -80, 69.09164420485176, 88]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "square1": "[53,-16,-90,8,-51,-74,0]",
+    "square2": "[95,-18,-82,-2,-18]"
+   },
+   "expected": "[53, -59.04347826086957, 13, -60.78260869565217]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "square1": "[63,-26,-45,20,60]",
+    "square2": "[-89,17,-19]"
+   },
+   "expected": "[-89, 3.672661870503589, 18, -39.435251798561154]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "square1": "[45,-1,82,9]",
+    "square2": "[-48,63,-72,-29,16,-34,58]"
+   },
+   "expected": "[-48, 29.752941176470586, 127, 43.13529411764706]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "square1": "[50,78,-36,97,36,32,-69]",
+    "square2": "[0,79,-86]"
+   },
+   "expected": "[0, 49.76, 14, 54.239999999999995]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "square1": "[10,39,-60,-97,76,-66]",
+    "square2": "[-56,-14,19]"
+   },
+   "expected": "[-56, -9.339622641509433, -37, 0.3396226415094361]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "square1": "[-66,-25,-4,14]",
+    "square2": "[20,25,55,-98,-16,-8]"
+   },
+   "expected": "[-66, -25.623376623376622, 75, 71.42857142857143]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "square1": "[9,-79,51,87,-3,53,-87]",
+    "square2": "[-62,-4,58,-54]"
+   },
+   "expected": "[-57.93630573248408, 54, 56.42675159235669, -79]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "square1": "[-16,35,87,-31,-58,-1]",
+    "square2": "[29,-55,16,-3,-47]"
+   },
+   "expected": "[24.207171314741036, 122, 37.60557768924303, -55]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "square1": "[-77,-4,-49,-69]",
+    "square2": "[-66,-93,-58]"
+   },
+   "expected": "[-99.79679144385027, -53, -97.01604278074866, -93]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "square1": "[-82,-32,-75,-11,48,36,100]",
+    "square2": "[39,6,10]"
+   },
+   "expected": "[-82, -51.03669724770642, 49, 13.461773700305812]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "square1": "[23,-18,98,11,-52]",
+    "square2": "[10,100,-5,-71,100]"
+   },
+   "expected": "[9.924812030075191, 95, 119.52631578947368, -18]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "square1": "[-100,-100,-100,100,100,-100,100,-100]",
+    "square2": "[100,-100,-100,-100,100,100,100,100]"
+   },
+   "expected": "[-100, -150.0, 0, -150.0]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "square1": "[80,-19,-60,48,-84,54,38,77]",
+    "square2": "[-40,79,-36,-61,97,84]"
+   },
+   "expected": "[-40.32727272727272, 43, 20.54545454545455, -19]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "square1": "[-3,-21,11,-31,41,55]",
+    "square2": "[58,-74,-37]"
+   },
+   "expected": "[-0.14285714285714332, -10, 30.61038961038961, -74]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "square1": "[-75,96,-29,70,-58,17]",
+    "square2": "[69,-48,34,18]"
+   },
+   "expected": "[-75, 72.2051282051282, 103, -41.89743589743591]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "square1": "[49,-90,-5]",
+    "square2": "[91,-30,15,-28,99,24,-46]"
+   },
+   "expected": "[48.35714285714287, -90, 104.07142857142858, -15]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "square1": "[-70,-77,32,-63,9,32,-88]",
+    "square2": "[50,-23,-5,-15,-24,-31]"
+   },
+   "expected": "[-70, -66.59605911330048, 45, -26.374384236453196]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "square1": "[69,9,-65]",
+    "square2": "[3,-10,56,28,46,-19,33,41]"
+   },
+   "expected": "[27.289156626506028, 46, 34.71084337349398, -10]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "square1": "[18,-13,19]",
+    "square2": "[-45,-24,99,-95,64]"
+   },
+   "expected": "[-34.75862068965517, 75, 43.758620689655174, -24]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "square1": "[71,37,-100,66,-18,10]",
+    "square2": "[-38,83,63,-23,43,69,-14,-20]"
+   },
+   "expected": "[-13.29411764705882, 146, 10.215686274509805, 37]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "square1": "[-66,61,49]",
+    "square2": "[70,-15,-6,41,-82,13]"
+   },
+   "expected": "[-66, 108.87096774193549, 64, -15.138248847926263]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "square1": "[-96,-55,36,-31]",
+    "square2": "[47,-36,-26,39,-49,10,-52,89]"
+   },
+   "expected": "[-96, -35.07142857142857, 21, -47.607142857142854]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "square1": "[-44,-28,86,-2,-56,-60,60]",
+    "square2": "[66,32,-27]"
+   },
+   "expected": "[-44, 12.186915887850468, 42, 17.813084112149532]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "square1": "[-21,35,-88,-95,44,99,19,-94]",
+    "square2": "[8,38,13,-23,-84,88,15,-2]"
+   },
+   "expected": "[-21, 20.610062893081757, 21, 48.87421383647798]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "square1": "[62,-40,-91,-18,52,-82,73,37]",
+    "square2": "[-79,-46,69,78,58,-76]"
+   },
+   "expected": "[-72.93918918918918, 23, -16.060810810810807, -46]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "square1": "[-74,-83,44,58,53,2,-6]",
+    "square2": "[64,98,-1,10]"
+   },
+   "expected": "[-68.03154574132492, -83, 63.135646687697154, 97]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "square1": "[-66,45,28,-6,53,-82,-43]",
+    "square2": "[33,93,72,-13,84,-99,-43]"
+   },
+   "expected": "[-66, 50.900826446280995, 105, 149.82644628099172]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "square1": "[91,57,-53,5]",
+    "square2": "[-23,-22,38,-81,43,-11]"
+   },
+   "expected": "[-23, -12.29197080291971, 38, 17.54014598540146]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "square1": "[-66,21,-40,20,53,-24,-42]",
+    "square2": "[-21,-9,-24,91,61,-19]"
+   },
+   "expected": "[-66, -7.301886792452834, -45, -16.018867924528305]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "square1": "[-56,-17,-73,-34,-69]",
+    "square2": "[-100,45,-44,-17,-40,-15,-51]"
+   },
+   "expected": "[-113.51633986928105, 1, -106.57516339869281, -17]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "square1": "[-2,-96,25,20,-81,9,-4,90]",
+    "square2": "[-31,97,89,11,92,-67]"
+   },
+   "expected": "[10.333333333333334, -96, 14.093333333333334, 186]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "square1": "[-96,6,-81]",
+    "square2": "[87,-52,-68,-55]"
+   },
+   "expected": "[-96, -45.50659630606861, 19, -76.75989445910291]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "square1": "[66,76,35,-29]",
+    "square2": "[-8,76,48,35]"
+   },
+   "expected": "[-8, 102.31111111111112, 101, 91.81481481481482]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "square1": "[-46,93,79,86,-50,57,-64]",
+    "square2": "[51,-41,-100,98]"
+   },
+   "expected": "[-7.825503355704698, 172, -0.6778523489932892, -41]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "square1": "[85,-81,-95,-81,-11,-25]",
+    "square2": "[17,35,89,-4,-53,19,-64,83]"
+   },
+   "expected": "[42.98076923076923, -81, 66.63461538461539, 124]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "square1": "[89,68,40,66,-96,32,-43]",
+    "square2": "[-20,-14,66,-95,-96]"
+   },
+   "expected": "[-20, -4.71875, 129, 102.375]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "square1": "[-12,44,60,-43,95,79,24,-75]",
+    "square2": "[76,-67,80,-60,-44,43,68,92]"
+   },
+   "expected": "[-11.108910891089106, 104, 154.8118811881188, -67]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "square1": "[88,82,-100,-91,-9,40,-30]",
+    "square2": "[70,-59,-40,-79,77]"
+   },
+   "expected": "[43.4054054054054, -18, 47.83783783783784, -59]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "square1": "[-36,-82,33,94,-92,-79,5,-90]",
+    "square2": "[-88,-15,-31,-64,-69,81,-86,39]"
+   },
+   "expected": "[-88, -36.95833333333333, -3, -72.375]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "square1": "[28,83,-84]",
+    "square2": "[73,-93,-1]"
+   },
+   "expected": "[13.011152416356879, -1, 72.17843866171005, -93]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "square1": "[26,11,20,1,18,78,90]",
+    "square2": "[62,100,-28,90,28,42,-15]"
+   },
+   "expected": "[34.15384615384615, 11, 45.41538461538461, 72]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "square1": "[-93,-71,100,17,-38,-96,12,-47]",
+    "square2": "[29,-18,-94]"
+   },
+   "expected": "[-71.4090909090909, 29, -14.590909090909095, -71]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "square1": "[84,5,-45,-99,-90,42]",
+    "square2": "[82,45,-17,18,-39,-11]"
+   },
+   "expected": "[66.5, 5, 71.61111111111111, 28]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "square1": "[100,-100,100,100,-100,-100,100,100]",
+    "square2": "[100,100,-100,-100,-100,100,-100,-100]"
+   },
+   "expected": "[100, 0.0, 200, -100.0]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "square1": "[51,70,-40,35]",
+    "square2": "[61,95,-43,-87,22,12,-13,43]"
+   },
+   "expected": "[31.72340425531915, 52, 38.234042553191486, 70]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "square1": "[60,-35,-90,19,17,67,14]",
+    "square2": "[57,39,-91,-81]"
+   },
+   "expected": "[12.857142857142858, -35, 13.666666666666666, -52]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "square1": "[22,14,-11]",
+    "square2": "[87,-92,-54,-76]"
+   },
+   "expected": "[18.376470588235293, 3, 50.78823529411765, -92]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "square1": "[-89,-92,9,25]",
+    "square2": "[19,-80,-78]"
+   },
+   "expected": "[-89, -85.30232558139534, -59, -99.95348837209302]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "square1": "[-100,90,-91,-97]",
+    "square2": "[-59,-60,-31,30,-30,80]"
+   },
+   "expected": "[-118.57916666666667, -1, -83.67083333333332, -60]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "square1": "[100,100,100,-100,-100,-100,100,100]",
+    "square2": "[-100,100,100,-100,100,100,100,-100]"
+   },
+   "expected": "[-100, 150.0, 200, 150.0]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "square1": "[23,14,-45]",
+    "square2": "[81,97,-62,-3,-83,34,39]"
+   },
+   "expected": "[15.449664429530202, 14, 29.402684563758392, 35]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "square1": "[-22,43,83,7,89,34]",
+    "square2": "[-30,31,-58]"
+   },
+   "expected": "[-31.406060606060603, 31, 58.98787878787879, 126]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "square1": "[38,1,-42,-41,-97,80,-64]",
+    "square2": "[84,-35,-22,91,93,41]"
+   },
+   "expected": "[38, -29.75, 62, -40.892857142857146]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "square1": "[-94,-3,6,-88,2,66,-100]",
+    "square2": "[75,99,-34,-7]"
+   },
+   "expected": "[-94, -1.6510067114093943, 41, 72.64429530201342]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "square1": "[88,-27,16,6,32,-89,-73]",
+    "square2": "[-51,56,79,-56,73,50]"
+   },
+   "expected": "[-48.585152838427945, 135, 103.51091703056768, -27]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "square1": "[62,-94,56]",
+    "square2": "[85,-7,-79,59,38]"
+   },
+   "expected": "[62, -53.73033707865169, 118, -78.26966292134831]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "square1": "[66,87,58,-33,67]",
+    "square2": "[-27,-63,15,-91,-10]"
+   },
+   "expected": "[-24.5072886297376, -63, 114.36151603498543, 145]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "square1": "[33,7,-26,-49,45,74]",
+    "square2": "[32,-42,-37,-48]"
+   },
+   "expected": "[15.706422018348626, -42, 18.449541284403672, -19]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "square1": "[-43,87,97,-69,99,-40,-26]",
+    "square2": "[99,-71,-67]"
+   },
+   "expected": "[-6.625, 184, 57.125, -71]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "square1": "[48,-53,-83,13]",
+    "square2": "[-98,-5,-90,-45,-63,97]"
+   },
+   "expected": "[-98, -63.39464882943143, -35, -82.14715719063545]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "square1": "[50,-23,77,-9,79,34,27,71]",
+    "square2": "[88,63,47,-91,83]"
+   },
+   "expected": "[76.02816901408451, -23, 119.11267605633803, 110]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "square1": "[0,-89,-15,23,33,-71,-11]",
+    "square2": "[12,-44,57,-61,21,-73]"
+   },
+   "expected": "[-3.0555555555555554, -89, 57.388888888888886, 13]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "square1": "[-61,-14,97,87,-48,49,47]",
+    "square2": "[48,-76,-50,-49]"
+   },
+   "expected": "[-25.206642066420663, 83, 16.45018450184502, -76]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "square1": "[79,21,91]",
+    "square2": "[-48,-97,32,40,-14,-30,54,86]"
+   },
+   "expected": "[-48, -96.07987220447285, 170, 109.38338658146965]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "square1": "[-46,76,85,-77]",
+    "square2": "[-95,-33,91,-51,-13,78,13,-35]"
+   },
+   "expected": "[-69.24528301886792, -33, 14.943396226415096, 161]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "square1": "[19,28,70,18,67,47,-60,64]",
+    "square2": "[18,-74,-33]"
+   },
+   "expected": "[7.143322475570028, -74, 65.97068403908794, 98]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "square1": "[27,25,99,-37,86,-21,33,-42]",
+    "square2": "[65,-52,34,-53,91,-13,98,-92]"
+   },
+   "expected": "[74.01369863013699, 124, 82.85388127853882, -52]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "square1": "[-100,-100,100,-100,100,-100,100,-100]",
+    "square2": "[-100,-100,100,-100,-100,-100,-100,100]"
+   },
+   "expected": "[-50.0, -100, -50.0, 0]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "square1": "[-39,-70,84,-20,-95,73]",
+    "square2": "[-91,-89,65,-65,13,61]"
+   },
+   "expected": "[-91, -71.5609756097561, 45, -8.536585365853657]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "square1": "[42,98,-2,-61,26,-17,-48]",
+    "square2": "[-69,80,-91,90,91,-52,80]"
+   },
+   "expected": "[-69, 52.78778135048232, 40, 96.59807073954984]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "square1": "[91,-48,45,19,78,81,-39,2]",
+    "square2": "[86,-83,-62,29]"
+   },
+   "expected": "[75.49152542372882, -83, 128.3728813559322, -3]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "square1": "[51,-74,43]",
+    "square2": "[60,60,-49]"
+   },
+   "expected": "[45.80113636363637, 11, 81.53977272727273, -74]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "square1": "[-100,100,-100,100,-100,100,100,100]",
+    "square2": "[-100,-100,100,100,100,-100,-100,-100]"
+   },
+   "expected": "[-100, 0.0, 0, -100.0]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "square1": "[-17,13,86,-89,5,-44,-60,17]",
+    "square2": "[25,93,-95,-90,-61]"
+   },
+   "expected": "[-17, 46.69072164948454, 69, 65.30927835051546]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "square1": "[1,32,-35]",
+    "square2": "[-11,11,-4,98,-20,58]"
+   },
+   "expected": "[-14.272727272727272, 11, -11.727272727272727, 7]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "square1": "[71,-74,-37,58,0,-46]",
+    "square2": "[6,20,-60,-29,24,-66]"
+   },
+   "expected": "[3.818181818181818, -40, 35.345454545454544, -74]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "square1": "[-97,64,-63,58,65,36]",
+    "square2": "[68,98,85,3]"
+   },
+   "expected": "[-97, 46.73430962343096, 153, 159.70502092050208]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "square1": "[58,-27,-4,-70,58,-44]",
+    "square2": "[-55,72,54,-12,-18]"
+   },
+   "expected": "[-45.71875000000001, 126, 54.6875, -27]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "square1": "[-91,-17,93,47]",
+    "square2": "[89,87,84,-47,12]"
+   },
+   "expected": "[-91, 3.1367521367521434, 173, 152.81196581196582]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "square1": "[-24,-74,35,-80]",
+    "square2": "[3,-60,4,-47,29,44,12]"
+   },
+   "expected": "[-24, -54.21739130434783, 11, -58.78260869565217]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "square1": "[16,-18,83,82,71,-5,9]",
+    "square2": "[-35,-98,28,8,-57,36,-5,-32]"
+   },
+   "expected": "[-31.223255813953497, -98, 87.80465116279069, 65]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "square1": "[3,-36,-48,-21,12,-58,54]",
+    "square2": "[-83,14,-47,21,81,-50]"
+   },
+   "expected": "[-83, -23.380116959064324, -45, -45.82456140350877]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "square1": "[34,-34,50,-90,-72,59,-73,32]",
+    "square2": "[-83,36,80,75,-49,28,-80,4]"
+   },
+   "expected": "[-83, 109.33333333333334, 84, -29.83333333333333]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "square1": "[-33,-23,27,-10,74,56]",
+    "square2": "[55,-59,-76]"
+   },
+   "expected": "[-25.13142857142857, 4, 1.1485714285714317, -59]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "square1": "[-84,49,79]",
+    "square2": "[69,85,-81,-40]"
+   },
+   "expected": "[-84, 112.3082191780822, -5, 64.6917808219178]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "square1": "[-10,-34,-16,-16,57]",
+    "square2": "[10,59,-90,90,-38,46,-50]"
+   },
+   "expected": "[-21.33928571428571, -31, -20.428571428571427, -34]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def cut_squares(self, square1: list[int], square2: list[int]) -> list[float]:\n        x1, y1 = square1[0] + square1[2] / 2, square1[1] + square1[2] / 2\n        x2, y2 = square2[0] + square2[2] / 2, square2[1] + square2[2] / 2\n        if x1 == x2:\n            y3 = min(square1[1], square2[1])\n            y4 = max(square1[1] + square1[2], square2[1] + square2[2])\n            return [x1, y3, x2, y4]\n        k = (y2 - y1) / (x2 - x1)\n        b = y1 - k * x1\n        if abs(k) > 1:\n            y3 = min(square1[1], square2[1])\n            x3 = (y3 - b) / k\n            y4 = max(square1[1] + square1[2], square2[1] + square2[2])\n            x4 = (y4 - b) / k\n            if x3 > x4 or (x3 == x4 and y3 > y4):\n                x3, y3, x4, y4 = x4, y4, x3, y3\n        else:\n            x3 = min(square1[0], square2[0])\n            y3 = k * x3 + b\n            x4 = max(square1[0] + square1[2], square2[0] + square2[2])\n            y4 = k * x4 + b\n        return [x3, y3, x4, y4]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def cut_squares(self, square1: list[int], square2: list[int]) -> list[float]:\n        x1, y1 = square1[0] + square1[2] / 2, square1[1] + square1[2] / 2\n        x2, y2 = square2[0] + square2[2] / 2, square2[1] + square2[2] / 2\n        if x1 == x2:\n            y3 = min(square1[1], square2[1])\n            y4 = max(square1[1] + square1[2], square2[1] + square2[2])\n            return [x1, y3, x2, y4]\n        k = (y2 - y1) / (x2 - x1)\n        b = y1 - k * x1\n        if abs(k) > 1:\n            y3 = min(square1[1], square2[1])\n            x3 = (y3 - b) / k\n            y4 = max(square1[1] + square1[2], square2[1] + square2[2])\n            x4 = (y4 - b) / k\n            if x3 > x4 or (x3 == x4 and y3 > y4):\n                x3, y3, x4, y4 = x4, y4, x3, y3\n        else:\n            x3 = min(square1[0], square2[0])\n            y3 = k * x3 + b\n            x4 = max(square1[0] + square1[2], square2[0] + square2[2])\n            y4 = k * x4 + b\n        return [x3, y3, x4, y4]"
+  },
+  "java": {
+   "solution": "class Solution {\n    public double[] cutSquares(int[] square1, int[] square2) {\n        double x1 = square1[0] + square1[2] / 2.0;\n        double y1 = square1[1] + square1[2] / 2.0;\n        double x2 = square2[0] + square2[2] / 2.0;\n        double y2 = square2[1] + square2[2] / 2.0;\n        if (x1 == x2) {\n            double y3 = Math.min(square1[1], square2[1]);\n            double y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n            return new double[] {x1, y3, x2, y4};\n        }\n        double k = (y2 - y1) / (x2 - x1);\n        double b = y1 - k * x1;\n        if (Math.abs(k) > 1) {\n            double y3 = Math.min(square1[1], square2[1]);\n            double x3 = (y3 - b) / k;\n            double y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n            double x4 = (y4 - b) / k;\n            if (x3 > x4 || (x3 == x4 && y3 > y4)) {\n                return new double[] {x4, y4, x3, y3};\n            }\n            return new double[] {x3, y3, x4, y4};\n        } else {\n            double x3 = Math.min(square1[0], square2[0]);\n            double y3 = k * x3 + b;\n            double x4 = Math.max(square1[0] + square1[2], square2[0] + square2[2]);\n            double y4 = k * x4 + b;\n            return new double[] {x3, y3, x4, y4};\n        }\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<double> cutSquares(vector<int>& square1, vector<int>& square2) {\n        double x1 = square1[0] + square1[2] / 2.0;\n        double y1 = square1[1] + square1[2] / 2.0;\n        double x2 = square2[0] + square2[2] / 2.0;\n        double y2 = square2[1] + square2[2] / 2.0;\n        if (x1 == x2) {\n            double y3 = min(square1[1], square2[1]);\n            double y4 = max(square1[1] + square1[2], square2[1] + square2[2]);\n            return {x1, y3, x2, y4};\n        }\n        double k = (y2 - y1) / (x2 - x1);\n        double b = y1 - k * x1;\n        if (abs(k) > 1) {\n            double y3 = min(square1[1], square2[1]);\n            double x3 = (y3 - b) / k;\n            double y4 = max(square1[1] + square1[2], square2[1] + square2[2]);\n            double x4 = (y4 - b) / k;\n            if (x3 > x4 || (x3 == x4 && y3 > y4)) {\n                return {x4, y4, x3, y3};\n            }\n            return {x3, y3, x4, y4};\n        } else {\n            double x3 = min(square1[0], square2[0]);\n            double y3 = k * x3 + b;\n            double x4 = max(square1[0] + square1[2], square2[0] + square2[2]);\n            double y4 = k * x4 + b;\n            return {x3, y3, x4, y4};\n        }\n    }\n};"
+  },
+  "go": {
+   "solution": "func cutSquares(square1 []int, square2 []int) []float64 {\n\tx1, y1 := float64(square1[0])+float64(square1[2])/2, float64(square1[1])+float64(square1[2])/2\n\tx2, y2 := float64(square2[0])+float64(square2[2])/2, float64(square2[1])+float64(square2[2])/2\n\tif x1 == x2 {\n\t\ty3 := math.Min(float64(square1[1]), float64(square2[1]))\n\t\ty4 := math.Max(float64(square1[1]+square1[2]), float64(square2[1]+square2[2]))\n\t\treturn []float64{x1, y3, x2, y4}\n\t}\n\tk := (y2 - y1) / (x2 - x1)\n\tb := y1 - k*x1\n\tif math.Abs(k) > 1 {\n\t\ty3 := math.Min(float64(square1[1]), float64(square2[1]))\n\t\tx3 := (y3 - b) / k\n\t\ty4 := math.Max(float64(square1[1]+square1[2]), float64(square2[1]+square2[2]))\n\t\tx4 := (y4 - b) / k\n\t\tif x3 > x4 || (x3 == x4 && y3 > y4) {\n\t\t\treturn []float64{x4, y4, x3, y3}\n\t\t}\n\t\treturn []float64{x3, y3, x4, y4}\n\t} else {\n\t\tx3 := math.Min(float64(square1[0]), float64(square2[0]))\n\t\ty3 := k*x3 + b\n\t\tx4 := math.Max(float64(square1[0]+square1[2]), float64(square2[0]+square2[2]))\n\t\ty4 := k*x4 + b\n\t\treturn []float64{x3, y3, x4, y4}\n\t}\n}"
+  },
+  "typescript": {
+   "solution": "function cutSquares(square1: number[], square2: number[]): number[] {\n    const x1 = square1[0] + square1[2] / 2;\n    const y1 = square1[1] + square1[2] / 2;\n    const x2 = square2[0] + square2[2] / 2;\n    const y2 = square2[1] + square2[2] / 2;\n    if (x1 === x2) {\n        const y3 = Math.min(square1[1], square2[1]);\n        const y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n        return [x1, y3, x2, y4];\n    }\n    const k = (y2 - y1) / (x2 - x1);\n    const b = y1 - k * x1;\n    if (Math.abs(k) > 1) {\n        const y3 = Math.min(square1[1], square2[1]);\n        const x3 = (y3 - b) / k;\n        const y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n        const x4 = (y4 - b) / k;\n        if (x3 > x4 || (x3 === x4 && y3 > y4)) {\n            return [x4, y4, x3, y3];\n        }\n        return [x3, y3, x4, y4];\n    } else {\n        const x3 = Math.min(square1[0], square2[0]);\n        const y3 = k * x3 + b;\n        const x4 = Math.max(square1[0] + square1[2], square2[0] + square2[2]);\n        const y4 = k * x4 + b;\n        return [x3, y3, x4, y4];\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func cutSquares(_ square1: [Int], _ square2: [Int]) -> [Double] {\n        let x1 = Double(square1[0]) + Double(square1[2]) / 2.0\n        let y1 = Double(square1[1]) + Double(square1[2]) / 2.0\n        let x2 = Double(square2[0]) + Double(square2[2]) / 2.0\n        let y2 = Double(square2[1]) + Double(square2[2]) / 2.0\n\n        if x1 == x2 {\n            let y3 = min(Double(square1[1]), Double(square2[1]))\n            let y4 = max(Double(square1[1]) + Double(square1[2]), Double(square2[1]) + Double(square2[2]))\n            return [x1, y3, x2, y4]\n        }\n\n        let k = (y2 - y1) / (x2 - x1)\n        let b = y1 - k * x1\n\n        if abs(k) > 1 {\n            let y3 = min(Double(square1[1]), Double(square2[1]))\n            let x3 = (y3 - b) / k\n            let y4 = max(Double(square1[1]) + Double(square1[2]), Double(square2[1]) + Double(square2[2]))\n            let x4 = (y4 - b) / k\n            if x3 > x4 || (x3 == x4 && y3 > y4) {\n                return [x4, y4, x3, y3]\n            }\n            return [x3, y3, x4, y4]\n        } else {\n            let x3 = min(Double(square1[0]), Double(square2[0]))\n            let y3 = k * x3 + b\n            let x4 = max(Double(square1[0]) + Double(square1[2]), Double(square2[0]) + Double(square2[2]))\n            let y4 = k * x4 + b\n            return [x3, y3, x4, y4]\n        }\n    }\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn cut_squares(square1: Vec<i32>, square2: Vec<i32>) -> Vec<f64> {\n        let x1 = square1[0] as f64 + square1[2] as f64 / 2.0;\n        let y1 = square1[1] as f64 + square1[2] as f64 / 2.0;\n        let x2 = square2[0] as f64 + square2[2] as f64 / 2.0;\n        let y2 = square2[1] as f64 + square2[2] as f64 / 2.0;\n\n        if x1 == x2 {\n            let y3 = square1[1].min(square2[1]) as f64;\n            let y4 = (square1[1] + square1[2]).max(square2[1] + square2[2]) as f64;\n            return vec![x1, y3, x2, y4];\n        }\n\n        let k = (y2 - y1) / (x2 - x1);\n        let b = y1 - k * x1;\n\n        if k.abs() > 1.0 {\n            let y3 = square1[1].min(square2[1]) as f64;\n            let mut x3 = (y3 - b) / k;\n            let y4 = (square1[1] + square1[2]).max(square2[1] + square2[2]) as f64;\n            let mut x4 = (y4 - b) / k;\n            let mut ans_y3 = y3;\n            let mut ans_y4 = y4;\n\n            if x3 > x4 || (x3 == x4 && ans_y3 > ans_y4) {\n                std::mem::swap(&mut x3, &mut x4);\n                std::mem::swap(&mut ans_y3, &mut ans_y4);\n            }\n\n            vec![x3, ans_y3, x4, ans_y4]\n        } else {\n            let x3 = square1[0].min(square2[0]) as f64;\n            let y3 = k * x3 + b;\n            let x4 = (square1[0] + square1[2]).max(square2[0] + square2[2]) as f64;\n            let y4 = k * x4 + b;\n            vec![x3, y3, x4, y4]\n        }\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction cutSquares($square1, $square2) {\n    $x1 = $square1[0] + $square1[2] / 2.0;\n    $y1 = $square1[1] + $square1[2] / 2.0;\n    $x2 = $square2[0] + $square2[2] / 2.0;\n    $y2 = $square2[1] + $square2[2] / 2.0;\n\n    if ($x1 == $x2) {\n        $y3 = min($square1[1], $square2[1]);\n        $y4 = max($square1[1] + $square1[2], $square2[1] + $square2[2]);\n        return [$x1, $y3, $x2, $y4];\n    }\n\n    $k = ($y2 - $y1) / ($x2 - $x1);\n    $b = $y1 - $k * $x1;\n\n    if (abs($k) > 1) {\n        $y3 = min($square1[1], $square2[1]);\n        $x3 = ($y3 - $b) / $k;\n        $y4 = max($square1[1] + $square1[2], $square2[1] + $square2[2]);\n        $x4 = ($y4 - $b) / $k;\n        if ($x3 > $x4 || ($x3 == $x4 && $y3 > $y4)) {\n            return [$x4, $y4, $x3, $y3];\n        }\n        return [$x3, $y3, $x4, $y4];\n    } else {\n        $x3 = min($square1[0], $square2[0]);\n        $y3 = $k * $x3 + $b;\n        $x4 = max($square1[0] + $square1[2], $square2[0] + $square2[2]);\n        $y4 = $k * $x4 + $b;\n        return [$x3, $y3, $x4, $y4];\n    }\n}"
+  },
+  "ruby": {
+   "solution": "def cut_squares(square1, square2)\n  x1 = square1[0] + square1[2] / 2.0\n  y1 = square1[1] + square1[2] / 2.0\n  x2 = square2[0] + square2[2] / 2.0\n  y2 = square2[1] + square2[2] / 2.0\n\n  if x1 == x2\n    y3 = [square1[1], square2[1]].min\n    y4 = [square1[1] + square1[2], square2[1] + square2[2]].max\n    return [x1, y3, x2, y4]\n  end\n\n  k = (y2 - y1) / (x2 - x1)\n  b = y1 - k * x1\n\n  if k.abs > 1\n    y3 = [square1[1], square2[1]].min\n    x3 = (y3 - b) / k\n    y4 = [square1[1] + square1[2], square2[1] + square2[2]].max\n    x4 = (y4 - b) / k\n    if x3 > x4 || (x3 == x4 && y3 > y4)\n      return [x4, y4, x3, y3]\n    end\n    return [x3, y3, x4, y4]\n  else\n    x3 = [square1[0], square2[0]].min\n    y3 = k * x3 + b\n    x4 = [square1[0] + square1[2], square2[0] + square2[2]].max\n    y4 = k * x4 + b\n    return [x3, y3, x4, y4]\n  end\nend"
+  },
+  "javascript": {
+   "solution": "function cutSquares(square1, square2) {\n    const x1 = square1[0] + square1[2] / 2;\n    const y1 = square1[1] + square1[2] / 2;\n    const x2 = square2[0] + square2[2] / 2;\n    const y2 = square2[1] + square2[2] / 2;\n    if (x1 === x2) {\n        const y3 = Math.min(square1[1], square2[1]);\n        const y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n        return [x1, y3, x2, y4];\n    }\n    const k = (y2 - y1) / (x2 - x1);\n    const b = y1 - k * x1;\n    if (Math.abs(k) > 1) {\n        const y3 = Math.min(square1[1], square2[1]);\n        const x3 = (y3 - b) / k;\n        const y4 = Math.max(square1[1] + square1[2], square2[1] + square2[2]);\n        const x4 = (y4 - b) / k;\n        if (x3 > x4 || (x3 === x4 && y3 > y4)) {\n            return [x4, y4, x3, y3];\n        }\n        return [x3, y3, x4, y4];\n    }\n    else {\n        const x3 = Math.min(square1[0], square2[0]);\n        const y3 = k * x3 + b;\n        const x4 = Math.max(square1[0] + square1[2], square2[0] + square2[2]);\n        const y4 = k * x4 + b;\n        return [x3, y3, x4, y4];\n    }\n}"
+  },
+  "c": {
+   "solution": "double* cutSquares(int* square1, int square1Size, int* square2, int square2Size, int* returnSize) {\n    (void)square1Size;\n    (void)square2Size;\n    *returnSize = 4;\n    double* ans = (double*)malloc(4 * sizeof(double));\n\n    double x1 = square1[0] + square1[2] / 2.0;\n    double y1 = square1[1] + square1[2] / 2.0;\n    double x2 = square2[0] + square2[2] / 2.0;\n    double y2 = square2[1] + square2[2] / 2.0;\n\n    if (x1 == x2) {\n        double y3 = square1[1] < square2[1] ? (double)square1[1] : (double)square2[1];\n        double top1 = (double)square1[1] + (double)square1[2];\n        double top2 = (double)square2[1] + (double)square2[2];\n        double y4 = top1 > top2 ? top1 : top2;\n        ans[0] = x1;\n        ans[1] = y3;\n        ans[2] = x2;\n        ans[3] = y4;\n        return ans;\n    }\n\n    double k = (y2 - y1) / (x2 - x1);\n    double b = y1 - k * x1;\n    double x3, y3, x4, y4;\n\n    if (fabs(k) > 1.0) {\n        y3 = square1[1] < square2[1] ? (double)square1[1] : (double)square2[1];\n        x3 = (y3 - b) / k;\n        double top1 = (double)square1[1] + (double)square1[2];\n        double top2 = (double)square2[1] + (double)square2[2];\n        y4 = top1 > top2 ? top1 : top2;\n        x4 = (y4 - b) / k;\n        if (x3 > x4 || (x3 == x4 && y3 > y4)) {\n            double tx = x3, ty = y3;\n            x3 = x4;\n            y3 = y4;\n            x4 = tx;\n            y4 = ty;\n        }\n    } else {\n        x3 = square1[0] < square2[0] ? (double)square1[0] : (double)square2[0];\n        y3 = k * x3 + b;\n        double right1 = (double)square1[0] + (double)square1[2];\n        double right2 = (double)square2[0] + (double)square2[2];\n        x4 = right1 > right2 ? right1 : right2;\n        y4 = k * x4 + b;\n    }\n\n    ans[0] = x3;\n    ans[1] = y3;\n    ans[2] = x4;\n    ans[3] = y4;\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun cutSquares(square1: List<Int>, square2: List<Int>): List<Double> {\n        val x1 = square1[0] + square1[2] / 2.0\n        val y1 = square1[1] + square1[2] / 2.0\n        val x2 = square2[0] + square2[2] / 2.0\n        val y2 = square2[1] + square2[2] / 2.0\n        if (x1 == x2) {\n            var y3 = minOf(square1[1], square2[1]).toDouble()\n            var y4 = maxOf(square1[1] + square1[2], square2[1] + square2[2]).toDouble()\n            return listOf(x1, y3, x2, y4)\n        }\n        val k = (y2 - y1) / (x2 - x1)\n        val b = y1 - k * x1\n        if (kotlin.math.abs(k) > 1) {\n            var y3 = minOf(square1[1], square2[1]).toDouble()\n            var x3 = (y3 - b) / k\n            var y4 = maxOf(square1[1] + square1[2], square2[1] + square2[2]).toDouble()\n            var x4 = (y4 - b) / k\n            if (x3 > x4 || (x3 == x4 && y3 > y4)) {\n                return listOf(x4, y4, x3, y3)\n            }\n            return listOf(x3, y3, x4, y4)\n        } else {\n            val x3 = minOf(square1[0], square2[0]).toDouble()\n            val y3 = k * x3 + b\n            val x4 = maxOf(square1[0] + square1[2], square2[0] + square2[2]).toDouble()\n            val y4 = k * x4 + b\n            return listOf(x3, y3, x4, y4)\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Geometry"
+ ],
+ "category": "Cracking the Coding Interview",
+ "url": "https://leetcode.cn/problems/bisect-squares-lcci",
+ "premium": false,
+ "constraints": [
+  "square.length == 3",
+  "square[2] > 0"
+ ],
+ "extra": {
+  "source": "doocs/lcci"
+ }
+}

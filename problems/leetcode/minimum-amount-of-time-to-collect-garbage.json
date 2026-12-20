@@ -1,0 +1,1703 @@
+{
+ "id": 2391,
+ "slug": "minimum-amount-of-time-to-collect-garbage",
+ "title": "Minimum Amount of Time to Collect Garbage",
+ "group": "leetcode",
+ "companies": [
+  "Microsoft",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** array of strings `garbage` where `garbage[i]` represents the assortment of garbage at the `i^th` house. `garbage[i]` consists only of the characters `'M'`, `'P'` and `'G'` representing one unit of metal, paper and glass garbage respectively. Picking up ** one** unit of any type of garbage takes `1` minute.\n\nYou are also given a **0-indexed** integer array `travel` where `travel[i]` is the number of minutes needed to go from house `i` to house `i + 1`.\n\nThere are three garbage trucks in the city, each responsible for picking up one type of garbage. Each garbage truck starts at house `0` and must visit each house **in order**; however, they do ** not** need to visit every house.\n\nOnly **one** garbage truck may be used at any given moment. While one truck is driving or picking up garbage, the other two trucks ** cannot** do anything.\n\nReturn*the **minimum** number of minutes needed to pick up all the garbage.*\n\n**Constraints:**\n\n- `2 <= garbage.length <= 10^5`\n- `garbage[i]` consists of only the letters `'M'`, `'P'`, and `'G'`.\n- `1 <= garbage[i].length <= 10`\n- `travel.length == garbage.length - 1`\n- `1 <= travel[i] <= 100`",
+ "examples": [
+  {
+   "input": "garbage = [\"G\",\"P\",\"GP\",\"GG\"], travel = [2,4,3]",
+   "output": "21",
+   "explanation": "The paper garbage truck: 1. Travels from house 0 to house 1 2. Collects the paper garbage at house 1 3. Travels from house 1 to house 2 4. Collects the paper garbage at house 2 Altogether, it takes 8 minutes to pick up all the paper garbage. The glass garbage truck: 1. Collects the glass garbage at house 0 2. Travels from house 0 to house 1 3. Travels from house 1 to house 2 4. Collects the glass garbage at house 2 5. Travels from house 2 to house 3 6. Collects the glass garbage at house 3 Altogether, it takes 13 minutes to pick up all the glass garbage. Since there is no metal garbage, we do not need to consider the metal garbage truck. Therefore, it takes a total of 8 + 13 = 21 minutes to collect all the garbage."
+  },
+  {
+   "input": "garbage = [\"MMM\",\"PGM\",\"GP\"], travel = [3,10]",
+   "output": "37",
+   "explanation": "The metal garbage truck takes 7 minutes to pick up all the metal garbage. The paper garbage truck takes 15 minutes to pick up all the paper garbage. The glass garbage truck takes 15 minutes to pick up all the glass garbage. It takes a total of 7 + 15 + 15 = 37 minutes to collect all the garbage."
+  }
+ ],
+ "functionName": "garbageCollection",
+ "params": [
+  {
+   "name": "garbage",
+   "type": "List[str]"
+  },
+  {
+   "name": "travel",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"GP\",\"GG\"]",
+    "travel": "[2,4,3]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "garbage": "[\"MMM\",\"PGM\",\"GP\"]",
+    "travel": "[3,10]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"P\",\"M\"]",
+    "travel": "[1,28,75]"
+   },
+   "expected": "138"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"M\"]",
+    "travel": "[20,73,43]"
+   },
+   "expected": "253"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"M\",\"M\",\"M\"]",
+    "travel": "[7,90,45,5]"
+   },
+   "expected": "152"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"M\"]",
+    "travel": "[89,98,74]"
+   },
+   "expected": "452"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"P\",\"G\",\"P\",\"P\",\"G\"]",
+    "travel": "[39,62,95,7,21,34,48]"
+   },
+   "expected": "572"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"G\",\"M\",\"M\"]",
+    "travel": "[23,53,75,86]"
+   },
+   "expected": "318"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "garbage": "[\"G\",\"P\"]",
+    "travel": "[1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"M\",\"M\",\"G\",\"G\"]",
+    "travel": "[13,21,39,70,45]"
+   },
+   "expected": "267"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\",\"M\",\"G\"]",
+    "travel": "[25,83,43,57]"
+   },
+   "expected": "389"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[42]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\"]",
+    "travel": "[18,44]"
+   },
+   "expected": "83"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"G\",\"P\"]",
+    "travel": "[20,3,93,27]"
+   },
+   "expected": "287"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"G\",\"G\",\"M\",\"M\",\"G\",\"P\"]",
+    "travel": "[32,22,22,4,80,75,30]"
+   },
+   "expected": "668"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"P\",\"M\",\"M\",\"P\",\"G\"]",
+    "travel": "[100,1,1,1,1,1,1]"
+   },
+   "expected": "323"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"M\",\"P\",\"M\",\"M\",\"M\"]",
+    "travel": "[90,69,55,75,58,91]"
+   },
+   "expected": "659"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"P\",\"M\",\"G\",\"P\",\"G\"]",
+    "travel": "[4,27,14,99,78,36]"
+   },
+   "expected": "532"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"P\",\"P\"]",
+    "travel": "[71,10,41]"
+   },
+   "expected": "126"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[89]"
+   },
+   "expected": "91"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"G\",\"G\"]",
+    "travel": "[21,93,84]"
+   },
+   "expected": "202"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"P\",\"M\",\"G\",\"G\",\"G\"]",
+    "travel": "[20,25,100,1,78,79,9]"
+   },
+   "expected": "611"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"G\",\"P\",\"G\",\"P\",\"M\"]",
+    "travel": "[1,1,100,100,1,1,100]"
+   },
+   "expected": "719"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"M\",\"M\"]",
+    "travel": "[21,16,39]"
+   },
+   "expected": "101"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\"]",
+    "travel": "[94,47]"
+   },
+   "expected": "144"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"M\"]",
+    "travel": "[19,17,74]"
+   },
+   "expected": "150"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "garbage": "[\"P\",\"M\"]",
+    "travel": "[64]"
+   },
+   "expected": "66"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"M\",\"G\"]",
+    "travel": "[28,7,71,23]"
+   },
+   "expected": "268"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\"]",
+    "travel": "[64,77]"
+   },
+   "expected": "208"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "garbage": "[\"M\",\"G\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"M\",\"P\",\"G\",\"G\",\"G\",\"G\"]",
+    "travel": "[94,43,56,95,67,23,85]"
+   },
+   "expected": "801"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"P\",\"M\"]",
+    "travel": "[99,71,66,66]"
+   },
+   "expected": "543"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"P\",\"G\",\"M\",\"P\"]",
+    "travel": "[84,42,51,8,42,79]"
+   },
+   "expected": "725"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"M\",\"M\",\"M\",\"M\"]",
+    "travel": "[40,14,37,65,53,77]"
+   },
+   "expected": "347"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\"]",
+    "travel": "[75,41]"
+   },
+   "expected": "194"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"G\"]",
+    "travel": "[85,38,14]"
+   },
+   "expected": "141"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"M\",\"M\",\"P\",\"M\"]",
+    "travel": "[6,29,57,99,47]"
+   },
+   "expected": "435"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"M\",\"G\",\"G\",\"G\"]",
+    "travel": "[57,18,30,75,30,4]"
+   },
+   "expected": "401"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\",\"G\",\"P\",\"P\",\"M\"]",
+    "travel": "[97,1,24,21,25,76]"
+   },
+   "expected": "541"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"P\",\"P\",\"P\",\"M\"]",
+    "travel": "[79,55,65,17,68,35]"
+   },
+   "expected": "610"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "garbage": "[\"M\",\"G\"]",
+    "travel": "[15]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "garbage": "[\"P\",\"P\"]",
+    "travel": "[48]"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "garbage": "[\"G\",\"P\"]",
+    "travel": "[56]"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"M\",\"M\"]",
+    "travel": "[75,20,97,37]"
+   },
+   "expected": "329"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"M\",\"P\",\"G\",\"M\"]",
+    "travel": "[79,53,9,73,2]"
+   },
+   "expected": "577"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "garbage": "[\"G\",\"P\"]",
+    "travel": "[4]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "garbage": "[\"P\",\"P\"]",
+    "travel": "[94]"
+   },
+   "expected": "96"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"P\",\"P\",\"P\"]",
+    "travel": "[7,57,40,35,63]"
+   },
+   "expected": "272"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "garbage": "[\"G\",\"M\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"P\",\"M\",\"G\",\"G\",\"M\"]",
+    "travel": "[10,51,84,34,75,71]"
+   },
+   "expected": "647"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"P\",\"M\",\"P\"]",
+    "travel": "[39,33,2,80]"
+   },
+   "expected": "272"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\"]",
+    "travel": "[88,89]"
+   },
+   "expected": "268"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\",\"G\"]",
+    "travel": "[5,94,42]"
+   },
+   "expected": "150"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"G\",\"M\",\"P\"]",
+    "travel": "[44,89,73,84,54]"
+   },
+   "expected": "846"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\",\"M\",\"G\"]",
+    "travel": "[37,51,71,99]"
+   },
+   "expected": "459"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "garbage": "[\"P\",\"M\"]",
+    "travel": "[1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"M\",\"M\",\"P\",\"P\",\"M\"]",
+    "travel": "[20,25,30,57,81,60,100]"
+   },
+   "expected": "699"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"G\",\"P\",\"M\"]",
+    "travel": "[61,79,2,100,84]"
+   },
+   "expected": "716"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"P\",\"M\",\"M\"]",
+    "travel": "[91,3,26,55]"
+   },
+   "expected": "274"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "garbage": "[\"M\",\"M\"]",
+    "travel": "[56]"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "garbage": "[\"G\",\"G\"]",
+    "travel": "[27]"
+   },
+   "expected": "29"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"G\",\"M\",\"P\",\"G\",\"G\"]",
+    "travel": "[23,58,5,68,13,71,95]"
+   },
+   "expected": "662"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "garbage": "[\"P\",\"M\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"M\",\"M\"]",
+    "travel": "[71,55,61,57]"
+   },
+   "expected": "375"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"G\",\"M\",\"M\",\"G\"]",
+    "travel": "[65,71,74,81,13,87]"
+   },
+   "expected": "767"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"P\"]",
+    "travel": "[35,57]"
+   },
+   "expected": "130"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\",\"P\",\"M\",\"P\"]",
+    "travel": "[63,86,12,56,28]"
+   },
+   "expected": "617"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"P\",\"G\",\"M\",\"M\"]",
+    "travel": "[47,42,69,61,97]"
+   },
+   "expected": "569"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"P\",\"P\"]",
+    "travel": "[38,52,16,13]"
+   },
+   "expected": "162"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"M\",\"G\",\"M\",\"G\",\"M\"]",
+    "travel": "[100,100,100,1,100,100,100]"
+   },
+   "expected": "1310"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\",\"P\",\"P\"]",
+    "travel": "[76,20,2,29]"
+   },
+   "expected": "228"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[56]"
+   },
+   "expected": "58"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\"]",
+    "travel": "[45,34]"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"P\",\"M\"]",
+    "travel": "[44,70,39]"
+   },
+   "expected": "271"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"P\",\"G\",\"P\",\"G\",\"M\",\"M\"]",
+    "travel": "[62,15,78,9,21,87,57]"
+   },
+   "expected": "686"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "garbage": "[\"G\",\"M\"]",
+    "travel": "[9]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"M\",\"M\",\"P\",\"M\",\"P\",\"G\"]",
+    "travel": "[100,1,100,1,1,1,1]"
+   },
+   "expected": "620"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"M\"]",
+    "travel": "[87,6,79]"
+   },
+   "expected": "269"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"G\"]",
+    "travel": "[90,13,91]"
+   },
+   "expected": "391"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"P\",\"M\",\"M\",\"P\"]",
+    "travel": "[5,98,30,13,55,9]"
+   },
+   "expected": "521"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"M\",\"M\",\"M\",\"P\",\"P\",\"P\"]",
+    "travel": "[51,67,17,88,22,50,42]"
+   },
+   "expected": "619"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[76]"
+   },
+   "expected": "78"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"P\",\"M\",\"G\",\"P\",\"G\",\"G\"]",
+    "travel": "[30,60,90,16,85,70,99]"
+   },
+   "expected": "919"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"P\",\"M\",\"M\",\"G\",\"G\",\"M\"]",
+    "travel": "[1,100,100,100,1,100,1]"
+   },
+   "expected": "914"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"M\",\"G\",\"G\",\"P\"]",
+    "travel": "[62,34,63,47,83,39]"
+   },
+   "expected": "783"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "garbage": "[\"G\",\"G\"]",
+    "travel": "[96]"
+   },
+   "expected": "98"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"M\"]",
+    "travel": "[91,11]"
+   },
+   "expected": "196"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"P\"]",
+    "travel": "[58,37]"
+   },
+   "expected": "156"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"M\",\"P\",\"M\",\"G\"]",
+    "travel": "[48,76,71,56,15]"
+   },
+   "expected": "718"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"G\",\"P\",\"M\",\"M\"]",
+    "travel": "[54,25,69,75,30,65]"
+   },
+   "expected": "696"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\"]",
+    "travel": "[23,53]"
+   },
+   "expected": "79"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"P\",\"G\",\"G\"]",
+    "travel": "[89,82,74,16]"
+   },
+   "expected": "437"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"M\",\"M\",\"M\",\"P\",\"G\"]",
+    "travel": "[9,79,18,2,8,29]"
+   },
+   "expected": "376"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"M\",\"P\",\"P\"]",
+    "travel": "[4,25,39,7]"
+   },
+   "expected": "113"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\",\"G\"]",
+    "travel": "[70,20,61]"
+   },
+   "expected": "245"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\"]",
+    "travel": "[38,81]"
+   },
+   "expected": "160"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "garbage": "[\"M\",\"G\"]",
+    "travel": "[1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"P\",\"P\",\"G\",\"P\"]",
+    "travel": "[9,64,46,41,100,33]"
+   },
+   "expected": "560"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"P\",\"P\",\"P\"]",
+    "travel": "[97,62,69,94]"
+   },
+   "expected": "327"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "garbage": "[\"M\",\"M\"]",
+    "travel": "[94]"
+   },
+   "expected": "96"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"G\",\"G\",\"P\"]",
+    "travel": "[16,42,6,63]"
+   },
+   "expected": "212"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "garbage": "[\"G\",\"G\"]",
+    "travel": "[79]"
+   },
+   "expected": "81"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "garbage": "[\"G\",\"M\"]",
+    "travel": "[19]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"M\",\"M\",\"P\",\"P\",\"G\"]",
+    "travel": "[1,100,100,100,100,1,1]"
+   },
+   "expected": "1114"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"M\",\"P\",\"M\"]",
+    "travel": "[77,68,57,50,70]"
+   },
+   "expected": "725"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"G\"]",
+    "travel": "[5,81,21]"
+   },
+   "expected": "111"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\",\"G\",\"P\",\"G\",\"M\",\"G\"]",
+    "travel": "[46,8,16,48,29,93,72]"
+   },
+   "expected": "678"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "garbage": "[\"M\",\"M\"]",
+    "travel": "[45]"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"M\",\"M\",\"G\",\"G\"]",
+    "travel": "[7,15,18,20,74]"
+   },
+   "expected": "180"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"M\",\"G\",\"P\"]",
+    "travel": "[53,14,60,96,72]"
+   },
+   "expected": "651"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "garbage": "[\"G\",\"P\"]",
+    "travel": "[71]"
+   },
+   "expected": "73"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"M\",\"G\"]",
+    "travel": "[3,16,18,72]"
+   },
+   "expected": "154"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"P\",\"P\",\"P\",\"M\",\"G\",\"P\"]",
+    "travel": "[56,47,71,22,7,98,65]"
+   },
+   "expected": "878"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\"]",
+    "travel": "[14,36]"
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"M\",\"M\",\"M\",\"P\",\"M\",\"M\"]",
+    "travel": "[78,69,59,77,46,23,21]"
+   },
+   "expected": "710"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"M\",\"M\",\"M\"]",
+    "travel": "[43,51,35,50]"
+   },
+   "expected": "184"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "garbage": "[\"M\",\"M\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"M\",\"G\",\"P\"]",
+    "travel": "[91,90,42,46,14]"
+   },
+   "expected": "781"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "garbage": "[\"P\",\"M\"]",
+    "travel": "[21]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"P\",\"P\"]",
+    "travel": "[84,61,73,8]"
+   },
+   "expected": "376"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"M\",\"P\",\"G\",\"G\",\"M\"]",
+    "travel": "[51,17,73,8,55,93]"
+   },
+   "expected": "649"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"P\",\"P\"]",
+    "travel": "[1,100,80]"
+   },
+   "expected": "186"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"M\",\"P\",\"M\",\"M\",\"P\"]",
+    "travel": "[79,30,61,96,97,56,73]"
+   },
+   "expected": "998"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\",\"M\",\"M\",\"P\",\"G\",\"M\"]",
+    "travel": "[1,1,100,100,100,100,100]"
+   },
+   "expected": "1214"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\",\"P\",\"M\",\"P\",\"P\"]",
+    "travel": "[44,79,63,9,56,10]"
+   },
+   "expected": "586"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"P\",\"P\",\"G\",\"M\",\"P\",\"P\"]",
+    "travel": "[12,61,19,6,81,60,84]"
+   },
+   "expected": "608"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"M\"]",
+    "travel": "[29,35,8]"
+   },
+   "expected": "140"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\"]",
+    "travel": "[31,25]"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"P\",\"P\",\"M\",\"P\"]",
+    "travel": "[56,38,7,83,74]"
+   },
+   "expected": "448"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\"]",
+    "travel": "[45,99]"
+   },
+   "expected": "192"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "garbage": "[\"M\",\"P\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\",\"M\",\"P\"]",
+    "travel": "[15,20,56,62]"
+   },
+   "expected": "284"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\",\"G\"]",
+    "travel": "[27,33,24]"
+   },
+   "expected": "115"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\",\"G\"]",
+    "travel": "[100,98,70]"
+   },
+   "expected": "372"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"G\",\"M\",\"P\"]",
+    "travel": "[96,44,57,22]"
+   },
+   "expected": "561"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"G\",\"M\"]",
+    "travel": "[36,98,83]"
+   },
+   "expected": "355"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"G\"]",
+    "travel": "[38,65,83]"
+   },
+   "expected": "228"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "garbage": "[\"G\",\"G\"]",
+    "travel": "[1]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"P\",\"P\",\"P\",\"P\"]",
+    "travel": "[91,67,74,49,94,5]"
+   },
+   "expected": "478"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\",\"M\",\"G\"]",
+    "travel": "[51,80,44,29]"
+   },
+   "expected": "384"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"G\",\"G\",\"P\",\"M\"]",
+    "travel": "[38,39,72,76,68,55]"
+   },
+   "expected": "873"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"P\"]",
+    "travel": "[67,44,25]"
+   },
+   "expected": "251"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\",\"P\",\"G\",\"M\",\"G\"]",
+    "travel": "[73,37,18,44,89,24]"
+   },
+   "expected": "681"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"M\",\"P\",\"P\",\"G\"]",
+    "travel": "[63,34,48,89,79]"
+   },
+   "expected": "650"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\",\"P\",\"P\",\"M\",\"M\",\"P\"]",
+    "travel": "[1,100,1,100,1,100,1]"
+   },
+   "expected": "615"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"P\",\"G\",\"P\",\"M\"]",
+    "travel": "[56,50,5,7,20,24]"
+   },
+   "expected": "425"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"G\",\"P\",\"P\"]",
+    "travel": "[92,47,71,51]"
+   },
+   "expected": "405"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"M\",\"G\",\"G\",\"M\",\"M\",\"M\"]",
+    "travel": "[61,30,88,82,26,42,41]"
+   },
+   "expected": "639"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"G\",\"P\",\"M\",\"P\",\"M\"]",
+    "travel": "[60,95,38,32,54,68]"
+   },
+   "expected": "788"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "garbage": "[\"P\",\"M\",\"G\"]",
+    "travel": "[35,15]"
+   },
+   "expected": "88"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"M\",\"G\",\"G\",\"G\"]",
+    "travel": "[15,90,2,9,10]"
+   },
+   "expected": "252"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"M\"]",
+    "travel": "[2,14]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"P\",\"G\",\"G\",\"P\"]",
+    "travel": "[78,1,52,25,55,71]"
+   },
+   "expected": "500"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"P\",\"G\"]",
+    "travel": "[40,97,45,32]"
+   },
+   "expected": "401"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"P\",\"M\"]",
+    "travel": "[61,79,38,88]"
+   },
+   "expected": "510"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"P\",\"P\",\"M\",\"P\",\"G\"]",
+    "travel": "[31,1,14,39,23,100]"
+   },
+   "expected": "408"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"M\",\"M\",\"G\"]",
+    "travel": "[96,62,35,25,13]"
+   },
+   "expected": "551"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"G\",\"P\",\"M\",\"P\"]",
+    "travel": "[97,48,88,21,52,39]"
+   },
+   "expected": "891"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"M\",\"P\"]",
+    "travel": "[91,81,94,73]"
+   },
+   "expected": "610"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"M\",\"P\",\"M\",\"G\",\"M\"]",
+    "travel": "[46,12,42,23,4,19,100]"
+   },
+   "expected": "523"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"P\",\"P\",\"G\"]",
+    "travel": "[16,53,78,15,43]"
+   },
+   "expected": "373"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"G\",\"M\",\"G\",\"P\",\"M\"]",
+    "travel": "[48,34,17,30,14,12,39]"
+   },
+   "expected": "500"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"M\",\"M\",\"G\"]",
+    "travel": "[30,32,23,30]"
+   },
+   "expected": "205"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"P\",\"P\",\"P\",\"G\",\"G\",\"G\"]",
+    "travel": "[1,100,100,1,100,1,1]"
+   },
+   "expected": "514"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "garbage": "[\"M\",\"P\"]",
+    "travel": "[2]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\",\"M\",\"G\",\"P\",\"M\"]",
+    "travel": "[33,24,99,39,26,65]"
+   },
+   "expected": "709"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "garbage": "[\"M\",\"P\"]",
+    "travel": "[34]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "garbage": "[\"M\",\"M\"]",
+    "travel": "[18]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"G\",\"M\",\"P\",\"P\",\"G\"]",
+    "travel": "[78,100,81,36,30,62,26]"
+   },
+   "expected": "1103"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"P\"]",
+    "travel": "[34,22]"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "garbage": "[\"M\",\"G\"]",
+    "travel": "[60]"
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"G\",\"M\",\"G\",\"M\",\"P\"]",
+    "travel": "[66,71,20,40,2,68,11]"
+   },
+   "expected": "752"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"M\",\"M\"]",
+    "travel": "[75,81,71]"
+   },
+   "expected": "231"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"P\",\"G\"]",
+    "travel": "[44,62,58,63]"
+   },
+   "expected": "396"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\"]",
+    "travel": "[37,5]"
+   },
+   "expected": "45"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"G\",\"G\",\"G\",\"G\"]",
+    "travel": "[55,61,95,85,69]"
+   },
+   "expected": "371"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"G\"]",
+    "travel": "[49,12]"
+   },
+   "expected": "113"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "garbage": "[\"M\",\"M\",\"M\",\"P\",\"P\",\"G\",\"P\"]",
+    "travel": "[93,73,13,41,100,91]"
+   },
+   "expected": "904"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"M\",\"P\",\"M\",\"G\"]",
+    "travel": "[99,51,14,52,18]"
+   },
+   "expected": "620"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\",\"G\"]",
+    "travel": "[84,20,57]"
+   },
+   "expected": "249"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"G\",\"G\",\"G\",\"G\"]",
+    "travel": "[18,15,73,53,82]"
+   },
+   "expected": "247"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "garbage": "[\"M\",\"P\"]",
+    "travel": "[3]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "garbage": "[\"G\",\"P\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"P\",\"G\",\"G\",\"M\"]",
+    "travel": "[4,100,71,9,55]"
+   },
+   "expected": "533"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "garbage": "[\"G\",\"P\",\"G\"]",
+    "travel": "[25,84]"
+   },
+   "expected": "137"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"P\",\"P\",\"G\"]",
+    "travel": "[91,77,33,47]"
+   },
+   "expected": "454"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "garbage": "[\"M\",\"G\"]",
+    "travel": "[9]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"M\",\"M\",\"G\",\"P\"]",
+    "travel": "[32,43,99,76,9,69]"
+   },
+   "expected": "844"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "garbage": "[\"M\",\"P\",\"G\",\"P\",\"P\"]",
+    "travel": "[57,100,70,72]"
+   },
+   "expected": "461"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "garbage": "[\"G\",\"G\"]",
+    "travel": "[100]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"M\",\"P\",\"M\",\"M\",\"G\",\"P\"]",
+    "travel": "[74,34,54,77,71,74,80]"
+   },
+   "expected": "1166"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "garbage": "[\"G\",\"G\",\"P\"]",
+    "travel": "[79,40]"
+   },
+   "expected": "201"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "garbage": "[\"P\",\"G\",\"P\",\"M\",\"G\",\"M\",\"G\"]",
+    "travel": "[41,98,64,16,8,16]"
+   },
+   "expected": "616"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "garbage": "[\"G\",\"M\"]",
+    "travel": "[84]"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "garbage": "[\"M\",\"G\",\"G\",\"M\",\"G\",\"P\",\"M\",\"M\"]",
+    "travel": "[50,86,27,31,18,12,12]"
+   },
+   "expected": "650"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "garbage": "[\"P\",\"G\"]",
+    "travel": "[32]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"P\",\"M\",\"M\",\"G\",\"G\"]",
+    "travel": "[1,100,100,100,100,100,1]"
+   },
+   "expected": "1112"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "garbage": "[\"G\",\"M\",\"G\",\"G\",\"M\"]",
+    "travel": "[80,57,15,66]"
+   },
+   "expected": "375"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "garbage": "[\"P\",\"P\",\"G\",\"M\"]",
+    "travel": "[30,14,99]"
+   },
+   "expected": "221"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def garbage_collection(self, garbage: list[str], travel: list[int]) -> int:\n        last = {}\n        ans = 0\n        for i, s in enumerate(garbage):\n            ans += len(s)\n            for c in s:\n                last[c] = i\n        ts = 0\n        for i, t in enumerate(travel, 1):\n            ts += t\n            ans += sum(ts for j in last.values() if i == j)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def garbage_collection(self, garbage: list[str], travel: list[int]) -> int:\n        last = {}\n        ans = 0\n        for i, s in enumerate(garbage):\n            ans += len(s)\n            for c in s:\n                last[c] = i\n        ts = 0\n        for i, t in enumerate(travel, 1):\n            ts += t\n            ans += sum(ts for j in last.values() if i == j)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int garbageCollection(String[] garbage, int[] travel) {\n        Map<Character, Integer> last = new HashMap<>(3);\n        int ans = 0;\n        for (int i = 0; i < garbage.length; ++i) {\n            String s = garbage[i];\n            ans += s.length();\n            for (char c : s.toCharArray()) {\n                last.put(c, i);\n            }\n        }\n        int ts = 0;\n        for (int i = 1; i <= travel.length; ++i) {\n            ts += travel[i - 1];\n            for (int j : last.values()) {\n                if (i == j) {\n                    ans += ts;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int garbageCollection(vector<string>& garbage, vector<int>& travel) {\n        unordered_map<char, int> last;\n        int ans = 0;\n        for (int i = 0; i < garbage.size(); ++i) {\n            auto& s = garbage[i];\n            ans += s.size();\n            for (char& c : s) {\n                last[c] = i;\n            }\n        }\n        int ts = 0;\n        for (int i = 1; i <= travel.size(); ++i) {\n            ts += travel[i - 1];\n            for (auto& [_, j] : last) {\n                if (i == j) {\n                    ans += ts;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func garbageCollection(garbage []string, travel []int) (ans int) {\n\tlast := map[byte]int{}\n\tfor i, s := range garbage {\n\t\tans += len(s)\n\t\tfor j := range s {\n\t\t\tlast[s[j]] = i\n\t\t}\n\t}\n\tts := 0\n\tfor i := 1; i <= len(travel); i++ {\n\t\tts += travel[i-1]\n\t\tfor _, j := range last {\n\t\t\tif i == j {\n\t\t\t\tans += ts\n\t\t\t}\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function garbageCollection(garbage: string[], travel: number[]): number {\n    const last: Map<string, number> = new Map();\n    let ans = 0;\n    for (let i = 0; i < garbage.length; ++i) {\n        const s = garbage[i];\n        ans += s.length;\n        for (const c of s) {\n            last.set(c, i);\n        }\n    }\n    let ts = 0;\n    for (let i = 1; i <= travel.length; ++i) {\n        ts += travel[i - 1];\n        for (const [_, j] of last) {\n            if (i === j) {\n                ans += ts;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\nimpl Solution {\n    pub fn garbage_collection(garbage: Vec<String>, travel: Vec<i32>) -> i32 {\n        let mut last: HashMap<char, usize> = HashMap::new();\n        let mut ans = 0;\n        for (i, s) in garbage.iter().enumerate() {\n            ans += s.len() as i32;\n            for c in s.chars() {\n                last.insert(c, i);\n            }\n        }\n        let mut ts = 0;\n        for (i, t) in travel.iter().enumerate() {\n            ts += t;\n            for &j in last.values() {\n                if i + 1 == j {\n                    ans += ts;\n                }\n            }\n        }\n        ans\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function garbageCollection(garbage, travel) {\n    const last = new Map();\n    let ans = 0;\n    for (let i = 0; i < garbage.length; ++i) {\n        const s = garbage[i];\n        ans += s.length;\n        for (const c of s) {\n            last.set(c, i);\n        }\n    }\n    let ts = 0;\n    for (let i = 1; i <= travel.length; ++i) {\n        ts += travel[i - 1];\n        for (const [_, j] of last) {\n            if (i === j) {\n                ans += ts;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def garbageCollection(garbage: Array[String], travel: Array[Int]): Int = {\n    val last = scala.collection.mutable.Map[Char, Int]()\n    var ans = 0\n\n    var i = 0\n    while (i < garbage.length) {\n      val s = garbage(i)\n      ans += s.length\n      var j = 0\n      while (j < s.length) {\n        last(s.charAt(j)) = i\n        j += 1\n      }\n      i += 1\n    }\n\n    var ts = 0\n    i = 1\n    while (i <= travel.length) {\n      ts += travel(i - 1)\n      for (j <- last.values) {\n        if (i == j) {\n          ans += ts\n        }\n      }\n      i += 1\n    }\n\n    ans\n  }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction garbageCollection($garbage, $travel) {\n    $last = [];\n    $ans = 0;\n\n    for ($i = 0; $i < count($garbage); ++$i) {\n        $s = $garbage[$i];\n        $ans += strlen($s);\n        for ($j = 0; $j < strlen($s); ++$j) {\n            $last[$s[$j]] = $i;\n        }\n    }\n\n    $ts = 0;\n    for ($i = 1; $i <= count($travel); ++$i) {\n        $ts += $travel[$i - 1];\n        foreach ($last as $j) {\n            if ($i == $j) {\n                $ans += $ts;\n            }\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def garbage_collection(garbage, travel)\n  last = {}\n  ans = 0\n\n  garbage.each_with_index do |s, i|\n    ans += s.length\n    s.each_char do |c|\n      last[c] = i\n    end\n  end\n\n  ts = 0\n  (1..travel.length).each do |i|\n    ts += travel[i - 1]\n    last.each_value do |j|\n      ans += ts if i == j\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "int garbageCollection(char** garbage, int garbageSize, int* travel, int travelSize) {\n    long long ans = 0;\n    int lastM = -1;\n    int lastP = -1;\n    int lastG = -1;\n\n    for (int i = 0; i < garbageSize; ++i) {\n        const char* s = garbage[i];\n        for (int j = 0; s[j] != '\\0'; ++j) {\n            ++ans;\n            if (s[j] == 'M') {\n                lastM = i;\n            } else if (s[j] == 'P') {\n                lastP = i;\n            } else if (s[j] == 'G') {\n                lastG = i;\n            }\n        }\n    }\n\n    long long ts = 0;\n    for (int i = 0; i < travelSize; ++i) {\n        ts += travel[i];\n        int house = i + 1;\n        if (lastM == house) {\n            ans += ts;\n        }\n        if (lastP == house) {\n            ans += ts;\n        }\n        if (lastG == house) {\n            ans += ts;\n        }\n    }\n\n    return (int)ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int GarbageCollection(string[] garbage, int[] travel) {\n        Dictionary<char, int> last = new Dictionary<char, int>();\n        int ans = 0;\n        for (int i = 0; i < garbage.Length; ++i) {\n            ans += garbage[i].Length;\n            foreach (char c in garbage[i]) {\n                last[c] = i;\n            }\n        }\n        int ts = 0;\n        for (int i = 1; i <= travel.Length; ++i) {\n            ts += travel[i - 1];\n            foreach (int j in last.Values) {\n                if (i == j) {\n                    ans += ts;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun garbageCollection(garbage: List<String>, travel: List<Int>): Int {\n        val last = HashMap<Char, Int>(3)\n        var ans = 0\n        for (i in garbage.indices) {\n            val s = garbage[i]\n            ans += s.length\n            for (c in s) {\n                last[c] = i\n            }\n        }\n        var ts = 0\n        for (i in 1..travel.size) {\n            ts += travel[i - 1]\n            for (j in last.values) {\n                if (i == j) {\n                    ans += ts\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func garbageCollection(garbage: [String], travel: [Int]) -> Int {\n        var last: [Character: Int] = [:]\n        var ans = 0\n        for (i, s) in garbage.enumerated() {\n            ans += s.count\n            for c in s {\n                last[c] = i\n            }\n        }\n        var ts = 0\n        for i in 1...travel.count {\n            ts += travel[i - 1]\n            for (_, j) in last {\n                if i == j {\n                    ans += ts\n                }\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "String",
+  "Prefix Sum"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-amount-of-time-to-collect-garbage",
+ "premium": false,
+ "constraints": [
+  "2 <= garbage.length <= 10^5",
+  "garbage[i] consists of only the letters 'M', 'P', and 'G'.",
+  "1 <= garbage[i].length <= 10",
+  "travel.length == garbage.length - 1",
+  "1 <= travel[i] <= 100"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

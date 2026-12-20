@@ -1,0 +1,107 @@
+{
+ "id": 1906,
+ "slug": "minimum-absolute-difference-queries",
+ "title": "Minimum Absolute Difference Queries",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "The **minimum absolute difference** of an array `a` is defined as the ** minimum value** of `|a[i] - a[j]|`, where `0 <= i < j < a.length` and `a[i] != a[j]`. If all elements of `a` are the ** same**, the minimum absolute difference is `-1`.\n\n- For example, the minimum absolute difference of the array `[5,2,3,7,2]` is `|2 - 3| = 1`. Note that it is not `0` because `a[i]` and `a[j]` must be different.\n\nYou are given an integer array `nums` and the array `queries` where `queries[i] = [l_i, r_i]`. For each query `i`, compute the **minimum absolute difference** of the ** subarray** `nums[l_i...r_i]` containing the elements of `nums` between the **0-based** indices `l_i` and `r_i` (** inclusive**).\n\nReturn *an **array***`ans` *where* `ans[i]` *is the answer to the* `i^th` *query*.\n\nA **subarray** is a contiguous sequence of elements in an array.\n\nThe value of `|x|` is defined as:\n\n- `x` if `x >= 0`.\n- `-x` if `x < 0`.\n\n**Constraints:**\n\n- `2 <= nums.length <= 10^5`\n- `1 <= nums[i] <= 100`\n- `1 <= queries.length <= 2 * 10^4`\n- `0 <= l_i < r_i < nums.length`",
+ "examples": [
+  {
+   "input": "nums = [1,3,4,8], queries = [[0,1],[1,2],[2,3],[0,3]]",
+   "output": "[2,1,4,1]",
+   "explanation": "The queries are processed as follows: - queries[0] = [0,1]: The subarray is [1,3] and the minimum absolute difference is |1-3| = 2. - queries[1] = [1,2]: The subarray is [3,4] and the minimum absolute difference is |3-4| = 1. - queries[2] = [2,3]: The subarray is [4,8] and the minimum absolute difference is |4-8| = 4. - queries[3] = [0,3]: The subarray is [1,3,4,8] and the minimum absolute difference is |3-4| = 1."
+  },
+  {
+   "input": "nums = [4,5,2,2,7,10], queries = [[2,3],[0,2],[0,5],[3,5]]",
+   "output": "[-1,1,1,3]",
+   "explanation": "The queries are processed as follows: - queries[0] = [2,3]: The subarray is [2,2] and the minimum absolute difference is -1 because all the elements are the same. - queries[1] = [0,2]: The subarray is [4,5,2] and the minimum absolute difference is |4-5| = 1. - queries[2] = [0,5]: The subarray is [4,5,2,2,7,10] and the minimum absolute difference is |4-5| = 1. - queries[3] = [3,5]: The subarray is [2,7,10] and the minimum absolute difference is |7-10| = 3."
+  }
+ ],
+ "functionName": "minDifference",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[int]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[1,3,4,8]",
+    "queries": "[[0,1],[1,2],[2,3],[0,3]]"
+   },
+   "expected": "[2, 1, 4, 1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[4,5,2,2,7,10]",
+    "queries": "[[2,3],[0,2],[0,5],[3,5]]"
+   },
+   "expected": "[-1, 1, 1, 3]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def min_difference(self, nums: list[int], queries: list[list[int]]) -> list[int]:\n        m, n = len(nums), len(queries)\n        pre_sum = [[0] * 101 for _ in range(m + 1)]\n        for i in range(1, m + 1):\n            for j in range(1, 101):\n                t = 1 if nums[i - 1] == j else 0\n                pre_sum[i][j] = pre_sum[i - 1][j] + t\n\n        ans = []\n        for i in range(n):\n            left, right = queries[i][0], queries[i][1] + 1\n            t = inf\n            last = -1\n            for j in range(1, 101):\n                if pre_sum[right][j] - pre_sum[left][j] > 0:\n                    if last != -1:\n                        t = min(t, j - last)\n                    last = j\n            if t == inf:\n                t = -1\n            ans.append(t)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def min_difference(self, nums: list[int], queries: list[list[int]]) -> list[int]:\n        m, n = len(nums), len(queries)\n        pre_sum = [[0] * 101 for _ in range(m + 1)]\n        for i in range(1, m + 1):\n            for j in range(1, 101):\n                t = 1 if nums[i - 1] == j else 0\n                pre_sum[i][j] = pre_sum[i - 1][j] + t\n\n        ans = []\n        for i in range(n):\n            left, right = queries[i][0], queries[i][1] + 1\n            t = inf\n            last = -1\n            for j in range(1, 101):\n                if pre_sum[right][j] - pre_sum[left][j] > 0:\n                    if last != -1:\n                        t = min(t, j - last)\n                    last = j\n            if t == inf:\n                t = -1\n            ans.append(t)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] minDifference(int[] nums, int[][] queries) {\n        int m = nums.length, n = queries.length;\n        int[][] preSum = new int[m + 1][101];\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= 100; ++j) {\n                int t = nums[i - 1] == j ? 1 : 0;\n                preSum[i][j] = preSum[i - 1][j] + t;\n            }\n        }\n\n        int[] ans = new int[n];\n        for (int i = 0; i < n; ++i) {\n            int left = queries[i][0], right = queries[i][1] + 1;\n            int t = Integer.MAX_VALUE;\n            int last = -1;\n            for (int j = 1; j <= 100; ++j) {\n                if (preSum[right][j] > preSum[left][j]) {\n                    if (last != -1) {\n                        t = Math.min(t, j - last);\n                    }\n                    last = j;\n                }\n            }\n            if (t == Integer.MAX_VALUE) {\n                t = -1;\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> minDifference(vector<int>& nums, vector<vector<int>>& queries) {\n        int m = nums.size(), n = queries.size();\n        vector<vector<int>> preSum(m + 1, vector<int>(101));\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= 100; ++j) {\n                int t = nums[i - 1] == j ? 1 : 0;\n                preSum[i][j] = preSum[i - 1][j] + t;\n            }\n        }\n\n        vector<int> ans(n);\n        for (int i = 0; i < n; ++i) {\n            int left = queries[i][0], right = queries[i][1] + 1;\n            int t = 101;\n            int last = -1;\n            for (int j = 1; j <= 100; ++j) {\n                if (preSum[right][j] > preSum[left][j]) {\n                    if (last != -1) {\n                        t = min(t, j - last);\n                    }\n                    last = j;\n                }\n            }\n            if (t == 101) {\n                t = -1;\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minDifference(nums []int, queries [][]int) []int {\n\tm, n := len(nums), len(queries)\n\tpreSum := make([][101]int, m+1)\n\tfor i := 1; i <= m; i++ {\n\t\tfor j := 1; j <= 100; j++ {\n\t\t\tt := 0\n\t\t\tif nums[i-1] == j {\n\t\t\t\tt = 1\n\t\t\t}\n\t\t\tpreSum[i][j] = preSum[i-1][j] + t\n\t\t}\n\t}\n\n\tans := make([]int, n)\n\tfor i := 0; i < n; i++ {\n\t\tleft, right := queries[i][0], queries[i][1]+1\n\t\tt, last := 101, -1\n\t\tfor j := 1; j <= 100; j++ {\n\t\t\tif preSum[right][j]-preSum[left][j] > 0 {\n\t\t\t\tif last != -1 {\n\t\t\t\t\tif t > j-last {\n\t\t\t\t\t\tt = j - last\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tlast = j\n\t\t\t}\n\t\t}\n\t\tif t == 101 {\n\t\t\tt = -1\n\t\t}\n\t\tans[i] = t\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function minDifference(nums: number[], queries: number[][]): number[] {\n    let m = nums.length,\n        n = queries.length;\n    let max = 100;\n    // let max = Math.max(...nums);\n    let pre: number[][] = [];\n    pre.push(new Array(max + 1).fill(0));\n    for (let i = 0; i < m; ++i) {\n        let num = nums[i];\n        pre.push(pre[i].slice());\n        pre[i + 1][num] += 1;\n    }\n\n    let ans = [];\n    for (let [left, right] of queries) {\n        let last = -1;\n        let min = Infinity;\n        for (let j = 1; j < max + 1; ++j) {\n            if (pre[left][j] < pre[right + 1][j]) {\n                if (last != -1) {\n                    min = Math.min(min, j - last);\n                }\n                last = j;\n            }\n        }\n        ans.push(min == Infinity ? -1 : min);\n    }\n    return ans;\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minDifference($nums, $queries) {\n    $m = count($nums);\n    $n = count($queries);\n\n    $preSum = [];\n    for ($i = 0; $i <= $m; $i++) {\n        $preSum[$i] = array_fill(0, 101, 0);\n    }\n\n    for ($i = 1; $i <= $m; $i++) {\n        for ($j = 1; $j <= 100; $j++) {\n            $t = ($nums[$i - 1] == $j) ? 1 : 0;\n            $preSum[$i][$j] = $preSum[$i - 1][$j] + $t;\n        }\n    }\n\n    $ans = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; $i++) {\n        $left = $queries[$i][0];\n        $right = $queries[$i][1] + 1;\n        $t = PHP_INT_MAX;\n        $last = -1;\n\n        for ($j = 1; $j <= 100; $j++) {\n            if ($preSum[$right][$j] > $preSum[$left][$j]) {\n                if ($last != -1) {\n                    $t = min($t, $j - $last);\n                }\n                $last = $j;\n            }\n        }\n\n        if ($t == PHP_INT_MAX) {\n            $t = -1;\n        }\n        $ans[$i] = $t;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def min_difference(nums, queries)\n  m = nums.length\n  n = queries.length\n  pre_sum = Array.new(m + 1) { Array.new(101, 0) }\n\n  (1..m).each do |i|\n    (1..100).each do |j|\n      t = nums[i - 1] == j ? 1 : 0\n      pre_sum[i][j] = pre_sum[i - 1][j] + t\n    end\n  end\n\n  ans = []\n  (0...n).each do |i|\n    left = queries[i][0]\n    right = queries[i][1] + 1\n    t = Float::INFINITY\n    last = -1\n\n    (1..100).each do |j|\n      if pre_sum[right][j] - pre_sum[left][j] > 0\n        if last != -1\n          diff = j - last\n          t = diff if diff < t\n        end\n        last = j\n      end\n    end\n\n    t = -1 if t == Float::INFINITY\n    ans << t\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function minDifference(nums, queries) {\n    let m = nums.length, n = queries.length;\n    let max = 100;\n    // let max = Math.max(...nums);\n    let pre = [];\n    pre.push(new Array(max + 1).fill(0));\n    for (let i = 0; i < m; ++i) {\n        let num = nums[i];\n        pre.push(pre[i].slice());\n        pre[i + 1][num] += 1;\n    }\n    let ans = [];\n    for (let [left, right] of queries) {\n        let last = -1;\n        let min = Infinity;\n        for (let j = 1; j < max + 1; ++j) {\n            if (pre[left][j] < pre[right + 1][j]) {\n                if (last != -1) {\n                    min = Math.min(min, j - last);\n                }\n                last = j;\n            }\n        }\n        ans.push(min == Infinity ? -1 : min);\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int* minDifference(int* nums, int numsSize, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    int m = numsSize;\n    int n = queriesSize;\n    int* ans = (int*)malloc((size_t)(n > 0 ? n : 1) * sizeof(int));\n    if (ans == NULL) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    int* preSum = (int*)calloc((size_t)(m + 1) * 101, sizeof(int));\n    if (preSum == NULL) {\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 1; i <= m; ++i) {\n        int rowOffset = i * 101;\n        int prevOffset = (i - 1) * 101;\n        int val = nums[i - 1];\n        for (int j = 1; j <= 100; ++j) {\n            preSum[rowOffset + j] = preSum[prevOffset + j] + (val == j ? 1 : 0);\n        }\n    }\n\n    for (int i = 0; i < n; ++i) {\n        int left = queries[i][0];\n        int right = queries[i][1] + 1;\n        int rightOffset = right * 101;\n        int leftOffset = left * 101;\n        int best = 1000000000;\n        int last = -1;\n        for (int j = 1; j <= 100; ++j) {\n            if (preSum[rightOffset + j] > preSum[leftOffset + j]) {\n                if (last != -1) {\n                    int diff = j - last;\n                    if (diff < best) {\n                        best = diff;\n                    }\n                }\n                last = j;\n            }\n        }\n        ans[i] = (last == -1 || best == 1000000000) ? -1 : best;\n    }\n\n    free(preSum);\n    *returnSize = n;\n    return ans;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minDifference(nums: [Int], queries: [[Int]]) -> [Int] {\n        let m = nums.count, n = queries.count\n        var preSum = Array(repeating: Array(repeating: 0, count: 101), count: m + 1)\n        for i in 1...m {\n            for j in 1...100 {\n                let t = nums[i - 1] == j ? 1 : 0\n                preSum[i][j] = preSum[i - 1][j] + t\n            }\n        }\n\n        var ans = [Int]()\n        for i in 0..<n {\n            let left = queries[i][0], right = queries[i][1] + 1\n            var t = Int.max\n            var last = -1\n            for j in 1...100 {\n                if preSum[right][j] > preSum[left][j] {\n                    if last != -1 {\n                        t = min(t, j - last)\n                    }\n                    last = j\n                }\n            }\n            if t == Int.max {\n                t = -1\n            }\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minDifference(nums: List<Int>, queries: List<List<Int>>): List<Int> {\n        val m = nums.size\n        val n = queries.size\n        val preSum = Array(m + 1) { IntArray(101) }\n        for (i in 1..m) {\n            for (j in 1..100) {\n                var t = if (nums[i - 1] == j) 1 else 0\n                preSum[i][j] = preSum[i - 1][j] + t\n            }\n        }\n\n        val ans = ArrayList<Int>(n)\n        for (i in 0 until n) {\n            val left = queries[i][0]\n            val right = queries[i][1] + 1\n            var t = Int.MAX_VALUE\n            var last = -1\n            for (j in 1..100) {\n                if (preSum[right][j] > preSum[left][j]) {\n                    if (last != -1) {\n                        t = minOf(t, j - last)\n                    }\n                    last = j\n                }\n            }\n            if (t == Int.MAX_VALUE) {\n                t = -1\n            }\n            ans.add(t)\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Prefix Sum"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-absolute-difference-queries",
+ "premium": false,
+ "constraints": [
+  "2 <= nums.length <= 10^5",
+  "1 <= nums[i] <= 100",
+  "1 <= queries.length <= 2 * 10^4",
+  "0 <= l_i < r_i < nums.length"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

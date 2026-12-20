@@ -1,0 +1,119 @@
+{
+ "id": 1585,
+ "slug": "check-if-string-is-transformable-with-substring-sort-operations",
+ "title": "Check If String Is Transformable With Substring Sort Operations",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Given two strings `s` and `t`, transform string `s` into string `t` using the following operation any number of times:\n\n- Choose a **non-empty** substring in `s` and sort it in place so the characters are in ** ascending order**. - For example, applying the operation on the underlined substring in `\"14234\"` results in `\"12344\"`.\n\nReturn `true` if *it is possible to transform `s` into `t`*. Otherwise, return `false`.\n\nA **substring** is a contiguous sequence of characters within a string.\n\n**Constraints:**\n\n- `s.length == t.length`\n- `1 <= s.length <= 10^5`\n- `s` and `t` consist of only digits.",
+ "examples": [
+  {
+   "input": "s = \"84532\", t = \"34852\"",
+   "output": "true",
+   "explanation": "You can transform s into t using the following sort operations: \"84532\" (from index 2 to 3) -> \"84352\" \"84352\" (from index 0 to 2) -> \"34852\""
+  },
+  {
+   "input": "s = \"34521\", t = \"23415\"",
+   "output": "true",
+   "explanation": "You can transform s into t using the following sort operations: \"34521\" -> \"23451\" \"23451\" -> \"23415\""
+  },
+  {
+   "input": "s = \"12345\", t = \"12435\"",
+   "output": "false"
+  }
+ ],
+ "functionName": "isTransformable",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  },
+  {
+   "name": "t",
+   "type": "str"
+  }
+ ],
+ "returns": "bool",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"84532\"",
+    "t": "\"34852\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"34521\"",
+    "t": "\"23415\""
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"12345\"",
+    "t": "\"12435\""
+   },
+   "expected": "false"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def is_transformable(self, s: str, t: str) -> bool:\n        pos = defaultdict(deque)\n        for i, c in enumerate(s):\n            pos[int(c)].append(i)\n        for c in t:\n            x = int(c)\n            if not pos[x] or any(pos[i] and pos[i][0] < pos[x][0] for i in range(x)):\n                return False\n            pos[x].popleft()\n        return True"
+  },
+  "python": {
+   "solution": "class Solution:\n    def is_transformable(self, s: str, t: str) -> bool:\n        pos = defaultdict(deque)\n        for i, c in enumerate(s):\n            pos[int(c)].append(i)\n        for c in t:\n            x = int(c)\n            if not pos[x] or any(pos[i] and pos[i][0] < pos[x][0] for i in range(x)):\n                return False\n            pos[x].popleft()\n        return True"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn is_transformable(s: String, t: String) -> bool {\n        let mut pos: Vec<VecDeque<usize>> = (0..10).map(|_| VecDeque::new()).collect();\n\n        for (i, c) in s.bytes().enumerate() {\n            let d = (c - b'0') as usize;\n            pos[d].push_back(i);\n        }\n\n        for c in t.bytes() {\n            let x = (c - b'0') as usize;\n\n            let front_x = match pos[x].front() {\n                Some(&v) => v,\n                None => return false,\n            };\n\n            for j in 0..x {\n                if let Some(&front_j) = pos[j].front() {\n                    if front_j < front_x {\n                        return false;\n                    }\n                }\n            }\n\n            pos[x].pop_front();\n        }\n\n        true\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction isTransformable($s, $t) {\n    $pos = array_fill(0, 10, []);\n    $n = strlen($s);\n\n    for ($i = 0; $i < $n; ++$i) {\n        $digit = ord($s[$i]) - ord('0');\n        $pos[$digit][] = $i;\n    }\n\n    $head = array_fill(0, 10, 0);\n\n    for ($i = 0; $i < $n; ++$i) {\n        $x = ord($t[$i]) - ord('0');\n\n        if ($head[$x] >= count($pos[$x])) {\n            return false;\n        }\n\n        $px = $pos[$x][$head[$x]];\n\n        for ($j = 0; $j < $x; ++$j) {\n            if ($head[$j] < count($pos[$j]) && $pos[$j][$head[$j]] < $px) {\n                return false;\n            }\n        }\n\n        ++$head[$x];\n    }\n\n    return true;\n}"
+  },
+  "ruby": {
+   "solution": "def is_transformable(s, t)\n  pos = Array.new(10) { [] }\n  heads = Array.new(10, 0)\n\n  s.each_char.with_index do |c, i|\n    pos[c.ord - 48] << i\n  end\n\n  t.each_char do |c|\n    x = c.ord - 48\n    return false if heads[x] >= pos[x].length\n\n    target_pos = pos[x][heads[x]]\n    j = 0\n    while j < x\n      if heads[j] < pos[j].length && pos[j][heads[j]] < target_pos\n        return false\n      end\n      j += 1\n    end\n\n    heads[x] += 1\n  end\n\n  true\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public boolean isTransformable(String s, String t) {\n        Deque<Integer>[] pos = new Deque[10];\n        Arrays.setAll(pos, k -> new ArrayDeque<>());\n        for (int i = 0; i < s.length(); ++i) {\n            pos[s.charAt(i) - '0'].offer(i);\n        }\n        for (int i = 0; i < t.length(); ++i) {\n            int x = t.charAt(i) - '0';\n            if (pos[x].isEmpty()) {\n                return false;\n            }\n            for (int j = 0; j < x; ++j) {\n                if (!pos[j].isEmpty() && pos[j].peek() < pos[x].peek()) {\n                    return false;\n                }\n            }\n            pos[x].poll();\n        }\n        return true;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    bool isTransformable(string s, string t) {\n        queue<int> pos[10];\n        for (int i = 0; i < s.size(); ++i) {\n            pos[s[i] - '0'].push(i);\n        }\n        for (char& c : t) {\n            int x = c - '0';\n            if (pos[x].empty()) {\n                return false;\n            }\n            for (int j = 0; j < x; ++j) {\n                if (!pos[j].empty() && pos[j].front() < pos[x].front()) {\n                    return false;\n                }\n            }\n            pos[x].pop();\n        }\n        return true;\n    }\n};"
+  },
+  "go": {
+   "solution": "func isTransformable(s string, t string) bool {\n\tpos := [10][]int{}\n\tfor i, c := range s {\n\t\tpos[c-'0'] = append(pos[c-'0'], i)\n\t}\n\tfor _, c := range t {\n\t\tx := int(c - '0')\n\t\tif len(pos[x]) == 0 {\n\t\t\treturn false\n\t\t}\n\t\tfor j := 0; j < x; j++ {\n\t\t\tif len(pos[j]) > 0 && pos[j][0] < pos[x][0] {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t\tpos[x] = pos[x][1:]\n\t}\n\treturn true\n}"
+  },
+  "c": {
+   "solution": "bool isTransformable(char* s, char* t) {\n    int n = (int)strlen(s);\n    int* pos[10];\n    int head[10] = {0};\n    int tail[10] = {0};\n\n    for (int d = 0; d < 10; ++d) {\n        pos[d] = (int*)malloc((size_t)(n > 0 ? n : 1) * sizeof(int));\n    }\n\n    for (int i = 0; i < n; ++i) {\n        int d = s[i] - '0';\n        pos[d][tail[d]++] = i;\n    }\n\n    bool ans = true;\n    for (int i = 0; i < n; ++i) {\n        int x = t[i] - '0';\n        if (head[x] == tail[x]) {\n            ans = false;\n            break;\n        }\n        for (int j = 0; j < x; ++j) {\n            if (head[j] < tail[j] && pos[j][head[j]] < pos[x][head[x]]) {\n                ans = false;\n                break;\n            }\n        }\n        if (!ans) {\n            break;\n        }\n        head[x]++;\n    }\n\n    for (int d = 0; d < 10; ++d) {\n        free(pos[d]);\n    }\n\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "var isTransformable = function(s, t) {\n    const pos = Array.from({ length: 10 }, () => []);\n    const head = new Array(10).fill(0);\n\n    for (let i = 0; i < s.length; i++) {\n        pos[s.charCodeAt(i) - 48].push(i);\n    }\n\n    for (let i = 0; i < t.length; i++) {\n        const x = t.charCodeAt(i) - 48;\n        if (head[x] >= pos[x].length) {\n            return false;\n        }\n        const curIdx = pos[x][head[x]];\n        for (let j = 0; j < x; j++) {\n            if (head[j] < pos[j].length && pos[j][head[j]] < curIdx) {\n                return false;\n            }\n        }\n        head[x]++;\n    }\n\n    return true;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun isTransformable(s: String, t: String): Boolean {\n        val pos = Array(10) { ArrayDeque<Int>() }\n        for (i in s.indices) {\n            pos[s[i] - '0'].addLast(i)\n        }\n        for (c in t) {\n            val x = c - '0'\n            if (pos[x].isEmpty()) return false\n            for (j in 0 until x) {\n                if (pos[j].isNotEmpty() && pos[j].first() < pos[x].first()) return false\n            }\n            pos[x].removeFirst()\n        }\n        return true\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func isTransformable(s: String, t: String) -> Bool {\n        var pos = Array(repeating: [Int](), count: 10)\n        var head = Array(repeating: 0, count: 10)\n        let sChars = Array(s)\n        for i in 0..<sChars.count {\n            pos[Int(sChars[i].asciiValue! - 48)].append(i)\n        }\n        let tChars = Array(t)\n        for c in tChars {\n            let x = Int(c.asciiValue! - 48)\n            if head[x] >= pos[x].count {\n                return false\n            }\n            for j in 0..<x {\n                if head[j] < pos[j].count && pos[j][head[j]] < pos[x][head[x]] {\n                    return false\n                }\n            }\n            head[x] += 1\n        }\n        return true\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "String",
+  "Sorting"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/check-if-string-is-transformable-with-substring-sort-operations",
+ "premium": false,
+ "constraints": [
+  "s.length == t.length",
+  "1 <= s.length <= 10^5",
+  "s and t consist of only digits."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

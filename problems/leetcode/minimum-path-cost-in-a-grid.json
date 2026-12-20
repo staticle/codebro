@@ -1,0 +1,583 @@
+{
+ "id": 2304,
+ "slug": "minimum-path-cost-in-a-grid",
+ "title": "Minimum Path Cost in a Grid",
+ "group": "leetcode",
+ "companies": [
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** `m x n` integer matrix `grid` consisting of ** distinct** integers from `0` to `m * n - 1`. You can move in this matrix from a cell to any other cell in the **next** row. That is, if you are in cell `(x, y)` such that `x < m - 1`, you can move to any of the cells `(x + 1, 0)`, `(x + 1, 1)`, ..., `(x + 1, n - 1)`. ** Note** that it is not possible to move from cells in the last row.\n\nEach possible move has a cost given by a **0-indexed** 2D array `moveCost` of size `(m * n) x n`, where `moveCost[i][j]` is the cost of moving from a cell with value `i` to a cell in column `j` of the next row. The cost of moving from cells in the last row of `grid` can be ignored.\n\nThe cost of a path in `grid` is the **sum** of all values of cells visited plus the ** sum** of costs of all the moves made. Return *the **minimum** cost of a path that starts from any cell in the ** first** row and ends at any cell in the ** last** row.*\n\n![](https://assets.leetcode.com/uploads/2022/04/28/griddrawio-2.png)\n\n**Constraints:**\n\n- `m == grid.length`\n- `n == grid[i].length`\n- `2 <= m, n <= 50`\n- `grid` consists of distinct integers from `0` to `m * n - 1`.\n- `moveCost.length == m * n`\n- `moveCost[i].length == n`\n- `1 <= moveCost[i][j] <= 100`",
+ "examples": [
+  {
+   "input": "grid = [[5,3],[4,0],[2,1]], moveCost = [[9,8],[1,5],[10,12],[18,6],[2,4],[14,3]]",
+   "output": "17",
+   "explanation": "The path with the minimum possible cost is the path 5 -> 0 -> 1. - The sum of the values of cells visited is 5 + 0 + 1 = 6. - The cost of moving from 5 to 0 is 3. - The cost of moving from 0 to 1 is 8. So the total cost of the path is 6 + 3 + 8 = 17."
+  },
+  {
+   "input": "grid = [[5,1,2],[4,0,3]], moveCost = [[12,10,15],[20,23,8],[21,7,1],[8,1,13],[9,10,25],[5,3,2]]",
+   "output": "6",
+   "explanation": "The path with the minimum possible cost is the path 2 -> 3. - The sum of the values of cells visited is 2 + 3 = 5. - The cost of moving from 2 to 3 is 1. So the total cost of this path is 5 + 1 = 6."
+  }
+ ],
+ "functionName": "minPathCost",
+ "params": [
+  {
+   "name": "grid",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "moveCost",
+   "type": "list[list[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "grid": "[[5,3],[4,0],[2,1]]",
+    "moveCost": "[[9,8],[1,5],[10,12],[18,6],[2,4],[14,3]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "grid": "[[5,1,2],[4,0,3]]",
+    "moveCost": "[[12,10,15],[20,23,8],[21,7,1],[8,1,13],[9,10,25],[5,3,2]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "grid": "[[-100]]",
+    "moveCost": "[[100,1]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "grid": "[[-70,-38]]",
+    "moveCost": "[[58,95,4],[1,28,98],[13,23,37],[80,33,46]]"
+   },
+   "expected": "-70"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "grid": "[[100,-100,100]]",
+    "moveCost": "[[100,1,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "grid": "[[-9,85]]",
+    "moveCost": "[[84,13,17],[29,49,77]]"
+   },
+   "expected": "-9"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "grid": "[[70,6,80]]",
+    "moveCost": "[[61,35]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "grid": "[[-100]]",
+    "moveCost": "[[100,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "grid": "[[33]]",
+    "moveCost": "[[69],[61],[97],[45]]"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "grid": "[[-12,-89,-20,-27]]",
+    "moveCost": "[[74,38,73]]"
+   },
+   "expected": "-89"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "grid": "[[100,100,100,100]]",
+    "moveCost": "[[100,1]]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "grid": "[[-84,63,19,-65]]",
+    "moveCost": "[[22,2,7,76],[45,36,4,6]]"
+   },
+   "expected": "-84"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "grid": "[[60,-56,46]]",
+    "moveCost": "[[52,10]]"
+   },
+   "expected": "-56"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "grid": "[[-57]]",
+    "moveCost": "[[64,33]]"
+   },
+   "expected": "-57"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "grid": "[[100,-100,-100,100]]",
+    "moveCost": "[[1,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "grid": "[[-19,-94]]",
+    "moveCost": "[[43,16]]"
+   },
+   "expected": "-94"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "grid": "[[-84,16]]",
+    "moveCost": "[[63,14,86],[41,40,78],[70,51,55]]"
+   },
+   "expected": "-84"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "grid": "[[-94,-56,-25,-1]]",
+    "moveCost": "[[33,21,91,85],[27,55,48,12],[46,66,38,12],[80,13,5,68]]"
+   },
+   "expected": "-94"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "grid": "[[-100,100,-100]]",
+    "moveCost": "[[1,1,100,1]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "grid": "[[-24,8,12]]",
+    "moveCost": "[[25,35,99,78]]"
+   },
+   "expected": "-24"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "grid": "[[100,-100]]",
+    "moveCost": "[[100,100],[100,1],[1,1],[1,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "grid": "[[41]]",
+    "moveCost": "[[1,37],[17,66],[53,21],[69,16]]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "grid": "[[-73]]",
+    "moveCost": "[[55,93,14],[68,37,43]]"
+   },
+   "expected": "-73"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "grid": "[[7,68]]",
+    "moveCost": "[[28,23,40,32],[55,48,57,10]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "grid": "[[-100]]",
+    "moveCost": "[[100],[100],[100],[100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "grid": "[[-98,53,-90,-50]]",
+    "moveCost": "[[45,55,12],[29,67,69]]"
+   },
+   "expected": "-98"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "grid": "[[98,-4,84]]",
+    "moveCost": "[[45],[22],[3]]"
+   },
+   "expected": "-4"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "grid": "[[-25,45,-52,1]]",
+    "moveCost": "[[27,44,40],[41,86,62],[63,98,26],[79,56,22]]"
+   },
+   "expected": "-52"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "grid": "[[-100,100,100]]",
+    "moveCost": "[[1,1,1],[100,1,1],[1,1,100],[100,1,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "grid": "[[78,76]]",
+    "moveCost": "[[17],[40]]"
+   },
+   "expected": "76"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "grid": "[[-10,-91]]",
+    "moveCost": "[[38,5],[55,33]]"
+   },
+   "expected": "-91"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "grid": "[[-100,-100]]",
+    "moveCost": "[[1,1,1]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "grid": "[[86,56]]",
+    "moveCost": "[[63,48,26],[7,87,9],[25,81,48],[44,77,62]]"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "grid": "[[49,-77,1]]",
+    "moveCost": "[[69,97,63],[70,67,53],[30,63,7]]"
+   },
+   "expected": "-77"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "grid": "[[73]]",
+    "moveCost": "[[26,59,85],[53,62,90]]"
+   },
+   "expected": "73"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "grid": "[[-82,-77]]",
+    "moveCost": "[[81],[77],[51]]"
+   },
+   "expected": "-82"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "grid": "[[19,-66,-25,-62]]",
+    "moveCost": "[[31,100,42],[53,4,35]]"
+   },
+   "expected": "-66"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "grid": "[[-30,94,-48]]",
+    "moveCost": "[[30],[22],[47],[79]]"
+   },
+   "expected": "-48"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "grid": "[[56,21,54,-81]]",
+    "moveCost": "[[28,35,23]]"
+   },
+   "expected": "-81"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "grid": "[[-100]]",
+    "moveCost": "[[100,100,1],[1,1,1],[100,100,100],[1,1,100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "grid": "[[-83,24]]",
+    "moveCost": "[[37,85],[1,22],[77,46]]"
+   },
+   "expected": "-83"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "grid": "[[-13,-81,81]]",
+    "moveCost": "[[20,93,14],[67,45,98],[88,73,55],[35,41,85]]"
+   },
+   "expected": "-81"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "grid": "[[-33,74,96,60]]",
+    "moveCost": "[[40,96]]"
+   },
+   "expected": "-33"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "grid": "[[99,-99,68,-77]]",
+    "moveCost": "[[45],[4],[98],[47]]"
+   },
+   "expected": "-99"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "grid": "[[-36,-50,7]]",
+    "moveCost": "[[11,41,79]]"
+   },
+   "expected": "-50"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "grid": "[[-32,94,48]]",
+    "moveCost": "[[52],[12]]"
+   },
+   "expected": "-32"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "grid": "[[-82,-57,-7]]",
+    "moveCost": "[[10,35,77],[69,63,62],[51,19,22]]"
+   },
+   "expected": "-82"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "grid": "[[-26,65,-52]]",
+    "moveCost": "[[17,97,31],[14,68,80]]"
+   },
+   "expected": "-52"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "grid": "[[60,-56,-22,-14]]",
+    "moveCost": "[[64,81],[45,70],[91,22],[20,51]]"
+   },
+   "expected": "-56"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "grid": "[[-15,60,94]]",
+    "moveCost": "[[15,75],[93,77]]"
+   },
+   "expected": "-15"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "grid": "[[-66,-31,-99]]",
+    "moveCost": "[[43,79],[25,38],[79,14],[8,38]]"
+   },
+   "expected": "-99"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "grid": "[[-1,22,-47,-90]]",
+    "moveCost": "[[7],[59]]"
+   },
+   "expected": "-90"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "grid": "[[-7,-80,-76]]",
+    "moveCost": "[[3,66]]"
+   },
+   "expected": "-80"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "grid": "[[2,-2,3,-19]]",
+    "moveCost": "[[73],[71]]"
+   },
+   "expected": "-19"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "grid": "[[-58]]",
+    "moveCost": "[[61,47,7,43],[4,94,2,45],[67,70,95,78],[39,60,55,65]]"
+   },
+   "expected": "-58"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "grid": "[[-100,-100]]",
+    "moveCost": "[[100]]"
+   },
+   "expected": "-100"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "grid": "[[90,48,94,74]]",
+    "moveCost": "[[85,79,77],[46,52,91]]"
+   },
+   "expected": "48"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "grid": "[[15,-23,-21]]",
+    "moveCost": "[[17,59,26,65],[79,70,21,82],[73,1,13,2],[85,32,91,22]]"
+   },
+   "expected": "-23"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "grid": "[[-54,33,64,-95]]",
+    "moveCost": "[[8,11],[28,65],[93,14]]"
+   },
+   "expected": "-95"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "grid": "[[73]]",
+    "moveCost": "[[63,3],[17,65],[17,99]]"
+   },
+   "expected": "73"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "grid": "[[-100,100,-100,100]]",
+    "moveCost": "[[1,1,100],[100,100,1],[100,100,1],[100,100,100]]"
+   },
+   "expected": "-100"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def min_path_cost(self, grid: list[list[int]], moveCost: list[list[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        f = grid[0]\n        for i in range(1, m):\n            g = [inf] * n\n            for j in range(n):\n                for k in range(n):\n                    g[j] = min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j])\n            f = g\n        return min(f)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def min_path_cost(self, grid: list[list[int]], moveCost: list[list[int]]) -> int:\n        m, n = len(grid), len(grid[0])\n        f = grid[0]\n        for i in range(1, m):\n            g = [inf] * n\n            for j in range(n):\n                for k in range(n):\n                    g[j] = min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j])\n            f = g\n        return min(f)"
+  },
+  "php": {
+   "solution": "<?php\nfunction minPathCost($grid, $moveCost) {\n    $m = count($grid);\n    $n = count($grid[0]);\n    $f = $grid[0];\n    $inf = 1 << 30;\n\n    for ($i = 1; $i < $m; ++$i) {\n        $g = array_fill(0, $n, $inf);\n        for ($j = 0; $j < $n; ++$j) {\n            for ($k = 0; $k < $n; ++$k) {\n                $g[$j] = min($g[$j], $f[$k] + $moveCost[$grid[$i - 1][$k]][$j] + $grid[$i][$j]);\n            }\n        }\n        $f = $g;\n    }\n\n    $ans = $inf;\n    foreach ($f as $v) {\n        $ans = min($ans, $v);\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def min_path_cost(grid, moveCost)\n  m = grid.length\n  n = grid[0].length\n  f = grid[0].dup\n  inf = 1 << 30\n\n  (1...m).each do |i|\n    g = Array.new(n, inf)\n    (0...n).each do |j|\n      (0...n).each do |k|\n        cost = f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]\n        g[j] = cost if cost < g[j]\n      end\n    end\n    f = g\n  end\n\n  ans = inf\n  f.each do |v|\n    ans = v if v < ans\n  end\n  ans\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int minPathCost(int[][] grid, int[][] moveCost) {\n        int m = grid.length, n = grid[0].length;\n        int[] f = grid[0];\n        final int inf = 1 << 30;\n        for (int i = 1; i < m; ++i) {\n            int[] g = new int[n];\n            Arrays.fill(g, inf);\n            for (int j = 0; j < n; ++j) {\n                for (int k = 0; k < n; ++k) {\n                    g[j] = Math.min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n                }\n            }\n            f = g;\n        }\n\n        // return Arrays.stream(f).min().getAsInt();\n        int ans = inf;\n        for (int v : f) {\n            ans = Math.min(ans, v);\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minPathCost(vector<vector<int>>& grid, vector<vector<int>>& moveCost) {\n        int m = grid.size(), n = grid[0].size();\n        const int inf = 1 << 30;\n        vector<int> f = grid[0];\n        for (int i = 1; i < m; ++i) {\n            vector<int> g(n, inf);\n            for (int j = 0; j < n; ++j) {\n                for (int k = 0; k < n; ++k) {\n                    g[j] = min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n                }\n            }\n            f = move(g);\n        }\n        return *min_element(f.begin(), f.end());\n    }\n};"
+  },
+  "go": {
+   "solution": "func minPathCost(grid [][]int, moveCost [][]int) int {\n\tm, n := len(grid), len(grid[0])\n\tf := grid[0]\n\tfor i := 1; i < m; i++ {\n\t\tg := make([]int, n)\n\t\tfor j := 0; j < n; j++ {\n\t\t\tg[j] = 1 << 30\n\t\t\tfor k := 0; k < n; k++ {\n\t\t\t\tg[j] = min(g[j], f[k]+moveCost[grid[i-1][k]][j]+grid[i][j])\n\t\t\t}\n\t\t}\n\t\tf = g\n\t}\n\treturn slices.Min(f)\n}"
+  },
+  "javascript": {
+   "solution": "function minPathCost(grid, moveCost) {\n    const m = grid.length;\n    const n = grid[0].length;\n    const f = grid[0];\n    for (let i = 1; i < m; ++i) {\n        const g = Array(n).fill(Infinity);\n        for (let j = 0; j < n; ++j) {\n            for (let k = 0; k < n; ++k) {\n                g[j] = Math.min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n            }\n        }\n        f.splice(0, n, ...g);\n    }\n    return Math.min(...f);\n}"
+  },
+  "c": {
+   "solution": "int minPathCost(int** grid, int gridSize, int* gridColSize, int** moveCost, int moveCostSize, int* moveCostColSize) {\n    int m = gridSize;\n    int n = gridColSize[0];\n    long long* f = (long long*)malloc((size_t)n * sizeof(long long));\n    for (int j = 0; j < n; ++j) {\n        f[j] = grid[0][j];\n    }\n    const long long inf = (long long)1e18;\n    for (int i = 1; i < m; ++i) {\n        long long* g = (long long*)malloc((size_t)n * sizeof(long long));\n        for (int j = 0; j < n; ++j) {\n            g[j] = inf;\n        }\n        for (int j = 0; j < n; ++j) {\n            for (int k = 0; k < n; ++k) {\n                long long cand = f[k] + (long long)moveCost[grid[i - 1][k]][j] + (long long)grid[i][j];\n                if (cand < g[j]) {\n                    g[j] = cand;\n                }\n            }\n        }\n        free(f);\n        f = g;\n    }\n    long long ans = f[0];\n    for (int j = 1; j < n; ++j) {\n        if (f[j] < ans) {\n            ans = f[j];\n        }\n    }\n    free(f);\n    return (int)ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minPathCost(grid: List<List<Int>>, moveCost: List<List<Int>>): Int {\n        val m = grid.size\n        val n = grid[0].size\n        var f = grid[0].toIntArray()\n        val inf = Int.MAX_VALUE\n        for (i in 1 until m) {\n            val g = IntArray(n) { inf }\n            for (j in 0 until n) {\n                for (k in 0 until n) {\n                    g[j] = minOf(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j])\n                }\n            }\n            f = g\n        }\n        return f.minOf { it }\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minPathCost(_ grid: [[Int]], _ moveCost: [[Int]]) -> Int {\n        let m = grid.count, n = grid[0].count\n        var f = grid[0]\n        let inf = Int.max / 2\n        for i in 1..<m {\n            var g = [Int](repeating: inf, count: n)\n            for j in 0..<n {\n                for k in 0..<n {\n                    g[j] = min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j])\n                }\n            }\n            f = g\n        }\n        return f.min()!\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function minPathCost(grid: number[][], moveCost: number[][]): number {\n    const m = grid.length;\n    const n = grid[0].length;\n    const f = grid[0];\n    for (let i = 1; i < m; ++i) {\n        const g: number[] = Array(n).fill(Infinity);\n        for (let j = 0; j < n; ++j) {\n            for (let k = 0; k < n; ++k) {\n                g[j] = Math.min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n            }\n        }\n        f.splice(0, n, ...g);\n    }\n    return Math.min(...f);\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Dynamic Programming",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-path-cost-in-a-grid",
+ "premium": false,
+ "constraints": [
+  "m == grid.length",
+  "n == grid[i].length",
+  "2 <= m, n <= 50",
+  "grid consists of distinct integers from 0 to m * n - 1.",
+  "moveCost.length == m * n",
+  "moveCost[i].length == n",
+  "1 <= moveCost[i][j] <= 100"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "id": 1028,
+ "slug": "recover-a-tree-from-preorder-traversal",
+ "title": "Recover a Tree From Preorder Traversal",
+ "group": "leetcode",
+ "companies": [
+  "Grammarly",
+  "Amazon",
+  "Google",
+  "Microsoft",
+  "Meta",
+  "Bloomberg"
+ ],
+ "difficulty": "Hard",
+ "description": "We run a preorder depth-first search (DFS) on the `root` of a binary tree.\n\nAt each node in this traversal, we output `D` dashes (where `D` is the depth of this node), then we output the value of this node. If the depth of a node is `D`, the depth of its immediate child is `D + 1`. The depth of the `root` node is `0`.\n\nIf a node has only one child, that child is guaranteed to be **the left child**.\n\nGiven the output `traversal` of this traversal, recover the tree and return *its* `root`.\n\n![](https://assets.leetcode.com/uploads/2024/09/10/recover_tree_ex1.png) ![](https://assets.leetcode.com/uploads/2024/09/10/recover_tree_ex2.png) ![](https://assets.leetcode.com/uploads/2024/09/10/recover_tree_ex3.png)\n\n**Constraints:**\n\n- The number of nodes in the original tree is in the range `[1, 1000]`.\n- `1 <= Node.val <= 10^9`",
+ "examples": [
+  {
+   "input": "traversal = \"1-2--3--4-5--6--7\"",
+   "output": "[1,2,5,3,4,6,7]"
+  },
+  {
+   "input": "traversal = \"1-2--3---4-5--6---7\"",
+   "output": "[1,2,5,3,null,6,null,4,null,7]"
+  },
+  {
+   "input": "traversal = \"1-401--349---90--88\"",
+   "output": "[1,401,null,349,88,90]"
+  }
+ ],
+ "functionName": "recoverFromPreorder",
+ "params": [
+  {
+   "name": "traversal",
+   "type": "str"
+  }
+ ],
+ "returns": "TreeNode",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "traversal": "\"1-2--3--4-5--6--7\""
+   },
+   "expected": "[1,2,5,3,4,6,7]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "traversal": "\"1-2--3---4-5--6---7\""
+   },
+   "expected": "[1,2,5,3,null,6,null,4,null,7]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "traversal": "\"1-401--349---90--88\""
+   },
+   "expected": "[1,401,null,349,88,90]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    public TreeNode recoverFromPreorder(String traversal) {\n        Stack<TreeNode> stack = new Stack<>();\n        int i = 0;\n\n        while (i < traversal.length()) {\n            int depth = 0;\n            while (i < traversal.length() && traversal.charAt(i) == '-') {\n                depth++;\n                i++;\n            }\n\n            int num = 0;\n            while (i < traversal.length() && Character.isDigit(traversal.charAt(i))) {\n                num = num * 10 + (traversal.charAt(i) - '0');\n                i++;\n            }\n\n            // Create the new node\n            TreeNode newNode = new TreeNode(num);\n\n            while (stack.size() > depth) {\n                stack.pop();\n            }\n            if (!stack.isEmpty()) {\n                if (stack.peek().left == null) {\n                    stack.peek().left = newNode;\n                } else {\n                    stack.peek().right = newNode;\n                }\n            }\n\n            stack.push(newNode);\n        }\n        return stack.isEmpty() ? null : stack.get(0);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    TreeNode* recoverFromPreorder(string S) {\n        stack<TreeNode*> st;\n        int depth = 0;\n        int num = 0;\n        for (int i = 0; i < S.length(); ++i) {\n            if (S[i] == '-') {\n                depth++;\n            } else {\n                num = 10 * num + S[i] - '0';\n            }\n            if (i + 1 >= S.length() || (isdigit(S[i]) && S[i + 1] == '-')) {\n                TreeNode* newNode = new TreeNode(num);\n                while (st.size() > depth) {\n                    st.pop();\n                }\n                if (!st.empty()) {\n                    if (st.top()->left == nullptr) {\n                        st.top()->left = newNode;\n                    } else {\n                        st.top()->right = newNode;\n                    }\n                }\n                st.push(newNode);\n                depth = 0;\n                num = 0;\n            }\n        }\n        TreeNode* res;\n        while (!st.empty()) {\n            res = st.top();\n            st.pop();\n        }\n        return res;\n    }\n};"
+  },
+  "rust": {
+   "solution": "\nimpl Solution {\n    pub fn recover_from_preorder(traversal: String) -> Option<Rc<RefCell<TreeNode>>> {\n        let bytes = traversal.as_bytes();\n        let mut stack: Vec<Rc<RefCell<TreeNode>>> = Vec::new();\n        let mut i = 0usize;\n\n        while i < bytes.len() {\n            let mut depth = 0usize;\n            while i < bytes.len() && bytes[i] == b'-' {\n                depth += 1;\n                i += 1;\n            }\n\n            let mut num: i32 = 0;\n            while i < bytes.len() && bytes[i].is_ascii_digit() {\n                num = num * 10 + (bytes[i] - b'0') as i32;\n                i += 1;\n            }\n\n            let new_node = Rc::new(RefCell::new(TreeNode::new(num)));\n\n            while stack.len() > depth {\n                stack.pop();\n            }\n\n            if let Some(parent) = stack.last() {\n                let mut parent_ref = parent.borrow_mut();\n                if parent_ref.left.is_none() {\n                    parent_ref.left = Some(Rc::clone(&new_node));\n                } else {\n                    parent_ref.right = Some(Rc::clone(&new_node));\n                }\n            }\n\n            stack.push(new_node);\n        }\n\n        stack.first().cloned()\n    }\n}"
+  },
+  "go": {
+   "solution": "func recoverFromPreorder(traversal string) *TreeNode {\n\tstack := []*TreeNode{}\n\ti := 0\n\tn := len(traversal)\n\n\tfor i < n {\n\t\tdepth := 0\n\t\tfor i < n && traversal[i] == '-' {\n\t\t\tdepth++\n\t\t\ti++\n\t\t}\n\n\t\tnum := 0\n\t\tfor i < n && traversal[i] >= '0' && traversal[i] <= '9' {\n\t\t\tnum = num*10 + int(traversal[i]-'0')\n\t\t\ti++\n\t\t}\n\n\t\tnewNode := &TreeNode{Val: num}\n\n\t\tfor len(stack) > depth {\n\t\t\tstack = stack[:len(stack)-1]\n\t\t}\n\n\t\tif len(stack) > 0 {\n\t\t\tparent := stack[len(stack)-1]\n\t\t\tif parent.Left == nil {\n\t\t\t\tparent.Left = newNode\n\t\t\t} else {\n\t\t\t\tparent.Right = newNode\n\t\t\t}\n\t\t}\n\n\t\tstack = append(stack, newNode)\n\t}\n\n\tif len(stack) > 0 {\n\t\treturn stack[0]\n\t}\n\treturn nil\n}"
+  },
+  "c": {
+   "solution": "struct TreeNode* recoverFromPreorder(char* traversal) {\n    if (!traversal || !*traversal) {\n        return NULL;\n    }\n\n    int len = (int)strlen(traversal);\n    struct TreeNode** stack = (struct TreeNode**)malloc((size_t)(len + 1) * sizeof(struct TreeNode*));\n    if (!stack) {\n        return NULL;\n    }\n\n    int top = 0;\n    int i = 0;\n\n    while (i < len) {\n        int depth = 0;\n        while (i < len && traversal[i] == '-') {\n            depth++;\n            i++;\n        }\n\n        long long num = 0;\n        while (i < len && traversal[i] >= '0' && traversal[i] <= '9') {\n            num = num * 10 + (traversal[i] - '0');\n            i++;\n        }\n\n        struct TreeNode* newNode = (struct TreeNode*)malloc(sizeof(struct TreeNode));\n        newNode->val = (int)num;\n        newNode->left = NULL;\n        newNode->right = NULL;\n\n        while (top > depth) {\n            top--;\n        }\n\n        if (top > 0) {\n            if (stack[top - 1]->left == NULL) {\n                stack[top - 1]->left = newNode;\n            } else {\n                stack[top - 1]->right = newNode;\n            }\n        }\n\n        stack[top++] = newNode;\n    }\n\n    struct TreeNode* root = (top > 0) ? stack[0] : NULL;\n    free(stack);\n    return root;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun recoverFromPreorder(traversal: String): TreeNode? {\n        val stack = ArrayList<TreeNode>()\n        var i = 0\n        val n = traversal.length\n\n        while (i < n) {\n            var depth = 0\n            while (i < n && traversal[i] == '-') {\n                depth++\n                i++\n            }\n\n            var num = 0\n            while (i < n && traversal[i] in '0'..'9') {\n                num = num * 10 + (traversal[i] - '0')\n                i++\n            }\n\n            val newNode = TreeNode(num)\n\n            while (stack.size > depth) {\n                stack.removeAt(stack.size - 1)\n            }\n\n            if (stack.isNotEmpty()) {\n                val parent = stack[stack.size - 1]\n                if (parent.left == null) {\n                    parent.left = newNode\n                } else {\n                    parent.right = newNode\n                }\n            }\n\n            stack.add(newNode)\n        }\n\n        return if (stack.isNotEmpty()) stack[0] else null\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "String",
+  "Binary Tree"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/recover-a-tree-from-preorder-traversal",
+ "premium": false,
+ "constraints": [
+  "The number of nodes in the original tree is in the range [1, 1000].",
+  "1 <= Node.val <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

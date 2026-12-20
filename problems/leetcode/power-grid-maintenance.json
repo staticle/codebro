@@ -1,0 +1,1903 @@
+{
+ "id": 3607,
+ "slug": "power-grid-maintenance",
+ "title": "Power Grid Maintenance",
+ "group": "leetcode",
+ "companies": [
+  "Cisco",
+  "Salesforce",
+  "Zeta",
+  "Microsoft",
+  "Meta",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given an integer `c` representing `c` power stations, each with a unique identifier `id` from 1 to `c` (1‑based indexing).\n\nThese stations are interconnected via `n` **bidirectional** cables, represented by a 2D array `connections`, where each element `connections[i] = [u_i, v_i]` indicates a connection between station `u_i` and station `v_i`. Stations that are directly or indirectly connected form a ** power grid**.\n\nInitially, **all** stations are online (operational).\n\nYou are also given a 2D array `queries`, where each query is one of the following *two* types:\n\n- `[1, x]`: A maintenance check is requested for station `x`. If station `x` is online, it resolves the check by itself. If station `x` is offline, the check is resolved by the operational station with the smallest `id` in the same **power grid** as `x`. If ** no** ** operational** station *exists* in that grid, return -1.\n- `[2, x]`: Station `x` goes offline (i.e., it becomes non-operational).\n\nReturn an array of integers representing the results of each query of type `[1, x]` in the **order** they appear.\n\n**Note:** The power grid preserves its structure; an offline (non‑operational) node remains part of its grid and taking it offline does not alter connectivity.\n\n**Constraints:**\n\n- `1 <= c <= 10^5`\n- `0 <= n == connections.length <= min(10^5, c * (c - 1) / 2)`\n- `connections[i].length == 2`\n- `1 <= u_i, v_i <= c`\n- `u_i != v_i`\n- `1 <= queries.length <= 2 * 10^5`\n- `queries[i].length == 2`\n- `queries[i][0]` is either 1 or 2.\n- `1 <= queries[i][1] <= c`",
+ "examples": [
+  {
+   "input": "c = 5, connections = [[1,2],[2,3],[3,4],[4,5]], queries = [[1,3],[2,1],[1,1],[2,2],[1,2]]",
+   "output": "[3,2,3]",
+   "explanation": "Initially, all stations {1, 2, 3, 4, 5} are online and form a single power grid. Query [1,3]: Station 3 is online, so the maintenance check is resolved by station 3. Query [2,1]: Station 1 goes offline. The remaining online stations are {2, 3, 4, 5}. Query [1,1]: Station 1 is offline, so the check is resolved by the operational station with the smallest id among {2, 3, 4, 5}, which is station 2. Query [2,2]: Station 2 goes offline. The remaining online stations are {3, 4, 5}. Query [1,2]: Station 2 is offline, so the check is resolved by the operational station with the smallest id among {3, 4, 5}, which is station 3."
+  },
+  {
+   "input": "c = 3, connections = [], queries = [[1,1],[2,1],[1,1]]",
+   "output": "[1,-1]",
+   "explanation": "There are no connections, so each station is its own isolated grid. Query [1,1]: Station 1 is online in its isolated grid, so the maintenance check is resolved by station 1. Query [2,1]: Station 1 goes offline. Query [1,1]: Station 1 is offline and there are no other stations in its grid, so the result is -1."
+  }
+ ],
+ "functionName": "processQueries",
+ "params": [
+  {
+   "name": "c",
+   "type": "int"
+  },
+  {
+   "name": "connections",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "c": "5",
+    "connections": "[[1,2],[2,3],[3,4],[4,5]]",
+    "queries": "[[1,3],[2,1],[1,1],[2,2],[1,2]]"
+   },
+   "expected": "[3, 2, 3]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1]]",
+    "queries": "[[100,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "c": "50",
+    "connections": "[[42,26],[34,23],[50,31]]",
+    "queries": "[[13,14],[44,20],[35,33],[39,22]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "c": "100",
+    "connections": "[[53,18],[86,27]]",
+    "queries": "[[68,82],[88,25],[67,8],[74,68]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "c": "6",
+    "connections": "[[3,5],[4,3]]",
+    "queries": "[[2,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "c": "16",
+    "connections": "[[16,12]]",
+    "queries": "[[1,8],[10,9],[5,8],[11,5]]"
+   },
+   "expected": "[8]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "c": "48",
+    "connections": "[[24,36],[15,16],[4,16]]",
+    "queries": "[[30,26],[14,48],[3,26],[18,13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "c": "78",
+    "connections": "[[48,46]]",
+    "queries": "[[20,75]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[100,1],[1,100],[1,2]]",
+    "queries": "[[1,100],[1,100],[100,1],[1,100]]"
+   },
+   "expected": "[100, 100, 100]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "c": "89",
+    "connections": "[[86,11]]",
+    "queries": "[[30,68]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "c": "80",
+    "connections": "[[37,38],[46,18],[79,37],[8,50]]",
+    "queries": "[[55,35],[33,45]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "c": "64",
+    "connections": "[[63,49],[29,42],[33,21],[47,46]]",
+    "queries": "[[33,4],[17,61],[38,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "c": "32",
+    "connections": "[[27,28]]",
+    "queries": "[[6,11],[30,11],[6,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "c": "20",
+    "connections": "[[20,7]]",
+    "queries": "[[8,4],[6,11],[8,14]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "c": "23",
+    "connections": "[[21,5],[21,9]]",
+    "queries": "[[14,17],[20,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2]]",
+    "queries": "[[1,2],[1,2],[1,2],[1,2]]"
+   },
+   "expected": "[2, 2, 2, 2]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "c": "39",
+    "connections": "[[3,21],[6,21],[37,38],[12,5]]",
+    "queries": "[[21,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "c": "55",
+    "connections": "[[48,42],[5,44],[17,46],[10,49]]",
+    "queries": "[[35,6],[19,45]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "c": "81",
+    "connections": "[[12,81],[68,55],[38,14],[36,12]]",
+    "queries": "[[64,9],[62,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2],[1,2],[2,1],[1,2]]",
+    "queries": "[[2,1],[2,1],[1,2],[1,2]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "c": "34",
+    "connections": "[[15,30]]",
+    "queries": "[[21,27],[10,32],[31,6],[1,15]]"
+   },
+   "expected": "[15]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "c": "54",
+    "connections": "[[34,51]]",
+    "queries": "[[36,15],[51,52],[43,9],[30,12]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[1,100],[1,100],[100,1]]",
+    "queries": "[[100,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "c": "6",
+    "connections": "[[2,5],[2,5],[3,5],[2,5]]",
+    "queries": "[[4,2],[2,4],[5,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "c": "39",
+    "connections": "[[23,12]]",
+    "queries": "[[27,15],[12,34],[6,36],[6,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "c": "24",
+    "connections": "[[11,15]]",
+    "queries": "[[15,21],[1,17]]"
+   },
+   "expected": "[17]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "c": "17",
+    "connections": "[[12,5],[13,7],[6,4],[14,9]]",
+    "queries": "[[13,12],[10,12],[5,16],[2,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "c": "54",
+    "connections": "[[6,23],[34,36],[46,47]]",
+    "queries": "[[4,44],[10,42]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "c": "59",
+    "connections": "[[9,19],[44,27],[5,27]]",
+    "queries": "[[56,19],[23,22]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2],[1,2],[1,2],[1,2]]",
+    "queries": "[[1,2],[1,2],[1,2],[1,2]]"
+   },
+   "expected": "[2, 2, 2, 2]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "c": "5",
+    "connections": "[[3,4],[3,5],[1,2],[4,1]]",
+    "queries": "[[1,2],[1,2],[3,2],[3,4]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "c": "56",
+    "connections": "[[24,33]]",
+    "queries": "[[41,8],[18,4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "c": "28",
+    "connections": "[[24,20],[4,21],[1,21],[28,11]]",
+    "queries": "[[3,19],[14,24],[17,3],[19,18]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "c": "15",
+    "connections": "[[14,5],[3,1],[11,3],[4,3]]",
+    "queries": "[[11,14],[13,10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "c": "9",
+    "connections": "[[6,8]]",
+    "queries": "[[6,9],[6,1],[7,1],[1,2]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "c": "31",
+    "connections": "[[7,3],[14,31],[2,3]]",
+    "queries": "[[5,9],[1,9],[19,31]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2],[1,2],[1,2],[1,2]]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "c": "12",
+    "connections": "[[10,4],[2,12]]",
+    "queries": "[[11,6],[12,5]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "c": "74",
+    "connections": "[[38,25],[34,63]]",
+    "queries": "[[10,6],[1,44],[2,21]]"
+   },
+   "expected": "[44]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "c": "94",
+    "connections": "[[4,1],[9,46],[4,79]]",
+    "queries": "[[80,47],[15,18]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "c": "45",
+    "connections": "[[26,3],[29,24]]",
+    "queries": "[[40,15],[32,25]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2],[1,2],[1,2]]",
+    "queries": "[[1,2],[1,2]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "c": "82",
+    "connections": "[[52,11],[66,44]]",
+    "queries": "[[25,30],[71,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1]]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "c": "76",
+    "connections": "[[14,21],[33,25],[39,65]]",
+    "queries": "[[32,76],[19,9],[39,8],[41,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "c": "69",
+    "connections": "[[57,37],[20,67],[5,55],[3,51]]",
+    "queries": "[[62,49],[37,32],[63,41],[45,36]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "c": "58",
+    "connections": "[[47,56],[42,54],[5,45]]",
+    "queries": "[[19,36],[58,33],[32,33],[4,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "c": "2",
+    "connections": "[[2,1],[1,2],[2,1]]",
+    "queries": "[[2,1],[2,1],[1,2],[2,1]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "c": "34",
+    "connections": "[[3,16]]",
+    "queries": "[[2,6],[2,33],[14,18],[28,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "c": "25",
+    "connections": "[[22,14],[12,7],[11,18],[22,11]]",
+    "queries": "[[13,14],[23,9],[14,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "c": "18",
+    "connections": "[[2,10]]",
+    "queries": "[[4,1],[16,15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "c": "8",
+    "connections": "[[6,3],[1,4],[2,4],[8,4]]",
+    "queries": "[[7,2]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "c": "65",
+    "connections": "[[34,43],[36,64],[35,45],[54,9]]",
+    "queries": "[[28,27]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "c": "27",
+    "connections": "[[6,24]]",
+    "queries": "[[6,12],[6,26],[14,24],[11,7]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "c": "92",
+    "connections": "[[7,48],[20,11],[68,16]]",
+    "queries": "[[84,85]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "c": "4",
+    "connections": "[[1,3],[2,1],[3,4],[4,2]]",
+    "queries": "[[2,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "c": "100",
+    "connections": "[[1,100]]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "c": "19",
+    "connections": "[[7,1],[11,5]]",
+    "queries": "[[16,14],[6,17],[2,7],[9,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "c": "27",
+    "connections": "[[5,15]]",
+    "queries": "[[26,4],[12,2],[11,23],[21,6]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "c": "88",
+    "connections": "[[3,21],[10,5],[46,42]]",
+    "queries": "[[39,15],[3,66],[78,56],[58,20]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "c": "52",
+    "connections": "[[22,37],[50,51]]",
+    "queries": "[[27,47]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "c": "11",
+    "connections": "[[3,9],[2,9]]",
+    "queries": "[[1,3],[3,11]]"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "c": "81",
+    "connections": "[[11,12]]",
+    "queries": "[[34,70],[33,75]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[100,1],[1,2],[100,1]]",
+    "queries": "[[1,2],[1,100],[100,1],[1,2]]"
+   },
+   "expected": "[2, 100, 2]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "c": "47",
+    "connections": "[[47,45]]",
+    "queries": "[[30,43],[40,43],[14,1],[22,13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "c": "50",
+    "connections": "[[15,1],[35,45],[22,11]]",
+    "queries": "[[47,12]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "c": "67",
+    "connections": "[[42,8],[9,5],[12,40]]",
+    "queries": "[[40,44],[5,62]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "c": "7",
+    "connections": "[[1,4],[7,5],[7,6],[6,5]]",
+    "queries": "[[7,1],[4,5]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "c": "69",
+    "connections": "[[66,20]]",
+    "queries": "[[68,30],[34,44]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "c": "24",
+    "connections": "[[5,18],[20,24],[13,16]]",
+    "queries": "[[23,15],[2,7],[13,1],[20,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[100,1],[100,1],[100,1]]",
+    "queries": "[[1,100]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "c": "57",
+    "connections": "[[12,56],[50,2]]",
+    "queries": "[[35,21],[36,20]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "c": "40",
+    "connections": "[[6,21],[29,13],[21,32],[40,5]]",
+    "queries": "[[2,30],[17,38]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "c": "89",
+    "connections": "[[44,19],[35,88],[75,37],[82,8]]",
+    "queries": "[[55,88],[16,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "c": "24",
+    "connections": "[[15,22],[3,1],[9,23]]",
+    "queries": "[[23,20]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "c": "39",
+    "connections": "[[21,8],[10,20],[35,11],[14,13]]",
+    "queries": "[[24,11],[21,16],[21,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "c": "41",
+    "connections": "[[10,39],[24,25]]",
+    "queries": "[[13,40],[37,4],[25,16]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "c": "100",
+    "connections": "[[1,100]]",
+    "queries": "[[100,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "c": "41",
+    "connections": "[[4,21]]",
+    "queries": "[[14,7],[22,39],[13,18]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "c": "97",
+    "connections": "[[24,8],[9,1],[61,62],[69,60]]",
+    "queries": "[[64,48],[27,55],[24,85]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "c": "44",
+    "connections": "[[26,16],[5,42],[33,10],[36,42]]",
+    "queries": "[[10,40],[26,40],[37,17],[24,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "c": "14",
+    "connections": "[[2,7]]",
+    "queries": "[[14,3],[1,13],[12,1],[5,10]]"
+   },
+   "expected": "[13]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "c": "58",
+    "connections": "[[10,1],[55,20],[19,11],[2,52]]",
+    "queries": "[[32,24],[40,20],[29,48],[46,4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "c": "72",
+    "connections": "[[34,5],[69,21]]",
+    "queries": "[[9,34]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[1,100],[100,1],[100,1]]",
+    "queries": "[[1,2],[100,1],[100,1],[1,2]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "c": "54",
+    "connections": "[[13,14]]",
+    "queries": "[[16,54],[7,10],[53,5]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "c": "96",
+    "connections": "[[40,60],[43,36],[90,58]]",
+    "queries": "[[78,76]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "c": "47",
+    "connections": "[[30,7],[7,43]]",
+    "queries": "[[43,13],[44,29],[44,33]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "c": "30",
+    "connections": "[[16,29],[3,30],[9,20]]",
+    "queries": "[[11,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "c": "95",
+    "connections": "[[55,16],[2,60],[60,81]]",
+    "queries": "[[45,38],[33,69],[75,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "c": "50",
+    "connections": "[[49,32],[42,4],[19,36],[38,1]]",
+    "queries": "[[21,40],[8,9],[13,27],[49,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "c": "100",
+    "connections": "[[1,2]]",
+    "queries": "[[100,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "c": "11",
+    "connections": "[[6,9],[1,5],[8,6],[1,7]]",
+    "queries": "[[5,6],[11,4],[6,10],[1,4]]"
+   },
+   "expected": "[-1]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "c": "62",
+    "connections": "[[2,54],[42,38],[43,44]]",
+    "queries": "[[25,48],[27,58],[60,35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "c": "77",
+    "connections": "[[26,11],[32,38],[27,10]]",
+    "queries": "[[77,35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "c": "67",
+    "connections": "[[65,52],[53,18],[41,44],[13,29]]",
+    "queries": "[[20,58]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "c": "39",
+    "connections": "[[1,6]]",
+    "queries": "[[14,31],[20,34],[23,30],[30,14]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "c": "43",
+    "connections": "[[21,19],[6,5]]",
+    "queries": "[[42,10],[6,37]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "c": "60",
+    "connections": "[[14,51]]",
+    "queries": "[[54,40],[26,43],[48,49],[19,58]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "c": "82",
+    "connections": "[[46,70],[1,34],[45,24],[74,8]]",
+    "queries": "[[28,80],[23,43],[69,14]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "c": "54",
+    "connections": "[[32,5]]",
+    "queries": "[[18,22],[44,25],[50,49]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "c": "77",
+    "connections": "[[77,16],[69,17]]",
+    "queries": "[[60,53],[15,62]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "c": "88",
+    "connections": "[[52,3],[54,55],[1,50]]",
+    "queries": "[[6,10],[27,81],[4,6]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "c": "81",
+    "connections": "[[72,57],[79,80]]",
+    "queries": "[[24,17],[38,18],[62,32]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "c": "100",
+    "connections": "[[1,2],[100,1],[1,100],[100,1]]",
+    "queries": "[[100,1],[100,1],[1,100],[1,100]]"
+   },
+   "expected": "[100, 100]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "c": "39",
+    "connections": "[[5,2],[20,39]]",
+    "queries": "[[23,24],[24,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "c": "46",
+    "connections": "[[30,4]]",
+    "queries": "[[44,2],[4,1],[6,36]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "c": "82",
+    "connections": "[[16,45],[33,75],[21,29],[48,12]]",
+    "queries": "[[7,20],[34,29],[60,6]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "c": "51",
+    "connections": "[[28,10],[29,4],[39,1],[5,8]]",
+    "queries": "[[9,19],[9,46],[51,48],[24,35]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "c": "2",
+    "connections": "[[2,1]]",
+    "queries": "[[1,2],[1,2]]"
+   },
+   "expected": "[2, 2]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "c": "93",
+    "connections": "[[1,66]]",
+    "queries": "[[2,21],[91,8],[39,55],[11,88]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "c": "100",
+    "connections": "[[1,100]]",
+    "queries": "[[1,100]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "c": "13",
+    "connections": "[[1,12],[6,4],[10,12]]",
+    "queries": "[[2,3],[13,8]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "c": "30",
+    "connections": "[[22,3]]",
+    "queries": "[[22,4],[5,16]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "c": "75",
+    "connections": "[[34,72],[64,58],[13,41]]",
+    "queries": "[[48,5],[32,35],[70,65],[53,67]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "c": "90",
+    "connections": "[[82,38]]",
+    "queries": "[[68,85],[82,79],[70,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "c": "39",
+    "connections": "[[38,12],[2,34],[23,16],[7,39]]",
+    "queries": "[[32,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "c": "35",
+    "connections": "[[18,25],[28,4],[11,14],[10,1]]",
+    "queries": "[[34,17],[24,6],[14,30],[32,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "c": "5",
+    "connections": "[[3,4],[1,2],[1,2]]",
+    "queries": "[[5,2],[4,2],[4,2]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "c": "96",
+    "connections": "[[52,18]]",
+    "queries": "[[90,40]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "c": "36",
+    "connections": "[[12,11],[10,6],[25,23],[30,5]]",
+    "queries": "[[3,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "c": "49",
+    "connections": "[[18,29],[26,34],[37,25]]",
+    "queries": "[[13,33],[15,48]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "c": "46",
+    "connections": "[[25,18],[46,7],[5,16],[21,25]]",
+    "queries": "[[15,31],[45,16],[40,42]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "c": "18",
+    "connections": "[[12,15],[5,7]]",
+    "queries": "[[1,11],[7,18],[3,4]]"
+   },
+   "expected": "[11]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[1,100],[1,2],[100,1]]",
+    "queries": "[[1,100],[1,2],[100,1],[1,100]]"
+   },
+   "expected": "[100, 2, 100]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "c": "86",
+    "connections": "[[41,27]]",
+    "queries": "[[85,18],[3,83]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "c": "90",
+    "connections": "[[43,5],[35,54]]",
+    "queries": "[[87,48],[15,38],[18,12],[88,64]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "c": "40",
+    "connections": "[[4,6]]",
+    "queries": "[[20,40]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "c": "24",
+    "connections": "[[17,1],[23,22]]",
+    "queries": "[[17,1],[17,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "c": "69",
+    "connections": "[[56,3]]",
+    "queries": "[[12,68],[15,54],[1,23]]"
+   },
+   "expected": "[23]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "c": "36",
+    "connections": "[[19,29],[23,27]]",
+    "queries": "[[23,30],[33,4],[33,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "c": "2",
+    "connections": "[[1,2]]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "c": "25",
+    "connections": "[[4,5],[12,22],[7,3]]",
+    "queries": "[[8,15],[4,5]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "c": "63",
+    "connections": "[[14,49],[46,7]]",
+    "queries": "[[36,5],[52,63]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "c": "12",
+    "connections": "[[1,7],[1,9],[9,4]]",
+    "queries": "[[1,8],[3,4],[11,4]]"
+   },
+   "expected": "[8]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "c": "62",
+    "connections": "[[58,60],[53,60],[24,15]]",
+    "queries": "[[46,19],[28,3],[58,2],[62,15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "c": "80",
+    "connections": "[[56,72]]",
+    "queries": "[[74,38]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "c": "86",
+    "connections": "[[68,25],[76,65],[70,27],[69,12]]",
+    "queries": "[[73,25],[18,55],[79,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1],[100,1],[1,2],[100,1]]",
+    "queries": "[[100,1],[100,1],[100,1],[1,100]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "c": "35",
+    "connections": "[[9,32],[19,31],[8,29],[15,9]]",
+    "queries": "[[25,26],[15,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "c": "20",
+    "connections": "[[20,4],[1,13]]",
+    "queries": "[[16,13]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "c": "83",
+    "connections": "[[69,83],[70,29],[53,19],[48,72]]",
+    "queries": "[[11,7]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "c": "70",
+    "connections": "[[19,53]]",
+    "queries": "[[68,16],[62,63],[8,26],[70,60]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "c": "29",
+    "connections": "[[28,1],[27,17],[22,16],[16,21]]",
+    "queries": "[[9,8],[5,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "c": "24",
+    "connections": "[[22,2],[22,16],[16,15]]",
+    "queries": "[[20,13],[12,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "c": "100",
+    "connections": "[[100,1]]",
+    "queries": "[[1,2],[100,1],[100,1],[1,100]]"
+   },
+   "expected": "[2, 100]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "c": "31",
+    "connections": "[[26,23],[8,10],[1,20]]",
+    "queries": "[[21,29],[19,2],[19,2],[31,25]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "c": "50",
+    "connections": "[[9,44],[28,29],[40,19],[38,39]]",
+    "queries": "[[5,49],[48,5],[20,48]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "c": "35",
+    "connections": "[[31,3],[28,18]]",
+    "queries": "[[21,24],[27,4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "c": "16",
+    "connections": "[[10,5],[7,8],[4,6],[1,5]]",
+    "queries": "[[15,7],[11,5],[5,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "c": "74",
+    "connections": "[[30,16],[35,59],[52,8],[12,53]]",
+    "queries": "[[23,8],[12,70],[41,46]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "c": "46",
+    "connections": "[[33,15],[38,21],[29,33],[12,25]]",
+    "queries": "[[8,26],[3,18],[43,37],[17,30]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "c": "68",
+    "connections": "[[23,25],[45,46],[44,59]]",
+    "queries": "[[35,32],[24,15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "c": "48",
+    "connections": "[[14,19],[12,24],[48,36],[39,16]]",
+    "queries": "[[7,33],[29,34],[5,26],[36,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "c": "47",
+    "connections": "[[1,24]]",
+    "queries": "[[20,44],[30,15]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "c": "76",
+    "connections": "[[30,8],[43,44],[46,68]]",
+    "queries": "[[1,68],[36,15],[44,61],[68,13]]"
+   },
+   "expected": "[68]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "c": "16",
+    "connections": "[[2,8],[2,3]]",
+    "queries": "[[9,11],[10,14],[11,2]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "c": "56",
+    "connections": "[[12,22],[49,42],[5,8]]",
+    "queries": "[[3,32],[11,2],[3,4]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "c": "100",
+    "connections": "[[1,100],[100,1],[1,100],[100,1]]",
+    "queries": "[[100,1],[1,2],[100,1],[100,1]]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "c": "79",
+    "connections": "[[58,17],[78,58],[59,74]]",
+    "queries": "[[58,73],[54,47]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "c": "9",
+    "connections": "[[1,8],[5,2],[1,2]]",
+    "queries": "[[8,6],[2,6],[8,6],[1,3]]"
+   },
+   "expected": "[3]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "c": "53",
+    "connections": "[[47,50],[14,35],[26,16],[14,39]]",
+    "queries": "[[31,25],[8,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "c": "23",
+    "connections": "[[15,23]]",
+    "queries": "[[20,19],[16,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "c": "84",
+    "connections": "[[83,16],[49,51],[63,78],[69,63]]",
+    "queries": "[[49,46],[11,60]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "c": "56",
+    "connections": "[[20,37]]",
+    "queries": "[[10,51],[25,32],[54,3],[47,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "c": "72",
+    "connections": "[[67,70],[61,71],[71,63]]",
+    "queries": "[[9,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "c": "14",
+    "connections": "[[12,1],[12,14],[9,10],[9,6]]",
+    "queries": "[[6,11],[2,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "c": "95",
+    "connections": "[[87,7],[22,45],[77,20]]",
+    "queries": "[[61,24]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "c": "91",
+    "connections": "[[72,63]]",
+    "queries": "[[57,35],[1,24],[8,67]]"
+   },
+   "expected": "[24]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "c": "92",
+    "connections": "[[87,17],[74,17]]",
+    "queries": "[[61,12],[30,18],[11,38],[54,82]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "c": "25",
+    "connections": "[[3,13],[19,18],[5,6],[25,24]]",
+    "queries": "[[19,21],[24,2],[6,2],[4,5]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "c": "31",
+    "connections": "[[13,8],[13,15]]",
+    "queries": "[[18,31],[22,4],[9,20],[28,10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "c": "76",
+    "connections": "[[37,15],[53,13],[74,10]]",
+    "queries": "[[39,10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "c": "41",
+    "connections": "[[12,9]]",
+    "queries": "[[14,21]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "c": "78",
+    "connections": "[[45,29]]",
+    "queries": "[[24,66],[1,36]]"
+   },
+   "expected": "[36]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "c": "97",
+    "connections": "[[41,74],[96,84]]",
+    "queries": "[[73,11],[21,57],[38,15],[97,31]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "c": "11",
+    "connections": "[[5,10],[2,7],[4,5]]",
+    "queries": "[[6,7],[7,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "c": "35",
+    "connections": "[[9,24],[29,7],[15,12]]",
+    "queries": "[[17,14],[14,18]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "c": "40",
+    "connections": "[[28,20],[4,8],[16,5]]",
+    "queries": "[[13,35],[15,2],[14,3],[32,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "c": "49",
+    "connections": "[[27,38]]",
+    "queries": "[[38,11],[43,28]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "c": "60",
+    "connections": "[[19,31],[13,39],[58,51]]",
+    "queries": "[[53,54]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "c": "45",
+    "connections": "[[12,29]]",
+    "queries": "[[20,39]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "c": "6",
+    "connections": "[[1,2],[6,5],[4,1],[2,6]]",
+    "queries": "[[3,4],[3,2]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "c": "100",
+    "connections": "[[1,100],[1,100],[1,100],[100,1]]",
+    "queries": "[[100,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "c": "74",
+    "connections": "[[27,22],[23,12]]",
+    "queries": "[[37,24],[62,68],[26,65],[28,38]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "c": "10",
+    "connections": "[[4,10]]",
+    "queries": "[[8,10],[9,5],[10,6],[7,10]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "c": "62",
+    "connections": "[[1,9],[46,45],[48,37]]",
+    "queries": "[[13,58]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "c": "64",
+    "connections": "[[3,21]]",
+    "queries": "[[25,43]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "c": "72",
+    "connections": "[[47,38],[23,56],[62,51],[65,29]]",
+    "queries": "[[15,11],[48,70],[71,2],[52,48]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "c": "66",
+    "connections": "[[26,65],[24,14],[52,22]]",
+    "queries": "[[59,42],[61,12],[37,39],[31,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "c": "26",
+    "connections": "[[19,5]]",
+    "queries": "[[14,9]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "c": "43",
+    "connections": "[[15,41]]",
+    "queries": "[[12,42],[26,21],[13,14],[3,23]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "c": "10",
+    "connections": "[[10,7],[7,3],[3,5],[8,9]]",
+    "queries": "[[9,3]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "c": "52",
+    "connections": "[[13,27],[5,10]]",
+    "queries": "[[31,37]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "c": "62",
+    "connections": "[[55,11]]",
+    "queries": "[[15,42],[4,27]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "c": "40",
+    "connections": "[[11,24],[27,12]]",
+    "queries": "[[35,27],[17,27],[2,39],[32,19]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "c": "2",
+    "connections": "[[2,1],[2,1]]",
+    "queries": "[[2,1]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "c": "49",
+    "connections": "[[3,34],[25,38],[29,36],[26,41]]",
+    "queries": "[[14,22],[48,38],[13,4],[33,11]]"
+   },
+   "expected": "[]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "c": "79",
+    "connections": "[[32,41]]",
+    "queries": "[[76,29],[52,2]]"
+   },
+   "expected": "[]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "import bisect\n\n\nclass UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        while self.p[x] != x:\n            self.p[x] = self.p[self.p[x]]\n            x = self.p[x]\n        return x\n\n    def union(self, a, b):\n        pa = self.find(a)\n        pb = self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def process_queries(self, c, connections, queries):\n        uf = UnionFind(c + 1)\n\n        for u, v in connections:\n            uf.union(u, v)\n\n        st = [[] for _ in range(c + 1)]\n        for i in range(1, c + 1):\n            root = uf.find(i)\n            bisect.insort(st[root], i)\n\n        ans = []\n        for a, x in queries:\n            root = uf.find(x)\n            if a == 1:\n                idx = bisect.bisect_left(st[root], x)\n                if idx < len(st[root]) and st[root][idx] == x:\n                    ans.append(x)\n                elif st[root]:\n                    ans.append(st[root][0])\n                else:\n                    ans.append(-1)\n            else:\n                idx = bisect.bisect_left(st[root], x)\n                if idx < len(st[root]) and st[root][idx] == x:\n                    st[root].pop(idx)\n\n        return ans"
+  },
+  "python": {
+   "solution": "import bisect\n\n\nclass UnionFind:\n    def __init__(self, n):\n        self.p = list(range(n))\n        self.size = [1] * n\n\n    def find(self, x):\n        while self.p[x] != x:\n            self.p[x] = self.p[self.p[x]]\n            x = self.p[x]\n        return x\n\n    def union(self, a, b):\n        pa = self.find(a)\n        pb = self.find(b)\n        if pa == pb:\n            return False\n        if self.size[pa] > self.size[pb]:\n            self.p[pb] = pa\n            self.size[pa] += self.size[pb]\n        else:\n            self.p[pa] = pb\n            self.size[pb] += self.size[pa]\n        return True\n\n\nclass Solution:\n    def process_queries(self, c, connections, queries):\n        uf = UnionFind(c + 1)\n\n        for u, v in connections:\n            uf.union(u, v)\n\n        st = [[] for _ in range(c + 1)]\n        for i in range(1, c + 1):\n            root = uf.find(i)\n            bisect.insort(st[root], i)\n\n        ans = []\n        for a, x in queries:\n            root = uf.find(x)\n            if a == 1:\n                idx = bisect.bisect_left(st[root], x)\n                if idx < len(st[root]) and st[root][idx] == x:\n                    ans.append(x)\n                elif st[root]:\n                    ans.append(st[root][0])\n                else:\n                    ans.append(-1)\n            else:\n                idx = bisect.bisect_left(st[root], x)\n                if idx < len(st[root]) and st[root][idx] == x:\n                    st[root].pop(idx)\n\n        return ans"
+  },
+  "java": {
+   "solution": "class UnionFind {\n    private final int[] p;\n    private final int[] size;\n\n    public UnionFind(int n) {\n        p = new int[n];\n        size = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n            size[i] = 1;\n        }\n    }\n\n    public int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n\n    public boolean union(int a, int b) {\n        int pa = find(a), pb = find(b);\n        if (pa == pb) {\n            return false;\n        }\n        if (size[pa] > size[pb]) {\n            p[pb] = pa;\n            size[pa] += size[pb];\n        } else {\n            p[pa] = pb;\n            size[pb] += size[pa];\n        }\n        return true;\n    }\n}\n\nclass Solution {\n    public int[] processQueries(int c, int[][] connections, int[][] queries) {\n        UnionFind uf = new UnionFind(c + 1);\n        for (int[] e : connections) {\n            uf.union(e[0], e[1]);\n        }\n\n        TreeSet<Integer>[] st = new TreeSet[c + 1];\n        Arrays.setAll(st, k -> new TreeSet<>());\n        for (int i = 1; i <= c; i++) {\n            int root = uf.find(i);\n            st[root].add(i);\n        }\n\n        List<Integer> ans = new ArrayList<>();\n        for (int[] q : queries) {\n            int a = q[0], x = q[1];\n            int root = uf.find(x);\n\n            if (a == 1) {\n                if (st[root].contains(x)) {\n                    ans.add(x);\n                } else if (!st[root].isEmpty()) {\n                    ans.add(st[root].first());\n                } else {\n                    ans.add(-1);\n                }\n            } else {\n                st[root].remove(x);\n            }\n        }\n\n        return ans.stream().mapToInt(Integer::intValue).toArray();\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class UnionFind {\npublic:\n    UnionFind(int n) {\n        p = vector<int>(n);\n        size = vector<int>(n, 1);\n        iota(p.begin(), p.end(), 0);\n    }\n\n    bool unite(int a, int b) {\n        int pa = find(a), pb = find(b);\n        if (pa == pb) {\n            return false;\n        }\n        if (size[pa] > size[pb]) {\n            p[pb] = pa;\n            size[pa] += size[pb];\n        } else {\n            p[pa] = pb;\n            size[pb] += size[pa];\n        }\n        return true;\n    }\n\n    int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n\nprivate:\n    vector<int> p, size;\n};\n\nclass Solution {\npublic:\n    vector<int> processQueries(int c, vector<vector<int>>& connections, vector<vector<int>>& queries) {\n        UnionFind uf(c + 1);\n        for (auto& e : connections) {\n            uf.unite(e[0], e[1]);\n        }\n\n        vector<set<int>> st(c + 1);\n        for (int i = 1; i <= c; i++) {\n            st[uf.find(i)].insert(i);\n        }\n\n        vector<int> ans;\n        for (auto& q : queries) {\n            int a = q[0], x = q[1];\n            int root = uf.find(x);\n            if (a == 1) {\n                if (st[root].count(x)) {\n                    ans.push_back(x);\n                } else if (!st[root].empty()) {\n                    ans.push_back(*st[root].begin());\n                } else {\n                    ans.push_back(-1);\n                }\n            } else {\n                st[root].erase(x);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "rust": {
+   "solution": "use std::collections::BTreeSet;\n\nstruct UnionFind {\n    p: Vec<usize>,\n    size: Vec<usize>,\n}\n\nimpl UnionFind {\n    fn new(n: usize) -> Self {\n        let p: Vec<usize> = (0..n).collect();\n        let size = vec![1; n];\n        Self { p, size }\n    }\n\n    fn find(&mut self, x: usize) -> usize {\n        if self.p[x] != x {\n            let parent = self.p[x];\n            let root = self.find(parent);\n            self.p[x] = root;\n        }\n        self.p[x]\n    }\n\n    fn union(&mut self, a: usize, b: usize) {\n        let pa = self.find(a);\n        let pb = self.find(b);\n        if pa == pb {\n            return;\n        }\n        if self.size[pa] > self.size[pb] {\n            self.p[pb] = pa;\n            self.size[pa] += self.size[pb];\n        } else {\n            self.p[pa] = pb;\n            self.size[pb] += self.size[pa];\n        }\n    }\n}\n\nimpl Solution {\n    pub fn process_queries(\n        c: i32,\n        connections: Vec<Vec<i32>>,\n        queries: Vec<Vec<i32>>,\n    ) -> Vec<i32> {\n        let c = c as usize;\n        let mut uf = UnionFind::new(c + 1);\n\n        for e in connections.iter() {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            uf.union(u, v);\n        }\n\n        let mut st: Vec<BTreeSet<usize>> = (0..=c).map(|_| BTreeSet::new()).collect();\n        for i in 1..=c {\n            let root = uf.find(i);\n            st[root].insert(i);\n        }\n\n        let mut ans = Vec::new();\n        for q in queries.iter() {\n            let a = q[0];\n            let x = q[1] as usize;\n            let root = uf.find(x);\n\n            if a == 1 {\n                if st[root].contains(&x) {\n                    ans.push(x as i32);\n                } else if let Some(&first) = st[root].iter().next() {\n                    ans.push(first as i32);\n                } else {\n                    ans.push(-1);\n                }\n            } else {\n                st[root].remove(&x);\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction processQueries($c, $connections, $queries) {\n    $parent = range(0, $c);\n    $size = array_fill(0, $c + 1, 1);\n\n    $find = function ($x) use (&$parent, &$find) {\n        if ($parent[$x] != $x) {\n            $parent[$x] = $find($parent[$x]);\n        }\n        return $parent[$x];\n    };\n\n    $union = function ($a, $b) use (&$parent, &$size, &$find) {\n        $pa = $find($a);\n        $pb = $find($b);\n        if ($pa == $pb) {\n            return false;\n        }\n        if ($size[$pa] > $size[$pb]) {\n            $parent[$pb] = $pa;\n            $size[$pa] += $size[$pb];\n        } else {\n            $parent[$pa] = $pb;\n            $size[$pb] += $size[$pa];\n        }\n        return true;\n    };\n\n    foreach ($connections as $e) {\n        $union($e[0], $e[1]);\n    }\n\n    $sets = array_fill(0, $c + 1, []);\n    for ($i = 1; $i <= $c; $i++) {\n        $root = $find($i);\n        $sets[$root][] = $i;\n    }\n\n    foreach ($sets as &$arr) {\n        sort($arr, SORT_NUMERIC);\n    }\n    unset($arr);\n\n    $ans = [];\n    foreach ($queries as $q) {\n        $a = $q[0];\n        $x = $q[1];\n        $root = $find($x);\n\n        if ($a == 1) {\n            $idx = 0;\n            $low = 0;\n            $high = count($sets[$root]) - 1;\n            while ($low <= $high) {\n                $mid = intdiv($low + $high, 2);\n                if ($sets[$root][$mid] < $x) {\n                    $low = $mid + 1;\n                } else {\n                    $high = $mid - 1;\n                }\n            }\n            $idx = $low;\n\n            if ($idx < count($sets[$root]) && $sets[$root][$idx] == $x) {\n                $ans[] = $x;\n            } elseif (!empty($sets[$root])) {\n                $ans[] = $sets[$root][0];\n            } else {\n                $ans[] = -1;\n            }\n        } else {\n            $idx = 0;\n            $low = 0;\n            $high = count($sets[$root]) - 1;\n            while ($low <= $high) {\n                $mid = intdiv($low + $high, 2);\n                if ($sets[$root][$mid] < $x) {\n                    $low = $mid + 1;\n                } else {\n                    $high = $mid - 1;\n                }\n            }\n            $idx = $low;\n\n            if ($idx < count($sets[$root]) && $sets[$root][$idx] == $x) {\n                array_splice($sets[$root], $idx, 1);\n            }\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def process_queries(c, connections, queries)\n  parent = Array.new(c + 1) { |i| i }\n  size = Array.new(c + 1, 1)\n\n  find = lambda do |x|\n    while parent[x] != x\n      parent[x] = parent[parent[x]]\n      x = parent[x]\n    end\n    x\n  end\n\n  union = lambda do |a, b|\n    pa = find.call(a)\n    pb = find.call(b)\n    return if pa == pb\n\n    if size[pa] > size[pb]\n      parent[pb] = pa\n      size[pa] += size[pb]\n    else\n      parent[pa] = pb\n      size[pb] += size[pa]\n    end\n  end\n\n  connections.each do |u, v|\n    union.call(u, v)\n  end\n\n  st = Array.new(c + 1) { [] }\n  (1..c).each do |i|\n    root = find.call(i)\n    st[root] << i\n  end\n  st.each { |arr| arr.sort! }\n\n  ans = []\n  queries.each do |a, x|\n    root = find.call(x)\n    arr = st[root]\n\n    if a == 1\n      idx = arr.bsearch_index { |v| v >= x }\n      if idx && arr[idx] == x\n        ans << x\n      elsif !arr.empty?\n        ans << arr[0]\n      else\n        ans << -1\n      end\n    else\n      idx = arr.bsearch_index { |v| v >= x }\n      arr.delete_at(idx) if idx && arr[idx] == x\n    end\n  end\n\n  ans\nend"
+  },
+  "go": {
+   "solution": "type minHeap struct {\n\ta []int\n}\n\nfunc (h *minHeap) Len() int { return len(h.a) }\n\nfunc (h *minHeap) swap(i, j int) { h.a[i], h.a[j] = h.a[j], h.a[i] }\n\nfunc (h *minHeap) push(x int) {\n\th.a = append(h.a, x)\n\ti := len(h.a) - 1\n\tfor i > 0 {\n\t\tp := (i - 1) / 2\n\t\tif h.a[i] < h.a[p] {\n\t\t\th.swap(i, p)\n\t\t\ti = p\n\t\t} else {\n\t\t\tbreak\n\t\t}\n\t}\n}\n\nfunc (h *minHeap) down(i int) {\n\tn := len(h.a)\n\tfor {\n\t\tl := 2*i + 1\n\t\tr := 2*i + 2\n\t\tm := i\n\t\tif l < n && h.a[l] < h.a[m] {\n\t\t\tm = l\n\t\t}\n\t\tif r < n && h.a[r] < h.a[m] {\n\t\t\tm = r\n\t\t}\n\t\tif m == i {\n\t\t\treturn\n\t\t}\n\t\th.swap(i, m)\n\t\ti = m\n\t}\n}\n\nfunc (h *minHeap) pop() int {\n\tn := len(h.a)\n\tif n == 0 {\n\t\treturn 0\n\t}\n\tv := h.a[0]\n\tlast := h.a[n-1]\n\th.a = h.a[:n-1]\n\tif len(h.a) > 0 {\n\t\th.a[0] = last\n\t\th.down(0)\n\t}\n\treturn v\n}\n\nfunc processQueries(c int, connections [][]int, queries [][]int) []int {\n\tparent := make([]int, c+1)\n\tsize := make([]int, c+1)\n\tfor i := 0; i <= c; i++ {\n\t\tparent[i] = i\n\t\tsize[i] = 1\n\t}\n\n\tvar find func(int) int\n\tfind = func(x int) int {\n\t\tfor parent[x] != x {\n\t\t\tparent[x] = parent[parent[x]]\n\t\t\tx = parent[x]\n\t\t}\n\t\treturn x\n\t}\n\n\tunion := func(a, b int) {\n\t\tpa, pb := find(a), find(b)\n\t\tif pa == pb {\n\t\t\treturn\n\t\t}\n\t\tif size[pa] > size[pb] {\n\t\t\tparent[pb] = pa\n\t\t\tsize[pa] += size[pb]\n\t\t} else {\n\t\t\tparent[pa] = pb\n\t\t\tsize[pb] += size[pa]\n\t\t}\n\t}\n\n\tfor _, e := range connections {\n\t\tif len(e) < 2 {\n\t\t\tcontinue\n\t\t}\n\t\tu, v := e[0], e[1]\n\t\tif u < 1 || u > c || v < 1 || v > c {\n\t\t\tcontinue\n\t\t}\n\t\tunion(u, v)\n\t}\n\n\theaps := make([]*minHeap, c+1)\n\tfor i := 1; i <= c; i++ {\n\t\troot := find(i)\n\t\tif heaps[root] == nil {\n\t\t\theaps[root] = &minHeap{}\n\t\t}\n\t\theaps[root].push(i)\n\t}\n\n\tonline := make([]bool, c+1)\n\tfor i := 1; i <= c; i++ {\n\t\tonline[i] = true\n\t}\n\n\tans := make([]int, 0, len(queries))\n\tfor _, q := range queries {\n\t\tif len(q) < 2 {\n\t\t\tcontinue\n\t\t}\n\t\ta, x := q[0], q[1]\n\t\tif x < 1 || x > c {\n\t\t\tcontinue\n\t\t}\n\t\troot := find(x)\n\t\tif a == 1 {\n\t\t\tif online[x] {\n\t\t\t\tans = append(ans, x)\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\th := heaps[root]\n\t\t\tfor h != nil && h.Len() > 0 && !online[h.a[0]] {\n\t\t\t\th.pop()\n\t\t\t}\n\t\t\tif h == nil || h.Len() == 0 {\n\t\t\t\tans = append(ans, -1)\n\t\t\t} else {\n\t\t\t\tans = append(ans, h.a[0])\n\t\t\t}\n\t\t} else {\n\t\t\tonline[x] = false\n\t\t}\n\t}\n\n\treturn ans\n}"
+  },
+  "javascript": {
+   "solution": "class UnionFind {\n    constructor(n) {\n        this.p = Array.from({ length: n }, (_, i) => i);\n        this.size = new Array(n).fill(1);\n    }\n\n    find(x) {\n        while (this.p[x] !== x) {\n            this.p[x] = this.p[this.p[x]];\n            x = this.p[x];\n        }\n        return x;\n    }\n\n    union(a, b) {\n        const pa = this.find(a);\n        const pb = this.find(b);\n        if (pa === pb) {\n            return false;\n        }\n        if (this.size[pa] > this.size[pb]) {\n            this.p[pb] = pa;\n            this.size[pa] += this.size[pb];\n        } else {\n            this.p[pa] = pb;\n            this.size[pb] += this.size[pa];\n        }\n        return true;\n    }\n}\n\nclass MinHeap {\n    constructor() {\n        this.data = [];\n    }\n\n    get size() {\n        return this.data.length;\n    }\n\n    peek() {\n        return this.data.length > 0 ? this.data[0] : undefined;\n    }\n\n    push(val) {\n        this.data.push(val);\n        this._siftUp(this.data.length - 1);\n    }\n\n    pop() {\n        if (this.data.length === 0) return undefined;\n        const top = this.data[0];\n        const last = this.data.pop();\n        if (this.data.length > 0) {\n            this.data[0] = last;\n            this._siftDown(0);\n        }\n        return top;\n    }\n\n    _siftUp(idx) {\n        while (idx > 0) {\n            const parent = (idx - 1) >> 1;\n            if (this.data[idx] < this.data[parent]) {\n                const tmp = this.data[idx];\n                this.data[idx] = this.data[parent];\n                this.data[parent] = tmp;\n                idx = parent;\n            } else {\n                break;\n            }\n        }\n    }\n\n    _siftDown(idx) {\n        const n = this.data.length;\n        while (true) {\n            let smallest = idx;\n            const left = (idx << 1) + 1;\n            const right = left + 1;\n            if (left < n && this.data[left] < this.data[smallest]) {\n                smallest = left;\n            }\n            if (right < n && this.data[right] < this.data[smallest]) {\n                smallest = right;\n            }\n            if (smallest !== idx) {\n                const tmp = this.data[idx];\n                this.data[idx] = this.data[smallest];\n                this.data[smallest] = tmp;\n                idx = smallest;\n            } else {\n                break;\n            }\n        }\n    }\n}\n\nvar processQueries = function(c, connections, queries) {\n    const uf = new UnionFind(c + 1);\n    for (let i = 0; i < connections.length; i++) {\n        uf.union(connections[i][0], connections[i][1]);\n    }\n\n    const heaps = Array.from({ length: c + 1 }, () => new MinHeap());\n    const online = new Array(c + 1).fill(true);\n\n    for (let i = 1; i <= c; i++) {\n        const root = uf.find(i);\n        heaps[root].push(i);\n    }\n\n    const ans = [];\n    for (let i = 0; i < queries.length; i++) {\n        const type = queries[i][0];\n        const x = queries[i][1];\n\n        if (type === 1) {\n            if (online[x]) {\n                ans.push(x);\n            } else {\n                const root = uf.find(x);\n                const heap = heaps[root];\n                while (heap.size > 0 && !online[heap.peek()]) {\n                    heap.pop();\n                }\n                ans.push(heap.size > 0 ? heap.peek() : -1);\n            }\n        } else {\n            online[x] = false;\n        }\n    }\n\n    return ans;\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private class UnionFind {\n        private readonly int[] p;\n        private readonly int[] size;\n\n        public UnionFind(int n) {\n            p = new int[n];\n            size = new int[n];\n            for (int i = 0; i < n; i++) {\n                p[i] = i;\n                size[i] = 1;\n            }\n        }\n\n        public int Find(int x) {\n            while (p[x] != x) {\n                p[x] = p[p[x]];\n                x = p[x];\n            }\n            return x;\n        }\n\n        public bool Union(int a, int b) {\n            int pa = Find(a), pb = Find(b);\n            if (pa == pb) {\n                return false;\n            }\n            if (size[pa] > size[pb]) {\n                p[pb] = pa;\n                size[pa] += size[pb];\n            } else {\n                p[pa] = pb;\n                size[pb] += size[pa];\n            }\n            return true;\n        }\n    }\n\n    public int[] ProcessQueries(int c, int[][] connections, int[][] queries) {\n        UnionFind uf = new UnionFind(c + 1);\n        foreach (int[] e in connections) {\n            uf.Union(e[0], e[1]);\n        }\n\n        SortedSet<int>[] st = new SortedSet<int>[c + 1];\n        for (int i = 0; i <= c; i++) {\n            st[i] = new SortedSet<int>();\n        }\n        for (int i = 1; i <= c; i++) {\n            int root = uf.Find(i);\n            st[root].Add(i);\n        }\n\n        List<int> ans = new List<int>();\n        foreach (int[] q in queries) {\n            int a = q[0], x = q[1];\n            int root = uf.Find(x);\n            if (a == 1) {\n                if (st[root].Contains(x)) {\n                    ans.Add(x);\n                } else if (st[root].Count > 0) {\n                    ans.Add(st[root].Min);\n                } else {\n                    ans.Add(-1);\n                }\n            } else {\n                st[root].Remove(x);\n            }\n        }\n\n        return ans.ToArray();\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class UnionFind(n: Int) {\n    val p = IntArray(n) { it }\n    val size = IntArray(n) { 1 }\n\n    fun find(x: Int): Int {\n        var node = x\n        while (p[node] != node) {\n            p[node] = p[p[node]]\n            node = p[node]\n        }\n        return node\n    }\n\n    fun union(a: Int, b: Int) {\n        val pa = find(a)\n        val pb = find(b)\n        if (pa == pb) return\n        if (size[pa] > size[pb]) {\n            p[pb] = pa\n            size[pa] += size[pb]\n        } else {\n            p[pa] = pb\n            size[pb] += size[pa]\n        }\n    }\n}\n\nclass Solution {\n    fun processQueries(c: Int, connections: List<List<Int>>, queries: List<List<Int>>): List<Int> {\n        val uf = UnionFind(c + 1)\n        for (conn in connections) {\n            uf.union(conn[0], conn[1])\n        }\n\n        val st = Array(c + 1) { mutableListOf<Int>() }\n        for (i in 1..c) {\n            val root = uf.find(i)\n            st[root].add(i)\n        }\n\n        val ans = mutableListOf<Int>()\n        for (q in queries) {\n            val a = q[0]\n            val x = q[1]\n            val root = uf.find(x)\n            if (a == 1) {\n                val idx = st[root].binarySearch(x)\n                if (idx >= 0) {\n                    ans.add(x)\n                } else if (st[root].isNotEmpty()) {\n                    ans.add(st[root][0])\n                } else {\n                    ans.add(-1)\n                }\n            } else {\n                val idx = st[root].binarySearch(x)\n                if (idx >= 0) {\n                    st[root].removeAt(idx)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class UnionFind {\n    var p: [Int]\n    var size: [Int]\n\n    init(_ n: Int) {\n        p = Array(0..<n)\n        size = [Int](repeating: 1, count: n)\n    }\n\n    func find(_ x: Int) -> Int {\n        var x = x\n        while p[x] != x {\n            p[x] = p[p[x]]\n            x = p[x]\n        }\n        return x\n    }\n\n    func union(_ a: Int, _ b: Int) {\n        let pa = find(a)\n        let pb = find(b)\n        if pa == pb { return }\n        if size[pa] > size[pb] {\n            p[pb] = pa\n            size[pa] += size[pb]\n        } else {\n            p[pa] = pb\n            size[pb] += size[pa]\n        }\n    }\n}\n\nclass Solution {\n    func processQueries(_ c: Int, _ connections: [[Int]], _ queries: [[Int]]) -> [Int] {\n        let uf = UnionFind(c + 1)\n\n        for conn in connections {\n            uf.union(conn[0], conn[1])\n        }\n\n        var st: [[Int]] = Array(repeating: [], count: c + 1)\n        for i in 1...c {\n            let root = uf.find(i)\n            st[root].append(i)\n        }\n\n        var ans: [Int] = []\n        for q in queries {\n            let a = q[0]\n            let x = q[1]\n            let root = uf.find(x)\n\n            if a == 1 {\n                let arr = st[root]\n                if let idx = arr.firstIndex(of: x) {\n                    ans.append(x)\n                    _ = idx\n                } else if !arr.isEmpty {\n                    ans.append(arr[0])\n                } else {\n                    ans.append(-1)\n                }\n            } else {\n                if let idx = st[root].firstIndex(of: x) {\n                    st[root].remove(at: idx)\n                }\n            }\n        }\n\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Union Find",
+  "Graph",
+  "Array",
+  "Hash Table",
+  "Ordered Set",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/power-grid-maintenance",
+ "premium": false,
+ "constraints": [
+  "1 <= c <= 10^5",
+  "0 <= n == connections.length <= min(10^5, c * (c - 1) / 2)",
+  "connections[i].length == 2",
+  "1 <= u_i, v_i <= c",
+  "u_i != v_i",
+  "1 <= queries.length <= 2 * 10^5",
+  "queries[i].length == 2",
+  "queries[i][0] is either 1 or 2.",
+  "1 <= queries[i][1] <= c"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

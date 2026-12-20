@@ -1,0 +1,109 @@
+{
+ "id": 592,
+ "slug": "fraction-addition-and-subtraction",
+ "title": "Fraction Addition and Subtraction",
+ "group": "leetcode",
+ "companies": [
+  "IXL",
+  "Trilogy",
+  "Google"
+ ],
+ "difficulty": "Medium",
+ "description": "Given a string `expression` representing an expression of fraction addition and subtraction, return the calculation result in string format.\n\nThe final result should be an [irreducible fraction](https://en.wikipedia.org/wiki/Irreducible_fraction). If your final result is an integer, change it to the format of a fraction that has a denominator `1`. So in this case, `2` should be converted to `2/1`.\n\n**Constraints:**\n\n- The input string only contains `'0'` to `'9'`, `'/'`, `'+'` and `'-'`. So does the output.\n- Each fraction (input and output) has the format `±numerator/denominator`. If the first input fraction or the output is positive, then `'+'` will be omitted.\n- The input only contains valid **irreducible fractions**, where the ** numerator** and ** denominator** of each fraction will always be in the range `[1, 10]`. If the denominator is `1`, it means this fraction is actually an integer in a fraction format defined above.\n- The number of given fractions will be in the range `[1, 10]`.\n- The numerator and denominator of the **final result** are guaranteed to be valid and in the range of **32-bit** int.",
+ "examples": [
+  {
+   "input": "expression = \"-1/2+1/2\"",
+   "output": "\"0/1\""
+  },
+  {
+   "input": "expression = \"-1/2+1/2+1/3\"",
+   "output": "\"1/3\""
+  },
+  {
+   "input": "expression = \"1/3-1/2\"",
+   "output": "\"-1/6\""
+  }
+ ],
+ "functionName": "fractionAddition",
+ "params": [
+  {
+   "name": "expression",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "expression": "\"-1/2+1/2\""
+   },
+   "expected": "\"0/1\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "expression": "\"-1/2+1/2+1/3\""
+   },
+   "expected": "\"1/3\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def fraction_addition(self, expression: str) -> str:\n        x, y = 0, 6 * 7 * 8 * 9 * 10\n        if expression[0].isdigit():\n            expression = '+' + expression\n        i, n = 0, len(expression)\n        while i < n:\n            sign = -1 if expression[i] == '-' else 1\n            i += 1\n            j = i\n            while j < n and expression[j] not in '+-':\n                j += 1\n            s = expression[i:j]\n            a, b = s.split('/')\n            x += sign * int(a) * y // int(b)\n            i = j\n        z = gcd(x, y)\n        x //= z\n        y //= z\n        return f'{x}/{y}'"
+  },
+  "python": {
+   "solution": "class Solution:\n    def fraction_addition(self, expression: str) -> str:\n        x, y = 0, 6 * 7 * 8 * 9 * 10\n        if expression[0].isdigit():\n            expression = '+' + expression\n        i, n = 0, len(expression)\n        while i < n:\n            sign = -1 if expression[i] == '-' else 1\n            i += 1\n            j = i\n            while j < n and expression[j] not in '+-':\n                j += 1\n            s = expression[i:j]\n            a, b = s.split('/')\n            x += sign * int(a) * y // int(b)\n            i = j\n        z = gcd(x, y)\n        x //= z\n        y //= z\n        return f'{x}/{y}'"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String fractionAddition(String expression) {\n        int x = 0, y = 6 * 7 * 8 * 9 * 10;\n        if (Character.isDigit(expression.charAt(0))) {\n            expression = \"+\" + expression;\n        }\n        int i = 0, n = expression.length();\n        while (i < n) {\n            int sign = expression.charAt(i) == '-' ? -1 : 1;\n            ++i;\n            int j = i;\n            while (j < n && expression.charAt(j) != '+' && expression.charAt(j) != '-') {\n                ++j;\n            }\n            String s = expression.substring(i, j);\n            String[] t = s.split(\"/\");\n            int a = Integer.parseInt(t[0]), b = Integer.parseInt(t[1]);\n            x += sign * a * y / b;\n            i = j;\n        }\n        int z = gcd(Math.abs(x), y);\n        x /= z;\n        y /= z;\n        return x + \"/\" + y;\n    }\n\n    private int gcd(int a, int b) {\n        return b == 0 ? a : gcd(b, a % b);\n    }\n}"
+  },
+  "go": {
+   "solution": "func fractionAddition(expression string) string {\n\tx, y := 0, 6*7*8*9*10\n\tif unicode.IsDigit(rune(expression[0])) {\n\t\texpression = \"+\" + expression\n\t}\n\ti, n := 0, len(expression)\n\tfor i < n {\n\t\tsign := 1\n\t\tif expression[i] == '-' {\n\t\t\tsign = -1\n\t\t}\n\t\ti++\n\t\tj := i\n\t\tfor j < n && expression[j] != '+' && expression[j] != '-' {\n\t\t\tj++\n\t\t}\n\t\ts := expression[i:j]\n\t\tt := strings.Split(s, \"/\")\n\t\ta, _ := strconv.Atoi(t[0])\n\t\tb, _ := strconv.Atoi(t[1])\n\t\tx += sign * a * y / b\n\t\ti = j\n\t}\n\tz := gcd(abs(x), y)\n\tx /= z\n\ty /= z\n\treturn fmt.Sprintf(\"%d/%d\", x, y)\n}\n\nfunc abs(x int) int {\n\tif x < 0 {\n\t\treturn -x\n\t}\n\treturn x\n}\n\nfunc gcd(a, b int) int {\n\tif b == 0 {\n\t\treturn a\n\t}\n\treturn gcd(b, a%b)\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {string} expression\n * @return {string}\n */\nvar fractionAddition = function (expression) {\n    let x = 0,\n        y = 1;\n\n    if (!expression.startsWith('-') && !expression.startsWith('+')) {\n        expression = '+' + expression;\n    }\n\n    let i = 0;\n    const n = expression.length;\n\n    while (i < n) {\n        const sign = expression[i] === '-' ? -1 : 1;\n        i++;\n\n        let j = i;\n        while (j < n && expression[j] !== '+' && expression[j] !== '-') {\n            j++;\n        }\n\n        const [a, b] = expression.slice(i, j).split('/').map(Number);\n        x = x * b + sign * a * y;\n        y *= b;\n        i = j;\n    }\n\n    const gcd = (a, b) => {\n        while (b !== 0) {\n            [a, b] = [b, a % b];\n        }\n        return Math.abs(a);\n    };\n\n    const z = gcd(x, y);\n    x = Math.floor(x / z);\n    y = Math.floor(y / z);\n\n    return `${x}/${y}`;\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn fraction_addition(expression: String) -> String {\n        let mut expr = expression;\n        let mut x: i64 = 0;\n        let mut y: i64 = 6 * 7 * 8 * 9 * 10;\n\n        if expr.as_bytes()[0].is_ascii_digit() {\n            expr = format!(\"+{}\", expr);\n        }\n\n        let bytes = expr.as_bytes();\n        let mut i = 0usize;\n        let n = bytes.len();\n\n        while i < n {\n            let sign: i64 = if bytes[i] == b'-' { -1 } else { 1 };\n            i += 1;\n\n            let mut j = i;\n            while j < n && bytes[j] != b'+' && bytes[j] != b'-' {\n                j += 1;\n            }\n\n            let s = &expr[i..j];\n            let mut parts = s.split('/');\n            let a: i64 = parts.next().unwrap().parse().unwrap();\n            let b: i64 = parts.next().unwrap().parse().unwrap();\n\n            x += sign * a * y / b;\n            i = j;\n        }\n\n        let z = Self::gcd(x.abs(), y);\n        x /= z;\n        y /= z;\n        format!(\"{}/{}\", x, y)\n    }\n\n    fn gcd(mut a: i64, mut b: i64) -> i64 {\n        while b != 0 {\n            let t = a % b;\n            a = b;\n            b = t;\n        }\n        a\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction fractionAddition($expression) {\n    $x = 0;\n    $y = 6 * 7 * 8 * 9 * 10;\n    if (ctype_digit($expression[0])) {\n        $expression = '+' . $expression;\n    }\n    $i = 0;\n    $n = strlen($expression);\n    while ($i < $n) {\n        $sign = $expression[$i] == '-' ? -1 : 1;\n        ++$i;\n        $j = $i;\n        while ($j < $n && $expression[$j] != '+' && $expression[$j] != '-') {\n            ++$j;\n        }\n        $s = substr($expression, $i, $j - $i);\n        $t = explode('/', $s);\n        $a = intval($t[0]);\n        $b = intval($t[1]);\n        $x += intdiv($sign * $a * $y, $b);\n        $i = $j;\n    }\n    $z = gcd(abs($x), $y);\n    $x = intdiv($x, $z);\n    $y = intdiv($y, $z);\n    return $x . '/' . $y;\n}\n\nfunction gcd($a, $b) {\n    return $b == 0 ? $a : gcd($b, $a % $b);\n}"
+  },
+  "ruby": {
+   "solution": "def fraction_addition(expression)\n  x, y = 0, 6 * 7 * 8 * 9 * 10\n  expression = '+' + expression if expression[0] =~ /[0-9]/\n\n  i = 0\n  n = expression.length\n  while i < n\n    sign = expression[i] == '-' ? -1 : 1\n    i += 1\n\n    j = i\n    while j < n && expression[j] != '+' && expression[j] != '-'\n      j += 1\n    end\n\n    s = expression[i...j]\n    a, b = s.split('/').map(&:to_i)\n    x += sign * a * y / b\n    i = j\n  end\n\n  z = gcd(x.abs, y)\n  x /= z\n  y /= z\n  \"#{x}/#{y}\"\nend\n\ndef gcd(a, b)\n  b == 0 ? a : gcd(b, a % b)\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string fractionAddition(string expression) {\n        long long x = 0, y = 6 * 7 * 8 * 9 * 10;\n        if (expression.empty()) {\n            return \"0/1\";\n        }\n        if (expression[0] >= '0' && expression[0] <= '9') {\n            expression = \"+\" + expression;\n        }\n        int i = 0, n = (int)expression.size();\n        while (i < n) {\n            int sign = expression[i] == '-' ? -1 : 1;\n            ++i;\n            int j = i;\n            while (j < n && expression[j] != '+' && expression[j] != '-') {\n                ++j;\n            }\n            string s = expression.substr(i, j - i);\n            int a = 0, b = 0;\n            int k = 0, m = (int)s.size();\n            while (k < m && s[k] != '/') {\n                a = a * 10 + (s[k] - '0');\n                ++k;\n            }\n            ++k; // skip '/'\n            while (k < m) {\n                b = b * 10 + (s[k] - '0');\n                ++k;\n            }\n            x += sign * (long long)a * y / b;\n            i = j;\n        }\n        long long ax = x < 0 ? -x : x;\n        long long z = gcd(ax, y);\n        x /= z;\n        y /= z;\n        return to_string(x) + \"/\" + to_string(y);\n    }\n\nprivate:\n    long long gcd(long long a, long long b) {\n        return b == 0 ? a : gcd(b, a % b);\n    }\n};"
+  },
+  "c": {
+   "solution": "static long long gcd_ll(long long a, long long b) {\n    if (a < 0) a = -a;\n    if (b < 0) b = -b;\n    while (b != 0) {\n        long long t = a % b;\n        a = b;\n        b = t;\n    }\n    return a == 0 ? 1 : a;\n}\n\nchar* fractionAddition(char* expression) {\n    long long num = 0;\n    long long den = 6LL * 7LL * 8LL * 9LL * 10LL;\n    int i = 0;\n    int n = (int)strlen(expression);\n\n    while (i < n) {\n        long long sign = 1;\n        if (expression[i] == '+' || expression[i] == '-') {\n            if (expression[i] == '-') {\n                sign = -1;\n            }\n            i++;\n        }\n\n        long long a = 0;\n        while (i < n && expression[i] >= '0' && expression[i] <= '9') {\n            a = a * 10 + (expression[i] - '0');\n            i++;\n        }\n\n        if (i < n && expression[i] == '/') {\n            i++;\n        }\n\n        long long b = 0;\n        while (i < n && expression[i] >= '0' && expression[i] <= '9') {\n            b = b * 10 + (expression[i] - '0');\n            i++;\n        }\n\n        if (b != 0) {\n            num += sign * a * (den / b);\n        }\n    }\n\n    long long g = gcd_ll(num, den);\n    num /= g;\n    long long out_den = den / g;\n\n    char* res = (char*)malloc(64);\n    if (!res) {\n        return NULL;\n    }\n    snprintf(res, 64, \"%lld/%lld\", num, out_den);\n    return res;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func fractionAddition(expression: String) -> String {\n        var expr = Array(expression)\n        var x = 0, y = 6 * 7 * 8 * 9 * 10\n        if expr[0].isNumber {\n            expr.insert(\"+\", at: 0)\n        }\n        var i = 0\n        let n = expr.count\n        while i < n {\n            let sign = expr[i] == \"-\" ? -1 : 1\n            i += 1\n            var j = i\n            while j < n && expr[j] != \"+\" && expr[j] != \"-\" {\n                j += 1\n            }\n            let s = String(expr[i..<j])\n            let parts = s.split(separator: \"/\")\n            let a = Int(parts[0])!\n            let b = Int(parts[1])!\n            x += sign * a * y / b\n            i = j\n        }\n        let z = gcd(abs(x), y)\n        x /= z\n        y /= z\n        return \"\\(x)/\\(y)\"\n    }\n\n    private func gcd(_ a: Int, _ b: Int) -> Int {\n        return b == 0 ? a : gcd(b, a % b)\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun fractionAddition(expression: String): String {\n        var x = 0\n        val y = 6 * 7 * 8 * 9 * 10\n        var expr = expression\n        if (expr[0].isDigit()) {\n            expr = \"+\" + expr\n        }\n        var i = 0\n        val n = expr.length\n        while (i < n) {\n            val sign = if (expr[i] == '-') -1 else 1\n            i++\n            var j = i\n            while (j < n && expr[j] != '+' && expr[j] != '-') {\n                j++\n            }\n            val s = expr.substring(i, j)\n            val parts = s.split(\"/\")\n            val a = parts[0].toInt()\n            val b = parts[1].toInt()\n            x += sign * a * y / b\n            i = j\n        }\n        val z = gcd(kotlin.math.abs(x), y)\n        x /= z\n        val den = y / z\n        return \"$x/$den\"\n    }\n\n    private fun gcd(a: Int, b: Int): Int {\n        if (b == 0) return a else gcd(b, a % b)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Math",
+  "String",
+  "Greatest Common Divisor",
+  "Simulation",
+  "Euclidean Algorithm"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/fraction-addition-and-subtraction",
+ "premium": false,
+ "constraints": [
+  "The input string only contains '0' to '9', '/', '+' and '-'. So does the output.",
+  "Each fraction (input and output) has the format ±numerator/denominator. If the first input fraction or the output is positive, then '+' will be omitted.",
+  "The input only contains valid **irreducible fractions**, where the **numerator** and **denominator** of each fraction will always be in the range [1, 10]. If the denominator is 1, it means this fraction is actually an integer in a fraction format defined above.",
+  "The number of given fractions will be in the range [1, 10].",
+  "The numerator and denominator of the **final result** are guaranteed to be valid and in the range of **32-bit** int."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,1807 @@
+{
+ "id": 638,
+ "slug": "shopping-offers",
+ "title": "Shopping Offers",
+ "group": "leetcode",
+ "companies": [
+  "MathWorks",
+  "Coupang",
+  "Airbnb",
+  "Adobe",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "In LeetCode Store, there are `n` items to sell. Each item has a price. However, there are some special offers, and a special offer consists of one or more different kinds of items with a sale price.\n\nYou are given an integer array `price` where `price[i]` is the price of the `i^th` item, and an integer array `needs` where `needs[i]` is the number of pieces of the `i^th` item you want to buy.\n\nYou are also given an array `special` where `special[i]` is of size `n + 1` where `special[i][j]` is the number of pieces of the `j^th` item in the `i^th` offer and `special[i][n]` (i.e., the last integer in the array) is the price of the `i^th` offer.\n\nReturn *the lowest price you have to pay for exactly certain items as given, where you could make optimal use of the special offers*. You are not allowed to buy more items than you want, even if that would lower the overall price. You could use any of the special offers as many times as you want.\n\n**Constraints:**\n\n- `n == price.length == needs.length`\n- `1 <= n <= 6`\n- `0 <= price[i], needs[i] <= 10`\n- `1 <= special.length <= 100`\n- `special[i].length == n + 1`\n- `0 <= special[i][j] <= 50`\n- The input is generated that at least one of `special[i][j]` is non-zero for `0 <= j <= n - 1`.",
+ "examples": [
+  {
+   "input": "price = [2,5], special = [[3,0,5],[1,2,10]], needs = [3,2]",
+   "output": "14",
+   "explanation": "There are two kinds of items, A and B. Their prices are $2 and $5 respectively. In special offer 1, you can pay $5 for 3A and 0B In special offer 2, you can pay $10 for 1A and 2B. You need to buy 3A and 2B, so you may pay $10 for 1A and 2B (special offer #2), and $4 for 2A."
+  },
+  {
+   "input": "price = [2,3,4], special = [[1,1,0,4],[2,2,1,9]], needs = [1,2,1]",
+   "output": "11",
+   "explanation": "The price of A is $2, and $3 for B, $4 for C. You may pay $4 for 1A and 1B, and $9 for 2A ,2B and 1C. You need to buy 1A ,2B and 1C, so you may pay $4 for 1A and 1B (special offer #1), and $3 for 1B, $4 for 1C. You cannot add more items, though only $9 for 2A ,2B and 1C."
+  }
+ ],
+ "functionName": "shoppingOffers",
+ "params": [
+  {
+   "name": "price",
+   "type": "list[int]"
+  },
+  {
+   "name": "special",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "needs",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "price": "[2,5]",
+    "special": "[[3,0,5],[1,2,10]]",
+    "needs": "[3,2]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "price": "[2,3,4]",
+    "special": "[[1,1,0,4],[2,2,1,9]]",
+    "needs": "[1,2,1]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "price": "[0,0,10,10,10,10]",
+    "special": "[[50,50,0,0,50,0,0]]",
+    "needs": "[10,10,10,0,10,10]"
+   },
+   "expected": "300"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "price": "[8,3]",
+    "special": "[[19,1,43],[14,35,9]]",
+    "needs": "[1,3]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "price": "[0,0,4,1]",
+    "special": "[[25,45,18,27,45]]",
+    "needs": "[7,4,2,3]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "price": "[8,2,5]",
+    "special": "[[42,43,40,7],[50,39,7,45]]",
+    "needs": "[3,8,6]"
+   },
+   "expected": "70"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "price": "[0,1,10,2]",
+    "special": "[[42,25,44,16,24],[45,50,0,19,26],[30,8,50,50,25],[36,32,20,7,4]]",
+    "needs": "[4,4,2,0]"
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "price": "[4,9,6,0,7]",
+    "special": "[[11,22,0,11,12,23],[42,25,16,1,26,42],[6,45,46,48,14,40]]",
+    "needs": "[0,10,7,1,7]"
+   },
+   "expected": "181"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "price": "[5]",
+    "special": "[[2,20],[14,5],[17,34]]",
+    "needs": "[5]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "price": "[10,6,7]",
+    "special": "[[9,37,31,4],[27,36,4,5],[22,44,46,22],[16,6,14,29]]",
+    "needs": "[9,5,10]"
+   },
+   "expected": "190"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "price": "[7,2,10]",
+    "special": "[[44,37,17,44],[33,4,20,20]]",
+    "needs": "[4,5,7]"
+   },
+   "expected": "108"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "price": "[0,2,4,5,5,8]",
+    "special": "[[6,10,30,40,11,37,18]]",
+    "needs": "[10,10,0,9,1,4]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "price": "[2,0,5,5,9,5]",
+    "special": "[[12,18,23,23,26,43,15],[24,2,21,45,30,47,49]]",
+    "needs": "[2,1,9,7,3,7]"
+   },
+   "expected": "146"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "price": "[10,9]",
+    "special": "[[7,7,6],[30,5,26],[47,23,24]]",
+    "needs": "[3,8]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "price": "[9,6]",
+    "special": "[[3,8,17],[28,22,11],[48,0,26]]",
+    "needs": "[3,2]"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "price": "[8]",
+    "special": "[[50,44]]",
+    "needs": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "price": "[2,3]",
+    "special": "[[8,14,20]]",
+    "needs": "[7,5]"
+   },
+   "expected": "29"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "price": "[8]",
+    "special": "[[14,27],[6,10],[17,26],[23,38]]",
+    "needs": "[9]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "price": "[7,9,10,1,10]",
+    "special": "[[0,40,14,28,50,44],[38,48,13,45,41,30]]",
+    "needs": "[2,4,5,0,3]"
+   },
+   "expected": "130"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "price": "[4,1,6,3,8]",
+    "special": "[[20,39,27,42,31,46],[43,2,41,10,46,49],[17,9,28,34,23,12],[3,11,6,6,20,48]]",
+    "needs": "[0,9,5,6,7]"
+   },
+   "expected": "113"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "price": "[2,9,7,6,9,5]",
+    "special": "[[1,30,26,46,45,12,49],[6,50,33,11,35,10,18]]",
+    "needs": "[6,5,9,0,5,4]"
+   },
+   "expected": "185"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "price": "[5,7,3,9,8]",
+    "special": "[[21,19,0,39,24,30],[31,45,40,6,35,44],[18,37,27,14,1,4]]",
+    "needs": "[8,2,2,6,2]"
+   },
+   "expected": "130"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "price": "[10]",
+    "special": "[[40,36]]",
+    "needs": "[6]"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "price": "[7,4,9]",
+    "special": "[[21,11,30,9]]",
+    "needs": "[10,9,6]"
+   },
+   "expected": "160"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "price": "[4,1,6]",
+    "special": "[[6,11,25,36],[29,43,41,17],[48,7,43,35],[41,28,29,1]]",
+    "needs": "[8,3,5]"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "price": "[4,1,2,2,1]",
+    "special": "[[45,4,16,42,28,12]]",
+    "needs": "[6,3,4,5,7]"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "price": "[4,10,0,2,8]",
+    "special": "[[34,37,5,47,2,25],[9,3,4,18,25,33],[50,15,43,37,9,39],[45,48,10,20,39,46]]",
+    "needs": "[2,3,6,0,0]"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "price": "[10,0,10,0,10,10]",
+    "special": "[[50,50,0,0,50,0,0]]",
+    "needs": "[0,0,0,10,0,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "price": "[8,7,0]",
+    "special": "[[4,50,36,0]]",
+    "needs": "[5,6,10]"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "price": "[4,9,5,10,10,0]",
+    "special": "[[35,6,42,36,48,43,34]]",
+    "needs": "[1,7,7,5,4,8]"
+   },
+   "expected": "192"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "price": "[0]",
+    "special": "[[10,8],[17,38],[31,37]]",
+    "needs": "[2]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "price": "[1,5,2,8,10,6]",
+    "special": "[[15,27,44,17,6,8,43],[20,42,23,4,22,35,35]]",
+    "needs": "[4,7,2,10,10,9]"
+   },
+   "expected": "277"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "price": "[10,6,6,10,8]",
+    "special": "[[29,10,46,48,10,36],[0,24,37,49,32,14],[35,20,33,37,41,33]]",
+    "needs": "[3,10,7,5,3]"
+   },
+   "expected": "206"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "price": "[0]",
+    "special": "[[25,25],[27,44],[24,19],[38,22]]",
+    "needs": "[10]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "price": "[10,10,10,0,10,0]",
+    "special": "[[50,50,50,50,0,0,0],[0,50,0,0,0,50,0],[0,50,50,0,50,0,0],[0,50,50,50,0,50,0]]",
+    "needs": "[10,0,10,10,10,10]"
+   },
+   "expected": "300"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "price": "[7,1]",
+    "special": "[[26,16,21],[15,19,32],[45,8,48],[29,19,16]]",
+    "needs": "[6,9]"
+   },
+   "expected": "51"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "price": "[4,3,8]",
+    "special": "[[36,16,47,14],[12,41,24,37],[21,50,1,35]]",
+    "needs": "[2,4,4]"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "price": "[7,9,3]",
+    "special": "[[22,45,22,7],[23,22,20,20],[15,1,5,1],[14,14,5,22]]",
+    "needs": "[6,2,9]"
+   },
+   "expected": "87"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "price": "[3,0,6,4,1]",
+    "special": "[[25,41,38,42,12,44],[23,16,40,3,44,19],[13,13,36,47,16,8]]",
+    "needs": "[10,10,0,1,0]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "price": "[2,4]",
+    "special": "[[43,41,18],[34,6,19],[15,11,28]]",
+    "needs": "[7,6]"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "price": "[4]",
+    "special": "[[28,20],[16,47],[43,21]]",
+    "needs": "[8]"
+   },
+   "expected": "32"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "price": "[9]",
+    "special": "[[21,14],[24,50],[2,31],[5,5]]",
+    "needs": "[6]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "price": "[9,0]",
+    "special": "[[25,50,1],[9,0,2]]",
+    "needs": "[10,10]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "price": "[0,8,4,4]",
+    "special": "[[25,12,38,16,5],[34,40,7,34,22],[30,6,43,42,39]]",
+    "needs": "[6,9,5,6]"
+   },
+   "expected": "116"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "price": "[3,8,7,3,4]",
+    "special": "[[49,39,23,15,23,14]]",
+    "needs": "[5,2,4,8,2]"
+   },
+   "expected": "91"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "price": "[8]",
+    "special": "[[18,30]]",
+    "needs": "[1]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "price": "[10]",
+    "special": "[[9,41],[47,46]]",
+    "needs": "[4]"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "price": "[2]",
+    "special": "[[46,4],[4,43]]",
+    "needs": "[3]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "price": "[4,9,5,0]",
+    "special": "[[23,44,49,5,0],[12,25,3,37,28],[34,33,5,12,2]]",
+    "needs": "[9,1,4,7]"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "price": "[7]",
+    "special": "[[25,8],[45,14],[12,7],[34,29]]",
+    "needs": "[8]"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "price": "[5,1]",
+    "special": "[[20,1,6],[21,26,26],[47,47,8],[11,0,43]]",
+    "needs": "[7,2]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "price": "[5,10]",
+    "special": "[[34,0,48]]",
+    "needs": "[0,3]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "price": "[1,8,0,9]",
+    "special": "[[23,18,13,42,14]]",
+    "needs": "[2,1,7,9]"
+   },
+   "expected": "91"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "price": "[5]",
+    "special": "[[19,44],[12,26],[32,45]]",
+    "needs": "[6]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "price": "[8,8]",
+    "special": "[[28,50,0],[41,3,33]]",
+    "needs": "[5,2]"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "price": "[0,4,6]",
+    "special": "[[43,22,29,12],[8,24,11,22]]",
+    "needs": "[3,0,6]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "price": "[1,7,5,9,10]",
+    "special": "[[8,18,46,20,13,8],[38,43,8,25,42,23],[6,46,43,18,34,34],[34,8,31,16,32,40]]",
+    "needs": "[9,7,3,0,2]"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "price": "[1,0,7,7,9]",
+    "special": "[[32,43,21,43,49,38]]",
+    "needs": "[5,3,8,7,2]"
+   },
+   "expected": "128"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "price": "[1]",
+    "special": "[[33,13]]",
+    "needs": "[10]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "price": "[4,4,7,6]",
+    "special": "[[9,7,12,27,50]]",
+    "needs": "[8,2,4,1]"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "price": "[0,4,7,2]",
+    "special": "[[44,36,41,28,1],[24,11,28,31,17],[16,13,14,8,8]]",
+    "needs": "[1,10,0,1]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "price": "[7,10,4]",
+    "special": "[[12,36,47,26],[28,4,5,17],[41,37,22,33]]",
+    "needs": "[10,9,7]"
+   },
+   "expected": "188"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "price": "[7,3,10,5,1,10]",
+    "special": "[[19,13,42,41,1,40,21]]",
+    "needs": "[6,5,5,5,7,5]"
+   },
+   "expected": "189"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "price": "[8,0,9,6]",
+    "special": "[[27,26,50,1,22]]",
+    "needs": "[9,5,8,6]"
+   },
+   "expected": "180"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "price": "[5,3,5]",
+    "special": "[[14,39,6,1],[42,42,2,13],[36,48,8,5]]",
+    "needs": "[0,3,4]"
+   },
+   "expected": "29"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "price": "[10,10,0,10,0,10]",
+    "special": "[[0,50,0,50,0,0,0]]",
+    "needs": "[10,0,0,10,0,0]"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "price": "[10,1,5,2]",
+    "special": "[[3,23,33,46,50],[8,11,19,30,13]]",
+    "needs": "[6,2,5,7]"
+   },
+   "expected": "101"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "price": "[3]",
+    "special": "[[18,48]]",
+    "needs": "[7]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "price": "[3]",
+    "special": "[[23,15]]",
+    "needs": "[8]"
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "price": "[1,0]",
+    "special": "[[14,1,19],[27,26,15],[4,20,33]]",
+    "needs": "[4,0]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "price": "[4,8,8,1]",
+    "special": "[[30,8,39,18,8],[13,20,26,38,3],[21,6,37,50,48]]",
+    "needs": "[8,1,9,7]"
+   },
+   "expected": "119"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "price": "[10,0,0,0,0,10]",
+    "special": "[[0,0,0,50,0,50,50],[0,0,50,50,50,50,0],[0,0,50,0,0,0,50],[0,50,50,0,50,0,0]]",
+    "needs": "[10,0,10,0,10,10]"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "price": "[10,5,10]",
+    "special": "[[10,36,41,24],[1,6,8,49],[34,26,42,47],[32,15,11,2]]",
+    "needs": "[2,8,2]"
+   },
+   "expected": "80"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "price": "[3]",
+    "special": "[[27,32],[43,22],[11,43]]",
+    "needs": "[7]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "price": "[5,8,5,6,3]",
+    "special": "[[41,47,32,22,20,35]]",
+    "needs": "[9,5,7,3,5]"
+   },
+   "expected": "153"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "price": "[10,8]",
+    "special": "[[24,23,5]]",
+    "needs": "[7,1]"
+   },
+   "expected": "78"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "price": "[5,4,5,9]",
+    "special": "[[8,49,2,9,48]]",
+    "needs": "[2,5,8,10]"
+   },
+   "expected": "160"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "price": "[2]",
+    "special": "[[10,47],[38,46],[39,33]]",
+    "needs": "[9]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "price": "[0]",
+    "special": "[[50,50]]",
+    "needs": "[10]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "price": "[2,5,1,0,0]",
+    "special": "[[22,0,40,9,16,4]]",
+    "needs": "[2,2,6,3,3]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "price": "[1,9]",
+    "special": "[[50,30,15]]",
+    "needs": "[2,8]"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "price": "[3,9,3,0]",
+    "special": "[[0,46,43,47,15],[30,45,44,49,0],[46,13,39,27,28],[45,33,20,31,21]]",
+    "needs": "[2,8,7,8]"
+   },
+   "expected": "99"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "price": "[9,0]",
+    "special": "[[31,11,42],[27,6,12]]",
+    "needs": "[4,0]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "price": "[0,3]",
+    "special": "[[43,43,14]]",
+    "needs": "[3,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "price": "[2]",
+    "special": "[[39,40]]",
+    "needs": "[6]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "price": "[5,9]",
+    "special": "[[23,49,9]]",
+    "needs": "[0,6]"
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "price": "[0,1,10]",
+    "special": "[[24,3,1,39],[36,36,44,20],[44,32,38,27]]",
+    "needs": "[5,9,7]"
+   },
+   "expected": "79"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "price": "[9,6,6,5,1,8]",
+    "special": "[[48,28,31,16,33,25,15],[15,48,6,34,1,42,37],[50,17,12,50,18,47,16],[29,38,13,33,35,7,28]]",
+    "needs": "[1,2,2,7,2,4]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "price": "[2,2,3,1,4]",
+    "special": "[[1,28,7,30,50,9],[0,9,44,23,45,9],[36,35,43,36,43,2],[2,7,47,41,43,24]]",
+    "needs": "[8,7,0,10,0]"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "price": "[5,6,0,10]",
+    "special": "[[24,15,16,45,34],[41,26,13,43,38],[21,9,5,45,33]]",
+    "needs": "[4,9,4,3]"
+   },
+   "expected": "104"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "price": "[4,8,2,9,9,8]",
+    "special": "[[7,49,2,5,14,8,14],[21,17,44,48,7,46,43]]",
+    "needs": "[2,4,3,0,9,5]"
+   },
+   "expected": "167"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "price": "[0,10,0,0,10,0]",
+    "special": "[[50,50,50,0,0,0,0]]",
+    "needs": "[0,10,10,0,10,10]"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "price": "[8,5,9]",
+    "special": "[[5,23,49,9],[19,18,21,23],[0,35,5,49],[44,43,35,18]]",
+    "needs": "[8,4,7]"
+   },
+   "expected": "147"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "price": "[0,0,2,3]",
+    "special": "[[25,33,1,15,4],[10,6,49,40,35],[23,48,13,5,50],[28,13,3,43,11]]",
+    "needs": "[4,6,5,8]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "price": "[1,8,3]",
+    "special": "[[50,5,41,46]]",
+    "needs": "[0,8,7]"
+   },
+   "expected": "85"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "price": "[0,2,4]",
+    "special": "[[30,9,14,36]]",
+    "needs": "[2,5,2]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "price": "[3,2,1]",
+    "special": "[[34,43,22,45],[45,50,21,24],[22,37,32,3],[7,35,14,5]]",
+    "needs": "[5,7,8]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "price": "[2,8,10,6,6,8]",
+    "special": "[[20,23,12,30,5,5,9],[37,8,15,7,50,21,24],[5,29,42,42,50,16,13],[30,28,19,44,6,12,23]]",
+    "needs": "[8,9,5,0,0,2]"
+   },
+   "expected": "154"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "price": "[9,3,6,7,6,3]",
+    "special": "[[5,7,23,9,40,23,18]]",
+    "needs": "[5,9,3,3,8,10]"
+   },
+   "expected": "189"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "price": "[9]",
+    "special": "[[18,2],[16,7],[21,19]]",
+    "needs": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "price": "[8,2,7,0]",
+    "special": "[[49,10,8,16,15]]",
+    "needs": "[10,2,7,10]"
+   },
+   "expected": "133"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "price": "[2,9,2,0]",
+    "special": "[[48,15,22,24,5],[0,30,11,13,17],[48,15,2,8,17],[49,26,41,39,19]]",
+    "needs": "[3,0,0,3]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "price": "[5,10,9,2,5,6]",
+    "special": "[[10,44,20,16,0,13,38]]",
+    "needs": "[9,3,8,1,0,0]"
+   },
+   "expected": "149"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "price": "[1,1,9,2,10,0]",
+    "special": "[[9,39,40,2,39,30,33],[14,18,18,14,9,18,0],[31,3,15,17,26,43,28]]",
+    "needs": "[10,3,10,6,9,0]"
+   },
+   "expected": "205"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "price": "[0,0,0,0,0,10]",
+    "special": "[[50,50,0,0,0,50,0]]",
+    "needs": "[0,10,10,10,10,0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "price": "[0,5,7,1,8]",
+    "special": "[[13,40,9,11,34,36],[35,39,6,33,33,50],[49,14,50,12,33,20]]",
+    "needs": "[0,3,2,9,5]"
+   },
+   "expected": "78"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "price": "[5,2]",
+    "special": "[[25,2,45]]",
+    "needs": "[1,2]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "price": "[7,5,5,9,1]",
+    "special": "[[33,12,1,13,26,25]]",
+    "needs": "[1,10,0,0,4]"
+   },
+   "expected": "61"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "price": "[9,8,6,4,0]",
+    "special": "[[22,15,25,49,19,1],[18,4,8,15,48,1]]",
+    "needs": "[0,5,6,2,5]"
+   },
+   "expected": "84"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "price": "[8,1,8]",
+    "special": "[[46,28,38,48]]",
+    "needs": "[6,8,2]"
+   },
+   "expected": "72"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "price": "[5,5]",
+    "special": "[[44,34,15],[20,32,37],[40,20,27],[44,28,9]]",
+    "needs": "[0,7]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "price": "[6,2]",
+    "special": "[[8,37,5],[6,34,17],[2,8,12]]",
+    "needs": "[7,4]"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "price": "[0,6,4]",
+    "special": "[[45,36,22,37],[7,7,40,42],[45,47,36,21]]",
+    "needs": "[8,7,10]"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "price": "[1]",
+    "special": "[[27,32],[33,4],[11,35]]",
+    "needs": "[6]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "price": "[6]",
+    "special": "[[39,0]]",
+    "needs": "[10]"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "price": "[6,5,1]",
+    "special": "[[44,26,26,40]]",
+    "needs": "[9,7,3]"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "price": "[9]",
+    "special": "[[8,41],[43,19]]",
+    "needs": "[2]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "price": "[5,7,4]",
+    "special": "[[47,17,5,41]]",
+    "needs": "[8,7,1]"
+   },
+   "expected": "93"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "price": "[2,2,5,4,3,10]",
+    "special": "[[0,18,31,20,20,1,47]]",
+    "needs": "[2,9,4,9,3,4]"
+   },
+   "expected": "127"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "price": "[6,4,1]",
+    "special": "[[0,7,33,16],[45,29,38,6],[14,45,33,34],[2,45,17,25]]",
+    "needs": "[10,8,4]"
+   },
+   "expected": "96"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "price": "[7,4,4,1]",
+    "special": "[[7,15,18,10,16],[1,20,3,23,8],[8,17,22,45,36],[26,1,5,28,27]]",
+    "needs": "[5,9,4,5]"
+   },
+   "expected": "92"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "price": "[4,1]",
+    "special": "[[21,15,47]]",
+    "needs": "[6,1]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "price": "[3,2,4,1,2,4]",
+    "special": "[[2,7,25,24,45,39,46]]",
+    "needs": "[3,0,3,4,4,2]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "price": "[0,0,10,0,10,10]",
+    "special": "[[50,0,50,0,50,0,50],[0,0,50,50,0,0,50],[50,0,0,0,50,0,50],[50,50,0,0,50,0,50]]",
+    "needs": "[0,0,0,0,10,0]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "price": "[2,2,1]",
+    "special": "[[47,31,49,27],[0,38,10,10],[49,4,28,28]]",
+    "needs": "[5,0,6]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "price": "[3,6,0]",
+    "special": "[[32,6,50,11],[26,40,5,9],[16,18,15,33]]",
+    "needs": "[3,5,9]"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "price": "[8,2,5,1,1,9]",
+    "special": "[[17,40,9,23,21,41,17],[44,50,0,44,49,43,5],[18,18,49,1,6,25,42]]",
+    "needs": "[3,6,3,1,5,9]"
+   },
+   "expected": "138"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "price": "[1,4,0,5,2,4]",
+    "special": "[[29,17,11,41,28,22,38],[31,33,9,17,4,39,24],[2,37,6,34,30,40,41]]",
+    "needs": "[6,6,6,8,10,3]"
+   },
+   "expected": "102"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "price": "[7,7,8,6]",
+    "special": "[[34,47,47,6,6],[48,1,28,12,49]]",
+    "needs": "[1,5,3,7]"
+   },
+   "expected": "108"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "price": "[1,1,4,3,0]",
+    "special": "[[28,26,11,49,3,50],[32,34,39,33,42,19]]",
+    "needs": "[6,6,6,9,10]"
+   },
+   "expected": "63"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "price": "[8,7,9]",
+    "special": "[[31,32,40,6],[5,40,2,5],[2,49,5,40],[50,34,18,34]]",
+    "needs": "[0,5,7]"
+   },
+   "expected": "98"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "price": "[3,4,5]",
+    "special": "[[47,7,15,49]]",
+    "needs": "[8,1,7]"
+   },
+   "expected": "63"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "price": "[10,2]",
+    "special": "[[17,16,15]]",
+    "needs": "[8,1]"
+   },
+   "expected": "82"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "price": "[7,0,3]",
+    "special": "[[5,0,47,19]]",
+    "needs": "[3,3,8]"
+   },
+   "expected": "45"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "price": "[8,7]",
+    "special": "[[12,7,30],[21,42,33]]",
+    "needs": "[3,5]"
+   },
+   "expected": "59"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "price": "[3,8,7,9,3,9]",
+    "special": "[[16,4,50,33,1,47,8],[35,27,47,41,44,45,9],[47,6,37,44,35,47,12],[42,31,9,4,14,48,44]]",
+    "needs": "[8,8,5,8,6,9]"
+   },
+   "expected": "294"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "price": "[0,0,10,0,0,10]",
+    "special": "[[50,0,0,50,50,50,50],[0,50,50,0,0,0,50],[50,0,0,50,50,50,0],[50,50,50,50,50,0,50]]",
+    "needs": "[10,0,10,0,0,0]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "price": "[3,0,4]",
+    "special": "[[14,2,50,17],[45,27,11,23],[28,2,32,22],[13,20,12,35]]",
+    "needs": "[0,4,3]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "price": "[7,10,4,0]",
+    "special": "[[9,1,35,5,12],[50,22,50,17,5]]",
+    "needs": "[3,10,3,1]"
+   },
+   "expected": "133"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "price": "[7,7,7]",
+    "special": "[[26,11,7,20],[22,41,3,31],[48,1,43,23],[45,46,5,5]]",
+    "needs": "[8,8,2]"
+   },
+   "expected": "126"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "price": "[5,1,8,1,7,0]",
+    "special": "[[9,6,35,3,27,43,16]]",
+    "needs": "[0,10,8,1,9,3]"
+   },
+   "expected": "138"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "price": "[4]",
+    "special": "[[16,24]]",
+    "needs": "[3]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "price": "[7,9]",
+    "special": "[[16,16,20],[19,15,27],[19,24,21]]",
+    "needs": "[6,7]"
+   },
+   "expected": "105"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "price": "[10]",
+    "special": "[[50,50]]",
+    "needs": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "price": "[4]",
+    "special": "[[43,36]]",
+    "needs": "[1]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "price": "[2,10,7,3]",
+    "special": "[[38,35,30,24,24],[7,28,19,30,22],[2,22,30,28,8]]",
+    "needs": "[7,6,10,1]"
+   },
+   "expected": "147"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "price": "[0]",
+    "special": "[[47,19]]",
+    "needs": "[3]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "price": "[5,8]",
+    "special": "[[9,22,5]]",
+    "needs": "[4,8]"
+   },
+   "expected": "84"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "price": "[0,2]",
+    "special": "[[40,50,4],[3,1,15]]",
+    "needs": "[0,10]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "price": "[6]",
+    "special": "[[24,13],[9,20]]",
+    "needs": "[5]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "price": "[0,10,0,0,0,10]",
+    "special": "[[0,0,50,50,0,0,50]]",
+    "needs": "[10,0,0,0,10,10]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "price": "[4]",
+    "special": "[[4,8],[11,12]]",
+    "needs": "[4]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "price": "[9,7,5,3,2]",
+    "special": "[[29,1,7,8,10,12],[1,24,3,27,8,45],[27,12,27,11,23,19],[30,35,16,36,18,30]]",
+    "needs": "[6,6,4,3,4]"
+   },
+   "expected": "133"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "price": "[6,8,8,2]",
+    "special": "[[5,38,30,24,30]]",
+    "needs": "[2,6,0,8]"
+   },
+   "expected": "76"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "price": "[3,10,8,2]",
+    "special": "[[2,40,8,42,3],[8,30,5,26,3],[18,37,31,49,3],[47,45,43,50,5]]",
+    "needs": "[8,1,0,7]"
+   },
+   "expected": "48"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "price": "[1,2,3,3,1]",
+    "special": "[[37,27,1,7,18,38],[26,2,18,44,19,6]]",
+    "needs": "[9,10,7,5,4]"
+   },
+   "expected": "69"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "price": "[8,9,0,1,5]",
+    "special": "[[11,1,12,2,25,22],[1,49,9,32,45,7],[40,39,33,0,34,43],[12,50,11,38,11,22]]",
+    "needs": "[6,0,8,6,2]"
+   },
+   "expected": "64"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "price": "[8,1,8]",
+    "special": "[[46,36,44,0],[0,21,6,28]]",
+    "needs": "[0,1,3]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "price": "[10,5,8,3]",
+    "special": "[[5,33,13,38,31],[19,40,28,9,44]]",
+    "needs": "[10,9,1,1]"
+   },
+   "expected": "156"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "price": "[7,4,6]",
+    "special": "[[0,48,39,34],[20,40,15,37],[10,29,42,33]]",
+    "needs": "[2,2,9]"
+   },
+   "expected": "76"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "price": "[8,6]",
+    "special": "[[45,45,41]]",
+    "needs": "[0,6]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "price": "[7]",
+    "special": "[[24,7],[30,26],[23,34],[37,12]]",
+    "needs": "[5]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "price": "[2]",
+    "special": "[[32,29]]",
+    "needs": "[10]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "price": "[5,9,9,10]",
+    "special": "[[47,15,6,23,41],[31,26,6,38,11],[4,17,44,8,49]]",
+    "needs": "[2,5,7,10]"
+   },
+   "expected": "218"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "price": "[2,9]",
+    "special": "[[17,36,20],[39,47,2],[24,5,6]]",
+    "needs": "[2,7]"
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "price": "[7,8,10,2,0]",
+    "special": "[[36,9,34,42,5,47],[19,35,4,24,21,12]]",
+    "needs": "[7,7,0,8,10]"
+   },
+   "expected": "121"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "price": "[2,8,6,7]",
+    "special": "[[33,32,25,45,10],[45,21,11,15,19],[24,30,48,28,38]]",
+    "needs": "[10,10,8,5]"
+   },
+   "expected": "183"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "price": "[6,10,3,4]",
+    "special": "[[4,35,45,37,42],[43,22,33,25,35],[37,12,34,49,42],[13,24,20,41,39]]",
+    "needs": "[3,5,7,9]"
+   },
+   "expected": "125"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "price": "[0,6,10,6]",
+    "special": "[[28,27,32,17,22],[44,6,28,44,30],[7,49,1,37,39],[43,10,0,14,44]]",
+    "needs": "[8,3,3,6]"
+   },
+   "expected": "84"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "price": "[10]",
+    "special": "[[50,0]]",
+    "needs": "[10]"
+   },
+   "expected": "100"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "price": "[4,1,4,9,6,2]",
+    "special": "[[33,14,11,9,27,44,20]]",
+    "needs": "[4,2,0,10,5,10]"
+   },
+   "expected": "158"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "price": "[2]",
+    "special": "[[9,40],[45,25],[29,47]]",
+    "needs": "[3]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "price": "[10,0,10,8,1]",
+    "special": "[[8,33,20,16,8,15],[25,22,45,26,34,45],[4,41,30,43,39,44]]",
+    "needs": "[9,1,4,10,6]"
+   },
+   "expected": "216"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "price": "[7]",
+    "special": "[[27,36],[30,20],[33,10],[9,29]]",
+    "needs": "[0]"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "price": "[2,3,8,6,5]",
+    "special": "[[18,27,7,13,25,13],[26,49,25,31,37,48],[32,41,29,6,27,2],[40,33,40,2,40,48]]",
+    "needs": "[7,9,6,2,6]"
+   },
+   "expected": "131"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "price": "[7,1,5,1,0,4]",
+    "special": "[[23,29,44,39,0,17,37],[13,49,27,45,44,13,0],[25,17,4,42,44,2,4],[46,48,33,4,48,11,22]]",
+    "needs": "[4,3,4,3,6,2]"
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "price": "[10,10,0,10,10,0]",
+    "special": "[[50,50,0,50,50,50,0],[50,0,50,50,50,50,0],[50,0,0,50,0,0,0],[0,0,0,50,50,50,50]]",
+    "needs": "[10,10,10,10,10,10]"
+   },
+   "expected": "400"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "price": "[4,4,6,5,6]",
+    "special": "[[11,16,6,35,35,8],[35,46,48,23,43,43],[44,50,19,32,21,44]]",
+    "needs": "[6,8,0,6,0]"
+   },
+   "expected": "86"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "price": "[3,4]",
+    "special": "[[10,2,47],[26,29,21],[21,3,45]]",
+    "needs": "[1,8]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "price": "[10,0,6,9]",
+    "special": "[[12,11,24,3,36],[12,29,9,33,21],[20,32,48,5,6]]",
+    "needs": "[6,6,3,1]"
+   },
+   "expected": "87"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "price": "[7,3,10,8]",
+    "special": "[[6,49,26,25,40]]",
+    "needs": "[4,6,9,8]"
+   },
+   "expected": "200"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "price": "[4,9]",
+    "special": "[[47,33,4],[16,4,4]]",
+    "needs": "[6,6]"
+   },
+   "expected": "78"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "price": "[2,3,3,3]",
+    "special": "[[21,20,32,45,19]]",
+    "needs": "[7,8,0,6]"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "price": "[10,10,10,0,0,10]",
+    "special": "[[0,50,0,50,50,0,0],[0,50,50,50,50,0,0],[50,50,0,50,0,50,50],[50,50,50,0,50,0,50]]",
+    "needs": "[10,10,10,10,10,10]"
+   },
+   "expected": "400"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "price": "[8,2,5]",
+    "special": "[[34,16,14,17],[21,35,16,10],[27,35,31,43]]",
+    "needs": "[9,3,10]"
+   },
+   "expected": "128"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "price": "[9]",
+    "special": "[[37,4],[47,17]]",
+    "needs": "[10]"
+   },
+   "expected": "90"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "price": "[1,1]",
+    "special": "[[48,35,18],[42,35,28],[50,44,14],[11,50,31]]",
+    "needs": "[6,2]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "price": "[3,6,9]",
+    "special": "[[23,17,39,32],[26,24,41,9],[0,8,47,50]]",
+    "needs": "[3,5,6]"
+   },
+   "expected": "93"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def shopping_offers(\n        self, price: list[int], special: list[list[int]], needs: list[int]\n    ) -> int:\n        @cache\n        def dfs(cur: int) -> int:\n            ans = sum(p * (cur >> (i * bits) & 0xF) for i, p in enumerate(price))\n            for offer in special:\n                nxt = cur\n                for j in range(len(needs)):\n                    if (cur >> (j * bits) & 0xF) < offer[j]:\n                        break\n                    nxt -= offer[j] << (j * bits)\n                else:\n                    ans = min(ans, offer[-1] + dfs(nxt))\n            return ans\n\n        bits, mask = 4, 0\n        for i, need in enumerate(needs):\n            mask |= need << i * bits\n        return dfs(mask)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def shopping_offers(\n        self, price: list[int], special: list[list[int]], needs: list[int]\n    ) -> int:\n        @cache\n        def dfs(cur: int) -> int:\n            ans = sum(p * (cur >> (i * bits) & 0xF) for i, p in enumerate(price))\n            for offer in special:\n                nxt = cur\n                for j in range(len(needs)):\n                    if (cur >> (j * bits) & 0xF) < offer[j]:\n                        break\n                    nxt -= offer[j] << (j * bits)\n                else:\n                    ans = min(ans, offer[-1] + dfs(nxt))\n            return ans\n\n        bits, mask = 4, 0\n        for i, need in enumerate(needs):\n            mask |= need << i * bits\n        return dfs(mask)"
+  },
+  "java": {
+   "solution": "class Solution {\n    private final int bits = 4;\n    private int n;\n    private List<Integer> price;\n    private List<List<Integer>> special;\n    private Map<Integer, Integer> f = new HashMap<>();\n\n    public int shoppingOffers(\n        List<Integer> price, List<List<Integer>> special, List<Integer> needs) {\n        n = needs.size();\n        this.price = price;\n        this.special = special;\n        int mask = 0;\n        for (int i = 0; i < n; ++i) {\n            mask |= needs.get(i) << (i * bits);\n        }\n        return dfs(mask);\n    }\n\n    private int dfs(int cur) {\n        if (f.containsKey(cur)) {\n            return f.get(cur);\n        }\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            ans += price.get(i) * (cur >> (i * bits) & 0xf);\n        }\n        for (List<Integer> offer : special) {\n            int nxt = cur;\n            boolean ok = true;\n            for (int j = 0; j < n; ++j) {\n                if ((cur >> (j * bits) & 0xf) < offer.get(j)) {\n                    ok = false;\n                    break;\n                }\n                nxt -= offer.get(j) << (j * bits);\n            }\n            if (ok) {\n                ans = Math.min(ans, offer.get(n) + dfs(nxt));\n            }\n        }\n        f.put(cur, ans);\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int shoppingOffers(vector<int>& price, vector<vector<int>>& special, vector<int>& needs) {\n        const int bits = 4;\n        int n = needs.size();\n        unordered_map<int, int> f;\n        int mask = 0;\n        for (int i = 0; i < n; ++i) {\n            mask |= needs[i] << (i * bits);\n        }\n        function<int(int)> dfs = [&](int cur) {\n            if (f.contains(cur)) {\n                return f[cur];\n            }\n            int ans = 0;\n            for (int i = 0; i < n; ++i) {\n                ans += price[i] * ((cur >> (i * bits)) & 0xf);\n            }\n            for (const auto& offer : special) {\n                int nxt = cur;\n                bool ok = true;\n                for (int j = 0; j < n; ++j) {\n                    if (((cur >> (j * bits)) & 0xf) < offer[j]) {\n                        ok = false;\n                        break;\n                    }\n                    nxt -= offer[j] << (j * bits);\n                }\n                if (ok) {\n                    ans = min(ans, offer[n] + dfs(nxt));\n                }\n            }\n            f[cur] = ans;\n            return ans;\n        };\n        return dfs(mask);\n    }\n};"
+  },
+  "go": {
+   "solution": "func shoppingOffers(price []int, special [][]int, needs []int) int {\n\tconst bits = 4\n\tn := len(needs)\n\tf := make(map[int]int)\n\tmask := 0\n\tfor i, need := range needs {\n\t\tmask |= need << (i * bits)\n\t}\n\n\tvar dfs func(int) int\n\tdfs = func(cur int) int {\n\t\tif v, ok := f[cur]; ok {\n\t\t\treturn v\n\t\t}\n\t\tans := 0\n\t\tfor i := 0; i < n; i++ {\n\t\t\tans += price[i] * ((cur >> (i * bits)) & 0xf)\n\t\t}\n\t\tfor _, offer := range special {\n\t\t\tnxt := cur\n\t\t\tok := true\n\t\t\tfor j := 0; j < n; j++ {\n\t\t\t\tif ((cur >> (j * bits)) & 0xf) < offer[j] {\n\t\t\t\t\tok = false\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t\tnxt -= offer[j] << (j * bits)\n\t\t\t}\n\t\t\tif ok {\n\t\t\t\tans = min(ans, offer[n]+dfs(nxt))\n\t\t\t}\n\t\t}\n\t\tf[cur] = ans\n\t\treturn ans\n\t}\n\n\treturn dfs(mask)\n}"
+  },
+  "typescript": {
+   "solution": "function shoppingOffers(price: number[], special: number[][], needs: number[]): number {\n    const bits = 4;\n    const n = needs.length;\n    const f: Map<number, number> = new Map();\n\n    let mask = 0;\n    for (let i = 0; i < n; i++) {\n        mask |= needs[i] << (i * bits);\n    }\n\n    const dfs = (cur: number): number => {\n        if (f.has(cur)) {\n            return f.get(cur)!;\n        }\n        let ans = 0;\n        for (let i = 0; i < n; i++) {\n            ans += price[i] * ((cur >> (i * bits)) & 0xf);\n        }\n        for (const offer of special) {\n            let nxt = cur;\n            let ok = true;\n            for (let j = 0; j < n; j++) {\n                if (((cur >> (j * bits)) & 0xf) < offer[j]) {\n                    ok = false;\n                    break;\n                }\n                nxt -= offer[j] << (j * bits);\n            }\n            if (ok) {\n                ans = Math.min(ans, offer[n] + dfs(nxt));\n            }\n        }\n        f.set(cur, ans);\n        return ans;\n    };\n\n    return dfs(mask);\n}"
+  },
+  "javascript": {
+   "solution": "function shoppingOffers(price, special, needs) {\n    const bits = 4;\n    const n = needs.length;\n    const f = new Map();\n    let mask = 0;\n    for (let i = 0; i < n; i++) {\n        mask |= needs[i] << (i * bits);\n    }\n    const dfs = (cur) => {\n        if (f.has(cur)) {\n            return f.get(cur);\n        }\n        let ans = 0;\n        for (let i = 0; i < n; i++) {\n            ans += price[i] * ((cur >> (i * bits)) & 0xf);\n        }\n        for (const offer of special) {\n            let nxt = cur;\n            let ok = true;\n            for (let j = 0; j < n; j++) {\n                if (((cur >> (j * bits)) & 0xf) < offer[j]) {\n                    ok = false;\n                    break;\n                }\n                nxt -= offer[j] << (j * bits);\n            }\n            if (ok) {\n                ans = Math.min(ans, offer[n] + dfs(nxt));\n            }\n        }\n        f.set(cur, ans);\n        return ans;\n    };\n    return dfs(mask);\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\nimpl Solution {\n    pub fn shopping_offers(price: Vec<i32>, special: Vec<Vec<i32>>, needs: Vec<i32>) -> i32 {\n        fn dfs(cur: i32, price: &Vec<i32>, special: &Vec<Vec<i32>>, n: usize, bits: i32, memo: &mut HashMap<i32, i32>) -> i32 {\n            if let Some(&v) = memo.get(&cur) {\n                return v;\n            }\n\n            let mut ans = 0;\n            for i in 0..n {\n                ans += price[i] * ((cur >> ((i as i32) * bits)) & 0xf);\n            }\n\n            for offer in special.iter() {\n                let mut nxt = cur;\n                let mut ok = true;\n                for j in 0..n {\n                    if ((cur >> ((j as i32) * bits)) & 0xf) < offer[j] {\n                        ok = false;\n                        break;\n                    }\n                    nxt -= offer[j] << ((j as i32) * bits);\n                }\n                if ok {\n                    ans = ans.min(offer[n] + dfs(nxt, price, special, n, bits, memo));\n                }\n            }\n\n            memo.insert(cur, ans);\n            ans\n        }\n\n        let bits = 4;\n        let n = needs.len();\n        let mut mask = 0;\n        for i in 0..n {\n            mask |= needs[i] << ((i as i32) * bits);\n        }\n\n        let mut memo = HashMap::new();\n        dfs(mask, &price, &special, n, bits, &mut memo)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction shoppingOffers($price, $special, $needs) {\n    $bits = 4;\n    $n = count($needs);\n    $memo = [];\n\n    $dfs = function (int $cur) use (&$dfs, &$memo, $price, $special, $needs, $bits, $n): int {\n        if (isset($memo[$cur])) {\n            return $memo[$cur];\n        }\n\n        $ans = 0;\n        for ($i = 0; $i < $n; ++$i) {\n            $ans += $price[$i] * (($cur >> ($i * $bits)) & 0xf);\n        }\n\n        foreach ($special as $offer) {\n            $nxt = $cur;\n            $ok = true;\n            for ($j = 0; $j < $n; ++$j) {\n                if ((($cur >> ($j * $bits)) & 0xf) < $offer[$j]) {\n                    $ok = false;\n                    break;\n                }\n                $nxt -= $offer[$j] << ($j * $bits);\n            }\n            if ($ok) {\n                $ans = min($ans, $offer[$n] + $dfs($nxt));\n            }\n        }\n\n        $memo[$cur] = $ans;\n        return $ans;\n    };\n\n    $mask = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        $mask |= $needs[$i] << ($i * $bits);\n    }\n\n    return $dfs($mask);\n}"
+  },
+  "ruby": {
+   "solution": "def shopping_offers(price, special, needs)\n  bits = 4\n  n = needs.length\n  memo = {}\n\n  dfs = nil\n  dfs = lambda do |cur|\n    return memo[cur] if memo.key?(cur)\n\n    ans = 0\n    (0...n).each do |i|\n      ans += price[i] * ((cur >> (i * bits)) & 0xf)\n    end\n\n    special.each do |offer|\n      nxt = cur\n      ok = true\n      (0...n).each do |j|\n        if ((cur >> (j * bits)) & 0xf) < offer[j]\n          ok = false\n          break\n        end\n        nxt -= offer[j] << (j * bits)\n      end\n      if ok\n        ans = [ans, offer[n] + dfs.call(nxt)].min\n      end\n    end\n\n    memo[cur] = ans\n    ans\n  end\n\n  mask = 0\n  (0...n).each do |i|\n    mask |= needs[i] << (i * bits)\n  end\n  dfs.call(mask)\nend"
+  },
+  "c": {
+   "solution": "static int shoppingOffersDfs(\n    int cur,\n    const int* price,\n    int** special,\n    int specialSize,\n    const int* specialColSize,\n    int needsSize,\n    int* memo\n) {\n    if (memo[cur] != -1) {\n        return memo[cur];\n    }\n\n    const int bits = 4;\n    long long ans = 0;\n    for (int i = 0; i < needsSize; ++i) {\n        int cnt = (cur >> (i * bits)) & 0xF;\n        ans += (long long)price[i] * cnt;\n    }\n\n    for (int i = 0; i < specialSize; ++i) {\n        const int* offer = special[i];\n        int nxt = cur;\n        bool ok = true;\n        for (int j = 0; j < needsSize; ++j) {\n            int cnt = (cur >> (j * bits)) & 0xF;\n            if (cnt < offer[j]) {\n                ok = false;\n                break;\n            }\n            nxt -= offer[j] << (j * bits);\n        }\n        if (ok) {\n            int offerPriceIndex = (specialColSize != NULL) ? (specialColSize[i] - 1) : needsSize;\n            long long cand = (long long)offer[offerPriceIndex] +\n                             (long long)shoppingOffersDfs(nxt, price, special, specialSize, specialColSize, needsSize, memo);\n            if (cand < ans) {\n                ans = cand;\n            }\n        }\n    }\n\n    memo[cur] = (int)ans;\n    return memo[cur];\n}\n\nint shoppingOffers(int* price, int priceSize, int** special, int specialSize, int* specialColSize, int* needs, int needsSize) {\n    (void)priceSize;\n    const int bits = 4;\n    int mask = 0;\n    for (int i = 0; i < needsSize; ++i) {\n        mask |= needs[i] << (i * bits);\n    }\n\n    int memoSize = 1 << (bits * needsSize);\n    int* memo = (int*)malloc((size_t)memoSize * sizeof(int));\n    if (memo == NULL) {\n        return 0;\n    }\n    memset(memo, -1, (size_t)memoSize * sizeof(int));\n\n    int result = shoppingOffersDfs(mask, price, special, specialSize, specialColSize, needsSize, memo);\n    free(memo);\n    return result;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private const int Bits = 4;\n    private int _n;\n    private int[] _price = Array.Empty<int>();\n    private int[][] _special = Array.Empty<int[]>();\n    private Dictionary<int, int> _memo = new Dictionary<int, int>();\n\n    public int ShoppingOffers(int[] price, int[][] special, int[] needs) {\n        _n = needs.Length;\n        _price = price;\n        _special = special;\n        _memo = new Dictionary<int, int>();\n        int mask = 0;\n        for (int i = 0; i < _n; ++i) {\n            mask |= needs[i] << (i * Bits);\n        }\n        return Dfs(mask);\n    }\n\n    private int Dfs(int cur) {\n        if (_memo.TryGetValue(cur, out int cached)) {\n            return cached;\n        }\n        int ans = 0;\n        for (int i = 0; i < _n; ++i) {\n            ans += _price[i] * ((cur >> (i * Bits)) & 0xF);\n        }\n        foreach (var offer in _special) {\n            int nxt = cur;\n            bool ok = true;\n            for (int j = 0; j < _n; ++j) {\n                int have = (cur >> (j * Bits)) & 0xF;\n                if (have < offer[j]) {\n                    ok = false;\n                    break;\n                }\n                nxt -= offer[j] << (j * Bits);\n            }\n            if (ok) {\n                ans = Math.Min(ans, offer[_n] + Dfs(nxt));\n            }\n        }\n        _memo[cur] = ans;\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private val bits = 4\n    private var n = 0\n    private lateinit var price: List<Int>\n    private lateinit var special: List<List<Int>>\n    private val f = HashMap<Int, Int>()\n\n    fun shoppingOffers(price: List<Int>, special: List<List<Int>>, needs: List<Int>): Int {\n        n = needs.size\n        this.price = price\n        this.special = special\n        var mask = 0\n        for (i in 0 until n) {\n            mask = mask or (needs[i] shl (i * bits))\n        }\n        return dfs(mask)\n    }\n\n    private fun dfs(cur: Int): Int {\n        f[cur]?.let { return it }\n        var ans = 0\n        for (i in 0 until n) {\n            ans += price[i] * (cur shr (i * bits) and 0xF)\n        }\n        for (offer in special) {\n            var nxt = cur\n            var ok = true\n            for (j in 0 until n) {\n                if ((cur shr (j * bits) and 0xF) < offer[j]) {\n                    ok = false\n                    break\n                }\n                nxt -= offer[j] shl (j * bits)\n            }\n            if (ok) {\n                ans = minOf(ans, offer[n] + dfs(nxt))\n            }\n        }\n        f[cur] = ans\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private let bits = 4\n    private var n: Int = 0\n    private var price: [Int] = []\n    private var special: [[Int]] = []\n    private var memo: [Int: Int] = [:]\n\n    func shoppingOffers(price: [Int], special: [[Int]], needs: [Int]) -> Int {\n        n = needs.count\n        self.price = price\n        self.special = special\n        var mask = 0\n        for i in 0..<n {\n            mask |= needs[i] << (i * bits)\n        }\n        return dfs(mask)\n    }\n\n    private func dfs(_ cur: Int) -> Int {\n        if let cached = memo[cur] {\n            return cached\n        }\n        var ans = 0\n        for i in 0..<n {\n            ans += price[i] * ((cur >> (i * bits)) & 0xF)\n        }\n        for offer in special {\n            var nxt = cur\n            var ok = true\n            for j in 0..<n {\n                if ((cur >> (j * bits)) & 0xF) < offer[j] {\n                    ok = false\n                    break\n                }\n                nxt -= offer[j] << (j * bits)\n            }\n            if ok {\n                ans = min(ans, offer[n] + dfs(nxt))\n            }\n        }\n        memo[cur] = ans\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Bit Manipulation",
+  "Memoization",
+  "Array",
+  "Dynamic Programming",
+  "Backtracking",
+  "Bitmask",
+  "Knapsack",
+  "Unbounded Knapsack"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/shopping-offers",
+ "premium": false,
+ "constraints": [
+  "n == price.length == needs.length",
+  "1 <= n <= 6",
+  "0 <= price[i], needs[i] <= 10",
+  "1 <= special.length <= 100",
+  "special[i].length == n + 1",
+  "0 <= special[i][j] <= 50",
+  "The input is generated that at least one of special[i][j] is non-zero for 0 <= j <= n - 1."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

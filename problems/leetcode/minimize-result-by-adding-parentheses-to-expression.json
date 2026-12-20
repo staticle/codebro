@@ -1,0 +1,119 @@
+{
+ "id": 2232,
+ "slug": "minimize-result-by-adding-parentheses-to-expression",
+ "title": "Minimize Result by Adding Parentheses to Expression",
+ "group": "leetcode",
+ "companies": [
+  "Capital One",
+  "eBay",
+  "Coinbase"
+ ],
+ "difficulty": "Medium",
+ "description": "You are given a **0-indexed** string `expression` of the form `\"<num1>+<num2>\"` where `<num1>` and `<num2>` represent positive integers.\n\nAdd a pair of parentheses to `expression` such that after the addition of parentheses, `expression` is a **valid** mathematical expression and evaluates to the ** smallest** possible value. The left parenthesis ** must** be added to the left of `'+'` and the right parenthesis ** must** be added to the right of `'+'`.\n\nReturn `expression`*after adding a pair of parentheses such that*`expression`*evaluates to the **smallest** possible value.* If there are multiple answers that yield the same result, return any of them.\n\nThe input has been generated such that the original value of `expression`, and the value of `expression` after adding any pair of parentheses that meets the requirements fits within a signed 32-bit integer.\n\n**Constraints:**\n\n- `3 <= expression.length <= 10`\n- `expression` consists of digits from `'1'` to `'9'` and `'+'`.\n- `expression` starts and ends with digits.\n- `expression` contains exactly one `'+'`.\n- The original value of `expression`, and the value of `expression` after adding any pair of parentheses that meets the requirements fits within a signed 32-bit integer.",
+ "examples": [
+  {
+   "input": "expression = \"247+38\"",
+   "output": "\"2(47+38)\"",
+   "explanation": "The expression evaluates to 2 * (47 + 38) = 2 * 85 = 170. Note that \"2(4)7+38\" is invalid because the right parenthesis must be to the right of the '+'. It can be shown that 170 is the smallest possible value."
+  },
+  {
+   "input": "expression = \"12+34\"",
+   "output": "\"1(2+3)4\"",
+   "explanation": "The expression evaluates to 1 * (2 + 3) * 4 = 1 * 5 * 4 = 20."
+  },
+  {
+   "input": "expression = \"999+999\"",
+   "output": "\"(999+999)\"",
+   "explanation": "The expression evaluates to 999 + 999 = 1998."
+  }
+ ],
+ "functionName": "minimizeResult",
+ "params": [
+  {
+   "name": "expression",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "expression": "\"247+38\""
+   },
+   "expected": "\"2(47+38)\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "expression": "\"12+34\""
+   },
+   "expected": "\"1(2+3)4\""
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "expression": "\"999+999\""
+   },
+   "expected": "\"(999+999)\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def minimize_result(self, expression: str) -> str:\n        l, r = expression.split(\"+\")\n        m, n = len(l), len(r)\n        mi = inf\n        ans = None\n        for i in range(m):\n            for j in range(n):\n                c = int(l[i:]) + int(r[: j + 1])\n                a = 1 if i == 0 else int(l[:i])\n                b = 1 if j == n - 1 else int(r[j + 1 :])\n                if (t := a * b * c) < mi:\n                    mi = t\n                    ans = f\"{l[:i]}({l[i:]}+{r[: j + 1]}){r[j + 1:]}\"\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def minimize_result(self, expression: str) -> str:\n        l, r = expression.split(\"+\")\n        m, n = len(l), len(r)\n        mi = inf\n        ans = None\n        for i in range(m):\n            for j in range(n):\n                c = int(l[i:]) + int(r[: j + 1])\n                a = 1 if i == 0 else int(l[:i])\n                b = 1 if j == n - 1 else int(r[j + 1 :])\n                if (t := a * b * c) < mi:\n                    mi = t\n                    ans = f\"{l[:i]}({l[i:]}+{r[: j + 1]}){r[j + 1:]}\"\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String minimizeResult(String expression) {\n        int idx = expression.indexOf('+');\n        String l = expression.substring(0, idx);\n        String r = expression.substring(idx + 1);\n        int m = l.length(), n = r.length();\n        int mi = Integer.MAX_VALUE;\n        String ans = \"\";\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                int c = Integer.parseInt(l.substring(i)) + Integer.parseInt(r.substring(0, j + 1));\n                int a = i == 0 ? 1 : Integer.parseInt(l.substring(0, i));\n                int b = j == n - 1 ? 1 : Integer.parseInt(r.substring(j + 1));\n                int t = a * b * c;\n                if (t < mi) {\n                    mi = t;\n                    ans = String.format(\"%s(%s+%s)%s\", l.substring(0, i), l.substring(i),\n                        r.substring(0, j + 1), r.substring(j + 1));\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function minimizeResult(expression: string): string {\n    const [n1, n2] = expression.split('+');\n    let minSum = Number.MAX_SAFE_INTEGER;\n    let ans = '';\n    let arr1 = [],\n        arr2 = n1.split(''),\n        arr3 = n2.split(''),\n        arr4 = [];\n    while (arr2.length) {\n        ((arr3 = n2.split('')), (arr4 = []));\n        while (arr3.length) {\n            let cur = (getNum(arr2) + getNum(arr3)) * getNum(arr1) * getNum(arr4);\n            if (cur < minSum) {\n                minSum = cur;\n                ans = `${arr1.join('')}(${arr2.join('')}+${arr3.join('')})${arr4.join('')}`;\n            }\n            arr4.unshift(arr3.pop());\n        }\n        arr1.push(arr2.shift());\n    }\n    return ans;\n}\n\nfunction getNum(arr: Array<string>): number {\n    return arr.length ? Number(arr.join('')) : 1;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn minimize_result(expression: String) -> String {\n        let idx = expression.find('+').unwrap();\n        let l = &expression[..idx];\n        let r = &expression[idx + 1..];\n        let m = l.len();\n        let n = r.len();\n\n        let mut mi = i64::MAX;\n        let mut ans = String::new();\n\n        for i in 0..m {\n            for j in 0..n {\n                let c: i64 = l[i..].parse::<i64>().unwrap() + r[..=j].parse::<i64>().unwrap();\n                let a: i64 = if i == 0 { 1 } else { l[..i].parse::<i64>().unwrap() };\n                let b: i64 = if j == n - 1 { 1 } else { r[j + 1..].parse::<i64>().unwrap() };\n                let t = a * b * c;\n\n                if t < mi {\n                    mi = t;\n                    ans = format!(\"{}({}+{}){}\", &l[..i], &l[i..], &r[..=j], &r[j + 1..]);\n                }\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minimizeResult($expression) {\n    $idx = strpos($expression, '+');\n    $l = substr($expression, 0, $idx);\n    $r = substr($expression, $idx + 1);\n    $m = strlen($l);\n    $n = strlen($r);\n    $mi = PHP_INT_MAX;\n    $ans = '';\n\n    for ($i = 0; $i < $m; ++$i) {\n        for ($j = 0; $j < $n; ++$j) {\n            $c = intval(substr($l, $i)) + intval(substr($r, 0, $j + 1));\n            $a = $i == 0 ? 1 : intval(substr($l, 0, $i));\n            $b = $j == $n - 1 ? 1 : intval(substr($r, $j + 1));\n            $t = $a * $b * $c;\n\n            if ($t < $mi) {\n                $mi = $t;\n                $ans = substr($l, 0, $i) . '(' . substr($l, $i) . '+' . substr($r, 0, $j + 1) . ')' . substr($r, $j + 1);\n            }\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def minimize_result(expression)\n  l, r = expression.split('+')\n  m = l.length\n  n = r.length\n  mi = Float::INFINITY\n  ans = ''\n\n  (0...m).each do |i|\n    (0...n).each do |j|\n      c = l[i..].to_i + r[0..j].to_i\n      a = i == 0 ? 1 : l[0...i].to_i\n      b = j == n - 1 ? 1 : r[j + 1..].to_i\n      t = a * b * c\n      if t < mi\n        mi = t\n        ans = \"#{l[0...i]}(#{l[i..]}+#{r[0..j]})#{r[j + 1..]}\"\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string minimizeResult(string expression) {\n        int idx = 0;\n        int len = (int)expression.size();\n        while (idx < len && expression[idx] != '+') {\n            ++idx;\n        }\n        if (idx >= len) {\n            return expression;\n        }\n        string l = expression.substr(0, idx);\n        string r = expression.substr(idx + 1);\n        int m = (int)l.size(), n = (int)r.size();\n        long long mi = 1LL << 62;\n        string ans = \"\";\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                long long c = parse(l, i, m) + parse(r, 0, j + 1);\n                long long a = (i == 0) ? 1 : parse(l, 0, i);\n                long long b = (j == n - 1) ? 1 : parse(r, j + 1, n);\n                long long t = a * b * c;\n                if (t < mi) {\n                    mi = t;\n                    ans = l.substr(0, i) + \"(\" + l.substr(i) + \"+\" + r.substr(0, j + 1) + \")\" + r.substr(j + 1);\n                }\n            }\n        }\n        return ans;\n    }\n\nprivate:\n    long long parse(const string& s, int from, int to) {\n        long long v = 0;\n        for (int k = from; k < to; ++k) {\n            v = v * 10 + (long long)(s[k] - '0');\n        }\n        return v;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minimizeResult(expression string) string {\n\tidx := strings.IndexByte(expression, '+')\n\tl := expression[:idx]\n\tr := expression[idx+1:]\n\tm, n := len(l), len(r)\n\tmi := math.MaxInt32\n\tans := \"\"\n\tfor i := 0; i < m; i++ {\n\t\tfor j := 0; j < n; j++ {\n\t\t\tc1, _ := strconv.Atoi(l[i:])\n\t\t\tc2, _ := strconv.Atoi(r[:j+1])\n\t\t\tc := c1 + c2\n\t\t\ta := 1\n\t\t\tif i != 0 {\n\t\t\t\ta, _ = strconv.Atoi(l[:i])\n\t\t\t}\n\t\t\tb := 1\n\t\t\tif j != n-1 {\n\t\t\t\tb, _ = strconv.Atoi(r[j+1:])\n\t\t\t}\n\t\t\tt := a * b * c\n\t\t\tif t < mi {\n\t\t\t\tmi = t\n\t\t\t\tans = l[:i] + \"(\" + l[i:] + \"+\" + r[:j+1] + \")\" + r[j+1:]\n\t\t\t}\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "javascript": {
+   "solution": "function minimizeResult(expression) {\n    const [n1, n2] = expression.split('+');\n    let minSum = Number.MAX_SAFE_INTEGER;\n    let ans = '';\n    let arr1 = [], arr2 = n1.split(''), arr3 = n2.split(''), arr4 = [];\n    while (arr2.length) {\n        ((arr3 = n2.split('')), (arr4 = []));\n        while (arr3.length) {\n            let cur = (getNum(arr2) + getNum(arr3)) * getNum(arr1) * getNum(arr4);\n            if (cur < minSum) {\n                minSum = cur;\n                ans = `${arr1.join('')}(${arr2.join('')}+${arr3.join('')})${arr4.join('')}`;\n            }\n            arr4.unshift(arr3.pop());\n        }\n        arr1.push(arr2.shift());\n    }\n    return ans;\n}\nfunction getNum(arr) {\n    return arr.length ? Number(arr.join('')) : 1;\n}"
+  },
+  "c": {
+   "solution": "static long long parseSlice(const char* s, int start, int end) {\n    long long val = 0;\n    for (int idx = start; idx < end; ++idx) {\n        val = val * 10 + (s[idx] - '0');\n    }\n    return val;\n}\n\nchar* minimizeResult(char* expression) {\n    int len = (int)strlen(expression);\n    int plus = 0;\n    while (expression[plus] != '+') {\n        plus++;\n    }\n\n    int m = plus;\n    int n = len - plus - 1;\n    long long mi = 9223372036854775807LL;\n    int bi = 0, bj = 0;\n\n    for (int i = 0; i < m; ++i) {\n        for (int j = 0; j < n; ++j) {\n            long long c = parseSlice(expression, i, plus) + parseSlice(expression, plus + 1, plus + 1 + j + 1);\n            long long a = (i == 0) ? 1LL : parseSlice(expression, 0, i);\n            long long b = (j == n - 1) ? 1LL : parseSlice(expression, plus + 1 + j + 1, len);\n            long long t = a * b * c;\n            if (t < mi) {\n                mi = t;\n                bi = i;\n                bj = j;\n            }\n        }\n    }\n\n    char* ans = (char*)malloc((size_t)len + 3);\n    int pos = 0;\n    for (int idx = 0; idx < bi; ++idx) {\n        ans[pos++] = expression[idx];\n    }\n    ans[pos++] = '(';\n    for (int idx = bi; idx <= plus; ++idx) {\n        ans[pos++] = expression[idx];\n    }\n    for (int idx = plus + 1; idx <= plus + 1 + bj; ++idx) {\n        ans[pos++] = expression[idx];\n    }\n    ans[pos++] = ')';\n    for (int idx = plus + 2 + bj; idx < len; ++idx) {\n        ans[pos++] = expression[idx];\n    }\n    ans[pos] = '\\0';\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minimizeResult(expression: String): String {\n        val idx = expression.indexOf('+')\n        val l = expression.substring(0, idx)\n        val r = expression.substring(idx + 1)\n        val m = l.length\n        val n = r.length\n        var mi = Int.MAX_VALUE\n        var ans = \"\"\n        for (i in 0 until m) {\n            for (j in 0 until n) {\n                val c = l.substring(i).toInt() + r.substring(0, j + 1).toInt()\n                val a = if (i == 0) 1 else l.substring(0, i).toInt()\n                val b = if (j == n - 1) 1 else r.substring(j + 1).toInt()\n                val t = a * b * c\n                if (t < mi) {\n                    mi = t\n                    ans = \"${l.substring(0, i)}(${l.substring(i)}+${r.substring(0, j + 1)})${r.substring(j + 1)}\"\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func minimizeResult(expression: String) -> String {\n        let idx = expression.firstIndex(of: \"+\")!\n        let l = String(expression[expression.startIndex..<idx])\n        let r = String(expression[expression.index(after: idx)...])\n        let m = l.count, n = r.count\n        let lArr = Array(l)\n        let rArr = Array(r)\n        var mi = Int.max\n        var ans = \"\"\n        for i in 0..<m {\n            for j in 0..<n {\n                let c = Int(String(lArr[i...]))! + Int(String(rArr[...j]))!\n                let a = i == 0 ? 1 : Int(String(lArr[0..<i]))!\n                let b = j == n - 1 ? 1 : Int(String(rArr[(j + 1)...]))!\n                let t = a * b * c\n                if t < mi {\n                    mi = t\n                    ans = \"\\(String(lArr[0..<i]))(\\(String(lArr[i...]))+\\(String(rArr[...j])))\\(String(rArr[(j + 1)...]))\"\n                }\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "String",
+  "Enumeration"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimize-result-by-adding-parentheses-to-expression",
+ "premium": false,
+ "constraints": [
+  "3 <= expression.length <= 10",
+  "expression consists of digits from '1' to '9' and '+'.",
+  "expression starts and ends with digits.",
+  "expression contains exactly one '+'.",
+  "The original value of expression, and the value of expression after adding any pair of parentheses that meets the requirements fits within a signed 32-bit integer."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

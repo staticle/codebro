@@ -1,0 +1,1675 @@
+{
+ "id": 3244,
+ "slug": "shortest-distance-after-road-addition-queries-ii",
+ "title": "Shortest Distance After Road Addition Queries II",
+ "group": "leetcode",
+ "companies": [
+  "Bloomberg"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given an integer `n` and a 2D integer array `queries`.\n\nThere are `n` cities numbered from `0` to `n - 1`. Initially, there is a **unidirectional** road from city `i` to city `i + 1` for all `0 <= i < n - 1`.\n\n`queries[i] = [u_i, v_i]` represents the addition of a new **unidirectional** road from city `u_i` to city `v_i`. After each query, you need to find the ** length** of the ** shortest path** from city `0` to city `n - 1`.\n\nThere are no two queries such that `queries[i][0] < queries[j][0] < queries[i][1] < queries[j][1]`.\n\nReturn an array `answer` where for each `i` in the range `[0, queries.length - 1]`, `answer[i]` is the *length of the shortest path* from city `0` to city `n - 1` after processing the **first**`i + 1` queries.\n\n**Constraints:**\n\n- `3 <= n <= 10^5`\n- `1 <= queries.length <= 10^5`\n- `queries[i].length == 2`\n- `0 <= queries[i][0] < queries[i][1] < n`\n- `1 < queries[i][1] - queries[i][0]`\n- There are no repeated roads among the queries.\n- There are no two queries such that `i != j` and `queries[i][0] < queries[j][0] < queries[i][1] < queries[j][1]`.",
+ "examples": [
+  {
+   "input": "n = 5, queries = [[2,4],[0,2],[0,4]]",
+   "output": "[3,2,1]"
+  },
+  {
+   "input": "n = 4, queries = [[0,3],[0,2]]",
+   "output": "[1,1]"
+  }
+ ],
+ "functionName": "shortestDistanceAfterQueries",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "5",
+    "queries": "[[2,4],[0,2],[0,4]]"
+   },
+   "expected": "[3, 2, 1]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "4",
+    "queries": "[[0,3],[0,2]]"
+   },
+   "expected": "[1, 1]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "100000"
+   },
+   "expected": "[99999, 99999, 99999, 99999]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "24769"
+   },
+   "expected": "[24768]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "57085"
+   },
+   "expected": "[57084]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "68363"
+   },
+   "expected": "[68362, 68362]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "1324"
+   },
+   "expected": "[1323]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "61653"
+   },
+   "expected": "[61652, 61652, 61652]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "19053"
+   },
+   "expected": "[19052, 19052, 19052, 19052]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "0"
+   },
+   "expected": "[36468, 36468, 36468, 36468]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "36469"
+   },
+   "expected": "[34322, 34322, 34322]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "34323"
+   },
+   "expected": "[13657]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "13658"
+   },
+   "expected": "[66994, 66994, 66994]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "66995"
+   },
+   "expected": "[12974, 12974, 12974, 12974]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "12975"
+   },
+   "expected": "[41692, 41692]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "41693"
+   },
+   "expected": "[85030, 85030, 85030, 85030]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "85031"
+   },
+   "expected": "[1337, 1337]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "1338"
+   },
+   "expected": "[23128, 23128, 23128]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "23129"
+   },
+   "expected": "[19988, 19988, 19988, 19988]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "19989"
+   },
+   "expected": "[48024]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "48025"
+   },
+   "expected": "[63931]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "63932"
+   },
+   "expected": "[45, 45]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "46"
+   },
+   "expected": "[4981, 4981, 4981, 4981]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "4982"
+   },
+   "expected": "[95891, 95891, 95891]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "95892"
+   },
+   "expected": "[19167, 19167, 19167]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "19168"
+   },
+   "expected": "[82270, 82270]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "82271"
+   },
+   "expected": "[3692, 3692, 3692, 3692]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "3693"
+   },
+   "expected": "[99999]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "100000"
+   },
+   "expected": "[54048, 54048, 54048]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "54049"
+   },
+   "expected": "[15469, 15469, 15469, 15469]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "15470"
+   },
+   "expected": "[12529, 12529, 12529]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "12530"
+   },
+   "expected": "[68721, 68721, 68721, 68721]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "68722"
+   },
+   "expected": "[23446, 23446, 23446, 23446]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "23447"
+   },
+   "expected": "[39852, 39852]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "39853"
+   },
+   "expected": "[69200, 69200, 69200, 69200]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "69201"
+   },
+   "expected": "[45862, 45862, 45862, 45862]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "45863"
+   },
+   "expected": "[80761, 80761, 80761, 80761]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "80762"
+   },
+   "expected": "[97794, 97794, 97794]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "97795"
+   },
+   "expected": "[95233]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "95234"
+   },
+   "expected": "[12642, 12642, 12642]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "12643"
+   },
+   "expected": "[26127, 26127, 26127, 26127]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "26128"
+   },
+   "expected": "[48978, 48978, 48978, 48978]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "48979"
+   },
+   "expected": "[44236, 44236]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "44237"
+   },
+   "expected": "[90235, 90235, 90235]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "90236"
+   },
+   "expected": "[40988, 40988]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "40989"
+   },
+   "expected": "[58955]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "58956"
+   },
+   "expected": "[16777, 16777, 16777, 16777]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "0"
+   },
+   "expected": "[45631, 45631, 45631]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "16778"
+   },
+   "expected": "[58725, 58725]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "45632"
+   },
+   "expected": "[49025, 49025, 49025]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "58726"
+   },
+   "expected": "[85487, 85487]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "49026"
+   },
+   "expected": "[2637, 2637, 2637, 2637]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "85488"
+   },
+   "expected": "[14635, 14635, 14635]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "2638"
+   },
+   "expected": "[35787]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "14636"
+   },
+   "expected": "[83611, 83611]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "35788"
+   },
+   "expected": "[33122, 33122, 33122]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "83612"
+   },
+   "expected": "[72358, 72358]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "33123"
+   },
+   "expected": "[7696, 7696, 7696, 7696]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "72359"
+   },
+   "expected": "[93283, 93283]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "7697"
+   },
+   "expected": "[14702, 14702, 14702]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "93284"
+   },
+   "expected": "[41080, 41080]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "14703"
+   },
+   "expected": "[33734, 33734, 33734, 33734]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "41081"
+   },
+   "expected": "[236, 236]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "33735"
+   },
+   "expected": "[19212, 19212, 19212]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "237"
+   },
+   "expected": "[72555, 72555, 72555]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "19213"
+   },
+   "expected": "[82939, 82939]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "72556"
+   },
+   "expected": "[48703, 48703]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "82940"
+   },
+   "expected": "[97917, 97917, 97917, 97917]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "48704"
+   },
+   "expected": "[74126]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "97918"
+   },
+   "expected": "[66443, 66443]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "74127"
+   },
+   "expected": "[47724, 47724]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "66444"
+   },
+   "expected": "[22834]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "47725"
+   },
+   "expected": "[45327, 45327, 45327]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "22835"
+   },
+   "expected": "[53009, 53009]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "45328"
+   },
+   "expected": "[1157, 1157]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "53010"
+   },
+   "expected": "[23305, 23305, 23305, 23305]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "1158"
+   },
+   "expected": "[60272, 60272, 60272, 60272]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "23306"
+   },
+   "expected": "[54576, 54576, 54576, 54576]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "60273"
+   },
+   "expected": "[82160, 82160, 82160, 82160]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "54577"
+   },
+   "expected": "[19706, 19706]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "82161"
+   },
+   "expected": "[26696, 26696, 26696]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "19707"
+   },
+   "expected": "[44333, 44333]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "26697"
+   },
+   "expected": "[47043, 47043]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "44334"
+   },
+   "expected": "[29334, 29334]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "47044"
+   },
+   "expected": "[20445, 20445]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "29335"
+   },
+   "expected": "[47311, 47311, 47311]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "20446"
+   },
+   "expected": "[87972, 87972, 87972]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "47312"
+   },
+   "expected": "[90990, 90990, 90990, 90990]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "87973"
+   },
+   "expected": "[28041, 28041]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "90991"
+   },
+   "expected": "[25748, 25748, 25748]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "28042"
+   },
+   "expected": "[36414, 36414]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "25749"
+   },
+   "expected": "[75962]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "36415"
+   },
+   "expected": "[83502, 83502]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "75963"
+   },
+   "expected": "[96603, 96603, 96603]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "83503"
+   },
+   "expected": "[46025]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "96604"
+   },
+   "expected": "[83777, 83777]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "46026"
+   },
+   "expected": "[94105, 94105, 94105]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "83778"
+   },
+   "expected": "[1673, 1673]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "94106"
+   },
+   "expected": "[19446, 19446, 19446]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "1674"
+   },
+   "expected": "[91864, 91864, 91864]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "19447"
+   },
+   "expected": "[60383, 60383, 60383, 60383]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "91865"
+   },
+   "expected": "[57034, 57034, 57034]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "60384"
+   },
+   "expected": "[64506]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "57035"
+   },
+   "expected": "[27207, 27207]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "64507"
+   },
+   "expected": "[18615, 18615]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "27208"
+   },
+   "expected": "[71597]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "18616"
+   },
+   "expected": "[295, 295, 295]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "71598"
+   },
+   "expected": "[27934]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "296"
+   },
+   "expected": "[33849, 33849, 33849, 33849]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "27935"
+   },
+   "expected": "[39600, 39600]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "33850"
+   },
+   "expected": "[52302, 52302, 52302, 52302]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "39601"
+   },
+   "expected": "[86978, 86978]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "52303"
+   },
+   "expected": "[43301]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "86979"
+   },
+   "expected": "[99966, 99966]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "43302"
+   },
+   "expected": "[86128]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "99967"
+   },
+   "expected": "[36579, 36579]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "86129"
+   },
+   "expected": "[4334, 4334, 4334, 4334]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "36580"
+   },
+   "expected": "[87261]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "4335"
+   },
+   "expected": "[33002, 33002, 33002, 33002]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "87262"
+   },
+   "expected": "[54807, 54807, 54807, 54807]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "33003"
+   },
+   "expected": "[40665, 40665, 40665]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "54808"
+   },
+   "expected": "[33765, 33765]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "40666"
+   },
+   "expected": "[85462, 85462]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "33766"
+   },
+   "expected": "[60314]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "85463"
+   },
+   "expected": "[34284, 34284, 34284, 34284]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "60315"
+   },
+   "expected": "[88292]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "34285"
+   },
+   "expected": "[16237]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "88293"
+   },
+   "expected": "[91651, 91651, 91651]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "16238"
+   },
+   "expected": "[82473, 82473]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "91652"
+   },
+   "expected": "[73115, 73115]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "82474"
+   },
+   "expected": "[45138, 45138, 45138]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "73116"
+   },
+   "expected": "[35502]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "45139"
+   },
+   "expected": "[54272, 54272, 54272]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "35503"
+   },
+   "expected": "[21811, 21811, 21811, 21811]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "54273"
+   },
+   "expected": "[35311]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "21812"
+   },
+   "expected": "[3181, 3181, 3181, 3181]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "35312"
+   },
+   "expected": "[93239, 93239, 93239, 93239]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "3182"
+   },
+   "expected": "[96647, 96647]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "93240"
+   },
+   "expected": "[23968, 23968, 23968]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "96648"
+   },
+   "expected": "[7599, 7599, 7599]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "23969"
+   },
+   "expected": "[4432]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "7600"
+   },
+   "expected": "[21370]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "4433"
+   },
+   "expected": "[20712]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "21371"
+   },
+   "expected": "[74898, 74898]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "20713"
+   },
+   "expected": "[90415]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "74899"
+   },
+   "expected": "[48949, 48949]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "90416"
+   },
+   "expected": "[5635, 5635]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "48950"
+   },
+   "expected": "[36056]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "5636"
+   },
+   "expected": "[83426]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "36057"
+   },
+   "expected": "[32064]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "83427"
+   },
+   "expected": "[76501]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "32065"
+   },
+   "expected": "[87339]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "76502"
+   },
+   "expected": "[38095, 38095, 38095]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "87340"
+   },
+   "expected": "[36929, 36929]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "38096"
+   },
+   "expected": "[39085, 39085]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "36930"
+   },
+   "expected": "[71872, 71872, 71872]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "39086"
+   },
+   "expected": "[86688, 86688, 86688, 86688]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "71873"
+   },
+   "expected": "[17176, 17176, 17176]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "86689"
+   },
+   "expected": "[71724]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "17177"
+   },
+   "expected": "[74237, 74237, 74237]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "71725"
+   },
+   "expected": "[27693, 27693, 27693]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "74238"
+   },
+   "expected": "[50165]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "27694"
+   },
+   "expected": "[41018, 41018, 41018, 41018]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "50166"
+   },
+   "expected": "[7586, 7586]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "41019"
+   },
+   "expected": "[61043]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "7587"
+   },
+   "expected": "[11900, 11900, 11900, 11900]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "61044"
+   },
+   "expected": "[83363]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "11901"
+   },
+   "expected": "[40552, 40552, 40552, 40552]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "83364"
+   },
+   "expected": "[42918, 42918, 42918]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "40553"
+   },
+   "expected": "[13075]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "42919"
+   },
+   "expected": "[76256, 76256, 76256, 76256]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "13076"
+   },
+   "expected": "[54687, 54687, 54687]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "76257"
+   },
+   "expected": "[16504]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "54688"
+   },
+   "expected": "[4687, 4687]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "16505"
+   },
+   "expected": "[37349, 37349, 37349, 37349]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "4688"
+   },
+   "expected": "[6335, 6335, 6335]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "37350"
+   },
+   "expected": "[94210, 94210]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "6336"
+   },
+   "expected": "[69153, 69153, 69153]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "94211"
+   },
+   "expected": "[81207, 81207]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "69154"
+   },
+   "expected": "[61496, 61496]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "81208"
+   },
+   "expected": "[23159, 23159, 23159, 23159]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "61497"
+   },
+   "expected": "[11760, 11760]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "23160"
+   },
+   "expected": "[36003, 36003, 36003, 36003]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "11761"
+   },
+   "expected": "[17475, 17475]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "36004"
+   },
+   "expected": "[93283]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "17476"
+   },
+   "expected": "[94224]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "93284"
+   },
+   "expected": "[36519, 36519]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "94225"
+   },
+   "expected": "[55268, 55268, 55268]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "36520"
+   },
+   "expected": "[17417]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "55269"
+   },
+   "expected": "[35579]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "17418"
+   },
+   "expected": "[865, 865, 865]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "35580"
+   },
+   "expected": "[43083]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "866"
+   },
+   "expected": "[53620, 53620, 53620, 53620]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "43084"
+   },
+   "expected": "[48750]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0],[0,0]]",
+    "n": "53621"
+   },
+   "expected": "[17917, 17917, 17917]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "queries": "[[0,0]]",
+    "n": "48751"
+   },
+   "expected": "[41030, 41030]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "queries": "[[0,0],[0,0],[0,0]]",
+    "n": "17918"
+   },
+   "expected": "[31583, 31583, 31583]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "queries": "[[0,0],[0,0]]",
+    "n": "41031"
+   },
+   "expected": "[61321, 61321, 61321]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\r\n    def shortest_distance_after_queries(\r\n        self, n: int, queries: list[list[int]]\r\n    ) -> list[int]:\r\n        nxt = list(range(1, n))\r\n        ans = []\r\n        cnt = n - 1\r\n        for u, v in queries:\r\n            if 0 < nxt[u] < v:\r\n                i = nxt[u]\r\n                while i < v:\r\n                    cnt -= 1\r\n                    nxt[i], i = 0, nxt[i]\r\n                nxt[u] = v\r\n            ans.append(cnt)\r\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\r\n    def shortest_distance_after_queries(\r\n        self, n: int, queries: list[list[int]]\r\n    ) -> list[int]:\r\n        nxt = list(range(1, n))\r\n        ans = []\r\n        cnt = n - 1\r\n        for u, v in queries:\r\n            if 0 < nxt[u] < v:\r\n                i = nxt[u]\r\n                while i < v:\r\n                    cnt -= 1\r\n                    nxt[i], i = 0, nxt[i]\r\n                nxt[u] = v\r\n            ans.append(cnt)\r\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    public int[] shortestDistanceAfterQueries(int n, int[][] queries) {\r\n        int[] nxt = new int[n - 1];\r\n        for (int i = 1; i < n; ++i) {\r\n            nxt[i - 1] = i;\r\n        }\r\n        int m = queries.length;\r\n        int cnt = n - 1;\r\n        int[] ans = new int[m];\r\n        for (int i = 0; i < m; ++i) {\r\n            int u = queries[i][0], v = queries[i][1];\r\n            if (nxt[u] > 0 && nxt[u] < v) {\r\n                int j = nxt[u];\r\n                while (j < v) {\r\n                    --cnt;\r\n                    int t = nxt[j];\r\n                    nxt[j] = 0;\r\n                    j = t;\r\n                }\r\n                nxt[u] = v;\r\n            }\r\n            ans[i] = cnt;\r\n        }\r\n        return ans;\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    vector<int> shortestDistanceAfterQueries(int n, vector<vector<int>>& queries) {\r\n        vector<int> nxt(n - 1);\r\n        iota(nxt.begin(), nxt.end(), 1);\r\n        int cnt = n - 1;\r\n        vector<int> ans;\r\n        for (const auto& q : queries) {\r\n            int u = q[0], v = q[1];\r\n            if (nxt[u] && nxt[u] < v) {\r\n                int i = nxt[u];\r\n                while (i < v) {\r\n                    --cnt;\r\n                    int t = nxt[i];\r\n                    nxt[i] = 0;\r\n                    i = t;\r\n                }\r\n                nxt[u] = v;\r\n            }\r\n            ans.push_back(cnt);\r\n        }\r\n        return ans;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "func shortestDistanceAfterQueries(n int, queries [][]int) (ans []int) {\r\n\tnxt := make([]int, n-1)\r\n\tfor i := range nxt {\r\n\t\tnxt[i] = i + 1\r\n\t}\r\n\tcnt := n - 1\r\n\tfor _, q := range queries {\r\n\t\tu, v := q[0], q[1]\r\n\t\tif nxt[u] > 0 && nxt[u] < v {\r\n\t\t\ti := nxt[u]\r\n\t\t\tfor i < v {\r\n\t\t\t\tcnt--\r\n\t\t\t\tnxt[i], i = 0, nxt[i]\r\n\t\t\t}\r\n\t\t\tnxt[u] = v\r\n\t\t}\r\n\t\tans = append(ans, cnt)\r\n\t}\r\n\treturn\r\n}"
+  },
+  "typescript": {
+   "solution": "function shortestDistanceAfterQueries(n: number, queries: number[][]): number[] {\n    const nxt: number[] = Array.from({ length: n - 1 }, (_, i) => i + 1);\n    const ans: number[] = [];\n    let cnt = n - 1;\n    for (const [u, v] of queries) {\n        if (nxt[u] && nxt[u] < v) {\n            let i = nxt[u];\n            while (i < v) {\n                --cnt;\n                [nxt[i], i] = [0, nxt[i]];\n            }\n            nxt[u] = v;\n        }\n        ans.push(cnt);\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn shortest_distance_after_queries(n: i32, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        let n = n as usize;\n        let mut nxt: Vec<i32> = (1..n as i32).collect();\n        let mut cnt = (n - 1) as i32;\n        let mut ans = Vec::with_capacity(queries.len());\n\n        for q in queries.iter() {\n            let u = q[0] as usize;\n            let v = q[1];\n\n            if nxt[u] > 0 && nxt[u] < v {\n                let mut j = nxt[u] as usize;\n                while (j as i32) < v {\n                    cnt -= 1;\n                    let t = nxt[j];\n                    nxt[j] = 0;\n                    j = t as usize;\n                }\n                nxt[u] = v;\n            }\n\n            ans.push(cnt);\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction shortestDistanceAfterQueries($n, $queries) {\n    $nxt = array_fill(0, $n - 1, 0);\n    for ($i = 1; $i < $n; ++$i) {\n        $nxt[$i - 1] = $i;\n    }\n\n    $m = count($queries);\n    $cnt = $n - 1;\n    $ans = array_fill(0, $m, 0);\n\n    for ($i = 0; $i < $m; ++$i) {\n        $u = $queries[$i][0];\n        $v = $queries[$i][1];\n\n        if ($nxt[$u] > 0 && $nxt[$u] < $v) {\n            $j = $nxt[$u];\n            while ($j < $v) {\n                --$cnt;\n                $t = $nxt[$j];\n                $nxt[$j] = 0;\n                $j = $t;\n            }\n            $nxt[$u] = $v;\n        }\n\n        $ans[$i] = $cnt;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def shortest_distance_after_queries(n, queries)\n  nxt = Array.new(n - 1) { |i| i + 1 }\n  ans = []\n  cnt = n - 1\n\n  queries.each do |u, v|\n    if nxt[u] > 0 && nxt[u] < v\n      i = nxt[u]\n      while i < v\n        cnt -= 1\n        t = nxt[i]\n        nxt[i] = 0\n        i = t\n      end\n      nxt[u] = v\n    end\n    ans << cnt\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "function shortestDistanceAfterQueries(n, queries) {\n    const nxt = Array.from({ length: n - 1 }, (_, i) => i + 1);\n    const ans = [];\n    let cnt = n - 1;\n    for (const [u, v] of queries) {\n        if (nxt[u] && nxt[u] < v) {\n            let i = nxt[u];\n            while (i < v) {\n                --cnt;\n                [nxt[i], i] = [0, nxt[i]];\n            }\n            nxt[u] = v;\n        }\n        ans.push(cnt);\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "int* shortestDistanceAfterQueries(int n, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    int* nxt = (int*)calloc((size_t)(n - 1), sizeof(int));\n    for (int i = 1; i < n; ++i) {\n        nxt[i - 1] = i;\n    }\n\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    *returnSize = queriesSize;\n\n    int cnt = n - 1;\n    for (int i = 0; i < queriesSize; ++i) {\n        int u = queries[i][0];\n        int v = queries[i][1];\n        if (nxt[u] > 0 && nxt[u] < v) {\n            int j = nxt[u];\n            while (j < v) {\n                --cnt;\n                int t = nxt[j];\n                nxt[j] = 0;\n                j = t;\n            }\n            nxt[u] = v;\n        }\n        ans[i] = cnt;\n    }\n\n    free(nxt);\n    return ans;\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Graph",
+  "Array",
+  "Ordered Set"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/shortest-distance-after-road-addition-queries-ii",
+ "premium": false,
+ "constraints": [
+  "3 <= n <= 10^5",
+  "1 <= queries.length <= 10^5",
+  "queries[i].length == 2",
+  "0 <= queries[i][0] < queries[i][1] < n",
+  "1 < queries[i][1] - queries[i][0]",
+  "There are no repeated roads among the queries.",
+  "There are no two queries such that i != j and queries[i][0] < queries[j][0] < queries[i][1] < queries[j][1]."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

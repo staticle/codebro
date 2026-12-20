@@ -1,0 +1,1663 @@
+{
+ "id": 2911,
+ "slug": "minimum-changes-to-make-k-semi-palindromes",
+ "title": "Minimum Changes to Make K Semi-palindromes",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "Given a string `s` and an integer `k`, partition `s` into `k` **substrings** such that the letter changes needed to make each substring a ** semi-palindrome** are minimized.\n\nReturn the ***minimum** number of letter changes* required*.*\n\nA **semi-palindrome** is a special type of string that can be divided into ** palindromes** based on a repeating pattern. To check if a string is a semi-palindrome:​\n\n1. Choose a positive divisor `d` of the string's length. `d` can range from `1` up to, but not including, the string's length. For a string of length `1`, it does not have a valid divisor as per this definition, since the only divisor is its length, which is not allowed.\n2. For a given divisor `d`, divide the string into groups where each group contains characters from the string that follow a repeating pattern of length `d`. Specifically, the first group consists of characters at positions `1`, `1 + d`, `1 + 2d`, and so on; the second group includes characters at positions `2`, `2 + d`, `2 + 2d`, etc.\n3. The string is considered a semi-palindrome if each of these groups forms a palindrome.\n\nConsider the string `\"abcabc\"`:\n\n- The length of `\"abcabc\"` is `6`. Valid divisors are `1`, `2`, and `3`.\n- For `d = 1`: The entire string `\"abcabc\"` forms one group. Not a palindrome.\n- For `d = 2`: - Group 1 (positions `1, 3, 5`): `\"acb\"` - Group 2 (positions `2, 4, 6`): `\"bac\"` - Neither group forms a palindrome.\n- For `d = 3`: - Group 1 (positions `1, 4`): `\"aa\"` - Group 2 (positions `2, 5`): `\"bb\"` - Group 3 (positions `3, 6`): `\"cc\"` - All groups form palindromes. Therefore, `\"abcabc\"` is a semi-palindrome.\n\n**Constraints:**\n\n- `2 <= s.length <= 200`\n- `1 <= k <= s.length / 2`\n- `s` contains only lowercase English letters.",
+ "examples": [
+  {
+   "input": "s = \"abcac\", k = 2",
+   "output": "1",
+   "explanation": "Divide s into \"ab\" and \"cac\". \"cac\" is already semi-palindrome. Change \"ab\" to \"aa\", it becomes semi-palindrome with d = 1."
+  },
+  {
+   "input": "s = \"abcdef\", k = 2",
+   "output": "2",
+   "explanation": "Divide s into substrings \"abc\" and \"def\". Each needs one change to become semi-palindrome."
+  },
+  {
+   "input": "s = \"aabbaa\", k = 3",
+   "output": "0",
+   "explanation": "Divide s into substrings \"aa\", \"bb\" and \"aa\". All are already semi-palindromes."
+  }
+ ],
+ "functionName": "minimumChanges",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  },
+  {
+   "name": "k",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"abcac\"",
+    "k": "2"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"abcdef\"",
+    "k": "2"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"aabbaa\"",
+    "k": "3"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "s": "\"mhblftkv\"",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "s": "\"mpdjg\"",
+    "k": "74"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "s": "\"yx\"",
+    "k": "66"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "s": "\"iax\"",
+    "k": "75"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "s": "\"etn\"",
+    "k": "26"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "s": "\"roy\"",
+    "k": "45"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "s": "\"wcea\"",
+    "k": "92"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "s": "\"ey\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "s": "\"crnltdmz\"",
+    "k": "98"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "s": "\"spr\"",
+    "k": "20"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "s": "\"wihkigy\"",
+    "k": "66"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "s": "\"bujzp\"",
+    "k": "77"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "s": "\"sewgi\"",
+    "k": "10"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "s": "\"ertpn\"",
+    "k": "10"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "s": "\"cz\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "s": "\"bdum\"",
+    "k": "65"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "s": "\"svpav\"",
+    "k": "90"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "s": "\"rzub\"",
+    "k": "64"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "s": "\"tt\"",
+    "k": "84"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "s": "\"oyq\"",
+    "k": "50"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "s": "\"kyh\"",
+    "k": "91"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "s": "\"heibcttt\"",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "s": "\"uikcune\"",
+    "k": "65"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "s": "\"vf\"",
+    "k": "32"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "s": "\"pckvrm\"",
+    "k": "22"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "s": "\"baswuej\"",
+    "k": "64"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "s": "\"xq\"",
+    "k": "99"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "s": "\"smw\"",
+    "k": "70"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "s": "\"gb\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "s": "\"gm\"",
+    "k": "3"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "s": "\"tpzmb\"",
+    "k": "79"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "s": "\"ns\"",
+    "k": "87"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "s": "\"hmzs\"",
+    "k": "14"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "s": "\"fbmam\"",
+    "k": "83"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "s": "\"vkfrxgm\"",
+    "k": "1"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "s": "\"gvztabbn\"",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "s": "\"ppckbu\"",
+    "k": "4"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "s": "\"vhrdr\"",
+    "k": "20"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "s": "\"rgvdw\"",
+    "k": "60"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "s": "\"zppjcsgm\"",
+    "k": "66"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "s": "\"inhfjrx\"",
+    "k": "48"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "s": "\"pudbd\"",
+    "k": "73"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "s": "\"wv\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "s": "\"vjvh\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "s": "\"gasoxs\"",
+    "k": "55"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "s": "\"es\"",
+    "k": "76"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "s": "\"wrtaccra\"",
+    "k": "56"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "s": "\"syv\"",
+    "k": "35"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "s": "\"krynkcli\"",
+    "k": "57"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "s": "\"rb\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "s": "\"fnjxhjne\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "s": "\"ywyi\"",
+    "k": "73"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "s": "\"ssoo\"",
+    "k": "42"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "s": "\"molwuu\"",
+    "k": "40"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "s": "\"bm\"",
+    "k": "6"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "s": "\"ybfmavna\"",
+    "k": "23"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "s": "\"hrbtaavy\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "s": "\"kbozk\"",
+    "k": "72"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "s": "\"gnone\"",
+    "k": "12"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "s": "\"axh\"",
+    "k": "60"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "s": "\"nwgofzqi\"",
+    "k": "56"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "s": "\"qono\"",
+    "k": "80"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "s": "\"vy\"",
+    "k": "72"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "s": "\"khjchsok\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "s": "\"hyna\"",
+    "k": "3"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "s": "\"uhpqi\"",
+    "k": "41"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "s": "\"hvt\"",
+    "k": "18"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "s": "\"oqpepkvo\"",
+    "k": "81"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "s": "\"tuirhab\"",
+    "k": "90"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "s": "\"ndmtlb\"",
+    "k": "69"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "s": "\"efjkcsjg\"",
+    "k": "1"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "s": "\"awp\"",
+    "k": "20"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "s": "\"oevioqog\"",
+    "k": "59"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "s": "\"kggv\"",
+    "k": "52"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "s": "\"zwhxkar\"",
+    "k": "62"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "s": "\"wfdr\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "s": "\"qhl\"",
+    "k": "86"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "s": "\"bieoxcxi\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "s": "\"dk\"",
+    "k": "63"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "s": "\"go\"",
+    "k": "84"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "s": "\"zfeplglr\"",
+    "k": "23"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "s": "\"vbtz\"",
+    "k": "41"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "s": "\"fjh\"",
+    "k": "87"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "s": "\"fgkoulh\"",
+    "k": "56"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "s": "\"yhtwisge\"",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "s": "\"yu\"",
+    "k": "88"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "s": "\"bmeptmd\"",
+    "k": "35"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "s": "\"lsvop\"",
+    "k": "57"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "s": "\"rcxksk\"",
+    "k": "97"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "s": "\"cxxts\"",
+    "k": "72"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "s": "\"dq\"",
+    "k": "29"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "s": "\"mc\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "s": "\"wu\"",
+    "k": "81"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "s": "\"mqgzcl\"",
+    "k": "1"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "s": "\"cqbczi\"",
+    "k": "14"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "s": "\"yeaglls\"",
+    "k": "74"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "s": "\"lrxhzmzh\"",
+    "k": "27"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "s": "\"wi\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "s": "\"xp\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "s": "\"uorzhxwc\"",
+    "k": "47"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "s": "\"hp\"",
+    "k": "90"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "s": "\"usab\"",
+    "k": "50"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "s": "\"dssa\"",
+    "k": "98"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "s": "\"yazxa\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "s": "\"colgps\"",
+    "k": "88"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "s": "\"zz\"",
+    "k": "1"
+   },
+   "expected": "0"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "s": "\"zmbxx\"",
+    "k": "67"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "s": "\"nzdibypk\"",
+    "k": "20"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "s": "\"dx\"",
+    "k": "95"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "s": "\"ilja\"",
+    "k": "61"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "s": "\"dg\"",
+    "k": "4"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "s": "\"luac\"",
+    "k": "57"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "s": "\"mptyqiqj\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "s": "\"irbsb\"",
+    "k": "86"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "s": "\"dbqbmjq\"",
+    "k": "39"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "s": "\"kodaeiro\"",
+    "k": "86"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "s": "\"mqxzyoqo\"",
+    "k": "64"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "s": "\"trrt\"",
+    "k": "16"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "s": "\"uq\"",
+    "k": "82"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "s": "\"gz\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "s": "\"mdwy\"",
+    "k": "45"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "s": "\"rw\"",
+    "k": "48"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "s": "\"jadypneb\"",
+    "k": "39"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "s": "\"dvlg\"",
+    "k": "46"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "s": "\"wyh\"",
+    "k": "75"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "s": "\"pqxaa\"",
+    "k": "52"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "s": "\"mkfqbwqq\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "s": "\"jgf\"",
+    "k": "14"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "s": "\"nucguref\"",
+    "k": "68"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "s": "\"bgjihld\"",
+    "k": "62"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "s": "\"yafrolgc\"",
+    "k": "47"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "s": "\"ystebx\"",
+    "k": "44"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "s": "\"qj\"",
+    "k": "65"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "s": "\"ns\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "s": "\"bjcnkyc\"",
+    "k": "4"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "s": "\"kvh\"",
+    "k": "23"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "s": "\"urmigxvf\"",
+    "k": "85"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "s": "\"uhxkl\"",
+    "k": "17"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "s": "\"pestapfi\"",
+    "k": "41"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "s": "\"cvyrg\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "s": "\"rnnepxez\"",
+    "k": "1"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "s": "\"jipppv\"",
+    "k": "56"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "s": "\"ge\"",
+    "k": "62"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "s": "\"owz\"",
+    "k": "50"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "s": "\"rx\"",
+    "k": "67"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "s": "\"zdlvcgh\"",
+    "k": "24"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "s": "\"ymuwi\"",
+    "k": "76"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "s": "\"xf\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "s": "\"cmipn\"",
+    "k": "30"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "s": "\"orgamu\"",
+    "k": "13"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "s": "\"hnlczzc\"",
+    "k": "5"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "s": "\"mcad\"",
+    "k": "63"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "s": "\"lqtmcygd\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "s": "\"ktydghxd\"",
+    "k": "22"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "s": "\"dz\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "s": "\"kbt\"",
+    "k": "64"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "s": "\"sujkm\"",
+    "k": "36"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "s": "\"fniitqw\"",
+    "k": "97"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "s": "\"bjkkwecb\"",
+    "k": "28"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "s": "\"pqrgqw\"",
+    "k": "73"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "s": "\"noajmv\"",
+    "k": "53"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "s": "\"jhkybrqq\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "s": "\"qbzey\"",
+    "k": "56"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "s": "\"bdutrw\"",
+    "k": "79"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "s": "\"pqpc\"",
+    "k": "4"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "s": "\"egow\"",
+    "k": "11"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "s": "\"cr\"",
+    "k": "14"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "s": "\"pzwcc\"",
+    "k": "10"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "s": "\"qepkjxwf\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "s": "\"xsfw\"",
+    "k": "72"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "s": "\"djo\"",
+    "k": "67"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "s": "\"bvex\"",
+    "k": "75"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "s": "\"tpofwu\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "s": "\"rzibvh\"",
+    "k": "31"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "s": "\"oxuupclz\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "s": "\"fj\"",
+    "k": "1"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "s": "\"xfztw\"",
+    "k": "70"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "s": "\"glr\"",
+    "k": "83"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "s": "\"iljhwjjp\"",
+    "k": "88"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "s": "\"vvhj\"",
+    "k": "73"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "s": "\"pfu\"",
+    "k": "89"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "s": "\"qehz\"",
+    "k": "92"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "s": "\"wo\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "s": "\"ibkkhwn\"",
+    "k": "43"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "s": "\"sefuwx\"",
+    "k": "75"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "s": "\"kbqnwhbr\"",
+    "k": "81"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "s": "\"cpsgqthl\"",
+    "k": "93"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "s": "\"idu\"",
+    "k": "52"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "s": "\"ihby\"",
+    "k": "85"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "s": "\"pkouwods\"",
+    "k": "100"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "s": "\"cf\"",
+    "k": "50"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "s": "\"tmb\"",
+    "k": "55"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "s": "\"ezjsvxiy\"",
+    "k": "34"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "s": "\"vrltnb\"",
+    "k": "81"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "s": "\"xdd\"",
+    "k": "77"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "s": "\"efndq\"",
+    "k": "74"
+   },
+   "expected": "Infinity"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "s": "\"pa\"",
+    "k": "1"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def minimum_changes(self, s: str, k: int) -> int:\n        n = len(s)\n        g = [[inf] * (n + 1) for _ in range(n + 1)]\n        for i in range(1, n + 1):\n            for j in range(i, n + 1):\n                m = j - i + 1\n                for d in range(1, m):\n                    if m % d == 0:\n                        cnt = 0\n                        for l in range(m):\n                            r = (m // d - 1 - l // d) * d + l % d\n                            if l >= r:\n                                break\n                            if s[i - 1 + l] != s[i - 1 + r]:\n                                cnt += 1\n                        g[i][j] = min(g[i][j], cnt)\n\n        f = [[inf] * (k + 1) for _ in range(n + 1)]\n        f[0][0] = 0\n        for i in range(1, n + 1):\n            for j in range(1, k + 1):\n                for h in range(i - 1):\n                    f[i][j] = min(f[i][j], f[h][j - 1] + g[h + 1][i])\n        return f[n][k]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def minimum_changes(self, s: str, k: int) -> int:\n        n = len(s)\n        g = [[inf] * (n + 1) for _ in range(n + 1)]\n        for i in range(1, n + 1):\n            for j in range(i, n + 1):\n                m = j - i + 1\n                for d in range(1, m):\n                    if m % d == 0:\n                        cnt = 0\n                        for l in range(m):\n                            r = (m // d - 1 - l // d) * d + l % d\n                            if l >= r:\n                                break\n                            if s[i - 1 + l] != s[i - 1 + r]:\n                                cnt += 1\n                        g[i][j] = min(g[i][j], cnt)\n\n        f = [[inf] * (k + 1) for _ in range(n + 1)]\n        f[0][0] = 0\n        for i in range(1, n + 1):\n            for j in range(1, k + 1):\n                for h in range(i - 1):\n                    f[i][j] = min(f[i][j], f[h][j - 1] + g[h + 1][i])\n        return f[n][k]"
+  }
+ },
+ "tags": [
+  "Two Pointers",
+  "String",
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/minimum-changes-to-make-k-semi-palindromes",
+ "premium": false,
+ "constraints": [
+  "2 <= s.length <= 200",
+  "1 <= k <= s.length / 2",
+  "s contains only lowercase English letters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

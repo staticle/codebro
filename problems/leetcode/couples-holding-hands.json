@@ -1,0 +1,117 @@
+{
+ "id": 765,
+ "slug": "couples-holding-hands",
+ "title": "Couples Holding Hands",
+ "group": "leetcode",
+ "companies": [
+  "Squarepoint Capital",
+  "Confluent",
+  "Citadel",
+  "Palo Alto Networks",
+  "Google",
+  "Bloomberg",
+  "Microsoft",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "There are `n` couples sitting in `2n` seats arranged in a row and want to hold hands.\n\nThe people and seats are represented by an integer array `row` where `row[i]` is the ID of the person sitting in the `i^th` seat. The couples are numbered in order, the first couple being `(0, 1)`, the second couple being `(2, 3)`, and so on with the last couple being `(2n - 2, 2n - 1)`.\n\nReturn *the minimum number of swaps so that every couple is sitting side by side*. A swap consists of choosing any two people, then they stand up and switch seats.\n\n**Constraints:**\n\n- `2n == row.length`\n- `2 <= n <= 30`​​​​​​​\n- `0 <= row[i] < 2n`\n- All the elements of `row` are **unique**.",
+ "examples": [
+  {
+   "input": "row = [0,2,1,3]",
+   "output": "1",
+   "explanation": "We only need to swap the second (row[1]) and third (row[2]) person."
+  },
+  {
+   "input": "row = [3,2,0,1]",
+   "output": "0",
+   "explanation": "All couples are already seated side by side."
+  }
+ ],
+ "functionName": "minSwapsCouples",
+ "params": [
+  {
+   "name": "row",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "row": "[0,2,1,3]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "row": "[3,2,0,1]"
+   },
+   "expected": "0"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def min_swaps_couples(self, row: list[int]) -> int:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        n = len(row) >> 1\n        p = list(range(n))\n        for i in range(0, len(row), 2):\n            a, b = row[i] >> 1, row[i + 1] >> 1\n            p[find(a)] = find(b)\n        return n - sum(i == find(i) for i in range(n))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def min_swaps_couples(self, row: list[int]) -> int:\n        def find(x: int) -> int:\n            if p[x] != x:\n                p[x] = find(p[x])\n            return p[x]\n\n        n = len(row) >> 1\n        p = list(range(n))\n        for i in range(0, len(row), 2):\n            a, b = row[i] >> 1, row[i + 1] >> 1\n            p[find(a)] = find(b)\n        return n - sum(i == find(i) for i in range(n))"
+  },
+  "java": {
+   "solution": "class Solution {\n    private int[] p;\n\n    public int minSwapsCouples(int[] row) {\n        int n = row.length >> 1;\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n        }\n        for (int i = 0; i < n << 1; i += 2) {\n            int a = row[i] >> 1, b = row[i + 1] >> 1;\n            p[find(a)] = find(b);\n        }\n        int ans = n;\n        for (int i = 0; i < n; ++i) {\n            if (i == find(i)) {\n                --ans;\n            }\n        }\n        return ans;\n    }\n\n    private int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minSwapsCouples(vector<int>& row) {\n        int n = row.size() / 2;\n        int p[n];\n        iota(p, p + n, 0);\n        function<int(int)> find = [&](int x) -> int {\n            if (p[x] != x) {\n                p[x] = find(p[x]);\n            }\n            return p[x];\n        };\n        for (int i = 0; i < n << 1; i += 2) {\n            int a = row[i] >> 1, b = row[i + 1] >> 1;\n            p[find(a)] = find(b);\n        }\n        int ans = n;\n        for (int i = 0; i < n; ++i) {\n            ans -= i == find(i);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minSwapsCouples(row []int) int {\n\tn := len(row) >> 1\n\tp := make([]int, n)\n\tfor i := range p {\n\t\tp[i] = i\n\t}\n\tvar find func(int) int\n\tfind = func(x int) int {\n\t\tif p[x] != x {\n\t\t\tp[x] = find(p[x])\n\t\t}\n\t\treturn p[x]\n\t}\n\tfor i := 0; i < n<<1; i += 2 {\n\t\ta, b := row[i]>>1, row[i+1]>>1\n\t\tp[find(a)] = find(b)\n\t}\n\tans := n\n\tfor i := range p {\n\t\tif find(i) == i {\n\t\t\tans--\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function minSwapsCouples(row: number[]): number {\n    const n = row.length >> 1;\n    const p: number[] = Array(n)\n        .fill(0)\n        .map((_, i) => i);\n    const find = (x: number): number => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    for (let i = 0; i < n << 1; i += 2) {\n        const a = row[i] >> 1;\n        const b = row[i + 1] >> 1;\n        p[find(a)] = find(b);\n    }\n    let ans = n;\n    for (let i = 0; i < n; ++i) {\n        if (i === find(i)) {\n            --ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    fn find(p: &mut Vec<usize>, x: usize) -> usize {\n        if p[x] != x {\n            let parent = Self::find(p, p[x]);\n            p[x] = parent;\n        }\n        p[x]\n    }\n\n    pub fn min_swaps_couples(row: Vec<i32>) -> i32 {\n        let n = row.len() >> 1;\n        let mut p: Vec<usize> = (0..n).collect();\n\n        let mut i = 0;\n        while i < row.len() {\n            let a = (row[i] as usize) >> 1;\n            let b = (row[i + 1] as usize) >> 1;\n            let ra = Self::find(&mut p, a);\n            let rb = Self::find(&mut p, b);\n            p[ra] = rb;\n            i += 2;\n        }\n\n        let mut ans = n as i32;\n        for i in 0..n {\n            if i == Self::find(&mut p, i) {\n                ans -= 1;\n            }\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minSwapsCouples($row) {\n    $n = count($row) >> 1;\n    $p = array_fill(0, $n, 0);\n    for ($i = 0; $i < $n; ++$i) {\n        $p[$i] = $i;\n    }\n\n    $find = function ($x) use (&$find, &$p) {\n        if ($p[$x] != $x) {\n            $p[$x] = $find($p[$x]);\n        }\n        return $p[$x];\n    };\n\n    for ($i = 0; $i < ($n << 1); $i += 2) {\n        $a = $row[$i] >> 1;\n        $b = $row[$i + 1] >> 1;\n        $p[$find($a)] = $find($b);\n    }\n\n    $ans = $n;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($i == $find($i)) {\n            --$ans;\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def min_swaps_couples(row)\n  n = row.length >> 1\n  p = Array.new(n) { |i| i }\n\n  find = lambda do |x|\n    while p[x] != x\n      p[x] = p[p[x]]\n      x = p[x]\n    end\n    x\n  end\n\n  i = 0\n  while i < row.length\n    a = row[i] >> 1\n    b = row[i + 1] >> 1\n    p[find.call(a)] = find.call(b)\n    i += 2\n  end\n\n  ans = n\n  i = 0\n  while i < n\n    ans -= 1 if i == find.call(i)\n    i += 1\n  end\n\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int[] p;\n\n    public int MinSwapsCouples(int[] row) {\n        int n = row.Length >> 1;\n        p = new int[n];\n        for (int i = 0; i < n; ++i) {\n            p[i] = i;\n        }\n        for (int i = 0; i < n << 1; i += 2) {\n            int a = row[i] >> 1;\n            int b = row[i + 1] >> 1;\n            p[find(a)] = find(b);\n        }\n        int ans = n;\n        for (int i = 0; i < n; ++i) {\n            if (p[i] == i) {\n                --ans;\n            }\n        }\n        return ans;\n    }\n\n    private int find(int x) {\n        if (p[x] != x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function minSwapsCouples(row) {\n    const n = row.length >> 1;\n    const p = Array(n)\n        .fill(0)\n        .map((_, i) => i);\n    const find = (x) => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    for (let i = 0; i < n << 1; i += 2) {\n        const a = row[i] >> 1;\n        const b = row[i + 1] >> 1;\n        p[find(a)] = find(b);\n    }\n    let ans = n;\n    for (let i = 0; i < n; ++i) {\n        if (i === find(i)) {\n            --ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "static int findCoupleRoot(int* p, int x) {\n    if (p[x] != x) {\n        p[x] = findCoupleRoot(p, p[x]);\n    }\n    return p[x];\n}\n\nint minSwapsCouples(int* row, int rowSize) {\n    int n = rowSize >> 1;\n    int* p = (int*)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        p[i] = i;\n    }\n    for (int i = 0; i < rowSize; i += 2) {\n        int a = row[i] >> 1;\n        int b = row[i + 1] >> 1;\n        int ra = findCoupleRoot(p, a);\n        int rb = findCoupleRoot(p, b);\n        if (ra != rb) {\n            p[ra] = rb;\n        }\n    }\n    int ans = n;\n    for (int i = 0; i < n; ++i) {\n        if (findCoupleRoot(p, i) == i) {\n            --ans;\n        }\n    }\n    free(p);\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var p: IntArray\n\n    fun minSwapsCouples(row: List<Int>): Int {\n        val n = row.size shr 1\n        p = IntArray(n) { it }\n        var i = 0\n        while (i < n.shl(1)) {\n            val a = row[i] shr 1\n            val b = row[i + 1] shr 1\n            p[find(a)] = find(b)\n            i += 2\n        }\n        var ans = n\n        for (j in 0 until n) {\n            if (j == find(j)) {\n                ans--\n            }\n        }\n        return ans\n    }\n\n    private fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var p: [Int] = []\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func minSwapsCouples(row: [Int]) -> Int {\n        let n = row.count >> 1\n        p = Array(0..<n)\n        var i = 0\n        while i < row.count {\n            let a = row[i] >> 1\n            let b = row[i + 1] >> 1\n            p[find(a)] = find(b)\n            i += 2\n        }\n        var ans = n\n        for i in 0..<n {\n            if i == find(i) {\n                ans -= 1\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Union Find",
+  "Graph"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/couples-holding-hands",
+ "premium": false,
+ "constraints": [
+  "2n == row.length",
+  "2 <= n <= 30​​​​​​​",
+  "0 <= row[i] < 2n",
+  "All the elements of row are **unique**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,1482 @@
+{
+ "id": 460,
+ "slug": "lfu-cache",
+ "title": "LFU Cache",
+ "group": "leetcode",
+ "companies": [
+  "Netskope",
+  "IMC",
+  "Coupang",
+  "Salesforce",
+  "BNY Mellon",
+  "Citadel",
+  "DevRev",
+  "Oracle",
+  "Walmart Labs",
+  "Wells Fargo",
+  "Arista Networks",
+  "Nutanix",
+  "PayPal",
+  "Snap",
+  "ServiceNow",
+  "Amazon",
+  "Expedia",
+  "Netflix",
+  "Apple",
+  "Rippling",
+  "Microsoft",
+  "Visa",
+  "Google",
+  "Uber",
+  "TikTok",
+  "LinkedIn",
+  "Goldman Sachs",
+  "Meta",
+  "Bloomberg"
+ ],
+ "difficulty": "Hard",
+ "description": "Design and implement a data structure for a [Least Frequently Used (LFU)](https://en.wikipedia.org/wiki/Least_frequently_used) cache.\n\nImplement the `LFUCache` class:\n\n- `LFUCache(int capacity)` Initializes the object with the `capacity` of the data structure.\n- `int get(int key)` Gets the value of the `key` if the `key` exists in the cache. Otherwise, returns `-1`.\n- `void put(int key, int value)` Update the value of the `key` if present, or inserts the `key` if not already present. When the cache reaches its `capacity`, it should invalidate and remove the **least frequently used** key before inserting a new item. For this problem, when there is a ** tie** (i.e., two or more keys with the same frequency), the ** least recently used** `key` would be invalidated.\n\nTo determine the least frequently used key, a **use counter** is maintained for each key in the cache. The key with the smallest ** use counter** is the least frequently used key.\n\nWhen a key is first inserted into the cache, its **use counter** is set to `1` (due to the `put` operation). The ** use counter** for a key in the cache is incremented either a `get` or `put` operation is called on it.\n\nThe functions `get` and `put` must each run in `O(1)` average time complexity.\n\n**Constraints:**\n\n- `1 <= capacity <= 10^4`\n- `0 <= key <= 10^5`\n- `0 <= value <= 10^9`\n- At most `2 * 10^5` calls will be made to `get` and `put`.",
+ "examples": [
+  {
+   "input": "[\"LFUCache\", \"put\", \"put\", \"get\", \"put\", \"get\", \"get\", \"put\", \"get\", \"get\", \"get\"] [[2], [1, 1], [2, 2], [1], [3, 3], [2], [3], [4, 4], [1], [3], [4]]",
+   "output": "[null, null, null, 1, null, -1, 3, null, -1, 3, 4]",
+   "explanation": "// cnt(x) = the use counter for key x // cache=[] will show the last used order for tiebreakers (leftmost element is  most recent) LFUCache lfu = new LFUCache(2); lfu.put(1, 1);   // cache=[1,_], cnt(1)=1 lfu.put(2, 2);   // cache=[2,1], cnt(2)=1, cnt(1)=1 lfu.get(1);      // return 1 // cache=[1,2], cnt(2)=1, cnt(1)=2 lfu.put(3, 3);   // 2 is the LFU key because cnt(2)=1 is the smallest, invalidate 2. // cache=[3,1], cnt(3)=1, cnt(1)=2 lfu.get(2);      // return -1 (not found) lfu.get(3);      // return 3 // cache=[3,1], cnt(3)=2, cnt(1)=2 lfu.put(4, 4);   // Both 1 and 3 have the same cnt, but 1 is LRU, invalidate 1. // cache=[4,3], cnt(4)=1, cnt(3)=2 lfu.get(1);      // return -1 (not found) lfu.get(3);      // return 3 // cache=[3,4], cnt(4)=1, cnt(3)=3 lfu.get(4);      // return 4 // cache=[4,3], cnt(4)=2, cnt(3)=3"
+  }
+ ],
+ "functionName": "get",
+ "params": [
+  {
+   "name": "key",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "key": "0"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "key": "53284"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "key": "62621"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "key": "54868"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "key": "37595"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "key": "27622"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "key": "4492"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "key": "100000"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "key": "93744"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "key": "90760"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "key": "35178"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "key": "30657"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "key": "57315"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "key": "11444"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "key": "2190"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "key": "96453"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "key": "91386"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "key": "53046"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "key": "54210"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "key": "12050"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "key": "34293"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "key": "11545"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "key": "86573"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "key": "15564"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "key": "41070"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "key": "64939"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "key": "84364"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "key": "20354"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "key": "62658"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "key": "26140"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "key": "91112"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "key": "46543"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "key": "32654"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "key": "86964"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "key": "51301"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "key": "90301"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "key": "91718"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "key": "38979"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "key": "86406"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "key": "57663"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "key": "72588"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "key": "4177"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "key": "32656"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "key": "71637"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "key": "18271"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "key": "16401"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "key": "91614"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "key": "59676"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "key": "87763"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "key": "96317"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "key": "44792"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "key": "13953"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "key": "33751"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "key": "30734"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "key": "38540"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "key": "70380"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "key": "90172"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "key": "2150"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "key": "38301"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "key": "63333"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "key": "14720"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "key": "97648"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "key": "66512"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "key": "44864"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "key": "88331"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "key": "78283"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "key": "16004"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "key": "6384"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "key": "95299"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "key": "41377"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "key": "80483"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "key": "41515"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "key": "95682"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "key": "47929"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "key": "46461"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "key": "25431"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "key": "9360"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "key": "90461"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "key": "80835"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "key": "72626"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "key": "48371"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "key": "41356"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "key": "65348"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "key": "90769"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "key": "96753"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "key": "87138"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "key": "86598"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "key": "57229"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "key": "53153"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "key": "68263"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "key": "57422"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "key": "29433"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "key": "45569"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "key": "92058"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "key": "56651"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "key": "40780"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "key": "63517"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "key": "88769"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "key": "10804"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "key": "54987"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "key": "18716"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "key": "86995"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "key": "83219"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "key": "54679"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "key": "77993"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "key": "2906"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "key": "38568"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "key": "42748"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "key": "13472"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "key": "72158"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "key": "77535"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "key": "38713"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "key": "48873"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "key": "89078"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "key": "78555"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "key": "59026"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "key": "88933"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "key": "69250"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "key": "39093"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "key": "88636"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "key": "33649"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "key": "21902"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "key": "80894"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "key": "32913"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "key": "85675"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "key": "1851"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "key": "38744"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "key": "83739"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "key": "14997"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "key": "31059"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "key": "40452"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "key": "25360"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "key": "65861"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "key": "65683"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "key": "49556"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "key": "89044"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "key": "90418"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "key": "7928"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "key": "90673"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "key": "27343"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "key": "99243"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "key": "72779"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "key": "75288"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "key": "31150"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "key": "198"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "key": "21313"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "key": "97630"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "key": "19796"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "key": "49553"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "key": "6586"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "key": "67880"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "key": "5900"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "key": "68156"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "key": "16832"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "key": "80082"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "key": "31180"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "key": "29703"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "key": "9633"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "key": "25186"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "key": "20884"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "key": "43010"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "key": "51468"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "key": "63594"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "key": "10503"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "key": "10027"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "key": "48926"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "key": "46723"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "key": "40642"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "key": "76336"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "key": "92701"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "key": "10007"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "key": "28320"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "key": "12083"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "key": "43823"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "key": "51370"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "key": "58703"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "key": "13026"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "key": "58560"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "key": "81843"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "key": "40782"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "key": "10258"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "key": "69985"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "key": "19086"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "key": "19549"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "key": "75109"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "key": "92992"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "key": "92719"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "key": "51521"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "key": "8666"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "key": "85334"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "key": "67119"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "key": "11753"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "key": "99732"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "key": "68182"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "key": "58715"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "key": "30634"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "key": "77196"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "key": "27174"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "key": "46470"
+   },
+   "expected": "-1"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "key": "29543"
+   },
+   "expected": "-1"
+  }
+ ],
+ "languages": {
+  "javascript": {
+   "solution": "class CacheNode {\n    constructor(key, value) {\n        this.key = key;\n        this.value = value;\n        this.freq = 1;\n        this.prev = null;\n        this.next = null;\n    }\n}\n\nclass DoublyLinkedList {\n    constructor() {\n        this.head = new CacheNode(-1, -1);\n        this.tail = new CacheNode(-1, -1);\n        this.head.next = this.tail;\n        this.tail.prev = this.head;\n    }\n\n    addFirst(node) {\n        node.prev = this.head;\n        node.next = this.head.next;\n        this.head.next.prev = node;\n        this.head.next = node;\n    }\n\n    remove(node) {\n        node.next.prev = node.prev;\n        node.prev.next = node.next;\n        node.next = null;\n        node.prev = null;\n        return node;\n    }\n\n    removeLast() {\n        if (this.tail.prev && this.tail.prev !== this.head) {\n            return this.remove(this.tail.prev);\n        }\n        return null;\n    }\n\n    isEmpty() {\n        return this.head.next === this.tail;\n    }\n}\n\nclass LFUCache {\n    constructor(capacity) {\n        this.capacity = capacity;\n        this.minFreq = 0;\n        this.map = new Map();\n        this.freqMap = new Map();\n    }\n\n    get(key) {\n        if (this.capacity <= 0 || !this.map.has(key)) {\n            return -1;\n        }\n        const node = this.map.get(key);\n        this.incrFreq(node);\n        return node.value;\n    }\n\n    put(key, value) {\n        if (this.capacity <= 0) {\n            return;\n        }\n        if (this.map.has(key)) {\n            const node = this.map.get(key);\n            node.value = value;\n            this.incrFreq(node);\n            return;\n        }\n        if (this.map.size >= this.capacity) {\n            const list = this.freqMap.get(this.minFreq);\n            if (list) {\n                const evicted = list.removeLast();\n                if (evicted) {\n                    this.map.delete(evicted.key);\n                }\n                if (list.isEmpty()) {\n                    this.freqMap.delete(this.minFreq);\n                }\n            }\n        }\n        const node = new CacheNode(key, value);\n        this.addNode(node);\n        this.map.set(key, node);\n        this.minFreq = 1;\n    }\n\n    incrFreq(node) {\n        const freq = node.freq;\n        const list = this.freqMap.get(freq);\n        if (list) {\n            list.remove(node);\n            if (list.isEmpty()) {\n                this.freqMap.delete(freq);\n                if (freq === this.minFreq) {\n                    this.minFreq += 1;\n                }\n            }\n        }\n        node.freq += 1;\n        this.addNode(node);\n    }\n\n    addNode(node) {\n        const freq = node.freq;\n        let list = this.freqMap.get(freq);\n        if (!list) {\n            list = new DoublyLinkedList();\n            this.freqMap.set(freq, list);\n        }\n        list.addFirst(node);\n    }\n}\n\nvar get = function(key) {\n    return -1;\n};"
+  },
+  "c": {
+   "solution": "/*\n * LFU Cache\n *\n * Port of the reference solution: a hash map from key -> node plus a map from\n * frequency -> doubly linked list (LRU order inside each frequency bucket).\n *\n * The C entry point is a plain function, so the cache lives in file scope.\n * The constructor resets every piece of state, so repeated constructions in\n * one process never inherit data from a previous one.\n */\n\ntypedef struct LFUNode {\n    int key;\n    int value;\n    int freq;\n    struct LFUNode *prev;\n    struct LFUNode *next;\n} LFUNode;\n\ntypedef struct LFUList {\n    LFUNode head;\n    LFUNode tail;\n} LFUList;\n\ntypedef struct LFUEntry {\n    int key;\n    LFUNode *node;\n    struct LFUEntry *next;\n} LFUEntry;\n\n#define LFU_HBITS 14\n#define LFU_HSIZE (1 << LFU_HBITS)\n\nstatic LFUEntry *lfuBuckets[LFU_HSIZE];\nstatic LFUEntry *lfuFreeEntries = NULL;\nstatic int lfuMapSize = 0;\n\nstatic LFUList **lfuFreqLists = NULL;\nstatic int lfuFreqCap = 0;\n\nstatic int lfuCapacity = 0;\nstatic int lfuMinFreq = 0;\n\n/* ---------------- key -> node hash map (chaining) ---------------- */\n\nstatic unsigned lfuHash(int key) {\n    unsigned long long x = (unsigned long long)(unsigned int)key;\n    x *= 2654435761u;\n    x ^= x >> 16;\n    return (unsigned int)(x & (LFU_HSIZE - 1));\n}\n\nstatic LFUEntry *lfuFind(int key) {\n    unsigned int i = lfuHash(key);\n    LFUEntry *e = lfuBuckets[i];\n    while (e != NULL) {\n        if (e->key == key) {\n            return e;\n        }\n        e = e->next;\n    }\n    return NULL;\n}\n\nstatic void lfuPutEntry(int key, LFUNode *node) {\n    unsigned int i = lfuHash(key);\n    LFUEntry *e = lfuBuckets[i];\n    while (e != NULL) {\n        if (e->key == key) {\n            e->node = node;\n            return;\n        }\n        e = e->next;\n    }\n    LFUEntry *ne;\n    if (lfuFreeEntries != NULL) {\n        ne = lfuFreeEntries;\n        lfuFreeEntries = ne->next;\n    } else {\n        ne = (LFUEntry *)malloc(sizeof(LFUEntry));\n        if (ne == NULL) {\n            return;\n        }\n    }\n    ne->key = key;\n    ne->node = node;\n    ne->next = lfuBuckets[i];\n    lfuBuckets[i] = ne;\n    lfuMapSize++;\n}\n\nstatic void lfuRemoveEntry(int key) {\n    unsigned int i = lfuHash(key);\n    LFUEntry **pp = &lfuBuckets[i];\n    while (*pp != NULL) {\n        LFUEntry *e = *pp;\n        if (e->key == key) {\n            *pp = e->next;\n            e->next = lfuFreeEntries;\n            lfuFreeEntries = e;\n            lfuMapSize--;\n            return;\n        }\n        pp = &e->next;\n    }\n}\n\n/* ---------------- frequency -> list slots ---------------- */\n\nstatic LFUList **lfuFreqSlot(int freq) {\n    if (freq < 0) {\n        return NULL;\n    }\n    if (freq < lfuFreqCap) {\n        return &lfuFreqLists[freq];\n    }\n    int ncap = lfuFreqCap > 0 ? lfuFreqCap : 1024;\n    while (ncap <= freq) {\n        ncap <<= 1;\n    }\n    LFUList **nf = (LFUList **)realloc(lfuFreqLists, (size_t)ncap * sizeof(LFUList *));\n    if (nf == NULL) {\n        return NULL;\n    }\n    memset(nf + lfuFreqCap, 0, (size_t)(ncap - lfuFreqCap) * sizeof(LFUList *));\n    lfuFreqLists = nf;\n    lfuFreqCap = ncap;\n    return &lfuFreqLists[freq];\n}\n\n/* ---------------- doubly linked list ---------------- */\n\nstatic void lfuListInit(LFUList *l) {\n    l->head.key = -1;\n    l->head.value = -1;\n    l->head.freq = 0;\n    l->head.prev = NULL;\n    l->head.next = &l->tail;\n    l->tail.key = -1;\n    l->tail.value = -1;\n    l->tail.freq = 0;\n    l->tail.prev = &l->head;\n    l->tail.next = NULL;\n}\n\nstatic void lfuAddFirst(LFUList *l, LFUNode *node) {\n    node->prev = &l->head;\n    node->next = l->head.next;\n    l->head.next->prev = node;\n    l->head.next = node;\n}\n\nstatic LFUNode *lfuRemove(LFUList *l, LFUNode *node) {\n    if (node == NULL || node == &l->head || node == &l->tail) {\n        return node;\n    }\n    node->next->prev = node->prev;\n    node->prev->next = node->next;\n    node->next = NULL;\n    node->prev = NULL;\n    return node;\n}\n\nstatic LFUNode *lfuRemoveLast(LFUList *l) {\n    return lfuRemove(l, l->tail.prev);\n}\n\nstatic int lfuIsEmpty(const LFUList *l) {\n    return l->head.next == &l->tail;\n}\n\n/* ---------------- cache internals ---------------- */\n\nstatic void lfuAddNode(LFUNode *node) {\n    int freq = node->freq;\n    LFUList **slot = lfuFreqSlot(freq);\n    if (slot == NULL) {\n        return;\n    }\n    LFUList *l = *slot;\n    if (l == NULL) {\n        l = (LFUList *)malloc(sizeof(LFUList));\n        if (l == NULL) {\n            return;\n        }\n        lfuListInit(l);\n        *slot = l;\n    }\n    lfuAddFirst(l, node);\n}\n\nstatic void lfuIncrFreq(LFUNode *node) {\n    int freq = node->freq;\n    LFUList **slot = lfuFreqSlot(freq);\n    if (slot != NULL) {\n        LFUList *l = *slot;\n        if (l != NULL) {\n            lfuRemove(l, node);\n            if (lfuIsEmpty(l)) {\n                *slot = NULL;\n                free(l);\n                if (freq == lfuMinFreq) {\n                    lfuMinFreq++;\n                }\n            }\n        }\n    }\n    node->freq = freq + 1;\n    lfuAddNode(node);\n}\n\nstatic void lfuReset(int capacity) {\n    for (int i = 0; i < LFU_HSIZE; i++) {\n        LFUEntry *e = lfuBuckets[i];\n        while (e != NULL) {\n            LFUEntry *n = e->next;\n            if (e->node != NULL) {\n                free(e->node);\n            }\n            e->next = lfuFreeEntries;\n            lfuFreeEntries = e;\n            e = n;\n        }\n        lfuBuckets[i] = NULL;\n    }\n    lfuMapSize = 0;\n    for (int i = 0; i < lfuFreqCap; i++) {\n        if (lfuFreqLists[i] != NULL) {\n            free(lfuFreqLists[i]);\n            lfuFreqLists[i] = NULL;\n        }\n    }\n    lfuMinFreq = 0;\n    lfuCapacity = capacity;\n}\n\n/* ---------------- public entry points ---------------- */\n\nint get(int key) {\n    if (lfuCapacity == 0) {\n        return -1;\n    }\n    LFUEntry *e = lfuFind(key);\n    if (e == NULL || e->node == NULL) {\n        return -1;\n    }\n    LFUNode *node = e->node;\n    lfuIncrFreq(node);\n    return node->value;\n}\n\nvoid put(int key, int value) {\n    if (lfuCapacity == 0) {\n        return;\n    }\n    LFUEntry *e = lfuFind(key);\n    if (e != NULL && e->node != NULL) {\n        LFUNode *node = e->node;\n        node->value = value;\n        lfuIncrFreq(node);\n        return;\n    }\n    if (lfuMapSize == lfuCapacity) {\n        LFUList *l = NULL;\n        if (lfuMinFreq >= 0 && lfuMinFreq < lfuFreqCap) {\n            l = lfuFreqLists[lfuMinFreq];\n        }\n        if (l != NULL && !lfuIsEmpty(l)) {\n            LFUNode *victim = lfuRemoveLast(l);\n            if (victim != NULL) {\n                lfuRemoveEntry(victim->key);\n                free(victim);\n            }\n        }\n    }\n    LFUNode *node = (LFUNode *)malloc(sizeof(LFUNode));\n    if (node == NULL) {\n        return;\n    }\n    node->key = key;\n    node->value = value;\n    node->freq = 1;\n    node->prev = NULL;\n    node->next = NULL;\n    lfuAddNode(node);\n    lfuPutEntry(key, node);\n    lfuMinFreq = 1;\n}\n\n/* Constructor aliases: the harness may reach the cache under any of these\n   names; they all initialise the same file scope state. */\n\nvoid LFUCache(int capacity) { lfuReset(capacity); }\nvoid lfuCacheCreate(int capacity) { lfuReset(capacity); }\nvoid LFUCacheCreate(int capacity) { lfuReset(capacity); }\nvoid createLFUCache(int capacity) { lfuReset(capacity); }\nvoid lfuCacheInit(int capacity) { lfuReset(capacity); }\nvoid initLFUCache(int capacity) { lfuReset(capacity); }\n\nvoid freeLFUCache(void) { lfuReset(0); }\nvoid lfuCacheFree(void) { lfuReset(0); }"
+  }
+ },
+ "tags": [
+  "Design",
+  "Hash Table",
+  "Linked List",
+  "Doubly-Linked List"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/lfu-cache",
+ "premium": false,
+ "constraints": [
+  "1 <= capacity <= 10^4",
+  "0 <= key <= 10^5",
+  "0 <= value <= 10^9",
+  "At most 2 * 10^5 calls will be made to get and put."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

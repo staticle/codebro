@@ -1,0 +1,1764 @@
+{
+ "id": 3283,
+ "slug": "maximum-number-of-moves-to-kill-all-pawns",
+ "title": "Maximum Number of Moves to Kill All Pawns",
+ "group": "leetcode",
+ "difficulty": "Hard",
+ "description": "There is a `50 x 50` chessboard with **one** knight and some pawns on it. You are given two integers `kx` and `ky` where `(kx, ky)` denotes the position of the knight, and a 2D array `positions` where `positions[i] = [x_i, y_i]` denotes the position of the pawns on the chessboard.\n\nAlice and Bob play a *turn-based* game, where Alice goes first. In each player's turn:\n\n- The player *selects*a pawn that still exists on the board and captures it with the knight in the **fewest** possible ** moves**. ** Note** that the player can select ** any** pawn, it ** might not** be one that can be captured in the ** least** number of moves.\n- In the process of capturing the *selected* pawn, the knight **may** pass other pawns ** without** capturing them. ** Only** the *selected* pawn can be captured in *this* turn.\n\nAlice is trying to **maximize** the ** sum** of the number of moves made by *both* players until there are no more pawns on the board, whereas Bob tries to **minimize** them.\n\nReturn the **maximum** *total* number of moves made during the game that Alice can achieve, assuming both players play **optimally**.\n\nNote that in one **move,** a chess knight has eight possible positions it can move to, as illustrated below. Each move is two cells in a cardinal direction, then one cell in an orthogonal direction.\n\n**Constraints:**\n\n- `0 <= kx, ky <= 49`\n- `1 <= positions.length <= 15`\n- `positions[i].length == 2`\n- `0 <= positions[i][0], positions[i][1] <= 49`\n- All `positions[i]` are unique.\n- The input is generated such that `positions[i] != [kx, ky]` for all `0 <= i < positions.length`.",
+ "examples": [
+  {
+   "input": "kx = 1, ky = 1, positions = [[0,0]]",
+   "output": "4"
+  },
+  {
+   "input": "kx = 0, ky = 2, positions = [[1,1],[2,2],[3,3]]",
+   "output": "8",
+   "explanation": "Alice picks the pawn at (2, 2) and captures it in two moves: (0, 2) -> (1, 4) -> (2, 2). Bob picks the pawn at (3, 3) and captures it in two moves: (2, 2) -> (4, 1) -> (3, 3). Alice picks the pawn at (1, 1) and captures it in four moves: (3, 3) -> (4, 1) -> (2, 2) -> (0, 3) -> (1, 1)."
+  },
+  {
+   "input": "kx = 0, ky = 0, positions = [[1,2],[2,4]]",
+   "output": "3",
+   "explanation": "Alice picks the pawn at (2, 4) and captures it in two moves: (0, 0) -> (1, 2) -> (2, 4). Note that the pawn at (1, 2) is not captured. Bob picks the pawn at (1, 2) and captures it in one move: (2, 4) -> (1, 2)."
+  }
+ ],
+ "functionName": "maxMoves",
+ "params": [
+  {
+   "name": "kx",
+   "type": "int"
+  },
+  {
+   "name": "ky",
+   "type": "int"
+  },
+  {
+   "name": "positions",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "kx": "1",
+    "ky": "1",
+    "positions": "[[0,0]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "kx": "0",
+    "ky": "2",
+    "positions": "[[1,1],[2,2],[3,3]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "kx": "0",
+    "ky": "0",
+    "positions": "[[1,2],[2,4]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "kx": "33",
+    "ky": "47",
+    "positions": "[[25,36],[34,2],[46,24],[12,18]]"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "kx": "23",
+    "ky": "40",
+    "positions": "[[17,25],[26,17],[6,6]]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "kx": "12",
+    "ky": "14",
+    "positions": "[[8,27],[41,48],[4,14],[48,25]]"
+   },
+   "expected": "63"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "kx": "22",
+    "ky": "22",
+    "positions": "[[15,19],[8,6],[16,35]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "kx": "0",
+    "ky": "4",
+    "positions": "[[20,40],[2,39],[11,1]]"
+   },
+   "expected": "48"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "kx": "26",
+    "ky": "41",
+    "positions": "[[37,1],[10,23],[39,15],[23,41]]"
+   },
+   "expected": "55"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "kx": "16",
+    "ky": "0",
+    "positions": "[[33,33]]"
+   },
+   "expected": "18"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "kx": "30",
+    "ky": "0",
+    "positions": "[[39,45],[36,43]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "kx": "13",
+    "ky": "40",
+    "positions": "[[4,33],[46,21],[7,34],[33,9]]"
+   },
+   "expected": "50"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "kx": "35",
+    "ky": "38",
+    "positions": "[[18,23]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "kx": "37",
+    "ky": "35",
+    "positions": "[[30,3],[17,17],[38,26],[23,17]]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "kx": "20",
+    "ky": "42",
+    "positions": "[[38,49],[23,44],[40,31]]"
+   },
+   "expected": "29"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "kx": "0",
+    "ky": "0",
+    "positions": "[[0,49]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "kx": "37",
+    "ky": "27",
+    "positions": "[[48,20],[24,37],[33,39],[20,43]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "kx": "39",
+    "ky": "12",
+    "positions": "[[35,21],[29,7],[30,42]]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "kx": "42",
+    "ky": "2",
+    "positions": "[[4,18],[11,43]]"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "kx": "25",
+    "ky": "19",
+    "positions": "[[22,9]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "kx": "5",
+    "ky": "26",
+    "positions": "[[47,20],[20,2],[24,37]]"
+   },
+   "expected": "55"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "kx": "16",
+    "ky": "10",
+    "positions": "[[16,7]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "kx": "49",
+    "ky": "0",
+    "positions": "[[0,0]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "kx": "41",
+    "ky": "12",
+    "positions": "[[26,34],[20,45],[9,22],[36,14]]"
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "kx": "42",
+    "ky": "11",
+    "positions": "[[4,34],[15,38]]"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "kx": "8",
+    "ky": "3",
+    "positions": "[[37,10]]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "kx": "1",
+    "ky": "7",
+    "positions": "[[10,23],[20,0],[41,2],[47,42]]"
+   },
+   "expected": "76"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "kx": "23",
+    "ky": "27",
+    "positions": "[[31,24]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "kx": "3",
+    "ky": "19",
+    "positions": "[[11,16]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "kx": "5",
+    "ky": "25",
+    "positions": "[[13,36]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "kx": "24",
+    "ky": "0",
+    "positions": "[[18,27],[4,11],[25,16]]"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "kx": "19",
+    "ky": "44",
+    "positions": "[[7,42]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "kx": "22",
+    "ky": "46",
+    "positions": "[[9,6],[14,48]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "kx": "22",
+    "ky": "31",
+    "positions": "[[13,2],[7,13],[22,43],[21,27]]"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "kx": "10",
+    "ky": "8",
+    "positions": "[[24,47],[3,40],[27,7]]"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "kx": "49",
+    "ky": "0",
+    "positions": "[[0,49]]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "kx": "29",
+    "ky": "36",
+    "positions": "[[16,30],[47,9],[36,39]]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "kx": "31",
+    "ky": "26",
+    "positions": "[[19,8]]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "kx": "13",
+    "ky": "17",
+    "positions": "[[1,46],[31,11]]"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "kx": "30",
+    "ky": "19",
+    "positions": "[[20,27],[18,8]]"
+   },
+   "expected": "20"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "kx": "45",
+    "ky": "18",
+    "positions": "[[0,48],[37,44]]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "kx": "33",
+    "ky": "38",
+    "positions": "[[40,12]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "kx": "0",
+    "ky": "49",
+    "positions": "[[49,0]]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "kx": "48",
+    "ky": "28",
+    "positions": "[[32,41],[23,2],[7,17]]"
+   },
+   "expected": "53"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "kx": "44",
+    "ky": "48",
+    "positions": "[[23,28],[19,41]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "kx": "27",
+    "ky": "41",
+    "positions": "[[25,11],[12,30]]"
+   },
+   "expected": "28"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "kx": "18",
+    "ky": "35",
+    "positions": "[[4,16],[20,11],[37,15],[33,11]]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "kx": "21",
+    "ky": "32",
+    "positions": "[[24,40]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "kx": "40",
+    "ky": "27",
+    "positions": "[[49,31]]"
+   },
+   "expected": "5"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "kx": "18",
+    "ky": "41",
+    "positions": "[[48,7]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "kx": "35",
+    "ky": "21",
+    "positions": "[[42,31]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "kx": "4",
+    "ky": "33",
+    "positions": "[[37,40],[32,23],[49,6]]"
+   },
+   "expected": "46"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "kx": "18",
+    "ky": "39",
+    "positions": "[[13,21],[49,42],[5,19]]"
+   },
+   "expected": "39"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "kx": "5",
+    "ky": "12",
+    "positions": "[[37,38],[31,11]]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "kx": "43",
+    "ky": "42",
+    "positions": "[[36,36],[49,17]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "kx": "16",
+    "ky": "42",
+    "positions": "[[29,40],[17,4],[26,9],[18,19]]"
+   },
+   "expected": "53"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "kx": "34",
+    "ky": "17",
+    "positions": "[[16,8]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "kx": "14",
+    "ky": "9",
+    "positions": "[[33,23],[15,23],[18,11]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "kx": "1",
+    "ky": "23",
+    "positions": "[[2,37],[43,34],[16,49]]"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "kx": "9",
+    "ky": "20",
+    "positions": "[[23,8],[35,41],[37,7]]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "kx": "47",
+    "ky": "2",
+    "positions": "[[12,49],[48,19],[29,4]]"
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "kx": "49",
+    "ky": "49",
+    "positions": "[[0,0]]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "kx": "2",
+    "ky": "11",
+    "positions": "[[35,3],[16,42]]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "kx": "47",
+    "ky": "1",
+    "positions": "[[31,45],[36,18]]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "kx": "10",
+    "ky": "21",
+    "positions": "[[12,10]]"
+   },
+   "expected": "7"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "kx": "20",
+    "ky": "4",
+    "positions": "[[40,21]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "kx": "1",
+    "ky": "12",
+    "positions": "[[38,14],[24,40]]"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "kx": "25",
+    "ky": "47",
+    "positions": "[[38,44],[18,18],[3,40],[40,38]]"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "kx": "30",
+    "ky": "43",
+    "positions": "[[49,21],[5,14],[31,33],[7,46]]"
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "kx": "1",
+    "ky": "41",
+    "positions": "[[19,38]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "kx": "3",
+    "ky": "1",
+    "positions": "[[24,2],[15,7],[2,27],[45,44]]"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "kx": "1",
+    "ky": "7",
+    "positions": "[[48,34],[13,24]]"
+   },
+   "expected": "45"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "kx": "44",
+    "ky": "37",
+    "positions": "[[22,38],[18,12]]"
+   },
+   "expected": "31"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "kx": "10",
+    "ky": "45",
+    "positions": "[[46,8]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "kx": "49",
+    "ky": "49",
+    "positions": "[[0,49]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "kx": "32",
+    "ky": "7",
+    "positions": "[[14,24],[48,28],[49,24]]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "kx": "5",
+    "ky": "6",
+    "positions": "[[9,4],[14,8],[30,2]]"
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "kx": "20",
+    "ky": "37",
+    "positions": "[[29,40],[47,7],[28,32]]"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "kx": "1",
+    "ky": "21",
+    "positions": "[[0,49],[49,24]]"
+   },
+   "expected": "51"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "kx": "34",
+    "ky": "33",
+    "positions": "[[10,41],[40,11],[49,3],[38,47]]"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "kx": "37",
+    "ky": "0",
+    "positions": "[[26,41],[1,1]]"
+   },
+   "expected": "45"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "kx": "18",
+    "ky": "31",
+    "positions": "[[8,6],[13,42]]"
+   },
+   "expected": "32"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "kx": "39",
+    "ky": "37",
+    "positions": "[[44,37],[13,3]]"
+   },
+   "expected": "43"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "kx": "18",
+    "ky": "29",
+    "positions": "[[28,6],[13,0],[32,22]]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "kx": "22",
+    "ky": "0",
+    "positions": "[[6,33]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "kx": "19",
+    "ky": "35",
+    "positions": "[[24,35]]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "kx": "29",
+    "ky": "34",
+    "positions": "[[14,34],[46,27],[25,27],[2,41]]"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "kx": "26",
+    "ky": "21",
+    "positions": "[[19,11],[37,11],[26,41],[44,42]]"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "kx": "20",
+    "ky": "34",
+    "positions": "[[47,23]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "kx": "40",
+    "ky": "21",
+    "positions": "[[12,43],[33,36],[35,4]]"
+   },
+   "expected": "46"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "kx": "28",
+    "ky": "13",
+    "positions": "[[39,28]]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "kx": "34",
+    "ky": "34",
+    "positions": "[[48,8],[47,48]]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "kx": "21",
+    "ky": "14",
+    "positions": "[[44,37],[32,20]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "kx": "0",
+    "ky": "0",
+    "positions": "[[49,0]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "kx": "28",
+    "ky": "34",
+    "positions": "[[2,19]]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "kx": "0",
+    "ky": "2",
+    "positions": "[[22,26]]"
+   },
+   "expected": "16"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "kx": "14",
+    "ky": "42",
+    "positions": "[[16,20],[44,19]]"
+   },
+   "expected": "34"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "kx": "49",
+    "ky": "21",
+    "positions": "[[14,25],[11,29],[48,35]]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "kx": "40",
+    "ky": "29",
+    "positions": "[[46,25],[5,30],[45,33]]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "kx": "2",
+    "ky": "39",
+    "positions": "[[11,8],[48,10],[23,0]]"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "kx": "34",
+    "ky": "17",
+    "positions": "[[18,5],[26,5],[8,13]]"
+   },
+   "expected": "24"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "kx": "0",
+    "ky": "37",
+    "positions": "[[7,27],[10,25],[19,17],[28,41]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "kx": "23",
+    "ky": "40",
+    "positions": "[[48,33],[12,46]]"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "kx": "31",
+    "ky": "2",
+    "positions": "[[31,43],[17,42],[35,18]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "kx": "24",
+    "ky": "0",
+    "positions": "[[28,44]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "kx": "2",
+    "ky": "14",
+    "positions": "[[24,48],[3,23]]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "kx": "49",
+    "ky": "1",
+    "positions": "[[30,6]]"
+   },
+   "expected": "10"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "kx": "35",
+    "ky": "10",
+    "positions": "[[47,26],[31,22],[21,25],[39,23]]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "kx": "31",
+    "ky": "16",
+    "positions": "[[35,3],[35,15]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "kx": "18",
+    "ky": "41",
+    "positions": "[[3,19],[49,1],[40,3],[30,32]]"
+   },
+   "expected": "63"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "kx": "26",
+    "ky": "22",
+    "positions": "[[37,32],[36,31]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "kx": "19",
+    "ky": "7",
+    "positions": "[[7,13]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "kx": "3",
+    "ky": "24",
+    "positions": "[[48,12],[21,38]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "kx": "46",
+    "ky": "7",
+    "positions": "[[41,12],[23,14]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "kx": "12",
+    "ky": "44",
+    "positions": "[[28,11]]"
+   },
+   "expected": "17"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "kx": "26",
+    "ky": "4",
+    "positions": "[[39,43],[42,8],[23,33]]"
+   },
+   "expected": "46"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "kx": "45",
+    "ky": "24",
+    "positions": "[[48,44]]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "kx": "43",
+    "ky": "28",
+    "positions": "[[24,4],[20,1]]"
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "kx": "0",
+    "ky": "0",
+    "positions": "[[49,49],[49,0],[0,0],[0,49]]"
+   },
+   "expected": "118"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "kx": "38",
+    "ky": "41",
+    "positions": "[[7,47],[29,24],[8,33],[28,44]]"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "kx": "5",
+    "ky": "47",
+    "positions": "[[36,12]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "kx": "24",
+    "ky": "40",
+    "positions": "[[8,32]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "kx": "33",
+    "ky": "33",
+    "positions": "[[20,34]]"
+   },
+   "expected": "8"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "kx": "22",
+    "ky": "18",
+    "positions": "[[45,17]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "kx": "40",
+    "ky": "36",
+    "positions": "[[9,40],[28,39]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "kx": "49",
+    "ky": "49",
+    "positions": "[[49,0]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "kx": "36",
+    "ky": "2",
+    "positions": "[[10,37],[48,41],[15,35],[20,45]]"
+   },
+   "expected": "60"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "kx": "24",
+    "ky": "24",
+    "positions": "[[2,41],[1,19],[34,17]]"
+   },
+   "expected": "43"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "kx": "11",
+    "ky": "43",
+    "positions": "[[24,41],[28,4],[28,6],[32,0]]"
+   },
+   "expected": "64"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "kx": "33",
+    "ky": "3",
+    "positions": "[[31,18],[3,38],[2,39]]"
+   },
+   "expected": "43"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "kx": "32",
+    "ky": "20",
+    "positions": "[[21,34]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "kx": "35",
+    "ky": "18",
+    "positions": "[[39,41],[16,38],[47,38]]"
+   },
+   "expected": "35"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "kx": "49",
+    "ky": "0",
+    "positions": "[[49,49]]"
+   },
+   "expected": "25"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "kx": "16",
+    "ky": "20",
+    "positions": "[[14,21],[20,30],[38,46]]"
+   },
+   "expected": "33"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "kx": "41",
+    "ky": "0",
+    "positions": "[[47,35],[3,47]]"
+   },
+   "expected": "51"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "kx": "33",
+    "ky": "31",
+    "positions": "[[3,0],[6,47]]"
+   },
+   "expected": "45"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "kx": "48",
+    "ky": "38",
+    "positions": "[[19,40]]"
+   },
+   "expected": "15"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "kx": "39",
+    "ky": "21",
+    "positions": "[[5,17],[17,47],[17,20],[11,19]]"
+   },
+   "expected": "51"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "kx": "27",
+    "ky": "1",
+    "positions": "[[19,31],[2,30],[39,39],[20,26]]"
+   },
+   "expected": "52"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "kx": "39",
+    "ky": "5",
+    "positions": "[[0,22],[41,1],[28,24]]"
+   },
+   "expected": "46"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "kx": "23",
+    "ky": "1",
+    "positions": "[[26,44],[1,10],[46,1]]"
+   },
+   "expected": "67"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "kx": "4",
+    "ky": "25",
+    "positions": "[[49,15]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "kx": "45",
+    "ky": "18",
+    "positions": "[[45,33],[9,42],[34,5]]"
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "kx": "34",
+    "ky": "3",
+    "positions": "[[42,43],[38,13]]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "kx": "2",
+    "ky": "43",
+    "positions": "[[40,46],[46,49],[15,34]]"
+   },
+   "expected": "38"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "kx": "18",
+    "ky": "0",
+    "positions": "[[18,44],[39,1],[3,49],[11,34]]"
+   },
+   "expected": "78"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "kx": "4",
+    "ky": "23",
+    "positions": "[[4,8],[33,20],[9,43]]"
+   },
+   "expected": "49"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "kx": "17",
+    "ky": "28",
+    "positions": "[[34,3]]"
+   },
+   "expected": "14"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "kx": "17",
+    "ky": "41",
+    "positions": "[[25,12],[35,28],[10,46]]"
+   },
+   "expected": "40"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "kx": "4",
+    "ky": "32",
+    "positions": "[[1,29],[49,15],[10,30],[33,17]]"
+   },
+   "expected": "54"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "kx": "21",
+    "ky": "8",
+    "positions": "[[38,11],[40,37]]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "kx": "0",
+    "ky": "0",
+    "positions": "[[0,49],[0,0],[49,0],[49,49]]"
+   },
+   "expected": "118"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "kx": "32",
+    "ky": "32",
+    "positions": "[[40,9],[13,2]]"
+   },
+   "expected": "31"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "kx": "36",
+    "ky": "12",
+    "positions": "[[33,5]]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "kx": "2",
+    "ky": "18",
+    "positions": "[[25,21]]"
+   },
+   "expected": "12"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "kx": "21",
+    "ky": "5",
+    "positions": "[[43,25],[22,39],[16,49]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "kx": "40",
+    "ky": "14",
+    "positions": "[[27,24]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "kx": "30",
+    "ky": "29",
+    "positions": "[[26,36],[23,10]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "kx": "23",
+    "ky": "32",
+    "positions": "[[35,47]]"
+   },
+   "expected": "9"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "kx": "19",
+    "ky": "49",
+    "positions": "[[10,11],[32,17],[41,0]]"
+   },
+   "expected": "47"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "kx": "0",
+    "ky": "32",
+    "positions": "[[6,12],[23,19],[44,19]]"
+   },
+   "expected": "44"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "kx": "0",
+    "ky": "11",
+    "positions": "[[34,25],[37,47]]"
+   },
+   "expected": "36"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "kx": "5",
+    "ky": "35",
+    "positions": "[[48,26]]"
+   },
+   "expected": "22"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "kx": "20",
+    "ky": "40",
+    "positions": "[[6,29],[35,17],[2,16],[39,49]]"
+   },
+   "expected": "61"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "kx": "28",
+    "ky": "39",
+    "positions": "[[39,19]]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "kx": "43",
+    "ky": "22",
+    "positions": "[[19,17]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "kx": "5",
+    "ky": "11",
+    "positions": "[[44,30],[22,35]]"
+   },
+   "expected": "31"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "kx": "31",
+    "ky": "29",
+    "positions": "[[9,36],[8,11]]"
+   },
+   "expected": "29"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "kx": "36",
+    "ky": "12",
+    "positions": "[[37,3],[44,9]]"
+   },
+   "expected": "11"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "kx": "20",
+    "ky": "19",
+    "positions": "[[13,30]]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "kx": "11",
+    "ky": "36",
+    "positions": "[[22,15],[37,4],[36,37]]"
+   },
+   "expected": "42"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "kx": "4",
+    "ky": "40",
+    "positions": "[[37,48],[35,5],[0,38]]"
+   },
+   "expected": "64"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "kx": "5",
+    "ky": "17",
+    "positions": "[[33,48],[26,22],[35,14]]"
+   },
+   "expected": "41"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "kx": "8",
+    "ky": "8",
+    "positions": "[[13,16],[30,32]]"
+   },
+   "expected": "27"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "kx": "5",
+    "ky": "22",
+    "positions": "[[27,33],[36,37],[17,1]]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "kx": "44",
+    "ky": "11",
+    "positions": "[[0,3],[7,48],[43,48]]"
+   },
+   "expected": "74"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "kx": "39",
+    "ky": "45",
+    "positions": "[[11,8]]"
+   },
+   "expected": "23"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "kx": "30",
+    "ky": "2",
+    "positions": "[[16,27]]"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "kx": "39",
+    "ky": "27",
+    "positions": "[[12,35],[46,42]]"
+   },
+   "expected": "32"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "kx": "20",
+    "ky": "41",
+    "positions": "[[16,28],[38,7],[22,33]]"
+   },
+   "expected": "37"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "kx": "22",
+    "ky": "22",
+    "positions": "[[42,10],[16,38],[48,8],[47,28]]"
+   },
+   "expected": "56"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "kx": "37",
+    "ky": "1",
+    "positions": "[[1,11],[9,48],[34,16]]"
+   },
+   "expected": "62"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "kx": "39",
+    "ky": "18",
+    "positions": "[[41,42],[45,11],[12,20],[8,3]]"
+   },
+   "expected": "65"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "kx": "43",
+    "ky": "1",
+    "positions": "[[45,39],[30,43]]"
+   },
+   "expected": "30"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "kx": "47",
+    "ky": "35",
+    "positions": "[[20,18]]"
+   },
+   "expected": "16"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_moves(self, kx: int, ky: int, positions: list[list[int]]) -> int:\n        @cache\n        def dfs(last: int, state: int, k: int) -> int:\n            if state == 0:\n                return 0\n            if k:\n                res = 0\n                for i, (x, y) in enumerate(positions):\n                    if state >> i & 1:\n                        t = dfs(i, state ^ (1 << i), k ^ 1) + dist[last][x][y]\n                        if res < t:\n                            res = t\n                return res\n            else:\n                res = inf\n                for i, (x, y) in enumerate(positions):\n                    if state >> i & 1:\n                        t = dfs(i, state ^ (1 << i), k ^ 1) + dist[last][x][y]\n                        if res > t:\n                            res = t\n                return res\n\n        n = len(positions)\n        m = 50\n        dist = [[[-1] * m for _ in range(m)] for _ in range(n + 1)]\n        dx = [1, 1, 2, 2, -1, -1, -2, -2]\n        dy = [2, -2, 1, -1, 2, -2, 1, -1]\n        positions.append([kx, ky])\n        for i, (x, y) in enumerate(positions):\n            dist[i][x][y] = 0\n            q = deque([(x, y)])\n            step = 0\n            while q:\n                step += 1\n                for _ in range(len(q)):\n                    x1, y1 = q.popleft()\n                    for j in range(8):\n                        x2, y2 = x1 + dx[j], y1 + dy[j]\n                        if 0 <= x2 < m and 0 <= y2 < m and dist[i][x2][y2] == -1:\n                            dist[i][x2][y2] = step\n                            q.append((x2, y2))\n\n        ans = dfs(n, (1 << n) - 1, 1)\n        dfs.cache_clear()\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_moves(self, kx: int, ky: int, positions: list[list[int]]) -> int:\n        @cache\n        def dfs(last: int, state: int, k: int) -> int:\n            if state == 0:\n                return 0\n            if k:\n                res = 0\n                for i, (x, y) in enumerate(positions):\n                    if state >> i & 1:\n                        t = dfs(i, state ^ (1 << i), k ^ 1) + dist[last][x][y]\n                        if res < t:\n                            res = t\n                return res\n            else:\n                res = inf\n                for i, (x, y) in enumerate(positions):\n                    if state >> i & 1:\n                        t = dfs(i, state ^ (1 << i), k ^ 1) + dist[last][x][y]\n                        if res > t:\n                            res = t\n                return res\n\n        n = len(positions)\n        m = 50\n        dist = [[[-1] * m for _ in range(m)] for _ in range(n + 1)]\n        dx = [1, 1, 2, 2, -1, -1, -2, -2]\n        dy = [2, -2, 1, -1, 2, -2, 1, -1]\n        positions.append([kx, ky])\n        for i, (x, y) in enumerate(positions):\n            dist[i][x][y] = 0\n            q = deque([(x, y)])\n            step = 0\n            while q:\n                step += 1\n                for _ in range(len(q)):\n                    x1, y1 = q.popleft()\n                    for j in range(8):\n                        x2, y2 = x1 + dx[j], y1 + dy[j]\n                        if 0 <= x2 < m and 0 <= y2 < m and dist[i][x2][y2] == -1:\n                            dist[i][x2][y2] = step\n                            q.append((x2, y2))\n\n        ans = dfs(n, (1 << n) - 1, 1)\n        dfs.cache_clear()\n        return ans"
+  },
+  "go": {
+   "solution": "func maxMoves(kx int, ky int, positions [][]int) int {\n\tn := len(positions)\n\tconst m = 50\n\tdx := []int{1, 1, 2, 2, -1, -1, -2, -2}\n\tdy := []int{2, -2, 1, -1, 2, -2, 1, -1}\n\tdist := make([][][]int, n+1)\n\tfor i := range dist {\n\t\tdist[i] = make([][]int, m)\n\t\tfor j := range dist[i] {\n\t\t\tdist[i][j] = make([]int, m)\n\t\t\tfor k := range dist[i][j] {\n\t\t\t\tdist[i][j][k] = -1\n\t\t\t}\n\t\t}\n\t}\n\n\tfor i := 0; i <= n; i++ {\n\t\tx := kx\n\t\ty := ky\n\t\tif i < n {\n\t\t\tx = positions[i][0]\n\t\t\ty = positions[i][1]\n\t\t}\n\t\tq := [][2]int{[2]int{x, y}}\n\t\tdist[i][x][y] = 0\n\n\t\tfor step := 1; len(q) > 0; step++ {\n\t\t\tfor k := len(q); k > 0; k-- {\n\t\t\t\tp := q[0]\n\t\t\t\tq = q[1:]\n\t\t\t\tx1, y1 := p[0], p[1]\n\t\t\t\tfor j := 0; j < 8; j++ {\n\t\t\t\t\tx2 := x1 + dx[j]\n\t\t\t\t\ty2 := y1 + dy[j]\n\t\t\t\t\tif x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == -1 {\n\t\t\t\t\t\tdist[i][x2][y2] = step\n\t\t\t\t\t\tq = append(q, [2]int{x2, y2})\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\tf := make([][][]int, n+1)\n\tfor i := range f {\n\t\tf[i] = make([][]int, 1<<n)\n\t\tfor j := range f[i] {\n\t\t\tf[i][j] = make([]int, 2)\n\t\t\tfor k := range f[i][j] {\n\t\t\t\tf[i][j][k] = -1\n\t\t\t}\n\t\t}\n\t}\n\tvar dfs func(last, state, k int) int\n\tdfs = func(last, state, k int) int {\n\t\tif state == 0 {\n\t\t\treturn 0\n\t\t}\n\t\tif f[last][state][k] != -1 {\n\t\t\treturn f[last][state][k]\n\t\t}\n\n\t\tvar res int\n\t\tif k == 0 {\n\t\t\tres = math.MaxInt32\n\t\t}\n\n\t\tfor i, p := range positions {\n\t\t\tx, y := p[0], p[1]\n\t\t\tif (state>>i)&1 == 1 {\n\t\t\t\tt := dfs(i, state^(1<<i), k^1) + dist[last][x][y]\n\t\t\t\tif k == 1 {\n\t\t\t\t\tres = max(res, t)\n\t\t\t\t} else {\n\t\t\t\t\tres = min(res, t)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tf[last][state][k] = res\n\t\treturn res\n\t}\n\n\treturn dfs(n, (1<<n)-1, 1)\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn max_moves(kx: i32, ky: i32, positions: Vec<Vec<i32>>) -> i32 {\n        let n = positions.len();\n        let m = 50usize;\n        let dx: [i32; 8] = [1, 1, 2, 2, -1, -1, -2, -2];\n        let dy: [i32; 8] = [2, -2, 1, -1, 2, -2, 1, -1];\n\n        let mut dist = vec![vec![vec![-1i32; m]; m]; n + 1];\n\n        for i in 0..=n {\n            let (sx, sy) = if i < n {\n                (positions[i][0] as usize, positions[i][1] as usize)\n            } else {\n                (kx as usize, ky as usize)\n            };\n\n            dist[i][sx][sy] = 0;\n            let mut q = VecDeque::new();\n            q.push_back((sx, sy));\n\n            let mut step = 1i32;\n            while !q.is_empty() {\n                let size = q.len();\n                for _ in 0..size {\n                    let (x1, y1) = q.pop_front().unwrap();\n                    for j in 0..8 {\n                        let x2 = x1 as i32 + dx[j];\n                        let y2 = y1 as i32 + dy[j];\n                        if x2 >= 0 && x2 < m as i32 && y2 >= 0 && y2 < m as i32 {\n                            let x2 = x2 as usize;\n                            let y2 = y2 as usize;\n                            if dist[i][x2][y2] == -1 {\n                                dist[i][x2][y2] = step;\n                                q.push_back((x2, y2));\n                            }\n                        }\n                    }\n                }\n                step += 1;\n            }\n        }\n\n        let mut memo = vec![vec![[-1i32; 2]; 1 << n]; n + 1];\n\n        fn dfs(\n            last: usize,\n            state: usize,\n            k: usize,\n            positions: &Vec<Vec<i32>>,\n            dist: &Vec<Vec<Vec<i32>>>,\n            memo: &mut Vec<Vec<[i32; 2]>>,\n        ) -> i32 {\n            if state == 0 {\n                return 0;\n            }\n            if memo[last][state][k] != -1 {\n                return memo[last][state][k];\n            }\n\n            let mut res = if k == 1 { 0 } else { i32::MAX };\n            for i in 0..positions.len() {\n                if (state >> i) & 1 == 1 {\n                    let x = positions[i][0] as usize;\n                    let y = positions[i][1] as usize;\n                    let t = dfs(i, state ^ (1 << i), k ^ 1, positions, dist, memo)\n                        + dist[last][x][y];\n                    if k == 1 {\n                        res = res.max(t);\n                    } else {\n                        res = res.min(t);\n                    }\n                }\n            }\n\n            memo[last][state][k] = res;\n            res\n        }\n\n        dfs(n, (1 << n) - 1, 1, &positions, &dist, &mut memo)\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxMoves($kx, $ky, $positions) {\n    $n = count($positions);\n    $m = 50;\n\n    $dx = [1, 1, 2, 2, -1, -1, -2, -2];\n    $dy = [2, -2, 1, -1, 2, -2, 1, -1];\n\n    $dist = [];\n    for ($i = 0; $i <= $n; ++$i) {\n        $dist[$i] = [];\n        for ($x = 0; $x < $m; ++$x) {\n            $dist[$i][$x] = array_fill(0, $m, -1);\n        }\n\n        $sx = $i < $n ? $positions[$i][0] : $kx;\n        $sy = $i < $n ? $positions[$i][1] : $ky;\n        $dist[$i][$sx][$sy] = 0;\n\n        $q = [[$sx, $sy]];\n        $head = 0;\n        $step = 0;\n        while ($head < count($q)) {\n            ++$step;\n            $size = count($q) - $head;\n            for ($k = 0; $k < $size; ++$k) {\n                $p = $q[$head++];\n                $x1 = $p[0];\n                $y1 = $p[1];\n                for ($j = 0; $j < 8; ++$j) {\n                    $x2 = $x1 + $dx[$j];\n                    $y2 = $y1 + $dy[$j];\n                    if ($x2 >= 0 && $x2 < $m && $y2 >= 0 && $y2 < $m && $dist[$i][$x2][$y2] === -1) {\n                        $dist[$i][$x2][$y2] = $step;\n                        $q[] = [$x2, $y2];\n                    }\n                }\n            }\n        }\n    }\n\n    $memo = [];\n    $dfs = function ($last, $state, $turn) use (&$dfs, &$memo, $dist, $positions, $n) {\n        if ($state === 0) {\n            return 0;\n        }\n\n        $key = $last . ',' . $state . ',' . $turn;\n        if (array_key_exists($key, $memo)) {\n            return $memo[$key];\n        }\n\n        $res = $turn === 1 ? 0 : PHP_INT_MAX;\n        for ($i = 0; $i < $n; ++$i) {\n            if (($state >> $i) & 1) {\n                $x = $positions[$i][0];\n                $y = $positions[$i][1];\n                $t = $dfs($i, $state ^ (1 << $i), $turn ^ 1) + $dist[$last][$x][$y];\n                if ($turn === 1) {\n                    if ($t > $res) {\n                        $res = $t;\n                    }\n                } else {\n                    if ($t < $res) {\n                        $res = $t;\n                    }\n                }\n            }\n        }\n\n        $memo[$key] = $res;\n        return $res;\n    };\n\n    return $dfs($n, (1 << $n) - 1, 1);\n}"
+  },
+  "ruby": {
+   "solution": "def max_moves(kx, ky, positions)\n  n = positions.length\n  m = 50\n  dx = [1, 1, 2, 2, -1, -1, -2, -2]\n  dy = [2, -2, 1, -1, 2, -2, 1, -1]\n\n  sources = positions.map { |p| [p[0], p[1]] }\n  sources << [kx, ky]\n\n  dist = Array.new(n + 1) do\n    Array.new(m) { Array.new(m, -1) }\n  end\n\n  (0..n).each do |i|\n    x = sources[i][0]\n    y = sources[i][1]\n    dist[i][x][y] = 0\n    queue = [[x, y]]\n    head = 0\n    step = 0\n    while head < queue.length\n      step += 1\n      level_size = queue.length - head\n      level_size.times do\n        x1, y1 = queue[head]\n        head += 1\n        8.times do |j|\n          x2 = x1 + dx[j]\n          y2 = y1 + dy[j]\n          if x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == -1\n            dist[i][x2][y2] = step\n            queue << [x2, y2]\n          end\n        end\n      end\n    end\n  end\n\n  memo = {}\n  dfs = nil\n  dfs = lambda do |last, state, turn|\n    return 0 if state == 0\n\n    key = [last, state, turn]\n    cached = memo[key]\n    return cached unless cached.nil?\n\n    res = turn == 1 ? 0 : Float::INFINITY\n    n.times do |i|\n      if ((state >> i) & 1) == 1\n        x = positions[i][0]\n        y = positions[i][1]\n        t = dfs.call(i, state ^ (1 << i), turn ^ 1) + dist[last][x][y]\n        if turn == 1\n          res = t if res < t\n        else\n          res = t if res > t\n        end\n      end\n    end\n\n    memo[key] = res\n  end\n\n  dfs.call(n, (1 << n) - 1, 1)\nend"
+  },
+  "java": {
+   "solution": "class Solution {\n    private Integer[][][] f;\n    private Integer[][][] dist;\n    private int[][] positions;\n    private final int[] dx = {1, 1, 2, 2, -1, -1, -2, -2};\n    private final int[] dy = {2, -2, 1, -1, 2, -2, 1, -1};\n\n    public int maxMoves(int kx, int ky, int[][] positions) {\n        int n = positions.length;\n        final int m = 50;\n        dist = new Integer[n + 1][m][m];\n        this.positions = positions;\n        for (int i = 0; i <= n; ++i) {\n            int x = i < n ? positions[i][0] : kx;\n            int y = i < n ? positions[i][1] : ky;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.offer(new int[] {x, y});\n            for (int step = 1; !q.isEmpty(); ++step) {\n                for (int k = q.size(); k > 0; --k) {\n                    var p = q.poll();\n                    int x1 = p[0], y1 = p[1];\n                    for (int j = 0; j < 8; ++j) {\n                        int x2 = x1 + dx[j], y2 = y1 + dy[j];\n                        if (x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == null) {\n                            dist[i][x2][y2] = step;\n                            q.offer(new int[] {x2, y2});\n                        }\n                    }\n                }\n            }\n        }\n        f = new Integer[n + 1][1 << n][2];\n        return dfs(n, (1 << n) - 1, 1);\n    }\n\n    private int dfs(int last, int state, int k) {\n        if (state == 0) {\n            return 0;\n        }\n        if (f[last][state][k] != null) {\n            return f[last][state][k];\n        }\n        int res = k == 1 ? 0 : Integer.MAX_VALUE;\n        for (int i = 0; i < positions.length; ++i) {\n            int x = positions[i][0], y = positions[i][1];\n            if ((state >> i & 1) == 1) {\n                int t = dfs(i, state ^ (1 << i), k ^ 1) + dist[last][x][y];\n                res = k == 1 ? Math.max(res, t) : Math.min(res, t);\n            }\n        }\n        return f[last][state][k] = res;\n    }\n}"
+  },
+  "c": {
+   "solution": "static const int DX[8] = {1, 1, 2, 2, -1, -1, -2, -2};\nstatic const int DY[8] = {2, -2, 1, -1, 2, -2, 1, -1};\n\nstatic int dfs_max_moves(\n    int last,\n    int state,\n    int turn,\n    int n,\n    int** positions,\n    int*** dist,\n    int*** f\n) {\n    if (state == 0) {\n        return 0;\n    }\n    if (f[last][state][turn] != -1) {\n        return f[last][state][turn];\n    }\n    long long best = (turn == 1) ? 0LL : (1LL << 60);\n    for (int i = 0; i < n; ++i) {\n        if ((state >> i) & 1) {\n            int px = positions[i][0];\n            int py = positions[i][1];\n            long long d = (long long)dist[last][px][py];\n            long long sub = (long long)dfs_max_moves(i, state ^ (1 << i), turn ^ 1, n, positions, dist, f);\n            long long total = sub + d;\n            if (turn == 1) {\n                if (total > best) {\n                    best = total;\n                }\n            } else {\n                if (total < best) {\n                    best = total;\n                }\n            }\n        }\n    }\n    f[last][state][turn] = (int)best;\n    return f[last][state][turn];\n}\n\nint maxMoves(int kx, int ky, int** positions, int positionsSize, int* positionsColSize) {\n    (void)positionsColSize;\n    int n = positionsSize;\n    const int m = 50;\n    int total_sources = n + 1;\n\n    int*** dist = (int***)malloc((size_t)total_sources * sizeof(int**));\n    for (int i = 0; i < total_sources; ++i) {\n        dist[i] = (int**)malloc((size_t)m * sizeof(int*));\n        for (int x = 0; x < m; ++x) {\n            dist[i][x] = (int*)malloc((size_t)m * sizeof(int));\n            for (int y = 0; y < m; ++y) {\n                dist[i][x][y] = -1;\n            }\n        }\n    }\n\n    int* qx = (int*)malloc((size_t)(m * m) * sizeof(int));\n    int* qy = (int*)malloc((size_t)(m * m) * sizeof(int));\n\n    for (int i = 0; i < total_sources; ++i) {\n        int sx = (i < n) ? positions[i][0] : kx;\n        int sy = (i < n) ? positions[i][1] : ky;\n        int head = 0;\n        int tail = 0;\n        dist[i][sx][sy] = 0;\n        qx[tail] = sx;\n        qy[tail] = sy;\n        tail++;\n\n        while (head < tail) {\n            int x1 = qx[head];\n            int y1 = qy[head];\n            head++;\n            int next_step = dist[i][x1][y1] + 1;\n            for (int d = 0; d < 8; ++d) {\n                int x2 = x1 + DX[d];\n                int y2 = y1 + DY[d];\n                if (x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == -1) {\n                    dist[i][x2][y2] = next_step;\n                    qx[tail] = x2;\n                    qy[tail] = y2;\n                    tail++;\n                }\n            }\n        }\n    }\n\n    free(qx);\n    free(qy);\n\n    int states = 1 << n;\n    int*** f = (int***)malloc((size_t)total_sources * sizeof(int**));\n    for (int i = 0; i < total_sources; ++i) {\n        f[i] = (int**)malloc((size_t)states * sizeof(int*));\n        for (int s = 0; s < states; ++s) {\n            f[i][s] = (int*)malloc(2 * sizeof(int));\n            f[i][s][0] = -1;\n            f[i][s][1] = -1;\n        }\n    }\n\n    int ans = dfs_max_moves(n, states - 1, 1, n, positions, dist, f);\n\n    for (int i = 0; i < total_sources; ++i) {\n        for (int s = 0; s < states; ++s) {\n            free(f[i][s]);\n        }\n        free(f[i]);\n    }\n    free(f);\n\n    for (int i = 0; i < total_sources; ++i) {\n        for (int x = 0; x < m; ++x) {\n            free(dist[i][x]);\n        }\n        free(dist[i]);\n    }\n    free(dist);\n\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "var maxMoves = function(kx, ky, positions) {\n    const n = positions.length;\n    const m = 50;\n    const dx = [1, 1, 2, 2, -1, -1, -2, -2];\n    const dy = [2, -2, 1, -1, 2, -2, 1, -1];\n\n    const pts = positions.map(([x, y]) => [x, y]);\n    pts.push([kx, ky]);\n\n    const dist = Array.from({ length: n + 1 }, () =>\n        Array.from({ length: m }, () => new Int32Array(m).fill(-1))\n    );\n\n    for (let i = 0; i <= n; i++) {\n        const [sx, sy] = pts[i];\n        dist[i][sx][sy] = 0;\n        let queue = [sx * m + sy];\n        let step = 0;\n        while (queue.length > 0) {\n            step++;\n            const nextQueue = [];\n            for (let qIdx = 0; qIdx < queue.length; qIdx++) {\n                const pos = queue[qIdx];\n                const x1 = Math.floor(pos / m);\n                const y1 = pos % m;\n                for (let j = 0; j < 8; j++) {\n                    const x2 = x1 + dx[j];\n                    const y2 = y1 + dy[j];\n                    if (x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] === -1) {\n                        dist[i][x2][y2] = step;\n                        nextQueue.push(x2 * m + y2);\n                    }\n                }\n            }\n            queue = nextQueue;\n        }\n    }\n\n    const memo = Array.from({ length: n + 1 }, () =>\n        Array.from({ length: 1 << n }, () => [-1, -1])\n    );\n\n    function dfs(last, state, turn) {\n        if (state === 0) {\n            return 0;\n        }\n        if (memo[last][state][turn] !== -1) {\n            return memo[last][state][turn];\n        }\n        let res = turn === 1 ? 0 : Infinity;\n        for (let i = 0; i < n; i++) {\n            if (((state >> i) & 1) === 1) {\n                const [px, py] = positions[i];\n                const nextVal = dfs(i, state ^ (1 << i), turn ^ 1) + dist[last][px][py];\n                if (turn === 1) {\n                    if (nextVal > res) res = nextVal;\n                } else {\n                    if (nextVal < res) res = nextVal;\n                }\n            }\n        }\n        memo[last][state][turn] = res;\n        return res;\n    }\n\n    return dfs(n, (1 << n) - 1, 1);\n};"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private var dist: [[[Int]]] = []\n    private var memo: [[[Int]]] = []\n    private var pos: [[Int]] = []\n    private let dx = [1, 1, 2, 2, -1, -1, -2, -2]\n    private let dy = [2, -2, 1, -1, 2, -2, 1, -1]\n\n    func maxMoves(kx: Int, ky: Int, positions: [[Int]]) -> Int {\n        let n = positions.count\n        let m = 50\n        pos = positions\n        dist = Array(repeating: Array(repeating: Array(repeating: -1, count: m), count: m), count: n + 1)\n\n        for i in 0...n {\n            let x = i < n ? positions[i][0] : kx\n            let y = i < n ? positions[i][1] : ky\n            var queue: [(Int, Int)] = [(x, y)]\n            dist[i][x][y] = 0\n            var step = 0\n            while !queue.isEmpty {\n                step += 1\n                let size = queue.count\n                for _ in 0..<size {\n                    let (x1, y1) = queue.removeFirst()\n                    for j in 0..<8 {\n                        let x2 = x1 + dx[j], y2 = y1 + dy[j]\n                        if x2 >= 0 && x2 < m && y2 >= 0 && y2 < m && dist[i][x2][y2] == -1 {\n                            dist[i][x2][y2] = step\n                            queue.append((x2, y2))\n                        }\n                    }\n                }\n            }\n        }\n\n        memo = Array(repeating: Array(repeating: Array(repeating: -1, count: 2), count: 1 << n), count: n + 1)\n        return dfs(last: n, state: (1 << n) - 1, k: 1)\n    }\n\n    private func dfs(last: Int, state: Int, k: Int) -> Int {\n        if state == 0 { return 0 }\n        if memo[last][state][k] != -1 { return memo[last][state][k] }\n\n        var res = k == 1 ? 0 : Int.max\n        for i in 0..<pos.count {\n            if (state >> i & 1) == 1 {\n                let x = pos[i][0], y = pos[i][1]\n                let t = dfs(last: i, state: state ^ (1 << i), k: k ^ 1) + dist[last][x][y]\n                if k == 1 {\n                    res = max(res, t)\n                } else {\n                    res = min(res, t)\n                }\n            }\n        }\n        memo[last][state][k] = res\n        return res\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private var dist: Array<Array<IntArray>>? = null\n    private var f: Array<Array<IntArray>>? = null\n    private var pos: Array<IntArray>? = null\n    private val dx = intArrayOf(1, 1, 2, 2, -1, -1, -2, -2)\n    private val dy = intArrayOf(2, -2, 1, -1, 2, -2, 1, -1)\n\n    fun maxMoves(kx: Int, ky: Int, positions: List<List<Int>>): Int {\n        val n = positions.size\n        val m = 50\n        dist = Array(n + 1) { Array(m) { IntArray(m) { -1 } } }\n        pos = Array(n) { intArrayOf(positions[it][0], positions[it][1]) }\n\n        for (i in 0..n) {\n            var x = if (i < n) positions[i][0] else kx\n            var y = if (i < n) positions[i][1] else ky\n            val q = ArrayDeque<IntArray>()\n            q.addLast(intArrayOf(x, y))\n            dist!![i][x][y] = 0\n            var step = 0\n            while (q.isNotEmpty()) {\n                step++\n                val sz = q.size\n                for (cbIgnored in 0 until sz) {\n                    val p = q.removeFirst()\n                    val x1 = p[0]\n                    val y1 = p[1]\n                    for (j in 0 until 8) {\n                        val x2 = x1 + dx[j]\n                        val y2 = y1 + dy[j]\n                        if (x2 in 0 until m && y2 in 0 until m && dist!![i][x2][y2] == -1) {\n                            dist!![i][x2][y2] = step\n                            q.addLast(intArrayOf(x2, y2))\n                        }\n                    }\n                }\n            }\n        }\n\n        f = Array(n + 1) { Array(1 shl n) { IntArray(2) { -1 } } }\n        return dfs(n, (1 shl n) - 1, 1)\n    }\n\n    private fun dfs(last: Int, state: Int, k: Int): Int {\n        if (state == 0) return 0\n        if (f!![last][state][k] != -1) return f!![last][state][k]\n        var res = if (k == 1) 0 else Int.MAX_VALUE\n        for (i in pos!!.indices) {\n            if ((state shr i) and 1 == 1) {\n                val x = pos!![i][0]\n                val y = pos!![i][1]\n                val t = dfs(i, state xor (1 shl i), k xor 1) + dist!![last][x][y]\n                if (k == 1) {\n                    if (t > res) res = t\n                } else {\n                    if (t < res) res = t\n                }\n            }\n        }\n        f!![last][state][k] = res\n        return res\n    }\n}"
+  }
+ },
+ "tags": [
+  "Bit Manipulation",
+  "Breadth-First Search",
+  "Array",
+  "Math",
+  "Bitmask",
+  "Game Theory"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-number-of-moves-to-kill-all-pawns",
+ "premium": false,
+ "constraints": [
+  "0 <= kx, ky <= 49",
+  "1 <= positions.length <= 15",
+  "positions[i].length == 2",
+  "0 <= positions[i][0], positions[i][1] <= 49",
+  "All positions[i] are unique.",
+  "The input is generated such that positions[i] != [kx, ky] for all 0 <= i < positions.length."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

@@ -1,0 +1,120 @@
+{
+ "id": 2484,
+ "slug": "count-palindromic-subsequences",
+ "title": "Count Palindromic Subsequences",
+ "group": "leetcode",
+ "companies": [
+  "Citadel",
+  "Millennium",
+  "Visa",
+  "PhonePe",
+  "Goldman Sachs",
+  "Atlassian",
+  "Microsoft",
+  "Uber",
+  "Amazon",
+  "Google"
+ ],
+ "difficulty": "Hard",
+ "description": "Given a string of digits `s`, return *the number of **palindromic subsequences** of* `s`*having length*`5`. Since the answer may be very large, return it **modulo** `10^9 + 7`.\n\n**Constraints:**\n\n- A string is **palindromic** if it reads the same forward and backward.\n- A **subsequence** is a string that can be derived from another string by deleting some or no characters without changing the order of the remaining characters.",
+ "examples": [
+  {
+   "input": "s = \"103301\"",
+   "output": "2",
+   "explanation": "There are 6 possible subsequences of length 5: \"10330\",\"10331\",\"10301\",\"10301\",\"13301\",\"03301\". Two of them (both equal to \"10301\") are palindromic."
+  },
+  {
+   "input": "s = \"0000000\"",
+   "output": "21",
+   "explanation": "All 21 subsequences are \"00000\", which is palindromic."
+  },
+  {
+   "input": "s = \"9999900000\"",
+   "output": "2",
+   "explanation": "The only two palindromic subsequences are \"99999\" and \"00000\"."
+  }
+ ],
+ "functionName": "countPalindromes",
+ "params": [
+  {
+   "name": "s",
+   "type": "str"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "s": "\"103301\""
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "s": "\"0000000\""
+   },
+   "expected": "21"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "s": "\"9999900000\""
+   },
+   "expected": "2"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def count_palindromes(self, s: str) -> int:\n        mod = 10**9 + 7\n        n = len(s)\n        pre = [[[0] * 10 for _ in range(10)] for _ in range(n + 2)]\n        suf = [[[0] * 10 for _ in range(10)] for _ in range(n + 2)]\n        t = list(map(int, s))\n        c = [0] * 10\n        for i, v in enumerate(t, 1):\n            for j in range(10):\n                for k in range(10):\n                    pre[i][j][k] = pre[i - 1][j][k]\n            for j in range(10):\n                pre[i][j][v] += c[j]\n            c[v] += 1\n        c = [0] * 10\n        for i in range(n, 0, -1):\n            v = t[i - 1]\n            for j in range(10):\n                for k in range(10):\n                    suf[i][j][k] = suf[i + 1][j][k]\n            for j in range(10):\n                suf[i][j][v] += c[j]\n            c[v] += 1\n        ans = 0\n        for i in range(1, n + 1):\n            for j in range(10):\n                for k in range(10):\n                    ans += pre[i - 1][j][k] * suf[i + 1][j][k]\n                    ans %= mod\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def count_palindromes(self, s: str) -> int:\n        mod = 10**9 + 7\n        n = len(s)\n        pre = [[[0] * 10 for _ in range(10)] for _ in range(n + 2)]\n        suf = [[[0] * 10 for _ in range(10)] for _ in range(n + 2)]\n        t = list(map(int, s))\n        c = [0] * 10\n        for i, v in enumerate(t, 1):\n            for j in range(10):\n                for k in range(10):\n                    pre[i][j][k] = pre[i - 1][j][k]\n            for j in range(10):\n                pre[i][j][v] += c[j]\n            c[v] += 1\n        c = [0] * 10\n        for i in range(n, 0, -1):\n            v = t[i - 1]\n            for j in range(10):\n                for k in range(10):\n                    suf[i][j][k] = suf[i + 1][j][k]\n            for j in range(10):\n                suf[i][j][v] += c[j]\n            c[v] += 1\n        ans = 0\n        for i in range(1, n + 1):\n            for j in range(10):\n                for k in range(10):\n                    ans += pre[i - 1][j][k] * suf[i + 1][j][k]\n                    ans %= mod\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    private static final int MOD = (int) 1e9 + 7;\n\n    public int countPalindromes(String s) {\n        int n = s.length();\n        int[][][] pre = new int[n + 2][10][10];\n        int[][][] suf = new int[n + 2][10][10];\n        int[] t = new int[n];\n        for (int i = 0; i < n; ++i) {\n            t[i] = s.charAt(i) - '0';\n        }\n        int[] c = new int[10];\n        for (int i = 1; i <= n; ++i) {\n            int v = t[i - 1];\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    pre[i][j][k] = pre[i - 1][j][k];\n                }\n            }\n            for (int j = 0; j < 10; ++j) {\n                pre[i][j][v] += c[j];\n            }\n            c[v]++;\n        }\n        c = new int[10];\n        for (int i = n; i > 0; --i) {\n            int v = t[i - 1];\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    suf[i][j][k] = suf[i + 1][j][k];\n                }\n            }\n            for (int j = 0; j < 10; ++j) {\n                suf[i][j][v] += c[j];\n            }\n            c[v]++;\n        }\n        long ans = 0;\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    ans += (long) pre[i - 1][j][k] * suf[i + 1][j][k];\n                    ans %= MOD;\n                }\n            }\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    const int mod = 1e9 + 7;\n\n    int countPalindromes(string s) {\n        int n = s.size();\n        int pre[n + 2][10][10];\n        int suf[n + 2][10][10];\n        memset(pre, 0, sizeof pre);\n        memset(suf, 0, sizeof suf);\n        int t[n];\n        for (int i = 0; i < n; ++i) t[i] = s[i] - '0';\n        int c[10] = {0};\n        for (int i = 1; i <= n; ++i) {\n            int v = t[i - 1];\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    pre[i][j][k] = pre[i - 1][j][k];\n                }\n            }\n            for (int j = 0; j < 10; ++j) {\n                pre[i][j][v] += c[j];\n            }\n            c[v]++;\n        }\n        memset(c, 0, sizeof c);\n        for (int i = n; i > 0; --i) {\n            int v = t[i - 1];\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    suf[i][j][k] = suf[i + 1][j][k];\n                }\n            }\n            for (int j = 0; j < 10; ++j) {\n                suf[i][j][v] += c[j];\n            }\n            c[v]++;\n        }\n        long ans = 0;\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 0; j < 10; ++j) {\n                for (int k = 0; k < 10; ++k) {\n                    ans += 1ll * pre[i - 1][j][k] * suf[i + 1][j][k];\n                    ans %= mod;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func countPalindromes(s string) int {\n\tn := len(s)\n\tpre := [10010][10][10]int{}\n\tsuf := [10010][10][10]int{}\n\tt := make([]int, n)\n\tfor i, c := range s {\n\t\tt[i] = int(c - '0')\n\t}\n\tc := [10]int{}\n\tfor i := 1; i <= n; i++ {\n\t\tv := t[i-1]\n\t\tfor j := 0; j < 10; j++ {\n\t\t\tfor k := 0; k < 10; k++ {\n\t\t\t\tpre[i][j][k] = pre[i-1][j][k]\n\t\t\t}\n\t\t}\n\t\tfor j := 0; j < 10; j++ {\n\t\t\tpre[i][j][v] += c[j]\n\t\t}\n\t\tc[v]++\n\t}\n\tc = [10]int{}\n\tfor i := n; i > 0; i-- {\n\t\tv := t[i-1]\n\t\tfor j := 0; j < 10; j++ {\n\t\t\tfor k := 0; k < 10; k++ {\n\t\t\t\tsuf[i][j][k] = suf[i+1][j][k]\n\t\t\t}\n\t\t}\n\t\tfor j := 0; j < 10; j++ {\n\t\t\tsuf[i][j][v] += c[j]\n\t\t}\n\t\tc[v]++\n\t}\n\tans := 0\n\tconst mod int = 1e9 + 7\n\tfor i := 1; i <= n; i++ {\n\t\tfor j := 0; j < 10; j++ {\n\t\t\tfor k := 0; k < 10; k++ {\n\t\t\t\tans += pre[i-1][j][k] * suf[i+1][j][k]\n\t\t\t\tans %= mod\n\t\t\t}\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn count_palindromes(s: String) -> i32 {\n        const MOD: i64 = 1_000_000_007;\n\n        let n = s.len();\n        let mut pre = vec![vec![[0i64; 10]; 10]; n + 2];\n        let mut suf = vec![vec![[0i64; 10]; 10]; n + 2];\n\n        let t: Vec<usize> = s.bytes().map(|b| (b - b'0') as usize).collect();\n\n        let mut c = [0i64; 10];\n        for i in 1..=n {\n            let v = t[i - 1];\n\n            for j in 0..10 {\n                for k in 0..10 {\n                    pre[i][j][k] = pre[i - 1][j][k];\n                }\n            }\n\n            for j in 0..10 {\n                pre[i][j][v] += c[j];\n            }\n\n            c[v] += 1;\n        }\n\n        c = [0i64; 10];\n        for i in (1..=n).rev() {\n            let v = t[i - 1];\n\n            for j in 0..10 {\n                for k in 0..10 {\n                    suf[i][j][k] = suf[i + 1][j][k];\n                }\n            }\n\n            for j in 0..10 {\n                suf[i][j][v] += c[j];\n            }\n\n            c[v] += 1;\n        }\n\n        let mut ans = 0i64;\n        for i in 1..=n {\n            for j in 0..10 {\n                for k in 0..10 {\n                    ans += pre[i - 1][j][k] * suf[i + 1][j][k];\n                    ans %= MOD;\n                }\n            }\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction countPalindromes($s) {\n    $mod = 1000000007;\n    $n = strlen($s);\n\n    $pre = [];\n    $suf = [];\n    for ($i = 0; $i <= $n + 1; $i++) {\n        $pre[$i] = [];\n        $suf[$i] = [];\n        for ($j = 0; $j < 10; $j++) {\n            $pre[$i][$j] = array_fill(0, 10, 0);\n            $suf[$i][$j] = array_fill(0, 10, 0);\n        }\n    }\n\n    $t = [];\n    for ($i = 0; $i < $n; $i++) {\n        $t[$i] = ord($s[$i]) - ord('0');\n    }\n\n    $c = array_fill(0, 10, 0);\n    for ($i = 1; $i <= $n; $i++) {\n        $v = $t[$i - 1];\n        for ($j = 0; $j < 10; $j++) {\n            for ($k = 0; $k < 10; $k++) {\n                $pre[$i][$j][$k] = $pre[$i - 1][$j][$k];\n            }\n        }\n        for ($j = 0; $j < 10; $j++) {\n            $pre[$i][$j][$v] += $c[$j];\n        }\n        $c[$v]++;\n    }\n\n    $c = array_fill(0, 10, 0);\n    for ($i = $n; $i > 0; $i--) {\n        $v = $t[$i - 1];\n        for ($j = 0; $j < 10; $j++) {\n            for ($k = 0; $k < 10; $k++) {\n                $suf[$i][$j][$k] = $suf[$i + 1][$j][$k];\n            }\n        }\n        for ($j = 0; $j < 10; $j++) {\n            $suf[$i][$j][$v] += $c[$j];\n        }\n        $c[$v]++;\n    }\n\n    $ans = 0;\n    for ($i = 1; $i <= $n; $i++) {\n        for ($j = 0; $j < 10; $j++) {\n            for ($k = 0; $k < 10; $k++) {\n                $ans += $pre[$i - 1][$j][$k] * $suf[$i + 1][$j][$k];\n                $ans %= $mod;\n            }\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def count_palindromes(s)\n  mod = 1_000_000_007\n  n = s.length\n\n  pre = Array.new(n + 2) { Array.new(10) { Array.new(10, 0) } }\n  suf = Array.new(n + 2) { Array.new(10) { Array.new(10, 0) } }\n\n  t = Array.new(n) { |i| s.getbyte(i) - 48 }\n\n  c = Array.new(10, 0)\n  (1..n).each do |i|\n    v = t[i - 1]\n    (0...10).each do |j|\n      (0...10).each do |k|\n        pre[i][j][k] = pre[i - 1][j][k]\n      end\n    end\n    (0...10).each do |j|\n      pre[i][j][v] += c[j]\n    end\n    c[v] += 1\n  end\n\n  c = Array.new(10, 0)\n  (n - 1).downto(0) do |idx|\n    i = idx + 1\n    v = t[idx]\n    (0...10).each do |j|\n      (0...10).each do |k|\n        suf[i][j][k] = suf[i + 1][j][k]\n      end\n    end\n    (0...10).each do |j|\n      suf[i][j][v] += c[j]\n    end\n    c[v] += 1\n  end\n\n  ans = 0\n  (1..n).each do |i|\n    (0...10).each do |j|\n      (0...10).each do |k|\n        ans += pre[i - 1][j][k] * suf[i + 1][j][k]\n        ans %= mod\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "int countPalindromes(char* s) {\n    const long long MOD = 1000000007LL;\n    int n = (int)strlen(s);\n    long long (*pre)[10][10] = calloc((size_t)(n + 2), sizeof(*pre));\n    long long (*suf)[10][10] = calloc((size_t)(n + 2), sizeof(*suf));\n    long long c[10] = {0};\n\n    for (int i = 1; i <= n; ++i) {\n        int v = s[i - 1] - '0';\n        for (int j = 0; j < 10; ++j) {\n            for (int k = 0; k < 10; ++k) {\n                pre[i][j][k] = pre[i - 1][j][k];\n            }\n        }\n        for (int j = 0; j < 10; ++j) {\n            pre[i][j][v] = (pre[i][j][v] + c[j]) % MOD;\n        }\n        c[v]++;\n    }\n\n    for (int j = 0; j < 10; ++j) {\n        c[j] = 0;\n    }\n\n    for (int i = n; i > 0; --i) {\n        int v = s[i - 1] - '0';\n        for (int j = 0; j < 10; ++j) {\n            for (int k = 0; k < 10; ++k) {\n                suf[i][j][k] = suf[i + 1][j][k];\n            }\n        }\n        for (int j = 0; j < 10; ++j) {\n            suf[i][j][v] = (suf[i][j][v] + c[j]) % MOD;\n        }\n        c[v]++;\n    }\n\n    long long ans = 0;\n    for (int i = 1; i <= n; ++i) {\n        for (int j = 0; j < 10; ++j) {\n            for (int k = 0; k < 10; ++k) {\n                ans = (ans + pre[i - 1][j][k] * suf[i + 1][j][k]) % MOD;\n            }\n        }\n    }\n\n    free(pre);\n    free(suf);\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var countPalindromes = function(s) {\n    const mod = 1e9 + 7;\n    const n = s.length;\n    const pre = Array.from({ length: n + 2 }, () =>\n        Array.from({ length: 10 }, () => new Array(10).fill(0))\n    );\n    const suf = Array.from({ length: n + 2 }, () =>\n        Array.from({ length: 10 }, () => new Array(10).fill(0))\n    );\n    const t = new Array(n);\n    for (let i = 0; i < n; i++) {\n        t[i] = s.charCodeAt(i) - 48;\n    }\n\n    let c = new Array(10).fill(0);\n    for (let i = 1; i <= n; i++) {\n        const v = t[i - 1];\n        for (let j = 0; j < 10; j++) {\n            for (let k = 0; k < 10; k++) {\n                pre[i][j][k] = pre[i - 1][j][k];\n            }\n        }\n        for (let j = 0; j < 10; j++) {\n            pre[i][j][v] += c[j];\n        }\n        c[v]++;\n    }\n\n    c = new Array(10).fill(0);\n    for (let i = n; i > 0; i--) {\n        const v = t[i - 1];\n        for (let j = 0; j < 10; j++) {\n            for (let k = 0; k < 10; k++) {\n                suf[i][j][k] = suf[i + 1][j][k];\n            }\n        }\n        for (let j = 0; j < 10; j++) {\n            suf[i][j][v] += c[j];\n        }\n        c[v]++;\n    }\n\n    let ans = 0;\n    for (let i = 1; i <= n; i++) {\n        for (let j = 0; j < 10; j++) {\n            for (let k = 0; k < 10; k++) {\n                ans = (ans + pre[i - 1][j][k] * suf[i + 1][j][k]) % mod;\n            }\n        }\n    }\n\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun countPalindromes(s: String): Int {\n        val mod = 1_000_000_007\n        val n = s.length\n        val pre = Array(n + 2) { Array(10) { IntArray(10) } }\n        val suf = Array(n + 2) { Array(10) { IntArray(10) } }\n        val t = IntArray(n) { s[it] - '0' }\n        var c = IntArray(10)\n        for (i in 1..n) {\n            val v = t[i - 1]\n            for (j in 0..9) {\n                for (k in 0..9) {\n                    pre[i][j][k] = pre[i - 1][j][k]\n                }\n            }\n            for (j in 0..9) {\n                pre[i][j][v] += c[j]\n            }\n            c[v]++\n        }\n        c = IntArray(10)\n        for (i in n downTo 1) {\n            val v = t[i - 1]\n            for (j in 0..9) {\n                for (k in 0..9) {\n                    suf[i][j][k] = suf[i + 1][j][k]\n                }\n            }\n            for (j in 0..9) {\n                suf[i][j][v] += c[j]\n            }\n            c[v]++\n        }\n        var ans = 0L\n        for (i in 1..n) {\n            for (j in 0..9) {\n                for (k in 0..9) {\n                    ans += pre[i - 1][j][k].toLong() * suf[i + 1][j][k]\n                    ans %= mod\n                }\n            }\n        }\n        return ans.toInt()\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func countPalindromes(s: String) -> Int {\n        let mod = 1_000_000_007\n        let n = s.count\n        var pre = Array(repeating: Array(repeating: Array(repeating: 0, count: 10), count: 10), count: n + 2)\n        var suf = Array(repeating: Array(repeating: Array(repeating: 0, count: 10), count: 10), count: n + 2)\n        let t = s.compactMap { $0.wholeNumberValue }\n        \n        var c = Array(repeating: 0, count: 10)\n        for i in 1...n {\n            let v = t[i - 1]\n            for j in 0..<10 {\n                for k in 0..<10 {\n                    pre[i][j][k] = pre[i - 1][j][k]\n                }\n            }\n            for j in 0..<10 {\n                pre[i][j][v] += c[j]\n            }\n            c[v] += 1\n        }\n        \n        c = Array(repeating: 0, count: 10)\n        for i in stride(from: n, through: 1, by: -1) {\n            let v = t[i - 1]\n            for j in 0..<10 {\n                for k in 0..<10 {\n                    suf[i][j][k] = suf[i + 1][j][k]\n                }\n            }\n            for j in 0..<10 {\n                suf[i][j][v] += c[j]\n            }\n            c[v] += 1\n        }\n        \n        var ans = 0\n        for i in 1...n {\n            for j in 0..<10 {\n                for k in 0..<10 {\n                    ans = (ans + pre[i - 1][j][k] * suf[i + 1][j][k]) % mod\n                }\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "String",
+  "Dynamic Programming"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/count-palindromic-subsequences",
+ "premium": false,
+ "constraints": [
+  "A string is **palindromic** if it reads the same forward and backward.",
+  "A **subsequence** is a string that can be derived from another string by deleting some or no characters without changing the order of the remaining characters."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

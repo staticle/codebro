@@ -1,0 +1,234 @@
+{
+ "id": 1273,
+ "slug": "delete-tree-nodes",
+ "title": "Delete Tree Nodes",
+ "group": "leetcode",
+ "companies": [
+  "Microsoft"
+ ],
+ "difficulty": "Medium",
+ "description": "A tree rooted at node 0 is given as follows:\n\n- The number of nodes is `nodes`;\n- The value of the `i^th` node is `value[i]`;\n- The parent of the `i^th` node is `parent[i]`.\n\nRemove every subtree whose sum of values of nodes is zero.\n\nReturn *the number of the remaining nodes in the tree*.\n\n![](https://assets.leetcode.com/uploads/2019/07/02/1421_sample_1.PNG)\n\n**Constraints:**\n\n- `1 <= nodes <= 10^4`\n- `parent.length == nodes`\n- `0 <= parent[i] <= nodes - 1`\n- `parent[0] == -1` which indicates that `0` is the root.\n- `value.length == nodes`\n- `-10^5 <= value[i] <= 10^5`\n- The given input is **guaranteed** to represent a ** valid tree**.",
+ "examples": [
+  {
+   "input": "nodes = 7, parent = [-1,0,0,1,2,2,2], value = [1,-2,4,0,-2,-1,-1]",
+   "output": "2"
+  },
+  {
+   "input": "nodes = 7, parent = [-1,0,0,1,2,2,2], value = [1,-2,4,0,-2,-1,-2]",
+   "output": "6"
+  }
+ ],
+ "functionName": "deleteTreeNodes",
+ "params": [
+  {
+   "name": "nodes",
+   "type": "int"
+  },
+  {
+   "name": "parent",
+   "type": "list[int]"
+  },
+  {
+   "name": "value",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nodes": "7",
+    "parent": "[-1,0,0,1,2,2,2]",
+    "value": "[1,-2,4,0,-2,-1,-1]"
+   },
+   "expected": "2"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nodes": "7",
+    "parent": "[-1,0,0,1,2,2,2]",
+    "value": "[1,-2,4,0,-2,-1,-2]"
+   },
+   "expected": "6"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,100,0,0,0,100,100,0]",
+    "value": "[-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nodes": "1",
+    "parent": "[0]",
+    "value": "[100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,0,100,100,100,0,100,100]",
+    "value": "[-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,0,0,100,0,100,100,100]",
+    "value": "[100000,-100000,-100000,-100000,-100000,-100000,-100000,-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nodes": "1",
+    "parent": "[0]",
+    "value": "[-100000,-100000,-100000,100000,100000,100000,-100000,-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nodes": "1",
+    "parent": "[100]",
+    "value": "[100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,0,100,100,0,100,100,0]",
+    "value": "[100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,100,0,100,0,0,100,0]",
+    "value": "[100000,-100000,100000,-100000,100000,100000,100000,100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nodes": "1",
+    "parent": "[0]",
+    "value": "[-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nodes": "1",
+    "parent": "[100]",
+    "value": "[100000,-100000,100000,100000,100000,100000,-100000,-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,0,0,0,0,0,100,0]",
+    "value": "[100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nodes": "1",
+    "parent": "[100,0,100,100,0,0,0,100]",
+    "value": "[-100000]"
+   },
+   "expected": "1"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nodes": "1",
+    "parent": "[0,0,0,0,0,0,100,100]",
+    "value": "[100000]"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def delete_tree_nodes(self, nodes: int, parent: list[int], value: list[int]) -> int:\n        def dfs(i):\n            s, m = value[i], 1\n            for j in g[i]:\n                t, n = dfs(j)\n                s += t\n                m += n\n            if s == 0:\n                m = 0\n            return (s, m)\n\n        g = defaultdict(list)\n        for i in range(1, nodes):\n            g[parent[i]].append(i)\n        return dfs(0)[1]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def delete_tree_nodes(self, nodes: int, parent: list[int], value: list[int]) -> int:\n        def dfs(i):\n            s, m = value[i], 1\n            for j in g[i]:\n                t, n = dfs(j)\n                s += t\n                m += n\n            if s == 0:\n                m = 0\n            return (s, m)\n\n        g = defaultdict(list)\n        for i in range(1, nodes):\n            g[parent[i]].append(i)\n        return dfs(0)[1]"
+  },
+  "java": {
+   "solution": "class Solution {\n    private List<Integer>[] g;\n    private int[] value;\n\n    public int deleteTreeNodes(int nodes, int[] parent, int[] value) {\n        g = new List[nodes];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        for (int i = 1; i < nodes; ++i) {\n            g[parent[i]].add(i);\n        }\n        this.value = value;\n        return dfs(0)[1];\n    }\n\n    private int[] dfs(int i) {\n        int[] res = new int[] {value[i], 1};\n        for (int j : g[i]) {\n            int[] t = dfs(j);\n            res[0] += t[0];\n            res[1] += t[1];\n        }\n        if (res[0] == 0) {\n            res[1] = 0;\n        }\n        return res;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int deleteTreeNodes(int nodes, vector<int>& parent, vector<int>& value) {\n        vector<vector<int>> g(nodes);\n        for (int i = 1; i < nodes; ++i) {\n            g[parent[i]].emplace_back(i);\n        }\n        function<pair<int, int>(int)> dfs = [&](int i) -> pair<int, int> {\n            int s = value[i], m = 1;\n            for (int j : g[i]) {\n                auto [t, n] = dfs(j);\n                s += t;\n                m += n;\n            }\n            if (s == 0) {\n                m = 0;\n            }\n            return pair<int, int>{s, m};\n        };\n        return dfs(0).second;\n    }\n};"
+  },
+  "go": {
+   "solution": "func deleteTreeNodes(nodes int, parent []int, value []int) int {\n\tg := make([][]int, nodes)\n\tfor i := 1; i < nodes; i++ {\n\t\tg[parent[i]] = append(g[parent[i]], i)\n\t}\n\ttype pair struct{ s, n int }\n\tvar dfs func(int) pair\n\tdfs = func(i int) pair {\n\t\ts, m := value[i], 1\n\t\tfor _, j := range g[i] {\n\t\t\tt := dfs(j)\n\t\t\ts += t.s\n\t\t\tm += t.n\n\t\t}\n\t\tif s == 0 {\n\t\t\tm = 0\n\t\t}\n\t\treturn pair{s, m}\n\t}\n\treturn dfs(0).n\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn delete_tree_nodes(nodes: i32, parent: Vec<i32>, value: Vec<i32>) -> i32 {\n        let n = nodes as usize;\n        let mut g: Vec<Vec<usize>> = vec![Vec::new(); n];\n        for i in 1..n {\n            let p = parent[i] as usize;\n            g[p].push(i);\n        }\n\n        fn dfs(i: usize, g: &Vec<Vec<usize>>, value: &Vec<i32>) -> (i64, i32) {\n            let mut s: i64 = value[i] as i64;\n            let mut m: i32 = 1;\n            for &j in &g[i] {\n                let (t, count) = dfs(j, g, value);\n                s += t;\n                m += count;\n            }\n            if s == 0 {\n                m = 0;\n            }\n            (s, m)\n        }\n\n        dfs(0, &g, &value).1\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction deleteTreeNodes($nodes, $parent, $value) {\n    $g = array_fill(0, $nodes, []);\n    for ($i = 1; $i < $nodes; ++$i) {\n        $g[$parent[$i]][] = $i;\n    }\n\n    $dfs = function ($i) use (&$dfs, &$g, &$value) {\n        $sum = $value[$i];\n        $count = 1;\n        foreach ($g[$i] as $j) {\n            $t = $dfs($j);\n            $sum += $t[0];\n            $count += $t[1];\n        }\n        if ($sum == 0) {\n            $count = 0;\n        }\n        return [$sum, $count];\n    };\n\n    $res = $dfs(0);\n    return $res[1];\n}"
+  },
+  "ruby": {
+   "solution": "def delete_tree_nodes(nodes, parent, value)\n  g = Array.new(nodes) { [] }\n  (1...nodes).each do |i|\n    g[parent[i]] << i\n  end\n\n  stack = [[0, false]]\n  sum = Array.new(nodes, 0)\n  count = Array.new(nodes, 1)\n\n  until stack.empty?\n    i, visited = stack.pop\n    if visited\n      total = value[i]\n      remaining = 1\n      g[i].each do |j|\n        total += sum[j]\n        remaining += count[j]\n      end\n      if total == 0\n        remaining = 0\n      end\n      sum[i] = total\n      count[i] = remaining\n    else\n      stack << [i, true]\n      g[i].reverse_each do |j|\n        stack << [j, false]\n      end\n    end\n  end\n\n  count[0]\nend"
+  },
+  "c": {
+   "solution": "typedef struct {\n    long long sum;\n    int count;\n} Pair;\n\nstatic Pair dfs(int u, const int* head, const int* to, const int* nxt, const int* value) {\n    long long s = (long long)value[u];\n    int m = 1;\n    for (int e = head[u]; e != -1; e = nxt[e]) {\n        int v = to[e];\n        Pair child = dfs(v, head, to, nxt, value);\n        s += child.sum;\n        m += child.count;\n    }\n    if (s == 0) {\n        m = 0;\n    }\n    Pair res = {s, m};\n    return res;\n}\n\nint deleteTreeNodes(int nodes, int* parent, int parentSize, int* value, int valueSize) {\n    if (nodes <= 0) {\n        return 0;\n    }\n    int* head = (int*)malloc((size_t)nodes * sizeof(int));\n    int* to = (int*)malloc((size_t)nodes * sizeof(int));\n    int* nxt = (int*)malloc((size_t)nodes * sizeof(int));\n    for (int i = 0; i < nodes; ++i) {\n        head[i] = -1;\n    }\n    int edgeCount = 0;\n    for (int i = 1; i < nodes; ++i) {\n        int p = parent[i];\n        to[edgeCount] = i;\n        nxt[edgeCount] = head[p];\n        head[p] = edgeCount++;\n    }\n    Pair ans = dfs(0, head, to, nxt, value);\n    free(head);\n    free(to);\n    free(nxt);\n    return ans.count;\n}"
+  },
+  "javascript": {
+   "solution": "var deleteTreeNodes = function(nodes, parent, value) {\n    const g = Array.from({ length: nodes }, () => []);\n    for (let i = 1; i < nodes; i++) {\n        g[parent[i]].push(i);\n    }\n\n    const dfs = (i) => {\n        let sum = value[i];\n        let count = 1;\n        for (const j of g[i]) {\n            const [childSum, childCount] = dfs(j);\n            sum += childSum;\n            count += childCount;\n        }\n        if (sum === 0) {\n            count = 0;\n        }\n        return [sum, count];\n    };\n\n    return dfs(0)[1];\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun deleteTreeNodes(nodes: Int, parent: List<Int>, value: List<Int>): Int {\n        val g = Array(nodes) { mutableListOf<Int>() }\n        for (i in 1 until nodes) {\n            g[parent[i]].add(i)\n        }\n\n        fun dfs(i: Int): Pair<Int, Int> {\n            var s = value[i]\n            var m = 1\n            for (j in g[i]) {\n                val (t, n) = dfs(j)\n                s += t\n                m += n\n            }\n            if (s == 0) {\n                m = 0\n            }\n            return Pair(s, m)\n        }\n\n        return dfs(0).second\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func deleteTreeNodes(nodes: Int, parent: [Int], value: [Int]) -> Int {\n        var g = [[Int]](repeating: [], count: nodes)\n        for i in 1..<nodes {\n            g[parent[i]].append(i)\n        }\n        return dfs(0, g, value).1\n    }\n\n    private func dfs(_ i: Int, _ g: [[Int]], _ value: [Int]) -> (Int, Int) {\n        var s = value[i]\n        var m = 1\n        for j in g[i] {\n            let (t, n) = dfs(j, g, value)\n            s += t\n            m += n\n        }\n        if s == 0 {\n            m = 0\n        }\n        return (s, m)\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Array",
+  "Tree DP"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/delete-tree-nodes",
+ "premium": true,
+ "constraints": [
+  "1 <= nodes <= 10^4",
+  "parent.length == nodes",
+  "0 <= parent[i] <= nodes - 1",
+  "parent[0] == -1 which indicates that 0 is the root.",
+  "value.length == nodes",
+  "-10^5 <= value[i] <= 10^5",
+  "The given input is **guaranteed** to represent a **valid tree**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

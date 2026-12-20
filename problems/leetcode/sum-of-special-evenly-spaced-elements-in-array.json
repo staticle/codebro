@@ -1,0 +1,1699 @@
+{
+ "id": 1714,
+ "slug": "sum-of-special-evenly-spaced-elements-in-array",
+ "title": "Sum Of Special Evenly-Spaced Elements In Array",
+ "group": "leetcode",
+ "companies": [
+  "MakeMyTrip"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a **0-indexed** integer array `nums` consisting of `n` non-negative integers.\n\nYou are also given an array `queries`, where `queries[i] = [x_i, y_i]`. The answer to the `i^th` query is the sum of all `nums[j]` where `x_i <= j < n` and `(j - x_i)` is divisible by `y_i`.\n\nReturn *an array*`answer`*where*`answer.length == queries.length`*and*`answer[i]`*is the answer to the*`i^th`*query **modulo***`10^9+ 7`.\n\n**Constraints:**\n\n- `n == nums.length`\n- `1 <= n <= 5 * 10^4`\n- `0 <= nums[i] <= 10^9`\n- `1 <= queries.length <= 1.5 * 10^5`\n- `0 <= x_i < n`\n- `1 <= y_i <= 5 * 10^4`",
+ "examples": [
+  {
+   "input": "nums = [0,1,2,3,4,5,6,7], queries = [[0,3],[5,1],[4,2]]",
+   "output": "[9,18,10]",
+   "explanation": "The answers of the queries are as follows: 1) The j indices that satisfy this query are 0, 3, and 6. nums[0] + nums[3] + nums[6] = 9 2) The j indices that satisfy this query are 5, 6, and 7. nums[5] + nums[6] + nums[7] = 18 3) The j indices that satisfy this query are 4 and 6. nums[4] + nums[6] = 10"
+  },
+  {
+   "input": "nums = [100,200,101,201,102,202,103,203], queries = [[0,7]]",
+   "output": "[303]"
+  }
+ ],
+ "functionName": "solve",
+ "params": [
+  {
+   "name": "nums",
+   "type": "List[int]"
+  },
+  {
+   "name": "queries",
+   "type": "List[List[int]]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "nums": "[0,1,2,3,4,5,6,7]",
+    "queries": "[[0,3],[5,1],[4,2]]"
+   },
+   "expected": "[9, 18, 10]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "nums": "[100,200,101,201,102,202,103,203]",
+    "queries": "[[0,7]]"
+   },
+   "expected": "[303]"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "nums": "[100,100]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "nums": "[33,68,30,50,33,94,2]",
+    "queries": "[[4,6],[3,3],[3,1]]"
+   },
+   "expected": "[33, 52, 179]"
+  },
+  {
+   "id": "case-5",
+   "args": {
+    "nums": "[60,95,76,67,54,78,25,45]",
+    "queries": "[[2,3],[6,1],[7,4]]"
+   },
+   "expected": "[154, 70, 45]"
+  },
+  {
+   "id": "case-6",
+   "args": {
+    "nums": "[83,60,40]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[60]"
+  },
+  {
+   "id": "case-7",
+   "args": {
+    "nums": "[47,0]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-8",
+   "args": {
+    "nums": "[69,65,13,13,16]",
+    "queries": "[[2,1],[1,2]]"
+   },
+   "expected": "[42, 78]"
+  },
+  {
+   "id": "case-9",
+   "args": {
+    "nums": "[67,99,35,42,94,77]",
+    "queries": "[[1,5],[2,3]]"
+   },
+   "expected": "[99, 112]"
+  },
+  {
+   "id": "case-10",
+   "args": {
+    "nums": "[100,0]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-11",
+   "args": {
+    "nums": "[41,14,22]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[36]"
+  },
+  {
+   "id": "case-12",
+   "args": {
+    "nums": "[59,61,4,7,98,94,39]",
+    "queries": "[[5,4],[1,1],[4,3]]"
+   },
+   "expected": "[94, 303, 98]"
+  },
+  {
+   "id": "case-13",
+   "args": {
+    "nums": "[7,79,23,14,88,68,93,53]",
+    "queries": "[[3,3],[2,4]]"
+   },
+   "expected": "[107, 116]"
+  },
+  {
+   "id": "case-14",
+   "args": {
+    "nums": "[55,95,24]",
+    "queries": "[[1,1],[1,2],[1,2]]"
+   },
+   "expected": "[119, 95, 95]"
+  },
+  {
+   "id": "case-15",
+   "args": {
+    "nums": "[59,9,51]",
+    "queries": "[[2,1],[2,1]]"
+   },
+   "expected": "[51, 51]"
+  },
+  {
+   "id": "case-16",
+   "args": {
+    "nums": "[91,42,61,48,17]",
+    "queries": "[[1,4],[3,1]]"
+   },
+   "expected": "[42, 65]"
+  },
+  {
+   "id": "case-17",
+   "args": {
+    "nums": "[0,0,0,0,0,100,0,0]",
+    "queries": "[[1,7],[1,7],[7,1],[1,1]]"
+   },
+   "expected": "[0, 0, 0, 100]"
+  },
+  {
+   "id": "case-18",
+   "args": {
+    "nums": "[68,78,45,77]",
+    "queries": "[[1,2],[3,3],[1,3],[2,1]]"
+   },
+   "expected": "[155, 77, 78, 122]"
+  },
+  {
+   "id": "case-19",
+   "args": {
+    "nums": "[62,28,5,46,39]",
+    "queries": "[[1,4],[4,4],[3,2],[1,1]]"
+   },
+   "expected": "[28, 39, 46, 118]"
+  },
+  {
+   "id": "case-20",
+   "args": {
+    "nums": "[84,64,1]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[65]"
+  },
+  {
+   "id": "case-21",
+   "args": {
+    "nums": "[28,33,54,23,38,78,73]",
+    "queries": "[[1,5]]"
+   },
+   "expected": "[106]"
+  },
+  {
+   "id": "case-22",
+   "args": {
+    "nums": "[36,20,76,67,92,95,65,53]",
+    "queries": "[[4,4],[2,6]]"
+   },
+   "expected": "[92, 76]"
+  },
+  {
+   "id": "case-23",
+   "args": {
+    "nums": "[97,13,12,29,87,77,31]",
+    "queries": "[[6,1]]"
+   },
+   "expected": "[31]"
+  },
+  {
+   "id": "case-24",
+   "args": {
+    "nums": "[0,100,0,100,100,0,0,0]",
+    "queries": "[[7,1]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-25",
+   "args": {
+    "nums": "[30,91,61,31,26,57,60,53]",
+    "queries": "[[6,6],[1,5]]"
+   },
+   "expected": "[60, 151]"
+  },
+  {
+   "id": "case-26",
+   "args": {
+    "nums": "[79,25,25]",
+    "queries": "[[2,2],[2,2]]"
+   },
+   "expected": "[25, 25]"
+  },
+  {
+   "id": "case-27",
+   "args": {
+    "nums": "[70,24,10,67,23,50]",
+    "queries": "[[2,3],[1,5]]"
+   },
+   "expected": "[60, 24]"
+  },
+  {
+   "id": "case-28",
+   "args": {
+    "nums": "[56,71]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[71, 71]"
+  },
+  {
+   "id": "case-29",
+   "args": {
+    "nums": "[58,41,4,31]",
+    "queries": "[[3,1],[2,3],[3,2]]"
+   },
+   "expected": "[31, 4, 31]"
+  },
+  {
+   "id": "case-30",
+   "args": {
+    "nums": "[53,10,99,53]",
+    "queries": "[[1,1],[1,1],[1,3],[3,1]]"
+   },
+   "expected": "[162, 162, 10, 53]"
+  },
+  {
+   "id": "case-31",
+   "args": {
+    "nums": "[80,82]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[82, 82, 82]"
+  },
+  {
+   "id": "case-32",
+   "args": {
+    "nums": "[14,32]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[32, 32]"
+  },
+  {
+   "id": "case-33",
+   "args": {
+    "nums": "[36,15,24,95,62]",
+    "queries": "[[3,4],[1,1]]"
+   },
+   "expected": "[95, 196]"
+  },
+  {
+   "id": "case-34",
+   "args": {
+    "nums": "[93,46]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[46]"
+  },
+  {
+   "id": "case-35",
+   "args": {
+    "nums": "[31,47]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[47, 47]"
+  },
+  {
+   "id": "case-36",
+   "args": {
+    "nums": "[57,34,40]",
+    "queries": "[[1,1],[2,2]]"
+   },
+   "expected": "[74, 40]"
+  },
+  {
+   "id": "case-37",
+   "args": {
+    "nums": "[0,100]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[100, 100, 100, 100]"
+  },
+  {
+   "id": "case-38",
+   "args": {
+    "nums": "[12,18]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[18, 18, 18]"
+  },
+  {
+   "id": "case-39",
+   "args": {
+    "nums": "[68,28,44,72,44,91,21]",
+    "queries": "[[3,5],[1,5],[1,2]]"
+   },
+   "expected": "[72, 49, 191]"
+  },
+  {
+   "id": "case-40",
+   "args": {
+    "nums": "[77,61]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[61, 61, 61]"
+  },
+  {
+   "id": "case-41",
+   "args": {
+    "nums": "[47,64,95,47,75,43,79,53]",
+    "queries": "[[3,3],[6,7],[3,3]]"
+   },
+   "expected": "[126, 79, 126]"
+  },
+  {
+   "id": "case-42",
+   "args": {
+    "nums": "[95,48,62,23]",
+    "queries": "[[2,1],[3,1]]"
+   },
+   "expected": "[85, 23]"
+  },
+  {
+   "id": "case-43",
+   "args": {
+    "nums": "[41,55,0,47]",
+    "queries": "[[2,3],[2,1],[3,1],[3,2]]"
+   },
+   "expected": "[0, 47, 47, 47]"
+  },
+  {
+   "id": "case-44",
+   "args": {
+    "nums": "[0,100]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-45",
+   "args": {
+    "nums": "[29,5,72,57,31]",
+    "queries": "[[3,4],[1,3],[1,2],[1,2]]"
+   },
+   "expected": "[57, 36, 62, 62]"
+  },
+  {
+   "id": "case-46",
+   "args": {
+    "nums": "[73,45,96]",
+    "queries": "[[2,2]]"
+   },
+   "expected": "[96]"
+  },
+  {
+   "id": "case-47",
+   "args": {
+    "nums": "[22,2]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[2, 2, 2]"
+  },
+  {
+   "id": "case-48",
+   "args": {
+    "nums": "[34,9,74]",
+    "queries": "[[1,1],[1,1],[2,2],[2,1]]"
+   },
+   "expected": "[83, 83, 74, 74]"
+  },
+  {
+   "id": "case-49",
+   "args": {
+    "nums": "[95,55,51]",
+    "queries": "[[1,2],[1,1],[1,2]]"
+   },
+   "expected": "[55, 106, 55]"
+  },
+  {
+   "id": "case-50",
+   "args": {
+    "nums": "[61,75,83]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[75]"
+  },
+  {
+   "id": "case-51",
+   "args": {
+    "nums": "[0,0]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-52",
+   "args": {
+    "nums": "[17,57,24,40]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[97]"
+  },
+  {
+   "id": "case-53",
+   "args": {
+    "nums": "[89,73,39,81,38]",
+    "queries": "[[3,1],[3,3],[2,2],[1,3]]"
+   },
+   "expected": "[119, 81, 77, 111]"
+  },
+  {
+   "id": "case-54",
+   "args": {
+    "nums": "[77,49,7]",
+    "queries": "[[2,1]]"
+   },
+   "expected": "[7]"
+  },
+  {
+   "id": "case-55",
+   "args": {
+    "nums": "[73,86,58]",
+    "queries": "[[1,1],[1,2],[1,1],[2,1]]"
+   },
+   "expected": "[144, 86, 144, 58]"
+  },
+  {
+   "id": "case-56",
+   "args": {
+    "nums": "[82,56,86,5]",
+    "queries": "[[3,2],[1,3],[1,1],[3,3]]"
+   },
+   "expected": "[5, 56, 147, 5]"
+  },
+  {
+   "id": "case-57",
+   "args": {
+    "nums": "[8,85,30,69]",
+    "queries": "[[2,2],[1,2],[3,2]]"
+   },
+   "expected": "[30, 154, 69]"
+  },
+  {
+   "id": "case-58",
+   "args": {
+    "nums": "[88,71,77,12,2,19]",
+    "queries": "[[5,3],[5,2],[2,5]]"
+   },
+   "expected": "[19, 19, 77]"
+  },
+  {
+   "id": "case-59",
+   "args": {
+    "nums": "[26,22,62,20,23,82,34]",
+    "queries": "[[2,6]]"
+   },
+   "expected": "[62]"
+  },
+  {
+   "id": "case-60",
+   "args": {
+    "nums": "[63,26,82,52,34,32,68]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[110]"
+  },
+  {
+   "id": "case-61",
+   "args": {
+    "nums": "[36,42,82]",
+    "queries": "[[2,2],[2,1]]"
+   },
+   "expected": "[82, 82]"
+  },
+  {
+   "id": "case-62",
+   "args": {
+    "nums": "[86,38,37,50]",
+    "queries": "[[2,2],[3,2]]"
+   },
+   "expected": "[37, 50]"
+  },
+  {
+   "id": "case-63",
+   "args": {
+    "nums": "[95,94,0]",
+    "queries": "[[1,2],[1,2]]"
+   },
+   "expected": "[94, 94]"
+  },
+  {
+   "id": "case-64",
+   "args": {
+    "nums": "[13,54,55,71,50]",
+    "queries": "[[2,3],[4,3],[3,3],[3,2]]"
+   },
+   "expected": "[55, 50, 71, 71]"
+  },
+  {
+   "id": "case-65",
+   "args": {
+    "nums": "[60,88,37,74]",
+    "queries": "[[2,2],[1,1],[3,2],[2,2]]"
+   },
+   "expected": "[37, 199, 74, 37]"
+  },
+  {
+   "id": "case-66",
+   "args": {
+    "nums": "[78,68,87,20,68,81,57]",
+    "queries": "[[2,1]]"
+   },
+   "expected": "[313]"
+  },
+  {
+   "id": "case-67",
+   "args": {
+    "nums": "[28,54,95,2,35,63,5]",
+    "queries": "[[2,5],[5,6],[5,5],[4,5]]"
+   },
+   "expected": "[95, 63, 63, 35]"
+  },
+  {
+   "id": "case-68",
+   "args": {
+    "nums": "[5,86,87,35,98,39,8]",
+    "queries": "[[6,6],[1,4],[6,4]]"
+   },
+   "expected": "[8, 125, 8]"
+  },
+  {
+   "id": "case-69",
+   "args": {
+    "nums": "[26,46,57]",
+    "queries": "[[1,1],[2,1]]"
+   },
+   "expected": "[103, 57]"
+  },
+  {
+   "id": "case-70",
+   "args": {
+    "nums": "[49,60,79,55,55,48]",
+    "queries": "[[2,3],[1,5],[3,1],[2,5]]"
+   },
+   "expected": "[127, 60, 158, 79]"
+  },
+  {
+   "id": "case-71",
+   "args": {
+    "nums": "[56,10]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[10, 10, 10]"
+  },
+  {
+   "id": "case-72",
+   "args": {
+    "nums": "[61,43,64]",
+    "queries": "[[2,1],[2,2],[1,2]]"
+   },
+   "expected": "[64, 64, 43]"
+  },
+  {
+   "id": "case-73",
+   "args": {
+    "nums": "[77,68]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[68, 68]"
+  },
+  {
+   "id": "case-74",
+   "args": {
+    "nums": "[35,84,23]",
+    "queries": "[[2,1],[2,1],[2,1],[2,2]]"
+   },
+   "expected": "[23, 23, 23, 23]"
+  },
+  {
+   "id": "case-75",
+   "args": {
+    "nums": "[39,98,83,19,91,4,65]",
+    "queries": "[[6,5],[2,3]]"
+   },
+   "expected": "[65, 87]"
+  },
+  {
+   "id": "case-76",
+   "args": {
+    "nums": "[100,0]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-77",
+   "args": {
+    "nums": "[26,29,82,7,56,39]",
+    "queries": "[[2,5],[1,2],[5,1],[4,1]]"
+   },
+   "expected": "[82, 75, 39, 95]"
+  },
+  {
+   "id": "case-78",
+   "args": {
+    "nums": "[25,75,51]",
+    "queries": "[[2,2]]"
+   },
+   "expected": "[51]"
+  },
+  {
+   "id": "case-79",
+   "args": {
+    "nums": "[73,45,43,16]",
+    "queries": "[[2,2],[1,3],[2,1]]"
+   },
+   "expected": "[43, 45, 59]"
+  },
+  {
+   "id": "case-80",
+   "args": {
+    "nums": "[93,11,58,95]",
+    "queries": "[[1,2],[2,2],[3,2],[3,3]]"
+   },
+   "expected": "[106, 58, 95, 95]"
+  },
+  {
+   "id": "case-81",
+   "args": {
+    "nums": "[13,61]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[61, 61, 61, 61]"
+  },
+  {
+   "id": "case-82",
+   "args": {
+    "nums": "[82,22,63,98,95,36,98,60]",
+    "queries": "[[2,2],[6,1],[6,4]]"
+   },
+   "expected": "[256, 158, 98]"
+  },
+  {
+   "id": "case-83",
+   "args": {
+    "nums": "[0,0,100,100,100,100,100,0]",
+    "queries": "[[1,1],[7,1],[7,1],[1,1]]"
+   },
+   "expected": "[500, 0, 0, 500]"
+  },
+  {
+   "id": "case-84",
+   "args": {
+    "nums": "[40,10,3,6,62,90]",
+    "queries": "[[1,5],[3,1]]"
+   },
+   "expected": "[10, 158]"
+  },
+  {
+   "id": "case-85",
+   "args": {
+    "nums": "[1,33,63,96,62,26,66,24]",
+    "queries": "[[1,4],[4,6]]"
+   },
+   "expected": "[59, 62]"
+  },
+  {
+   "id": "case-86",
+   "args": {
+    "nums": "[46,68,14,66,8,18,52,12]",
+    "queries": "[[2,5],[1,6],[4,4],[4,6]]"
+   },
+   "expected": "[26, 80, 8, 8]"
+  },
+  {
+   "id": "case-87",
+   "args": {
+    "nums": "[87,5,64,30,99,43]",
+    "queries": "[[2,1],[1,2]]"
+   },
+   "expected": "[236, 78]"
+  },
+  {
+   "id": "case-88",
+   "args": {
+    "nums": "[92,33,95,85,82,21,37]",
+    "queries": "[[4,3],[5,4],[3,4],[5,5]]"
+   },
+   "expected": "[82, 21, 85, 21]"
+  },
+  {
+   "id": "case-89",
+   "args": {
+    "nums": "[73,1,87,5,85,40]",
+    "queries": "[[3,1],[5,3],[1,1],[3,2]]"
+   },
+   "expected": "[130, 40, 218, 45]"
+  },
+  {
+   "id": "case-90",
+   "args": {
+    "nums": "[0,100,100,100,0,100,100,100]",
+    "queries": "[[1,1],[7,1],[1,1],[1,7]]"
+   },
+   "expected": "[600, 100, 600, 100]"
+  },
+  {
+   "id": "case-91",
+   "args": {
+    "nums": "[7,81,86,48,95]",
+    "queries": "[[4,2],[1,1],[3,1]]"
+   },
+   "expected": "[95, 310, 143]"
+  },
+  {
+   "id": "case-92",
+   "args": {
+    "nums": "[32,76,53,10,89,84,4]",
+    "queries": "[[1,3],[3,4]]"
+   },
+   "expected": "[165, 10]"
+  },
+  {
+   "id": "case-93",
+   "args": {
+    "nums": "[100,10,22,1,20,92]",
+    "queries": "[[1,5],[3,1],[5,1]]"
+   },
+   "expected": "[10, 113, 92]"
+  },
+  {
+   "id": "case-94",
+   "args": {
+    "nums": "[26,72,72,41]",
+    "queries": "[[1,3],[1,2],[2,2]]"
+   },
+   "expected": "[72, 113, 72]"
+  },
+  {
+   "id": "case-95",
+   "args": {
+    "nums": "[81,96,39]",
+    "queries": "[[2,2],[2,1]]"
+   },
+   "expected": "[39, 39]"
+  },
+  {
+   "id": "case-96",
+   "args": {
+    "nums": "[81,1,46,9]",
+    "queries": "[[2,3],[3,1],[2,1],[2,3]]"
+   },
+   "expected": "[46, 9, 55, 46]"
+  },
+  {
+   "id": "case-97",
+   "args": {
+    "nums": "[100,0,0,0,100,0,0,0]",
+    "queries": "[[1,7]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-98",
+   "args": {
+    "nums": "[63,62,56,53,4,82]",
+    "queries": "[[5,3],[1,5]]"
+   },
+   "expected": "[82, 62]"
+  },
+  {
+   "id": "case-99",
+   "args": {
+    "nums": "[50,70,44,2,59,78]",
+    "queries": "[[5,3],[2,1]]"
+   },
+   "expected": "[78, 183]"
+  },
+  {
+   "id": "case-100",
+   "args": {
+    "nums": "[3,47,6,60,14,63,20]",
+    "queries": "[[3,4]]"
+   },
+   "expected": "[60]"
+  },
+  {
+   "id": "case-101",
+   "args": {
+    "nums": "[89,27]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[27, 27, 27]"
+  },
+  {
+   "id": "case-102",
+   "args": {
+    "nums": "[27,6,13,40]",
+    "queries": "[[2,1],[1,3]]"
+   },
+   "expected": "[53, 6]"
+  },
+  {
+   "id": "case-103",
+   "args": {
+    "nums": "[71,4,77,2]",
+    "queries": "[[3,1],[2,2]]"
+   },
+   "expected": "[2, 77]"
+  },
+  {
+   "id": "case-104",
+   "args": {
+    "nums": "[0,100,0,0,0,100,100,0]",
+    "queries": "[[7,1]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-105",
+   "args": {
+    "nums": "[78,47]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[47]"
+  },
+  {
+   "id": "case-106",
+   "args": {
+    "nums": "[85,62,56,42,32]",
+    "queries": "[[3,3],[1,2]]"
+   },
+   "expected": "[42, 104]"
+  },
+  {
+   "id": "case-107",
+   "args": {
+    "nums": "[6,42,59,30,5]",
+    "queries": "[[3,1]]"
+   },
+   "expected": "[35]"
+  },
+  {
+   "id": "case-108",
+   "args": {
+    "nums": "[3,33,34,60,80,25]",
+    "queries": "[[2,4],[3,3],[1,1],[1,4]]"
+   },
+   "expected": "[34, 60, 232, 58]"
+  },
+  {
+   "id": "case-109",
+   "args": {
+    "nums": "[61,77,26,71]",
+    "queries": "[[3,1],[1,2]]"
+   },
+   "expected": "[71, 148]"
+  },
+  {
+   "id": "case-110",
+   "args": {
+    "nums": "[1,16]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[16, 16, 16, 16]"
+  },
+  {
+   "id": "case-111",
+   "args": {
+    "nums": "[0,0,0,0,100,0,100,0]",
+    "queries": "[[1,7],[7,7],[1,1],[1,7]]"
+   },
+   "expected": "[0, 0, 200, 0]"
+  },
+  {
+   "id": "case-112",
+   "args": {
+    "nums": "[86,22]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[22, 22, 22, 22]"
+  },
+  {
+   "id": "case-113",
+   "args": {
+    "nums": "[8,4,67,19,96,61,10,77]",
+    "queries": "[[5,7],[5,1],[7,2]]"
+   },
+   "expected": "[61, 148, 77]"
+  },
+  {
+   "id": "case-114",
+   "args": {
+    "nums": "[82,37,90,7,16,29]",
+    "queries": "[[3,5],[4,3],[4,1]]"
+   },
+   "expected": "[7, 16, 45]"
+  },
+  {
+   "id": "case-115",
+   "args": {
+    "nums": "[83,42,99,83,76,9,19,69]",
+    "queries": "[[2,5],[3,5],[2,1],[2,4]]"
+   },
+   "expected": "[168, 83, 355, 118]"
+  },
+  {
+   "id": "case-116",
+   "args": {
+    "nums": "[2,20,95,59,49,91,97]",
+    "queries": "[[3,3],[1,2]]"
+   },
+   "expected": "[156, 170]"
+  },
+  {
+   "id": "case-117",
+   "args": {
+    "nums": "[7,32]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[32, 32, 32]"
+  },
+  {
+   "id": "case-118",
+   "args": {
+    "nums": "[0,0,100,100,100,0,100,100]",
+    "queries": "[[1,1],[1,7],[7,1],[7,7]]"
+   },
+   "expected": "[500, 0, 100, 100]"
+  },
+  {
+   "id": "case-119",
+   "args": {
+    "nums": "[27,8,94,34,7,37,97,42]",
+    "queries": "[[4,6]]"
+   },
+   "expected": "[7]"
+  },
+  {
+   "id": "case-120",
+   "args": {
+    "nums": "[68,55]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[55, 55, 55]"
+  },
+  {
+   "id": "case-121",
+   "args": {
+    "nums": "[2,8,46,74,32,95,37]",
+    "queries": "[[5,1],[4,1],[2,4]]"
+   },
+   "expected": "[132, 164, 83]"
+  },
+  {
+   "id": "case-122",
+   "args": {
+    "nums": "[19,83,54,61,66,31]",
+    "queries": "[[5,3],[4,2]]"
+   },
+   "expected": "[31, 66]"
+  },
+  {
+   "id": "case-123",
+   "args": {
+    "nums": "[89,87,32]",
+    "queries": "[[2,2],[2,2]]"
+   },
+   "expected": "[32, 32]"
+  },
+  {
+   "id": "case-124",
+   "args": {
+    "nums": "[49,72]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[72, 72, 72]"
+  },
+  {
+   "id": "case-125",
+   "args": {
+    "nums": "[9,24,55,60]",
+    "queries": "[[1,3],[3,1],[2,3]]"
+   },
+   "expected": "[24, 60, 55]"
+  },
+  {
+   "id": "case-126",
+   "args": {
+    "nums": "[81,49,18,17,77,3,21]",
+    "queries": "[[2,6],[6,4]]"
+   },
+   "expected": "[18, 21]"
+  },
+  {
+   "id": "case-127",
+   "args": {
+    "nums": "[15,10,17,82,35]",
+    "queries": "[[1,3],[2,3]]"
+   },
+   "expected": "[45, 17]"
+  },
+  {
+   "id": "case-128",
+   "args": {
+    "nums": "[18,21,31,69]",
+    "queries": "[[3,3],[3,1]]"
+   },
+   "expected": "[69, 69]"
+  },
+  {
+   "id": "case-129",
+   "args": {
+    "nums": "[62,76]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[76, 76, 76, 76]"
+  },
+  {
+   "id": "case-130",
+   "args": {
+    "nums": "[50,90,48]",
+    "queries": "[[2,2]]"
+   },
+   "expected": "[48]"
+  },
+  {
+   "id": "case-131",
+   "args": {
+    "nums": "[45,90,79]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[90]"
+  },
+  {
+   "id": "case-132",
+   "args": {
+    "nums": "[15,14,13,87,94,65,11]",
+    "queries": "[[6,5],[3,2],[1,4]]"
+   },
+   "expected": "[11, 152, 79]"
+  },
+  {
+   "id": "case-133",
+   "args": {
+    "nums": "[35,24,27,6,19]",
+    "queries": "[[1,1],[4,2]]"
+   },
+   "expected": "[76, 19]"
+  },
+  {
+   "id": "case-134",
+   "args": {
+    "nums": "[52,91,51,8,64]",
+    "queries": "[[4,1]]"
+   },
+   "expected": "[64]"
+  },
+  {
+   "id": "case-135",
+   "args": {
+    "nums": "[10,34]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[34, 34, 34]"
+  },
+  {
+   "id": "case-136",
+   "args": {
+    "nums": "[19,76,29,65]",
+    "queries": "[[2,3],[1,1]]"
+   },
+   "expected": "[29, 170]"
+  },
+  {
+   "id": "case-137",
+   "args": {
+    "nums": "[6,35,29,1,92,48,16,49]",
+    "queries": "[[3,1]]"
+   },
+   "expected": "[206]"
+  },
+  {
+   "id": "case-138",
+   "args": {
+    "nums": "[95,21,76,83,87]",
+    "queries": "[[3,3],[2,1],[4,4]]"
+   },
+   "expected": "[83, 246, 87]"
+  },
+  {
+   "id": "case-139",
+   "args": {
+    "nums": "[69,21,85,49]",
+    "queries": "[[2,3],[3,1]]"
+   },
+   "expected": "[85, 49]"
+  },
+  {
+   "id": "case-140",
+   "args": {
+    "nums": "[44,27,87]",
+    "queries": "[[2,1],[2,2],[2,2],[1,2]]"
+   },
+   "expected": "[87, 87, 87, 27]"
+  },
+  {
+   "id": "case-141",
+   "args": {
+    "nums": "[42,76]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[76, 76, 76, 76]"
+  },
+  {
+   "id": "case-142",
+   "args": {
+    "nums": "[71,3,74,1,57,55,58,54]",
+    "queries": "[[3,7],[6,4],[7,4]]"
+   },
+   "expected": "[1, 58, 54]"
+  },
+  {
+   "id": "case-143",
+   "args": {
+    "nums": "[0,100,100,0,100,100,100,0]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[500]"
+  },
+  {
+   "id": "case-144",
+   "args": {
+    "nums": "[10,95,76,46,93,23]",
+    "queries": "[[2,5]]"
+   },
+   "expected": "[76]"
+  },
+  {
+   "id": "case-145",
+   "args": {
+    "nums": "[29,17]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[17]"
+  },
+  {
+   "id": "case-146",
+   "args": {
+    "nums": "[100,32,1,98,78,2,84]",
+    "queries": "[[6,3]]"
+   },
+   "expected": "[84]"
+  },
+  {
+   "id": "case-147",
+   "args": {
+    "nums": "[77,92,100,76,89,41]",
+    "queries": "[[2,3],[1,4],[4,5],[5,2]]"
+   },
+   "expected": "[141, 133, 89, 41]"
+  },
+  {
+   "id": "case-148",
+   "args": {
+    "nums": "[35,52,89,71,18,20]",
+    "queries": "[[3,5]]"
+   },
+   "expected": "[71]"
+  },
+  {
+   "id": "case-149",
+   "args": {
+    "nums": "[52,16,38,62,60,52]",
+    "queries": "[[3,4],[4,2],[5,4],[3,4]]"
+   },
+   "expected": "[62, 60, 52, 62]"
+  },
+  {
+   "id": "case-150",
+   "args": {
+    "nums": "[100,0,0,0,0,0,100,0]",
+    "queries": "[[1,7],[7,7],[7,1],[7,1]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-151",
+   "args": {
+    "nums": "[75,95,97,32,18,45,37,84]",
+    "queries": "[[1,1],[5,7],[5,3],[1,3]]"
+   },
+   "expected": "[408, 45, 45, 197]"
+  },
+  {
+   "id": "case-152",
+   "args": {
+    "nums": "[84,49,81]",
+    "queries": "[[2,2],[2,2],[1,1]]"
+   },
+   "expected": "[81, 81, 130]"
+  },
+  {
+   "id": "case-153",
+   "args": {
+    "nums": "[54,82,77]",
+    "queries": "[[2,2],[1,2],[2,2]]"
+   },
+   "expected": "[77, 82, 77]"
+  },
+  {
+   "id": "case-154",
+   "args": {
+    "nums": "[14,43,61]",
+    "queries": "[[2,2],[2,1],[1,1]]"
+   },
+   "expected": "[61, 61, 104]"
+  },
+  {
+   "id": "case-155",
+   "args": {
+    "nums": "[76,76,25,44,73,78,15,0]",
+    "queries": "[[6,4],[1,2],[2,3]]"
+   },
+   "expected": "[15, 198, 103]"
+  },
+  {
+   "id": "case-156",
+   "args": {
+    "nums": "[83,36]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[36, 36]"
+  },
+  {
+   "id": "case-157",
+   "args": {
+    "nums": "[0,100,100,0,100,0,0,100]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[400]"
+  },
+  {
+   "id": "case-158",
+   "args": {
+    "nums": "[78,89,76,22,6,7,71]",
+    "queries": "[[6,5],[5,6],[6,4]]"
+   },
+   "expected": "[71, 7, 71]"
+  },
+  {
+   "id": "case-159",
+   "args": {
+    "nums": "[100,67]",
+    "queries": "[[1,1],[1,1]]"
+   },
+   "expected": "[67, 67]"
+  },
+  {
+   "id": "case-160",
+   "args": {
+    "nums": "[25,12,46,84,70,27]",
+    "queries": "[[3,5],[5,5],[5,4],[1,1]]"
+   },
+   "expected": "[84, 27, 27, 239]"
+  },
+  {
+   "id": "case-161",
+   "args": {
+    "nums": "[59,23,66,55,37,77]",
+    "queries": "[[3,2],[4,4],[5,4]]"
+   },
+   "expected": "[132, 37, 77]"
+  },
+  {
+   "id": "case-162",
+   "args": {
+    "nums": "[12,12,80,37]",
+    "queries": "[[2,1],[1,2],[2,1]]"
+   },
+   "expected": "[117, 49, 117]"
+  },
+  {
+   "id": "case-163",
+   "args": {
+    "nums": "[85,7,54,56,25,26]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[168]"
+  },
+  {
+   "id": "case-164",
+   "args": {
+    "nums": "[55,47,96,92,13]",
+    "queries": "[[2,1],[2,1],[4,1],[2,4]]"
+   },
+   "expected": "[201, 201, 13, 96]"
+  },
+  {
+   "id": "case-165",
+   "args": {
+    "nums": "[42,18,21,55,12,69]",
+    "queries": "[[3,3],[5,5],[2,1]]"
+   },
+   "expected": "[55, 69, 157]"
+  },
+  {
+   "id": "case-166",
+   "args": {
+    "nums": "[58,38]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[38, 38, 38, 38]"
+  },
+  {
+   "id": "case-167",
+   "args": {
+    "nums": "[71,3,25,68]",
+    "queries": "[[1,2],[1,1],[1,2],[3,1]]"
+   },
+   "expected": "[71, 96, 71, 68]"
+  },
+  {
+   "id": "case-168",
+   "args": {
+    "nums": "[49,60,28,27,56,94,36]",
+    "queries": "[[6,3]]"
+   },
+   "expected": "[36]"
+  },
+  {
+   "id": "case-169",
+   "args": {
+    "nums": "[53,26]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[26, 26, 26, 26]"
+  },
+  {
+   "id": "case-170",
+   "args": {
+    "nums": "[63,29,25]",
+    "queries": "[[1,2],[1,1]]"
+   },
+   "expected": "[29, 54]"
+  },
+  {
+   "id": "case-171",
+   "args": {
+    "nums": "[2,4]",
+    "queries": "[[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[4, 4, 4]"
+  },
+  {
+   "id": "case-172",
+   "args": {
+    "nums": "[74,50,94,71,82,47,67]",
+    "queries": "[[2,3],[1,5],[1,3],[1,6]]"
+   },
+   "expected": "[141, 117, 132, 50]"
+  },
+  {
+   "id": "case-173",
+   "args": {
+    "nums": "[48,52,4]",
+    "queries": "[[1,1],[1,2]]"
+   },
+   "expected": "[56, 52]"
+  },
+  {
+   "id": "case-174",
+   "args": {
+    "nums": "[77,38,92]",
+    "queries": "[[1,2]]"
+   },
+   "expected": "[38]"
+  },
+  {
+   "id": "case-175",
+   "args": {
+    "nums": "[99,42,9,73,42,68]",
+    "queries": "[[3,5],[5,2]]"
+   },
+   "expected": "[73, 68]"
+  },
+  {
+   "id": "case-176",
+   "args": {
+    "nums": "[100,0,0,100,0,100,0,0]",
+    "queries": "[[7,1]]"
+   },
+   "expected": "[0]"
+  },
+  {
+   "id": "case-177",
+   "args": {
+    "nums": "[30,2,99,67,33,92]",
+    "queries": "[[3,1],[5,3],[3,3],[1,5]]"
+   },
+   "expected": "[192, 92, 67, 2]"
+  },
+  {
+   "id": "case-178",
+   "args": {
+    "nums": "[6,22,73,60,49,24,88]",
+    "queries": "[[1,6],[6,5],[4,5],[1,5]]"
+   },
+   "expected": "[22, 88, 49, 110]"
+  },
+  {
+   "id": "case-179",
+   "args": {
+    "nums": "[76,7,56,26,76,30]",
+    "queries": "[[1,5],[2,4],[1,5]]"
+   },
+   "expected": "[7, 56, 7]"
+  },
+  {
+   "id": "case-180",
+   "args": {
+    "nums": "[88,23,2,16,3,16,86,17]",
+    "queries": "[[3,4]]"
+   },
+   "expected": "[33]"
+  },
+  {
+   "id": "case-181",
+   "args": {
+    "nums": "[75,24,63,100,28,87,81]",
+    "queries": "[[3,4]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-182",
+   "args": {
+    "nums": "[93,88,12,7,76,87,25]",
+    "queries": "[[3,2],[3,1]]"
+   },
+   "expected": "[94, 195]"
+  },
+  {
+   "id": "case-183",
+   "args": {
+    "nums": "[0,0,100,0,0,0,0,0]",
+    "queries": "[[7,7],[1,7],[7,1],[7,7]]"
+   },
+   "expected": "[0, 0, 0, 0]"
+  },
+  {
+   "id": "case-184",
+   "args": {
+    "nums": "[54,91,13,14,25]",
+    "queries": "[[2,1],[1,3]]"
+   },
+   "expected": "[52, 116]"
+  },
+  {
+   "id": "case-185",
+   "args": {
+    "nums": "[87,87,26,95,13,61]",
+    "queries": "[[2,3],[2,3],[4,3]]"
+   },
+   "expected": "[87, 87, 13]"
+  },
+  {
+   "id": "case-186",
+   "args": {
+    "nums": "[29,47,80,26]",
+    "queries": "[[3,1]]"
+   },
+   "expected": "[26]"
+  },
+  {
+   "id": "case-187",
+   "args": {
+    "nums": "[70,53]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[53, 53, 53, 53]"
+  },
+  {
+   "id": "case-188",
+   "args": {
+    "nums": "[1,1,12]",
+    "queries": "[[1,2],[2,2],[1,2],[1,2]]"
+   },
+   "expected": "[1, 12, 1, 1]"
+  },
+  {
+   "id": "case-189",
+   "args": {
+    "nums": "[29,54,27,9,69,83]",
+    "queries": "[[1,5],[2,4],[3,2]]"
+   },
+   "expected": "[54, 27, 92]"
+  },
+  {
+   "id": "case-190",
+   "args": {
+    "nums": "[100,100,0,0,100,100,100,100]",
+    "queries": "[[7,7],[1,1],[7,1],[1,7]]"
+   },
+   "expected": "[100, 500, 100, 100]"
+  },
+  {
+   "id": "case-191",
+   "args": {
+    "nums": "[25,97,13,11]",
+    "queries": "[[1,1],[2,2]]"
+   },
+   "expected": "[121, 13]"
+  },
+  {
+   "id": "case-192",
+   "args": {
+    "nums": "[75,90,53,57]",
+    "queries": "[[1,2],[1,3]]"
+   },
+   "expected": "[147, 90]"
+  },
+  {
+   "id": "case-193",
+   "args": {
+    "nums": "[53,60,85,43,93,53,58]",
+    "queries": "[[3,3],[3,1]]"
+   },
+   "expected": "[101, 247]"
+  },
+  {
+   "id": "case-194",
+   "args": {
+    "nums": "[19,49]",
+    "queries": "[[1,1]]"
+   },
+   "expected": "[49]"
+  },
+  {
+   "id": "case-195",
+   "args": {
+    "nums": "[41,55,52,63,94,100,88]",
+    "queries": "[[5,5],[4,4],[4,5],[5,6]]"
+   },
+   "expected": "[100, 94, 94, 100]"
+  },
+  {
+   "id": "case-196",
+   "args": {
+    "nums": "[75,2]",
+    "queries": "[[1,1],[1,1],[1,1],[1,1]]"
+   },
+   "expected": "[2, 2, 2, 2]"
+  },
+  {
+   "id": "case-197",
+   "args": {
+    "nums": "[100,100,100,0,100,0,0,100]",
+    "queries": "[[1,7]]"
+   },
+   "expected": "[100]"
+  },
+  {
+   "id": "case-198",
+   "args": {
+    "nums": "[54,57,46,62,14]",
+    "queries": "[[4,1],[1,1],[4,4]]"
+   },
+   "expected": "[14, 179, 14]"
+  },
+  {
+   "id": "case-199",
+   "args": {
+    "nums": "[66,3,57,75,42]",
+    "queries": "[[3,4]]"
+   },
+   "expected": "[75]"
+  },
+  {
+   "id": "case-200",
+   "args": {
+    "nums": "[6,57,44,100]",
+    "queries": "[[3,1],[1,2],[1,2],[2,1]]"
+   },
+   "expected": "[100, 157, 157, 144]"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def solve(self, nums: list[int], queries: list[list[int]]) -> list[int]:\n        mod = 10**9 + 7\n        n = len(nums)\n        m = int(sqrt(n))\n        suf = [[0] * (n + 1) for _ in range(m + 1)]\n        for i in range(1, m + 1):\n            for j in range(n - 1, -1, -1):\n                suf[i][j] = suf[i][min(n, j + i)] + nums[j]\n        ans = []\n        for x, y in queries:\n            if y <= m:\n                ans.append(suf[y][x] % mod)\n            else:\n                ans.append(sum(nums[x::y]) % mod)\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def solve(self, nums: list[int], queries: list[list[int]]) -> list[int]:\n        mod = 10**9 + 7\n        n = len(nums)\n        m = int(sqrt(n))\n        suf = [[0] * (n + 1) for _ in range(m + 1)]\n        for i in range(1, m + 1):\n            for j in range(n - 1, -1, -1):\n                suf[i][j] = suf[i][min(n, j + i)] + nums[j]\n        ans = []\n        for x, y in queries:\n            if y <= m:\n                ans.append(suf[y][x] % mod)\n            else:\n                ans.append(sum(nums[x::y]) % mod)\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int[] solve(int[] nums, int[][] queries) {\n        int n = nums.length;\n        int m = (int) Math.sqrt(n);\n        final int mod = (int) 1e9 + 7;\n        int[][] suf = new int[m + 1][n + 1];\n        for (int i = 1; i <= m; ++i) {\n            for (int j = n - 1; j >= 0; --j) {\n                suf[i][j] = (suf[i][Math.min(n, j + i)] + nums[j]) % mod;\n            }\n        }\n        int k = queries.length;\n        int[] ans = new int[k];\n        for (int i = 0; i < k; ++i) {\n            int x = queries[i][0];\n            int y = queries[i][1];\n            if (y <= m) {\n                ans[i] = suf[y][x];\n            } else {\n                int s = 0;\n                for (int j = x; j < n; j += y) {\n                    s = (s + nums[j]) % mod;\n                }\n                ans[i] = s;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> solve(vector<int>& nums, vector<vector<int>>& queries) {\n        int n = nums.size();\n        int m = (int) sqrt(n);\n        const int mod = 1e9 + 7;\n        int suf[m + 1][n + 1];\n        memset(suf, 0, sizeof(suf));\n        for (int i = 1; i <= m; ++i) {\n            for (int j = n - 1; ~j; --j) {\n                suf[i][j] = (suf[i][min(n, j + i)] + nums[j]) % mod;\n            }\n        }\n        vector<int> ans;\n        for (auto& q : queries) {\n            int x = q[0], y = q[1];\n            if (y <= m) {\n                ans.push_back(suf[y][x]);\n            } else {\n                int s = 0;\n                for (int i = x; i < n; i += y) {\n                    s = (s + nums[i]) % mod;\n                }\n                ans.push_back(s);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func solve(nums []int, queries [][]int) (ans []int) {\n\tn := len(nums)\n\tm := int(math.Sqrt(float64(n)))\n\tconst mod int = 1e9 + 7\n\tsuf := make([][]int, m+1)\n\tfor i := range suf {\n\t\tsuf[i] = make([]int, n+1)\n\t\tfor j := n - 1; j >= 0; j-- {\n\t\t\tsuf[i][j] = (suf[i][min(n, j+i)] + nums[j]) % mod\n\t\t}\n\t}\n\tfor _, q := range queries {\n\t\tx, y := q[0], q[1]\n\t\tif y <= m {\n\t\t\tans = append(ans, suf[y][x])\n\t\t} else {\n\t\t\ts := 0\n\t\t\tfor i := x; i < n; i += y {\n\t\t\t\ts = (s + nums[i]) % mod\n\t\t\t}\n\t\t\tans = append(ans, s)\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function solve(nums: number[], queries: number[][]): number[] {\n    const n = nums.length;\n    const m = Math.floor(Math.sqrt(n));\n    const mod = 10 ** 9 + 7;\n    const suf: number[][] = Array(m + 1)\n        .fill(0)\n        .map(() => Array(n + 1).fill(0));\n    for (let i = 1; i <= m; ++i) {\n        for (let j = n - 1; j >= 0; --j) {\n            suf[i][j] = (suf[i][Math.min(n, j + i)] + nums[j]) % mod;\n        }\n    }\n    const ans: number[] = [];\n    for (const [x, y] of queries) {\n        if (y <= m) {\n            ans.push(suf[y][x]);\n        } else {\n            let s = 0;\n            for (let i = x; i < n; i += y) {\n                s = (s + nums[i]) % mod;\n            }\n            ans.push(s);\n        }\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function solve(nums, queries) {\n    const n = nums.length;\n    const m = Math.floor(Math.sqrt(n));\n    const mod = 10 ** 9 + 7;\n    const suf = Array(m + 1)\n        .fill(0)\n        .map(() => Array(n + 1).fill(0));\n    for (let i = 1; i <= m; ++i) {\n        for (let j = n - 1; j >= 0; --j) {\n            suf[i][j] = (suf[i][Math.min(n, j + i)] + nums[j]) % mod;\n        }\n    }\n    const ans = [];\n    for (const [x, y] of queries) {\n        if (y <= m) {\n            ans.push(suf[y][x]);\n        }\n        else {\n            let s = 0;\n            for (let i = x; i < n; i += y) {\n                s = (s + nums[i]) % mod;\n            }\n            ans.push(s);\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn solve(nums: Vec<i32>, queries: Vec<Vec<i32>>) -> Vec<i32> {\n        const MOD: i64 = 1_000_000_007;\n\n        let n = nums.len();\n        let m = (n as f64).sqrt() as usize;\n        let mut suf = vec![vec![0i32; n + 1]; m + 1];\n\n        for step in 1..=m {\n            for j in (0..n).rev() {\n                let next = (j + step).min(n);\n                suf[step][j] = ((suf[step][next] as i64 + nums[j] as i64) % MOD) as i32;\n            }\n        }\n\n        let mut ans = Vec::with_capacity(queries.len());\n        for q in queries {\n            let x = q[0] as usize;\n            let y = q[1] as usize;\n            if y <= m {\n                ans.push(suf[y][x]);\n            } else {\n                let mut s = 0i64;\n                let mut j = x;\n                while j < n {\n                    s = (s + nums[j] as i64) % MOD;\n                    j += y;\n                }\n                ans.push(s as i32);\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction solve($nums, $queries) {\n    $mod = 1000000007;\n    $n = count($nums);\n    $m = (int)sqrt($n);\n\n    $suf = [];\n    for ($i = 0; $i <= $m; $i++) {\n        $suf[$i] = array_fill(0, $n + 1, 0);\n    }\n\n    for ($i = 1; $i <= $m; $i++) {\n        for ($j = $n - 1; $j >= 0; $j--) {\n            $next = $j + $i;\n            if ($next > $n) {\n                $next = $n;\n            }\n            $suf[$i][$j] = ($suf[$i][$next] + $nums[$j]) % $mod;\n        }\n    }\n\n    $ans = array_fill(0, count($queries), 0);\n    for ($i = 0; $i < count($queries); $i++) {\n        $x = $queries[$i][0];\n        $y = $queries[$i][1];\n        if ($y <= $m) {\n            $ans[$i] = $suf[$y][$x];\n        } else {\n            $sum = 0;\n            for ($j = $x; $j < $n; $j += $y) {\n                $sum = ($sum + $nums[$j]) % $mod;\n            }\n            $ans[$i] = $sum;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def solve(nums, queries)\n  mod = 1_000_000_007\n  n = nums.length\n  m = Integer.sqrt(n)\n\n  suf = Array.new(m + 1) { Array.new(n + 1, 0) }\n  (1..m).each do |i|\n    j = n - 1\n    while j >= 0\n      nxt = j + i\n      nxt = n if nxt > n\n      suf[i][j] = (suf[i][nxt] + nums[j]) % mod\n      j -= 1\n    end\n  end\n\n  ans = []\n  queries.each do |query|\n    x = query[0]\n    y = query[1]\n    if y <= m\n      ans << suf[y][x]\n    else\n      sum = 0\n      j = x\n      while j < n\n        sum = (sum + nums[j]) % mod\n        j += y\n      end\n      ans << sum\n    end\n  end\n  ans\nend"
+  },
+  "c": {
+   "solution": "int* solve(int* nums, int numsSize, int** queries, int queriesSize, int* queriesColSize, int* returnSize) {\n    (void)queriesColSize;\n    if (queriesSize <= 0) {\n        *returnSize = 0;\n        return NULL;\n    }\n\n    const long long MOD = 1000000007LL;\n    int m = (int)sqrt((double)numsSize);\n    size_t stride = (size_t)numsSize + 1;\n    long long* suf = (long long*)calloc((size_t)(m + 1) * stride, sizeof(long long));\n    int* ans = (int*)malloc((size_t)queriesSize * sizeof(int));\n    if (!suf || !ans) {\n        free(suf);\n        free(ans);\n        *returnSize = 0;\n        return NULL;\n    }\n\n    for (int i = 1; i <= m; ++i) {\n        long long* row = suf + (size_t)i * stride;\n        for (int j = numsSize - 1; j >= 0; --j) {\n            int nxt = j + i < numsSize ? j + i : numsSize;\n            row[j] = (row[nxt] + (long long)nums[j]) % MOD;\n        }\n    }\n\n    for (int i = 0; i < queriesSize; ++i) {\n        int x = queries[i][0];\n        int y = queries[i][1];\n        if (y <= m) {\n            ans[i] = (int)(suf[(size_t)y * stride + (size_t)x] % MOD);\n        } else {\n            long long s = 0;\n            for (int j = x; j < numsSize; j += y) {\n                s = (s + (long long)nums[j]) % MOD;\n            }\n            ans[i] = (int)s;\n        }\n    }\n\n    free(suf);\n    *returnSize = queriesSize;\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] Solve(int[] nums, int[][] queries) {\n        int n = nums.Length;\n        int m = (int)Math.Sqrt(n);\n        const long mod = 1_000_000_007L;\n        long[][] suf = new long[m + 1][];\n        for (int i = 1; i <= m; ++i) {\n            suf[i] = new long[n + 1];\n            for (int j = n - 1; j >= 0; --j) {\n                long nextVal = j + i < n ? suf[i][j + i] : 0;\n                suf[i][j] = (nextVal + nums[j]) % mod;\n            }\n        }\n        int k = queries.Length;\n        int[] ans = new int[k];\n        for (int i = 0; i < k; ++i) {\n            int x = queries[i][0];\n            int y = queries[i][1];\n            if (y <= m) {\n                ans[i] = (int)suf[y][x];\n            } else {\n                long s = 0;\n                for (int j = x; j < n; j += y) {\n                    s = (s + nums[j]) % mod;\n                }\n                ans[i] = (int)s;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun solve(nums: List<Int>, queries: List<List<Int>>): List<Int> {\n        val mod = 1_000_000_007\n        val n = nums.size\n        val m = kotlin.math.sqrt(n.toDouble()).toInt()\n        val suf = Array(m + 1) { IntArray(n + 1) }\n        for (i in 1..m) {\n            for (j in n - 1 downTo 0) {\n                suf[i][j] = (suf[i][minOf(n, j + i)] + nums[j]) % mod\n            }\n        }\n        val ans = ArrayList<Int>(queries.size)\n        for (q in queries) {\n            val x = q[0]\n            val y = q[1]\n            if (y <= m) {\n                ans.add(suf[y][x])\n            } else {\n                var s = 0\n                var j = x\n                while (j < n) {\n                    s = (s + nums[j]) % mod\n                    j += y\n                }\n                ans.add(s)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func solve(nums: [Int], queries: [[Int]]) -> [Int] {\n        let mod = 1_000_000_007\n        let n = nums.count\n        let m = Int(Double(n).squareRoot())\n        \n        var suf = Array(repeating: Array(repeating: 0, count: n + 1), count: m + 1)\n        \n        for i in 1...m {\n            for j in stride(from: n - 1, through: 0, by: -1) {\n                suf[i][j] = (suf[i][min(n, j + i)] + nums[j]) % mod\n            }\n        }\n        \n        var ans = [Int]()\n        for query in queries {\n            let x = query[0]\n            let y = query[1]\n            if y <= m {\n                ans.append(suf[y][x])\n            } else {\n                var s = 0\n                var j = x\n                while j < n {\n                    s = (s + nums[j]) % mod\n                    j += y\n                }\n                ans.append(s)\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Array",
+  "Dynamic Programming",
+  "Sqrt Decomposition"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/sum-of-special-evenly-spaced-elements-in-array",
+ "premium": true,
+ "constraints": [
+  "n == nums.length",
+  "1 <= n <= 5 * 10^4",
+  "0 <= nums[i] <= 10^9",
+  "1 <= queries.length <= 1.5 * 10^5",
+  "0 <= x_i < n",
+  "1 <= y_i <= 5 * 10^4"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

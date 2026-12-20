@@ -1,0 +1,98 @@
+{
+ "id": 3280,
+ "slug": "convert-date-to-binary",
+ "title": "Convert Date to Binary",
+ "group": "leetcode",
+ "difficulty": "Easy",
+ "description": "You are given a string `date` representing a Gregorian calendar date in the `yyyy-mm-dd` format.\n\n`date` can be written in its binary representation obtained by converting year, month, and day to their binary representations without any leading zeroes and writing them down in `year-month-day` format.\n\nReturn the **binary** representation of `date`.\n\n**Constraints:**\n\n- `date.length == 10`\n- `date[4] == date[7] == '-'`, and all other `date[i]`'s are digits.\n- The input is generated such that `date` represents a valid Gregorian calendar date between Jan 1^st, 1900 and Dec 31^st, 2100 (both inclusive).",
+ "examples": [
+  {
+   "input": "date = \"2080-02-29\"",
+   "output": "\"100000100000-10-11101\""
+  },
+  {
+   "input": "date = \"1900-01-01\"",
+   "output": "\"11101101100-1-1\""
+  }
+ ],
+ "functionName": "convertDateToBinary",
+ "params": [
+  {
+   "name": "date",
+   "type": "str"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "date": "\"2080-02-29\""
+   },
+   "expected": "\"100000100000-10-11101\""
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "date": "\"1900-01-01\""
+   },
+   "expected": "\"11101101100-1-1\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def convert_date_to_binary(self, date: str) -> str:\n        return \"-\".join(f\"{int(s):b}\" for s in date.split(\"-\"))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def convert_date_to_binary(self, date: str) -> str:\n        return \"-\".join(f\"{int(s):b}\" for s in date.split(\"-\"))"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String convertDateToBinary(String date) {\n        List<String> ans = new ArrayList<>();\n        for (var s : date.split(\"-\")) {\n            int x = Integer.parseInt(s);\n            ans.add(Integer.toBinaryString(x));\n        }\n        return String.join(\"-\", ans);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string convertDateToBinary(string date) {\n        auto bin = [](string s) -> string {\n            string t = bitset<32>(stoi(s)).to_string();\n            return t.substr(t.find('1'));\n        };\n        return bin(date.substr(0, 4)) + \"-\" + bin(date.substr(5, 2)) + \"-\" + bin(date.substr(8, 2));\n    }\n};"
+  },
+  "go": {
+   "solution": "func convertDateToBinary(date string) string {\n\tans := []string{}\n\tfor _, s := range strings.Split(date, \"-\") {\n\t\tx, _ := strconv.Atoi(s)\n\t\tans = append(ans, strconv.FormatUint(uint64(x), 2))\n\t}\n\treturn strings.Join(ans, \"-\")\n}"
+  },
+  "typescript": {
+   "solution": "function convertDateToBinary(date: string): string {\n    return date\n        .split('-')\n        .map(s => (+s).toString(2))\n        .join('-');\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn convert_date_to_binary(date: String) -> String {\n        date.split('-')\n            .map(|s| format!(\"{:b}\", s.parse::<i32>().unwrap()))\n            .collect::<Vec<String>>()\n            .join(\"-\")\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction convertDateToBinary($date) {\n    $ans = [];\n    foreach (explode(\"-\", $date) as $s) {\n        $ans[] = decbin(intval($s));\n    }\n    return implode(\"-\", $ans);\n}"
+  },
+  "ruby": {
+   "solution": "def convert_date_to_binary(date)\n  date.split(\"-\").map { |s| s.to_i.to_s(2) }.join(\"-\")\nend"
+  },
+  "javascript": {
+   "solution": "function convertDateToBinary(date) {\n    return date\n        .split('-')\n        .map(s => (+s).toString(2))\n        .join('-');\n}"
+  },
+  "c": {
+   "solution": "static int write_bin(char* buf, int val) {\n    if (val == 0) {\n        buf[0] = '0';\n        return 1;\n    }\n    char tmp[32];\n    int len = 0;\n    while (val > 0) {\n        tmp[len++] = (char)('0' + (val & 1));\n        val >>= 1;\n    }\n    for (int i = 0; i < len; ++i) {\n        buf[i] = tmp[len - 1 - i];\n    }\n    return len;\n}\n\nchar* convertDateToBinary(char* date) {\n    int year = (date[0] - '0') * 1000 + (date[1] - '0') * 100 + (date[2] - '0') * 10 + (date[3] - '0');\n    int month = (date[5] - '0') * 10 + (date[6] - '0');\n    int day = (date[8] - '0') * 10 + (date[9] - '0');\n\n    char* res = (char*)malloc(64);\n    int pos = 0;\n    pos += write_bin(res + pos, year);\n    res[pos++] = '-';\n    pos += write_bin(res + pos, month);\n    res[pos++] = '-';\n    pos += write_bin(res + pos, day);\n    res[pos] = '\\0';\n    return res;\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func convertDateToBinary(date: String) -> String {\n        return date.split(separator: \"-\").map { part in\n            String(Int(part)!, radix: 2)\n        }.joined(separator: \"-\")\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun convertDateToBinary(date: String): String {\n        return date.split(\"-\").joinToString(\"-\") { part ->\n            (part.toInt()).toString(2)\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Math",
+  "String"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/convert-date-to-binary",
+ "premium": false,
+ "constraints": [
+  "date.length == 10",
+  "date[4] == date[7] == '-', and all other date[i]'s are digits.",
+  "The input is generated such that date represents a valid Gregorian calendar date between Jan 1^st, 1900 and Dec 31^st, 2100 (both inclusive)."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

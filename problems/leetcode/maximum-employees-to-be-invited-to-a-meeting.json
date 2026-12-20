@@ -1,0 +1,133 @@
+{
+ "id": 2127,
+ "slug": "maximum-employees-to-be-invited-to-a-meeting",
+ "title": "Maximum Employees to Be Invited to a Meeting",
+ "group": "leetcode",
+ "companies": [
+  "Nutanix",
+  "Morgan Stanley",
+  "Barclays",
+  "Microsoft",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "A company is organizing a meeting and has a list of `n` employees, waiting to be invited. They have arranged for a large **circular** table, capable of seating ** any number** of employees.\n\nThe employees are numbered from `0` to `n - 1`. Each employee has a **favorite** person and they will attend the meeting ** only if** they can sit next to their favorite person at the table. The favorite person of an employee is ** not** themself.\n\nGiven a **0-indexed** integer array `favorite`, where `favorite[i]` denotes the favorite person of the `i^th` employee, return *the **maximum number of employees** that can be invited to the meeting*.\n\n![](https://assets.leetcode.com/uploads/2021/12/14/ex1.png) ![](https://assets.leetcode.com/uploads/2021/12/14/ex2.png)\n\n**Constraints:**\n\n- `n == favorite.length`\n- `2 <= n <= 10^5`\n- `0 <= favorite[i] <= n - 1`\n- `favorite[i] != i`",
+ "examples": [
+  {
+   "input": "favorite = [2,2,1,2]",
+   "output": "3",
+   "explanation": "The above figure shows how the company can invite employees 0, 1, and 2, and seat them at the round table. All employees cannot be invited because employee 2 cannot sit beside employees 0, 1, and 3, simultaneously. Note that the company can also invite employees 1, 2, and 3, and give them their desired seats. The maximum number of employees that can be invited to the meeting is 3."
+  },
+  {
+   "input": "favorite = [1,2,0]",
+   "output": "3",
+   "explanation": "Each employee is the favorite person of at least one other employee, and the only way the company can invite them is if they invite every employee. The seating arrangement will be the same as that in the figure given in example 1: - Employee 0 will sit between employees 2 and 1. - Employee 1 will sit between employees 0 and 2. - Employee 2 will sit between employees 1 and 0. The maximum number of employees that can be invited to the meeting is 3."
+  },
+  {
+   "input": "favorite = [3,0,1,4,1]",
+   "output": "4",
+   "explanation": "The above figure shows how the company will invite employees 0, 1, 3, and 4, and seat them at the round table. Employee 2 cannot be invited because the two spots next to their favorite employee 1 are taken. So the company leaves them out of the meeting. The maximum number of employees that can be invited to the meeting is 4."
+  }
+ ],
+ "functionName": "maximumInvitations",
+ "params": [
+  {
+   "name": "favorite",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "favorite": "[2,2,1,2]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "favorite": "[1,2,0]"
+   },
+   "expected": "3"
+  },
+  {
+   "id": "case-3",
+   "args": {
+    "favorite": "[3,0,1,4,1]"
+   },
+   "expected": "4"
+  },
+  {
+   "id": "case-4",
+   "args": {
+    "favorite": "[0]"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def maximum_invitations(self, favorite: list[int]) -> int:\n        def max_cycle(fa: list[int]) -> int:\n            n = len(fa)\n            vis = [False] * n\n            ans = 0\n            for i in range(n):\n                if vis[i]:\n                    continue\n                cycle = []\n                j = i\n                while not vis[j]:\n                    cycle.append(j)\n                    vis[j] = True\n                    j = fa[j]\n                for k, v in enumerate(cycle):\n                    if v == j:\n                        ans = max(ans, len(cycle) - k)\n                        break\n            return ans\n\n        def topological_sort(fa: list[int]) -> int:\n            n = len(fa)\n            indeg = [0] * n\n            dist = [1] * n\n            for v in fa:\n                indeg[v] += 1\n            q = deque(i for i, v in enumerate(indeg) if v == 0)\n            while q:\n                i = q.popleft()\n                dist[fa[i]] = max(dist[fa[i]], dist[i] + 1)\n                indeg[fa[i]] -= 1\n                if indeg[fa[i]] == 0:\n                    q.append(fa[i])\n            return sum(dist[i] for i, v in enumerate(fa) if i == fa[fa[i]])\n\n        return max(max_cycle(favorite), topological_sort(favorite))"
+  },
+  "python": {
+   "solution": "class Solution:\n    def maximum_invitations(self, favorite: list[int]) -> int:\n        def max_cycle(fa: list[int]) -> int:\n            n = len(fa)\n            vis = [False] * n\n            ans = 0\n            for i in range(n):\n                if vis[i]:\n                    continue\n                cycle = []\n                j = i\n                while not vis[j]:\n                    cycle.append(j)\n                    vis[j] = True\n                    j = fa[j]\n                for k, v in enumerate(cycle):\n                    if v == j:\n                        ans = max(ans, len(cycle) - k)\n                        break\n            return ans\n\n        def topological_sort(fa: list[int]) -> int:\n            n = len(fa)\n            indeg = [0] * n\n            dist = [1] * n\n            for v in fa:\n                indeg[v] += 1\n            q = deque(i for i, v in enumerate(indeg) if v == 0)\n            while q:\n                i = q.popleft()\n                dist[fa[i]] = max(dist[fa[i]], dist[i] + 1)\n                indeg[fa[i]] -= 1\n                if indeg[fa[i]] == 0:\n                    q.append(fa[i])\n            return sum(dist[i] for i, v in enumerate(fa) if i == fa[fa[i]])\n\n        return max(max_cycle(favorite), topological_sort(favorite))"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int maximumInvitations(int[] favorite) {\n        return Math.max(maxCycle(favorite), topologicalSort(favorite));\n    }\n\n    private int maxCycle(int[] fa) {\n        int n = fa.length;\n        boolean[] vis = new boolean[n];\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            if (vis[i]) {\n                continue;\n            }\n            List<Integer> cycle = new ArrayList<>();\n            int j = i;\n            while (!vis[j]) {\n                cycle.add(j);\n                vis[j] = true;\n                j = fa[j];\n            }\n            for (int k = 0; k < cycle.size(); ++k) {\n                if (cycle.get(k) == j) {\n                    ans = Math.max(ans, cycle.size() - k);\n                }\n            }\n        }\n        return ans;\n    }\n\n    private int topologicalSort(int[] fa) {\n        int n = fa.length;\n        int[] indeg = new int[n];\n        int[] dist = new int[n];\n        Arrays.fill(dist, 1);\n        for (int v : fa) {\n            indeg[v]++;\n        }\n        Deque<Integer> q = new ArrayDeque<>();\n        for (int i = 0; i < n; ++i) {\n            if (indeg[i] == 0) {\n                q.offer(i);\n            }\n        }\n        int ans = 0;\n        while (!q.isEmpty()) {\n            int i = q.pollFirst();\n            dist[fa[i]] = Math.max(dist[fa[i]], dist[i] + 1);\n            if (--indeg[fa[i]] == 0) {\n                q.offer(fa[i]);\n            }\n        }\n        for (int i = 0; i < n; ++i) {\n            if (i == fa[fa[i]]) {\n                ans += dist[i];\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maximumInvitations(vector<int>& favorite) {\n        return max(maxCycle(favorite), topologicalSort(favorite));\n    }\n\n    int maxCycle(vector<int>& fa) {\n        int n = fa.size();\n        vector<bool> vis(n);\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            if (vis[i]) continue;\n            vector<int> cycle;\n            int j = i;\n            while (!vis[j]) {\n                cycle.push_back(j);\n                vis[j] = true;\n                j = fa[j];\n            }\n            for (int k = 0; k < cycle.size(); ++k) {\n                if (cycle[k] == j) {\n                    ans = max(ans, (int) cycle.size() - k);\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n\n    int topologicalSort(vector<int>& fa) {\n        int n = fa.size();\n        vector<int> indeg(n);\n        vector<int> dist(n, 1);\n        for (int v : fa) ++indeg[v];\n        queue<int> q;\n        for (int i = 0; i < n; ++i)\n            if (indeg[i] == 0) q.push(i);\n        while (!q.empty()) {\n            int i = q.front();\n            q.pop();\n            dist[fa[i]] = max(dist[fa[i]], dist[i] + 1);\n            if (--indeg[fa[i]] == 0) q.push(fa[i]);\n        }\n        int ans = 0;\n        for (int i = 0; i < n; ++i)\n            if (i == fa[fa[i]]) ans += dist[i];\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maximumInvitations(favorite []int) int {\n\ta, b := maxCycle(favorite), topologicalSort(favorite)\n\treturn max(a, b)\n}\n\nfunc maxCycle(fa []int) int {\n\tn := len(fa)\n\tvis := make([]bool, n)\n\tans := 0\n\tfor i := range fa {\n\t\tif vis[i] {\n\t\t\tcontinue\n\t\t}\n\t\tj := i\n\t\tcycle := []int{}\n\t\tfor !vis[j] {\n\t\t\tcycle = append(cycle, j)\n\t\t\tvis[j] = true\n\t\t\tj = fa[j]\n\t\t}\n\t\tfor k, v := range cycle {\n\t\t\tif v == j {\n\t\t\t\tans = max(ans, len(cycle)-k)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\treturn ans\n}\n\nfunc topologicalSort(fa []int) int {\n\tn := len(fa)\n\tindeg := make([]int, n)\n\tdist := make([]int, n)\n\tfor i := range fa {\n\t\tdist[i] = 1\n\t}\n\tfor _, v := range fa {\n\t\tindeg[v]++\n\t}\n\tq := []int{}\n\tfor i, v := range indeg {\n\t\tif v == 0 {\n\t\t\tq = append(q, i)\n\t\t}\n\t}\n\tfor len(q) > 0 {\n\t\ti := q[0]\n\t\tq = q[1:]\n\t\tdist[fa[i]] = max(dist[fa[i]], dist[i]+1)\n\t\tindeg[fa[i]]--\n\t\tif indeg[fa[i]] == 0 {\n\t\t\tq = append(q, fa[i])\n\t\t}\n\t}\n\tans := 0\n\tfor i := range fa {\n\t\tif i == fa[fa[i]] {\n\t\t\tans += dist[i]\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function maximumInvitations(favorite: number[]): number {\n    return Math.max(maxCycle(favorite), topologicalSort(favorite));\n}\n\nfunction maxCycle(fa: number[]): number {\n    const n = fa.length;\n    const vis: boolean[] = Array(n).fill(false);\n    let ans = 0;\n    for (let i = 0; i < n; ++i) {\n        if (vis[i]) {\n            continue;\n        }\n        const cycle: number[] = [];\n        let j = i;\n        for (; !vis[j]; j = fa[j]) {\n            cycle.push(j);\n            vis[j] = true;\n        }\n        for (let k = 0; k < cycle.length; ++k) {\n            if (cycle[k] === j) {\n                ans = Math.max(ans, cycle.length - k);\n            }\n        }\n    }\n    return ans;\n}\n\nfunction topologicalSort(fa: number[]): number {\n    const n = fa.length;\n    const indeg: number[] = Array(n).fill(0);\n    const dist: number[] = Array(n).fill(1);\n    for (const v of fa) {\n        ++indeg[v];\n    }\n    const q: number[] = [];\n    for (let i = 0; i < n; ++i) {\n        if (indeg[i] === 0) {\n            q.push(i);\n        }\n    }\n    let ans = 0;\n    while (q.length) {\n        const i = q.pop()!;\n        dist[fa[i]] = Math.max(dist[fa[i]], dist[i] + 1);\n        if (--indeg[fa[i]] === 0) {\n            q.push(fa[i]);\n        }\n    }\n    for (let i = 0; i < n; ++i) {\n        if (i === fa[fa[i]]) {\n            ans += dist[i];\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn maximum_invitations(favorite: Vec<i32>) -> i32 {\n        Self::max_cycle(&favorite).max(Self::topological_sort(&favorite))\n    }\n\n    fn max_cycle(fa: &[i32]) -> i32 {\n        let n = fa.len();\n        let mut vis = vec![false; n];\n        let mut ans = 0;\n\n        for i in 0..n {\n            if vis[i] {\n                continue;\n            }\n\n            let mut cycle: Vec<usize> = Vec::new();\n            let mut j = i;\n            while !vis[j] {\n                cycle.push(j);\n                vis[j] = true;\n                j = fa[j] as usize;\n            }\n\n            for (k, &v) in cycle.iter().enumerate() {\n                if v == j {\n                    ans = ans.max(cycle.len() - k);\n                    break;\n                }\n            }\n        }\n\n        ans as i32\n    }\n\n    fn topological_sort(fa: &[i32]) -> i32 {\n        let n = fa.len();\n        let mut indeg = vec![0i32; n];\n        let mut dist = vec![1i32; n];\n\n        for &v in fa {\n            indeg[v as usize] += 1;\n        }\n\n        let mut q = VecDeque::new();\n        for i in 0..n {\n            if indeg[i] == 0 {\n                q.push_back(i);\n            }\n        }\n\n        while let Some(i) = q.pop_front() {\n            let next = fa[i] as usize;\n            dist[next] = dist[next].max(dist[i] + 1);\n            indeg[next] -= 1;\n            if indeg[next] == 0 {\n                q.push_back(next);\n            }\n        }\n\n        let mut ans = 0;\n        for i in 0..n {\n            if i == fa[fa[i] as usize] as usize {\n                ans += dist[i];\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maximumInvitations($favorite) {\n    $n = count($favorite);\n\n    $vis = array_fill(0, $n, false);\n    $maxCycleAns = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($vis[$i]) {\n            continue;\n        }\n        $cycle = [];\n        $j = $i;\n        while (!$vis[$j]) {\n            $cycle[] = $j;\n            $vis[$j] = true;\n            $j = $favorite[$j];\n        }\n        $cycleSize = count($cycle);\n        for ($k = 0; $k < $cycleSize; ++$k) {\n            if ($cycle[$k] == $j) {\n                $maxCycleAns = max($maxCycleAns, $cycleSize - $k);\n                break;\n            }\n        }\n    }\n\n    $indeg = array_fill(0, $n, 0);\n    $dist = array_fill(0, $n, 1);\n    foreach ($favorite as $v) {\n        ++$indeg[$v];\n    }\n\n    $q = [];\n    $head = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($indeg[$i] == 0) {\n            $q[] = $i;\n        }\n    }\n    while ($head < count($q)) {\n        $i = $q[$head++];\n        $v = $favorite[$i];\n        $dist[$v] = max($dist[$v], $dist[$i] + 1);\n        --$indeg[$v];\n        if ($indeg[$v] == 0) {\n            $q[] = $v;\n        }\n    }\n\n    $topoAns = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        if ($i == $favorite[$favorite[$i]]) {\n            $topoAns += $dist[$i];\n        }\n    }\n\n    return max($maxCycleAns, $topoAns);\n}"
+  },
+  "ruby": {
+   "solution": "def maximum_invitations(favorite)\n  n = favorite.length\n\n  max_cycle = lambda do\n    visited = Array.new(n, false)\n    answer = 0\n\n    (0...n).each do |i|\n      next if visited[i]\n\n      cycle = []\n      j = i\n      while !visited[j]\n        cycle << j\n        visited[j] = true\n        j = favorite[j]\n      end\n\n      k = 0\n      while k < cycle.length\n        if cycle[k] == j\n          answer = [answer, cycle.length - k].max\n          break\n        end\n        k += 1\n      end\n    end\n\n    answer\n  end\n\n  topological_sort = lambda do\n    indeg = Array.new(n, 0)\n    dist = Array.new(n, 1)\n\n    favorite.each do |v|\n      indeg[v] += 1\n    end\n\n    queue = []\n    head = 0\n    (0...n).each do |i|\n      queue << i if indeg[i] == 0\n    end\n\n    while head < queue.length\n      i = queue[head]\n      head += 1\n      nxt = favorite[i]\n      dist[nxt] = [dist[nxt], dist[i] + 1].max\n      indeg[nxt] -= 1\n      queue << nxt if indeg[nxt] == 0\n    end\n\n    answer = 0\n    (0...n).each do |i|\n      answer += dist[i] if i == favorite[favorite[i]]\n    end\n    answer\n  end\n\n  [max_cycle.call, topological_sort.call].max\nend"
+  },
+  "javascript": {
+   "solution": "function maximumInvitations(favorite) {\n    return Math.max(maxCycle(favorite), topologicalSort(favorite));\n}\nfunction maxCycle(fa) {\n    const n = fa.length;\n    const vis = Array(n).fill(false);\n    let ans = 0;\n    for (let i = 0; i < n; ++i) {\n        if (vis[i]) {\n            continue;\n        }\n        const cycle = [];\n        let j = i;\n        for (; !vis[j]; j = fa[j]) {\n            cycle.push(j);\n            vis[j] = true;\n        }\n        for (let k = 0; k < cycle.length; ++k) {\n            if (cycle[k] === j) {\n                ans = Math.max(ans, cycle.length - k);\n            }\n        }\n    }\n    return ans;\n}\nfunction topologicalSort(fa) {\n    const n = fa.length;\n    const indeg = Array(n).fill(0);\n    const dist = Array(n).fill(1);\n    for (const v of fa) {\n        ++indeg[v];\n    }\n    const q = [];\n    for (let i = 0; i < n; ++i) {\n        if (indeg[i] === 0) {\n            q.push(i);\n        }\n    }\n    let ans = 0;\n    while (q.length) {\n        const i = q.pop();\n        dist[fa[i]] = Math.max(dist[fa[i]], dist[i] + 1);\n        if (--indeg[fa[i]] === 0) {\n            q.push(fa[i]);\n        }\n    }\n    for (let i = 0; i < n; ++i) {\n        if (i === fa[fa[i]]) {\n            ans += dist[i];\n        }\n    }\n    return ans;\n}"
+  },
+  "c": {
+   "solution": "static int max_cycle_len(const int* fa, int n) {\n    bool* vis = (bool*)calloc((size_t)n, sizeof(bool));\n    int* cycle = (int*)malloc((size_t)n * sizeof(int));\n    int ans = 0;\n    for (int i = 0; i < n; ++i) {\n        if (vis[i]) {\n            continue;\n        }\n        int len = 0;\n        int j = i;\n        while (!vis[j]) {\n            cycle[len++] = j;\n            vis[j] = true;\n            j = fa[j];\n        }\n        for (int k = 0; k < len; ++k) {\n            if (cycle[k] == j) {\n                int cur = len - k;\n                if (cur > ans) {\n                    ans = cur;\n                }\n                break;\n            }\n        }\n    }\n    free(cycle);\n    free(vis);\n    return ans;\n}\n\nstatic int topo_sum(const int* fa, int n) {\n    int* indeg = (int*)calloc((size_t)n, sizeof(int));\n    int* dist = (int*)malloc((size_t)n * sizeof(int));\n    int* q = (int*)malloc((size_t)n * sizeof(int));\n    for (int i = 0; i < n; ++i) {\n        dist[i] = 1;\n        indeg[fa[i]]++;\n    }\n    int head = 0, tail = 0;\n    for (int i = 0; i < n; ++i) {\n        if (indeg[i] == 0) {\n            q[tail++] = i;\n        }\n    }\n    while (head < tail) {\n        int i = q[head++];\n        int nxt = fa[i];\n        if (dist[i] + 1 > dist[nxt]) {\n            dist[nxt] = dist[i] + 1;\n        }\n        if (--indeg[nxt] == 0) {\n            q[tail++] = nxt;\n        }\n    }\n    long long sum = 0;\n    for (int i = 0; i < n; ++i) {\n        if (i == fa[fa[i]]) {\n            sum += dist[i];\n        }\n    }\n    free(q);\n    free(dist);\n    free(indeg);\n    return (int)sum;\n}\n\nint maximumInvitations(int* favorite, int favoriteSize) {\n    int c1 = max_cycle_len(favorite, favoriteSize);\n    int c2 = topo_sum(favorite, favoriteSize);\n    return c1 > c2 ? c1 : c2;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun maximumInvitations(favorite: List<Int>): Int {\n        return maxOf(maxCycle(favorite), topologicalSort(favorite))\n    }\n\n    private fun maxCycle(fa: List<Int>): Int {\n        val n = fa.size\n        val vis = BooleanArray(n)\n        var ans = 0\n        for (i in 0 until n) {\n            if (vis[i]) continue\n            val cycle = ArrayList<Int>()\n            var j = i\n            while (!vis[j]) {\n                cycle.add(j)\n                vis[j] = true\n                j = fa[j]\n            }\n            for (k in cycle.indices) {\n                if (cycle[k] == j) {\n                    ans = maxOf(ans, cycle.size - k)\n                    break\n                }\n            }\n        }\n        return ans\n    }\n\n    private fun topologicalSort(fa: List<Int>): Int {\n        val n = fa.size\n        val indeg = IntArray(n)\n        val dist = IntArray(n) { 1 }\n        for (v in fa) {\n            indeg[v]++\n        }\n        val q = ArrayDeque<Int>()\n        for (i in 0 until n) {\n            if (indeg[i] == 0) {\n                q.addLast(i)\n            }\n        }\n        while (q.isNotEmpty()) {\n            val i = q.removeFirst()\n            dist[fa[i]] = maxOf(dist[fa[i]], dist[i] + 1)\n            indeg[fa[i]]--\n            if (indeg[fa[i]] == 0) {\n                q.addLast(fa[i])\n            }\n        }\n        var ans = 0\n        for (i in 0 until n) {\n            if (i == fa[fa[i]]) {\n                ans += dist[i]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maximumInvitations(favorite: [Int]) -> Int {\n        return max(maxCycle(favorite), topologicalSort(favorite))\n    }\n\n    private func maxCycle(_ fa: [Int]) -> Int {\n        let n = fa.count\n        var vis = [Bool](repeating: false, count: n)\n        var ans = 0\n        for i in 0..<n {\n            if vis[i] { continue }\n            var cycle = [Int]()\n            var j = i\n            while !vis[j] {\n                cycle.append(j)\n                vis[j] = true\n                j = fa[j]\n            }\n            for k in 0..<cycle.count {\n                if cycle[k] == j {\n                    ans = max(ans, cycle.count - k)\n                    break\n                }\n            }\n        }\n        return ans\n    }\n\n    private func topologicalSort(_ fa: [Int]) -> Int {\n        let n = fa.count\n        var indeg = [Int](repeating: 0, count: n)\n        var dist = [Int](repeating: 1, count: n)\n        for v in fa {\n            indeg[v] += 1\n        }\n        var q = [Int]()\n        for i in 0..<n {\n            if indeg[i] == 0 {\n                q.append(i)\n            }\n        }\n        var head = 0\n        while head < q.count {\n            let i = q[head]\n            head += 1\n            dist[fa[i]] = max(dist[fa[i]], dist[i] + 1)\n            indeg[fa[i]] -= 1\n            if indeg[fa[i]] == 0 {\n                q.append(fa[i])\n            }\n        }\n        var ans = 0\n        for i in 0..<n {\n            if i == fa[fa[i]] {\n                ans += dist[i]\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Graph",
+  "Topological Sort",
+  "Array",
+  "Dynamic Programming",
+  "Kosaraju",
+  "Tarjan"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximum-employees-to-be-invited-to-a-meeting",
+ "premium": false,
+ "constraints": [
+  "n == favorite.length",
+  "2 <= n <= 10^5",
+  "0 <= favorite[i] <= n - 1",
+  "favorite[i] != i"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

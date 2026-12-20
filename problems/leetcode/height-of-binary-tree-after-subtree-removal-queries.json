@@ -1,0 +1,95 @@
+{
+ "id": 2458,
+ "slug": "height-of-binary-tree-after-subtree-removal-queries",
+ "title": "Height of Binary Tree After Subtree Removal Queries",
+ "group": "leetcode",
+ "companies": [
+  "Snowflake",
+  "Google",
+  "Meta"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given the `root` of a **binary tree** with `n` nodes. Each node is assigned a unique value from `1` to `n`. You are also given an array `queries` of size `m`.\n\nYou have to perform `m` **independent** queries on the tree where in the `i^th` query you do the following:\n\n- **Remove** the subtree rooted at the node with the value `queries[i]` from the tree. It is ** guaranteed** that `queries[i]` will ** not** be equal to the value of the root.\n\nReturn *an array*`answer`*of size*`m`*where*`answer[i]`*is the height of the tree after performing the*`i^th`*query*.\n\n![](https://assets.leetcode.com/uploads/2022/09/07/binaryytreeedrawio-1.png) ![](https://assets.leetcode.com/uploads/2022/09/07/binaryytreeedrawio-2.png)\n\n**Constraints:**\n\n- The queries are independent, so the tree returns to its **initial** state after each query.\n- The height of a tree is the **number of edges in the longest simple path** from the root to some node in the tree.",
+ "examples": [
+  {
+   "input": "root = [1,3,4,2,null,6,5,null,null,null,null,null,7], queries = [4]",
+   "output": "[2]",
+   "explanation": "The diagram above shows the tree after removing the subtree rooted at node with value 4. The height of the tree is 2 (The path 1 -> 3 -> 2)."
+  },
+  {
+   "input": "root = [5,8,9,2,1,3,7,4,6], queries = [3,2,4,8]",
+   "output": "[3,2,3,2]",
+   "explanation": "We have the following queries: - Removing the subtree rooted at node with value 3. The height of the tree becomes 3 (The path 5 -> 8 -> 2 -> 4). - Removing the subtree rooted at node with value 2. The height of the tree becomes 2 (The path 5 -> 8 -> 1). - Removing the subtree rooted at node with value 4. The height of the tree becomes 3 (The path 5 -> 8 -> 2 -> 6). - Removing the subtree rooted at node with value 8. The height of the tree becomes 2 (The path 5 -> 9 -> 3)."
+  }
+ ],
+ "functionName": "treeQueries",
+ "params": [
+  {
+   "name": "root",
+   "type": "TreeNode"
+  },
+  {
+   "name": "queries",
+   "type": "List[int]"
+  }
+ ],
+ "returns": "List[int]",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "root": "[1,3,4,2,null,6,5,null,null,null,null,null,7]",
+    "queries": "[4]"
+   },
+   "expected": "[2]"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "root": "[5,8,9,2,1,3,7,4,6]",
+    "queries": "[3,2,4,8]"
+   },
+   "expected": "[3,2,3,2]"
+  }
+ ],
+ "languages": {
+  "java": {
+   "solution": "\nclass Solution {\n    private Map<TreeNode, Integer> d = new HashMap<>();\n    private int[] res;\n\n    public int[] treeQueries(TreeNode root, int[] queries) {\n        f(root);\n        res = new int[d.size() + 1];\n        d.put(null, 0);\n        dfs(root, -1, 0);\n        int m = queries.length;\n        int[] ans = new int[m];\n        for (int i = 0; i < m; ++i) {\n            ans[i] = res[queries[i]];\n        }\n        return ans;\n    }\n\n    private void dfs(TreeNode root, int depth, int rest) {\n        if (root == null) {\n            return;\n        }\n        ++depth;\n        res[root.val] = rest;\n        dfs(root.left, depth, Math.max(rest, depth + d.get(root.right)));\n        dfs(root.right, depth, Math.max(rest, depth + d.get(root.left)));\n    }\n\n    private int f(TreeNode root) {\n        if (root == null) {\n            return 0;\n        }\n        int l = f(root.left), r = f(root.right);\n        d.put(root, 1 + Math.max(l, r));\n        return d.get(root);\n    }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    vector<int> treeQueries(TreeNode* root, vector<int>& queries) {\n        unordered_map<TreeNode*, int> d;\n        function<int(TreeNode*)> f = [&](TreeNode* root) -> int {\n            if (!root) return 0;\n            int l = f(root->left), r = f(root->right);\n            d[root] = 1 + max(l, r);\n            return d[root];\n        };\n        f(root);\n        vector<int> res(d.size() + 1);\n        function<void(TreeNode*, int, int)> dfs = [&](TreeNode* root, int depth, int rest) {\n            if (!root) return;\n            ++depth;\n            res[root->val] = rest;\n            dfs(root->left, depth, max(rest, depth + d[root->right]));\n            dfs(root->right, depth, max(rest, depth + d[root->left]));\n        };\n        dfs(root, -1, 0);\n        vector<int> ans;\n        for (int v : queries) ans.emplace_back(res[v]);\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "\nfunc treeQueries(root *TreeNode, queries []int) (ans []int) {\n\td := map[*TreeNode]int{}\n\tvar f func(*TreeNode) int\n\tf = func(root *TreeNode) int {\n\t\tif root == nil {\n\t\t\treturn 0\n\t\t}\n\t\tl, r := f(root.Left), f(root.Right)\n\t\td[root] = 1 + max(l, r)\n\t\treturn d[root]\n\t}\n\tf(root)\n\tres := make([]int, len(d)+1)\n\tvar dfs func(*TreeNode, int, int)\n\tdfs = func(root *TreeNode, depth, rest int) {\n\t\tif root == nil {\n\t\t\treturn\n\t\t}\n\t\tdepth++\n\t\tres[root.Val] = rest\n\t\tdfs(root.Left, depth, max(rest, depth+d[root.Right]))\n\t\tdfs(root.Right, depth, max(rest, depth+d[root.Left]))\n\t}\n\tdfs(root, -1, 0)\n\tfor _, v := range queries {\n\t\tans = append(ans, res[v])\n\t}\n\treturn\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\nimpl Solution {\n    pub fn tree_queries(\n        root: Option<Rc<RefCell<TreeNode>>>,\n        queries: Vec<i32>,\n    ) -> Vec<i32> {\n        fn height(node: &Option<Rc<RefCell<TreeNode>>>, d: &mut HashMap<*const RefCell<TreeNode>, i32>) -> i32 {\n            match node {\n                None => 0,\n                Some(rc) => {\n                    let (left, right) = {\n                        let n = rc.borrow();\n                        (n.left.clone(), n.right.clone())\n                    };\n                    let l = height(&left, d);\n                    let r = height(&right, d);\n                    let h = 1 + l.max(r);\n                    let key = Rc::as_ptr(rc);\n                    d.insert(key, h);\n                    h\n                }\n            }\n        }\n\n        fn dfs(\n            node: &Option<Rc<RefCell<TreeNode>>>,\n            depth: i32,\n            rest: i32,\n            d: &HashMap<*const RefCell<TreeNode>, i32>,\n            res: &mut Vec<i32>,\n        ) {\n            match node {\n                None => return,\n                Some(rc) => {\n                    let (val, left, right, right_h, left_h) = {\n                        let n = rc.borrow();\n                        let right_h = match &n.right {\n                            Some(child) => *d.get(&Rc::as_ptr(child)).unwrap_or(&0),\n                            None => 0,\n                        };\n                        let left_h = match &n.left {\n                            Some(child) => *d.get(&Rc::as_ptr(child)).unwrap_or(&0),\n                            None => 0,\n                        };\n                        (n.val, n.left.clone(), n.right.clone(), right_h, left_h)\n                    };\n\n                    let depth = depth + 1;\n                    let idx = val as usize;\n                    if idx < res.len() {\n                        res[idx] = rest;\n                    }\n\n                    dfs(&left, depth, rest.max(depth + right_h), d, res);\n                    dfs(&right, depth, rest.max(depth + left_h), d, res);\n                }\n            }\n        }\n\n        let mut d: HashMap<*const RefCell<TreeNode>, i32> = HashMap::new();\n        height(&root, &mut d);\n\n        let mut res = vec![0; d.len() + 1];\n        dfs(&root, -1, 0, &d, &mut res);\n\n        queries\n            .iter()\n            .map(|&v| {\n                let idx = v as usize;\n                if idx < res.len() { res[idx] } else { 0 }\n            })\n            .collect()\n    }\n}"
+  },
+  "c": {
+   "solution": "static int tcq_count(struct TreeNode* root) {\n    if (root == NULL) {\n        return 0;\n    }\n    return 1 + tcq_count(root->left) + tcq_count(root->right);\n}\n\nstatic int tcq_f(struct TreeNode* root, int* d) {\n    if (root == NULL) {\n        return 0;\n    }\n    int l = tcq_f(root->left, d);\n    int r = tcq_f(root->right, d);\n    int best = l > r ? l : r;\n    d[root->val] = 1 + best;\n    return d[root->val];\n}\n\nstatic void tcq_dfs(struct TreeNode* root, int depth, int rest, int* d, int* res) {\n    if (root == NULL) {\n        return;\n    }\n    ++depth;\n    res[root->val] = rest;\n    int ld = (root->left != NULL) ? d[root->left->val] : 0;\n    int rd = (root->right != NULL) ? d[root->right->val] : 0;\n    int leftRest = rest > depth + rd ? rest : depth + rd;\n    int rightRest = rest > depth + ld ? rest : depth + ld;\n    tcq_dfs(root->left, depth, leftRest, d, res);\n    tcq_dfs(root->right, depth, rightRest, d, res);\n}\n\nint* treeQueries(struct TreeNode* root, int* queries, int queriesSize, int* returnSize) {\n    int n = tcq_count(root);\n    int* d = (int*)calloc((size_t)n + 1, sizeof(int));\n    int* res = (int*)calloc((size_t)n + 1, sizeof(int));\n    tcq_f(root, d);\n    tcq_dfs(root, -1, 0, d, res);\n    int m = queriesSize > 0 ? queriesSize : 0;\n    int* ans = (int*)malloc(sizeof(int) * ((size_t)m + 1));\n    int i;\n    for (i = 0; i < m; ++i) {\n        int v = queries[i];\n        if (v >= 0 && v <= n) {\n            ans[i] = res[v];\n        } else {\n            ans[i] = 0;\n        }\n    }\n    *returnSize = m;\n    free(d);\n    free(res);\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] TreeQueries(TreeNode root, int[] queries) {\n        if (root == null) {\n            return new int[queries.Length];\n        }\n\n        var d = new Dictionary<TreeNode, int>();\n        var parent = new Dictionary<TreeNode, TreeNode>();\n        var order = new List<TreeNode>();\n        var stack = new Stack<TreeNode>();\n        stack.Push(root);\n        parent[root] = null;\n\n        while (stack.Count > 0) {\n            var curr = stack.Pop();\n            order.Add(curr);\n            if (curr.left != null) {\n                parent[curr.left] = curr;\n                stack.Push(curr.left);\n            }\n            if (curr.right != null) {\n                parent[curr.right] = curr;\n                stack.Push(curr.right);\n            }\n        }\n\n        for (int i = order.Count - 1; i >= 0; i--) {\n            var node = order[i];\n            int l = (node.left != null && d.TryGetValue(node.left, out int lh)) ? lh : 0;\n            int r = (node.right != null && d.TryGetValue(node.right, out int rh)) ? rh : 0;\n            d[node] = 1 + Math.Max(l, r);\n        }\n\n        var res = new Dictionary<int, int>();\n        var dfsStack = new Stack<(TreeNode node, int depth, int rest)>();\n        dfsStack.Push((root, -1, 0));\n\n        while (dfsStack.Count > 0) {\n            var (node, depth, rest) = dfsStack.Pop();\n            if (node == null) {\n                continue;\n            }\n            int nextDepth = depth + 1;\n            res[node.val] = rest;\n\n            int rightH = (node.right != null && d.TryGetValue(node.right, out int rVal)) ? rVal : 0;\n            int leftH = (node.left != null && d.TryGetValue(node.left, out int lVal)) ? lVal : 0;\n\n            if (node.right != null) {\n                dfsStack.Push((node.right, nextDepth, Math.Max(rest, nextDepth + leftH)));\n            }\n            if (node.left != null) {\n                dfsStack.Push((node.left, nextDepth, Math.Max(rest, nextDepth + rightH)));\n            }\n        }\n\n        int m = queries.Length;\n        int[] ans = new int[m];\n        for (int i = 0; i < m; i++) {\n            ans[i] = res.TryGetValue(queries[i], out int val) ? val : 0;\n        }\n        return ans;\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    private final class NodeBox: Hashable {\n        let node: TreeNode\n        init(_ node: TreeNode) {\n            self.node = node\n        }\n        static func == (lhs: NodeBox, rhs: NodeBox) -> Bool {\n            return lhs.node === rhs.node\n        }\n        func hash(into hasher: inout Hasher) {\n            hasher.combine(ObjectIdentifier(node))\n        }\n    }\n\n    func treeQueries(root: TreeNode?, queries: [Int]) -> [Int] {\n        guard let root = root else {\n            return Array(repeating: 0, count: queries.count)\n        }\n\n        var heights: [NodeBox: Int] = [:]\n        var maxVal = 0\n\n        @discardableResult\n        func computeHeight(_ node: TreeNode?) -> Int {\n            guard let node = node else {\n                return 0\n            }\n            if node.val > maxVal {\n                maxVal = node.val\n            }\n            let leftH = computeHeight(node.left)\n            let rightH = computeHeight(node.right)\n            let h = 1 + max(leftH, rightH)\n            heights[NodeBox(node)] = h\n            return h\n        }\n\n        computeHeight(root)\n\n        var res = Array(repeating: 0, count: maxVal + 1)\n\n        func dfs(_ node: TreeNode?, _ depth: Int, _ rest: Int) {\n            guard let node = node else {\n                return\n            }\n            let nextDepth = depth + 1\n            if node.val >= 0 && node.val < res.count {\n                res[node.val] = rest\n            }\n\n            let rightH: Int\n            if let rNode = node.right {\n                rightH = heights[NodeBox(rNode)] ?? 0\n            } else {\n                rightH = 0\n            }\n\n            let leftH: Int\n            if let lNode = node.left {\n                leftH = heights[NodeBox(lNode)] ?? 0\n            } else {\n                leftH = 0\n            }\n\n            dfs(node.left, nextDepth, max(rest, nextDepth + rightH))\n            dfs(node.right, nextDepth, max(rest, nextDepth + leftH))\n        }\n\n        dfs(root, -1, 0)\n\n        var answer: [Int] = []\n        answer.reserveCapacity(queries.count)\n        for q in queries {\n            if q >= 0 && q < res.count {\n                answer.append(res[q])\n            } else {\n                answer.append(0)\n            }\n        }\n        return answer\n    }\n}"
+  }
+ },
+ "tags": [
+  "Tree",
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Array",
+  "Binary Tree"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/height-of-binary-tree-after-subtree-removal-queries",
+ "premium": false,
+ "constraints": [
+  "The queries are independent, so the tree returns to its **initial** state after each query.",
+  "The height of a tree is the **number of edges in the longest simple path** from the root to some node in the tree."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

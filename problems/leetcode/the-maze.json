@@ -1,0 +1,132 @@
+{
+ "id": 490,
+ "slug": "the-maze",
+ "title": "The Maze",
+ "group": "leetcode",
+ "companies": [
+  "Uber",
+  "Walmart Labs",
+  "Snap",
+  "Nvidia",
+  "Snowflake",
+  "Meta",
+  "Google",
+  "LinkedIn",
+  "Bloomberg",
+  "Microsoft",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "There is a ball in a `maze` with empty spaces (represented as `0`) and walls (represented as `1`). The ball can go through the empty spaces by rolling **up, down, left or right**, but it won't stop rolling until hitting a wall. When the ball stops, it could choose the next direction.\n\nGiven the `m x n` `maze`, the ball's `start` position and the `destination`, where `start = [start_row, start_col]` and `destination = [destination_row, destination_col]`, return `true` if the ball can stop at the destination, otherwise return `false`.\n\nYou may assume that **the borders of the maze are all walls** (see examples).\n\n![](https://assets.leetcode.com/uploads/2021/03/31/maze1-1-grid.jpg) ![](https://assets.leetcode.com/uploads/2021/03/31/maze1-2-grid.jpg)\n\n**Constraints:**\n\n- `m == maze.length`\n- `n == maze[i].length`\n- `1 <= m, n <= 100`\n- `maze[i][j]` is `0` or `1`.\n- `start.length == 2`\n- `destination.length == 2`\n- `0 <= start_row, destination_row < m`\n- `0 <= start_col, destination_col < n`\n- Both the ball and the destination exist in an empty space, and they will not be in the same position initially.\n- The maze contains **at least 2 empty spaces**.",
+ "examples": [
+  {
+   "input": "maze = [[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]], start = [0,4], destination = [4,4]",
+   "output": "true",
+   "explanation": "One possible way is : left -> down -> left -> down -> right -> down -> right."
+  },
+  {
+   "input": "maze = [[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]], start = [0,4], destination = [3,2]",
+   "output": "false",
+   "explanation": "There is no way for the ball to stop at the destination. Notice that you can pass through the destination but you cannot stop there."
+  },
+  {
+   "input": "maze = [[0,0,0,0,0],[1,1,0,0,1],[0,0,0,0,0],[0,1,0,0,1],[0,1,0,0,0]], start = [4,3], destination = [0,1]",
+   "output": "false"
+  }
+ ],
+ "functionName": "hasPath",
+ "params": [
+  {
+   "name": "maze",
+   "type": "list[list[int]]"
+  },
+  {
+   "name": "start",
+   "type": "list[int]"
+  },
+  {
+   "name": "destination",
+   "type": "list[int]"
+  }
+ ],
+ "returns": "bool",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "maze": "[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]]",
+    "start": "[0,4]",
+    "destination": "[4,4]"
+   },
+   "expected": "true"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "maze": "[[0,0,1,0,0],[0,0,0,0,0],[0,0,0,1,0],[1,1,0,1,1],[0,0,0,0,0]]",
+    "start": "[0,4]",
+    "destination": "[3,2]"
+   },
+   "expected": "false"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def has_path(\n        self, maze: list[list[int]], start: list[int], destination: list[int]\n    ) -> bool:\n        def dfs(i, j):\n            if vis[i][j]:\n                return\n            vis[i][j] = True\n            if [i, j] == destination:\n                return\n            for a, b in [[0, -1], [0, 1], [1, 0], [-1, 0]]:\n                x, y = i, j\n                while 0 <= x + a < m and 0 <= y + b < n and maze[x + a][y + b] == 0:\n                    x, y = x + a, y + b\n                dfs(x, y)\n\n        m, n = len(maze), len(maze[0])\n        vis = [[False] * n for _ in range(m)]\n        dfs(start[0], start[1])\n        return vis[destination[0]][destination[1]]"
+  },
+  "python": {
+   "solution": "class Solution:\n    def has_path(\n        self, maze: list[list[int]], start: list[int], destination: list[int]\n    ) -> bool:\n        def dfs(i, j):\n            if vis[i][j]:\n                return\n            vis[i][j] = True\n            if [i, j] == destination:\n                return\n            for a, b in [[0, -1], [0, 1], [1, 0], [-1, 0]]:\n                x, y = i, j\n                while 0 <= x + a < m and 0 <= y + b < n and maze[x + a][y + b] == 0:\n                    x, y = x + a, y + b\n                dfs(x, y)\n\n        m, n = len(maze), len(maze[0])\n        vis = [[False] * n for _ in range(m)]\n        dfs(start[0], start[1])\n        return vis[destination[0]][destination[1]]"
+  },
+  "java": {
+   "solution": "class Solution {\n    private boolean[][] vis;\n    private int[][] maze;\n    private int[] d;\n    private int m;\n    private int n;\n\n    public boolean hasPath(int[][] maze, int[] start, int[] destination) {\n        m = maze.length;\n        n = maze[0].length;\n        d = destination;\n        this.maze = maze;\n        vis = new boolean[m][n];\n        dfs(start[0], start[1]);\n        return vis[d[0]][d[1]];\n    }\n\n    private void dfs(int i, int j) {\n        if (vis[i][j]) {\n            return;\n        }\n        vis[i][j] = true;\n        if (i == d[0] && j == d[1]) {\n            return;\n        }\n        int[] dirs = {-1, 0, 1, 0, -1};\n        for (int k = 0; k < 4; ++k) {\n            int x = i, y = j;\n            int a = dirs[k], b = dirs[k + 1];\n            while (x + a >= 0 && x + a < m && y + b >= 0 && y + b < n && maze[x + a][y + b] == 0) {\n                x += a;\n                y += b;\n            }\n            dfs(x, y);\n        }\n    }\n}"
+  },
+  "go": {
+   "solution": "func hasPath(maze [][]int, start []int, destination []int) bool {\n\tm, n := len(maze), len(maze[0])\n\tvis := make([][]bool, m)\n\tfor i := range vis {\n\t\tvis[i] = make([]bool, n)\n\t}\n\tvar dfs func(i, j int)\n\tdfs = func(i, j int) {\n\t\tif vis[i][j] {\n\t\t\treturn\n\t\t}\n\t\tvis[i][j] = true\n\t\tif i == destination[0] && j == destination[1] {\n\t\t\treturn\n\t\t}\n\t\tdirs := []int{-1, 0, 1, 0, -1}\n\t\tfor k := 0; k < 4; k++ {\n\t\t\tx, y := i, j\n\t\t\ta, b := dirs[k], dirs[k+1]\n\t\t\tfor x+a >= 0 && x+a < m && y+b >= 0 && y+b < n && maze[x+a][y+b] == 0 {\n\t\t\t\tx += a\n\t\t\t\ty += b\n\t\t\t}\n\t\t\tdfs(x, y)\n\t\t}\n\t}\n\tdfs(start[0], start[1])\n\treturn vis[destination[0]][destination[1]]\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn has_path(maze: Vec<Vec<i32>>, start: Vec<i32>, destination: Vec<i32>) -> bool {\n        fn dfs(\n            i: usize,\n            j: usize,\n            maze: &Vec<Vec<i32>>,\n            vis: &mut Vec<Vec<bool>>,\n            destination: &Vec<i32>,\n            m: usize,\n            n: usize,\n        ) {\n            if vis[i][j] {\n                return;\n            }\n            vis[i][j] = true;\n            if i as i32 == destination[0] && j as i32 == destination[1] {\n                return;\n            }\n\n            let dirs: [i32; 5] = [-1, 0, 1, 0, -1];\n            for k in 0..4 {\n                let a = dirs[k];\n                let b = dirs[k + 1];\n                let mut x = i as i32;\n                let mut y = j as i32;\n                while {\n                    let nx = x + a;\n                    let ny = y + b;\n                    nx >= 0\n                        && nx < m as i32\n                        && ny >= 0\n                        && ny < n as i32\n                        && maze[nx as usize][ny as usize] == 0\n                } {\n                    x += a;\n                    y += b;\n                }\n                dfs(x as usize, y as usize, maze, vis, destination, m, n);\n            }\n        }\n\n        let m = maze.len();\n        let n = maze[0].len();\n        let mut vis = vec![vec![false; n]; m];\n        dfs(\n            start[0] as usize,\n            start[1] as usize,\n            &maze,\n            &mut vis,\n            &destination,\n            m,\n            n,\n        );\n        vis[destination[0] as usize][destination[1] as usize]\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction hasPath($maze, $start, $destination) {\n    $m = count($maze);\n    $n = count($maze[0]);\n\n    $vis = [];\n    for ($i = 0; $i < $m; $i++) {\n        $vis[] = array_fill(0, $n, false);\n    }\n\n    $dfs = function ($i, $j) use (&$dfs, &$vis, $maze, $m, $n, $destination) {\n        if ($vis[$i][$j]) {\n            return;\n        }\n        $vis[$i][$j] = true;\n        if ($i == $destination[0] && $j == $destination[1]) {\n            return;\n        }\n\n        $dirs = [[0, -1], [0, 1], [1, 0], [-1, 0]];\n        foreach ($dirs as $dir) {\n            $a = $dir[0];\n            $b = $dir[1];\n            $x = $i;\n            $y = $j;\n            while (\n                0 <= $x + $a && $x + $a < $m &&\n                0 <= $y + $b && $y + $b < $n &&\n                $maze[$x + $a][$y + $b] == 0\n            ) {\n                $x += $a;\n                $y += $b;\n            }\n            $dfs($x, $y);\n        }\n    };\n\n    $dfs($start[0], $start[1]);\n    return $vis[$destination[0]][$destination[1]];\n}"
+  },
+  "ruby": {
+   "solution": "def has_path(maze, start, destination)\n  m = maze.length\n  n = maze[0].length\n  vis = Array.new(m) { Array.new(n, false) }\n  dirs = [[0, -1], [0, 1], [1, 0], [-1, 0]]\n\n  stack = [[start[0], start[1]]]\n  until stack.empty?\n    i, j = stack.pop\n    next if vis[i][j]\n\n    vis[i][j] = true\n    next if i == destination[0] && j == destination[1]\n\n    dirs.each do |a, b|\n      x, y = i, j\n      while x + a >= 0 && x + a < m && y + b >= 0 && y + b < n && maze[x + a][y + b] == 0\n        x += a\n        y += b\n      end\n      stack << [x, y]\n    end\n  end\n\n  vis[destination[0]][destination[1]]\nend"
+  },
+  "c": {
+   "solution": "static void dfs(int i, int j, int m, int n, int** maze, bool** vis, int destR, int destC) {\n    if (vis[i][j]) {\n        return;\n    }\n    vis[i][j] = true;\n    if (i == destR && j == destC) {\n        return;\n    }\n    const int dirs[5] = {-1, 0, 1, 0, -1};\n    for (int k = 0; k < 4; ++k) {\n        int x = i;\n        int y = j;\n        int a = dirs[k];\n        int b = dirs[k + 1];\n        while (x + a >= 0 && x + a < m && y + b >= 0 && y + b < n && maze[x + a][y + b] == 0) {\n            x += a;\n            y += b;\n        }\n        dfs(x, y, m, n, maze, vis, destR, destC);\n    }\n}\n\nbool hasPath(int** maze, int mazeSize, int* mazeColSize, int* start, int startSize, int* destination, int destinationSize) {\n    (void)startSize;\n    (void)destinationSize;\n    int m = mazeSize;\n    int n = mazeColSize[0];\n\n    bool** vis = (bool**)malloc((size_t)m * sizeof(bool*));\n    for (int i = 0; i < m; ++i) {\n        vis[i] = (bool*)calloc((size_t)n, sizeof(bool));\n    }\n\n    dfs(start[0], start[1], m, n, maze, vis, destination[0], destination[1]);\n    bool result = vis[destination[0]][destination[1]];\n\n    for (int i = 0; i < m; ++i) {\n        free(vis[i]);\n    }\n    free(vis);\n\n    return result;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool HasPath(int[][] maze, int[] start, int[] destination) {\n        int m = maze.Length;\n        int n = maze[0].Length;\n        bool[,] vis = new bool[m, n];\n        int[] dirs = { -1, 0, 1, 0, -1 };\n\n        Stack<(int r, int c)> stack = new Stack<(int r, int c)>();\n        stack.Push((start[0], start[1]));\n        vis[start[0], start[1]] = true;\n\n        while (stack.Count > 0) {\n            var (r, c) = stack.Pop();\n            if (r == destination[0] && c == destination[1]) {\n                return true;\n            }\n\n            for (int k = 0; k < 4; k++) {\n                int x = r;\n                int y = c;\n                int dr = dirs[k];\n                int dc = dirs[k + 1];\n\n                while (x + dr >= 0 && x + dr < m && y + dc >= 0 && y + dc < n && maze[x + dr][y + dc] == 0) {\n                    x += dr;\n                    y += dc;\n                }\n\n                if (!vis[x, y]) {\n                    vis[x, y] = true;\n                    stack.Push((x, y));\n                }\n            }\n        }\n\n        return false;\n    }\n}"
+  },
+  "javascript": {
+   "solution": "var hasPath = function(maze, start, destination) {\n    const m = maze.length;\n    const n = maze[0].length;\n    const vis = Array.from({ length: m }, () => Array(n).fill(false));\n    const dirs = [\n        [0, -1],\n        [0, 1],\n        [1, 0],\n        [-1, 0],\n    ];\n\n    function dfs(i, j) {\n        if (vis[i][j]) {\n            return;\n        }\n        vis[i][j] = true;\n        if (i === destination[0] && j === destination[1]) {\n            return;\n        }\n        for (const [a, b] of dirs) {\n            let x = i;\n            let y = j;\n            while (x + a >= 0 && x + a < m && y + b >= 0 && y + b < n && maze[x + a][y + b] === 0) {\n                x += a;\n                y += b;\n            }\n            dfs(x, y);\n        }\n    }\n\n    dfs(start[0], start[1]);\n    return vis[destination[0]][destination[1]];\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private lateinit var vis: Array<BooleanArray>\n    private lateinit var maze: List<List<Int>>\n    private lateinit var dest: List<Int>\n    private var m = 0\n    private var n = 0\n\n    fun hasPath(maze: List<List<Int>>, start: List<Int>, destination: List<Int>): Boolean {\n        m = maze.size\n        n = maze[0].size\n        this.maze = maze\n        dest = destination\n        vis = Array(m) { BooleanArray(n) }\n        dfs(start[0], start[1])\n        return vis[destination[0]][destination[1]]\n    }\n\n    private fun dfs(i: Int, j: Int) {\n        if (vis[i][j]) return\n        vis[i][j] = true\n        if (i == dest[0] && j == dest[1]) return\n        val dirs = arrayOf(\n            intArrayOf(0, -1),\n            intArrayOf(0, 1),\n            intArrayOf(1, 0),\n            intArrayOf(-1, 0)\n        )\n        for (d in dirs) {\n            var x = i\n            var y = j\n            while (x + d[0] in 0 until m && y + d[1] in 0 until n && maze[x + d[0]][y + d[1]] == 0) {\n                x += d[0]\n                y += d[1]\n            }\n            dfs(x, y)\n        }\n    }\n}"
+  }
+ },
+ "tags": [
+  "Depth-First Search",
+  "Breadth-First Search",
+  "Array",
+  "Matrix"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/the-maze",
+ "premium": true,
+ "constraints": [
+  "m == maze.length",
+  "n == maze[i].length",
+  "1 <= m, n <= 100",
+  "maze[i][j] is 0 or 1.",
+  "start.length == 2",
+  "destination.length == 2",
+  "0 <= start_row, destination_row < m",
+  "0 <= start_col, destination_col < n",
+  "Both the ball and the destination exist in an empty space, and they will not be in the same position initially.",
+  "The maze contains **at least 2 empty spaces**."
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

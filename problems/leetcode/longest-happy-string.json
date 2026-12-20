@@ -1,0 +1,111 @@
+{
+ "id": 1405,
+ "slug": "longest-happy-string",
+ "title": "Longest Happy String",
+ "group": "leetcode",
+ "companies": [
+  "Wayfair",
+  "TikTok",
+  "Microsoft",
+  "Bloomberg",
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Medium",
+ "description": "A string `s` is called **happy** if it satisfies the following conditions:\n\n- `s` only contains the letters `'a'`, `'b'`, and `'c'`.\n- `s` does not contain any of `\"aaa\"`, `\"bbb\"`, or `\"ccc\"` as a substring.\n- `s` contains **at most** `a` occurrences of the letter `'a'`.\n- `s` contains **at most** `b` occurrences of the letter `'b'`.\n- `s` contains **at most** `c` occurrences of the letter `'c'`.\n\nGiven three integers `a`, `b`, and `c`, return *the **longest possible happy** string*. If there are multiple longest happy strings, return *any of them*. If there is no such string, return *the empty string*`\"\"`.\n\nA **substring** is a contiguous sequence of characters within a string.\n\n**Constraints:**\n\n- `0 <= a, b, c <= 100`\n- `a + b + c > 0`",
+ "examples": [
+  {
+   "input": "a = 1, b = 1, c = 7",
+   "output": "\"ccaccbcc\"",
+   "explanation": "\"ccbccacc\" would also be a correct answer."
+  },
+  {
+   "input": "a = 7, b = 1, c = 0",
+   "output": "\"aabaa\"",
+   "explanation": "It is the only correct answer in this case."
+  }
+ ],
+ "functionName": "longestDiverseString",
+ "params": [
+  {
+   "name": "a",
+   "type": "int"
+  },
+  {
+   "name": "b",
+   "type": "int"
+  },
+  {
+   "name": "c",
+   "type": "int"
+  }
+ ],
+ "returns": "str",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "a": "0",
+    "b": "0",
+    "c": "0"
+   },
+   "expected": "\"\""
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def longest_diverse_string(self, a: int, b: int, c: int) -> str:\n        h = []\n        if a > 0:\n            heappush(h, [-a, 'a'])\n        if b > 0:\n            heappush(h, [-b, 'b'])\n        if c > 0:\n            heappush(h, [-c, 'c'])\n\n        ans = []\n        while len(h) > 0:\n            cur = heappop(h)\n            if len(ans) >= 2 and ans[-1] == cur[1] and ans[-2] == cur[1]:\n                if len(h) == 0:\n                    break\n                nxt = heappop(h)\n                ans.append(nxt[1])\n                if -nxt[0] > 1:\n                    nxt[0] += 1\n                    heappush(h, nxt)\n                heappush(h, cur)\n            else:\n                ans.append(cur[1])\n                if -cur[0] > 1:\n                    cur[0] += 1\n                    heappush(h, cur)\n\n        return ''.join(ans)"
+  },
+  "python": {
+   "solution": "class Solution:\n    def longest_diverse_string(self, a: int, b: int, c: int) -> str:\n        h = []\n        if a > 0:\n            heappush(h, [-a, 'a'])\n        if b > 0:\n            heappush(h, [-b, 'b'])\n        if c > 0:\n            heappush(h, [-c, 'c'])\n\n        ans = []\n        while len(h) > 0:\n            cur = heappop(h)\n            if len(ans) >= 2 and ans[-1] == cur[1] and ans[-2] == cur[1]:\n                if len(h) == 0:\n                    break\n                nxt = heappop(h)\n                ans.append(nxt[1])\n                if -nxt[0] > 1:\n                    nxt[0] += 1\n                    heappush(h, nxt)\n                heappush(h, cur)\n            else:\n                ans.append(cur[1])\n                if -cur[0] > 1:\n                    cur[0] += 1\n                    heappush(h, cur)\n\n        return ''.join(ans)"
+  },
+  "java": {
+   "solution": "class Solution {\n    public String longestDiverseString(int a, int b, int c) {\n        Queue<int[]> pq = new PriorityQueue<>((x, y) -> y[1] - x[1]);\n        if (a > 0) {\n            pq.offer(new int[] {'a', a});\n        }\n        if (b > 0) {\n            pq.offer(new int[] {'b', b});\n        }\n        if (c > 0) {\n            pq.offer(new int[] {'c', c});\n        }\n\n        StringBuilder sb = new StringBuilder();\n        while (pq.size() > 0) {\n            int[] cur = pq.poll();\n            int n = sb.length();\n            if (n >= 2 && sb.codePointAt(n - 1) == cur[0] && sb.codePointAt(n - 2) == cur[0]) {\n                if (pq.size() == 0) {\n                    break;\n                }\n                int[] next = pq.poll();\n                sb.append((char) next[0]);\n                if (next[1] > 1) {\n                    next[1]--;\n                    pq.offer(next);\n                }\n                pq.offer(cur);\n            } else {\n                sb.append((char) cur[0]);\n                if (cur[1] > 1) {\n                    cur[1]--;\n                    pq.offer(cur);\n                }\n            }\n        }\n\n        return sb.toString();\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string longestDiverseString(int a, int b, int c) {\n        using pci = pair<char, int>;\n        auto cmp = [](pci x, pci y) { return x.second < y.second; };\n        priority_queue<pci, vector<pci>, decltype(cmp)> pq(cmp);\n\n        if (a > 0) pq.push({'a', a});\n        if (b > 0) pq.push({'b', b});\n        if (c > 0) pq.push({'c', c});\n\n        string ans;\n        while (!pq.empty()) {\n            pci cur = pq.top();\n            pq.pop();\n            int n = ans.size();\n            if (n >= 2 && ans[n - 1] == cur.first && ans[n - 2] == cur.first) {\n                if (pq.empty()) break;\n                pci nxt = pq.top();\n                pq.pop();\n                ans.push_back(nxt.first);\n                if (--nxt.second > 0) {\n                    pq.push(nxt);\n                }\n                pq.push(cur);\n            } else {\n                ans.push_back(cur.first);\n                if (--cur.second > 0) {\n                    pq.push(cur);\n                }\n            }\n        }\n\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "type pair struct {\n\tc   byte\n\tnum int\n}\n\ntype hp []pair\n\nfunc (a hp) Len() int           { return len(a) }\nfunc (a hp) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }\nfunc (a hp) Less(i, j int) bool { return a[i].num > a[j].num }\nfunc (a *hp) Push(x any)        { *a = append(*a, x.(pair)) }\nfunc (a *hp) Pop() any          { l := len(*a); t := (*a)[l-1]; *a = (*a)[:l-1]; return t }\n\nfunc longestDiverseString(a int, b int, c int) string {\n\tvar h hp\n\tif a > 0 {\n\t\theap.Push(&h, pair{'a', a})\n\t}\n\tif b > 0 {\n\t\theap.Push(&h, pair{'b', b})\n\t}\n\tif c > 0 {\n\t\theap.Push(&h, pair{'c', c})\n\t}\n\n\tvar ans []byte\n\tfor len(h) > 0 {\n\t\tcur := heap.Pop(&h).(pair)\n\t\tif len(ans) >= 2 && ans[len(ans)-1] == cur.c && ans[len(ans)-2] == cur.c {\n\t\t\tif len(h) == 0 {\n\t\t\t\tbreak\n\t\t\t}\n\t\t\tnext := heap.Pop(&h).(pair)\n\t\t\tans = append(ans, next.c)\n\t\t\tif next.num > 1 {\n\t\t\t\tnext.num--\n\t\t\t\theap.Push(&h, next)\n\t\t\t}\n\t\t\theap.Push(&h, cur)\n\t\t} else {\n\t\t\tans = append(ans, cur.c)\n\t\t\tif cur.num > 1 {\n\t\t\t\tcur.num--\n\t\t\t\theap.Push(&h, cur)\n\t\t\t}\n\t\t}\n\t}\n\n\treturn string(ans)\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Reverse;\nuse std::collections::BinaryHeap;\n\nimpl Solution {\n    pub fn longest_diverse_string(a: i32, b: i32, c: i32) -> String {\n        let mut heap: BinaryHeap<(i32, char)> = BinaryHeap::new();\n\n        if a > 0 {\n            heap.push((a, 'a'));\n        }\n        if b > 0 {\n            heap.push((b, 'b'));\n        }\n        if c > 0 {\n            heap.push((c, 'c'));\n        }\n\n        let mut ans: Vec<char> = Vec::new();\n\n        while let Some(Reverse((count, ch))) = heap.pop().map(|(count, ch)| Reverse((count, ch))) {\n            let n = ans.len();\n            if n >= 2 && ans[n - 1] == ch && ans[n - 2] == ch {\n                if heap.is_empty() {\n                    break;\n                }\n\n                let Reverse((next_count, next_ch)) = heap.pop().map(|(count, ch)| Reverse((count, ch))).unwrap();\n                ans.push(next_ch);\n                if next_count > 1 {\n                    heap.push((next_count - 1, next_ch));\n                }\n                heap.push((count, ch));\n            } else {\n                ans.push(ch);\n                if count > 1 {\n                    heap.push((count - 1, ch));\n                }\n            }\n        }\n\n        ans.into_iter().collect()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction longestDiverseString($a, $b, $c) {\n    $pq = [];\n\n    if ($a > 0) {\n        $pq[] = ['a', $a];\n    }\n    if ($b > 0) {\n        $pq[] = ['b', $b];\n    }\n    if ($c > 0) {\n        $pq[] = ['c', $c];\n    }\n\n    usort($pq, function ($x, $y) {\n        if ($x[1] === $y[1]) {\n            return 0;\n        }\n        return $x[1] < $y[1] ? 1 : -1;\n    });\n\n    $ans = [];\n\n    while (count($pq) > 0) {\n        $cur = array_shift($pq);\n        $n = count($ans);\n\n        if ($n >= 2 && $ans[$n - 1] === $cur[0] && $ans[$n - 2] === $cur[0]) {\n            if (count($pq) === 0) {\n                break;\n            }\n\n            $next = array_shift($pq);\n            $ans[] = $next[0];\n\n            if ($next[1] > 1) {\n                $next[1]--;\n                $pq[] = $next;\n                usort($pq, function ($x, $y) {\n                    if ($x[1] === $y[1]) {\n                        return 0;\n                    }\n                    return $x[1] < $y[1] ? 1 : -1;\n                });\n            }\n\n            $pq[] = $cur;\n            usort($pq, function ($x, $y) {\n                if ($x[1] === $y[1]) {\n                    return 0;\n                }\n                return $x[1] < $y[1] ? 1 : -1;\n            });\n        } else {\n            $ans[] = $cur[0];\n\n            if ($cur[1] > 1) {\n                $cur[1]--;\n                $pq[] = $cur;\n                usort($pq, function ($x, $y) {\n                    if ($x[1] === $y[1]) {\n                        return 0;\n                    }\n                    return $x[1] < $y[1] ? 1 : -1;\n                });\n            }\n        }\n    }\n\n    return implode('', $ans);\n}"
+  },
+  "ruby": {
+   "solution": "def longest_diverse_string(a, b, c)\n  h = []\n  h.push([-a, 'a']) if a > 0\n  h.push([-b, 'b']) if b > 0\n  h.push([-c, 'c']) if c > 0\n\n  ans = []\n  until h.empty?\n    h.sort_by! { |x| x[0] }\n    cur = h.shift\n\n    if ans.length >= 2 && ans[-1] == cur[1] && ans[-2] == cur[1]\n      break if h.empty?\n\n      h.sort_by! { |x| x[0] }\n      nxt = h.shift\n      ans << nxt[1]\n      if -nxt[0] > 1\n        nxt[0] += 1\n        h << nxt\n      end\n      h << cur\n    else\n      ans << cur[1]\n      if -cur[0] > 1\n        cur[0] += 1\n        h << cur\n      end\n    end\n  end\n\n  ans.join\nend"
+  },
+  "c": {
+   "solution": "char* longestDiverseString(int a, int b, int c) {\n    int total = a + b + c;\n    char* ans = (char*)malloc((size_t)total + 1);\n    if (!ans) {\n        return NULL;\n    }\n\n    int counts[3] = {a, b, c};\n    char chars[3] = {'a', 'b', 'c'};\n    int len = 0;\n\n    while (1) {\n        int best = -1;\n        for (int i = 0; i < 3; i++) {\n            if (counts[i] <= 0) {\n                continue;\n            }\n            if (len >= 2 && ans[len - 1] == chars[i] && ans[len - 2] == chars[i]) {\n                continue;\n            }\n            if (best == -1 || counts[i] > counts[best]) {\n                best = i;\n            }\n        }\n        if (best == -1) {\n            break;\n        }\n        ans[len++] = chars[best];\n        counts[best]--;\n    }\n\n    ans[len] = '\\0';\n    return ans;\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun longestDiverseString(a: Int, b: Int, c: Int): String {\n        val h = mutableListOf<Pair<Int, Char>>()\n        if (a > 0) h.add(Pair(-a, 'a'))\n        if (b > 0) h.add(Pair(-b, 'b'))\n        if (c > 0) h.add(Pair(-c, 'c'))\n\n        fun siftUp(start: Int) {\n            var i = start\n            while (i > 0) {\n                val parent = (i - 1) / 2\n                if (h[i].first < h[parent].first) {\n                    val tmp = h[i]; h[i] = h[parent]; h[parent] = tmp\n                    i = parent\n                } else break\n            }\n        }\n\n        fun siftDown(start: Int) {\n            val n = h.size\n            var i = start\n            while (true) {\n                val left = 2 * i + 1\n                val right = 2 * i + 2\n                var largest = i\n                if (left < n && h[left].first < h[largest].first) largest = left\n                if (right < n && h[right].first < h[largest].first) largest = right\n                if (largest != i) {\n                    val tmp = h[i]; h[i] = h[largest]; h[largest] = tmp\n                    i = largest\n                } else break\n            }\n        }\n\n        fun heappush(item: Pair<Int, Char>) {\n            h.add(item)\n            siftUp(h.size - 1)\n        }\n\n        fun heappop(): Pair<Int, Char> {\n            val top = h[0]\n            val last = h.size - 1\n            h[0] = h[last]\n            h.removeAt(last)\n            if (h.isNotEmpty()) siftDown(0)\n            return top\n        }\n\n        val ans = StringBuilder()\n        while (h.isNotEmpty()) {\n            val cur = heappop()\n            val len = ans.length\n            if (len >= 2 && ans[len - 1] == cur.second && ans[len - 2] == cur.second) {\n                if (h.isEmpty()) break\n                val nxt = heappop()\n                ans.append(nxt.second)\n                if (-nxt.first > 1) {\n                    heappush(Pair(nxt.first + 1, nxt.second))\n                }\n                heappush(cur)\n            } else {\n                ans.append(cur.second)\n                if (-cur.first > 1) {\n                    heappush(Pair(cur.first + 1, cur.second))\n                }\n            }\n        }\n\n        return ans.toString()\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func longestDiverseString(a: Int, b: Int, c: Int) -> String {\n        var heap: [(Int, Character)] = []\n        \n        func push(_ count: Int, _ ch: Character) {\n            if count <= 0 { return }\n            heap.append((-count, ch))\n            var i = heap.count - 1\n            while i > 0 {\n                let parent = (i - 1) / 2\n                if heap[i].0 < heap[parent].0 {\n                    heap.swapAt(i, parent)\n                    i = parent\n                } else {\n                    break\n                }\n            }\n        }\n        \n        func pop() -> (Int, Character) {\n            let top = heap[0]\n            let last = heap.count - 1\n            heap.swapAt(0, last)\n            heap.removeLast()\n            if !heap.isEmpty {\n                var i = 0\n                while true {\n                    var smallest = i\n                    let l = 2 * i + 1\n                    let r = 2 * i + 2\n                    if l < heap.count && heap[l].0 < heap[smallest].0 {\n                        smallest = l\n                    }\n                    if r < heap.count && heap[r].0 < heap[smallest].0 {\n                        smallest = r\n                    }\n                    if smallest != i {\n                        heap.swapAt(i, smallest)\n                        i = smallest\n                    } else {\n                        break\n                    }\n                }\n            }\n            return top\n        }\n        \n        push(a, \"a\")\n        push(b, \"b\")\n        push(c, \"c\")\n        \n        var ans: [Character] = []\n        \n        while !heap.isEmpty {\n            let cur = pop()\n            let n = ans.count\n            if n >= 2 && ans[n - 1] == cur.1 && ans[n - 2] == cur.1 {\n                if heap.isEmpty {\n                    break\n                }\n                let nxt = pop()\n                ans.append(nxt.1)\n                if -nxt.0 > 1 {\n                    push(-nxt.0 - 1, nxt.1)\n                }\n                push(-cur.0, cur.1)\n            } else {\n                ans.append(cur.1)\n                if -cur.0 > 1 {\n                    push(-cur.0 - 1, cur.1)\n                }\n            }\n        }\n        \n        return String(ans)\n    }\n}"
+  },
+  "typescript": {
+   "solution": "// LeetCode JS environment shim: binary heap with the datastructures-js API.\nfunction __cbHeap(cmp) {\n  const a = [];\n  const better = (x, y) => (cmp ? cmp(x, y) < 0 : x < y);\n  const swap = (i, j) => { const t = a[i]; a[i] = a[j]; a[j] = t; };\n  return {\n    enqueue(x) {\n      a.push(x);\n      let i = a.length - 1;\n      while (i > 0) {\n        const p = (i - 1) >> 1;\n        if (!better(a[i], a[p])) break;\n        swap(i, p);\n        i = p;\n      }\n      return x;\n    },\n    dequeue() {\n      if (!a.length) return null;\n      const top = a[0];\n      const last = a.pop();\n      if (a.length) {\n        a[0] = last;\n        let i = 0;\n        for (;;) {\n          const l = 2 * i + 1;\n          const r = l + 1;\n          let m = i;\n          if (l < a.length && better(a[l], a[m])) m = l;\n          if (r < a.length && better(a[r], a[m])) m = r;\n          if (m === i) break;\n          swap(i, m);\n          i = m;\n        }\n      }\n      return top;\n    },\n    front() { return a.length ? a[0] : null; },\n    size() { return a.length; },\n    isEmpty() { return a.length === 0; },\n    toArray() { return [...a].sort(cmp ?? ((x, y) => (x < y ? -1 : x > y ? 1 : 0))); },\n  };\n}\nfunction PriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MinPriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MaxPriorityQueue(cmp) {\n  return __cbHeap(cmp ? (x, y) => cmp(y, x) : (x, y) => (y < x ? -1 : y > x ? 1 : 0));\n}\n\nfunction longestDiverseString(a: number, b: number, c: number): string {\n    const pq = new PriorityQueue<number[]>((a, b) => b[1] - a[1]);\n\n    if (a > 0) pq.enqueue(['a'.charCodeAt(0), a]);\n    if (b > 0) pq.enqueue(['b'.charCodeAt(0), b]);\n    if (c > 0) pq.enqueue(['c'.charCodeAt(0), c]);\n\n    const sb: number[] = [];\n\n    while (!pq.isEmpty()) {\n        const cur = pq.dequeue();\n        const n = sb.length;\n\n        if (n >= 2 && sb[n - 1] === cur[0] && sb[n - 2] === cur[0]) {\n            if (pq.isEmpty()) break;\n\n            const next = pq.dequeue();\n            sb.push(next[0]);\n\n            if (next[1] > 1) {\n                next[1]--;\n                pq.enqueue(next);\n            }\n            pq.enqueue(cur);\n        } else {\n            sb.push(cur[0]);\n            if (cur[1] > 1) {\n                cur[1]--;\n                pq.enqueue(cur);\n            }\n        }\n    }\n\n    return String.fromCharCode(...sb);\n}"
+  },
+  "javascript": {
+   "solution": "// LeetCode JS environment shim: binary heap with the datastructures-js API.\nfunction __cbHeap(cmp) {\n  const a = [];\n  const better = (x, y) => (cmp ? cmp(x, y) < 0 : x < y);\n  const swap = (i, j) => { const t = a[i]; a[i] = a[j]; a[j] = t; };\n  return {\n    enqueue(x) {\n      a.push(x);\n      let i = a.length - 1;\n      while (i > 0) {\n        const p = (i - 1) >> 1;\n        if (!better(a[i], a[p])) break;\n        swap(i, p);\n        i = p;\n      }\n      return x;\n    },\n    dequeue() {\n      if (!a.length) return null;\n      const top = a[0];\n      const last = a.pop();\n      if (a.length) {\n        a[0] = last;\n        let i = 0;\n        for (;;) {\n          const l = 2 * i + 1;\n          const r = l + 1;\n          let m = i;\n          if (l < a.length && better(a[l], a[m])) m = l;\n          if (r < a.length && better(a[r], a[m])) m = r;\n          if (m === i) break;\n          swap(i, m);\n          i = m;\n        }\n      }\n      return top;\n    },\n    front() { return a.length ? a[0] : null; },\n    size() { return a.length; },\n    isEmpty() { return a.length === 0; },\n    toArray() { return [...a].sort(cmp ?? ((x, y) => (x < y ? -1 : x > y ? 1 : 0))); },\n  };\n}\nfunction PriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MinPriorityQueue(cmp) { return __cbHeap(cmp); }\nfunction MaxPriorityQueue(cmp) {\n  return __cbHeap(cmp ? (x, y) => cmp(y, x) : (x, y) => (y < x ? -1 : y > x ? 1 : 0));\n}\n\nfunction longestDiverseString(a, b, c) {\n    const pq = new PriorityQueue((a, b) => b[1] - a[1]);\n    if (a > 0)\n        pq.enqueue(['a'.charCodeAt(0), a]);\n    if (b > 0)\n        pq.enqueue(['b'.charCodeAt(0), b]);\n    if (c > 0)\n        pq.enqueue(['c'.charCodeAt(0), c]);\n    const sb = [];\n    while (!pq.isEmpty()) {\n        const cur = pq.dequeue();\n        const n = sb.length;\n        if (n >= 2 && sb[n - 1] === cur[0] && sb[n - 2] === cur[0]) {\n            if (pq.isEmpty())\n                break;\n            const next = pq.dequeue();\n            sb.push(next[0]);\n            if (next[1] > 1) {\n                next[1]--;\n                pq.enqueue(next);\n            }\n            pq.enqueue(cur);\n        }\n        else {\n            sb.push(cur[0]);\n            if (cur[1] > 1) {\n                cur[1]--;\n                pq.enqueue(cur);\n            }\n        }\n    }\n    return String.fromCharCode(...sb);\n}"
+  }
+ },
+ "tags": [
+  "Greedy",
+  "String",
+  "Heap (Priority Queue)"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/longest-happy-string",
+ "premium": false,
+ "constraints": [
+  "0 <= a, b, c <= 100",
+  "a + b + c > 0"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

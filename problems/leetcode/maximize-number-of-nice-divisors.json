@@ -1,0 +1,91 @@
+{
+ "id": 1808,
+ "slug": "maximize-number-of-nice-divisors",
+ "title": "Maximize Number of Nice Divisors",
+ "group": "leetcode",
+ "companies": [
+  "Microsoft"
+ ],
+ "difficulty": "Hard",
+ "description": "You are given a positive integer `primeFactors`. You are asked to construct a positive integer `n` that satisfies the following conditions:\n\n- The number of prime factors of `n` (not necessarily distinct) is **at most** `primeFactors`.\n- The number of nice divisors of `n` is maximized. Note that a divisor of `n` is **nice** if it is divisible by every prime factor of `n`. For example, if `n = 12`, then its prime factors are `[2,2,3]`, then `6` and `12` are nice divisors, while `3` and `4` are not.\n\nReturn *the number of nice divisors of* `n`. Since that number can be too large, return it **modulo** `10^9 + 7`.\n\nNote that a prime number is a natural number greater than `1` that is not a product of two smaller natural numbers. The prime factors of a number `n` is a list of prime numbers such that their product equals `n`.\n\n**Constraints:**\n\n- `1 <= primeFactors <= 10^9`",
+ "examples": [
+  {
+   "input": "primeFactors = 5",
+   "output": "6",
+   "explanation": "200 is a valid value of n. It has 5 prime factors: [2,2,2,5,5], and it has 6 nice divisors: [10,20,40,50,100,200]. There is not other value of n that has at most 5 prime factors and more nice divisors."
+  },
+  {
+   "input": "primeFactors = 8",
+   "output": "18"
+  }
+ ],
+ "functionName": "maxNiceDivisors",
+ "params": [
+  {
+   "name": "primeFactors",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "primeFactors": "1"
+   },
+   "expected": "1"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def max_nice_divisors(self, primeFactors: int) -> int:\n        mod = 10**9 + 7\n        if primeFactors < 4:\n            return primeFactors\n        if primeFactors % 3 == 0:\n            return pow(3, primeFactors // 3, mod) % mod\n        if primeFactors % 3 == 1:\n            return 4 * pow(3, primeFactors // 3 - 1, mod) % mod\n        return 2 * pow(3, primeFactors // 3, mod) % mod"
+  },
+  "python": {
+   "solution": "class Solution:\n    def max_nice_divisors(self, primeFactors: int) -> int:\n        mod = 10**9 + 7\n        if primeFactors < 4:\n            return primeFactors\n        if primeFactors % 3 == 0:\n            return pow(3, primeFactors // 3, mod) % mod\n        if primeFactors % 3 == 1:\n            return 4 * pow(3, primeFactors // 3 - 1, mod) % mod\n        return 2 * pow(3, primeFactors // 3, mod) % mod"
+  },
+  "java": {
+   "solution": "class Solution {\n    private final int mod = (int) 1e9 + 7;\n\n    public int maxNiceDivisors(int primeFactors) {\n        if (primeFactors < 4) {\n            return primeFactors;\n        }\n        if (primeFactors % 3 == 0) {\n            return qpow(3, primeFactors / 3);\n        }\n        if (primeFactors % 3 == 1) {\n            return (int) (4L * qpow(3, primeFactors / 3 - 1) % mod);\n        }\n        return 2 * qpow(3, primeFactors / 3) % mod;\n    }\n\n    private int qpow(long a, long n) {\n        long ans = 1;\n        for (; n > 0; n >>= 1) {\n            if ((n & 1) == 1) {\n                ans = ans * a % mod;\n            }\n            a = a * a % mod;\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxNiceDivisors(int primeFactors) {\n        if (primeFactors < 4) {\n            return primeFactors;\n        }\n        const int mod = 1e9 + 7;\n        auto qpow = [&](long long a, long long n) {\n            long long ans = 1;\n            for (; n; n >>= 1) {\n                if (n & 1) {\n                    ans = ans * a % mod;\n                }\n                a = a * a % mod;\n            }\n            return (int) ans;\n        };\n        if (primeFactors % 3 == 0) {\n            return qpow(3, primeFactors / 3);\n        }\n        if (primeFactors % 3 == 1) {\n            return qpow(3, primeFactors / 3 - 1) * 4L % mod;\n        }\n        return qpow(3, primeFactors / 3) * 2 % mod;\n    }\n};"
+  },
+  "go": {
+   "solution": "func maxNiceDivisors(primeFactors int) int {\n\tif primeFactors < 4 {\n\t\treturn primeFactors\n\t}\n\tconst mod = 1e9 + 7\n\tqpow := func(a, n int) int {\n\t\tans := 1\n\t\tfor ; n > 0; n >>= 1 {\n\t\t\tif n&1 == 1 {\n\t\t\t\tans = ans * a % mod\n\t\t\t}\n\t\t\ta = a * a % mod\n\t\t}\n\t\treturn ans\n\t}\n\tif primeFactors%3 == 0 {\n\t\treturn qpow(3, primeFactors/3)\n\t}\n\tif primeFactors%3 == 1 {\n\t\treturn qpow(3, primeFactors/3-1) * 4 % mod\n\t}\n\treturn qpow(3, primeFactors/3) * 2 % mod\n}"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number} primeFactors\n * @return {number}\n */\nvar maxNiceDivisors = function (primeFactors) {\n    if (primeFactors < 4) {\n        return primeFactors;\n    }\n    const mod = 1e9 + 7;\n    const qpow = (a, n) => {\n        let ans = 1;\n        for (; n; n >>= 1) {\n            if (n & 1) {\n                ans = Number((BigInt(ans) * BigInt(a)) % BigInt(mod));\n            }\n            a = Number((BigInt(a) * BigInt(a)) % BigInt(mod));\n        }\n        return ans;\n    };\n    const k = Math.floor(primeFactors / 3);\n    if (primeFactors % 3 === 0) {\n        return qpow(3, k);\n    }\n    if (primeFactors % 3 === 1) {\n        return (4 * qpow(3, k - 1)) % mod;\n    }\n    return (2 * qpow(3, k)) % mod;\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    const MOD: i64 = 1_000_000_007;\n\n    pub fn max_nice_divisors(primeFactors: i32) -> i32 {\n        let primeFactors = primeFactors as i64;\n        if primeFactors < 4 {\n            return primeFactors as i32;\n        }\n        if primeFactors % 3 == 0 {\n            return Self::qpow(3, primeFactors / 3);\n        }\n        if primeFactors % 3 == 1 {\n            return (4_i64 * Self::qpow(3, primeFactors / 3 - 1) as i64 % Self::MOD) as i32;\n        }\n        (2_i64 * Self::qpow(3, primeFactors / 3) as i64 % Self::MOD) as i32\n    }\n\n    fn qpow(mut a: i64, mut n: i64) -> i32 {\n        let mut ans: i64 = 1;\n        while n > 0 {\n            if (n & 1) == 1 {\n                ans = ans * a % Self::MOD;\n            }\n            a = a * a % Self::MOD;\n            n >>= 1;\n        }\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maxNiceDivisors($primeFactors) {\n    $mod = 1000000007;\n\n    if ($primeFactors < 4) {\n        return $primeFactors;\n    }\n\n    if ($primeFactors % 3 == 0) {\n        return qpow(3, intdiv($primeFactors, 3), $mod);\n    }\n\n    if ($primeFactors % 3 == 1) {\n        return (int)(4 * qpow(3, intdiv($primeFactors, 3) - 1, $mod) % $mod);\n    }\n\n    return (int)(2 * qpow(3, intdiv($primeFactors, 3), $mod) % $mod);\n}\n\nfunction qpow($a, $n, $mod) {\n    $ans = 1;\n    $a = $a % $mod;\n\n    while ($n > 0) {\n        if (($n & 1) == 1) {\n            $ans = (int)($ans * $a % $mod);\n        }\n        $a = (int)($a * $a % $mod);\n        $n >>= 1;\n    }\n\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def max_nice_divisors(primeFactors)\n  mod = 1_000_000_007\n\n  return primeFactors if primeFactors < 4\n\n  if primeFactors % 3 == 0\n    return qpow(3, primeFactors / 3, mod)\n  end\n\n  if primeFactors % 3 == 1\n    return (4 * qpow(3, primeFactors / 3 - 1, mod)) % mod\n  end\n\n  (2 * qpow(3, primeFactors / 3, mod)) % mod\nend\n\ndef qpow(a, n, mod)\n  ans = 1\n  a %= mod\n\n  while n > 0\n    ans = ans * a % mod if (n & 1) == 1\n    a = a * a % mod\n    n >>= 1\n  end\n\n  ans\nend"
+  },
+  "c": {
+   "solution": "static long long modPow(long long base, long long exp, long long mod) {\n    long long res = 1;\n    base %= mod;\n    while (exp > 0) {\n        if (exp & 1LL) {\n            res = (res * base) % mod;\n        }\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}\n\nint maxNiceDivisors(int primeFactors) {\n    const long long mod = 1000000007LL;\n    if (primeFactors < 4) {\n        return primeFactors;\n    }\n    long long q = (long long)primeFactors / 3;\n    int r = primeFactors % 3;\n    if (r == 0) {\n        return (int)modPow(3, q, mod);\n    }\n    if (r == 1) {\n        return (int)((4LL * modPow(3, q - 1, mod)) % mod);\n    }\n    return (int)((2LL * modPow(3, q, mod)) % mod);\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    private val mod = 1000000007\n\n    fun maxNiceDivisors(primeFactors: Int): Int {\n        if (primeFactors < 4) {\n            return primeFactors\n        }\n        if (primeFactors % 3 == 0) {\n            return qpow(3L, primeFactors / 3).toInt()\n        }\n        if (primeFactors % 3 == 1) {\n            return (4L * qpow(3L, primeFactors / 3 - 1) % mod).toInt()\n        }\n        return (2L * qpow(3L, primeFactors / 3) % mod).toInt()\n    }\n\n    private fun qpow(a: Long, n: Int): Long {\n        var ans = 1L\n        var base = a % mod\n        var exp = n\n        while (exp > 0) {\n            if (exp and 1 == 1) {\n                ans = ans * base % mod\n            }\n            base = base * base % mod\n            exp = exp shr 1\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "class Solution {\n    func maxNiceDivisors(primeFactors: Int) -> Int {\n        let mod = 1_000_000_007\n        if primeFactors < 4 {\n            return primeFactors\n        }\n        if primeFactors % 3 == 0 {\n            return qpow(3, primeFactors / 3, mod)\n        }\n        if primeFactors % 3 == 1 {\n            return 4 * qpow(3, primeFactors / 3 - 1, mod) % mod\n        }\n        return 2 * qpow(3, primeFactors / 3, mod) % mod\n    }\n\n    private func qpow(_ a: Int, _ n: Int, _ mod: Int) -> Int {\n        var ans = 1\n        var base = a % mod\n        var e = n\n        while e > 0 {\n            if e & 1 == 1 {\n                ans = ans * base % mod\n            }\n            base = base * base % mod\n            e >>= 1\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Recursion",
+  "Math",
+  "Number Theory"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/maximize-number-of-nice-divisors",
+ "premium": false,
+ "constraints": [
+  "1 <= primeFactors <= 10^9"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}

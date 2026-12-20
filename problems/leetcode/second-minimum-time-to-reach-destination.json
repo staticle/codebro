@@ -1,0 +1,127 @@
+{
+ "id": 2045,
+ "slug": "second-minimum-time-to-reach-destination",
+ "title": "Second Minimum Time to Reach Destination",
+ "group": "leetcode",
+ "companies": [
+  "Google",
+  "Amazon"
+ ],
+ "difficulty": "Hard",
+ "description": "A city is represented as a **bi-directional connected** graph with `n` vertices where each vertex is labeled from `1` to `n` (** inclusive**). The edges in the graph are represented as a 2D integer array `edges`, where each `edges[i] = [u_i, v_i]` denotes a bi-directional edge between vertex `u_i` and vertex `v_i`. Every vertex pair is connected by ** at most one** edge, and no vertex has an edge to itself. The time taken to traverse any edge is `time` minutes.\n\nEach vertex has a traffic signal which changes its color from **green** to ** red** and vice versa every `change` minutes. All signals change ** at the same time**. You can enter a vertex at ** any time**, but can leave a vertex ** only when the signal is green**. You ** cannot wait**at a vertex if the signal is ** green**.\n\nThe **second minimum value** is defined as the smallest value** strictly larger**than the minimum value.\n\n- For example the second minimum value of `[2, 3, 4]` is `3`, and the second minimum value of `[2, 2, 4]` is `4`.\n\nGiven `n`, `edges`, `time`, and `change`, return *the **second minimum time** it will take to go from vertex*`1`*to vertex*`n`.\n\n**Notes:**\n\n- You can go through any vertex **any** number of times, ** including** `1` and `n`.\n- You can assume that when the journey **starts**, all signals have just turned ** green**.\n\n![](https://assets.leetcode.com/uploads/2021/09/29/e1.png) ![](https://assets.leetcode.com/uploads/2021/09/29/e2.png) ![](https://assets.leetcode.com/uploads/2021/09/29/eg2.png)\n\n**Constraints:**\n\n- `2 <= n <= 10^4`\n- `n - 1 <= edges.length <= min(2 * 10^4, n * (n - 1) / 2)`\n- `edges[i].length == 2`\n- `1 <= u_i, v_i <= n`\n- `u_i != v_i`\n- There are no duplicate edges.\n- Each vertex can be reached directly or indirectly from every other vertex.\n- `1 <= time, change <= 10^3`",
+ "examples": [
+  {
+   "input": "n = 5, edges = [[1,2],[1,3],[1,4],[3,4],[4,5]], time = 3, change = 5",
+   "output": "13",
+   "explanation": "The figure on the left shows the given graph. The blue path in the figure on the right is the minimum time path. The time taken is: - Start at 1, time elapsed=0 - 1 -> 4: 3 minutes, time elapsed=3 - 4 -> 5: 3 minutes, time elapsed=6 Hence the minimum time needed is 6 minutes.  The red path shows the path to get the second minimum time. - Start at 1, time elapsed=0 - 1 -> 3: 3 minutes, time elapsed=3 - 3 -> 4: 3 minutes, time elapsed=6 - Wait at 4 for 4 minutes, time elapsed=10 - 4 -> 5: 3 minutes, time elapsed=13 Hence the second minimum time is 13 minutes."
+  },
+  {
+   "input": "n = 2, edges = [[1,2]], time = 3, change = 2",
+   "output": "11",
+   "explanation": "The minimum time path is 1 -> 2 with time = 3 minutes. The second minimum time path is 1 -> 2 -> 1 -> 2 with time = 11 minutes."
+  }
+ ],
+ "functionName": "secondMinimum",
+ "params": [
+  {
+   "name": "n",
+   "type": "int"
+  },
+  {
+   "name": "edges",
+   "type": "List[List[int]]"
+  },
+  {
+   "name": "time",
+   "type": "int"
+  },
+  {
+   "name": "change",
+   "type": "int"
+  }
+ ],
+ "returns": "int",
+ "testCases": [
+  {
+   "id": "case-1",
+   "args": {
+    "n": "5",
+    "edges": "[[1,2],[1,3],[1,4],[3,4],[4,5]]",
+    "time": "3",
+    "change": "5"
+   },
+   "expected": "13"
+  },
+  {
+   "id": "case-2",
+   "args": {
+    "n": "2",
+    "edges": "[[1,2]]",
+    "time": "3",
+    "change": "2"
+   },
+   "expected": "11"
+  }
+ ],
+ "languages": {
+  "python3": {
+   "solution": "class Solution:\n    def second_minimum(\n        self, n: int, edges: list[list[int]], time: int, change: int\n    ) -> int:\n        g = defaultdict(set)\n        for u, v in edges:\n            g[u].add(v)\n            g[v].add(u)\n        q = deque([(1, 0)])\n        dist = [[inf] * 2 for _ in range(n + 1)]\n        dist[1][1] = 0\n        while q:\n            u, d = q.popleft()\n            for v in g[u]:\n                if d + 1 < dist[v][0]:\n                    dist[v][0] = d + 1\n                    q.append((v, d + 1))\n                elif dist[v][0] < d + 1 < dist[v][1]:\n                    dist[v][1] = d + 1\n                    if v == n:\n                        break\n                    q.append((v, d + 1))\n        ans = 0\n        for i in range(dist[n][1]):\n            ans += time\n            if i < dist[n][1] - 1 and (ans // change) % 2 == 1:\n                ans = (ans + change) // change * change\n        return ans"
+  },
+  "python": {
+   "solution": "class Solution:\n    def second_minimum(\n        self, n: int, edges: list[list[int]], time: int, change: int\n    ) -> int:\n        g = defaultdict(set)\n        for u, v in edges:\n            g[u].add(v)\n            g[v].add(u)\n        q = deque([(1, 0)])\n        dist = [[inf] * 2 for _ in range(n + 1)]\n        dist[1][1] = 0\n        while q:\n            u, d = q.popleft()\n            for v in g[u]:\n                if d + 1 < dist[v][0]:\n                    dist[v][0] = d + 1\n                    q.append((v, d + 1))\n                elif dist[v][0] < d + 1 < dist[v][1]:\n                    dist[v][1] = d + 1\n                    if v == n:\n                        break\n                    q.append((v, d + 1))\n        ans = 0\n        for i in range(dist[n][1]):\n            ans += time\n            if i < dist[n][1] - 1 and (ans // change) % 2 == 1:\n                ans = (ans + change) // change * change\n        return ans"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int secondMinimum(int n, int[][] edges, int time, int change) {\n        List<Integer>[] g = new List[n + 1];\n        Arrays.setAll(g, k -> new ArrayList<>());\n        for (int[] e : edges) {\n            int u = e[0], v = e[1];\n            g[u].add(v);\n            g[v].add(u);\n        }\n        Deque<int[]> q = new LinkedList<>();\n        q.offerLast(new int[] {1, 0});\n        int[][] dist = new int[n + 1][2];\n        for (int i = 0; i < n + 1; ++i) {\n            Arrays.fill(dist[i], Integer.MAX_VALUE);\n        }\n        dist[1][1] = 0;\n        while (!q.isEmpty()) {\n            int[] e = q.pollFirst();\n            int u = e[0], d = e[1];\n            for (int v : g[u]) {\n                if (d + 1 < dist[v][0]) {\n                    dist[v][0] = d + 1;\n                    q.offerLast(new int[] {v, d + 1});\n                } else if (dist[v][0] < d + 1 && d + 1 < dist[v][1]) {\n                    dist[v][1] = d + 1;\n                    if (v == n) {\n                        break;\n                    }\n                    q.offerLast(new int[] {v, d + 1});\n                }\n            }\n        }\n        int ans = 0;\n        for (int i = 0; i < dist[n][1]; ++i) {\n            ans += time;\n            if (i < dist[n][1] - 1 && (ans / change) % 2 == 1) {\n                ans = (ans + change) / change * change;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "rust": {
+   "solution": "use std::collections::VecDeque;\n\nimpl Solution {\n    pub fn second_minimum(n: i32, edges: Vec<Vec<i32>>, time: i32, change: i32) -> i32 {\n        let n = n as usize;\n        let mut g = vec![Vec::<usize>::new(); n + 1];\n\n        for e in edges {\n            let u = e[0] as usize;\n            let v = e[1] as usize;\n            g[u].push(v);\n            g[v].push(u);\n        }\n\n        let inf = i32::MAX;\n        let mut dist = vec![[inf, inf]; n + 1];\n        let mut q = VecDeque::new();\n\n        dist[1][1] = 0;\n        q.push_back((1usize, 0i32));\n\n        while let Some((u, d)) = q.pop_front() {\n            for &v in &g[u] {\n                let nd = d + 1;\n                if nd < dist[v][0] {\n                    dist[v][0] = nd;\n                    q.push_back((v, nd));\n                } else if dist[v][0] < nd && nd < dist[v][1] {\n                    dist[v][1] = nd;\n                    if v == n {\n                        break;\n                    }\n                    q.push_back((v, nd));\n                }\n            }\n        }\n\n        let steps = dist[n][1];\n        let mut ans: i64 = 0;\n        let change = change as i64;\n        let time = time as i64;\n\n        for i in 0..steps {\n            ans += time;\n            if i < steps - 1 && (ans / change) % 2 == 1 {\n                ans = (ans + change) / change * change;\n            }\n        }\n\n        ans as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction secondMinimum($n, $edges, $time, $change) {\n    $g = array_fill(0, $n + 1, []);\n    foreach ($edges as $e) {\n        $u = $e[0];\n        $v = $e[1];\n        $g[$u][] = $v;\n        $g[$v][] = $u;\n    }\n\n    $q = [[1, 0]];\n    $head = 0;\n    $inf = PHP_INT_MAX;\n    $dist = [];\n    for ($i = 0; $i <= $n; ++$i) {\n        $dist[$i] = [$inf, $inf];\n    }\n    $dist[1][1] = 0;\n\n    while ($head < count($q)) {\n        $e = $q[$head++];\n        $u = $e[0];\n        $d = $e[1];\n        foreach ($g[$u] as $v) {\n            $nd = $d + 1;\n            if ($nd < $dist[$v][0]) {\n                $dist[$v][0] = $nd;\n                $q[] = [$v, $nd];\n            } elseif ($dist[$v][0] < $nd && $nd < $dist[$v][1]) {\n                $dist[$v][1] = $nd;\n                if ($v == $n) {\n                    break 2;\n                }\n                $q[] = [$v, $nd];\n            }\n        }\n    }\n\n    $ans = 0;\n    for ($i = 0; $i < $dist[$n][1]; ++$i) {\n        $ans += $time;\n        if ($i < $dist[$n][1] - 1 && intdiv($ans, $change) % 2 == 1) {\n            $ans = intdiv($ans + $change, $change) * $change;\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def second_minimum(n, edges, time, change)\n  g = Array.new(n + 1) { [] }\n  edges.each do |e|\n    u = e[0]\n    v = e[1]\n    g[u] << v\n    g[v] << u\n  end\n\n  q = [[1, 0]]\n  head = 0\n  inf = Float::INFINITY\n  dist = Array.new(n + 1) { [inf, inf] }\n  dist[1][1] = 0\n\n  while head < q.length\n    u, d = q[head]\n    head += 1\n    g[u].each do |v|\n      nd = d + 1\n      if nd < dist[v][0]\n        dist[v][0] = nd\n        q << [v, nd]\n      elsif dist[v][0] < nd && nd < dist[v][1]\n        dist[v][1] = nd\n        break if v == n\n        q << [v, nd]\n      end\n    end\n  end\n\n  ans = 0\n  steps = dist[n][1]\n  steps.times do |i|\n    ans += time\n    if i < steps - 1 && ((ans / change) % 2) == 1\n      ans = ((ans + change) / change) * change\n    end\n  end\n  ans\nend"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int secondMinimum(int n, vector<vector<int>> edges, int time, int change) {\n        vector<vector<int>> g(n + 1);\n        for (size_t i = 0; i < edges.size(); ++i) {\n            int u = edges[i][0], v = edges[i][1];\n            g[u].push_back(v);\n            g[v].push_back(u);\n        }\n        const int INF = 1000000000;\n        vector<vector<int>> dist(n + 1, vector<int>(2, INF));\n        dist[1][1] = 0;\n        vector<pair<int, int>> q;\n        q.reserve(edges.size() * 4 + 16);\n        q.push_back(make_pair(1, 0));\n        size_t head = 0;\n        while (head < q.size()) {\n            int u = q[head].first;\n            int d = q[head].second;\n            ++head;\n            for (size_t j = 0; j < g[u].size(); ++j) {\n                int v = g[u][j];\n                if (d + 1 < dist[v][0]) {\n                    dist[v][0] = d + 1;\n                    q.push_back(make_pair(v, d + 1));\n                } else if (dist[v][0] < d + 1 && d + 1 < dist[v][1]) {\n                    dist[v][1] = d + 1;\n                    if (v == n) {\n                        break;\n                    }\n                    q.push_back(make_pair(v, d + 1));\n                }\n            }\n        }\n        long long ans = 0;\n        int k = dist[n][1];\n        for (int i = 0; i < k; ++i) {\n            ans += time;\n            if (i < k - 1 && (ans / change) % 2 == 1) {\n                ans = (ans + change) / change * change;\n            }\n        }\n        return (int)ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func secondMinimum(n int, edges [][]int, time int, change int) int {\n\tg := make([][]int, n+1)\n\tfor _, e := range edges {\n\t\tu, v := e[0], e[1]\n\t\tg[u] = append(g[u], v)\n\t\tg[v] = append(g[v], u)\n\t}\n\ttype item struct {\n\t\tu int\n\t\td int\n\t}\n\tq := []item{{1, 0}}\n\tconst inf = 1 << 30\n\tdist := make([][2]int, n+1)\n\tfor i := 0; i <= n; i++ {\n\t\tdist[i][0] = inf\n\t\tdist[i][1] = inf\n\t}\n\tdist[1][1] = 0\n\thead := 0\n\tfor head < len(q) {\n\t\tcur := q[head]\n\t\thead++\n\t\tu, d := cur.u, cur.d\n\t\tfor _, v := range g[u] {\n\t\t\tif d+1 < dist[v][0] {\n\t\t\t\tdist[v][0] = d + 1\n\t\t\t\tq = append(q, item{v, d + 1})\n\t\t\t} else if dist[v][0] < d+1 && d+1 < dist[v][1] {\n\t\t\t\tdist[v][1] = d + 1\n\t\t\t\tif v == n {\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t\tq = append(q, item{v, d + 1})\n\t\t\t}\n\t\t}\n\t}\n\tans := 0\n\tfor i := 0; i < dist[n][1]; i++ {\n\t\tans += time\n\t\tif i < dist[n][1]-1 && (ans/change)%2 == 1 {\n\t\t\tans = (ans + change) / change * change\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "c": {
+   "solution": "int secondMinimum(int n, int** edges, int edgesSize, int* edgesColSize, int time, int change) {\n    (void)edgesColSize;\n    int* head = (int*)malloc((size_t)(n + 1) * sizeof(int));\n    int maxEdges = edgesSize * 2;\n    int* to = (int*)malloc((size_t)(maxEdges + 1) * sizeof(int));\n    int* nxt = (int*)malloc((size_t)(maxEdges + 1) * sizeof(int));\n    for (int i = 0; i <= n; ++i) {\n        head[i] = -1;\n    }\n\n    int edgeCnt = 0;\n    for (int i = 0; i < edgesSize; ++i) {\n        int u = edges[i][0];\n        int v = edges[i][1];\n        to[edgeCnt] = v;\n        nxt[edgeCnt] = head[u];\n        head[u] = edgeCnt++;\n\n        to[edgeCnt] = u;\n        nxt[edgeCnt] = head[v];\n        head[v] = edgeCnt++;\n    }\n\n    const int INF = 0x3f3f3f3f;\n    int* dist0 = (int*)malloc((size_t)(n + 1) * sizeof(int));\n    int* dist1 = (int*)malloc((size_t)(n + 1) * sizeof(int));\n    for (int i = 0; i <= n; ++i) {\n        dist0[i] = INF;\n        dist1[i] = INF;\n    }\n    dist1[1] = 0;\n\n    int qCap = (n + 1) * 2 + 4;\n    int* qNode = (int*)malloc((size_t)qCap * sizeof(int));\n    int* qDist = (int*)malloc((size_t)qCap * sizeof(int));\n    int qHead = 0;\n    int qTail = 0;\n    qNode[qTail] = 1;\n    qDist[qTail] = 0;\n    qTail++;\n\n    while (qHead < qTail) {\n        int u = qNode[qHead];\n        int d = qDist[qHead];\n        qHead++;\n\n        for (int e = head[u]; e != -1; e = nxt[e]) {\n            int v = to[e];\n            int nd = d + 1;\n            if (nd < dist0[v]) {\n                dist0[v] = nd;\n                qNode[qTail] = v;\n                qDist[qTail] = nd;\n                qTail++;\n            } else if (dist0[v] < nd && nd < dist1[v]) {\n                dist1[v] = nd;\n                if (v == n) {\n                    qHead = qTail;\n                    break;\n                }\n                qNode[qTail] = v;\n                qDist[qTail] = nd;\n                qTail++;\n            }\n        }\n    }\n\n    long long ans = 0;\n    long long tLL = (long long)time;\n    long long cLL = (long long)change;\n    int steps = dist1[n];\n    for (int i = 0; i < steps; ++i) {\n        ans += tLL;\n        if (i < steps - 1 && (ans / cLL) % 2 == 1) {\n            ans = ((ans + cLL) / cLL) * cLL;\n        }\n    }\n\n    free(head);\n    free(to);\n    free(nxt);\n    free(dist0);\n    free(dist1);\n    free(qNode);\n    free(qDist);\n\n    return (int)ans;\n}"
+  },
+  "javascript": {
+   "solution": "var secondMinimum = function(n, edges, time, change) {\n    const g = Array.from({ length: n + 1 }, () => []);\n    for (const [u, v] of edges) {\n        g[u].push(v);\n        g[v].push(u);\n    }\n\n    const q = [[1, 0]];\n    let head = 0;\n    const dist = Array.from({ length: n + 1 }, () => [Infinity, Infinity]);\n    dist[1][1] = 0;\n\n    while (head < q.length) {\n        const [u, d] = q[head++];\n        const nd = d + 1;\n        for (const v of g[u]) {\n            if (nd < dist[v][0]) {\n                dist[v][0] = nd;\n                q.push([v, nd]);\n            } else if (dist[v][0] < nd && nd < dist[v][1]) {\n                dist[v][1] = nd;\n                if (v === n) {\n                    break;\n                }\n                q.push([v, nd]);\n            }\n        }\n    }\n\n    let ans = 0;\n    const steps = dist[n][1];\n    for (let i = 0; i < steps; i++) {\n        ans += time;\n        if (i < steps - 1 && Math.floor(ans / change) % 2 === 1) {\n            ans = Math.floor((ans + change) / change) * change;\n        }\n    }\n\n    return ans;\n};"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun secondMinimum(n: Int, edges: List<List<Int>>, time: Int, change: Int): Int {\n        val g = Array(n + 1) { mutableListOf<Int>() }\n        for (e in edges) {\n            val u = e[0]\n            val v = e[1]\n            g[u].add(v)\n            g[v].add(u)\n        }\n        val q = ArrayDeque<IntArray>()\n        q.addLast(intArrayOf(1, 0))\n        val dist = Array(n + 1) { IntArray(2) { Int.MAX_VALUE } }\n        dist[1][1] = 0\n        while (q.isNotEmpty()) {\n            val e = q.removeFirst()\n            val u = e[0]\n            val d = e[1]\n            for (v in g[u]) {\n                if (d + 1 < dist[v][0]) {\n                    dist[v][0] = d + 1\n                    q.addLast(intArrayOf(v, d + 1))\n                } else if (dist[v][0] < d + 1 && d + 1 < dist[v][1]) {\n                    dist[v][1] = d + 1\n                    if (v == n) {\n                        break\n                    }\n                    q.addLast(intArrayOf(v, d + 1))\n                }\n            }\n        }\n        var ans = 0\n        for (i in 0 until dist[n][1]) {\n            ans += time\n            if (i < dist[n][1] - 1 && (ans / change) % 2 == 1) {\n                ans = (ans + change) / change * change\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "swift": {
+   "solution": "\nclass Solution {\n    func secondMinimum(n: Int, edges: [[Int]], time: Int, change: Int) -> Int {\n        var g = [[Int]](repeating: [], count: n + 1)\n        for e in edges {\n            g[e[0]].append(e[1])\n            g[e[1]].append(e[0])\n        }\n        var q = [(1, 0)]\n        var head = 0\n        let inf = Int.max\n        var dist = Array(repeating: [inf, inf], count: n + 1)\n        dist[1][1] = 0\n        while head < q.count {\n            let (u, d) = q[head]\n            head += 1\n            for v in g[u] {\n                if d + 1 < dist[v][0] {\n                    dist[v][0] = d + 1\n                    q.append((v, d + 1))\n                } else if dist[v][0] < d + 1 && d + 1 < dist[v][1] {\n                    dist[v][1] = d + 1\n                    if v == n {\n                        break\n                    }\n                    q.append((v, d + 1))\n                }\n            }\n        }\n        var ans = 0\n        for i in 0..<dist[n][1] {\n            ans += time\n            if i < dist[n][1] - 1 && (ans / change) % 2 == 1 {\n                ans = (ans + change) / change * change\n            }\n        }\n        return ans\n    }\n}"
+  }
+ },
+ "tags": [
+  "Breadth-First Search",
+  "Graph",
+  "k-Shortest Paths",
+  "Shortest Path",
+  "Dijkstra"
+ ],
+ "category": "Algorithms",
+ "url": "https://leetcode.com/problems/second-minimum-time-to-reach-destination",
+ "premium": false,
+ "constraints": [
+  "2 <= n <= 10^4",
+  "n - 1 <= edges.length <= min(2 * 10^4, n * (n - 1) / 2)",
+  "edges[i].length == 2",
+  "1 <= u_i, v_i <= n",
+  "u_i != v_i",
+  "There are no duplicate edges.",
+  "Each vertex can be reached directly or indirectly from every other vertex.",
+  "1 <= time, change <= 10^3"
+ ],
+ "extra": {
+  "source": "doocs/leetcode"
+ }
+}
