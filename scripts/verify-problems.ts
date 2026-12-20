@@ -60,6 +60,8 @@ interface Fixture {
   problem: Problem;
   code: string;
   cases: TestCase[];
+  /** The problem file the solution came from, for `--prune-failed`. */
+  file: string;
 }
 
 /** What one fixture's program reported. */
@@ -94,6 +96,8 @@ interface Options {
   mergeRecords: boolean;
   /** Leaves the README table alone during `--update`. */
   noTable: boolean;
+  /** Removes a failed language from its problem file during `--update`. */
+  pruneFailed: boolean;
   memory: string;
   record: string;
   table: string;
@@ -109,6 +113,7 @@ const BOOLEAN_FLAGS = new Set([
   '--list-languages',
   '--merge-records',
   '--no-table',
+  '--prune-failed',
 ]);
 
 /** Flags that take a value, applied to the options. */
@@ -170,6 +175,9 @@ function parseFlag(options: Options, flag: string): void {
     case '--no-table':
       options.noTable = true;
       break;
+    case '--prune-failed':
+      options.pruneFailed = true;
+      break;
     default:
       throw new Error(`unknown option ${flag}`);
   }
@@ -201,6 +209,7 @@ function parseOptions(argv: string[]): Options {
     listLanguages: false,
     mergeRecords: false,
     noTable: false,
+    pruneFailed: false,
     memory: process.env.VERIFY_MEMORY ?? '8g',
     record: path.join(ROOT, 'problems/verified.json'),
     table: path.join(ROOT, 'problems/README.md'),
@@ -436,7 +445,7 @@ function runnable(language: LanguageId): boolean {
 }
 
 /** The fixtures one problem carries: each embedded solution the shim can run. */
-function fixturesFor(problem: Problem, languages?: Set<LanguageId>): Fixture[] {
+function fixturesFor(problem: Problem, languages: Set<LanguageId> | undefined, file: string): Fixture[] {
   const cases = problem.testCases ?? [];
   if (!problem.slug || !cases.length) return [];
   const fixtures: Fixture[] = [];
@@ -444,7 +453,7 @@ function fixturesFor(problem: Problem, languages?: Set<LanguageId>): Fixture[] {
     const language = id as LanguageId;
     if (languages && !languages.has(language)) continue;
     if (!assets?.solution || !runnable(language)) continue;
-    fixtures.push({ language, slug: problem.slug, problem, code: assets.solution, cases });
+    fixtures.push({ language, slug: problem.slug, problem, code: assets.solution, cases, file });
   }
   return fixtures;
 }
@@ -459,10 +468,12 @@ function selectFixtures(options: Options, recorded: Map<string, Set<LanguageId>>
   const roots = options.paths.length ? options.paths : [path.join(ROOT, 'problems')];
   const files = jsonFiles(roots, [options.record]).filter((file) => !changed || changed.has(file));
   const fixtures = new Map<string, Fixture>();
-  for (const problem of files.flatMap(readProblems)) {
-    for (const fixture of fixturesFor(problem, options.languages)) {
-      if (!options.all && recorded.get(fixture.slug)?.has(fixture.language)) continue;
-      fixtures.set(fixtureKey(fixture), fixture);
+  for (const file of files) {
+    for (const problem of readProblems(file)) {
+      for (const fixture of fixturesFor(problem, options.languages, file)) {
+        if (!options.all && recorded.get(fixture.slug)?.has(fixture.language)) continue;
+        fixtures.set(fixtureKey(fixture), fixture);
+      }
     }
   }
   return Array.from(fixtures.values());
@@ -803,9 +814,40 @@ function updateRecord(
     record.problems[fixture.slug] = Array.from(languages).sort();
   }
   writeRecord(options.record, record);
+  if (options.pruneFailed) {
+    for (const fixture of fixtures) {
+      if (!outcomes.get(fixtureKey(fixture))?.reasons.length) continue;
+      if (pruneLanguage(fixture)) console.log(`pruned ${fixture.language}/${fixture.slug}`);
+    }
+  }
   if (!options.noTable) {
     updateTable(options.table, record.problems, solutionsFor(record, options.record));
   }
+}
+
+/**
+ * Removes one language from its problem file, keeping every other field and
+ * language. A solution that failed verification must not stay shipped, or the
+ * app would offer code the harness cannot run.
+ */
+function pruneLanguage(fixture: Fixture): boolean {
+  const data = JSON.parse(readFileSync(fixture.file, 'utf8')) as unknown;
+  let changed = false;
+  const prune = (problem: Problem): Problem => {
+    if (problem.slug !== fixture.slug || !problem.languages?.[fixture.language]) return problem;
+    const languages = { ...problem.languages };
+    delete languages[fixture.language];
+    changed = true;
+    return { ...problem, languages };
+  };
+  let next: unknown;
+  if (Array.isArray(data)) next = data.map(prune);
+  else if (data && typeof data === 'object' && Array.isArray((data as { problems?: Problem[] }).problems)) {
+    const wrapper = data as { problems: Problem[] };
+    next = { ...wrapper, problems: wrapper.problems.map(prune) };
+  } else next = prune(data as Problem);
+  if (changed) writeFileSync(fixture.file, `${JSON.stringify(next, null, 1)}\n`);
+  return changed;
 }
 
 /** The default mode: runs the selected programs and reports them. */

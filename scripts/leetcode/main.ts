@@ -5,9 +5,9 @@
  * language's solution, `generate` builds candidate cases, `verify` runs them
  * through the Docker shim, and `ingest` writes the playground's problem JSON.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
-import type { Problem } from '../../src/types';
+import type { LanguageId, Problem } from '../../src/types';
 import { functionTemplate } from '../../src/engine/driver/templates';
 import { driverSpecFor } from '../../src/engine/driver/types';
 import path from 'node:path';
@@ -225,6 +225,40 @@ function readCases(root: string): CasesFile {
   return JSON.parse(readFileSync(path.join(root, 'build/leetcode/cases.json'), 'utf8')) as CasesFile;
 }
 
+/** The languages the shipped JSON for one problem already carries. */
+function shippedLanguages(root: string, slug: string): Set<string> {
+  const file = path.join(root, 'problems/leetcode', `${slug}.json`);
+  if (!existsSync(file)) return new Set();
+  const problem = JSON.parse(readFileSync(file, 'utf8')) as {
+    languages?: Record<string, unknown>;
+  };
+  return new Set(Object.keys(problem.languages ?? {}));
+}
+
+/**
+ * Prints the problems that still need a solution shipped for the requested
+ * languages: the doocs set has a solution and the playground does not carry it
+ * yet. A run restarts from this list, so a retry only redoes what is missing.
+ */
+function targets(options: Options): void {
+  const problems = readRawProblems(ROOT);
+  const languages =
+    options.languages ??
+    new Set(problems.flatMap((problem) => Object.keys(problem.solutions)) as LanguageId[]);
+  const slugs = problems
+    .filter((problem) => !problem.skip)
+    .filter((problem) => {
+      const available = Array.from(languages).filter(
+        (language) => problem.solutions[language as LanguageId],
+      );
+      if (!available.length) return false;
+      const shipped = shippedLanguages(ROOT, problem.slug);
+      return available.some((language) => !shipped.has(language));
+    })
+    .map((problem) => problem.slug);
+  console.log(slugs.join(','));
+}
+
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   switch (options.command) {
@@ -269,6 +303,9 @@ async function main(): Promise<void> {
     case 'generate':
       generate(options);
       break;
+    case 'targets':
+      targets(options);
+      break;
     case 'verify':
       await verifyProblems(ROOT, {
         jobs: options.jobs ?? availableParallelism(),
@@ -301,6 +338,8 @@ async function main(): Promise<void> {
         cases: options.cases,
         caseBytes: options.caseBytes,
         strictCjk: options.strictCjk,
+        merge: options.merge,
+        slugs: options.slugs,
       });
       break;
     case 'report':
@@ -346,7 +385,7 @@ async function main(): Promise<void> {
     }
     default:
       console.log(
-        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|verify|ingest|report|solutions|derive|queue|merge-solutions|prune-failed|coverage> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET]',
+        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|targets|verify|ingest|report|solutions|derive|queue|merge-solutions|prune-failed|coverage> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--slugs a,b] [--languages go,rust] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET] [--merge]',
       );
       process.exitCode = options.command === 'help' ? 0 : 1;
   }

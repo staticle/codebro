@@ -26,9 +26,20 @@ sh scripts/leetcode-finalize.sh
 
 Each stage reads the previous stage's file from `build/leetcode/` (gitignored). `--ids`,
 `--slugs`, `--source` and `--merge` narrow a stage and merge its output into the existing
-file, so a large set can be verified in batches. `npm run leetcode:verify:all` walks the
+file, so a large set can be verified in batches. `targets --languages <ids...>` prints the
+problems whose doocs solutions are not shipped for those languages yet, which is the list
+a language-only run starts from. `npm run leetcode:verify:all` walks the
 whole set in `BATCH_SIZE`-problem ID batches (default 300) and persists each batch before
 the next; `BATCH_START` resumes from a batch.
+
+`ingest --merge --slugs <slugs>` adds the verified languages to the existing problem
+files instead of rewriting the set: the shipped statement, cases and other languages
+stay untouched, so adding a language cannot invalidate the records of the ones already
+there. The **Ship language solutions** workflow chains
+`targets` → `generate` → `verify` → `ingest --merge` → the shipped-problem verifier for a
+language the source set has but the playground does not carry, then commits the result.
+The verifier is the final gate: it runs each merged solution against the app's own cases,
+records the passing pairs and prunes the failing ones.
 
 ## Sets
 

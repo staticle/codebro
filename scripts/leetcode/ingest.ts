@@ -7,7 +7,7 @@
  * per-language solutions. The editor's starter is left to the SDK so it always
  * uses the language's conventional entry-point spelling.
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { LanguageId } from '../../src/types';
 import { adaptSolutions } from './adapt';
@@ -117,6 +117,12 @@ export function ingestProblems(
     caseBytes?: number;
     /** Fail instead of reporting when a written problem still contains Chinese. */
     strictCjk?: boolean;
+    /** Adds the verified languages to the existing problem files instead of
+     *  rewriting the set: the shipped statement, cases and other languages stay
+     *  untouched, so a language-only run cannot invalidate them. */
+    merge?: boolean;
+    /** Restricts the run to these problem slugs. */
+    slugs?: Set<string>;
   },
 ): void {
   const raws = JSON.parse(
@@ -128,14 +134,16 @@ export function ingestProblems(
   const companies = readCompanyMap(root);
   const memory = openTranslationMemory(root);
   const out = options.out ?? path.join(root, 'problems/leetcode');
-  rmSync(out, { recursive: true, force: true });
+  if (!options.merge) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
   let written = 0;
+  let merged = 0;
   let parameterless = 0;
   const untranslated: string[] = [];
   for (const raw of raws) {
     if (options.limit && written >= options.limit) break;
+    if (options.slugs && !options.slugs.has(raw.slug)) continue;
     const result = verified.problems[raw.slug];
     if (!result || !result.cases.length) continue;
     // A design-class problem the extractor could not model as a call has an
@@ -154,14 +162,32 @@ export function ingestProblems(
     const capped = { ...result, cases: selectCases(result.cases, options) };
     const translated = applyTranslation(raw, memory.lookup);
     const json = problemJson(translated, capped, solutions, companies.get(raw.slug) ?? []);
+    const file = path.join(out, `${raw.slug}.json`);
+    if (options.merge && existsSync(file)) {
+      // Only the language map changes: the existing cases were verified by
+      // every language already shipped, and replacing them would invalidate
+      // those records.
+      const existing = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown> & {
+        languages?: Record<string, { solution: string }>;
+      };
+      const languages = {
+        ...(existing.languages ?? {}),
+        ...((json.languages as Record<string, { solution: string }> | undefined) ?? {}),
+      };
+      writeFileSync(file, `${JSON.stringify({ ...existing, languages }, null, 1)}\n`);
+      merged++;
+      continue;
+    }
     const remaining = findCjk(json);
     if (remaining.length) untranslated.push(`${raw.slug}: ${remaining.join(', ')}`);
-    writeFileSync(path.join(out, `${raw.slug}.json`), `${JSON.stringify(json, null, 1)}\n`);
+    writeFileSync(file, `${JSON.stringify(json, null, 1)}\n`);
     written++;
   }
   memory.close();
   console.log(
-    `wrote ${written} problems to ${path.relative(root, out)}` +
+    (options.merge
+      ? `merged ${merged} problems into ${path.relative(root, out)}`
+      : `wrote ${written} problems to ${path.relative(root, out)}`) +
       (parameterless ? `, skipped ${parameterless} without parameters` : ''),
   );
   if (!untranslated.length) return;
