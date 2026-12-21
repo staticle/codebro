@@ -1886,6 +1886,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSubarrays(nums: [Int], minK: Int, maxK: Int) -> Int {\n        var j1 = -1, j2 = -1, k = -1\n        var ans = 0\n        for (i, v) in nums.enumerated() {\n            if v < minK || v > maxK {\n                k = i\n            }\n            if v == minK {\n                j1 = i\n            }\n            if v == maxK {\n                j2 = i\n            }\n            ans += max(0, min(j1, j2) - k)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_subarrays(nums, min_k, max_k) do\n    {ans, _, _, _} =\n      nums\n      |> Enum.with_index()\n      |> Enum.reduce({0, -1, -1, -1}, fn {v, i}, {ans, j1, j2, bound} ->\n        bound = if v < min_k or v > max_k, do: i, else: bound\n        j1 = if v == min_k, do: i, else: j1\n        j2 = if v == max_k, do: i, else: j2\n        {ans + max(0, min(j1, j2) - bound), j1, j2, bound}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_subarrays/3]).\n\ncount_subarrays(Nums, MinK, MaxK) ->\n    Indexed = lists:zip(Nums, lists:seq(0, length(Nums) - 1)),\n    {Ans, _, _, _} =\n        lists:foldl(\n            fun({V, I}, {A, J1, J2, Bound}) ->\n                Bound1 =\n                    case V < MinK orelse V > MaxK of\n                        true -> I;\n                        false -> Bound\n                    end,\n                J1a =\n                    case V =:= MinK of\n                        true -> I;\n                        false -> J1\n                    end,\n                J2a =\n                    case V =:= MaxK of\n                        true -> I;\n                        false -> J2\n                    end,\n                {A + max(0, min(J1a, J2a) - Bound1), J1a, J2a, Bound1}\n            end,\n            {0, -1, -1, -1},\n            Indexed\n        ),\n    Ans.\n"
   }
  },
  "tags": [

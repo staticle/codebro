@@ -1707,6 +1707,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func coinChange(_ coins: [Int], _ amount: Int) -> Int {\n        let inf = Int.max / 2\n        let m = coins.count\n        let n = amount\n        var f = [[Int]](repeating: [Int](repeating: inf, count: n + 1), count: m + 1)\n        f[0][0] = 0\n        for i in 1...m {\n            for j in 0...n {\n                f[i][j] = f[i - 1][j]\n                if j >= coins[i - 1] {\n                    f[i][j] = Swift.min(f[i][j], f[i][j - coins[i - 1]] + 1)\n                }\n            }\n        }\n        return f[m][n] >= inf ? -1 : f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def coin_change(coins, amount) do\n    inf = amount + 1\n    dp = :array.new(amount + 1, default: inf) |> :array.set(0, 0)\n\n    dp =\n      Enum.reduce(coins, dp, fn coin, dp ->\n        if coin <= amount do\n          Enum.reduce(coin..amount, dp, fn j, dp ->\n            cand = :array.get(j - coin, dp) + 1\n            cur = :array.get(j, dp)\n            if cand < cur, do: :array.set(j, cand, dp), else: dp\n          end)\n        else\n          dp\n        end\n      end)\n\n    ans = :array.get(amount, dp)\n    if ans >= inf, do: -1, else: ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([coin_change/2]).\n\ncoin_change(Coins, Amount) ->\n    Inf = Amount + 1,\n    Dp0 = array:set(0, 0, array:new(Amount + 1, {default, Inf})),\n    Dp = lists:foldl(\n        fun(Coin, D) ->\n            case Coin =< Amount of\n                true ->\n                    lists:foldl(\n                        fun(J, D2) ->\n                            Cand = array:get(J - Coin, D2) + 1,\n                            Cur = array:get(J, D2),\n                            case Cand < Cur of\n                                true -> array:set(J, Cand, D2);\n                                false -> D2\n                            end\n                        end,\n                        D,\n                        lists:seq(Coin, Amount)\n                    );\n                false ->\n                    D\n            end\n        end,\n        Dp0,\n        Coins\n    ),\n    Ans = array:get(Amount, Dp),\n    case Ans >= Inf of\n        true -> -1;\n        false -> Ans\n    end.\n"
   }
  },
  "tags": [

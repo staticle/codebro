@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximumProfit(prices: [Int], k: Int) -> Int {\n        let n = prices.count\n        var f = [[[Int]]](repeating: [[Int]](repeating: [0, 0, 0], count: k + 1), count: n)\n        for j in 1...k {\n            f[0][j][1] = -prices[0]\n            f[0][j][2] = prices[0]\n        }\n        for i in 1..<n {\n            for j in 1...k {\n                f[i][j][0] = Swift.max(f[i - 1][j][0], Swift.max(f[i - 1][j][1] + prices[i], f[i - 1][j][2] - prices[i]))\n                f[i][j][1] = Swift.max(f[i - 1][j][1], f[i - 1][j - 1][0] - prices[i])\n                f[i][j][2] = Swift.max(f[i - 1][j][2], f[i - 1][j - 1][0] + prices[i])\n            }\n        }\n        return f[n - 1][k][0]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @neg -1_000_000_000_000_000_000\n\n  def maximum_profit(prices, k) do\n    [first | rest] = prices\n    init = [{0, @neg, @neg} | List.duplicate({0, -first, first}, k)]\n    states = Enum.reduce(rest, init, fn price, acc -> update(acc, price) end)\n    elem(Enum.at(states, k), 0)\n  end\n\n  defp update([base | rest], price) do\n    {updated, _} =\n      Enum.map_reduce(rest, elem(base, 0), fn {free, hold, short}, prev_free ->\n        {{max(free, max(hold + price, short - price)), max(hold, prev_free - price),\n          max(short, prev_free + price)}, free}\n      end)\n\n    [base | updated]\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([maximum_profit/2]).\n\n-define(NEG, -1000000000000000000).\n\nmaximum_profit([First | Rest], K) ->\n    Init = [{0, ?NEG, ?NEG} | lists:duplicate(K, {0, -First, First})],\n    States = lists:foldl(fun(Price, Acc) -> update(Acc, Price) end, Init, Rest),\n    element(1, lists:nth(K + 1, States)).\n\nupdate([Base | Rest], Price) ->\n    {Updated, _} =\n        lists:mapfoldl(\n            fun({Free, Hold, Short}, PrevFree) ->\n                {{max(Free, max(Hold + Price, Short - Price)),\n                  max(Hold, PrevFree - Price),\n                  max(Short, PrevFree + Price)}, Free}\n            end,\n            element(1, Base),\n            Rest\n        ),\n    [Base | Updated].\n"
   }
  },
  "tags": [

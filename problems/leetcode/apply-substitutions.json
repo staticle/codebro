@@ -499,6 +499,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val d = HashMap<String, String>()\n\n    fun applySubstitutions(replacements: List<List<String>>, text: String): String {\n        for (e in replacements) {\n            d[e[0]] = e[1]\n        }\n        return dfs(text)\n    }\n\n    private fun dfs(s: String): String {\n        val i = s.indexOf(\"%\")\n        if (i == -1) {\n            return s\n        }\n        val j = s.indexOf(\"%\", i + 1)\n        if (j == -1) {\n            return s\n        }\n        val key = s.substring(i + 1, j)\n        val replacement = dfs(d.getOrElse(key) { \"\" })\n        return s.substring(0, i) + replacement + dfs(s.substring(j + 1))\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def apply_substitutions(replacements, text) do\n    d = Map.new(replacements, fn [key, value] -> {key, value} end)\n    expand(text, d)\n  end\n\n  defp expand(s, d) do\n    case :binary.split(s, \"%\") do\n      [_] ->\n        s\n\n      [before, rest] ->\n        case :binary.split(rest, \"%\") do\n          [_] ->\n            s\n\n          [key, after_key] ->\n            before <> expand(Map.fetch!(d, key), d) <> expand(after_key, d)\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([apply_substitutions/2]).\n\napply_substitutions(Replacements, Text) ->\n    D = maps:from_list([{K, V} || [K, V] <- Replacements]),\n    expand(Text, D).\n\nexpand(S, D) ->\n    case split_at_percent(S) of\n        none ->\n            S;\n        {Before, Key, After} ->\n            Before ++ expand(maps:get(Key, D), D) ++ expand(After, D)\n    end.\n\nsplit_at_percent(S) ->\n    case lists:splitwith(fun(C) -> C =/= $% end, S) of\n        {_, []} ->\n            none;\n        {Before, [$% | Rest]} ->\n            case lists:splitwith(fun(C) -> C =/= $% end, Rest) of\n                {_, []} -> none;\n                {Key, [$% | After]} -> {Before, Key, After}\n            end\n    end.\n"
   }
  },
  "tags": [

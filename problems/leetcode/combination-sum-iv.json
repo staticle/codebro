@@ -1569,6 +1569,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func combinationSum4(nums: [Int], target: Int) -> Int {\n        var f = [Int](repeating: 0, count: target + 1)\n        f[0] = 1\n        for i in 1...target {\n            for x in nums {\n                if i >= x {\n                    f[i] += f[i - x]\n                }\n            }\n        }\n        return f[target]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum4(_nums, 0), do: 1\n\n  def combination_sum4(nums, target) do\n    1..target\n    |> Enum.reduce(%{0 => 1}, fn i, dp ->\n      count =\n        Enum.reduce(nums, 0, fn x, acc ->\n          if x <= i, do: acc + Map.get(dp, i - x, 0), else: acc\n        end)\n\n      Map.put(dp, i, count)\n    end)\n    |> Map.get(target)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum4/2]).\n\ncombination_sum4(_Nums, 0) ->\n    1;\ncombination_sum4(Nums, Target) ->\n    Dp = lists:foldl(\n        fun(I, Dp0) ->\n            Cnt = lists:foldl(\n                fun(X, Acc) ->\n                    case X =< I of\n                        true -> Acc + maps:get(I - X, Dp0, 0);\n                        false -> Acc\n                    end\n                end,\n                0,\n                Nums),\n            maps:put(I, Cnt, Dp0)\n        end,\n        #{0 => 1},\n        lists:seq(1, Target)),\n    maps:get(Target, Dp).\n"
   }
  },
  "tags": [

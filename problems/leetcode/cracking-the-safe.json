@@ -256,6 +256,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    private var vis = Set<Int>()\n    private var ans = [Int]()\n    private var mod: Int = 1\n\n    func crackSafe(n: Int, k: Int) -> String {\n        mod = Int(pow(10.0, Double(n - 1)))\n        dfs(0, k)\n        ans.append(contentsOf: Array(repeating: 0, count: n - 1))\n        return ans.map { String($0) }.joined()\n    }\n\n    private func dfs(_ u: Int, _ k: Int) {\n        for x in 0..<k {\n            let e = u * 10 + x\n            if !vis.contains(e) {\n                vis.insert(e)\n                let v = e % mod\n                dfs(v, k)\n                ans.append(x)\n            }\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def crack_safe(n, k) do\n    mod = pow10(n - 1)\n    {_visited, digits} = dfs(0, k, mod, MapSet.new(), [])\n    Enum.join(Enum.reverse(digits)) <> String.duplicate(\"0\", n - 1)\n  end\n\n  defp dfs(u, k, mod, visited, acc) do\n    Enum.reduce(0..(k - 1), {visited, acc}, fn x, {visited, acc} ->\n      edge = u * 10 + x\n\n      if MapSet.member?(visited, edge) do\n        {visited, acc}\n      else\n        {visited, acc} = dfs(rem(edge, mod), k, mod, MapSet.put(visited, edge), acc)\n        {visited, [Integer.to_string(x) | acc]}\n      end\n    end)\n  end\n\n  defp pow10(0), do: 1\n  defp pow10(m), do: 10 * pow10(m - 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([crack_safe/2]).\n\ncrack_safe(N, K) ->\n    Mod = pow10(N - 1),\n    {_Visited, Acc} = dfs(0, K, Mod, #{}, []),\n    lists:reverse(Acc) ++ lists:duplicate(N - 1, $0).\n\ndfs(U, K, Mod, Visited, Acc) ->\n    lists:foldl(\n        fun(X, {V, A}) ->\n            Edge = U * 10 + X,\n            case maps:is_key(Edge, V) of\n                true ->\n                    {V, A};\n                false ->\n                    {V1, A1} = dfs(Edge rem Mod, K, Mod, V#{Edge => true}, A),\n                    {V1, [X + $0 | A1]}\n            end\n        end,\n        {Visited, Acc},\n        lists:seq(0, K - 1)\n    ).\n\npow10(0) -> 1;\npow10(M) -> 10 * pow10(M - 1).\n"
   }
  },
  "tags": [

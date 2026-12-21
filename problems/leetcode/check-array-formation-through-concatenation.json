@@ -1539,6 +1539,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canFormArray(arr: [Int], pieces: [[Int]]) -> Bool {\n        var i = 0\n        while i < arr.count {\n            var k = 0\n            while k < pieces.count && pieces[k][0] != arr[i] {\n                k += 1\n            }\n            if k == pieces.count {\n                return false\n            }\n            var j = 0\n            while j < pieces[k].count && arr[i] == pieces[k][j] {\n                i += 1\n                j += 1\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_form_array(arr, pieces) do\n    by_first = Map.new(pieces, fn [h | _] = piece -> {h, piece} end)\n    match_all(arr, by_first)\n  end\n\n  defp match_all([], _by_first), do: true\n\n  defp match_all([h | t], by_first) do\n    case Map.fetch(by_first, h) do\n      :error -> false\n      {:ok, [_ | piece_rest]} -> match_rest(t, piece_rest, by_first)\n    end\n  end\n\n  defp match_rest(rest, [], by_first), do: match_all(rest, by_first)\n  defp match_rest([x | rest], [x | piece_rest], by_first), do: match_rest(rest, piece_rest, by_first)\n  defp match_rest(_, _, _), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_form_array/2]).\n\ncan_form_array(Arr, Pieces) ->\n    ByFirst = maps:from_list([{hd(Piece), Piece} || Piece <- Pieces]),\n    match_all(Arr, ByFirst).\n\nmatch_all([], _ByFirst) ->\n    true;\nmatch_all([H | T], ByFirst) ->\n    case maps:find(H, ByFirst) of\n        error -> false;\n        {ok, [_ | PieceRest]} -> match_rest(T, PieceRest, ByFirst)\n    end.\n\nmatch_rest(Rest, [], ByFirst) ->\n    match_all(Rest, ByFirst);\nmatch_rest([X | Rest], [X | PieceRest], ByFirst) ->\n    match_rest(Rest, PieceRest, ByFirst);\nmatch_rest(_, _, _) ->\n    false.\n"
   }
  },
  "tags": [

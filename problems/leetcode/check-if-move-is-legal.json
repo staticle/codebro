@@ -98,6 +98,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkMove(board: [[String]], rMove: Int, cMove: Int, color: String) -> Bool {\n        for a in -1...1 {\n            for b in -1...1 {\n                if a == 0 && b == 0 {\n                    continue\n                }\n                var i = rMove, j = cMove\n                var cnt = 0\n                while 0 <= i + a && i + a < 8 && 0 <= j + b && j + b < 8 {\n                    cnt += 1\n                    i += a\n                    j += b\n                    if cnt > 1 && board[i][j] == color {\n                        return true\n                    }\n                    if board[i][j] == color || board[i][j] == \".\" {\n                        break\n                    }\n                }\n            }\n        }\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @dirs for a <- -1..1, b <- -1..1, {a, b} != {0, 0}, do: {a, b}\n\n  def check_move(board, r_move, c_move, color) do\n    rows = board |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n    Enum.any?(@dirs, fn {a, b} -> check(rows, r_move + a, c_move + b, a, b, color, 0) end)\n  end\n\n  defp check(_rows, i, j, _a, _b, _color, _cnt) when i < 0 or i > 7 or j < 0 or j > 7, do: false\n\n  defp check(rows, i, j, a, b, color, cnt) do\n    cell = elem(elem(rows, i), j)\n\n    cond do\n      cnt > 0 and cell == color -> true\n      cell == color or cell == \".\" -> false\n      true -> check(rows, i + a, j + b, a, b, color, cnt + 1)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_move/4]).\n\ncheck_move(Board, RMove, CMove, Color) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Board]),\n    lists:any(\n        fun({A, B}) -> check(Rows, RMove + A, CMove + B, A, B, Color, 0) end,\n        [{A, B} || A <- [-1, 0, 1], B <- [-1, 0, 1], {A, B} =/= {0, 0}]\n    ).\n\ncheck(_Rows, I, J, _A, _B, _Color, _Cnt) when I < 0; I > 7; J < 0; J > 7 ->\n    false;\ncheck(Rows, I, J, A, B, Color, Cnt) ->\n    Cell = element(J + 1, element(I + 1, Rows)),\n    if\n        Cnt > 0, Cell =:= Color ->\n            true;\n        Cell =:= Color; Cell =:= \".\" ->\n            false;\n        true ->\n            check(Rows, I + A, J + B, A, B, Color, Cnt + 1)\n    end.\n"
   }
  },
  "tags": [

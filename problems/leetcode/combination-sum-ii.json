@@ -1682,6 +1682,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n    private var t: [Int] = []\n    private var candidates: [Int] = []\n\n    func combinationSum2(_ candidates: [Int], _ target: Int) -> [[Int]] {\n        self.candidates = candidates.sorted()\n        ans = []\n        t = []\n        dfs(0, target)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ s: Int) {\n        if s == 0 {\n            ans.append(t)\n            return\n        }\n        if i >= candidates.count || s < candidates[i] {\n            return\n        }\n        for j in i..<candidates.count {\n            if j > i && candidates[j] == candidates[j - 1] {\n                continue\n            }\n            t.append(candidates[j])\n            dfs(j + 1, s - candidates[j])\n            t.removeLast()\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum2(candidates, target) do\n    candidates\n    |> Enum.sort()\n    |> dfs(target, [], [])\n    |> Enum.reverse()\n  end\n\n  defp dfs(_candidates, 0, path, acc), do: [Enum.reverse(path) | acc]\n\n  defp dfs([], _remaining, _path, acc), do: acc\n\n  defp dfs([c | _], remaining, _path, acc) when c > remaining, do: acc\n\n  defp dfs([c | rest], remaining, path, acc) do\n    acc = dfs(rest, remaining - c, [c | path], acc)\n    dfs(Enum.drop_while(rest, &(&1 == c)), remaining, path, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum2/2]).\n\ncombination_sum2(Candidates, Target) ->\n    lists:reverse(dfs(lists:sort(Candidates), Target, [], [])).\n\ndfs(_Candidates, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\ndfs([], _Remaining, _Path, Acc) ->\n    Acc;\ndfs([C | _], Remaining, _Path, Acc) when C > Remaining ->\n    Acc;\ndfs([C | Rest], Remaining, Path, Acc) ->\n    Acc1 = dfs(Rest, Remaining - C, [C | Path], Acc),\n    dfs(drop_equal(Rest, C), Remaining, Path, Acc1).\n\ndrop_equal([H | Rest], C) when H =:= C ->\n    drop_equal(Rest, C);\ndrop_equal(List, _C) ->\n    List.\n"
   }
  },
  "tags": [

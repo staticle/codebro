@@ -1464,6 +1464,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countGoodRotations(nums: [Int]) -> Int {\n        let n = nums.count\n        let m = n / 2\n\n        var l: Int = 0\n        var r: Int = 0\n        for i in 0..<m {\n            l += nums[i]\n        }\n        for i in m..<n {\n            r += nums[i]\n        }\n\n        var ans = l > r ? 1 : 0\n\n        for i in 0..<(n - 1) {\n            l -= nums[i]\n            r += nums[i]\n            l += nums[(i + m) % n]\n            r -= nums[(i + m) % n]\n            ans += l > r ? 1 : 0\n        }\n\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_good_rotations(nums) do\n    n = length(nums)\n    m = div(n, 2)\n    arr = List.to_tuple(nums)\n    left = nums |> Enum.take(m) |> Enum.sum()\n    right = nums |> Enum.drop(m) |> Enum.sum()\n    ans = if left > right, do: 1, else: 0\n    rotate(0, n, m, arr, left, right, ans)\n  end\n\n  defp rotate(i, n, _m, _arr, _left, _right, ans) when i >= n - 1, do: ans\n\n  defp rotate(i, n, m, arr, left, right, ans) do\n    x = elem(arr, i)\n    y = elem(arr, rem(i + m, n))\n    left2 = left - x + y\n    right2 = right + x - y\n    ans2 = if left2 > right2, do: ans + 1, else: ans\n    rotate(i + 1, n, m, arr, left2, right2, ans2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_good_rotations/1]).\n\ncount_good_rotations(Nums) ->\n    N = length(Nums),\n    M = N div 2,\n    Arr = list_to_tuple(Nums),\n    Left = lists:sum(lists:sublist(Nums, M)),\n    Right = lists:sum(lists:nthtail(M, Nums)),\n    Init = case Left > Right of true -> 1; false -> 0 end,\n    rotate(0, N, M, Arr, Left, Right, Init).\n\nrotate(I, N, _M, _Arr, _Left, _Right, Ans) when I >= N - 1 ->\n    Ans;\nrotate(I, N, M, Arr, Left, Right, Ans) ->\n    X = element(I + 1, Arr),\n    Y = element((I + M) rem N + 1, Arr),\n    Left2 = Left - X + Y,\n    Right2 = Right + X - Y,\n    Ans2 = case Left2 > Right2 of true -> Ans + 1; false -> Ans end,\n    rotate(I + 1, N, M, Arr, Left2, Right2, Ans2).\n"
   }
  },
  "tags": [

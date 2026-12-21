@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func destroyTargets(nums: [Int], space: Int) -> Int {\n        var cnt = [Int: Int]()\n        for v in nums {\n            let r = v % space\n            cnt[r, default: 0] += 1\n        }\n        var ans = 0\n        var mx = 0\n        for v in nums {\n            let t = cnt[v % space]!\n            if t > mx || (t == mx && v < ans) {\n                ans = v\n                mx = t\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def destroy_targets(nums, space) do\n    cnt = Enum.frequencies_by(nums, &rem(&1, space))\n    mx = cnt |> Map.values() |> Enum.max()\n    nums |> Enum.filter(&(Map.fetch!(cnt, rem(&1, space)) == mx)) |> Enum.min()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([destroy_targets/2]).\n\ndestroy_targets(Nums, Space) ->\n    Cnt = lists:foldl(\n        fun(V, M) -> maps:update_with(V rem Space, fun(C) -> C + 1 end, 1, M) end,\n        #{},\n        Nums\n    ),\n    Max = lists:max(maps:values(Cnt)),\n    lists:min([V || V <- Nums, maps:get(V rem Space, Cnt) =:= Max]).\n"
   }
  },
  "tags": [

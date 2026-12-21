@@ -2083,6 +2083,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func fourSumCount(nums1: [Int], nums2: [Int], nums3: [Int], nums4: [Int]) -> Int {\n        var cnt = [Int: Int]()\n        for a in nums1 {\n            for b in nums2 {\n                cnt[a + b, default: 0] += 1\n            }\n        }\n        var ans = 0\n        for c in nums3 {\n            for d in nums4 {\n                ans += cnt[-(c + d), default: 0]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def four_sum_count(nums1, nums2, nums3, nums4) do\n    cnt = pair_counts(nums1, nums2, %{})\n\n    Enum.reduce(nums3, 0, fn c, total ->\n      Enum.reduce(nums4, total, fn d, total ->\n        total + Map.get(cnt, -(c + d), 0)\n      end)\n    end)\n  end\n\n  defp pair_counts([], _nums2, acc), do: acc\n\n  defp pair_counts([a | rest], nums2, acc) do\n    pair_counts(rest, nums2, add_pairs(a, nums2, acc))\n  end\n\n  defp add_pairs(_a, [], acc), do: acc\n\n  defp add_pairs(a, [b | rest], acc) do\n    add_pairs(a, rest, Map.update(acc, a + b, 1, &(&1 + 1)))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([four_sum_count/4]).\n\nfour_sum_count(Nums1, Nums2, Nums3, Nums4) ->\n    Cnt = pair_counts(Nums1, Nums2, #{}),\n    count_rest(Nums3, Nums4, Cnt, 0).\n\npair_counts([], _Nums2, Acc) ->\n    Acc;\npair_counts([A | Rest], Nums2, Acc) ->\n    pair_counts(Rest, Nums2, add_pairs(A, Nums2, Acc)).\n\nadd_pairs(_A, [], Acc) ->\n    Acc;\nadd_pairs(A, [B | Rest], Acc) ->\n    S = A + B,\n    add_pairs(A, Rest, maps:put(S, maps:get(S, Acc, 0) + 1, Acc)).\n\ncount_rest([], _Nums4, _Cnt, Total) ->\n    Total;\ncount_rest([C | Rest], Nums4, Cnt, Total) ->\n    count_rest(Rest, Nums4, Cnt, count_pairs(C, Nums4, Cnt, Total)).\n\ncount_pairs(_C, [], _Cnt, Total) ->\n    Total;\ncount_pairs(C, [D | Rest], Cnt, Total) ->\n    count_pairs(C, Rest, Cnt, Total + maps:get(-(C + D), Cnt, 0)).\n"
   }
  },
  "tags": [

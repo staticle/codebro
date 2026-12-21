@@ -1889,6 +1889,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func champagneTower(poured: Int, query_row: Int, query_glass: Int) -> Double {\n        var f = Array(repeating: Array(repeating: 0.0, count: 101), count: 101)\n        f[0][0] = Double(poured)\n        for i in 0...query_row {\n            for j in 0...i {\n                if f[i][j] > 1 {\n                    let half = (f[i][j] - 1) / 2.0\n                    f[i][j] = 1\n                    f[i + 1][j] += half\n                    f[i + 1][j + 1] += half\n                }\n            }\n        }\n        return f[query_row][query_glass]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def champagne_tower(poured, query_row, query_glass) do\n    row =\n      Enum.reduce(List.duplicate(nil, query_row), [poured * 1.0], fn _, prev ->\n        next_row(prev)\n      end)\n\n    min(1.0, Enum.at(row, query_glass))\n  end\n\n  defp next_row([a | rest]) do\n    do_next_row(rest, a, [excess(a)])\n  end\n\n  defp do_next_row([b | rest], a, acc) do\n    do_next_row(rest, b, [excess(a) + excess(b) | acc])\n  end\n\n  defp do_next_row([], a, acc) do\n    Enum.reverse([excess(a) | acc])\n  end\n\n  defp excess(v) when v > 1, do: (v - 1) / 2\n  defp excess(_), do: 0.0\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([champagne_tower/3]).\n\nchampagne_tower(Poured, QueryRow, QueryGlass) ->\n    Row =\n        lists:foldl(\n            fun(_, Prev) -> next_row(Prev) end,\n            [Poured * 1.0],\n            lists:duplicate(QueryRow, 0)),\n    min(1.0, lists:nth(QueryGlass + 1, Row)).\n\nnext_row([A | Rest]) ->\n    next_row(Rest, A, [excess(A)]).\n\nnext_row([B | Rest], A, Acc) ->\n    next_row(Rest, B, [excess(A) + excess(B) | Acc]);\nnext_row([], A, Acc) ->\n    lists:reverse([excess(A) | Acc]).\n\nexcess(V) when V > 1 -> (V - 1) / 2;\nexcess(_) -> 0.0.\n"
   }
  },
  "tags": [

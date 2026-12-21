@@ -1466,6 +1466,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun lastNonEmptyString(s: String): String {\n        val n = s.length\n        val cnt = IntArray(26)\n        val last = IntArray(26)\n        var mx = 0\n        for (i in 0 until n) {\n            val c = s[i] - 'a'\n            cnt[c]++\n            if (cnt[c] > mx) mx = cnt[c]\n            last[c] = i\n        }\n        val sb = StringBuilder()\n        for (i in 0 until n) {\n            val c = s[i] - 'a'\n            if (cnt[c] == mx && last[c] == i) {\n                sb.append(s[i])\n            }\n        }\n        return sb.toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def last_non_empty_string(s) do\n    {cnt, last} =\n      s\n      |> :binary.bin_to_list()\n      |> Enum.with_index()\n      |> Enum.reduce({%{}, %{}}, fn {c, i}, {cnt, last} ->\n        {Map.update(cnt, c, 1, &(&1 + 1)), Map.put(last, c, i)}\n      end)\n\n    mx = cnt |> Map.values() |> Enum.max()\n\n    last\n    |> Enum.filter(fn {c, _} -> Map.fetch!(cnt, c) == mx end)\n    |> Enum.sort_by(fn {_, i} -> i end)\n    |> Enum.map(fn {c, _} -> c end)\n    |> :binary.list_to_bin()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([last_non_empty_string/1]).\n\nlast_non_empty_string(S) ->\n    {Cnt, Last} = scan(S, 0, #{}, #{}),\n    Max = lists:max(maps:values(Cnt)),\n    Chars = [C || C <- maps:keys(Last), maps:get(C, Cnt) =:= Max],\n    [C || {_, C} <- lists:sort([{maps:get(C, Last), C} || C <- Chars])].\n\nscan([], _I, Cnt, Last) ->\n    {Cnt, Last};\nscan([C | Rest], I, Cnt, Last) ->\n    scan(Rest, I + 1, maps:update_with(C, fun(V) -> V + 1 end, 1, Cnt), maps:put(C, I, Last)).\n"
   }
  },
  "tags": [

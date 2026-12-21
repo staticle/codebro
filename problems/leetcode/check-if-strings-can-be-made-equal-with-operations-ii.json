@@ -1088,6 +1088,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkStrings(s1: String, s2: String) -> Bool {\n        let a = Array(s1)\n        let b = Array(s2)\n        var cnt = [[Int]](repeating: [Int](repeating: 0, count: 26), count: 2)\n        for i in 0..<a.count {\n            cnt[i & 1][Int(a[i].asciiValue! - 97)] += 1\n            cnt[i & 1][Int(b[i].asciiValue! - 97)] -= 1\n        }\n        for i in 0..<26 {\n            if cnt[0][i] != 0 || cnt[1][i] != 0 {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_strings(s1, s2) do\n    {even1, odd1} = split(s1)\n    {even2, odd2} = split(s2)\n    Enum.sort(even1) == Enum.sort(even2) and Enum.sort(odd1) == Enum.sort(odd2)\n  end\n\n  defp split(s), do: s |> String.to_charlist() |> split(0, [], [])\n\n  defp split([], _i, even, odd), do: {even, odd}\n\n  defp split([c | rest], i, even, odd) when rem(i, 2) == 0,\n    do: split(rest, i + 1, [c | even], odd)\n\n  defp split([c | rest], i, even, odd),\n    do: split(rest, i + 1, even, [c | odd])\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_strings/2]).\n\ncheck_strings(S1, S2) ->\n    {Even1, Odd1} = split(S1, 0, [], []),\n    {Even2, Odd2} = split(S2, 0, [], []),\n    lists:sort(Even1) =:= lists:sort(Even2) andalso\n        lists:sort(Odd1) =:= lists:sort(Odd2).\n\nsplit([], _I, Even, Odd) ->\n    {Even, Odd};\nsplit([C | Rest], I, Even, Odd) when I rem 2 =:= 0 ->\n    split(Rest, I + 1, [C | Even], Odd);\nsplit([C | Rest], I, Even, Odd) ->\n    split(Rest, I + 1, Even, [C | Odd]).\n"
   }
  },
  "tags": [

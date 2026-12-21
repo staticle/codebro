@@ -893,6 +893,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfSubstrings(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        var cnt = [Int](repeating: 0, count: 26)\n        var ans = 0\n        var l = 0\n        for r in 0..<chars.count {\n            let c = Int(chars[r].asciiValue!) - Int(UInt8(ascii: \"a\"))\n            cnt[c] += 1\n            while cnt[c] >= k {\n                let lc = Int(chars[l].asciiValue!) - Int(UInt8(ascii: \"a\"))\n                cnt[lc] -= 1\n                l += 1\n            }\n            ans += l\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of_substrings(s, k) do\n    {ans, _l, _cnt} =\n      Enum.reduce(0..(byte_size(s) - 1), {0, 0, %{}}, fn i, {ans, l, cnt} ->\n        c = :binary.at(s, i)\n        cnt = Map.update(cnt, c, 1, &(&1 + 1))\n        {l, cnt} = shrink(l, cnt, c, s, k)\n        {ans + l, l, cnt}\n      end)\n\n    ans\n  end\n\n  defp shrink(l, cnt, c, s, k) do\n    if Map.get(cnt, c, 0) >= k do\n      ch = :binary.at(s, l)\n      shrink(l + 1, Map.update!(cnt, ch, &(&1 - 1)), c, s, k)\n    else\n      {l, cnt}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of_substrings/2]).\n\nnumber_of_substrings(S, K) ->\n    T = list_to_tuple(S),\n    loop(T, tuple_size(T), K, 0, 0, #{}, 0).\n\nloop(_T, N, _K, I, _L, _Cnt, Ans) when I >= N ->\n    Ans;\nloop(T, N, K, I, L, Cnt, Ans) ->\n    C = element(I + 1, T),\n    Cnt1 = maps:update_with(C, fun(X) -> X + 1 end, 1, Cnt),\n    {L1, Cnt2} = shrink(T, K, C, L, Cnt1),\n    loop(T, N, K, I + 1, L1, Cnt2, Ans + L1).\n\nshrink(T, K, C, L, Cnt) ->\n    case maps:get(C, Cnt) >= K of\n        true ->\n            Ch = element(L + 1, T),\n            shrink(T, K, C, L + 1, maps:update_with(Ch, fun(X) -> X - 1 end, Cnt));\n        false ->\n            {L, Cnt}\n    end.\n"
   }
  },
  "tags": [

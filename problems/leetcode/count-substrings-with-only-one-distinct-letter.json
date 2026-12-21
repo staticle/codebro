@@ -1468,6 +1468,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countLetters(s: String) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var ans = 0\n        var i = 0\n        while i < n {\n            var j = i\n            while j < n && chars[j] == chars[i] {\n                j += 1\n            }\n            ans += (1 + j - i) * (j - i) / 2\n            i = j\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_letters(s), do: scan(s, 0, byte_size(s), 0)\n\n  defp scan(_s, i, n, ans) when i >= n, do: ans\n\n  defp scan(s, i, n, ans) do\n    j = run_end(s, i, n, :binary.at(s, i))\n    len = j - i\n    scan(s, j, n, ans + div(len * (len + 1), 2))\n  end\n\n  defp run_end(_s, j, n, _c) when j >= n, do: j\n\n  defp run_end(s, j, n, c) do\n    if :binary.at(s, j) == c, do: run_end(s, j + 1, n, c), else: j\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_letters/1]).\n\ncount_letters(S) ->\n    T = list_to_tuple(S),\n    scan(T, 0, tuple_size(T), 0).\n\nscan(_T, I, N, Ans) when I >= N ->\n    Ans;\nscan(T, I, N, Ans) ->\n    J = run_end(T, I, N, element(I + 1, T)),\n    Len = J - I,\n    scan(T, J, N, Ans + Len * (Len + 1) div 2).\n\nrun_end(_T, J, N, _C) when J >= N ->\n    J;\nrun_end(T, J, N, C) ->\n    case element(J + 1, T) of\n        C -> run_end(T, J + 1, N, C);\n        _ -> J\n    end.\n"
   }
  },
  "tags": [

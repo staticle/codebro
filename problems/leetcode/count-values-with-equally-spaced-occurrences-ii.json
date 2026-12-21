@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSpecialIntegers(nums: [Int]) -> Int {\n        var g = [Int: [Int]]()\n        for (i, x) in nums.enumerated() {\n            g[x, default: []].append(i)\n        }\n        var ans = 0\n        for (_, pos) in g {\n            if pos.count < 3 {\n                continue\n            }\n            let d = pos[1] - pos[0]\n            var ok = true\n            for i in 1..<pos.count {\n                if pos[i] - pos[i - 1] != d {\n                    ok = false\n                    break\n                }\n            }\n            if ok {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_special_integers/1]).\n\ncount_special_integers(Nums) ->\n    Groups = group(Nums, 0, #{}),\n    maps:fold(fun(_X, Positions, Acc) -> Acc + special(Positions) end, 0, Groups).\n\ngroup([], _Index, Groups) ->\n    Groups;\ngroup([X | Rest], Index, Groups) ->\n    group(Rest, Index + 1, maps:update_with(X, fun(Positions) -> [Index | Positions] end, [Index], Groups)).\n\nspecial([]) ->\n    0;\nspecial([_]) ->\n    0;\nspecial([_, _]) ->\n    0;\nspecial([A, B | Rest]) ->\n    D = A - B,\n    case all_equal(Rest, B, D) of\n        true -> 1;\n        false -> 0\n    end.\n\nall_equal([], _Prev, _D) ->\n    true;\nall_equal([X | Rest], Prev, D) ->\n    Prev - X =:= D andalso all_equal(Rest, X, D).\n"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_special_integers(nums) do\n    nums\n    |> Enum.with_index()\n    |> Enum.reduce(%{}, fn {x, i}, acc -> Map.update(acc, x, [i], &[i | &1]) end)\n    |> Enum.count(fn {_x, positions} -> special?(Enum.reverse(positions)) end)\n  end\n\n  defp special?([_, _, _ | _] = positions) do\n    diffs =\n      positions\n      |> Enum.chunk_every(2, 1, :discard)\n      |> Enum.map(fn [a, b] -> b - a end)\n\n    length(Enum.uniq(diffs)) == 1\n  end\n\n  defp special?(_), do: false\nend\n"
   }
  },
  "tags": [

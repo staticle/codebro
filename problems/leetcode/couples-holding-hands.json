@@ -93,6 +93,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var p: [Int] = []\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func minSwapsCouples(row: [Int]) -> Int {\n        let n = row.count >> 1\n        p = Array(0..<n)\n        var i = 0\n        while i < row.count {\n            let a = row[i] >> 1\n            let b = row[i + 1] >> 1\n            p[find(a)] = find(b)\n            i += 2\n        }\n        var ans = n\n        for i in 0..<n {\n            if i == find(i) {\n                ans -= 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_swaps_couples(row) do\n    n = div(length(row), 2)\n    parent = Enum.to_list(0..(n - 1)) |> List.to_tuple()\n\n    parent =\n      row\n      |> Enum.chunk_every(2)\n      |> Enum.reduce(parent, fn [a, b], p ->\n        ra = find(p, div(a, 2))\n        rb = find(p, div(b, 2))\n        if ra == rb, do: p, else: put_elem(p, ra, rb)\n      end)\n\n    components = Enum.count(0..(n - 1), fn i -> find(parent, i) == i end)\n    n - components\n  end\n\n  defp find(p, x) do\n    y = elem(p, x)\n    if y == x, do: x, else: find(p, y)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_swaps_couples/1]).\n\nmin_swaps_couples(Row) ->\n    N = length(Row) div 2,\n    P0 = list_to_tuple(lists:seq(0, N - 1)),\n    P = pairs(Row, P0),\n    Components = length([I || I <- lists:seq(0, N - 1), find(P, I) =:= I]),\n    N - Components.\n\npairs([], P) ->\n    P;\npairs([A, B | Rest], P) ->\n    RA = find(P, A div 2),\n    RB = find(P, B div 2),\n    P2 =\n        case RA =:= RB of\n            true -> P;\n            false -> setelement(RA + 1, P, RB)\n        end,\n    pairs(Rest, P2).\n\nfind(P, X) ->\n    Y = element(X + 1, P),\n    case Y =:= X of\n        true -> X;\n        false -> find(P, Y)\n    end.\n"
   }
  },
  "tags": [

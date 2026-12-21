@@ -1865,6 +1865,12 @@
   },
   "javascript": {
    "solution": "const MX = 1e5 + 10;\nconst MOD = BigInt(1e9 + 7);\nconst f = Array(MX).fill(1n);\nconst g = Array(MX).fill(1n);\nfunction qpow(a, k) {\n    let res = 1n;\n    while (k !== 0) {\n        if ((k & 1) === 1) {\n            res = (res * a) % MOD;\n        }\n        a = (a * a) % MOD;\n        k >>= 1;\n    }\n    return res;\n}\n(function init() {\n    for (let i = 1; i < MX; ++i) {\n        f[i] = (f[i - 1] * BigInt(i)) % MOD;\n        g[i] = qpow(f[i], Number(MOD - 2n));\n    }\n})();\nfunction comb(m, n) {\n    return (((f[m] * g[n]) % MOD) * g[m - n]) % MOD;\n}\nfunction countGoodArrays(n, m, k) {\n    const ans = (((comb(n - 1, k) * BigInt(m)) % MOD) * qpow(BigInt(m - 1), n - k - 1)) % MOD;\n    return Number(ans);\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_good_arrays(n, m, k) do\n    comb(n - 1, k) * m |> rem(@mod) |> Kernel.*(pow(m - 1, n - k - 1)) |> rem(@mod)\n  end\n\n  defp comb(n, k) do\n    k = min(k, n - k)\n    fact(n) * pow(fact(k) * fact(n - k) |> rem(@mod), @mod - 2) |> rem(@mod)\n  end\n\n  defp fact(n), do: fact(n, 1)\n\n  defp fact(0, acc), do: acc\n  defp fact(n, acc), do: fact(n - 1, acc * n |> rem(@mod))\n\n  defp pow(_base, 0), do: 1\n\n  defp pow(base, exp) do\n    half = pow(base, div(exp, 2))\n    sq = half * half |> rem(@mod)\n\n    if rem(exp, 2) == 1 do\n      sq * base |> rem(@mod)\n    else\n      sq\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_good_arrays/3]).\n\n-define(MOD, 1000000007).\n\ncount_good_arrays(N, M, K) ->\n    C = comb(N - 1, K),\n    C * M rem ?MOD * pow(M - 1, N - K - 1) rem ?MOD.\n\ncomb(N, K) ->\n    K1 = min(K, N - K),\n    FactN = fact(N),\n    Inv = pow(fact(K1) * fact(N - K1) rem ?MOD, ?MOD - 2),\n    FactN * Inv rem ?MOD.\n\nfact(N) ->\n    fact(N, 1).\n\nfact(0, Acc) ->\n    Acc;\nfact(N, Acc) ->\n    fact(N - 1, Acc * N rem ?MOD).\n\npow(_Base, 0) ->\n    1;\npow(Base, Exp) ->\n    Half = pow(Base, Exp div 2),\n    Sq = Half * Half rem ?MOD,\n    case Exp rem 2 of\n        1 -> Sq * Base rem ?MOD;\n        0 -> Sq\n    end.\n"
   }
  },
  "tags": [

@@ -1475,6 +1475,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun similarPairs(words: List<String>): Int {\n        var ans = 0\n        val cnt = HashMap<Int, Int>()\n        for (s in words) {\n            var x = 0\n            for (c in s) {\n                x = x or (1 shl (c - 'a'))\n            }\n            val prev = cnt.getOrElse(x) { 0 }\n            ans += prev\n            cnt[x] = prev + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def similar_pairs(words) do\n    {ans, _cnt} =\n      Enum.reduce(words, {0, %{}}, fn s, {ans, cnt} ->\n        mask = mask(s, 0)\n        {ans + Map.get(cnt, mask, 0), Map.update(cnt, mask, 1, &(&1 + 1))}\n      end)\n\n    ans\n  end\n\n  defp mask(<<>>, m), do: m\n\n  defp mask(<<c, rest::binary>>, m) do\n    mask(rest, m ||| (1 <<< (c - ?a)))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([similar_pairs/1]).\n\nsimilar_pairs(Words) ->\n    {Ans, _Cnt} =\n        lists:foldl(\n            fun(S, {Ans0, Cnt}) ->\n                Mask = mask(S, 0),\n                {Ans0 + maps:get(Mask, Cnt, 0), inc(Mask, Cnt)}\n            end,\n            {0, #{}},\n            Words\n        ),\n    Ans.\n\nmask([], M) ->\n    M;\nmask([C | Rest], M) ->\n    mask(Rest, M bor (1 bsl (C - $a))).\n\ninc(Key, Map) ->\n    maps:put(Key, maps:get(Key, Map, 0) + 1, Map).\n"
   }
  },
  "tags": [

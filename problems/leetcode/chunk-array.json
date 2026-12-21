@@ -640,6 +640,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun chunk(arr: Any?, size: Any?): Any? {\n        val list = when (arr) {\n            is List<*> -> arr\n            else -> return emptyList<Any?>()\n        }\n        val sz = when (size) {\n            is Int -> size\n            is Number -> size.toInt()\n            else -> 1\n        }\n        val effectiveSize = if (sz <= 0) 1 else sz\n        val ans = mutableListOf<Any?>()\n        var i = 0\n        val n = list.size\n        while (i < n) {\n            val j = minOf(i + effectiveSize, n)\n            ans.add(list.subList(i, j).toList())\n            i += effectiveSize\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def chunk(arr, size) when is_list(arr) and is_integer(size) and size > 0 do\n    split(arr, size, [])\n  end\n\n  def chunk(_arr, _size), do: []\n\n  defp split([], _size, acc), do: Enum.reverse(acc)\n\n  defp split(list, size, acc) do\n    {head, tail} = Enum.split(list, size)\n    split(tail, size, [head | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([chunk/2]).\n\nchunk(Arr, Size) when is_list(Arr), is_integer(Size), Size > 0 ->\n    split(Arr, Size, []);\nchunk(_Arr, _Size) ->\n    [].\n\nsplit([], _Size, Acc) ->\n    lists:reverse(Acc);\nsplit(List, Size, Acc) ->\n    {Head, Tail} = take(List, Size, []),\n    split(Tail, Size, [Head | Acc]).\n\ntake(Rest, 0, Acc) -> {lists:reverse(Acc), Rest};\ntake([], _N, Acc) -> {lists:reverse(Acc), []};\ntake([Head | Tail], N, Acc) -> take(Tail, N - 1, [Head | Acc]).\n"
   }
  },
  "tags": [],

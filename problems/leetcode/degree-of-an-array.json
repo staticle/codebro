@@ -1425,6 +1425,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findShortestSubArray(nums: List<Int>): Int {\n        val cnt = HashMap<Int, Int>()\n        val left = HashMap<Int, Int>()\n        val right = HashMap<Int, Int>()\n        var degree = 0\n        for (i in nums.indices) {\n            val v = nums[i]\n            cnt[v] = cnt.getOrElse(v) { 0 } + 1\n            degree = maxOf(degree, cnt[v]!!)\n            if (!left.containsKey(v)) {\n                left[v] = i\n            }\n            right[v] = i\n        }\n        var ans = Int.MAX_VALUE\n        for (v in nums) {\n            if (cnt[v] == degree) {\n                val t = right[v]!! - left[v]!! + 1\n                if (ans > t) {\n                    ans = t\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_shortest_sub_array(nums) do\n    {cnt, left, right} =\n      nums\n      |> Enum.with_index()\n      |> Enum.reduce({%{}, %{}, %{}}, fn {v, i}, {c, l, r} ->\n        {Map.put(c, v, Map.get(c, v, 0) + 1), Map.merge(#{v => i}, l), Map.put(r, v, i)}\n      end)\n\n    degree = Enum.max(Map.values(cnt))\n\n    cnt\n    |> Map.keys()\n    |> Enum.filter(fn v -> Map.fetch!(cnt, v) == degree end)\n    |> Enum.map(fn v -> Map.fetch!(right, v) - Map.fetch!(left, v) + 1 end)\n    |> Enum.min()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_shortest_sub_array/1]).\n\nfind_shortest_sub_array(Nums) ->\n    {Cnt, Left, Right} = collect(Nums, 0, #{}, #{}, #{}),\n    Degree = lists:max(maps:values(Cnt)),\n    lists:min([\n        maps:get(V, Right) - maps:get(V, Left) + 1\n     || V <- maps:keys(Cnt), maps:get(V, Cnt) =:= Degree\n    ]).\n\ncollect([], _I, Cnt, Left, Right) ->\n    {Cnt, Left, Right};\ncollect([V | Rest], I, Cnt, Left, Right) ->\n    collect(\n        Rest,\n        I + 1,\n        maps:put(V, maps:get(V, Cnt, 0) + 1, Cnt),\n        maps:merge(#{V => I}, Left),\n        maps:put(V, I, Right)\n    ).\n"
   }
  },
  "tags": [

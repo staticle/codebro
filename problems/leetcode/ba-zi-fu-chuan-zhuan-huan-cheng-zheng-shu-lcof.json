@@ -1481,6 +1481,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun strToInt(str: String): Int {\n        if (str.isEmpty()) return 0\n        val n = str.length\n        var i = 0\n        while (str[i] == ' ') {\n            i++\n            if (i == n) return 0\n        }\n        val sign = if (str[i] == '-') -1 else 1\n        if (str[i] == '-' || str[i] == '+') i++\n        var res = 0\n        val flag = Int.MAX_VALUE / 10\n        while (i < n) {\n            val c = str[i]\n            if (c < '0' || c > '9') break\n            val d = c - '0'\n            if (res > flag || (res == flag && d > 7))\n                if (sign > 0) return Int.MAX_VALUE else Int.MIN_VALUE\n            res = res * 10 + d\n            i++\n        }\n        return sign * res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @max 2_147_483_647\n  @min -2_147_483_648\n  @limit div(@max, 10)\n\n  def str_to_int(str) do\n    str\n    |> String.to_charlist()\n    |> skip_spaces()\n    |> parse()\n  end\n\n  defp skip_spaces([?\\s | rest]), do: skip_spaces(rest)\n  defp skip_spaces(rest), do: rest\n\n  defp parse([]), do: 0\n  defp parse([?- | rest]), do: digits(rest, -1, 0)\n  defp parse([?+ | rest]), do: digits(rest, 1, 0)\n  defp parse(rest), do: digits(rest, 1, 0)\n\n  defp digits([char | rest], sign, acc) when char >= ?0 and char <= ?9 do\n    digit = char - ?0\n\n    if acc > @limit or (acc == @limit and digit > 7) do\n      if sign > 0, do: @max, else: @min\n    else\n      digits(rest, sign, acc * 10 + digit)\n    end\n  end\n\n  defp digits(_rest, sign, acc), do: sign * acc\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([str_to_int/1]).\n\nstr_to_int(Str) ->\n    parse(skip_spaces(Str)).\n\nskip_spaces([32 | Rest]) -> skip_spaces(Rest);\nskip_spaces(Rest) -> Rest.\n\nparse([]) -> 0;\nparse([$- | Rest]) -> digits(Rest, -1, 0);\nparse([$+ | Rest]) -> digits(Rest, 1, 0);\nparse(Rest) -> digits(Rest, 1, 0).\n\ndigits([Char | Rest], Sign, Acc) when Char >= $0, Char =< $9 ->\n    Digit = Char - $0,\n    case Acc > 214748364 orelse (Acc =:= 214748364 andalso Digit > 7) of\n        true when Sign > 0 ->\n            2147483647;\n        true ->\n            -2147483648;\n        false ->\n            digits(Rest, Sign, Acc * 10 + Digit)\n    end;\ndigits(_Rest, Sign, Acc) ->\n    Sign * Acc.\n"
   }
  },
  "tags": [

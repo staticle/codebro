@@ -90,6 +90,12 @@
   },
   "typescript": {
    "solution": "function alertNames(keyName: string[], keyTime: string[]): string[] {\n    const d: { [name: string]: number[] } = {};\n    for (let i = 0; i < keyName.length; ++i) {\n        const name = keyName[i];\n        const t = keyTime[i];\n        const minutes = +t.slice(0, 2) * 60 + +t.slice(3);\n        if (d[name] === undefined) {\n            d[name] = [];\n        }\n        d[name].push(minutes);\n    }\n    const ans: string[] = [];\n    for (const name in d) {\n        if (d.hasOwnProperty(name)) {\n            const ts = d[name];\n            if (ts.length > 2) {\n                ts.sort((a, b) => a - b);\n                for (let i = 0; i < ts.length - 2; ++i) {\n                    if (ts[i + 2] - ts[i] <= 60) {\n                        ans.push(name);\n                        break;\n                    }\n                }\n            }\n        }\n    }\n    ans.sort();\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def alert_names(key_name, key_time) do\n    key_name\n    |> Enum.zip(key_time)\n    |> Enum.reduce(%{}, fn {name, t}, acc ->\n      minutes = String.to_integer(binary_part(t, 0, 2)) * 60 + String.to_integer(binary_part(t, 3, 2))\n      Map.update(acc, name, [minutes], fn times -> [minutes | times] end)\n    end)\n    |> Enum.filter(fn {_name, times} -> alerted?(Enum.sort(times)) end)\n    |> Enum.map(fn {name, _times} -> name end)\n    |> Enum.sort()\n  end\n\n  defp alerted?([a, b, c | rest]) do\n    c - a <= 60 or alerted?([b, c | rest])\n  end\n\n  defp alerted?(_times), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([alert_names/2]).\n\nalert_names(KeyName, KeyTime) ->\n    Entries = lists:sort([{Name, to_minutes(T)} || {Name, T} <- lists:zip(KeyName, KeyTime)]),\n    Names = [Name || {Name, Times} <- group(Entries), alerted(Times)],\n    lists:sort(Names).\n\nto_minutes([H1, H2, $:, M1, M2]) ->\n    ((H1 - $0) * 10 + (H2 - $0)) * 60 + (M1 - $0) * 10 + (M2 - $0).\n\ngroup([{Name, Minutes} | Rest]) ->\n    {Times, Rest1} = take(Name, Rest, [Minutes]),\n    [{Name, Times} | group(Rest1)];\ngroup([]) ->\n    [].\n\ntake(_Name, [], Acc) ->\n    {lists:reverse(Acc), []};\ntake(Name, [{Name, Minutes} | Rest], Acc) ->\n    take(Name, Rest, [Minutes | Acc]);\ntake(_Name, List, Acc) ->\n    {lists:reverse(Acc), List}.\n\nalerted([A, B, C | Rest]) ->\n    C - A =< 60 orelse alerted([B, C | Rest]);\nalerted(_Times) ->\n    false.\n"
   }
  },
  "tags": [

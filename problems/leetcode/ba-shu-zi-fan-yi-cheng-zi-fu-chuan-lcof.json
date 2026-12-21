@@ -1465,6 +1465,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var s: String\n    private lateinit var f: Array<Int?>\n    private var n: Int = 0\n\n    fun translateNum(num: Int): Int {\n        s = num.toString()\n        n = s.length\n        f = arrayOfNulls(n)\n        return dfs(0)\n    }\n\n    private fun dfs(i: Int): Int {\n        if (i >= n - 1) return 1\n        f[i]?.let { return it }\n        var ans = dfs(i + 1)\n        if (s[i] == '1' || (s[i] == '2' && s[i + 1] < '6')) {\n            ans += dfs(i + 2)\n        }\n        f[i] = ans\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def translate_num(num) do\n    num |> Integer.to_string() |> String.to_charlist() |> count()\n  end\n\n  defp count([]), do: 1\n  defp count([_]), do: 1\n\n  defp count([a, b | rest]) do\n    single = count([b | rest])\n    pair = if a == ?1 or (a == ?2 and b <= ?5), do: count(rest), else: 0\n    single + pair\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([translate_num/1]).\n\ntranslate_num(Num) ->\n    count(integer_to_list(Num)).\n\ncount([]) ->\n    1;\ncount([_]) ->\n    1;\ncount([A, B | Rest]) ->\n    Single = count([B | Rest]),\n    Pair =\n        if\n            A =:= $1; A =:= $2 andalso B =< $5 -> count(Rest);\n            true -> 0\n        end,\n    Single + Pair.\n"
   }
  },
  "tags": [],

@@ -1461,6 +1461,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val d = mapOf(\n        0 to \"zero\",\n        1 to \"one\",\n        2 to \"two\",\n        3 to \"three\",\n        4 to \"four\",\n        5 to \"five\",\n        6 to \"six\",\n        7 to \"seven\",\n        8 to \"eight\",\n        9 to \"nine\"\n    )\n\n    fun countOddLetters(n: Int): Int {\n        var mask = 0\n        var num = n\n        while (num > 0) {\n            val x = num % 10\n            num /= 10\n            for (c in d[x]!!) {\n                mask = mask xor (1 shl (c - 'a'))\n            }\n        }\n        return (mask).countOneBits()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  @words {\"zero\", \"one\", \"two\", \"three\", \"four\", \"five\", \"six\", \"seven\", \"eight\", \"nine\"}\n\n  def count_odd_letters(n), do: count(n, 0)\n\n  defp count(0, mask), do: popcount(mask)\n\n  defp count(n, mask) do\n    word = elem(@words, rem(n, 10))\n\n    mask =\n      Enum.reduce(String.to_charlist(word), mask, fn c, m ->\n        m ^^^ (1 <<< (c - ?a))\n      end)\n\n    count(div(n, 10), mask)\n  end\n\n  defp popcount(0), do: 0\n  defp popcount(mask), do: 1 + popcount(mask &&& (mask - 1))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_odd_letters/1]).\n\ncount_odd_letters(N) ->\n    count(N, 0).\n\ncount(0, Mask) ->\n    popcount(Mask);\ncount(N, Mask) ->\n    count(N div 10, xor_word(word(N rem 10), Mask)).\n\nword(0) -> \"zero\";\nword(1) -> \"one\";\nword(2) -> \"two\";\nword(3) -> \"three\";\nword(4) -> \"four\";\nword(5) -> \"five\";\nword(6) -> \"six\";\nword(7) -> \"seven\";\nword(8) -> \"eight\";\nword(9) -> \"nine\".\n\nxor_word(Word, Mask) ->\n    lists:foldl(fun(C, M) -> M bxor (1 bsl (C - $a)) end, Mask, Word).\n\npopcount(0) -> 0;\npopcount(M) -> 1 + popcount(M band (M - 1)).\n"
   }
  },
  "tags": [

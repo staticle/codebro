@@ -1459,6 +1459,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val vis = BooleanArray(10)\n    private val t = StringBuilder()\n    private lateinit var p: String\n    private var ans: String? = null\n\n    fun smallestNumber(pattern: String): String {\n        p = pattern\n        dfs(0)\n        return ans!!\n    }\n\n    private fun dfs(u: Int) {\n        if (ans != null) return\n        if (u == p.length + 1) {\n            ans = t.toString()\n            return\n        }\n        for (i in 1..9) {\n            if (!vis[i]) {\n                if (u > 0 && p[u - 1] == 'I' && (t[u - 1] - '0') >= i) continue\n                if (u > 0 && p[u - 1] == 'D' && (t[u - 1] - '0') <= i) continue\n                vis[i] = true\n                t.append(i)\n                dfs(u + 1)\n                t.deleteAt(t.length - 1)\n                vis[i] = false\n            }\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def smallest_number(pattern) do\n    loop(0, byte_size(pattern), pattern, [], [])\n  end\n\n  defp loop(i, n, pattern, stack, acc) when i < n do\n    stack = [i + 1 | stack]\n\n    case :binary.at(pattern, i) do\n      ?I -> loop(i + 1, n, pattern, [], flush(stack, acc))\n      _ -> loop(i + 1, n, pattern, stack, acc)\n    end\n  end\n\n  defp loop(n, n, _pattern, stack, acc) do\n    flush([n + 1 | stack], acc) |> Enum.reverse() |> List.to_string()\n  end\n\n  defp flush([], acc), do: acc\n  defp flush([digit | rest], acc), do: flush(rest, [digit | acc])\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([smallest_number/1]).\n\nsmallest_number(Pattern) ->\n    loop(0, length(Pattern), Pattern, [], []).\n\nloop(I, N, Pattern, Stack, Acc) when I < N ->\n    Stack1 = [I + 1 | Stack],\n    case lists:nth(I + 1, Pattern) of\n        $I -> loop(I + 1, N, Pattern, [], flush(Stack1, Acc));\n        _ -> loop(I + 1, N, Pattern, Stack1, Acc)\n    end;\nloop(N, N, _Pattern, Stack, Acc) ->\n    lists:reverse(flush([N + 1 | Stack], Acc)).\n\nflush([], Acc) ->\n    Acc;\nflush([Digit | Rest], Acc) ->\n    flush(Rest, [Digit | Acc]).\n"
   }
  },
  "tags": [

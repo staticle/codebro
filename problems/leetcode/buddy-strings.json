@@ -1682,6 +1682,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func buddyStrings(s: String, goal: String) -> Bool {\n        let sArr = Array(s)\n        let gArr = Array(goal)\n        let m = sArr.count, n = gArr.count\n        if m != n {\n            return false\n        }\n        var diff = 0\n        var cnt1 = [Int](repeating: 0, count: 26)\n        var cnt2 = [Int](repeating: 0, count: 26)\n        for i in 0..<n {\n            let a = sArr[i].asciiValue! - 97\n            let b = gArr[i].asciiValue! - 97\n            cnt1[Int(a)] += 1\n            cnt2[Int(b)] += 1\n            if a != b {\n                diff += 1\n            }\n        }\n        var f = false\n        for i in 0..<26 {\n            if cnt1[i] != cnt2[i] {\n                return false\n            }\n            if cnt1[i] > 1 {\n                f = true\n            }\n        }\n        return diff == 2 || (diff == 0 && f)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def buddy_strings(s, goal) do\n    cs = String.to_charlist(s)\n    cg = String.to_charlist(goal)\n\n    if length(cs) != length(cg) do\n      false\n    else\n      freq = Enum.frequencies(cs)\n\n      if freq != Enum.frequencies(cg) do\n        false\n      else\n        diff = Enum.zip(cs, cg) |> Enum.count(fn {a, b} -> a != b end)\n        diff == 2 or (diff == 0 and Enum.any?(Map.values(freq), &(&1 > 1)))\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([buddy_strings/2]).\n\nbuddy_strings(S, Goal) ->\n    case length(S) =:= length(Goal) andalso lists:sort(S) =:= lists:sort(Goal) of\n        false ->\n            false;\n        true ->\n            Diff = length([x || {A, B} <- lists:zip(S, Goal), A =/= B]),\n            Diff =:= 2 orelse (Diff =:= 0 andalso length(lists:usort(S)) =/= length(S))\n    end.\n"
   }
  },
  "tags": [

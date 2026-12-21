@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countTriplets(arr: [Int]) -> Int {\n        var ans = 0\n        let n = arr.count\n        for i in 0..<n {\n            var s = arr[i]\n            for k in (i + 1)..<n {\n                s ^= arr[k]\n                if s == 0 {\n                    ans += k - i\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def count_triplets(arr) do\n    t = List.to_tuple(arr)\n    n = tuple_size(t)\n\n    Enum.reduce(0..(n - 1), 0, fn i, acc ->\n      inner(t, i + 1, n - 1, elem(t, i), i, acc)\n    end)\n  end\n\n  defp inner(_t, k, last, _s, _i, acc) when k > last, do: acc\n\n  defp inner(t, k, last, s, i, acc) do\n    s = bxor(s, elem(t, k))\n    acc = if s == 0, do: acc + (k - i), else: acc\n    inner(t, k + 1, last, s, i, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_triplets/1]).\n\ncount_triplets(Arr) ->\n    T = list_to_tuple(Arr),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Acc) ->\n            inner(T, I + 1, N - 1, element(I + 1, T), I, Acc)\n        end,\n        0,\n        lists:seq(0, N - 1)).\n\ninner(_T, K, Last, _S, _I, Acc) when K > Last ->\n    Acc;\ninner(T, K, Last, S, I, Acc) ->\n    S2 = S bxor element(K + 1, T),\n    Acc2 =\n        case S2 of\n            0 -> Acc + K - I;\n            _ -> Acc\n        end,\n    inner(T, K + 1, Last, S2, I, Acc2).\n"
   }
  },
  "tags": [

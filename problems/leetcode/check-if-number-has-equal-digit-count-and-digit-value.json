@@ -80,6 +80,12 @@
   },
   "typescript": {
    "solution": "function digitCount(num: string): boolean {\n    const cnt: number[] = Array(10).fill(0);\n    for (const c of num) {\n        ++cnt[+c];\n    }\n    for (let i = 0; i < num.length; ++i) {\n        if (cnt[i] !== +num[i]) {\n            return false;\n        }\n    }\n    return true;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def digit_count(num) do\n    digits = Enum.map(String.graphemes(num), &String.to_integer/1)\n    freq = Enum.frequencies(digits)\n\n    digits\n    |> Enum.with_index()\n    |> Enum.all?(fn {digit, index} -> Map.get(freq, index, 0) == digit end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([digit_count/1]).\n\ndigit_count(Num) ->\n    Digits = [C - $0 || C <- Num],\n    Freq = lists:foldl(fun(D, Acc) -> maps:update_with(D, fun(V) -> V + 1 end, 1, Acc) end, #{}, Digits),\n    check(Digits, 0, Freq).\n\ncheck([], _Index, _Freq) ->\n    true;\ncheck([Digit | Rest], Index, Freq) ->\n    case maps:get(Index, Freq, 0) =:= Digit of\n        true -> check(Rest, Index + 1, Freq);\n        false -> false\n    end.\n"
   }
  },
  "tags": [

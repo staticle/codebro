@@ -1154,6 +1154,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func discountPrices(sentence: String, discount: Int) -> String {\n        let words = sentence.split(separator: \" \").map(String.init)\n        var ans: [String] = []\n        for w in words {\n            if isPrice(w) {\n                let price = Double(String(w.dropFirst()))!\n                let discounted = price * (1.0 - Double(discount) / 100.0)\n                ans.append(String(format: \"$%.2f\", discounted))\n            } else {\n                ans.append(w)\n            }\n        }\n        return ans.joined(separator: \" \")\n    }\n\n    private func isPrice(_ s: String) -> Bool {\n        guard s.count >= 2, s.first == \"$\" else { return false }\n        for c in s.dropFirst() {\n            if !c.isNumber { return false }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def discount_prices(sentence, discount) do\n    sentence\n    |> String.split()\n    |> Enum.map(fn word -> discount_word(word, discount) end)\n    |> Enum.join(\" \")\n  end\n\n  defp discount_word(\"$\" <> rest, discount) do\n    if rest != \"\" and digits?(rest) do\n      \"$\" <> money(String.to_integer(rest) * (100 - discount))\n    else\n      \"$\" <> rest\n    end\n  end\n\n  defp discount_word(word, _discount), do: word\n\n  defp digits?(<<c, rest::binary>>) when c >= ?0 and c <= ?9, do: digits?(rest)\n  defp digits?(<<>>), do: true\n  defp digits?(_), do: false\n\n  defp money(cents) do\n    Integer.to_string(div(cents, 100)) <>\n      \".\" <> String.pad_leading(Integer.to_string(rem(cents, 100)), 2, \"0\")\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([discount_prices/2]).\n\ndiscount_prices(Sentence, Discount) ->\n    Words = string:lexemes(Sentence, \" \\t\\n\\r\"),\n    string:join([discount_word(Word, Discount) || Word <- Words], \" \").\n\ndiscount_word([$$ | Rest] = Word, Discount) when Rest =/= [] ->\n    case is_digits(Rest) of\n        true -> [$$ | money(list_to_integer(Rest) * (100 - Discount))];\n        false -> Word\n    end;\ndiscount_word(Word, _Discount) ->\n    Word.\n\nis_digits([]) ->\n    true;\nis_digits([C | Rest]) when C >= $0, C =< $9 ->\n    is_digits(Rest);\nis_digits(_) ->\n    false.\n\nmoney(Cents) ->\n    integer_to_list(Cents div 100) ++ [$. | pad2(Cents rem 100)].\n\npad2(C) when C < 10 -> [$0, $0 + C];\npad2(C) -> integer_to_list(C).\n"
   }
  },
  "tags": [

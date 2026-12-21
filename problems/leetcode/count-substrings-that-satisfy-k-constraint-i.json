@@ -845,6 +845,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countKConstraintSubstrings(s: String, k: Int): Int {\n        val cnt = intArrayOf(0, 0)\n        var ans = 0\n        var l = 0\n        for (r in s.indices) {\n            cnt[s[r] - '0']++\n            while (cnt[0] > k && cnt[1] > k) {\n                cnt[s[l++] - '0']--\n            }\n            ans += r - l + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_k_constraint_substrings(s, k) do\n    count(s, 0, 0, 0, 0, k, 0)\n  end\n\n  defp count(s, r, _l, _z, _o, _k, acc) when r == byte_size(s), do: acc\n\n  defp count(s, r, l, z, o, k, acc) do\n    c = :binary.at(s, r)\n    z = if c == ?0, do: z + 1, else: z\n    o = if c == ?1, do: o + 1, else: o\n    {l, z, o} = shrink(s, l, z, o, k)\n    count(s, r + 1, l, z, o, k, acc + r - l + 1)\n  end\n\n  defp shrink(s, l, z, o, k) do\n    if z > k and o > k do\n      c = :binary.at(s, l)\n      z = if c == ?0, do: z - 1, else: z\n      o = if c == ?1, do: o - 1, else: o\n      shrink(s, l + 1, z, o, k)\n    else\n      {l, z, o}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_k_constraint_substrings/2]).\n\ncount_k_constraint_substrings(S, K) ->\n    T = list_to_tuple(S),\n    count(T, tuple_size(T), K, 0, 0, 0, 0, 0).\n\ncount(_T, N, _K, R, _L, _Z, _O, Acc) when R >= N ->\n    Acc;\ncount(T, N, K, R, L, Z, O, Acc) ->\n    C = element(R + 1, T),\n    Z1 = case C of $0 -> Z + 1; _ -> Z end,\n    O1 = case C of $1 -> O + 1; _ -> O end,\n    {L1, Z2, O2} = shrink(T, L, Z1, O1, K),\n    count(T, N, K, R + 1, L1, Z2, O2, Acc + R - L1 + 1).\n\nshrink(T, L, Z, O, K) when Z > K, O > K ->\n    C = element(L + 1, T),\n    Z1 = case C of $0 -> Z - 1; _ -> Z end,\n    O1 = case C of $1 -> O - 1; _ -> O end,\n    shrink(T, L + 1, Z1, O1, K);\nshrink(_T, L, Z, O, _K) ->\n    {L, Z, O}.\n"
   }
  },
  "tags": [

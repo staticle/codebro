@@ -80,6 +80,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canEat(candiesCount: [Int], queries: [[Int]]) -> [Bool] {\n        let n = candiesCount.count\n        var s = [Int64](repeating: 0, count: n + 1)\n        for i in 0..<n {\n            s[i + 1] = s[i] + Int64(candiesCount[i])\n        }\n        var ans = [Bool]()\n        ans.reserveCapacity(queries.count)\n        for q in queries {\n            let t = q[0]\n            let day = Int64(q[1])\n            let mx = Int64(q[2])\n            let least = day\n            let most = (day + 1) * mx\n            ans.append(least < s[t + 1] && most > s[t])\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_eat(candies_count, queries) do\n    sums = Enum.scan(candies_count, 0, fn c, acc -> acc + c end)\n    s = List.to_tuple([0 | sums])\n\n    Enum.map(queries, fn [t, day, cap] ->\n      least = day\n      most = (day + 1) * cap\n      least < elem(s, t + 1) and most > elem(s, t)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_eat/2]).\n\ncan_eat(CandiesCount, Queries) ->\n    {Sums, _} = lists:mapfoldl(fun(C, Acc) -> {Acc + C, Acc + C} end, 0, CandiesCount),\n    S = list_to_tuple([0 | Sums]),\n    [begin\n         [T, Day, Cap] = Q,\n         Least = Day,\n         Most = (Day + 1) * Cap,\n         Least < element(T + 2, S) andalso Most > element(T + 1, S)\n     end || Q <- Queries].\n"
   }
  },
  "tags": [

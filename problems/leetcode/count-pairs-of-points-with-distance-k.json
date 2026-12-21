@@ -425,6 +425,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countPairs(coordinates: List<List<Int>>, k: Int): Int {\n        val cnt = HashMap<Long, Int>()\n        var ans = 0\n        for (c in coordinates) {\n            val x2 = c[0]\n            val y2 = c[1]\n            for (a in 0..k) {\n                val b = k - a\n                val x1 = a xor x2\n                val y1 = b xor y2\n                val key = x1.toLong() * 2000001L + y1.toLong()\n                ans += cnt.getOrElse(key) { 0 }\n            }\n            val curKey = x2.toLong() * 2000001L + y2.toLong()\n            cnt[curKey] = cnt.getOrElse(curKey) { 0 } + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def count_pairs(coordinates, k) do\n    {ans, _cnt} =\n      Enum.reduce(coordinates, {0, %{}}, fn [x2, y2], {ans, cnt} ->\n        add =\n          Enum.reduce(0..k, 0, fn a, acc ->\n            b = k - a\n            acc + Map.get(cnt, {bxor(a, x2), bxor(b, y2)}, 0)\n          end)\n\n        {ans + add, Map.update(cnt, {x2, y2}, 1, &(&1 + 1))}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_pairs/2]).\n\ncount_pairs(Coordinates, K) ->\n    {Ans, _Cnt} =\n        lists:foldl(\n            fun([X2, Y2], {Ans0, Cnt}) ->\n                Add =\n                    lists:foldl(\n                        fun(A, Acc) ->\n                            B = K - A,\n                            Acc + maps:get({A bxor X2, B bxor Y2}, Cnt, 0)\n                        end,\n                        0,\n                        lists:seq(0, K)\n                    ),\n                {Ans0 + Add, inc({X2, Y2}, Cnt)}\n            end,\n            {0, #{}},\n            Coordinates\n        ),\n    Ans.\n\ninc(Key, Map) ->\n    maps:put(Key, maps:get(Key, Map, 0) + 1, Map).\n"
   }
  },
  "tags": [

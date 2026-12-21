@@ -1670,6 +1670,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countRotations(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var score = 0\n        for i in 0..<(n - 1) {\n            if chars[i] == chars[i + 1] { score += 1 }\n        }\n        var ans = score == k ? 1 : 0\n        for i in n..<(n * 2 - 1) {\n            if chars[i % n] == chars[(i - 1) % n] { score += 1 }\n            if chars[i % n] == chars[(i + 1) % n] { score -= 1 }\n            if score == k { ans += 1 }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_rotations(s, k) do\n    t = s |> :binary.bin_to_list() |> List.to_tuple()\n    n = tuple_size(t)\n\n    score =\n      t\n      |> Tuple.to_list()\n      |> Enum.chunk_every(2, 1, :discard)\n      |> Enum.count(fn [a, b] -> a == b end)\n\n    ans = if score == k, do: 1, else: 0\n    rotate(n, 2 * n - 2, t, n, k, score, ans)\n  end\n\n  defp rotate(i, last, _t, _n, _k, _score, ans) when i > last, do: ans\n\n  defp rotate(i, last, t, n, k, score, ans) do\n    a = elem(t, rem(i, n))\n    b = elem(t, rem(i - 1, n))\n    c = elem(t, rem(i + 1, n))\n    up = if a == b, do: 1, else: 0\n    down = if a == c, do: 1, else: 0\n    score = score + up - down\n    ans = if score == k, do: ans + 1, else: ans\n    rotate(i + 1, last, t, n, k, score, ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_rotations/2]).\n\ncount_rotations(S, K) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    Score = count_pairs(T, 1, N - 1, 0),\n    Ans = case Score =:= K of\n        true -> 1;\n        false -> 0\n    end,\n    rotate(N, 2 * N - 2, T, N, K, Score, Ans).\n\ncount_pairs(_T, J, Last, Acc) when J > Last ->\n    Acc;\ncount_pairs(T, J, Last, Acc) ->\n    Acc1 = case element(J, T) =:= element(J + 1, T) of\n        true -> Acc + 1;\n        false -> Acc\n    end,\n    count_pairs(T, J + 1, Last, Acc1).\n\nrotate(I, Last, _T, _N, _K, _Score, Ans) when I > Last ->\n    Ans;\nrotate(I, Last, T, N, K, Score, Ans) ->\n    A = element(I rem N + 1, T),\n    B = element((I - 1) rem N + 1, T),\n    C = element((I + 1) rem N + 1, T),\n    Score1 = Score + bool_to_int(A =:= B) - bool_to_int(A =:= C),\n    Ans1 = case Score1 =:= K of\n        true -> Ans + 1;\n        false -> Ans\n    end,\n    rotate(I + 1, Last, T, N, K, Score1, Ans1).\n\nbool_to_int(true) -> 1;\nbool_to_int(false) -> 0.\n"
   }
  },
  "tags": [

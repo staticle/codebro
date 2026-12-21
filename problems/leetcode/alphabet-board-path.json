@@ -1465,6 +1465,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func alphabetBoardPath(_ target: String) -> String {\n        var i = 0, j = 0\n        var ans = \"\"\n        for c in target {\n            let v = Int(c.asciiValue! - Character(\"a\").asciiValue!)\n            let x = v / 5, y = v % 5\n            while j > y {\n                j -= 1\n                ans.append(\"L\")\n            }\n            while i > x {\n                i -= 1\n                ans.append(\"U\")\n            }\n            while j < y {\n                j += 1\n                ans.append(\"R\")\n            }\n            while i < x {\n                i += 1\n                ans.append(\"D\")\n            }\n            ans.append(\"!\")\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def alphabet_board_path(target), do: walk(target, 0, 0, [])\n\n  defp walk(<<>>, _i, _j, acc), do: acc |> Enum.reverse() |> List.to_string()\n\n  defp walk(<<c, rest::binary>>, i, j, acc) do\n    v = c - ?a\n    x = div(v, 5)\n    y = rem(v, 5)\n\n    acc =\n      acc\n      |> repeat(?L, j - y)\n      |> repeat(?U, i - x)\n      |> repeat(?R, y - j)\n      |> repeat(?D, x - i)\n\n    walk(rest, x, y, [?! | acc])\n  end\n\n  defp repeat(acc, _ch, n) when n <= 0, do: acc\n  defp repeat(acc, ch, n), do: repeat([ch | acc], ch, n - 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([alphabet_board_path/1]).\n\nalphabet_board_path(Target) ->\n    walk(Target, 0, 0, []).\n\nwalk([], _I, _J, Acc) ->\n    lists:reverse(Acc);\nwalk([C | Rest], I, J, Acc) ->\n    V = C - $a,\n    X = V div 5,\n    Y = V rem 5,\n    Acc1 = repeat($L, J - Y, Acc),\n    Acc2 = repeat($U, I - X, Acc1),\n    Acc3 = repeat($R, Y - J, Acc2),\n    Acc4 = repeat($D, X - I, Acc3),\n    walk(Rest, X, Y, [$! | Acc4]).\n\nrepeat(_Ch, N, Acc) when N =< 0 ->\n    Acc;\nrepeat(Ch, N, Acc) ->\n    repeat(Ch, N - 1, [Ch | Acc]).\n"
   }
  },
  "tags": [

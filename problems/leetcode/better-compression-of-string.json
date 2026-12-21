@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func betterCompression(compressed: String) -> String {\n        var cnt = [Character: Int]()\n        let chars = Array(compressed)\n        let n = chars.count\n        var i = 0\n        while i < n {\n            let c = chars[i]\n            var j = i + 1\n            var x = 0\n            while j < n && chars[j].isNumber {\n                x = x * 10 + Int(String(chars[j]))!\n                j += 1\n            }\n            cnt[c, default: 0] += x\n            i = j\n        }\n        let sorted = cnt.keys.sorted()\n        var result = \"\"\n        for k in sorted {\n            result += \"\\(k)\\(cnt[k]!)\"\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def better_compression(compressed) do\n    compressed\n    |> tally(%{})\n    |> Enum.sort()\n    |> Enum.map(fn {char, count} -> <<char, Integer.to_string(count)::binary>> end)\n    |> IO.iodata_to_binary()\n  end\n\n  defp tally(<<>>, acc), do: acc\n\n  defp tally(<<char, rest::binary>>, acc) do\n    {count, rest} = number(rest, 0)\n    tally(rest, Map.update(acc, char, count, &(&1 + count)))\n  end\n\n  defp number(<<digit, rest::binary>>, acc) when digit >= ?0 and digit <= ?9 do\n    number(rest, acc * 10 + (digit - ?0))\n  end\n\n  defp number(rest, acc), do: {acc, rest}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([better_compression/1]).\n\nbetter_compression(Compressed) ->\n    Counts = tally(Compressed, #{}),\n    Sorted = lists:sort(maps:to_list(Counts)),\n    lists:append([[Char | integer_to_list(Count)] || {Char, Count} <- Sorted]).\n\ntally([], Acc) ->\n    Acc;\ntally([Char | Rest], Acc) ->\n    {Count, Rest1} = number(Rest, 0),\n    tally(Rest1, maps:update_with(Char, fun(V) -> V + Count end, Count, Acc)).\n\nnumber([Digit | Rest], Acc) when Digit >= $0, Digit =< $9 ->\n    number(Rest, Acc * 10 + (Digit - $0));\nnumber(Rest, Acc) ->\n    {Acc, Rest}.\n"
   }
  },
  "tags": [

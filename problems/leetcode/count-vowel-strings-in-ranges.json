@@ -881,6 +881,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func vowelStrings(words: [String], queries: [[Int]]) -> [Int] {\n        let vowels: Set<Character> = [\"a\", \"e\", \"i\", \"o\", \"u\"]\n        var nums: [Int] = []\n        for (i, word) in words.enumerated() {\n            let first = word.first!\n            let last = word.last!\n            if vowels.contains(first) && vowels.contains(last) {\n                nums.append(i)\n            }\n        }\n\n        func search(_ x: Int) -> Int {\n            var l = 0, r = nums.count\n            while l < r {\n                let mid = (l + r) >> 1\n                if nums[mid] >= x {\n                    r = mid\n                } else {\n                    l = mid + 1\n                }\n            }\n            return l\n        }\n\n        var ans: [Int] = []\n        for q in queries {\n            let l = q[0], r = q[1]\n            ans.append(search(r + 1) - search(l))\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def vowel_strings(words, queries) do\n    {counts, _} =\n      Enum.reduce(words, {[], 0}, fn word, {acc, count} ->\n        count = if vowel_word?(word), do: count + 1, else: count\n        {[count | acc], count}\n      end)\n\n    prefix = [0 | Enum.reverse(counts)] |> List.to_tuple()\n\n    Enum.map(queries, fn [l, r] -> elem(prefix, r + 1) - elem(prefix, l) end)\n  end\n\n  defp vowel_word?(word) do\n    last = byte_size(word) - 1\n    vowel?(binary_part(word, 0, 1)) and vowel?(binary_part(word, last, 1))\n  end\n\n  defp vowel?(c), do: c in [\"a\", \"e\", \"i\", \"o\", \"u\"]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([vowel_strings/2]).\n\nvowel_strings(Words, Queries) ->\n    Prefix = list_to_tuple(build(Words, 0, [0])),\n    [element(R + 2, Prefix) - element(L + 1, Prefix) || [L, R] <- Queries].\n\nbuild([], _Count, Acc) ->\n    lists:reverse(Acc);\nbuild([Word | Rest], Count, Acc) ->\n    Count2 = case vowel_word(Word) of\n        true -> Count + 1;\n        false -> Count\n    end,\n    build(Rest, Count2, [Count2 | Acc]).\n\nvowel_word([First | _] = Word) ->\n    is_vowel(First) andalso is_vowel(lists:last(Word)).\n\nis_vowel(C) ->\n    lists:member(C, \"aeiou\").\n"
   }
  },
  "tags": [

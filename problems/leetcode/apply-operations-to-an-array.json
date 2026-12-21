@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func applyOperations(nums: [Int]) -> [Int] {\n        var nums = nums\n        let n = nums.count\n        for i in 0..<(n - 1) {\n            if nums[i] == nums[i + 1] {\n                nums[i] <<= 1\n                nums[i + 1] = 0\n            }\n        }\n        var ans = [Int](repeating: 0, count: n)\n        var i = 0\n        for x in nums {\n            if x > 0 {\n                ans[i] = x\n                i += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def apply_operations(nums) do\n    n = length(nums)\n\n    merged =\n      Enum.reduce(0..(n - 2), List.to_tuple(nums), fn i, t ->\n        if elem(t, i) == elem(t, i + 1) do\n          t |> put_elem(i, elem(t, i) * 2) |> put_elem(i + 1, 0)\n        else\n          t\n        end\n      end)\n\n    nonzero = for x <- Tuple.to_list(merged), x != 0, do: x\n    nonzero ++ List.duplicate(0, n - length(nonzero))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([apply_operations/1]).\n\napply_operations(Nums) ->\n    N = length(Nums),\n    T =\n        lists:foldl(\n            fun(I, Acc) ->\n                case element(I + 1, Acc) =:= element(I + 2, Acc) of\n                    true ->\n                        V = element(I + 1, Acc),\n                        setelement(I + 2, setelement(I + 1, Acc, V * 2), 0);\n                    false ->\n                        Acc\n                end\n            end,\n            list_to_tuple(Nums),\n            lists:seq(0, N - 2)\n        ),\n    NonZero = [X || X <- tuple_to_list(T), X =/= 0],\n    NonZero ++ lists:duplicate(N - length(NonZero), 0).\n"
   }
  },
  "tags": [

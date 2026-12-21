@@ -1472,6 +1472,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func constructProductMatrix(_ grid: [[Int]]) -> [[Int]] {\n        let n = grid.count\n        let m = grid[0].count\n        let mod = 12345\n        var p = Array(repeating: Array(repeating: 0, count: m), count: n)\n        var suf = 1\n        var i = n - 1\n        while i >= 0 {\n            var j = m - 1\n            while j >= 0 {\n                p[i][j] = suf\n                suf = suf * grid[i][j] % mod\n                j -= 1\n            }\n            i -= 1\n        }\n        var pre = 1\n        i = 0\n        while i < n {\n            var j = 0\n            while j < m {\n                p[i][j] = p[i][j] * pre % mod\n                pre = pre * grid[i][j] % mod\n                j += 1\n            }\n            i += 1\n        }\n        return p\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def construct_product_matrix(grid) do\n    m = length(hd(grid))\n    vals = List.flatten(grid)\n\n    {sufs_rev, _} =\n      Enum.map_reduce(Enum.reverse(vals), 1, fn x, acc -> {acc, rem(acc * x, 12345)} end)\n\n    sufs = Enum.reverse(sufs_rev)\n\n    {res, _} =\n      Enum.map_reduce(Enum.zip(vals, sufs), 1, fn {x, sf}, pre ->\n        {rem(pre * sf, 12345), rem(pre * x, 12345)}\n      end)\n\n    Enum.chunk_every(res, m)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([construct_product_matrix/1]).\n\nconstruct_product_matrix(Grid) ->\n    M = length(hd(Grid)),\n    Vals = lists:append(Grid),\n    Suffix = suffix(lists:reverse(Vals), 1, []),\n    {ResRev, _Pre} = prefix(Vals, Suffix, 1, []),\n    chunk(lists:reverse(ResRev), M).\n\nsuffix([], _Acc, Out) ->\n    Out;\nsuffix([X | Rest], Acc, Out) ->\n    suffix(Rest, (Acc * X) rem 12345, [Acc | Out]).\n\nprefix([], [], Pre, Out) ->\n    {Out, Pre};\nprefix([X | Xs], [S | Ss], Pre, Out) ->\n    prefix(Xs, Ss, (Pre * X) rem 12345, [(Pre * S) rem 12345 | Out]).\n\nchunk(L, M) ->\n    chunk(L, M, []).\n\nchunk([], _M, Acc) ->\n    lists:reverse(Acc);\nchunk(L, M, Acc) ->\n    {Row, Rest} = take(L, M, []),\n    chunk(Rest, M, [Row | Acc]).\n\ntake(Rest, 0, Acc) ->\n    {lists:reverse(Acc), Rest};\ntake([X | Rest], N, Acc) ->\n    take(Rest, N - 1, [X | Acc]).\n"
   }
  },
  "tags": [

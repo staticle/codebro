@@ -1495,6 +1495,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func dailyTemperatures(temperatures: [Int]) -> [Int] {\n        let n = temperatures.count\n        var ans = [Int](repeating: 0, count: n)\n        var stk = [Int]()\n        for i in stride(from: n - 1, through: 0, by: -1) {\n            while !stk.isEmpty && temperatures[stk.last!] <= temperatures[i] {\n                stk.removeLast()\n            }\n            if !stk.isEmpty {\n                ans[i] = stk.last! - i\n            }\n            stk.append(i)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def daily_temperatures(temperatures) do\n    t = List.to_tuple(temperatures)\n    walk(tuple_size(t) - 1, t, [], [])\n  end\n\n  defp walk(i, _t, _stack, ans) when i < 0, do: ans\n\n  defp walk(i, t, stack, ans) do\n    stack = drop(stack, t, i)\n\n    wait =\n      case stack do\n        [] -> 0\n        [j | _] -> j - i\n      end\n\n    walk(i - 1, t, [i | stack], [wait | ans])\n  end\n\n  defp drop([j | rest], t, i) do\n    if elem(t, j) <= elem(t, i), do: drop(rest, t, i), else: [j | rest]\n  end\n\n  defp drop([], _t, _i), do: []\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([daily_temperatures/1]).\n\ndaily_temperatures(Temperatures) ->\n    T = list_to_tuple(Temperatures),\n    walk(tuple_size(T) - 1, T, [], []).\n\nwalk(I, _T, _Stack, Ans) when I < 0 ->\n    Ans;\nwalk(I, T, Stack0, Ans) ->\n    Cur = element(I + 1, T),\n    Stack = drop(Stack0, Cur, T),\n    Wait =\n        case Stack of\n            [] -> 0;\n            [J | _] -> J - I\n        end,\n    walk(I - 1, T, [I | Stack], [Wait | Ans]).\n\ndrop([J | Rest], Cur, T) ->\n    case element(J + 1, T) =< Cur of\n        true -> drop(Rest, Cur, T);\n        false -> [J | Rest]\n    end;\ndrop([], _Cur, _T) ->\n    [].\n"
   }
  },
  "tags": [

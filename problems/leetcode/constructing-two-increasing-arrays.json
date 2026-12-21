@@ -1663,6 +1663,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinLargest(int[] nums1, int[] nums2) {\n        int m = nums1.Length, n = nums2.Length;\n        int[][] f = new int[m + 1][];\n        for (int i = 0; i <= m; i++) {\n            f[i] = new int[n + 1];\n        }\n        for (int i = 1; i <= m; i++) {\n            f[i][0] = Nxt(f[i - 1][0], nums1[i - 1]);\n        }\n        for (int j = 1; j <= n; j++) {\n            f[0][j] = Nxt(f[0][j - 1], nums2[j - 1]);\n        }\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                int x = Nxt(f[i - 1][j], nums1[i - 1]);\n                int y = Nxt(f[i][j - 1], nums2[j - 1]);\n                f[i][j] = Math.Min(x, y);\n            }\n        }\n        return f[m][n];\n    }\n\n    private int Nxt(int x, int y) {\n        return ((x & 1) ^ y) == 1 ? x + 1 : x + 2;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def min_largest(nums1, nums2) do\n    row = [0 | Enum.scan(nums2, 0, fn y, prev -> nxt(prev, y) end)]\n\n    nums1\n    |> Enum.reduce(row, fn x, acc ->\n      [up0 | ups] = acc\n      left0 = nxt(up0, x)\n\n      {rev, _left} =\n        Enum.reduce(Enum.zip(ups, nums2), {[left0], left0}, fn {up, y}, {out, left} ->\n          v = min(nxt(up, x), nxt(left, y))\n          {[v | out], v}\n        end)\n\n      Enum.reverse(rev)\n    end)\n    |> List.last()\n  end\n\n  defp nxt(x, y), do: if(((x &&& 1) ^^^ y) == 1, do: x + 1, else: x + 2)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_largest/2]).\n\nmin_largest(Nums1, Nums2) ->\n    Row0 = [0 | scan(Nums2, 0)],\n    lists:last(lists:foldl(fun(X, Row) -> next_row(X, Row, Nums2) end, Row0, Nums1)).\n\nscan([], _Prev) ->\n    [];\nscan([Y | Ys], Prev) ->\n    V = nxt(Prev, Y),\n    [V | scan(Ys, V)].\n\nnext_row(X, [Up0 | Ups], Nums2) ->\n    Left0 = nxt(Up0, X),\n    {Rev, _Left} =\n        lists:foldl(\n            fun({Up, Y}, {Out, Left}) ->\n                V = min2(nxt(Up, X), nxt(Left, Y)),\n                {[V | Out], V}\n            end,\n            {[Left0], Left0},\n            lists:zip(Ups, Nums2)\n        ),\n    lists:reverse(Rev).\n\nnxt(X, Y) ->\n    case (X band 1) bxor Y of\n        1 -> X + 1;\n        _ -> X + 2\n    end.\n\nmin2(A, B) when A =< B -> A;\nmin2(_, B) -> B.\n"
   }
  },
  "tags": [

@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func decodeAtIndex(s: String, k: Int) -> String {\n        let chars = Array(s)\n        let n = chars.count\n        var m: Int64 = 0\n        for c in chars {\n            if c.isNumber {\n                m *= Int64(String(c))!\n            } else {\n                m += 1\n            }\n        }\n        var kk = Int64(k)\n        var i = n - 1\n        while true {\n            kk %= m\n            if kk == 0 && !chars[i].isNumber {\n                return String(chars[i])\n            }\n            if chars[i].isNumber {\n                m /= Int64(String(chars[i]))!\n            } else {\n                m -= 1\n            }\n            i -= 1\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decode_at_index(s, k) do\n    chars = String.to_charlist(s)\n\n    size =\n      Enum.reduce(chars, 0, fn c, acc ->\n        if digit?(c), do: acc * (c - ?0), else: acc + 1\n      end)\n\n    find(Enum.reverse(chars), k, size)\n  end\n\n  defp find([c | rest], k, size) do\n    k = rem(k, size)\n\n    cond do\n      k == 0 and not digit?(c) -> <<c>>\n      digit?(c) -> find(rest, k, div(size, c - ?0))\n      true -> find(rest, k, size - 1)\n    end\n  end\n\n  defp digit?(c), do: c >= ?0 and c <= ?9\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decode_at_index/2]).\n\ndecode_at_index(S, K) ->\n    M =\n        lists:foldl(\n            fun(C, Acc) when C >= $0, C =< $9 -> Acc * (C - $0);\n               (_C, Acc) -> Acc + 1\n            end,\n            0,\n            S\n        ),\n    find(lists:reverse(S), K, M).\n\nfind([C | Rest], K, M) ->\n    K1 = K rem M,\n    if\n        K1 =:= 0, (C < $0 orelse C > $9) -> [C];\n        C >= $0, C =< $9 -> find(Rest, K1, M div (C - $0));\n        true -> find(Rest, K1, M - 1)\n    end.\n"
   }
  },
  "tags": [

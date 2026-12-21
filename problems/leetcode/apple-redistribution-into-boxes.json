@@ -946,6 +946,12 @@
   },
   "typescript": {
    "solution": "function minimumBoxes(apple: number[], capacity: number[]): number {\n    capacity.sort((a, b) => b - a);\n    let s = apple.reduce((acc, cur) => acc + cur, 0);\n    for (let i = 1; ; ++i) {\n        s -= capacity[i - 1];\n        if (s <= 0) {\n            return i;\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def minimum_boxes(apple, capacity) do\n    total = Enum.sum(apple)\n\n    capacity\n    |> Enum.sort(:desc)\n    |> Enum.reduce_while({total, 0}, fn size, {remaining, boxes} ->\n      remaining = remaining - size\n\n      if remaining <= 0 do\n        {:halt, {remaining, boxes + 1}}\n      else\n        {:cont, {remaining, boxes + 1}}\n      end\n    end)\n    |> elem(1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimum_boxes/2]).\n\nminimum_boxes(Apple, Capacity) ->\n    Sorted = lists:reverse(lists:sort(Capacity)),\n    fill(Sorted, lists:sum(Apple), 0).\n\nfill(_Capacity, Remaining, Boxes) when Remaining =< 0 ->\n    Boxes;\nfill([], _Remaining, Boxes) ->\n    Boxes;\nfill([Size | Rest], Remaining, Boxes) ->\n    fill(Rest, Remaining - Size, Boxes + 1).\n"
   }
  },
  "tags": [

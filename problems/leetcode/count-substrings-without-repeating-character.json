@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfSpecialSubstrings(s: String) -> Int {\n        let chars = Array(s)\n        var cnt = [Int](repeating: 0, count: 26)\n        var ans = 0\n        var j = 0\n        for i in 0..<chars.count {\n            let k = Int(chars[i].asciiValue! - 97)\n            cnt[k] += 1\n            while cnt[k] > 1 {\n                cnt[Int(chars[j].asciiValue! - 97)] -= 1\n                j += 1\n            }\n            ans += i - j + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of_special_substrings(s) do\n    {ans, _j, _cnt} =\n      Enum.reduce(0..(byte_size(s) - 1), {0, 0, %{}}, fn i, {ans, j, cnt} ->\n        c = :binary.at(s, i)\n        cnt = Map.update(cnt, c, 1, &(&1 + 1))\n        {j, cnt} = shrink(j, cnt, c, s)\n        {ans + i - j + 1, j, cnt}\n      end)\n\n    ans\n  end\n\n  defp shrink(j, cnt, c, s) do\n    if Map.get(cnt, c, 0) > 1 do\n      ch = :binary.at(s, j)\n      shrink(j + 1, Map.update!(cnt, ch, &(&1 - 1)), c, s)\n    else\n      {j, cnt}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of_special_substrings/1]).\n\nnumber_of_special_substrings(S) ->\n    T = list_to_tuple(S),\n    loop(T, tuple_size(T), 0, 0, #{}, 0).\n\nloop(_T, N, I, _J, _Cnt, Ans) when I >= N ->\n    Ans;\nloop(T, N, I, J, Cnt, Ans) ->\n    C = element(I + 1, T),\n    Cnt1 = maps:update_with(C, fun(X) -> X + 1 end, 1, Cnt),\n    {J1, Cnt2} = shrink(T, C, J, Cnt1),\n    loop(T, N, I + 1, J1, Cnt2, Ans + I - J1 + 1).\n\nshrink(T, C, J, Cnt) ->\n    case maps:get(C, Cnt) > 1 of\n        true ->\n            Ch = element(J + 1, T),\n            shrink(T, C, J + 1, maps:update_with(Ch, fun(X) -> X - 1 end, Cnt));\n        false ->\n            {J, Cnt}\n    end.\n"
   }
  },
  "tags": [

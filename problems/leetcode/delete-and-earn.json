@@ -1477,6 +1477,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun deleteAndEarn(nums: List<Int>): Int {\n        if (nums.isEmpty()) return 0\n\n        val sums = IntArray(10010)\n        val select = IntArray(10010)\n        val nonSelect = IntArray(10010)\n\n        var maxV = 0\n        for (x in nums) {\n            sums[x] += x\n            if (x > maxV) maxV = x\n        }\n\n        for (i in 1..maxV) {\n            select[i] = nonSelect[i - 1] + sums[i]\n            nonSelect[i] = maxOf(select[i - 1], nonSelect[i - 1])\n        }\n        return maxOf(select[maxV], nonSelect[maxV])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def delete_and_earn(nums) do\n    total = Enum.reduce(nums, %{}, fn v, acc -> Map.put(acc, v, Map.get(acc, v, 0) + v) end)\n    mx = Enum.max(nums)\n    [first, second | rest] = Enum.map(0..mx, fn i -> Map.get(total, i, 0) end)\n    second = max(first, second)\n\n    rest\n    |> Enum.reduce({first, second}, fn t, {f, s} -> {s, max(f + t, s)} end)\n    |> elem(1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([delete_and_earn/1]).\n\ndelete_and_earn(Nums) ->\n    Total = lists:foldl(fun(V, Acc) -> maps:put(V, maps:get(V, Acc, 0) + V, Acc) end, #{}, Nums),\n    Max = lists:max(Nums),\n    [T0, T1 | Rest] = [maps:get(I, Total, 0) || I <- lists:seq(0, Max)],\n    {_, Answer} =\n        lists:foldl(fun(T, {F, S}) -> {S, max(F + T, S)} end, {T0, max(T0, T1)}, Rest),\n    Answer.\n"
   }
  },
  "tags": [

@@ -1480,6 +1480,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func find132pattern(nums: [Int]) -> Bool {\n        var vk = Int.min\n        var stk: [Int] = []\n        for i in stride(from: nums.count - 1, through: 0, by: -1) {\n            let x = nums[i]\n            if x < vk {\n                return true\n            }\n            while !stk.isEmpty && stk[stk.count - 1] < x {\n                vk = stk.removeLast()\n            }\n            stk.append(x)\n        }\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find132pattern(nums) do\n    scan(Enum.reverse(nums), [], :none)\n  end\n\n  defp scan([], _stk, _vk), do: false\n\n  defp scan([x | rest], stk, vk) do\n    if vk != :none and x < vk do\n      true\n    else\n      {stk, vk} = pop(stk, vk, x)\n      scan(rest, [x | stk], vk)\n    end\n  end\n\n  defp pop([h | t], vk, x) when h < x, do: pop(t, h, x)\n  defp pop(stk, vk, _x), do: {stk, vk}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find132pattern/1]).\n\nfind132pattern(Nums) ->\n    scan(lists:reverse(Nums), [], none).\n\nscan([], _Stk, _Vk) ->\n    false;\nscan([X | Rest], Stk, Vk) ->\n    case Vk =/= none andalso X < Vk of\n        true ->\n            true;\n        false ->\n            {Stk1, Vk1} = pop(Stk, Vk, X),\n            scan(Rest, [X | Stk1], Vk1)\n    end.\n\npop([H | T], Vk, X) when H < X ->\n    pop(T, H, X);\npop(Stk, Vk, _X) ->\n    {Stk, Vk}.\n"
   }
  },
  "tags": [

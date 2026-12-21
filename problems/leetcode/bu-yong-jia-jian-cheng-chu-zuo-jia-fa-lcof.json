@@ -1668,6 +1668,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun add(a: Int, b: Int): Int {\n        var x = a\n        var y = b\n        while (y != 0) {\n            val carry = (x and y) shl 1\n            x = x xor y\n            y = carry\n        }\n        return x\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def add(a, b) do\n    loop(band(a, 0xFFFFFFFF), band(b, 0xFFFFFFFF))\n  end\n\n  defp loop(a, 0) do\n    if a < 0x80000000, do: a, else: bnot(bxor(a, 0xFFFFFFFF))\n  end\n\n  defp loop(a, b) do\n    loop(bxor(a, b), band(bsl(band(a, b), 1), 0xFFFFFFFF))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add/2]).\n\nadd(A, B) ->\n    loop(A band 16#FFFFFFFF, B band 16#FFFFFFFF).\n\nloop(A, 0) ->\n    case A < 16#80000000 of\n        true -> A;\n        false -> bnot (A bxor 16#FFFFFFFF)\n    end;\nloop(A, B) ->\n    loop(A bxor B, ((A band B) bsl 1) band 16#FFFFFFFF).\n"
   }
  },
  "tags": [],

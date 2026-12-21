@@ -1671,6 +1671,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func delayedCount(nums: [Int], k: Int) -> [Int] {\n        let n = nums.count\n        var cnt = [Int: Int]()\n        var ans = [Int](repeating: 0, count: n)\n        var i = n - k - 2\n        while i >= 0 {\n            let val = nums[i + k + 1]\n            cnt[val, default: 0] += 1\n            ans[i] = cnt[nums[i], default: 0]\n            i -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def delayed_count(nums, k) do\n    n = length(nums)\n    t = List.to_tuple(nums)\n    start = n - k - 2\n    indices = if start >= 0, do: Enum.reverse(Enum.to_list(0..start)), else: []\n\n    {_cnt, ans} =\n      Enum.reduce(indices, {%{}, List.to_tuple(List.duplicate(0, n))}, fn i, {cnt, acc} ->\n        v = elem(t, i + k + 1)\n        cnt = Map.put(cnt, v, Map.get(cnt, v, 0) + 1)\n        {cnt, put_elem(acc, i, Map.get(cnt, elem(t, i), 0))}\n      end)\n\n    Tuple.to_list(ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([delayed_count/2]).\n\ndelayed_count(Nums, K) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    Start = N - K - 2,\n    Indices =\n        case Start >= 0 of\n            true -> lists:seq(Start, 0, -1);\n            false -> []\n        end,\n    {_, Ans} =\n        lists:foldl(\n            fun(I, {Cnt, Acc}) ->\n                V = element(I + K + 2, T),\n                Cnt1 = maps:put(V, maps:get(V, Cnt, 0) + 1, Cnt),\n                {Cnt1, setelement(I + 1, Acc, maps:get(element(I + 1, T), Cnt1, 0))}\n            end,\n            {#{}, list_to_tuple(lists:duplicate(N, 0))},\n            Indices\n        ),\n    tuple_to_list(Ans).\n"
   }
  },
  "tags": [

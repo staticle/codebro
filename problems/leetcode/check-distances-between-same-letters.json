@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkDistances(s: String, distance: [Int]) -> Bool {\n        var d = [Int](repeating: 0, count: 26)\n        for (idx, c) in s.enumerated() {\n            let i = idx + 1\n            let j = Int(c.asciiValue! - Character(\"a\").asciiValue!)\n            if d[j] > 0 && i - d[j] - 1 != distance[j] {\n                return false\n            }\n            d[j] = i\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_distances(s, distance) do\n    dist = List.to_tuple(distance)\n\n    result =\n      s\n      |> String.to_charlist()\n      |> Enum.with_index(1)\n      |> Enum.reduce_while(%{}, fn {c, i}, seen ->\n        j = c - ?a\n\n        case Map.get(seen, j) do\n          nil ->\n            {:cont, Map.put(seen, j, i)}\n\n          first ->\n            if i - first - 1 == elem(dist, j) do\n              {:cont, seen}\n            else\n              {:halt, :bad}\n            end\n        end\n      end)\n\n    result != :bad\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_distances/2]).\n\ncheck_distances(S, Distance) ->\n    check(S, 1, #{}, list_to_tuple(Distance)).\n\ncheck([], _I, _Seen, _Dist) ->\n    true;\ncheck([C | Rest], I, Seen, Dist) ->\n    J = C - $a,\n    case maps:get(J, Seen, 0) of\n        0 ->\n            check(Rest, I + 1, maps:put(J, I, Seen), Dist);\n        First ->\n            case I - First - 1 =:= element(J + 1, Dist) of\n                true -> check(Rest, I + 1, Seen, Dist);\n                false -> false\n            end\n    end.\n"
   }
  },
  "tags": [

@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minCost(nums: [Int], x: Int) -> Int {\n        let n = nums.count\n        var f = [[Int]](repeating: [Int](repeating: 0, count: n), count: n)\n        for i in 0..<n {\n            f[i][0] = nums[i]\n            for j in 1..<n {\n                f[i][j] = min(f[i][j - 1], nums[((i - j) % n + n) % n])\n            }\n        }\n        var ans = Int.max\n        for j in 0..<n {\n            var cost = x * j\n            for i in 0..<n {\n                cost += f[i][j]\n            }\n            ans = min(ans, cost)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_cost(nums, x) do\n    n = length(nums)\n    t = List.to_tuple(nums)\n    loop(0, List.to_tuple(nums), t, n, x, nil)\n  end\n\n  defp loop(j, _state, _t, n, _x, best) when j >= n, do: best\n\n  defp loop(j, state, t, n, x, best0) do\n    cost = x * j + Enum.sum(Tuple.to_list(state))\n    best = if best0 == nil, do: cost, else: min(best0, cost)\n\n    next =\n      List.to_tuple(\n        for i <- 0..(n - 1), do: min(elem(state, i), elem(t, Integer.mod(i - (j + 1), n)))\n      )\n\n    loop(j + 1, next, t, n, x, best)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_cost/2]).\n\nmin_cost(Nums, X) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    loop(0, T, T, N, X, none).\n\nloop(J, _State, _T, N, _X, Best) when J >= N ->\n    Best;\nloop(J, State, T, N, X, Best0) ->\n    Cost = X * J + lists:sum(tuple_to_list(State)),\n    Best = case Best0 of none -> Cost; _ -> min(Best0, Cost) end,\n    Next = list_to_tuple([\n        min(element(I + 1, State), element(((I - (J + 1)) rem N + N) rem N + 1, T))\n        || I <- lists:seq(0, N - 1)\n    ]),\n    loop(J + 1, Next, T, N, X, Best).\n"
   }
  },
  "tags": [

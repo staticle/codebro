@@ -782,6 +782,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minDeletionSize(strs: [String]) -> Int {\n        let n = strs[0].count\n        var f = [Int](repeating: 1, count: n)\n        let chars = strs.map { Array($0) }\n        for i in 0..<n {\n            for j in 0..<i {\n                var ok = true\n                for s in chars {\n                    if s[j] > s[i] {\n                        ok = false\n                        break\n                    }\n                }\n                if ok {\n                    f[i] = max(f[i], f[j] + 1)\n                }\n            }\n        }\n        return n - (f.max() ?? 1)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_deletion_size(strs) do\n    rows = Enum.map(strs, &List.to_tuple(String.to_charlist(&1)))\n    m = tuple_size(hd(rows))\n    widths = Enum.reduce(0..(m - 1), [], fn j, acc -> [{j, width(rows, j, acc)} | acc] end)\n    m - Enum.max([0 | Enum.map(widths, fn {_, w} -> w end)])\n  end\n\n  defp width(rows, j, prev) do\n    1 +\n      Enum.reduce(prev, 0, fn {i, w}, best ->\n        if le_all?(rows, i, j), do: max(w, best), else: best\n      end)\n  end\n\n  defp le_all?(rows, i, j) do\n    Enum.all?(rows, fn row -> char_at(row, i) <= char_at(row, j) end)\n  end\n\n  defp char_at(row, j) when j < tuple_size(row), do: elem(row, j)\n  defp char_at(_row, _j), do: nil\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_deletion_size/1]).\n\nmin_deletion_size(Strs) ->\n    Rows = [list_to_tuple(S) || S <- Strs],\n    M = tuple_size(hd(Rows)),\n    Fs = widths(Rows, 1, M, []),\n    M - lists:max([0 | [F || {_J, F} <- Fs]]).\n\nwidths(_Rows, J, M, Acc) when J > M ->\n    Acc;\nwidths(Rows, J, M, Acc) ->\n    Best = lists:max([0 | [F || {J0, F} <- Acc, le_all(Rows, J0, J)]]),\n    widths(Rows, J + 1, M, [{J, Best + 1} | Acc]).\n\nle_all(Rows, J0, J) ->\n    lists:all(fun(R) -> char_at(R, J0) =< char_at(R, J) end, Rows).\n\nchar_at(R, J) when J =< tuple_size(R) ->\n    element(J, R);\nchar_at(_R, _J) ->\n    undefined.\n"
   }
  },
  "tags": [

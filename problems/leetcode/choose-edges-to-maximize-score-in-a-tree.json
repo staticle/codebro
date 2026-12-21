@@ -452,6 +452,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var g: [[(Int, Int)]] = []\n\n    func maxScore(edges: [[Int]]) -> Int {\n        let n = edges.count\n        g = Array(repeating: [], count: n)\n        for i in 1..<n {\n            let p = edges[i][0], w = edges[i][1]\n            g[p].append((i, w))\n        }\n        return dfs(0).1\n    }\n\n    private func dfs(_ i: Int) -> (Int, Int) {\n        var a = 0, b = 0, t = 0\n        for (j, w) in g[i] {\n            let (x, y) = dfs(j)\n            a += y\n            b += y\n            t = max(t, x - y + w)\n        }\n        b += t\n        return (a, b)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_score(edges) do\n    g =\n      edges\n      |> Enum.with_index()\n      |> Enum.drop(1)\n      |> Enum.reduce(%{}, fn {[p, w], i}, g ->\n        Map.update(g, p, [{i, w}], fn children -> [{i, w} | children] end)\n      end)\n\n    {_a, b} = dfs(g, 0)\n    b\n  end\n\n  defp dfs(g, i) do\n    {ysum, t} =\n      g\n      |> Map.get(i, [])\n      |> Enum.reduce({0, 0}, fn {j, w}, {ysum, t} ->\n        {x, y} = dfs(g, j)\n        {ysum + y, max(t, x - y + w)}\n      end)\n\n    {ysum, ysum + t}\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_score/1]).\n\nmax_score(Edges) ->\n    G = index(lists:nthtail(1, Edges), 1, #{}),\n    {_A, B} = dfs(0, G),\n    B.\n\nindex([], _I, G) ->\n    G;\nindex([[P, W] | Rest], I, G) ->\n    index(Rest, I + 1, maps:update_with(P, fun(L) -> [{I, W} | L] end, [{I, W}], G)).\n\ndfs(I, G) ->\n    lists:foldl(\n        fun({J, W}, {YSum, T}) ->\n            {X, Y} = dfs(J, G),\n            {YSum + Y, max(T, X - Y + W)}\n        end,\n        {0, 0},\n        maps:get(I, G, [])\n    ).\n"
   }
  },
  "tags": [

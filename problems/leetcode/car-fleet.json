@@ -1198,6 +1198,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func carFleet(target: Int, position: [Int], speed: [Int]) -> Int {\n        let n = position.count\n        let idx = Array(0..<n).sorted { position[$0] > position[$1] }\n        var ans = 0\n        var pre = 0.0\n        for i in idx {\n            let t = Double(target - position[i]) / Double(speed[i])\n            if t > pre {\n                ans += 1\n                pre = t\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def car_fleet(target, position, speed) do\n    position\n    |> Enum.zip(speed)\n    |> Enum.sort_by(fn {p, _s} -> -p end)\n    |> Enum.reduce({0, 0}, fn {p, s}, {fleets, slowest} ->\n      time = (target - p) / s\n\n      if time > slowest do\n        {fleets + 1, time}\n      else\n        {fleets, slowest}\n      end\n    end)\n    |> elem(0)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([car_fleet/3]).\n\ncar_fleet(Target, Position, Speed) ->\n    Sorted = lists:reverse(lists:keysort(1, lists:zip(Position, Speed))),\n    {Fleets, _Slowest} = lists:foldl(\n        fun({P, S}, {Count, Slowest}) ->\n            Time = (Target - P) / S,\n            case Time > Slowest of\n                true -> {Count + 1, Time};\n                false -> {Count, Slowest}\n            end\n        end,\n        {0, 0},\n        Sorted\n    ),\n    Fleets.\n"
   }
  },
  "tags": [

@@ -287,6 +287,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func colorRed(n: Int) -> [[Int]] {\n        var ans = [[1, 1]]\n        var k = 0\n        var i = n\n        while i > 1 {\n            if k == 0 {\n                var j = 1\n                while j < i << 1 {\n                    ans.append([i, j])\n                    j += 2\n                }\n            } else if k == 1 {\n                ans.append([i, 2])\n            } else if k == 2 {\n                var j = 3\n                while j < i << 1 {\n                    ans.append([i, j])\n                    j += 2\n                }\n            } else {\n                ans.append([i, 1])\n            }\n            k = (k + 1) % 4\n            i -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def color_red(n) do\n    build(n, 0, [[[1, 1]]]) |> Enum.reverse() |> Enum.concat()\n  end\n\n  defp build(i, _k, acc) when i < 2, do: acc\n\n  defp build(i, k, acc) do\n    row =\n      case k do\n        0 -> for j <- 1..i, do: [i, 2 * j - 1]\n        1 -> [[i, 2]]\n        2 -> for j <- 2..i, do: [i, 2 * j - 1]\n        3 -> [[i, 1]]\n      end\n\n    build(i - 1, rem(k + 1, 4), [row | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([color_red/1]).\n\ncolor_red(N) ->\n    lists:append(lists:reverse(build(N, 0, [[[1, 1]]]))).\n\nbuild(I, _K, Acc) when I < 2 ->\n    Acc;\nbuild(I, K, Acc) ->\n    Row =\n        case K of\n            0 -> [[I, 2 * J - 1] || J <- lists:seq(1, I)];\n            1 -> [[I, 2]];\n            2 -> [[I, 2 * J - 1] || J <- lists:seq(2, I)];\n            3 -> [[I, 1]]\n        end,\n    build(I - 1, (K + 1) rem 4, [Row | Acc]).\n"
   }
  },
  "tags": [

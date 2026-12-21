@@ -207,6 +207,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func deleteTreeNodes(nodes: Int, parent: [Int], value: [Int]) -> Int {\n        var g = [[Int]](repeating: [], count: nodes)\n        for i in 1..<nodes {\n            g[parent[i]].append(i)\n        }\n        return dfs(0, g, value).1\n    }\n\n    private func dfs(_ i: Int, _ g: [[Int]], _ value: [Int]) -> (Int, Int) {\n        var s = value[i]\n        var m = 1\n        for j in g[i] {\n            let (t, n) = dfs(j, g, value)\n            s += t\n            m += n\n        }\n        if s == 0 {\n            m = 0\n        }\n        return (s, m)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def delete_tree_nodes(nodes, parent, value) do\n    children =\n      parent\n      |> Enum.with_index()\n      |> Enum.drop(1)\n      |> Enum.take(nodes - 1)\n      |> Enum.reduce(%{}, fn {p, i}, acc -> Map.update(acc, p, [i], &[i | &1]) end)\n\n    {_sum, count} = dfs(0, children, List.to_tuple(value))\n    count\n  end\n\n  defp dfs(i, children, value) do\n    {sum, count} =\n      children\n      |> Map.get(i, [])\n      |> Enum.reduce({elem(value, i), 1}, fn j, {s, c} ->\n        {sj, cj} = dfs(j, children, value)\n        {s + sj, c + cj}\n      end)\n\n    if sum == 0, do: {sum, 0}, else: {sum, count}\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([delete_tree_nodes/3]).\n\ndelete_tree_nodes(Nodes, Parent, Value) ->\n    Children = build_children(Parent, Nodes),\n    {_Sum, Count} = dfs(0, Children, list_to_tuple(Value)),\n    Count.\n\nbuild_children(Parent, Nodes) ->\n    P = lists:sublist(Parent, Nodes),\n    lists:foldl(\n        fun({Index, Par}, Acc) ->\n            maps:update_with(Par, fun(L) -> [Index | L] end, [Index], Acc)\n        end,\n        #{},\n        lists:zip(lists:seq(1, Nodes - 1), tl(P))).\n\ndfs(I, Children, Value) ->\n    {Sum, Count} =\n        lists:foldl(\n            fun(J, {S, C}) ->\n                {Sj, Cj} = dfs(J, Children, Value),\n                {S + Sj, C + Cj}\n            end,\n            {element(I + 1, Value), 1},\n            maps:get(I, Children, [])),\n    case Sum of\n        0 -> {Sum, 0};\n        _ -> {Sum, Count}\n    end.\n"
   }
  },
  "tags": [

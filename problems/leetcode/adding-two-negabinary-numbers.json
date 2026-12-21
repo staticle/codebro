@@ -1679,6 +1679,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func addNegabinary(arr1: [Int], arr2: [Int]) -> [Int] {\n        var i = arr1.count - 1, j = arr2.count - 1\n        var c = 0\n        var ans: [Int] = []\n        while i >= 0 || j >= 0 || c != 0 {\n            let a = i < 0 ? 0 : arr1[i]\n            let b = j < 0 ? 0 : arr2[j]\n            var x = a + b + c\n            c = 0\n            if x >= 2 {\n                x -= 2\n                c -= 1\n            } else if x == -1 {\n                x = 1\n                c += 1\n            }\n            ans.append(x)\n            i -= 1\n            j -= 1\n        }\n        while ans.count > 1 && ans.last == 0 {\n            ans.removeLast()\n        }\n        return Array(ans.reversed())\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def add_negabinary(arr1, arr2) do\n    add(Enum.reverse(arr1), Enum.reverse(arr2), 0, [])\n  end\n\n  defp add([], [], 0, ans), do: finish(ans)\n\n  defp add(rest1, rest2, carry, ans) do\n    {a, tail1} = take(rest1)\n    {b, tail2} = take(rest2)\n    x = a + b + carry\n\n    {digit, next_carry} =\n      cond do\n        x >= 2 -> {x - 2, -1}\n        x == -1 -> {1, 1}\n        true -> {x, 0}\n      end\n\n    add(tail1, tail2, next_carry, [digit | ans])\n  end\n\n  defp take([head | tail]), do: {head, tail}\n  defp take([]), do: {0, []}\n\n  defp finish(ans) do\n    case trim_zeros(ans) do\n      [] -> [0]\n      digits -> digits\n    end\n  end\n\n  defp trim_zeros([0 | tail]), do: trim_zeros(tail)\n  defp trim_zeros(digits), do: digits\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add_negabinary/2]).\n\nadd_negabinary(Arr1, Arr2) ->\n    add(lists:reverse(Arr1), lists:reverse(Arr2), 0, []).\n\nadd([], [], 0, Ans) ->\n    finish(Ans);\nadd(Rest1, Rest2, Carry, Ans) ->\n    {A, Tail1} = take(Rest1),\n    {B, Tail2} = take(Rest2),\n    X = A + B + Carry,\n    {Digit, NextCarry} =\n        if\n            X >= 2 -> {X - 2, -1};\n            X =:= -1 -> {1, 1};\n            true -> {X, 0}\n        end,\n    add(Tail1, Tail2, NextCarry, [Digit | Ans]).\n\ntake([Head | Tail]) -> {Head, Tail};\ntake([]) -> {0, []}.\n\nfinish(Ans) ->\n    case drop_zeros(Ans) of\n        [] -> [0];\n        Digits -> Digits\n    end.\n\ndrop_zeros([0 | Tail]) -> drop_zeros(Tail);\ndrop_zeros(List) -> List.\n"
   }
  },
  "tags": [

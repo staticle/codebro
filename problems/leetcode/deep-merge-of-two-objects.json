@@ -1648,6 +1648,9 @@
   },
   "javascript": {
    "solution": "function deepMerge(obj1, obj2) {\n    const isObj = (obj) => obj && typeof obj === 'object';\n    const isArr = (obj) => Array.isArray(obj);\n    if (!isObj(obj1) || !isObj(obj2)) {\n        return obj2;\n    }\n    if (isArr(obj1) !== isArr(obj2)) {\n        return obj2;\n    }\n    for (const key of Object.keys(obj2)) {\n        const merged = deepMerge(own(obj1, key), own(obj2, key));\n        if (isArr(obj1)) {\n            obj1[key] = merged;\n        }\n        else {\n            set(obj1, key, merged);\n        }\n    }\n    return obj1;\n}\nfunction own(target, key) {\n    return Object.getOwnPropertyDescriptor(target, key)?.value;\n}\nfunction set(target, key, value) {\n    Object.defineProperty(target, key, {\n        value,\n        writable: true,\n        enumerable: true,\n        configurable: true,\n    });\n}\n/**\n * let obj1 = {\"a\": 1, \"c\": 3}, obj2 = {\"a\": 2, \"b\": 2};\n * deepMerge(obj1, obj2); // {\"a\": 2, \"c\": 3, \"b\": 2}\n */"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def deep_merge(obj1, obj2) when is_map(obj1) and is_map(obj2) do\n    Map.merge(obj1, obj2, fn _key, value1, value2 -> deep_merge(value1, value2) end)\n  end\n\n  def deep_merge(obj1, obj2) when is_list(obj1) and is_list(obj2) do\n    merge_lists(obj1, obj2)\n  end\n\n  def deep_merge(_obj1, obj2), do: obj2\n\n  defp merge_lists([], second), do: second\n  defp merge_lists(first, []), do: first\n  defp merge_lists([head1 | tail1], [head2 | tail2]), do: [deep_merge(head1, head2) | merge_lists(tail1, tail2)]\nend\n"
   }
  },
  "tags": [],

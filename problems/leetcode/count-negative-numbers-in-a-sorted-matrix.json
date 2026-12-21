@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countNegatives(grid: [[Int]]) -> Int {\n        let m = grid.count\n        let n = grid[0].count\n        var i = m - 1\n        var j = 0\n        var ans = 0\n        while i >= 0 && j < n {\n            if grid[i][j] >= 0 {\n                j += 1\n            } else {\n                ans += n - j\n                i -= 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_negatives(grid) do\n    rows = grid |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n    scan(length(grid) - 1, 0, tuple_size(elem(rows, 0)), rows, 0)\n  end\n\n  defp scan(i, _j, _n, _rows, ans) when i < 0, do: ans\n  defp scan(_i, j, n, _rows, ans) when j >= n, do: ans\n\n  defp scan(i, j, n, rows, ans) do\n    if elem(elem(rows, i), j) >= 0 do\n      scan(i, j + 1, n, rows, ans)\n    else\n      scan(i - 1, j, n, rows, ans + n - j)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_negatives/1]).\n\ncount_negatives(Grid) ->\n    M = length(Grid),\n    N = length(hd(Grid)),\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    scan(M, 1, N, Rows, 0).\n\nscan(I, _J, _N, _Rows, Ans) when I < 1 ->\n    Ans;\nscan(_I, J, N, _Rows, Ans) when J > N ->\n    Ans;\nscan(I, J, N, Rows, Ans) ->\n    Row = element(I, Rows),\n    case element(J, Row) >= 0 of\n        true -> scan(I, J + 1, N, Rows, Ans);\n        false -> scan(I - 1, J, N, Rows, Ans + N - J)\n    end.\n"
   }
  },
  "tags": [

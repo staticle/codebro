@@ -1469,6 +1469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countPairs(deliciousness: List<Int>): Int {\n        val mod = 1_000_000_007\n        val mx = (deliciousness.maxOrNull() ?: 0) shl 1\n        val cnt = HashMap<Int, Int>()\n        var ans = 0\n        for (d in deliciousness) {\n            var s = 1\n            while (s <= mx) {\n                ans = (ans + cnt.getOrElse(s - d) { 0 }) % mod\n                s = s shl 1\n            }\n            cnt[d] = cnt.getOrElse(d) { 0 } + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_pairs(deliciousness) do\n    mx = Enum.max(deliciousness) * 2\n    powers = powers_of_two(mx, 1, [])\n\n    {ans, _cnt} =\n      Enum.reduce(deliciousness, {0, %{}}, fn d, {ans, cnt} ->\n        add = Enum.reduce(powers, 0, fn s, acc -> acc + Map.get(cnt, s - d, 0) end)\n        {rem(ans + add, @mod), Map.update(cnt, d, 1, &(&1 + 1))}\n      end)\n\n    ans\n  end\n\n  defp powers_of_two(mx, s, acc) when s > mx, do: Enum.reverse(acc)\n  defp powers_of_two(mx, s, acc), do: powers_of_two(mx, s * 2, [s | acc])\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_pairs/1]).\n\n-define(MOD, 1000000007).\n\ncount_pairs(Deliciousness) ->\n    Mx = lists:max(Deliciousness) * 2,\n    Powers = powers(Mx, 1, []),\n    {Ans, _} = lists:foldl(\n        fun(D, {Acc, Cnt}) ->\n            Add = lists:foldl(fun(S, A) -> A + maps:get(S - D, Cnt, 0) end, 0, Powers),\n            {(Acc + Add) rem ?MOD, maps:update_with(D, fun(V) -> V + 1 end, 1, Cnt)}\n        end,\n        {0, #{}},\n        Deliciousness\n    ),\n    Ans.\n\npowers(Mx, S, Acc) when S > Mx -> lists:reverse(Acc);\npowers(Mx, S, Acc) -> powers(Mx, S * 2, [S | Acc]).\n"
   }
  },
  "tags": [

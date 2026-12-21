@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func hasIncreasingSubarrays(nums: [Int], k: Int) -> Bool {\n        var mx = 0, pre = 0, cur = 0\n        let n = nums.count\n        for i in 0..<n {\n            cur += 1\n            if i == n - 1 || nums[i] >= nums[i + 1] {\n                mx = max(mx, max(cur / 2, min(pre, cur)))\n                pre = cur\n                cur = 0\n            }\n        }\n        return mx >= k\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def has_increasing_subarrays(nums, k) do\n    check(nums, 0, 0, 0) >= k\n  end\n\n  defp check([x, y | tail], pre, cur, mx) do\n    cur = cur + 1\n\n    if x >= y do\n      check([y | tail], cur, 0, best(mx, pre, cur))\n    else\n      check([y | tail], pre, cur, mx)\n    end\n  end\n\n  defp check([_last], pre, cur, mx), do: best(mx, pre, cur + 1)\n  defp check([], pre, cur, mx), do: best(mx, pre, cur)\n\n  defp best(mx, pre, cur), do: max(mx, max(div(cur, 2), min(pre, cur)))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([has_increasing_subarrays/2]).\n\nhas_increasing_subarrays(Nums, K) ->\n    check(Nums, 0, 0, 0) >= K.\n\ncheck([X, Y | Tail], Pre, Cur, Mx) ->\n    Cur1 = Cur + 1,\n    case X >= Y of\n        true -> check([Y | Tail], Cur1, 0, best(Mx, Pre, Cur1));\n        false -> check([Y | Tail], Pre, Cur1, Mx)\n    end;\ncheck([_Last], Pre, Cur, Mx) ->\n    best(Mx, Pre, Cur + 1);\ncheck([], Pre, Cur, Mx) ->\n    best(Mx, Pre, Cur).\n\nbest(Mx, Pre, Cur) ->\n    max(Mx, max(Cur div 2, min(Pre, Cur))).\n"
   }
  },
  "tags": [

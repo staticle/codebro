@@ -1434,6 +1434,12 @@
   },
   "kotlin": {
    "solution": "\nclass Solution {\n    fun minTotalDistance(grid: List<List<Int>>): Int {\n        if (grid.isEmpty() || grid[0].isEmpty()) return 0\n        val m = grid.size\n        val n = grid[0].size\n        val rows = ArrayList<Int>()\n        val cols = ArrayList<Int>()\n\n        for (i in 0 until m) {\n            val row = grid[i]\n            val limit = minOf(n, row.size)\n            for (j in 0 until limit) {\n                if (row[j] == 1) {\n                    rows.add(i)\n                    cols.add(j)\n                }\n            }\n        }\n\n        if (rows.isEmpty()) return 0\n        cols.sort()\n\n        val medRow = rows[rows.size shr 1]\n        val medCol = cols[cols.size shr 1]\n\n        var total = 0L\n        for (k in rows.indices) {\n            total += kotlin.math.abs(rows[k].toLong() - medRow.toLong()) + kotlin.math.abs(cols[k].toLong() - medCol.toLong())\n        }\n        return total.toInt()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_total_distance(grid) do\n    {rows, cols} =\n      grid\n      |> Enum.with_index()\n      |> Enum.reduce({[], []}, fn {row, i}, {rs, cs} ->\n        row\n        |> Enum.with_index()\n        |> Enum.reduce({rs, cs}, fn\n          {1, j}, {rs, cs} -> {[i | rs], [j | cs]}\n          {_, _}, acc -> acc\n        end)\n      end)\n\n    cost(rows) + cost(cols)\n  end\n\n  defp cost(points) do\n    sorted = Enum.sort(points)\n    median = Enum.at(sorted, div(length(sorted), 2))\n    Enum.reduce(sorted, 0, fn p, acc -> acc + abs(p - median) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_total_distance/1]).\n\nmin_total_distance(Grid) ->\n    {Rows, Cols} = collect(Grid, 0, [], []),\n    cost(Rows) + cost(Cols).\n\ncollect([], _I, Rows, Cols) ->\n    {Rows, Cols};\ncollect([Row | Rest], I, Rows, Cols) ->\n    {Rows1, Cols1} = collect_row(Row, I, 0, Rows, Cols),\n    collect(Rest, I + 1, Rows1, Cols1).\n\ncollect_row([], _I, _J, Rows, Cols) ->\n    {Rows, Cols};\ncollect_row([1 | Rest], I, J, Rows, Cols) ->\n    collect_row(Rest, I, J + 1, [I | Rows], [J | Cols]);\ncollect_row([_ | Rest], I, J, Rows, Cols) ->\n    collect_row(Rest, I, J + 1, Rows, Cols).\n\ncost(Points) ->\n    Sorted = lists:sort(Points),\n    Median = lists:nth(length(Sorted) div 2 + 1, Sorted),\n    lists:sum([abs(P - Median) || P <- Sorted]).\n"
   }
  },
  "tags": [

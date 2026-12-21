@@ -1879,6 +1879,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkArithmeticSubarrays(nums: [Int], l: [Int], r: [Int]) -> [Bool] {\n        func check(l: Int, r: Int) -> Bool {\n            let n = r - l + 1\n            var s = Set<Int>()\n            var a1 = Int.max, an = Int.min\n            for i in l...r {\n                s.insert(nums[i])\n                a1 = min(a1, nums[i])\n                an = max(an, nums[i])\n            }\n            if (an - a1) % (n - 1) != 0 {\n                return false\n            }\n            let d = (an - a1) / (n - 1)\n            for i in 1..<n {\n                if !s.contains(a1 + (i - 1) * d) {\n                    return false\n                }\n            }\n            return true\n        }\n        return (0..<l.count).map { check(l: l[$0], r: r[$0]) }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_arithmetic_subarrays(nums, l, r) do\n    t = List.to_tuple(nums)\n    Enum.zip(l, r) |> Enum.map(fn {left, right} -> check(t, left, right) end)\n  end\n\n  defp check(t, left, right) do\n    n = right - left + 1\n\n    if n <= 2 do\n      true\n    else\n      sub = for i <- left..right, do: elem(t, i)\n      s = MapSet.new(sub)\n      mn = Enum.min(sub)\n      mx = Enum.max(sub)\n      d = div(mx - mn, n - 1)\n\n      rem(mx - mn, n - 1) == 0 and\n        Enum.all?(1..(n - 1), fn i -> MapSet.member?(s, mn + i * d) end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_arithmetic_subarrays/3]).\n\ncheck_arithmetic_subarrays(Nums, L, R) ->\n    T = list_to_tuple(Nums),\n    [check(T, Left, Right) || {Left, Right} <- lists:zip(L, R)].\n\ncheck(T, Left, Right) ->\n    N = Right - Left + 1,\n    case N of\n        1 ->\n            true;\n        _ ->\n            Sub = [element(I + 1, T) || I <- lists:seq(Left, Right)],\n            S = maps:from_list([{X, true} || X <- Sub]),\n            Mn = lists:min(Sub),\n            Mx = lists:max(Sub),\n            D = (Mx - Mn) div (N - 1),\n            Mod = (Mx - Mn) rem (N - 1),\n            Mod =:= 0 andalso\n                lists:all(fun(I) -> maps:is_key(Mn + I * D, S) end, lists:seq(1, N - 1))\n    end.\n"
   }
  },
  "tags": [

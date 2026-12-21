@@ -1679,6 +1679,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxLength(ribbons: [Int], k: Int) -> Int {\n        var left = 0\n        var right = 0\n        for x in ribbons {\n            right = max(right, x)\n        }\n        while left < right {\n            let mid = (left + right + 1) / 2\n            var cnt = 0\n            for x in ribbons {\n                cnt += x / mid\n            }\n            if cnt >= k {\n                left = mid\n            } else {\n                right = mid - 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_length(ribbons, k) do\n    search(ribbons, k, 0, Enum.max(ribbons))\n  end\n\n  defp search(_ribbons, _k, lo, hi) when lo >= hi, do: lo\n\n  defp search(ribbons, k, lo, hi) do\n    mid = div(lo + hi + 1, 2)\n\n    if count(ribbons, mid) >= k do\n      search(ribbons, k, mid, hi)\n    else\n      search(ribbons, k, lo, mid - 1)\n    end\n  end\n\n  defp count(ribbons, len), do: count(ribbons, len, 0)\n\n  defp count([], _len, acc), do: acc\n\n  defp count([r | rest], len, acc), do: count(rest, len, acc + div(r, len))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_length/2]).\n\nmax_length(Ribbons, K) ->\n    search(Ribbons, K, 0, lists:max(Ribbons)).\n\nsearch(_Ribbons, _K, Lo, Hi) when Lo >= Hi ->\n    Lo;\nsearch(Ribbons, K, Lo, Hi) ->\n    Mid = (Lo + Hi + 1) div 2,\n    case count(Ribbons, Mid, 0) >= K of\n        true -> search(Ribbons, K, Mid, Hi);\n        false -> search(Ribbons, K, Lo, Mid - 1)\n    end.\n\ncount([], _Len, Acc) ->\n    Acc;\ncount([R | Rest], Len, Acc) ->\n    count(Rest, Len, Acc + R div Len).\n"
   }
  },
  "tags": [

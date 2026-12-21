@@ -1674,6 +1674,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func assignElements(groups: [Int], elements: [Int]) -> [Int] {\n        let mx = groups.max()!\n        var d = [Int](repeating: -1, count: mx + 1)\n        for (j, x) in elements.enumerated() {\n            if x > mx || d[x] != -1 {\n                continue\n            }\n            var y = x\n            while y <= mx {\n                if d[y] == -1 {\n                    d[y] = j\n                }\n                y += x\n            }\n        }\n        return groups.map { d[$0] }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def assign_elements(groups, elements) do\n    mx = Enum.max(groups)\n    d = sieve(elements, mx, %{}, 0)\n    Enum.map(groups, fn x -> Map.get(d, x, -1) end)\n  end\n\n  defp sieve([], _mx, d, _j), do: d\n\n  defp sieve([x | rest], mx, d, j) do\n    d =\n      if x > mx or Map.has_key?(d, x) do\n        d\n      else\n        fill(x, x, mx, d, j)\n      end\n\n    sieve(rest, mx, d, j + 1)\n  end\n\n  defp fill(_x, y, mx, d, _j) when y > mx, do: d\n\n  defp fill(x, y, mx, d, j) do\n    d = if Map.has_key?(d, y), do: d, else: Map.put(d, y, j)\n    fill(x, y + x, mx, d, j)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([assign_elements/2]).\n\nassign_elements(Groups, Elements) ->\n    Mx = lists:max(Groups),\n    D = sieve(Elements, Mx, #{}, 0),\n    [maps:get(X, D, -1) || X <- Groups].\n\nsieve([], _Mx, D, _J) ->\n    D;\nsieve([X | Rest], Mx, D, J) ->\n    D1 =\n        case X > Mx orelse maps:is_key(X, D) of\n            true -> D;\n            false -> fill(X, X, Mx, D, J)\n        end,\n    sieve(Rest, Mx, D1, J + 1).\n\nfill(_X, Y, Mx, D, _J) when Y > Mx ->\n    D;\nfill(X, Y, Mx, D, J) ->\n    D1 =\n        case maps:is_key(Y, D) of\n            true -> D;\n            false -> maps:put(Y, J, D)\n        end,\n    fill(X, Y + X, Mx, D1, J).\n"
   }
  },
  "tags": [

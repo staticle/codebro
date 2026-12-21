@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func buildArray(target: [Int], n: Int) -> [String] {\n        var ans: [String] = []\n        var cur = 1\n        for x in target {\n            while cur < x {\n                ans.append(\"Push\")\n                ans.append(\"Pop\")\n                cur += 1\n            }\n            ans.append(\"Push\")\n            cur += 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def build_array(target, _n) do\n    {ops, _cur} =\n      Enum.reduce(target, {[], 1}, fn x, {acc, cur} ->\n        acc = skip(acc, cur, x)\n        {[\"Push\" | acc], x + 1}\n      end)\n\n    Enum.reverse(ops)\n  end\n\n  defp skip(acc, cur, x) when cur < x, do: skip([\"Pop\", \"Push\" | acc], cur + 1, x)\n  defp skip(acc, _cur, _x), do: acc\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([build_array/2]).\n\nbuild_array(Target, _N) ->\n    {Acc, _Cur} =\n        lists:foldl(\n            fun(X, {A, Cur}) ->\n                A2 = skip(A, Cur, X),\n                {[\"Push\" | A2], X + 1}\n            end,\n            {[], 1},\n            Target\n        ),\n    lists:reverse(Acc).\n\nskip(Acc, Cur, X) when Cur < X ->\n    skip([\"Pop\", \"Push\" | Acc], Cur + 1, X);\nskip(Acc, _Cur, _X) ->\n    Acc.\n"
   }
  },
  "tags": [

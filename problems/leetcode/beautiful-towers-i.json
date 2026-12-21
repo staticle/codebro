@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximumSumOfHeights(heights: [Int]) -> Int {\n        var ans = 0\n        let n = heights.count\n        for i in 0..<n {\n            var y = heights[i]\n            var t = y\n            var j = i - 1\n            while j >= 0 {\n                y = min(y, heights[j])\n                t += y\n                j -= 1\n            }\n            y = heights[i]\n            j = i + 1\n            while j < n {\n                y = min(y, heights[j])\n                t += y\n                j += 1\n            }\n            ans = max(ans, t)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def maximum_sum_of_heights(heights) do\n    t = List.to_tuple(heights)\n    n = tuple_size(t)\n\n    Enum.reduce(0..(n - 1)//1, 0, fn i, best ->\n      x = elem(t, i)\n      total = x + left(t, i - 1, x) + right(t, i + 1, x, n)\n      max(best, total)\n    end)\n  end\n\n  defp left(_t, j, _y) when j < 0, do: 0\n\n  defp left(t, j, y) do\n    y2 = min(y, elem(t, j))\n    y2 + left(t, j - 1, y2)\n  end\n\n  defp right(_t, j, _y, n) when j >= n, do: 0\n\n  defp right(t, j, y, n) do\n    y2 = min(y, elem(t, j))\n    y2 + right(t, j + 1, y2, n)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([maximum_sum_of_heights/1]).\n\nmaximum_sum_of_heights(Heights) ->\n    T = list_to_tuple(Heights),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Best) ->\n            X = element(I, T),\n            Total = X + left(T, I - 1, X) + right(T, I + 1, X, N),\n            max(Best, Total)\n        end,\n        0,\n        lists:seq(1, N)\n    ).\n\nleft(_T, J, _Y) when J < 1 ->\n    0;\nleft(T, J, Y) ->\n    Y2 = min(Y, element(J, T)),\n    Y2 + left(T, J - 1, Y2).\n\nright(_T, J, _Y, N) when J > N ->\n    0;\nright(T, J, Y, N) ->\n    Y2 = min(Y, element(J, T)),\n    Y2 + right(T, J + 1, Y2, N).\n"
   }
  },
  "tags": [

@@ -399,6 +399,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun carPooling(trips: List<List<Int>>, capacity: Int): Boolean {\n        val d = IntArray(1001)\n        for (trip in trips) {\n            val x = trip[0]\n            val f = trip[1]\n            val t = trip[2]\n            d[f] += x\n            d[t] -= x\n        }\n        var s = 0\n        for (x in d) {\n            s += x\n            if (s > capacity) {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def car_pooling(trips, capacity) do\n    deltas =\n      Enum.reduce(trips, %{}, fn [passengers, f, t], acc ->\n        acc\n        |> Map.update(f, passengers, &(&1 + passengers))\n        |> Map.update(t, -passengers, &(&1 - passengers))\n      end)\n\n    last = trips |> Enum.map(fn [_p, _f, to] -> to end) |> Enum.max()\n\n    Enum.reduce_while(0..last, 0, fn stop, current ->\n      current = current + Map.get(deltas, stop, 0)\n\n      if current <= capacity do\n        {:cont, current}\n      else\n        {:halt, :over}\n      end\n    end) != :over\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([car_pooling/2]).\n\ncar_pooling(Trips, Capacity) ->\n    Last = lists:max([To || [_P, _F, To] <- Trips]),\n    Deltas = lists:foldl(\n        fun([P, F, T], Acc) ->\n            Acc1 = maps:update_with(F, fun(V) -> V + P end, P, Acc),\n            maps:update_with(T, fun(V) -> V - P end, -P, Acc1)\n        end,\n        #{},\n        Trips\n    ),\n    check(0, Last, 0, Deltas, Capacity).\n\ncheck(Stop, Last, _Current, _Deltas, _Capacity) when Stop > Last ->\n    true;\ncheck(Stop, Last, Current, Deltas, Capacity) ->\n    Next = Current + maps:get(Stop, Deltas, 0),\n    case Next =< Capacity of\n        true -> check(Stop + 1, Last, Next, Deltas, Capacity);\n        false -> false\n    end.\n"
   }
  },
  "tags": [

@@ -798,6 +798,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numberOfArithmeticSlices(nums: List<Int>): Int {\n        val n = nums.size\n        val f = Array(n) { HashMap<Long, Int>() }\n        var ans = 0\n        for (i in 0 until n) {\n            for (j in 0 until i) {\n                val d = nums[i].toLong() - nums[j].toLong()\n                val cnt = f[j].getOrElse(d) { 0 }\n                ans += cnt\n                f[i][d] = f[i].getOrElse(d) { 0 } + cnt + 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of_arithmetic_slices(nums) do\n    {ans, _prev} =\n      Enum.reduce(nums, {0, []}, fn x, {ans, prev} ->\n        {ans, fi} =\n          Enum.reduce(prev, {ans, %{}}, fn {y, fj}, {a, fi} ->\n            d = x - y\n            c = Map.get(fj, d, 0)\n            {a + c, Map.update(fi, d, c + 1, &(&1 + c + 1))}\n          end)\n\n        {ans, [{x, fi} | prev]}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of_arithmetic_slices/1]).\n\nnumber_of_arithmetic_slices(Nums) ->\n    {Ans, _Prev} =\n        lists:foldl(\n            fun(X, {A, Prev}) ->\n                {A2, Fi} =\n                    lists:foldl(\n                        fun({Y, Fj}, {Acc, Facc}) ->\n                            D = X - Y,\n                            C = maps:get(D, Fj, 0),\n                            {Acc + C, maps:update_with(D, fun(V) -> V + C + 1 end, C + 1, Facc)}\n                        end,\n                        {A, #{}},\n                        Prev\n                    ),\n                {A2, [{X, Fi} | Prev]}\n            end,\n            {0, []},\n            Nums\n        ),\n    Ans.\n"
   }
  },
  "tags": [

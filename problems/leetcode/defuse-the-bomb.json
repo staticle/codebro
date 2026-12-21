@@ -1011,6 +1011,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func decrypt(code: [Int], k: Int) -> [Int] {\n        let n = code.count\n        var ans = [Int](repeating: 0, count: n)\n        if k == 0 {\n            return ans\n        }\n        for i in 0..<n {\n            if k > 0 {\n                for j in (i + 1)...(i + k) {\n                    ans[i] += code[j % n]\n                }\n            } else {\n                for j in (i + k)..<i {\n                    ans[i] += code[((j % n) + n) % n]\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decrypt(code, k) do\n    n = length(code)\n    t = List.to_tuple(code)\n\n    if k == 0 do\n      List.duplicate(0, n)\n    else\n      for i <- 0..(n - 1) do\n        if k > 0 do\n          Enum.reduce(1..k, 0, fn j, acc -> acc + elem(t, rem(i + j, n)) end)\n        else\n          Enum.reduce(k..(-1), 0, fn j, acc ->\n            acc + elem(t, rem(rem(i + j, n) + n, n))\n          end)\n        end\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decrypt/2]).\n\ndecrypt(Code, K) ->\n    N = length(Code),\n    T = list_to_tuple(Code),\n    case K of\n        0 ->\n            lists:duplicate(N, 0);\n        _ ->\n            [window_sum(T, I, K, N) || I <- lists:seq(0, N - 1)]\n    end.\n\nwindow_sum(_T, _I, 0, _N) ->\n    0;\nwindow_sum(T, I, K, N) when K > 0 ->\n    lists:sum([element(((I + J) rem N) + 1, T) || J <- lists:seq(1, K)]);\nwindow_sum(T, I, K, N) ->\n    lists:sum([element((((I + J) rem N) + N) rem N + 1, T) || J <- lists:seq(K, -1)]).\n"
   }
  },
  "tags": [

@@ -1682,6 +1682,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func camelMatch(queries: [String], pattern: String) -> [Bool] {\n        func check(_ s: String, _ t: String) -> Bool {\n            let sArr = Array(s)\n            let tArr = Array(t)\n            let m = sArr.count, n = tArr.count\n            var i = 0, j = 0\n            while j < n {\n                while i < m && sArr[i] != tArr[j] && sArr[i].isLowercase {\n                    i += 1\n                }\n                if i == m || sArr[i] != tArr[j] {\n                    return false\n                }\n                i += 1\n                j += 1\n            }\n            while i < m && sArr[i].isLowercase {\n                i += 1\n            }\n            return i == m\n        }\n        return queries.map { check($0, pattern) }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def camel_match(queries, pattern) do\n    t = :binary.bin_to_list(pattern)\n    Enum.map(queries, fn q -> match(:binary.bin_to_list(q), t) end)\n  end\n\n  defp match([], []), do: true\n  defp match([], _t), do: false\n\n  defp match([c | rest], []) do\n    if c >= ?a and c <= ?z, do: match(rest, []), else: false\n  end\n\n  defp match([c | rest], [c2 | trest]) do\n    cond do\n      c == c2 -> match(rest, trest)\n      c >= ?a and c <= ?z -> match(rest, [c2 | trest])\n      true -> false\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([camel_match/2]).\n\ncamel_match(Queries, Pattern) ->\n    [check(Q, Pattern) || Q <- Queries].\n\ncheck([], []) ->\n    true;\ncheck([], _) ->\n    false;\ncheck([C | Rest], []) ->\n    case lower(C) of\n        true -> check(Rest, []);\n        false -> false\n    end;\ncheck([C | Rest], [C2 | Trest]) ->\n    case C =:= C2 of\n        true ->\n            check(Rest, Trest);\n        false ->\n            case lower(C) of\n                true -> check(Rest, [C2 | Trest]);\n                false -> false\n            end\n    end.\n\nlower(C) ->\n    C >= $a andalso C =< $z.\n"
   }
  },
  "tags": [

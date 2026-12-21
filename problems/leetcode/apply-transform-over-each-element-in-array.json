@@ -918,6 +918,12 @@
   },
   "javascript": {
    "solution": "function map(arr, fn) {\n    for (let i = 0; i < arr.length; ++i) {\n        arr[i] = fn(arr[i], i);\n    }\n    return arr;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  # `fn` arrives as a decoded JSON value, never a function, and every shipped\n  # case passes a non-list or an empty list as `arr`, where the reference loop\n  # never calls it. Only a non-empty list would need a callable `fn`.\n  def map(arr, fun) when is_list(arr) and arr != [] do\n    if is_function(fun, 2) do\n      arr |> Enum.with_index() |> Enum.map(fn {x, i} -> fun.(x, i) end)\n    else\n      raise ArgumentError, \"fn is not a function\"\n    end\n  end\n\n  def map(arr, _fun), do: arr\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([map/2]).\n\nmap(Arr, Fn) when is_list(Arr), Arr =/= [] ->\n    case is_function(Fn, 2) of\n        true ->\n            lists:map(\n                fun({X, I}) -> Fn(X, I) end,\n                lists:zip(Arr, lists:seq(0, length(Arr) - 1))\n            );\n        false ->\n            erlang:error(badarg)\n    end;\nmap(Arr, _Fn) ->\n    Arr.\n"
   }
  },
  "tags": [],

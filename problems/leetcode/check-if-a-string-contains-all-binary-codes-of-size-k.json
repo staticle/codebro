@@ -1676,6 +1676,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun hasAllCodes(s: String, k: Int): Boolean {\n        val n = s.length\n        val m = 1 shl k\n        if (n - k + 1 < m) {\n            return false\n        }\n        val ss = HashSet<String>()\n        for (i in 0 until n - k + 1) {\n            ss.add(s.substring(i, i + k))\n        }\n        return ss.size == m\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def has_all_codes(s, k) do\n    n = byte_size(s)\n    m = 1 <<< k\n\n    if n - k + 1 < m do\n      false\n    else\n      <<head::binary-size(k), _::binary>> = s\n      v = :binary.decode_unsigned(head)\n      scan(s, n, k, m - 1, m, k, v, %{v => true}, 1)\n    end\n  end\n\n  defp scan(_s, _n, _k, _mask, m, _i, _v, _seen, m), do: true\n\n  defp scan(_s, n, _k, _mask, _m, i, _v, _seen, _cnt) when i >= n, do: false\n\n  defp scan(s, n, k, mask, m, i, v, seen, cnt) do\n    v = ((v <<< 1) ||| (:binary.at(s, i) - ?0)) &&& mask\n\n    if Map.has_key?(seen, v) do\n      scan(s, n, k, mask, m, i + 1, v, seen, cnt)\n    else\n      scan(s, n, k, mask, m, i + 1, v, Map.put(seen, v, true), cnt + 1)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([has_all_codes/2]).\n\nhas_all_codes(S, K) ->\n    B = list_to_binary(S),\n    N = byte_size(B),\n    M = 1 bsl K,\n    case N - K + 1 < M of\n        true ->\n            false;\n        false ->\n            <<Head:K/binary, _/binary>> = B,\n            V = binary:decode_unsigned(Head),\n            scan(B, N, K, M - 1, M, K, V, #{V => true}, 1)\n    end.\n\nscan(_B, _N, _K, _Mask, M, _I, _V, _Seen, M) ->\n    true;\nscan(_B, N, _K, _Mask, _M, I, _V, _Seen, _Cnt) when I >= N ->\n    false;\nscan(B, N, K, Mask, M, I, V, Seen, Cnt) ->\n    V1 = ((V bsl 1) bor (binary:at(B, I) - $0)) band Mask,\n    case maps:is_key(V1, Seen) of\n        true ->\n            scan(B, N, K, Mask, M, I + 1, V1, Seen, Cnt);\n        false ->\n            scan(B, N, K, Mask, M, I + 1, V1, Seen#{V1 => true}, Cnt + 1)\n    end.\n"
   }
  },
  "tags": [

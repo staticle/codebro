@@ -138,6 +138,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func meetRequirement(n: Int, lights: [[Int]], requirement: [Int]) -> Int {\n        var d = [Int](repeating: 0, count: n + 1)\n        for light in lights {\n            let p = light[0], r = light[1]\n            let i = max(0, p - r)\n            let j = min(n - 1, p + r)\n            d[i] += 1\n            d[j + 1] -= 1\n        }\n        var s = 0\n        var ans = 0\n        for i in 0..<n {\n            s += d[i]\n            if s >= requirement[i] {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def meet_requirement(n, lights, requirement) do\n    d =\n      Enum.reduce(lights, %{}, fn [p, r], acc ->\n        i = max(0, p - r)\n        j = min(n - 1, p + r)\n\n        if i <= j do\n          acc\n          |> Map.update(i, 1, &(&1 + 1))\n          |> Map.update(j + 1, -1, &(&1 - 1))\n        else\n          acc\n        end\n      end)\n\n    {count, _brightness} =\n      requirement\n      |> Enum.with_index()\n      |> Enum.reduce({0, 0}, fn {req, pos}, {count, brightness} ->\n        brightness = brightness + Map.get(d, pos, 0)\n        {if(brightness >= req, do: count + 1, else: count), brightness}\n      end)\n\n    count\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([meet_requirement/3]).\n\nmeet_requirement(N, Lights, Requirement) ->\n    D = lists:foldl(\n        fun([P, R], Acc) ->\n            I = max(0, P - R),\n            J = min(N - 1, P + R),\n            case I =< J of\n                true ->\n                    Acc1 = maps:update_with(I, fun(V) -> V + 1 end, 1, Acc),\n                    maps:update_with(J + 1, fun(V) -> V - 1 end, -1, Acc1);\n                false ->\n                    Acc\n            end\n        end,\n        #{},\n        Lights\n    ),\n    scan(lists:zip(Requirement, lists:seq(0, N - 1)), D, 0, 0).\n\nscan([], _D, _Brightness, Count) ->\n    Count;\nscan([{Req, Pos} | Rest], D, Brightness, Count) ->\n    B = Brightness + maps:get(Pos, D, 0),\n    C = case B >= Req of\n        true -> Count + 1;\n        false -> Count\n    end,\n    scan(Rest, D, B, C).\n"
   }
  },
  "tags": [

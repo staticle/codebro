@@ -1587,6 +1587,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countTheNumOfKFreeSubsets(nums: List<Int>, k: Int): Int {\n        val sorted = nums.sorted()\n        val g = HashMap<Int, MutableList<Int>>()\n        for (x in sorted) {\n            g.getOrPut(x % k) { mutableListOf() }.add(x)\n        }\n        var ans = 1\n        for (arr in g.values) {\n            val m = arr.size\n            val f = LongArray(m + 1)\n            f[0] = 1\n            f[1] = 2\n            for (i in 2..m) {\n                if (arr[i - 1] - arr[i - 2] == k) {\n                    f[i] = f[i - 1] + f[i - 2]\n                } else {\n                    f[i] = f[i - 1] * 2\n                }\n            }\n            ans = (ans.toLong() * f[m]).toInt()\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_the_num_of_k_free_subsets(nums, k) do\n    nums\n    |> Enum.sort()\n    |> Enum.group_by(&rem(&1, k))\n    |> Map.values()\n    |> Enum.reduce(1, fn arr, ans -> ans * group_count(arr, k) end)\n  end\n\n  defp group_count([], _k), do: 1\n  defp group_count([_], _k), do: 2\n  defp group_count([a, b | rest], k), do: step(rest, k, a, b, 1, 2)\n\n  defp step([], k, a, b, f0, f1) do\n    if b - a == k, do: f0 + f1, else: 2 * f1\n  end\n\n  defp step([c | rest], k, a, b, f0, f1) do\n    f2 = if b - a == k, do: f0 + f1, else: 2 * f1\n    step(rest, k, b, c, f1, f2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_the_num_of_k_free_subsets/2]).\n\ncount_the_num_of_k_free_subsets(Nums, K) ->\n    Groups =\n        lists:foldl(\n            fun(X, Acc) ->\n                R = X rem K,\n                maps:update_with(R, fun(L) -> [X | L] end, [X], Acc)\n            end,\n            #{},\n            lists:sort(Nums)\n        ),\n    maps:fold(\n        fun(_R, RevArr, Ans) -> Ans * group_count(lists:reverse(RevArr), K) end,\n        1,\n        Groups\n    ).\n\ngroup_count([], _K) ->\n    1;\ngroup_count([_], _K) ->\n    2;\ngroup_count([A, B | Rest], K) ->\n    step(Rest, K, A, B, 1, 2).\n\nstep([], K, A, B, F0, F1) ->\n    case B - A =:= K of\n        true -> F0 + F1;\n        false -> 2 * F1\n    end;\nstep([C | Rest], K, A, B, F0, F1) ->\n    F2 =\n        case B - A =:= K of\n            true -> F0 + F1;\n            false -> 2 * F1\n        end,\n    step(Rest, K, B, C, F1, F2).\n"
   }
  },
  "tags": [

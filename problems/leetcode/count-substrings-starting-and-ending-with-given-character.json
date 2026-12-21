@@ -1288,6 +1288,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSubstrings(s: String, c: String) -> Int {\n        let cnt = s.filter { String($0) == c }.count\n        return cnt + cnt * (cnt - 1) / 2\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_substrings(s, c) do\n    cnt = occurrences(s, c)\n    cnt + div(cnt * (cnt - 1), 2)\n  end\n\n  defp occurrences(s, c) do\n    count(s, c, byte_size(c), 0)\n  end\n\n  defp count(s, _c, cl, acc) when byte_size(s) < cl, do: acc\n\n  defp count(s, c, cl, acc) do\n    if binary_part(s, 0, cl) == c do\n      count(binary_part(s, cl, byte_size(s) - cl), c, cl, acc + 1)\n    else\n      count(binary_part(s, 1, byte_size(s) - 1), c, cl, acc)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_substrings/2]).\n\ncount_substrings(S, C) ->\n    Cnt = occurrences(S, C),\n    Cnt + (Cnt * (Cnt - 1)) div 2.\n\noccurrences(S, C) ->\n    occ(S, C, 0).\n\nocc([], _C, Acc) ->\n    Acc;\nocc(S, C, Acc) ->\n    case prefix(S, C) of\n        true ->\n            occ(drop(length(C), S), C, Acc + 1);\n        false ->\n            [_ | Rest] = S,\n            occ(Rest, C, Acc)\n    end.\n\nprefix([], []) ->\n    true;\nprefix([X | Xs], [X | Ys]) ->\n    prefix(Xs, Ys);\nprefix(_, _) ->\n    false.\n\ndrop(0, S) ->\n    S;\ndrop(N, [_ | T]) ->\n    drop(N - 1, T).\n"
   }
  },
  "tags": [

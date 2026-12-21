@@ -1412,6 +1412,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkValidGrid(_ grid: [[Int]]) -> Bool {\n        if grid[0][0] != 0 {\n            return false\n        }\n        let n = grid.count\n        var pos = [(Int, Int)](repeating: (0, 0), count: n * n)\n        for i in 0..<n {\n            for j in 0..<n {\n                pos[grid[i][j]] = (i, j)\n            }\n        }\n        for i in 1..<(n * n) {\n            let (x1, y1) = pos[i - 1]\n            let (x2, y2) = pos[i]\n            let dx = abs(x1 - x2)\n            let dy = abs(y1 - y2)\n            let ok = (dx == 1 && dy == 2) || (dx == 2 && dy == 1)\n            if !ok {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_valid_grid([[0 | _] | _] = grid) do\n    n = length(grid)\n\n    pos =\n      grid\n      |> Enum.with_index()\n      |> Enum.reduce(%{}, fn {row, i}, acc ->\n        row\n        |> Enum.with_index()\n        |> Enum.reduce(acc, fn {v, j}, acc2 -> Map.put(acc2, v, {i, j}) end)\n      end)\n\n    adjacent_ok?(pos, 0, n)\n  end\n\n  def check_valid_grid(_grid), do: false\n\n  defp adjacent_ok?(_pos, k, n) when k >= n * n - 1, do: true\n\n  defp adjacent_ok?(pos, k, n) do\n    {x1, y1} = Map.fetch!(pos, k)\n    {x2, y2} = Map.fetch!(pos, k + 1)\n    dx = abs(x1 - x2)\n    dy = abs(y1 - y2)\n\n    if (dx == 1 and dy == 2) or (dx == 2 and dy == 1) do\n      adjacent_ok?(pos, k + 1, n)\n    else\n      false\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_valid_grid/1]).\n\ncheck_valid_grid([[0 | _] | _] = Grid) ->\n    N = length(Grid),\n    Pos =\n        lists:foldl(\n            fun({Row, I}, Acc) ->\n                lists:foldl(\n                    fun({V, J}, Acc2) -> maps:put(V, {I, J}, Acc2) end,\n                    Acc,\n                    lists:zip(Row, lists:seq(0, length(Row) - 1))\n                )\n            end,\n            #{},\n            lists:zip(Grid, lists:seq(0, N - 1))\n        ),\n    adjacent_ok(Pos, 0, N);\ncheck_valid_grid(_Grid) ->\n    false.\n\nadjacent_ok(_Pos, K, N) when K >= N * N - 1 ->\n    true;\nadjacent_ok(Pos, K, N) ->\n    {X1, Y1} = maps:get(K, Pos),\n    {X2, Y2} = maps:get(K + 1, Pos),\n    DX = abs(X1 - X2),\n    DY = abs(Y1 - Y2),\n    case (DX =:= 1 andalso DY =:= 2) orelse (DX =:= 2 andalso DY =:= 1) of\n        true -> adjacent_ok(Pos, K + 1, N);\n        false -> false\n    end.\n"
   }
  },
  "tags": [

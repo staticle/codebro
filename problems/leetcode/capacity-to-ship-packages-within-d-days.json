@@ -1697,6 +1697,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func shipWithinDays(weights: [Int], days: Int) -> Int {\n        func check(_ mx: Int) -> Bool {\n            var ws = 0, cnt = 1\n            for w in weights {\n                ws += w\n                if ws > mx {\n                    cnt += 1\n                    ws = w\n                }\n            }\n            return cnt <= days\n        }\n\n        var left = weights.max()!\n        var right = weights.reduce(0, +) + 1\n        while left < right {\n            let mid = left + (right - left) / 2\n            if check(mid) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def ship_within_days(weights, days) do\n    bsearch(weights, days, Enum.max(weights), Enum.sum(weights))\n  end\n\n  defp bsearch(_weights, _days, lo, hi) when lo >= hi, do: lo\n\n  defp bsearch(weights, days, lo, hi) do\n    mid = div(lo + hi, 2)\n\n    if fits?(weights, days, mid) do\n      bsearch(weights, days, lo, mid)\n    else\n      bsearch(weights, days, mid + 1, hi)\n    end\n  end\n\n  defp fits?(weights, days, cap) do\n    {cnt, _} =\n      Enum.reduce(weights, {1, 0}, fn w, {cnt, cur} ->\n        if cur + w > cap, do: {cnt + 1, w}, else: {cnt, cur + w}\n      end)\n\n    cnt <= days\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([ship_within_days/2]).\n\nship_within_days(Weights, Days) ->\n    bsearch(Weights, Days, lists:max(Weights), lists:sum(Weights)).\n\nbsearch(_Weights, _Days, Lo, Hi) when Lo >= Hi ->\n    Lo;\nbsearch(Weights, Days, Lo, Hi) ->\n    Mid = (Lo + Hi) div 2,\n    case fits(Weights, Days, Mid) of\n        true -> bsearch(Weights, Days, Lo, Mid);\n        false -> bsearch(Weights, Days, Mid + 1, Hi)\n    end.\n\nfits(Weights, Days, Cap) ->\n    {Cnt, _} =\n        lists:foldl(\n            fun(W, {Cnt0, Cur}) ->\n                case Cur + W > Cap of\n                    true -> {Cnt0 + 1, W};\n                    false -> {Cnt0, Cur + W}\n                end\n            end,\n            {1, 0},\n            Weights\n        ),\n    Cnt =< Days.\n"
   }
  },
  "tags": [

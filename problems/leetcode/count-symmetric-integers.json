@@ -1669,6 +1669,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countSymmetricIntegers(low: Int, high: Int): Int {\n        var ans = 0\n        for (x in low..high) {\n            val s = x.toString()\n            val n = s.length\n            if (n % 2 == 1) continue\n            var a = 0\n            var b = 0\n            for (i in 0 until n / 2) {\n                a += s[i] - '0'\n            }\n            for (i in n / 2 until n) {\n                b += s[i] - '0'\n            }\n            if (a == b) ans++\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_symmetric_integers(low, high) when low > high, do: 0\n\n  def count_symmetric_integers(low, high) do\n    Enum.count(low..high, &symmetric?/1)\n  end\n\n  defp symmetric?(x) when x >= 0 do\n    digits = Integer.digits(x)\n    len = length(digits)\n\n    if rem(len, 2) == 1 do\n      false\n    else\n      {left, right} = Enum.split(digits, div(len, 2))\n      Enum.sum(left) == Enum.sum(right)\n    end\n  end\n\n  defp symmetric?(_x), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_symmetric_integers/2]).\n\ncount_symmetric_integers(Low, High) when Low > High ->\n    0;\ncount_symmetric_integers(Low, High) ->\n    count(Low, High, 0).\n\ncount(X, High, Acc) when X > High ->\n    Acc;\ncount(X, High, Acc) ->\n    case symmetric(X) of\n        true -> count(X + 1, High, Acc + 1);\n        false -> count(X + 1, High, Acc)\n    end.\n\nsymmetric(X) when X >= 0 ->\n    Digits = digits(X),\n    case length(Digits) rem 2 of\n        1 ->\n            false;\n        0 ->\n            Half = length(Digits) div 2,\n            {Left, Right} = lists:split(Half, Digits),\n            lists:sum(Left) =:= lists:sum(Right)\n    end;\nsymmetric(_X) ->\n    false.\n\ndigits(0) ->\n    [0];\ndigits(X) ->\n    digits(X, []).\n\ndigits(0, Acc) ->\n    Acc;\ndigits(X, Acc) ->\n    digits(X div 10, [X rem 10 | Acc]).\n"
   }
  },
  "tags": [

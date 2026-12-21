@@ -739,6 +739,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun flipgame(fronts: List<Int>, backs: List<Int>): Int {\n        val s = mutableSetOf<Int>()\n        for (i in fronts.indices) {\n            if (fronts[i] == backs[i]) {\n                s.add(fronts[i])\n            }\n        }\n        var ans = Int.MAX_VALUE\n        for (v in fronts) {\n            if (v !in s) {\n                ans = minOf(ans, v)\n            }\n        }\n        for (v in backs) {\n            if (v !in s) {\n                ans = minOf(ans, v)\n            }\n        }\n        if (ans == Int.MAX_VALUE) return 0 else ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def flipgame(fronts, backs) do\n    same =\n      fronts\n      |> Enum.zip(backs)\n      |> Enum.reduce(MapSet.new(), fn {a, b}, acc ->\n        if a == b, do: MapSet.put(acc, a), else: acc\n      end)\n\n    candidates = Enum.reject(fronts ++ backs, &MapSet.member?(same, &1))\n\n    case candidates do\n      [] -> 0\n      _ -> Enum.min(candidates)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([flipgame/2]).\n\nflipgame(Fronts, Backs) ->\n    Same = maps:from_list([{A, true} || {A, B} <- lists:zip(Fronts, Backs), A =:= B]),\n    Candidates = [X || X <- Fronts ++ Backs, not maps:is_key(X, Same)],\n    case Candidates of\n        [] -> 0;\n        _ -> lists:min(Candidates)\n    end.\n"
   }
  },
  "tags": [

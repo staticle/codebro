@@ -1671,6 +1671,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func advantageCount(nums1: [Int], nums2: [Int]) -> [Int] {\n        let n = nums2.count\n        var sorted1 = nums1.sorted()\n        var t = (0..<n).map { (nums2[$0], $0) }.sorted { $0.0 < $1.0 }\n        var ans = [Int](repeating: 0, count: n)\n        var i = 0, j = n - 1\n        for v in sorted1 {\n            if v <= t[i].0 {\n                ans[t[j].1] = v\n                j -= 1\n            } else {\n                ans[t[i].1] = v\n                i += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def advantage_count(nums1, nums2) do\n    indexed = nums2 |> Enum.with_index() |> Enum.sort()\n    assigned = fill(Enum.sort(nums1), indexed, Enum.reverse(indexed), [])\n    assigned |> Enum.sort() |> Enum.map(fn {_index, value} -> value end)\n  end\n\n  defp fill([], _front, _back, assigned), do: assigned\n\n  defp fill([value | rest], [{front_value, front_index} | front_tail] = front, [{_back_value, back_index} | back_tail] = back, assigned) do\n    if value <= front_value do\n      fill(rest, front, back_tail, [{back_index, value} | assigned])\n    else\n      fill(rest, front_tail, back, [{front_index, value} | assigned])\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([advantage_count/2]).\n\nadvantage_count(Nums1, Nums2) ->\n    N = length(Nums2),\n    Indexed = lists:sort(lists:zip(Nums2, lists:seq(0, N - 1))),\n    Ans = fill(lists:sort(Nums1), Indexed, lists:reverse(Indexed), #{}),\n    [maps:get(I, Ans) || I <- lists:seq(0, N - 1)].\n\nfill([], _Front, _Back, Ans) ->\n    Ans;\nfill([Value | Rest], [{FrontValue, FrontIndex} | FrontTail] = Front, [{_BackValue, BackIndex} | BackTail] = Back, Ans) ->\n    case Value =< FrontValue of\n        true ->\n            fill(Rest, Front, BackTail, Ans#{BackIndex => Value});\n        false ->\n            fill(Rest, FrontTail, Back, Ans#{FrontIndex => Value})\n    end.\n"
   }
  },
  "tags": [

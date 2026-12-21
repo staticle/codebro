@@ -1677,6 +1677,9 @@
   },
   "elixir": {
    "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def num_ways(steps, _arr_len) when steps < 0, do: 0\n  def num_ways(_steps, arr_len) when arr_len <= 0, do: 0\n  def num_ways(0, _arr_len), do: 1\n\n  def num_ways(steps, arr_len) do\n    m = min(arr_len, steps + 1)\n    dp = List.to_tuple([1 | List.duplicate(0, m)])\n\n    dp =\n      Enum.reduce(1..steps//1, dp, fn s, dp ->\n        max_pos = min(m - 1, steps - s)\n\n        row =\n          Enum.map(0..max_pos, fn i ->\n            v = elem(dp, i) + elem(dp, i + 1)\n            v = if i > 0, do: v + elem(dp, i - 1), else: v\n            rem(v, @mod)\n          end)\n\n        List.to_tuple(row ++ List.duplicate(0, m - max_pos))\n      end)\n\n    elem(dp, 0)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_ways/2]).\n\n-define(MOD, 1000000007).\n\n%% Positions beyond min(ArrLen, Steps + 1) can never be reached, and the\n%% pointer cannot return to 0 from further away than the steps left.\nnum_ways(Steps, ArrLen) ->\n    Width = min(ArrLen, Steps + 1),\n    Row = [0 | [1 | lists:duplicate(Width - 1, 0)]] ++ [0],\n    iterate(Steps, Row).\n\niterate(0, [_, Ways | _]) ->\n    Ways;\niterate(Steps, Row) ->\n    iterate(Steps - 1, step(Row)).\n\n%% Row carries a zero sentinel on each side; every window of three\n%% neighbours becomes one cell of the next row.\nstep(Row) ->\n    [0 | step(Row, [])] ++ [0].\n\nstep([Left, Center, Right | Rest], Acc) ->\n    step([Center, Right | Rest], [(Left + Center + Right) rem ?MOD | Acc]);\nstep([_, _], Acc) ->\n    lists:reverse(Acc).\n"
   }
  },
  "tags": [

@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numSubarraysWithSum(nums: [Int], goal: Int) -> Int {\n        var cnt = [Int](repeating: 0, count: nums.count + 1)\n        cnt[0] = 1\n        var ans = 0, s = 0\n        for v in nums {\n            s += v\n            if s - goal >= 0 {\n                ans += cnt[s - goal]\n            }\n            cnt[s] += 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_subarrays_with_sum(nums, goal) do\n    {_sum, _count, ans} =\n      Enum.reduce(nums, {0, %{0 => 1}, 0}, fn v, {sum, cnt, ans} ->\n        sum = sum + v\n        ans = ans + Map.get(cnt, sum - goal, 0)\n        {sum, Map.update(cnt, sum, 1, &(&1 + 1)), ans}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_subarrays_with_sum/2]).\n\nnum_subarrays_with_sum(Nums, Goal) ->\n    {_Sum, _Cnt, Ans} =\n        lists:foldl(\n            fun(V, {Sum, Cnt, Ans}) ->\n                S = Sum + V,\n                {S, maps:update_with(S, fun(C) -> C + 1 end, 1, Cnt), Ans + maps:get(S - Goal, Cnt, 0)}\n            end,\n            {0, #{0 => 1}, 0},\n            Nums\n        ),\n    Ans.\n"
   }
  },
  "tags": [

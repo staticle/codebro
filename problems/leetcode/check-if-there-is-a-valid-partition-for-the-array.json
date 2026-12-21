@@ -1466,6 +1466,12 @@
   },
   "typescript": {
    "solution": "function validPartition(nums: number[]): boolean {\n    const n = nums.length;\n    const f: number[] = Array(n).fill(-1);\n    const dfs = (i: number): boolean => {\n        if (i >= n) {\n            return true;\n        }\n        if (f[i] !== -1) {\n            return f[i] === 1;\n        }\n        const a = i + 1 < n && nums[i] == nums[i + 1];\n        const b = i + 2 < n && nums[i] == nums[i + 1] && nums[i + 1] == nums[i + 2];\n        const c = i + 2 < n && nums[i + 1] - nums[i] == 1 && nums[i + 2] - nums[i + 1] == 1;\n        f[i] = (a && dfs(i + 2)) || ((b || c) && dfs(i + 3)) ? 1 : 0;\n        return f[i] == 1;\n    };\n    return dfs(0);\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def valid_partition(nums) do\n    t = List.to_tuple(nums)\n    walk(t, tuple_size(t), 1, false, false, true)\n  end\n\n  defp walk(_t, n, i, _d0, _d1, d2) when i > n, do: d2\n\n  defp walk(t, n, i, d0, d1, d2) do\n    cur =\n      (i >= 2 and elem(t, i - 1) == elem(t, i - 2) and d1) or\n        (i >= 3 and\n           ((elem(t, i - 1) == elem(t, i - 2) and elem(t, i - 2) == elem(t, i - 3)) or\n              (elem(t, i - 1) - elem(t, i - 2) == 1 and elem(t, i - 2) - elem(t, i - 3) == 1)) and\n           d0)\n\n    walk(t, n, i + 1, d1, d2, cur)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([valid_partition/1]).\n\nvalid_partition(Nums) ->\n    T = list_to_tuple(Nums),\n    walk(T, tuple_size(T), 1, false, false, true).\n\nwalk(_T, N, I, _D0, _D1, D2) when I > N ->\n    D2;\nwalk(T, N, I, D0, D1, D2) ->\n    A = element(I, T),\n    Cur =\n        (I >= 2 andalso A =:= element(I - 1, T) andalso D1)\n        orelse\n        (I >= 3 andalso\n            (((A =:= element(I - 1, T)) andalso (A =:= element(I - 2, T)))\n                orelse\n                ((A - element(I - 1, T) =:= 1) andalso (element(I - 1, T) - element(I - 2, T) =:= 1)))\n            andalso D0),\n    walk(T, N, I + 1, D1, D2, Cur).\n"
   }
  },
  "tags": [

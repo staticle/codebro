@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countPartitions(nums: [Int]) -> Int {\n        var l = 0, r = nums.reduce(0, +)\n        var ans = 0\n        for i in 0..<(nums.count - 1) {\n            l += nums[i]\n            r -= nums[i]\n            if (l - r) % 2 == 0 {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_partitions(nums) do\n    total = Enum.sum(nums)\n\n    {_left, ans} =\n      Enum.reduce(Enum.drop(nums, -1), {0, 0}, fn x, {left, ans} ->\n        left = left + x\n        right = total - left\n        ans = if rem(left - right, 2) == 0, do: ans + 1, else: ans\n        {left, ans}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_partitions/1]).\n\ncount_partitions(Nums) ->\n    Total = lists:sum(Nums),\n    {_Left, Ans} = lists:foldl(\n        fun(X, {Left, Ans}) ->\n            Left1 = Left + X,\n            case (Left1 - (Total - Left1)) rem 2 of\n                0 -> {Left1, Ans + 1};\n                _ -> {Left1, Ans}\n            end\n        end,\n        {0, 0},\n        lists:droplast(Nums)\n    ),\n    Ans.\n"
   }
  },
  "tags": [

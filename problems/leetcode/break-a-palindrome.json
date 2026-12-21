@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func breakPalindrome(palindrome: String) -> String {\n        var chars = Array(palindrome)\n        let n = chars.count\n        if n == 1 {\n            return \"\"\n        }\n        var i = 0\n        while i < n / 2 && chars[i] == \"a\" {\n            i += 1\n        }\n        if i == n / 2 {\n            chars[n - 1] = \"b\"\n        } else {\n            chars[i] = \"a\"\n        }\n        return String(chars)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def break_palindrome(palindrome) do\n    n = byte_size(palindrome)\n\n    if n == 1 do\n      \"\"\n    else\n      half = div(n, 2)\n      i = first_non_a(palindrome, 0, half)\n\n      if i == half do\n        binary_part(palindrome, 0, n - 1) <> \"b\"\n      else\n        binary_part(palindrome, 0, i) <> \"a\" <> binary_part(palindrome, i + 1, n - i - 1)\n      end\n    end\n  end\n\n  defp first_non_a(s, i, half) when i < half do\n    case binary_part(s, i, 1) do\n      \"a\" -> first_non_a(s, i + 1, half)\n      _ -> i\n    end\n  end\n\n  defp first_non_a(_s, i, _half), do: i\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([break_palindrome/1]).\n\n%% <<>> is the empty string: an empty charlist [] decodes as a list, not a string.\nbreak_palindrome([_]) ->\n    <<>>;\nbreak_palindrome(Palindrome) ->\n    N = length(Palindrome),\n    Half = N div 2,\n    T = list_to_tuple(Palindrome),\n    case first_non_a(T, 1, Half) of\n        I when I > Half ->\n            tuple_to_list(setelement(N, T, $b));\n        I ->\n            tuple_to_list(setelement(I, T, $a))\n    end.\n\nfirst_non_a(T, I, Half) when I =< Half ->\n    case element(I, T) of\n        $a -> first_non_a(T, I + 1, Half);\n        _ -> I\n    end;\nfirst_non_a(_T, I, _Half) ->\n    I.\n"
   }
  },
  "tags": [

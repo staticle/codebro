@@ -251,6 +251,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun canMakePaliQueries(s: String, queries: List<List<Int>>): List<Boolean> {\n        val n = s.length\n        val ss = Array(n + 1) { IntArray(26) }\n        for (i in 1..n) {\n            ss[i - 1].copyInto(ss[i], 0, 0, 0 + 26)\n            ss[i][s[i - 1] - 'a']++\n        }\n        val ans = ArrayList<Boolean>()\n        for (q in queries) {\n            val l = q[0]\n            val r = q[1]\n            val k = q[2]\n            var x = 0\n            for (j in 0 until 26) {\n                x += (ss[r + 1][j] - ss[l][j]) and 1\n            }\n            ans.add(x / 2 <= k)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def can_make_pali_queries(s, queries) do\n    {acc, _mask} = prefixes(s, 0, [0])\n    tbl = acc |> Enum.reverse() |> List.to_tuple()\n    n = tuple_size(tbl) - 1\n\n    Enum.map(queries, fn [l, r, k] ->\n      div(:erlang.popcount(bxor(at(tbl, n, r + 1), at(tbl, n, l))), 2) <= k\n    end)\n  end\n\n  defp prefixes(<<>>, mask, acc), do: {acc, mask}\n\n  defp prefixes(<<c, rest::binary>>, mask, acc) do\n    m = bxor(mask, 1 <<< (c - ?a))\n    prefixes(rest, m, [m | acc])\n  end\n\n  defp at(tbl, n, i) when i >= 0 and i <= n, do: elem(tbl, i)\n  defp at(_tbl, _n, _i), do: 0\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_make_pali_queries/2]).\n\ncan_make_pali_queries(S, Queries) ->\n    Tbl = list_to_tuple(lists:reverse(prefix(S, 0, [0]))),\n    N = tuple_size(Tbl) - 1,\n    [erlang:popcount(at(Tbl, N, R + 1) bxor at(Tbl, N, L)) div 2 =< K\n     || [L, R, K] <- Queries].\n\nprefix([], _Mask, Acc) ->\n    Acc;\nprefix([C | Rest], Mask, Acc) ->\n    M = Mask bxor (1 bsl (C - $a)),\n    prefix(Rest, M, [M | Acc]).\n\nat(Tbl, N, I) when I >= 0, I =< N ->\n    element(I + 1, Tbl);\nat(_Tbl, _N, _I) ->\n    0.\n"
   }
  },
  "tags": [

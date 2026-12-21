@@ -1880,6 +1880,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countInterestingSubarrays(nums: List<Int>, modulo: Int, k: Int): Int {\n        val cnt = HashMap<Int, Int>()\n        cnt[0] = 1\n        var ans = 0\n        var s = 0\n        for (num in nums) {\n            s += if (num % modulo == k) 1 else 0\n            val target = ((s - k) % modulo + modulo) % modulo\n            ans += cnt.getOrElse(target) { 0 }\n            val mod = s % modulo\n            cnt[mod] = cnt.getOrElse(mod) { 0 } + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_interesting_subarrays(nums, modulo, k) do\n    {ans, _s, _cnt} =\n      Enum.reduce(nums, {0, 0, %{0 => 1}}, fn x, {ans, s, cnt} ->\n        s = if Integer.mod(x, modulo) == k, do: s + 1, else: s\n        ans = ans + Map.get(cnt, Integer.mod(s - k, modulo), 0)\n        cnt = Map.update(cnt, Integer.mod(s, modulo), 1, &(&1 + 1))\n        {ans, s, cnt}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_interesting_subarrays/3]).\n\ncount_interesting_subarrays(Nums, Modulo, K) ->\n    {Ans, _S, _Cnt} =\n        lists:foldl(\n            fun(X, {Ans, S, Cnt}) ->\n                S1 = case X rem Modulo of\n                         K -> S + 1;\n                         _ -> S\n                     end,\n                Ans1 = Ans + maps:get(mod_pos(S1 - K, Modulo), Cnt, 0),\n                Cnt1 = maps:update_with(mod_pos(S1, Modulo), fun(V) -> V + 1 end, 1, Cnt),\n                {Ans1, S1, Cnt1}\n            end,\n            {0, 0, #{0 => 1}},\n            Nums),\n    Ans.\n\nmod_pos(X, M) ->\n    ((X rem M) + M) rem M.\n"
   }
  },
  "tags": [

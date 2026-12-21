@@ -1684,6 +1684,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var f: Array<Array<IntArray>>\n    private lateinit var prices: IntArray\n    private var n: Int = 0\n\n    fun maxProfit(k: Int, prices: List<Int>): Int {\n        n = prices.size\n        this.prices = IntArray(n) { prices[it] }\n        f = Array(n) { Array(k + 1) { IntArray(2) { -1 } } }\n        return dfs(0, k, 0)\n    }\n\n    private fun dfs(i: Int, j: Int, state: Int): Int {\n        if (i >= n) return 0\n        if (f[i][j][state] != -1) return f[i][j][state]\n        var ans = dfs(i + 1, j, state)\n        if (state > 0) {\n            ans = maxOf(ans, prices[i] + dfs(i + 1, j, 0))\n        } else if (j > 0) {\n            ans = maxOf(ans, -prices[i] + dfs(i + 1, j - 1, 1))\n        }\n        f[i][j][state] = ans\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_profit(k, prices) do\n    k = min(k, div(length(prices), 2))\n\n    if k == 0 do\n      0\n    else\n      {_, sells} =\n        Enum.reduce(prices, {List.duplicate(-1_000_000_000, k), List.duplicate(0, k)}, fn price,\n                                                                                       {buys, sells} ->\n          prev_sells = [0 | Enum.drop(sells, -1)]\n          update(buys, sells, prev_sells, price, [], [])\n        end)\n\n      List.last(sells)\n    end\n  end\n\n  defp update([b | bs], [s | ss], [ps | pss], price, acc_b, acc_s) do\n    b = max(b, ps - price)\n    s = max(s, b + price)\n    update(bs, ss, pss, price, [b | acc_b], [s | acc_s])\n  end\n\n  defp update([], [], [], _price, acc_b, acc_s), do: {Enum.reverse(acc_b), Enum.reverse(acc_s)}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_profit/2]).\n\nmax_profit(K0, Prices) ->\n    K = min(K0, length(Prices) div 2),\n    case K of\n        0 ->\n            0;\n        _ ->\n            {_, Sells} =\n                lists:foldl(\n                    fun update_day/2,\n                    {lists:duplicate(K, -1000000000), lists:duplicate(K, 0)},\n                    Prices\n                ),\n            lists:last(Sells)\n    end.\n\nupdate_day(Price, {Buys, Sells}) ->\n    update(Buys, Sells, 0, Price, [], []).\n\nupdate([B | Bs], [S | Ss], PrevSell, Price, AccB, AccS) ->\n    B2 = max(B, PrevSell - Price),\n    S2 = max(S, B2 + Price),\n    update(Bs, Ss, S, Price, [B2 | AccB], [S2 | AccS]);\nupdate([], [], _, _, AccB, AccS) ->\n    {lists:reverse(AccB), lists:reverse(AccS)}.\n"
   }
  },
  "tags": [

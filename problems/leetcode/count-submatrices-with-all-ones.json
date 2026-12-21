@@ -1472,6 +1472,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numSubmat(mat: [[Int]]) -> Int {\n        let m = mat.count, n = mat[0].count\n        var g = Array(repeating: Array(repeating: 0, count: n), count: m)\n        for i in 0..<m {\n            for j in 0..<n {\n                if mat[i][j] == 1 {\n                    g[i][j] = j == 0 ? 1 : 1 + g[i][j - 1]\n                }\n            }\n        }\n        var ans = 0\n        for i in 0..<m {\n            for j in 0..<n {\n                var col = Int.max\n                var k = i\n                while k >= 0 && col > 0 {\n                    col = Swift.min(col, g[k][j])\n                    ans += col\n                    k -= 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_submat(mat) do\n    n = length(hd(mat))\n\n    {_h, ans} =\n      Enum.reduce(mat, {List.duplicate(0, n), 0}, fn row, {h, ans} ->\n        h = Enum.zip(h, row) |> Enum.map(fn {x, v} -> if v == 1, do: x + 1, else: 0 end)\n        {h, ans + row_total(h)}\n      end)\n\n    ans\n  end\n\n  defp row_total(h) do\n    {_stk, _cur, total} =\n      Enum.reduce(h, {[], 0, 0}, fn v, {stk, cur, total} ->\n        {stk, cur, cnt} = pop(stk, cur, v, 1)\n        cur = cur + v * cnt\n        {[{v, cnt} | stk], cur, total + cur}\n      end)\n\n    total\n  end\n\n  defp pop([{x, c} | rest], cur, v, cnt) when x >= v do\n    pop(rest, cur - x * c, v, cnt + c)\n  end\n\n  defp pop(stk, cur, _v, cnt), do: {stk, cur, cnt}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_submat/1]).\n\nnum_submat([First | _] = Mat) ->\n    N = length(First),\n    {_H, Ans} =\n        lists:foldl(\n            fun(Row, {H, A}) ->\n                H1 = update(H, Row),\n                {H1, A + row_total(H1)}\n            end,\n            {lists:duplicate(N, 0), 0},\n            Mat\n        ),\n    Ans.\n\nupdate([], []) ->\n    [];\nupdate([X | Xs], [V | Vs]) ->\n    H = case V of\n        1 -> X + 1;\n        _ -> 0\n    end,\n    [H | update(Xs, Vs)].\n\nrow_total(H) ->\n    {_Stk, _Cur, Total} = lists:foldl(fun step/2, {[], 0, 0}, H),\n    Total.\n\nstep(V, {Stk, Cur, Total}) ->\n    {Stk1, Cur1, Cnt} = pop(Stk, Cur, V, 1),\n    Cur2 = Cur1 + V * Cnt,\n    {[{V, Cnt} | Stk1], Cur2, Total + Cur2}.\n\npop([{X, C} | Rest], Cur, V, Cnt) when X >= V ->\n    pop(Rest, Cur - X * C, V, Cnt + C);\npop(Stk, Cur, _V, Cnt) ->\n    {Stk, Cur, Cnt}.\n"
   }
  },
  "tags": [

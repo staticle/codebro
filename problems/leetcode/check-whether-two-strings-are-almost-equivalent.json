@@ -1385,6 +1385,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkAlmostEquivalent(word1: String, word2: String) -> Bool {\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in word1 {\n            cnt[Int(c.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        for c in word2 {\n            cnt[Int(c.asciiValue! - Character(\"a\").asciiValue!)] -= 1\n        }\n        for x in cnt {\n            if abs(x) > 3 {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_almost_equivalent(word1, word2) do\n    f1 = frequencies(word1)\n    f2 = frequencies(word2)\n\n    (Map.keys(f1) ++ Map.keys(f2))\n    |> Enum.uniq()\n    |> Enum.all?(fn c -> abs(Map.get(f1, c, 0) - Map.get(f2, c, 0)) <= 3 end)\n  end\n\n  defp frequencies(word), do: word |> String.to_charlist() |> Enum.frequencies()\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_almost_equivalent/2]).\n\ncheck_almost_equivalent(Word1, Word2) ->\n    F1 = frequencies(Word1, #{}),\n    F2 = frequencies(Word2, #{}),\n    Keys = lists:usort(maps:keys(F1) ++ maps:keys(F2)),\n    lists:all(\n        fun(K) -> abs(maps:get(K, F1, 0) - maps:get(K, F2, 0)) =< 3 end,\n        Keys\n    ).\n\nfrequencies([], F) ->\n    F;\nfrequencies([C | Rest], F) ->\n    frequencies(Rest, maps:update_with(C, fun(V) -> V + 1 end, 1, F)).\n"
   }
  },
  "tags": [

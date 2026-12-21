@@ -1673,6 +1673,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countGood(nums: List<Int>, k: Int): Int {\n        val cnt = HashMap<Int, Int>()\n        var ans = 0\n        var cur = 0\n        var i = 0\n        for (x in nums) {\n            cur += cnt.getOrElse(x) { 0 }\n            cnt[x] = cnt.getOrElse(x) { 0 } + 1\n            while (cur - cnt[nums[i]]!! + 1 >= k) {\n                cnt[nums[i]] = cnt[nums[i]]!! - 1\n                cur -= cnt[nums[i]]!!\n                i++\n            }\n            if (cur >= k) {\n                ans += i + 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_good(nums, k) do\n    arr = List.to_tuple(nums)\n\n    {_i, _cur, ans, _cnt} =\n      Enum.reduce(0..(tuple_size(arr) - 1), {0, 0, 0, %{}}, fn idx, {i, cur, ans, cnt} ->\n        x = elem(arr, idx)\n        cx = Map.get(cnt, x, 0)\n        cur = cur + cx\n        cnt = Map.put(cnt, x, cx + 1)\n        {i, cur, ans, cnt} = shrink(arr, i, cur, ans, cnt, k)\n        ans = if cur >= k, do: ans + i + 1, else: ans\n        {i, cur, ans, cnt}\n      end)\n\n    ans\n  end\n\n  defp shrink(arr, i, cur, ans, cnt, k) do\n    v = elem(arr, i)\n    cv = Map.get(cnt, v)\n\n    if cur - cv + 1 >= k do\n      cnt = Map.put(cnt, v, cv - 1)\n      shrink(arr, i + 1, cur - (cv - 1), ans, cnt, k)\n    else\n      {i, cur, ans, cnt}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_good/2]).\n\ncount_good(Nums, K) ->\n    Arr = list_to_tuple(Nums),\n    {_I, _Cur, Ans, _Cnt} = lists:foldl(\n        fun(Idx, {I, Cur, Ans, Cnt}) ->\n            X = element(Idx + 1, Arr),\n            Cx = maps:get(X, Cnt, 0),\n            Cur1 = Cur + Cx,\n            Cnt1 = maps:put(X, Cx + 1, Cnt),\n            {I1, Cur2, Ans1, Cnt2} = shrink(Arr, I, Cur1, Ans, Cnt1, K),\n            Ans2 = case Cur2 >= K of\n                       true -> Ans1 + I1 + 1;\n                       false -> Ans1\n                   end,\n            {I1, Cur2, Ans2, Cnt2}\n        end,\n        {0, 0, 0, #{}},\n        lists:seq(0, tuple_size(Arr) - 1)),\n    Ans.\n\nshrink(Arr, I, Cur, Ans, Cnt, K) ->\n    V = element(I + 1, Arr),\n    Cv = maps:get(V, Cnt),\n    case Cur - Cv + 1 >= K of\n        true ->\n            Cnt1 = maps:put(V, Cv - 1, Cnt),\n            shrink(Arr, I + 1, Cur - (Cv - 1), Ans, Cnt1, K);\n        false ->\n            {I, Cur, Ans, Cnt}\n    end.\n"
   }
  },
  "tags": [

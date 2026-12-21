@@ -1680,6 +1680,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func decodeCiphertext(encodedText: String, rows: Int) -> String {\n        let chars = Array(encodedText)\n        let cols = chars.count / rows\n        var ans: [Character] = []\n        for j in 0..<cols {\n            var x = 0\n            var y = j\n            while x < rows && y < cols {\n                ans.append(chars[x * cols + y])\n                x += 1\n                y += 1\n            }\n        }\n        while let last = ans.last, last == \" \" {\n            ans.removeLast()\n        }\n        return String(ans)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decode_ciphertext(encoded_text, rows) do\n    cols = div(byte_size(encoded_text), rows)\n\n    if cols == 0 do\n      \"\"\n    else\n      for j <- 0..(cols - 1), x <- 0..(rows - 1), x + j < cols, into: \"\" do\n        <<:binary.at(encoded_text, x * cols + x + j)>>\n      end\n      |> String.trim_trailing()\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decode_ciphertext/2]).\n\ndecode_ciphertext(EncodedText, Rows) ->\n    Cols = length(EncodedText) div Rows,\n    Tuple = list_to_tuple(EncodedText),\n    Result = [\n        element(X * Cols + X + J + 1, Tuple)\n     || J <- lists:seq(0, Cols - 1),\n        X <- lists:seq(0, Rows - 1),\n        X + J < Cols\n    ],\n    string:trim(Result, trailing).\n"
   }
  },
  "tags": [

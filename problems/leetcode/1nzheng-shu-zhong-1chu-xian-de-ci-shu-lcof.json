@@ -1465,6 +1465,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val a = IntArray(12)\n    private val f = Array(12) { IntArray(12) { -1 } }\n\n    fun countDigitOne(n: Int): Int {\n        var num = n\n        var i = -1\n        while (num > 0) {\n            a[++i] = num % 10\n            num /= 10\n        }\n        return dfs(i, 0, true)\n    }\n\n    private fun dfs(pos: Int, cnt: Int, limit: Boolean): Int {\n        if (pos < 0) return cnt\n        if (!limit && f[pos][cnt] != -1) return f[pos][cnt]\n        val up = if (limit) a[pos] else 9\n        var ans = 0\n        for (i in 0..up) {\n            ans += dfs(pos - 1, cnt + if (i == 1) 1 else 0, limit && i == up)\n        }\n        if (!limit) f[pos][cnt] = ans\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_digit_one(n), do: count(n, 1, 0)\n\n  defp count(n, factor, acc) when factor > n, do: acc\n\n  defp count(n, factor, acc) do\n    lower = rem(n, factor)\n    cur = rem(div(n, factor), 10)\n    higher = div(n, factor * 10)\n\n    add =\n      cond do\n        cur == 0 -> higher * factor\n        cur == 1 -> higher * factor + lower + 1\n        true -> (higher + 1) * factor\n      end\n\n    count(n, factor * 10, acc + add)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_digit_one/1]).\n\ncount_digit_one(N) ->\n    count(N, 1, 0).\n\ncount(N, Factor, Acc) when Factor > N ->\n    Acc;\ncount(N, Factor, Acc) ->\n    Lower = N rem Factor,\n    Cur = (N div Factor) rem 10,\n    Higher = N div (Factor * 10),\n    Add =\n        if\n            Cur =:= 0 -> Higher * Factor;\n            Cur =:= 1 -> Higher * Factor + Lower + 1;\n            true -> (Higher + 1) * Factor\n        end,\n    count(N, Factor * 10, Acc + Add).\n"
   }
  },
  "tags": [

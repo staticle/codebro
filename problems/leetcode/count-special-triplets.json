@@ -1473,6 +1473,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun specialTriplets(nums: List<Int>): Int {\n        val left = HashMap<Int, Int>()\n        val right = HashMap<Int, Int>()\n        for (x in nums) {\n            right[x] = right.getOrElse(x) { 0 } + 1\n        }\n        var ans = 0L\n        val mod = 1_000_000_007\n        for (x in nums) {\n            right[x] = right.getOrElse(x) { 0 } - 1\n            val l = left.getOrElse(x * 2) { 0 }.toLong()\n            val r = right.getOrElse(x * 2) { 0 }.toLong()\n            ans = (ans + l * r % mod) % mod\n            left[x] = left.getOrElse(x) { 0 } + 1\n        }\n        return ans.toInt()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def special_triplets(nums) do\n    right = Enum.reduce(nums, %{}, fn x, acc -> Map.update(acc, x, 1, &(&1 + 1)) end)\n\n    {ans, _left, _right} =\n      Enum.reduce(nums, {0, %{}, right}, fn x, {ans, left, right} ->\n        right = Map.update!(right, x, &(&1 - 1))\n        count = Map.get(left, x * 2, 0) * Map.get(right, x * 2, 0)\n        left = Map.update(left, x, 1, &(&1 + 1))\n        {rem(ans + count, @mod), left, right}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([special_triplets/1]).\n\nspecial_triplets(Nums) ->\n    Mod = 1000000007,\n    Right = lists:foldl(fun(X, M) -> maps:update_with(X, fun(C) -> C + 1 end, 1, M) end, #{}, Nums),\n    {Ans, _, _} =\n        lists:foldl(\n            fun(X, {A, L, R}) ->\n                R1 = maps:update_with(X, fun(C) -> C - 1 end, R),\n                Count = maps:get(X * 2, L, 0) * maps:get(X * 2, R1, 0),\n                L1 = maps:update_with(X, fun(V) -> V + 1 end, 1, L),\n                {(A + Count) rem Mod, L1, R1}\n            end,\n            {0, #{}, Right},\n            Nums),\n    Ans.\n"
   }
  },
  "tags": [

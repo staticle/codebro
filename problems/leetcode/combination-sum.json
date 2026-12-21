@@ -1698,6 +1698,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n    private var t: [Int] = []\n    private var candidates: [Int] = []\n\n    func combinationSum(candidates: [Int], target: Int) -> [[Int]] {\n        self.candidates = candidates.sorted()\n        ans = []\n        t = []\n        dfs(0, target)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ s: Int) {\n        if s == 0 {\n            ans.append(t)\n            return\n        }\n        if s < candidates[i] {\n            return\n        }\n        for j in i..<candidates.count {\n            t.append(candidates[j])\n            dfs(j, s - candidates[j])\n            t.removeLast()\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum(candidates, target) do\n    candidates\n    |> Enum.sort()\n    |> dfs(target, [], [])\n    |> Enum.reverse()\n  end\n\n  defp dfs(_candidates, 0, path, acc), do: [Enum.reverse(path) | acc]\n\n  defp dfs([], _remaining, _path, acc), do: acc\n\n  defp dfs([c | _], remaining, _path, acc) when c > remaining, do: acc\n\n  defp dfs([c | rest] = candidates, remaining, path, acc) do\n    acc = dfs(candidates, remaining - c, [c | path], acc)\n    dfs(rest, remaining, path, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum/2]).\n\ncombination_sum(Candidates, Target) ->\n    lists:reverse(dfs(lists:sort(Candidates), Target, [], [])).\n\ndfs(_Candidates, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\ndfs([], _Remaining, _Path, Acc) ->\n    Acc;\ndfs([C | _], Remaining, _Path, Acc) when C > Remaining ->\n    Acc;\ndfs([C | Rest] = Candidates, Remaining, Path, Acc) ->\n    Acc1 = dfs(Candidates, Remaining - C, [C | Path], Acc),\n    dfs(Rest, Remaining, Path, Acc1).\n"
   }
  },
  "tags": [

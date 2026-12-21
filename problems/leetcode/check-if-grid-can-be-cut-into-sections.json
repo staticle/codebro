@@ -104,6 +104,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private fun countLineIntersections(coordinates: List<Pair<Int, Int>>): Boolean {\n        var lines = 0\n        var overlap = 0\n\n        for ((_, marker) in coordinates) {\n            if (marker == 0) {\n                overlap--\n            } else {\n                overlap++\n            }\n\n            if (overlap == 0) {\n                lines++\n            }\n        }\n\n        return lines >= 3\n    }\n\n    fun checkValidCuts(n: Int, rectangles: List<List<Int>>): Boolean {\n        val yCoordinates = mutableListOf<Pair<Int, Int>>()\n        val xCoordinates = mutableListOf<Pair<Int, Int>>()\n\n        for (rect in rectangles) {\n            val x1 = rect[0]\n            val y1 = rect[1]\n            val x2 = rect[2]\n            val y2 = rect[3]\n            yCoordinates.add(Pair(y1, 1))\n            yCoordinates.add(Pair(y2, 0))\n\n            xCoordinates.add(Pair(x1, 1))\n            xCoordinates.add(Pair(x2, 0))\n        }\n\n        yCoordinates.sortWith(compareBy({ it.first }, { it.second }))\n        xCoordinates.sortWith(compareBy({ it.first }, { it.second }))\n\n        return countLineIntersections(yCoordinates) || countLineIntersections(xCoordinates)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_valid_cuts(_n, rectangles) do\n    xs = Enum.map(rectangles, fn [x1, _, x2, _] -> {x1, x2} end)\n    ys = Enum.map(rectangles, fn [_, y1, _, y2] -> {y1, y2} end)\n    sections(xs) >= 3 or sections(ys) >= 3\n  end\n\n  defp sections(intervals) do\n    intervals\n    |> Enum.sort()\n    |> Enum.reduce({0, -1}, fn {a, b}, {count, cur_end} ->\n      if a >= cur_end do\n        {count + 1, b}\n      else\n        {count, max(cur_end, b)}\n      end\n    end)\n    |> elem(0)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_valid_cuts/2]).\n\ncheck_valid_cuts(_N, Rectangles) ->\n    Xs = [{X1, X2} || [X1, _, X2, _] <- Rectangles],\n    Ys = [{Y1, Y2} || [_, Y1, _, Y2] <- Rectangles],\n    sections(Xs) >= 3 orelse sections(Ys) >= 3.\n\nsections(Intervals) ->\n    {Count, _End} =\n        lists:foldl(\n            fun({A, B}, {Count, End}) ->\n                case A >= End of\n                    true -> {Count + 1, B};\n                    false -> {Count, max(End, B)}\n                end\n            end,\n            {0, -1},\n            lists:sort(Intervals)\n        ),\n    Count.\n"
   }
  },
  "tags": [

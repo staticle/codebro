@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSubarrays(nums: [Int], k: Int) -> Int {\n        let mx = nums.max()!\n        let n = nums.count\n        var ans = 0\n        var cnt = 0\n        var j = 0\n        for x in nums {\n            while j < n && cnt < k {\n                if nums[j] == mx { cnt += 1 }\n                j += 1\n            }\n            if cnt < k {\n                break\n            }\n            ans += n - j + 1\n            if x == mx { cnt -= 1 }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_subarrays(nums, k) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n    mx = Enum.max(nums)\n    loop(0, 0, 0, 0, t, n, mx, k)\n  end\n\n  defp loop(i, _j, _cnt, ans, _t, n, _mx, _k) when i == n, do: ans\n\n  defp loop(i, j, cnt, ans, t, n, mx, k) do\n    {j, cnt} = expand(j, cnt, t, n, mx, k)\n\n    if cnt < k do\n      ans\n    else\n      cnt = if elem(t, i) == mx, do: cnt - 1, else: cnt\n      loop(i + 1, j, cnt, ans + (n - j + 1), t, n, mx, k)\n    end\n  end\n\n  defp expand(j, cnt, _t, n, _mx, k) when j >= n or cnt >= k, do: {j, cnt}\n\n  defp expand(j, cnt, t, n, mx, k) do\n    cnt = if elem(t, j) == mx, do: cnt + 1, else: cnt\n    expand(j + 1, cnt, t, n, mx, k)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_subarrays/2]).\n\ncount_subarrays(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    Mx = lists:max(Nums),\n    loop(0, 0, 0, 0, T, N, Mx, K).\n\nloop(I, _J, _Cnt, Ans, _T, N, _Mx, _K) when I =:= N ->\n    Ans;\nloop(I, J0, Cnt0, Ans, T, N, Mx, K) ->\n    {J, Cnt} = expand(J0, Cnt0, T, N, Mx, K),\n    case Cnt < K of\n        true ->\n            Ans;\n        false ->\n            Cnt1 = case element(I + 1, T) =:= Mx of\n                       true -> Cnt - 1;\n                       false -> Cnt\n                   end,\n            loop(I + 1, J, Cnt1, Ans + (N - J + 1), T, N, Mx, K)\n    end.\n\nexpand(J, Cnt, _T, N, _Mx, K) when J >= N; Cnt >= K ->\n    {J, Cnt};\nexpand(J, Cnt, T, N, Mx, K) ->\n    Cnt1 = case element(J + 1, T) =:= Mx of\n               true -> Cnt + 1;\n               false -> Cnt\n           end,\n    expand(J + 1, Cnt1, T, N, Mx, K).\n"
   }
  },
  "tags": [

@@ -1453,6 +1453,12 @@
   },
   "swift": {
    "solution": "class BinaryIndexedTree {\n    private var n: Int\n    private var c: [Int]\n\n    init(_ n: Int) {\n        self.n = n\n        self.c = [Int](repeating: 0, count: n + 1)\n    }\n\n    func update(_ x: Int, _ v: Int) {\n        var x = x\n        while x <= n {\n            c[x] += v\n            x += x & (-x)\n        }\n    }\n\n    func query(_ x: Int) -> Int {\n        var s = 0\n        var x = x\n        while x > 0 {\n            s += c[x]\n            x -= x & (-x)\n        }\n        return s\n    }\n}\n\nclass Solution {\n    func subarraysWithMoreOnesThanZeroes(nums: [Int]) -> Int {\n        let n = nums.count\n        let base = n + 1\n        let tree = BinaryIndexedTree(n + base)\n        tree.update(base, 1)\n        let mod = 1_000_000_007\n        var ans = 0\n        var s = 0\n        for x in nums {\n            s += x == 0 ? -1 : 1\n            ans = (ans + tree.query(s - 1 + base)) % mod\n            tree.update(s + base, 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def subarrays_with_more_ones_than_zeroes(nums) do\n    {ans, _s, _less, _freq} =\n      Enum.reduce(nums, {0, 0, 0, %{0 => 1}}, fn x, {ans, s, less, freq} ->\n        {s, less} =\n          if x == 1 do\n            s = s + 1\n            {s, less + Map.get(freq, s - 1, 0)}\n          else\n            s = s - 1\n            {s, less - Map.get(freq, s, 0)}\n          end\n\n        {ans + less, s, less, Map.update(freq, s, 1, &(&1 + 1))}\n      end)\n\n    rem(ans, 1_000_000_007)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([subarrays_with_more_ones_than_zeroes/1]).\n\nsubarrays_with_more_ones_than_zeroes(Nums) ->\n    {Ans, _S, _Less, _Freq} = count(Nums, 0, 0, #{0 => 1}, 0),\n    Ans rem 1000000007.\n\ncount([], S, Less, Freq, Ans) ->\n    {Ans, S, Less, Freq};\ncount([X | Rest], S, Less, Freq, Ans) ->\n    {S1, Less1} =\n        case X =:= 1 of\n            true ->\n                S0 = S + 1,\n                {S0, Less + maps:get(S0 - 1, Freq, 0)};\n            false ->\n                S0 = S - 1,\n                {S0, Less - maps:get(S0, Freq, 0)}\n        end,\n    Freq1 = maps:update_with(S1, fun(C) -> C + 1 end, 1, Freq),\n    count(Rest, S1, Less1, Freq1, Ans + Less1).\n"
   }
  },
  "tags": [

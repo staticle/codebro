@@ -1510,6 +1510,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func decodeString(s: String) -> String {\n        var s1 = [Int]()\n        var s2 = [String]()\n        var num = 0\n        var res = \"\"\n        for c in s {\n            if c.isNumber {\n                num = num * 10 + Int(String(c))!\n            } else if c == \"[\" {\n                s1.append(num)\n                s2.append(res)\n                num = 0\n                res = \"\"\n            } else if c == \"]\" {\n                let count = s1.removeLast()\n                let prev = s2.removeLast()\n                var repeated = \"\"\n                for _ in 0..<count {\n                    repeated += res\n                }\n                res = prev + repeated\n            } else {\n                res += String(c)\n            }\n        }\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decode_string(s), do: loop(s, 0, \"\", [])\n\n  defp loop(<<>>, _num, res, _stack), do: res\n\n  defp loop(<<c, rest::binary>>, num, res, stack) when c >= ?0 and c <= ?9 do\n    loop(rest, num * 10 + (c - ?0), res, stack)\n  end\n\n  defp loop(<<?[, rest::binary>>, num, res, stack) do\n    loop(rest, 0, \"\", [{num, res} | stack])\n  end\n\n  defp loop(<<?], rest::binary>>, _num, res, [{k, prev} | stack]) do\n    loop(rest, 0, prev <> String.duplicate(res, k), stack)\n  end\n\n  defp loop(<<c, rest::binary>>, num, res, stack) do\n    loop(rest, num, res <> <<c>>, stack)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decode_string/1]).\n\ndecode_string(S) -> loop(S, 0, [], []).\n\nloop([], _Num, Res, _Stack) -> Res;\nloop([C | Rest], Num, Res, Stack) when C >= $0, C =< $9 ->\n    loop(Rest, Num * 10 + (C - $0), Res, Stack);\nloop([$[ | Rest], Num, Res, Stack) ->\n    loop(Rest, 0, [], [{Num, Res} | Stack]);\nloop([$] | Rest], _Num, Res, [{K, Prev} | Stack]) ->\n    loop(Rest, 0, Prev ++ lists:duplicate(K, Res), Stack);\nloop([C | Rest], Num, Res, Stack) ->\n    loop(Rest, Num, Res ++ [C], Stack).\n"
   }
  },
  "tags": [

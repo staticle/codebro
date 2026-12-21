@@ -1688,6 +1688,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func change(amount: Int, coins: [Int]) -> Int {\n        let m = coins.count, n = amount\n        var f = Array(repeating: Array(repeating: 0, count: n + 1), count: m + 1)\n        f[0][0] = 1\n        for i in 1...m {\n            for j in 0...n {\n                f[i][j] = f[i - 1][j]\n                if j >= coins[i - 1] {\n                    f[i][j] += f[i][j - coins[i - 1]]\n                }\n            }\n        }\n        return f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def change(amount, coins) do\n    dp = :array.new(amount + 1, default: 0) |> :array.set(0, 1)\n\n    dp =\n      Enum.reduce(coins, dp, fn coin, dp ->\n        if coin <= amount do\n          Enum.reduce(coin..amount, dp, fn j, dp ->\n            :array.set(j, :array.get(j, dp) + :array.get(j - coin, dp), dp)\n          end)\n        else\n          dp\n        end\n      end)\n\n    :array.get(amount, dp)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([change/2]).\n\nchange(Amount, Coins) ->\n    Dp0 = array:set(0, 1, array:new(Amount + 1, {default, 0})),\n    Dp = lists:foldl(\n        fun(Coin, D) ->\n            case Coin =< Amount of\n                true ->\n                    lists:foldl(\n                        fun(J, D2) ->\n                            array:set(J, array:get(J, D2) + array:get(J - Coin, D2), D2)\n                        end,\n                        D,\n                        lists:seq(Coin, Amount)\n                    );\n                false ->\n                    D\n            end\n        end,\n        Dp0,\n        Coins\n    ),\n    array:get(Amount, Dp).\n"
   }
  },
  "tags": [

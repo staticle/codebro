@@ -415,6 +415,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findCheapestPrice(n: Int, flights: List<List<Int>>, src: Int, dst: Int, k: Int): Int {\n        val INF = 0x3F3F3F3F\n        val dist = IntArray(n) { INF }\n        dist[src] = 0\n        for (i in 0..k) {\n            val backup = dist.copyOf()\n            for (f in flights) {\n                val from = f[0]\n                val to = f[1]\n                val p = f[2]\n                dist[to] = minOf(dist[to], backup[from] + p)\n            }\n        }\n        if (dist[dst] == INF) return -1 else dist[dst]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_cheapest_price(n, flights, src, dst, k) do\n    inf = 0x3F3F3F3F\n\n    flights = Enum.filter(flights, fn [f, t, _p] -> f >= 0 and f < n and t >= 0 and t < n end)\n\n    dist0 = Map.new(0..(n - 1), fn c -> {c, inf} end) |> Map.put(src, 0)\n\n    dist =\n      Enum.reduce(0..k, dist0, fn _, backup ->\n        Enum.reduce(flights, backup, fn [f, t, p], acc ->\n          Map.update(acc, t, inf, fn cur -> min(cur, Map.fetch!(backup, f) + p) end)\n        end)\n      end)\n\n    case Map.fetch!(dist, dst) do\n      ^inf -> -1\n      price -> price\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_cheapest_price/5]).\n\nfind_cheapest_price(N, Flights, Src, Dst, K) ->\n    Inf = 16#3f3f3f3f,\n    Valid = [[F, T, P] || [F, T, P] <- Flights, F >= 0, F < N, T >= 0, T < N],\n    Dist0 = lists:foldl(fun(C, M) -> maps:put(C, Inf, M) end, #{}, lists:seq(0, N - 1)),\n    Dist1 = maps:put(Src, 0, Dist0),\n    Dist =\n        lists:foldl(\n            fun(_, Backup) ->\n                lists:foldl(\n                    fun([F, T, P], Acc) ->\n                        Cur = maps:get(T, Acc),\n                        maps:put(T, min(Cur, maps:get(F, Backup) + P), Acc)\n                    end,\n                    Backup,\n                    Valid)\n            end,\n            Dist1,\n            lists:seq(0, K)),\n    case maps:get(Dst, Dist) of\n        Inf -> -1;\n        Price -> Price\n    end.\n"
   }
  },
  "tags": [

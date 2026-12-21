@@ -794,6 +794,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minDeletionSize(strs: [String]) -> Int {\n        let m = strs[0].count\n        let n = strs.count\n        var ans = 0\n        for j in 0..<m {\n            for i in 1..<n {\n                if strs[i][strs[i].index(strs[i].startIndex, offsetBy: j)] < strs[i - 1][strs[i - 1].index(strs[i - 1].startIndex, offsetBy: j)] {\n                    ans += 1\n                    break\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_deletion_size(strs) do\n    rows = Enum.map(strs, &List.to_tuple(String.to_charlist(&1)))\n    m = tuple_size(hd(rows))\n    Enum.count(0..(m - 1), fn j -> not sorted_column?(rows, j) end)\n  end\n\n  defp sorted_column?(rows, j) do\n    rows |> Enum.map(&char_at(&1, j)) |> sorted?\n  end\n\n  defp char_at(row, j) when j < tuple_size(row), do: elem(row, j)\n  defp char_at(_row, _j), do: nil\n\n  defp sorted?([a, b | rest]), do: a <= b and sorted?([b | rest])\n  defp sorted?(_), do: true\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_deletion_size/1]).\n\nmin_deletion_size(Strs) ->\n    Rows = [list_to_tuple(S) || S <- Strs],\n    M = tuple_size(hd(Rows)),\n    length([J || J <- lists:seq(1, M), not is_sorted([char_at(R, J) || R <- Rows])]).\n\nchar_at(R, J) when J =< tuple_size(R) ->\n    element(J, R);\nchar_at(_R, _J) ->\n    undefined.\n\nis_sorted([A, B | Rest]) ->\n    A =< B andalso is_sorted([B | Rest]);\nis_sorted(_) ->\n    true.\n"
   }
  },
  "tags": [

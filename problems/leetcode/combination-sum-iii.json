@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n    private var t: [Int] = []\n    private var k: Int = 0\n\n    func combinationSum3(k: Int, n: Int) -> [[Int]] {\n        self.k = k\n        dfs(1, n)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ s: Int) {\n        if s == 0 {\n            if t.count == k {\n                ans.append(t)\n            }\n            return\n        }\n        if i > 9 || i > s || t.count >= k {\n            return\n        }\n        t.append(i)\n        dfs(i + 1, s - i)\n        t.removeLast()\n        dfs(i + 1, s)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum3(k, n) do\n    dfs(1, k, n, [], [])\n    |> Enum.reverse()\n  end\n\n  defp dfs(_i, 0, 0, path, acc), do: [Enum.reverse(path) | acc]\n\n  defp dfs(i, k, s, path, acc) when i <= 9 and k > 0 and s >= i do\n    acc = dfs(i + 1, k - 1, s - i, [i | path], acc)\n    dfs(i + 1, k, s, path, acc)\n  end\n\n  defp dfs(_i, _k, _s, _path, acc), do: acc\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum3/2]).\n\ncombination_sum3(K, N) ->\n    lists:reverse(dfs(1, K, N, [], [])).\n\ndfs(_I, 0, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\ndfs(I, K, S, Path, Acc) when I =< 9, K > 0, S >= I ->\n    Acc1 = dfs(I + 1, K - 1, S - I, [I | Path], Acc),\n    dfs(I + 1, K, S, Path, Acc1);\ndfs(_I, _K, _S, _Path, Acc) ->\n    Acc.\n"
   }
  },
  "tags": [

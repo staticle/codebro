@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countQuadruples(firstString: String, secondString: String) -> Int {\n        let s1 = Array(firstString)\n        let s2 = Array(secondString)\n        \n        var last = [Int](repeating: 0, count: 26)\n        for i in 0..<s2.count {\n            last[Int(s2[i].asciiValue! - 97)] = i + 1\n        }\n        \n        var ans = 0\n        var mi = Int.max\n        for i in 0..<s1.count {\n            let idx = Int(s1[i].asciiValue! - 97)\n            let j = last[idx]\n            if j > 0 {\n                let t = i - (j - 1)\n                if mi > t {\n                    mi = t\n                    ans = 1\n                } else if mi == t {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_quadruples(first_string, second_string) do\n    last = last_positions(second_string, 0, %{})\n    scan(first_string, 0, last, nil, 0)\n  end\n\n  defp last_positions(<<>>, _i, acc), do: acc\n\n  defp last_positions(<<c, rest::binary>>, i, acc) do\n    last_positions(rest, i + 1, Map.put(acc, c, i))\n  end\n\n  defp scan(<<>>, _i, _last, _mi, ans), do: ans\n\n  defp scan(<<c, rest::binary>>, i, last, mi, ans) do\n    case Map.fetch(last, c) do\n      :error ->\n        scan(rest, i + 1, last, mi, ans)\n\n      {:ok, j} ->\n        t = i - j\n\n        cond do\n          mi == nil or t < mi -> scan(rest, i + 1, last, t, 1)\n          t == mi -> scan(rest, i + 1, last, mi, ans + 1)\n          true -> scan(rest, i + 1, last, mi, ans)\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_quadruples/2]).\n\ncount_quadruples(First, Second) ->\n    Last = last_positions(Second, 0, #{}),\n    scan(First, 0, Last, none, 0).\n\nlast_positions([], _I, Acc) ->\n    Acc;\nlast_positions([C | Rest], I, Acc) ->\n    last_positions(Rest, I + 1, maps:put(C, I, Acc)).\n\nscan([], _I, _Last, _Mi, Ans) ->\n    Ans;\nscan([C | Rest], I, Last, Mi, Ans) ->\n    case maps:find(C, Last) of\n        error ->\n            scan(Rest, I + 1, Last, Mi, Ans);\n        {ok, J} ->\n            T = I - J,\n            if\n                Mi =:= none; T < Mi -> scan(Rest, I + 1, Last, T, 1);\n                T =:= Mi -> scan(Rest, I + 1, Last, Mi, Ans + 1);\n                true -> scan(Rest, I + 1, Last, Mi, Ans)\n            end\n    end.\n"
   }
  },
  "tags": [

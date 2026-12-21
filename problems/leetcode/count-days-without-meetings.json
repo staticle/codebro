@@ -1646,6 +1646,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countDays(days: Int, meetings: [[Int]]) -> Int {\n        let sorted = meetings.sorted { $0[0] < $1[0] }\n        var ans = 0\n        var last = 0\n        for e in sorted {\n            let st = e[0], ed = e[1]\n            if last < st {\n                ans += st - last - 1\n            }\n            last = max(last, ed)\n        }\n        ans += days - last\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_days(days, meetings) do\n    {ans, last} =\n      meetings\n      |> Enum.sort()\n      |> Enum.reduce({0, 0}, fn [st, ed], {ans, last} ->\n        ans = if last < st, do: ans + st - last - 1, else: ans\n        {ans, max(last, ed)}\n      end)\n\n    ans + days - last\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_days/2]).\n\ncount_days(Days, Meetings) ->\n    {Ans, Last} =\n        lists:foldl(\n            fun([St, Ed], {A, L}) ->\n                A1 = case L < St of\n                         true -> A + St - L - 1;\n                         false -> A\n                     end,\n                {A1, max(L, Ed)}\n            end,\n            {0, 0},\n            lists:sort(Meetings)\n        ),\n    Ans + Days - Last.\n"
   }
  },
  "tags": [

@@ -1682,6 +1682,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canArrange(_ arr: [Int], _ k: Int) -> Bool {\n        var cnt = [Int](repeating: 0, count: k)\n        for x in arr {\n            let r = ((x % k) + k) % k\n            cnt[r] += 1\n        }\n        if cnt[0] % 2 != 0 {\n            return false\n        }\n        for i in 1..<k {\n            if cnt[i] != cnt[k - i] {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_arrange(arr, k) do\n    if rem(length(arr), 2) != 0 do\n      false\n    else\n      cnt = Enum.frequencies(Enum.map(arr, &Integer.mod(&1, k)))\n      rem(Map.get(cnt, 0, 0), 2) == 0 and pairs(cnt, 1, k)\n    end\n  end\n\n  defp pairs(_cnt, i, k) when i >= k, do: true\n\n  defp pairs(cnt, i, k) when i * 2 == k,\n    do: rem(Map.get(cnt, i, 0), 2) == 0 and pairs(cnt, i + 1, k)\n\n  defp pairs(cnt, i, k),\n    do: Map.get(cnt, i, 0) == Map.get(cnt, k - i, 0) and pairs(cnt, i + 1, k)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_arrange/2]).\n\ncan_arrange(Arr, K) ->\n    case length(Arr) rem 2 of\n        1 ->\n            false;\n        0 ->\n            Cnt = count([mod(X, K) || X <- Arr], #{}),\n            maps:get(0, Cnt, 0) rem 2 =:= 0 andalso pairs(Cnt, 1, K)\n    end.\n\nmod(X, K) ->\n    ((X rem K) + K) rem K.\n\ncount([], M) ->\n    M;\ncount([X | Xs], M) ->\n    case maps:find(X, M) of\n        {ok, C} -> count(Xs, maps:put(X, C + 1, M));\n        error -> count(Xs, maps:put(X, 1, M))\n    end.\n\npairs(_Cnt, I, K) when I >= K ->\n    true;\npairs(Cnt, I, K) when I * 2 =:= K ->\n    maps:get(I, Cnt, 0) rem 2 =:= 0 andalso pairs(Cnt, I + 1, K);\npairs(Cnt, I, K) ->\n    maps:get(I, Cnt, 0) =:= maps:get(K - I, Cnt, 0) andalso pairs(Cnt, I + 1, K).\n"
   }
  },
  "tags": [

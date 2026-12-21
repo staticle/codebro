@@ -1475,6 +1475,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var mx: Int = 0\n    private var ans: Int = 0\n    private var nums: [Int] = []\n\n    func countMaxOrSubsets(_ nums: [Int]) -> Int {\n        mx = 0\n        for x in nums {\n            mx |= x\n        }\n        self.nums = nums\n        ans = 0\n        dfs(0, 0)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ t: Int) {\n        if i == nums.count {\n            if t == mx {\n                ans += 1\n            }\n            return\n        }\n        dfs(i + 1, t)\n        dfs(i + 1, t | nums[i])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def count_max_or_subsets(nums) do\n    dp =\n      Enum.reduce(nums, %{0 => 1}, fn x, dp ->\n        Enum.reduce(dp, dp, fn {o, c}, acc ->\n          Map.update(acc, bor(o, x), c, &(&1 + c))\n        end)\n      end)\n\n    dp\n    |> Enum.max_by(fn {o, _} -> o end)\n    |> elem(1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_max_or_subsets/1]).\n\ncount_max_or_subsets(Nums) ->\n    Dp = lists:foldl(fun step/2, #{0 => 1}, Nums),\n    maps:get(lists:max(maps:keys(Dp)), Dp).\n\nstep(X, Dp) ->\n    maps:fold(\n        fun(Or, Count, Acc) ->\n            maps:update_with(Or bor X, fun(V) -> V + Count end, Count, Acc)\n        end,\n        Dp,\n        Dp).\n"
   }
  },
  "tags": [

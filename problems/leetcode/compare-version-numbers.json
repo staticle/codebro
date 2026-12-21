@@ -111,6 +111,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun compareVersion(version1: String, version2: String): Int {\n        val m = version1.length\n        val n = version2.length\n        var i = 0\n        var j = 0\n        while (i < m || j < n) {\n            var a = 0\n            var b = 0\n            while (i < m && version1[i] != '.') {\n                a = a * 10 + (version1[i] - '0')\n                i++\n            }\n            while (j < n && version2[j] != '.') {\n                b = b * 10 + (version2[j] - '0')\n                j++\n            }\n            if (a != b) {\n                if (a < b) return -1 else 1\n            }\n            i++\n            j++\n        }\n        return 0\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def compare_version(version1, version2) do\n    compare(parse(version1), parse(version2))\n  end\n\n  defp parse(version), do: version |> String.split(\".\") |> Enum.map(&String.to_integer/1)\n\n  defp compare([], []), do: 0\n  defp compare([a | as], []), do: compare([a | as], [0])\n  defp compare([], [b | bs]), do: compare([0], [b | bs])\n\n  defp compare([a | as], [b | bs]) do\n    cond do\n      a < b -> -1\n      a > b -> 1\n      true -> compare(as, bs)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([compare_version/2]).\n\ncompare_version(Version1, Version2) ->\n    compare(parse(Version1), parse(Version2)).\n\nparse(Version) ->\n    parse(Version, []).\n\nparse([], []) ->\n    [];\nparse([], Acc) ->\n    lists:reverse([list_to_integer(lists:reverse(Acc))]);\nparse([$. | Rest], Acc) ->\n    [list_to_integer(lists:reverse(Acc)) | parse(Rest, [])];\nparse([Digit | Rest], Acc) ->\n    parse(Rest, [Digit | Acc]).\n\ncompare([], []) -> 0;\ncompare([A | As], []) -> compare([A | As], [0]);\ncompare([], [B | Bs]) -> compare([0], [B | Bs]);\ncompare([A | _], [B | _]) when A < B -> -1;\ncompare([A | _], [B | _]) when A > B -> 1;\ncompare([_ | As], [_ | Bs]) -> compare(As, Bs).\n"
   }
  },
  "tags": [

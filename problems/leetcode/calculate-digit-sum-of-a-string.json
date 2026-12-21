@@ -1668,6 +1668,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func digitSum(s: String, k: Int) -> String {\n        var s = s\n        while s.count > k {\n            let chars = Array(s)\n            let n = chars.count\n            var t = \"\"\n            var i = 0\n            while i < n {\n                var x = 0\n                var j = i\n                while j < min(i + k, n) {\n                    x += Int(String(chars[j]))!\n                    j += 1\n                }\n                t += String(x)\n                i += k\n            }\n            s = t\n        }\n        return s\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def digit_sum(s, k) do\n    if byte_size(s) > k, do: digit_sum(one_round(s, k), k), else: s\n  end\n\n  defp one_round(s, k) do\n    s\n    |> chunks(k, [])\n    |> Enum.map_join(&group_sum/1)\n  end\n\n  defp chunks(\"\", _k, acc), do: Enum.reverse(acc)\n  defp chunks(s, k, acc) when byte_size(s) <= k, do: Enum.reverse([s | acc])\n\n  defp chunks(s, k, acc) do\n    <<head::binary-size(k), rest::binary>> = s\n    chunks(rest, k, [head | acc])\n  end\n\n  defp group_sum(chunk) do\n    chunk\n    |> :binary.bin_to_list()\n    |> Enum.reduce(0, fn c, acc -> acc + c - ?0 end)\n    |> Integer.to_string()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([digit_sum/2]).\n\ndigit_sum(S, K) ->\n    case length(S) > K of\n        true -> digit_sum(one_round(S, K), K);\n        false -> S\n    end.\n\none_round(S, K) ->\n    lists:append([integer_to_list(group_sum(Chunk)) || Chunk <- chunks(S, K)]).\n\nchunks([], _K) ->\n    [];\nchunks(S, K) when length(S) =< K ->\n    [S];\nchunks(S, K) ->\n    {Head, Rest} = lists:split(K, S),\n    [Head | chunks(Rest, K)].\n\ngroup_sum(Chunk) ->\n    lists:foldl(fun(C, Acc) -> Acc + C - $0 end, 0, Chunk).\n"
   }
  },
  "tags": [

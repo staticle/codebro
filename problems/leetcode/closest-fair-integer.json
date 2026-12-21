@@ -1460,6 +1460,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun closestFair(n: Int): Int {\n        var a = 0\n        var b = 0\n        var k = 0\n        var t = n\n        while (t > 0) {\n            if ((t % 10) % 2 == 1) {\n                ++a\n            } else {\n                ++b\n            }\n            t /= 10\n            ++k\n        }\n        if (k % 2 == 1) {\n            var x = 1\n            for (i in 0 until k) {\n                x *= 10\n            }\n            var y = 0\n            for (i in 0 until (k shr 1)) {\n                y = y * 10 + 1\n            }\n            return x + y\n        }\n        if (a == b) {\n            return n\n        }\n        return closestFair(n + 1)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def closest_fair(n) do\n    {k, a, b} = count(n)\n\n    cond do\n      rem(k, 2) == 1 -> pow10(k) + repunit(div(k, 2))\n      a == b -> n\n      true -> closest_fair(n + 1)\n    end\n  end\n\n  defp count(n), do: count(n, 0, 0, 0)\n\n  defp count(0, k, a, b), do: {k, a, b}\n\n  defp count(t, k, a, b) do\n    d = rem(t, 10)\n\n    if rem(d, 2) == 1,\n      do: count(div(t, 10), k + 1, a + 1, b),\n      else: count(div(t, 10), k + 1, a, b + 1)\n  end\n\n  defp pow10(0), do: 1\n  defp pow10(k), do: 10 * pow10(k - 1)\n\n  defp repunit(0), do: 0\n  defp repunit(m), do: 10 * repunit(m - 1) + 1\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([closest_fair/1]).\n\nclosest_fair(N) ->\n    {K, A, B} = count(N, 0, 0, 0),\n    case K rem 2 of\n        1 ->\n            pow10(K) + repunit(K div 2);\n        0 ->\n            case A =:= B of\n                true -> N;\n                false -> closest_fair(N + 1)\n            end\n    end.\n\ncount(0, K, A, B) ->\n    {K, A, B};\ncount(T, K, A, B) ->\n    D = T rem 10,\n    case D rem 2 of\n        1 -> count(T div 10, K + 1, A + 1, B);\n        0 -> count(T div 10, K + 1, A, B + 1)\n    end.\n\npow10(0) ->\n    1;\npow10(K) ->\n    10 * pow10(K - 1).\n\nrepunit(0) ->\n    0;\nrepunit(M) ->\n    10 * repunit(M - 1) + 1.\n"
   }
  },
  "tags": [

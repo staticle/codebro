@@ -1682,6 +1682,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countCoveredBuildings(n: Int, buildings: List<List<Int>>): Int {\n        val g1 = HashMap<Int, MutableList<Int>>()\n        val g2 = HashMap<Int, MutableList<Int>>()\n        for (b in buildings) {\n            val x = b[0]\n            val y = b[1]\n            g1.getOrPut(x) { mutableListOf() }.add(y)\n            g2.getOrPut(y) { mutableListOf() }.add(x)\n        }\n        for ((_, list) in g1) {\n            list.sort()\n        }\n        for ((_, list) in g2) {\n            list.sort()\n        }\n        var ans = 0\n        for (b in buildings) {\n            val x = b[0]\n            val y = b[1]\n            val l1 = g1[x]!!\n            val l2 = g2[y]!!\n            if (l2[0] < x && x < l2[l2.size - 1] && l1[0] < y && y < l1[l1.size - 1]) {\n                ans++\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_covered_buildings(_n, buildings) do\n    by_x = Enum.group_by(buildings, fn [x, _y] -> x end, fn [_x, y] -> y end)\n    by_y = Enum.group_by(buildings, fn [_x, y] -> y end, fn [x, _y] -> x end)\n    x_range = Map.new(by_x, fn {k, v} -> {k, {Enum.min(v), Enum.max(v)}} end)\n    y_range = Map.new(by_y, fn {k, v} -> {k, {Enum.min(v), Enum.max(v)}} end)\n\n    Enum.count(buildings, fn [x, y] ->\n      {x_min, x_max} = Map.fetch!(y_range, y)\n      {y_min, y_max} = Map.fetch!(x_range, x)\n      x_min < x and x < x_max and y_min < y and y < y_max\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_covered_buildings/2]).\n\ncount_covered_buildings(_N, Buildings) ->\n    ByX = lists:foldl(\n        fun([X, Y], M) -> maps:update_with(X, fun(L) -> [Y | L] end, [Y], M) end,\n        #{},\n        Buildings\n    ),\n    ByY = lists:foldl(\n        fun([X, Y], M) -> maps:update_with(Y, fun(L) -> [X | L] end, [X], M) end,\n        #{},\n        Buildings\n    ),\n    RX = maps:map(fun(_, L) -> {lists:min(L), lists:max(L)} end, ByX),\n    RY = maps:map(fun(_, L) -> {lists:min(L), lists:max(L)} end, ByY),\n    lists:foldl(\n        fun([X, Y], Acc) ->\n            {XMin, XMax} = maps:get(Y, RY),\n            {YMin, YMax} = maps:get(X, RX),\n            case XMin < X andalso X < XMax andalso YMin < Y andalso Y < YMax of\n                true -> Acc + 1;\n                false -> Acc\n            end\n        end,\n        0,\n        Buildings\n    ).\n"
   }
  },
  "tags": [

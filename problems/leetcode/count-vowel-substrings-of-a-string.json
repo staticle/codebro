@@ -1483,6 +1483,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countVowelSubstrings(word: String) -> Int {\n        let vowels: Set<Character> = [\"a\", \"e\", \"i\", \"o\", \"u\"]\n        let chars = Array(word)\n        let n = chars.count\n        var ans = 0\n        for i in 0..<n {\n            var t = Set<Character>()\n            for j in i..<n {\n                let c = chars[j]\n                if !vowels.contains(c) {\n                    break\n                }\n                t.insert(c)\n                if t.count == 5 {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_vowel_substrings(word) do\n    n = byte_size(word)\n\n    Enum.reduce(0..(n - 1), 0, fn i, acc ->\n      if vowel?(binary_part(word, i, 1)) do\n        acc + extend(word, i, n, MapSet.new(), 0)\n      else\n        acc\n      end\n    end)\n  end\n\n  defp extend(_word, j, n, _seen, count) when j >= n, do: count\n\n  defp extend(word, j, n, seen, count) do\n    c = binary_part(word, j, 1)\n\n    if vowel?(c) do\n      seen = MapSet.put(seen, c)\n      count = if MapSet.size(seen) == 5, do: count + 1, else: count\n      extend(word, j + 1, n, seen, count)\n    else\n      count\n    end\n  end\n\n  defp vowel?(c), do: c in [\"a\", \"e\", \"i\", \"o\", \"u\"]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_vowel_substrings/1]).\n\ncount_vowel_substrings(Word) ->\n    sum_suffixes(Word, 0).\n\nsum_suffixes([], Acc) ->\n    Acc;\nsum_suffixes([C | Rest], Acc) ->\n    Extra = case is_vowel(C) of\n        true -> scan(Rest, #{C => true}, 0);\n        false -> 0\n    end,\n    sum_suffixes(Rest, Acc + Extra).\n\nscan([], _Seen, Acc) ->\n    Acc;\nscan([C | Rest], Seen, Acc) ->\n    case is_vowel(C) of\n        true ->\n            Seen2 = maps:put(C, true, Seen),\n            Acc2 = case map_size(Seen2) of\n                5 -> Acc + 1;\n                _ -> Acc\n            end,\n            scan(Rest, Seen2, Acc2);\n        false ->\n            Acc\n    end.\n\nis_vowel(C) ->\n    lists:member(C, \"aeiou\").\n"
   }
  },
  "tags": [

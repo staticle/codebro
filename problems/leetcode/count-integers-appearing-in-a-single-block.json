@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSpecialIntegers(nums: [Int]) -> Int {\n        var cnt = [Int](repeating: 0, count: 101)\n        for i in 0..<nums.count {\n            if i == 0 || nums[i] != nums[i - 1] {\n                cnt[nums[i]] += 1\n            }\n        }\n        var ans = 0\n        for c in cnt {\n            if c == 1 {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_special_integers(nums) do\n    {starts, _} =\n      Enum.reduce(nums, {[], nil}, fn x, {acc, prev} ->\n        if x == prev, do: {acc, prev}, else: {[x | acc], x}\n      end)\n\n    starts\n    |> Enum.frequencies()\n    |> Enum.count(fn {_x, count} -> count == 1 end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_special_integers/1]).\n\ncount_special_integers(Nums) ->\n    Starts = block_starts(Nums, none, []),\n    Freqs =\n        lists:foldl(\n            fun(X, M) -> maps:update_with(X, fun(C) -> C + 1 end, 1, M) end,\n            #{},\n            Starts\n        ),\n    length([X || {X, C} <- maps:to_list(Freqs), C =:= 1]).\n\nblock_starts([], _Prev, Acc) ->\n    Acc;\nblock_starts([H | T], Prev, Acc) when H =:= Prev ->\n    block_starts(T, Prev, Acc);\nblock_starts([H | T], _Prev, Acc) ->\n    block_starts(T, H, [H | Acc]).\n"
   }
  },
  "tags": [

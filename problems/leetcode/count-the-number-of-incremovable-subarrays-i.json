@@ -1475,6 +1475,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func incremovableSubarrayCount(nums: [Int]) -> Int {\n        var i = 0\n        let n = nums.count\n        while i + 1 < n && nums[i] < nums[i + 1] {\n            i += 1\n        }\n        if i == n - 1 {\n            return n * (n + 1) / 2\n        }\n        var ans = i + 2\n        var j = n - 1\n        while j > 0 {\n            while i >= 0 && nums[i] >= nums[j] {\n                i -= 1\n            }\n            ans += i + 2\n            if nums[j - 1] >= nums[j] {\n                break\n            }\n            j -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def incremovable_subarray_count(nums) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n    i = prefix(t, 0, n)\n\n    if i == n - 1 do\n      div(n * (n + 1), 2)\n    else\n      count(t, i, n - 1, i + 2)\n    end\n  end\n\n  defp prefix(t, i, n) do\n    if i + 1 < n and elem(t, i) < elem(t, i + 1) do\n      prefix(t, i + 1, n)\n    else\n      i\n    end\n  end\n\n  defp count(_t, _i, 0, ans), do: ans\n\n  defp count(t, i, j, ans) do\n    i = shrink(t, i, j)\n    ans = ans + i + 2\n\n    if elem(t, j - 1) >= elem(t, j) do\n      ans\n    else\n      count(t, i, j - 1, ans)\n    end\n  end\n\n  defp shrink(_t, i, _j) when i < 0, do: i\n\n  defp shrink(t, i, j) do\n    if elem(t, i) >= elem(t, j) do\n      shrink(t, i - 1, j)\n    else\n      i\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([incremovable_subarray_count/1]).\n\nincremovable_subarray_count(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    I = prefix(T, 0, N),\n    case I == N - 1 of\n        true ->\n            N * (N + 1) div 2;\n        false ->\n            count(T, I, N - 1, I + 2)\n    end.\n\nprefix(T, I, N) ->\n    case I + 1 < N andalso element(I + 1, T) < element(I + 2, T) of\n        true -> prefix(T, I + 1, N);\n        false -> I\n    end.\n\ncount(_T, _I, 0, Ans) ->\n    Ans;\ncount(T, I0, J, Ans0) ->\n    I = shrink(T, I0, J),\n    Ans = Ans0 + I + 2,\n    case element(J, T) >= element(J + 1, T) of\n        true -> Ans;\n        false -> count(T, I, J - 1, Ans)\n    end.\n\nshrink(_T, I, _J) when I < 0 ->\n    I;\nshrink(T, I, J) ->\n    case element(I + 1, T) >= element(J + 1, T) of\n        true -> shrink(T, I - 1, J);\n        false -> I\n    end.\n"
   }
  },
  "tags": [

@@ -1477,6 +1477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func subarrayBitwiseORs(arr: [Int]) -> Int {\n        var ans = Set<Int>()\n        var s = Set<Int>()\n        for x in arr {\n            var t = Set<Int>()\n            t.insert(x)\n            for y in s {\n                t.insert(x | y)\n            }\n            for v in t {\n                ans.insert(v)\n            }\n            s = t\n        }\n        return ans.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def subarray_bitwise_o_rs(arr) do\n    {ans, _s} =\n      Enum.reduce(arr, {MapSet.new(), MapSet.new()}, fn x, {ans, s} ->\n        s = Enum.reduce(s, MapSet.new([x]), fn y, acc -> MapSet.put(acc, x ||| y) end)\n        {MapSet.union(ans, s), s}\n      end)\n\n    MapSet.size(ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([subarray_bitwise_o_rs/1]).\n\nsubarray_bitwise_o_rs(Arr) ->\n    {Ans, _} = lists:foldl(\n        fun(X, {Ans, S}) ->\n            S1 = maps:fold(\n                fun(Y, _, Acc) ->\n                    Z = X bor Y,\n                    Acc#{Z => true}\n                end,\n                #{X => true},\n                S\n            ),\n            {maps:merge(Ans, S1), S1}\n        end,\n        {#{}, #{}},\n        Arr\n    ),\n    map_size(Ans).\n"
   }
  },
  "tags": [

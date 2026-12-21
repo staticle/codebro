@@ -71,6 +71,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func allPathsSourceTarget(graph: [[Int]]) -> [[Int]] {\n        let n = graph.count\n        var queue: [[Int]] = [[0]]\n        var ans: [[Int]] = []\n        var head = 0\n        while head < queue.count {\n            let path = queue[head]\n            head += 1\n            let u = path[path.count - 1]\n            if u == n - 1 {\n                ans.append(path)\n                continue\n            }\n            for v in graph[u] {\n                var next = path\n                next.append(v)\n                queue.append(next)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def all_paths_source_target(graph) do\n    target = length(graph) - 1\n    g = graph |> Enum.with_index() |> Map.new(fn {next, i} -> {i, next} end)\n    bfs(:queue.from_list([[0]]), g, target, [])\n  end\n\n  defp bfs(q, g, target, ans) do\n    case :queue.out(q) do\n      {:empty, _} ->\n        Enum.reverse(ans)\n\n      {{:value, path}, rest} ->\n        u = List.last(path)\n\n        if u == target do\n          bfs(rest, g, target, [path | ans])\n        else\n          rest =\n            Enum.reduce(Map.get(g, u, []), rest, fn v, qq ->\n              :queue.in(path ++ [v], qq)\n            end)\n\n          bfs(rest, g, target, ans)\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([all_paths_source_target/1]).\n\nall_paths_source_target(Graph) ->\n    N = length(Graph) - 1,\n    G = maps:from_list(lists:zip(lists:seq(0, N), Graph)),\n    bfs(queue:from_list([[0]]), G, N, []).\n\nbfs(Q, G, Target, Ans) ->\n    case queue:out(Q) of\n        {empty, _} ->\n            lists:reverse(Ans);\n        {{value, Path}, Rest} ->\n            U = lists:last(Path),\n            case U =:= Target of\n                true ->\n                    bfs(Rest, G, Target, [Path | Ans]);\n                false ->\n                    Rest1 =\n                        lists:foldl(\n                            fun(V, Qq) -> queue:in(Path ++ [V], Qq) end,\n                            Rest,\n                            maps:get(U, G, [])),\n                    bfs(Rest1, G, Target, Ans)\n            end\n    end.\n"
   }
  },
  "tags": [

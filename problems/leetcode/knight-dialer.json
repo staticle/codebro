@@ -1486,6 +1486,9 @@
   },
   "elixir": {
    "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  @moves %{\n    0 => [4, 6],\n    1 => [6, 8],\n    2 => [7, 9],\n    3 => [4, 8],\n    4 => [0, 3, 9],\n    6 => [0, 1, 7],\n    7 => [2, 6],\n    8 => [1, 3],\n    9 => [2, 4]\n  }\n\n  def knight_dialer(n) do\n    cond do\n      n <= 0 ->\n        0\n\n      n == 1 ->\n        10\n\n      true ->\n        Enum.reduce(2..n, ones(), fn _step, current -> step(current) end)\n        |> total()\n    end\n  end\n\n  defp ones, do: Map.new(0..9, fn digit -> {digit, 1} end)\n\n  defp step(current) do\n    Map.new(0..9, fn digit ->\n      count =\n        @moves\n        |> Map.get(digit, [])\n        |> Enum.map(&Map.fetch!(current, &1))\n        |> Enum.sum()\n\n      {digit, Integer.mod(count, @mod)}\n    end)\n  end\n\n  defp total(counts) do\n    Enum.reduce(0..9, 0, fn digit, acc ->\n      Integer.mod(acc + Map.fetch!(counts, digit), @mod)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([knight_dialer/1]).\n\n-define(MOD, 1000000007).\n\nknight_dialer(N) ->\n    knight_dialer(N - 1, {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}).\n\nknight_dialer(0, Counts) ->\n    total(Counts);\nknight_dialer(Steps, {A0, A1, A2, A3, A4, _A5, A6, A7, A8, A9}) ->\n    Next = {(A4 + A6) rem ?MOD,\n            (A6 + A8) rem ?MOD,\n            (A7 + A9) rem ?MOD,\n            (A4 + A8) rem ?MOD,\n            (A0 + A3 + A9) rem ?MOD,\n            0,\n            (A0 + A1 + A7) rem ?MOD,\n            (A2 + A6) rem ?MOD,\n            (A1 + A3) rem ?MOD,\n            (A2 + A4) rem ?MOD},\n    knight_dialer(Steps - 1, Next).\n\ntotal({A0, A1, A2, A3, A4, A5, A6, A7, A8, A9}) ->\n    (A0 + A1 + A2 + A3 + A4 + A5 + A6 + A7 + A8 + A9) rem ?MOD.\n"
   }
  },
  "tags": [

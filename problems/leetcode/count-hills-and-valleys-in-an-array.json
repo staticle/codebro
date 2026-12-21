@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countHillValley(nums: [Int]) -> Int {\n        var ans = 0\n        var j = 0\n        for i in 1..<(nums.count - 1) {\n            if nums[i] == nums[i + 1] {\n                continue\n            }\n            if nums[i] > nums[j] && nums[i] > nums[i + 1] {\n                ans += 1\n            }\n            if nums[i] < nums[j] && nums[i] < nums[i + 1] {\n                ans += 1\n            }\n            j = i\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_hill_valley(nums) do\n    t = List.to_tuple(nums)\n    count(t, 1, 0, 0, tuple_size(t))\n  end\n\n  defp count(_t, i, _j, ans, n) when i >= n - 1, do: ans\n\n  defp count(t, i, j, ans, n) do\n    cur = elem(t, i)\n    nxt = elem(t, i + 1)\n\n    if cur == nxt do\n      count(t, i + 1, j, ans, n)\n    else\n      prev = elem(t, j)\n\n      ans =\n        if (cur > prev and cur > nxt) or (cur < prev and cur < nxt) do\n          ans + 1\n        else\n          ans\n        end\n\n      count(t, i + 1, i, ans, n)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_hill_valley/1]).\n\ncount_hill_valley(Nums) ->\n    T = list_to_tuple(Nums),\n    count(T, 1, 0, 0, tuple_size(T)).\n\ncount(_T, I, _J, Ans, N) when I >= N - 1 ->\n    Ans;\ncount(T, I, J, Ans, N) ->\n    Cur = element(I + 1, T),\n    Nxt = element(I + 2, T),\n    case Cur =:= Nxt of\n        true ->\n            count(T, I + 1, J, Ans, N);\n        false ->\n            Prev = element(J + 1, T),\n            Inc =\n                case (Cur > Prev andalso Cur > Nxt) orelse (Cur < Prev andalso Cur < Nxt) of\n                    true -> 1;\n                    false -> 0\n                end,\n            count(T, I + 1, I, Ans + Inc, N)\n    end.\n"
   }
  },
  "tags": [

@@ -1472,6 +1472,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun canReorderDoubled(arr: List<Int>): Boolean {\n        val freq = HashMap<Int, Int>()\n        for (v in arr) {\n            freq[v] = freq.getOrElse(v) { 0 } + 1\n        }\n        if ((freq.getOrElse(0) { 0 } and 1) != 0) {\n            return false\n        }\n        val keys = ArrayList(freq.keys)\n        keys.sortBy { kotlin.math.abs(it) }\n        for (k in keys) {\n            val cnt = freq[k]!!\n            if (freq.getOrElse(k * 2) { 0 } < cnt) {\n                return false\n            }\n            freq[k * 2] = freq.getOrElse(k * 2) { 0 } - cnt\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_reorder_doubled(arr) do\n    freq = Enum.reduce(arr, %{}, fn x, acc -> Map.update(acc, x, 1, &(&1 + 1)) end)\n\n    if rem(Map.get(freq, 0, 0), 2) != 0 do\n      false\n    else\n      freq\n      |> Map.keys()\n      |> Enum.sort_by(&abs/1)\n      |> Enum.reduce_while(freq, fn x, acc ->\n        count = Map.get(acc, x, 0)\n\n        if count == 0 do\n          {:cont, acc}\n        else\n          doubled = Map.get(acc, 2 * x, 0)\n\n          if doubled < count do\n            {:halt, :impossible}\n          else\n            {:cont, Map.put(acc, 2 * x, doubled - count)}\n          end\n        end\n      end)\n      |> case do\n        :impossible -> false\n        _ -> true\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_reorder_doubled/1]).\n\ncan_reorder_doubled(Arr) ->\n    Freq = lists:foldl(\n        fun(X, Acc) -> maps:update_with(X, fun(C) -> C + 1 end, 1, Acc) end,\n        #{},\n        Arr\n    ),\n    case maps:get(0, Freq, 0) rem 2 of\n        0 ->\n            Sorted = lists:sort([{abs(X), X} || X <- maps:keys(Freq)]),\n            check([X || {_, X} <- Sorted], Freq);\n        1 ->\n            false\n    end.\n\ncheck([], _Freq) ->\n    true;\ncheck([X | Rest], Freq) ->\n    Count = maps:get(X, Freq, 0),\n    if\n        Count =:= 0 ->\n            check(Rest, Freq);\n        true ->\n            Doubled = 2 * X,\n            DoubledCount = maps:get(Doubled, Freq, 0),\n            if\n                DoubledCount < Count -> false;\n                true -> check(Rest, maps:put(Doubled, DoubledCount - Count, Freq))\n            end\n    end.\n"
   }
  },
  "tags": [

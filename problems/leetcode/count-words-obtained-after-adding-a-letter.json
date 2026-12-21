@@ -1638,6 +1638,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func wordCount(startWords: [String], targetWords: [String]) -> Int {\n        var s = Set<Int>()\n        for w in startWords {\n            var x = 0\n            for c in w {\n                x |= 1 << (c.asciiValue! - 97)\n            }\n            s.insert(x)\n        }\n        var ans = 0\n        for w in targetWords {\n            var x = 0\n            for c in w {\n                x |= 1 << (c.asciiValue! - 97)\n            }\n            for c in w {\n                if s.contains(x ^ (1 << (c.asciiValue! - 97))) {\n                    ans += 1\n                    break\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def word_count(start_words, target_words) do\n    starts = MapSet.new(start_words, &mask/1)\n\n    Enum.count(target_words, fn w ->\n      x = mask(w)\n\n      Enum.any?(String.to_charlist(w), fn c ->\n        MapSet.member?(starts, bxor(x, 1 <<< (c - ?a)))\n      end)\n    end)\n  end\n\n  defp mask(w) do\n    w\n    |> String.to_charlist()\n    |> Enum.reduce(0, fn c, acc -> bor(acc, 1 <<< (c - ?a)) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([word_count/2]).\n\nword_count(StartWords, TargetWords) ->\n    Starts = maps:from_list([{mask(W), true} || W <- StartWords]),\n    length([W || W <- TargetWords, obtainable(W, Starts)]).\n\nobtainable(W, Starts) ->\n    X = mask(W),\n    lists:any(fun(C) -> maps:is_key(X bxor (1 bsl (C - $a)), Starts) end, W).\n\nmask(W) ->\n    lists:foldl(fun(C, Acc) -> Acc bor (1 bsl (C - $a)) end, 0, W).\n"
   }
  },
  "tags": [

@@ -1676,6 +1676,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimalKSum(nums: [Int], k: Int) -> Int {\n        var arr = nums + [0, 2_000_000_000]\n        arr.sort()\n        var ans = 0\n        var remaining = k\n        for i in 0..<(arr.count - 1) {\n            if remaining <= 0 { break }\n            let a = arr[i]\n            let b = arr[i + 1]\n            let m = max(0, min(remaining, b - a - 1))\n            ans += (a + 1 + a + m) * m / 2\n            remaining -= m\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def minimal_k_sum(nums, k) do\n    sorted = Enum.sort([0, 2_000_000_000 | nums])\n\n    {_k, ans} =\n      Enum.zip(sorted, tl(sorted))\n      |> Enum.reduce({k, 0}, fn {a, b}, {k, ans} ->\n        m = max(0, min(k, b - a - 1))\n        {k - m, ans + div((a + 1 + a + m) * m, 2)}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimal_k_sum/2]).\n\nminimal_k_sum(Nums, K) ->\n    Sorted = lists:sort([0, 2000000000 | Nums]),\n    {_K, Ans} =\n        lists:foldl(\n            fun({A, B}, {KAcc, AnsAcc}) ->\n                M = max(0, min(KAcc, B - A - 1)),\n                {KAcc - M, AnsAcc + ((A + 1 + A + M) * M) div 2}\n            end,\n            {K, 0},\n            lists:zip(Sorted, tl(Sorted))\n        ),\n    Ans.\n"
   }
  },
  "tags": [

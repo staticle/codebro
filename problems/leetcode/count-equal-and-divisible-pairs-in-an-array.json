@@ -1677,6 +1677,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countPairs(nums: [Int], k: Int) -> Int {\n        var ans = 0\n        for j in 1..<nums.count {\n            for i in 0..<j {\n                if nums[i] == nums[j] && (i * j) % k == 0 {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_pairs(nums, k) do\n    nums\n    |> Enum.with_index()\n    |> Enum.reduce({%{}, 0}, fn {x, j}, {seen, ans} ->\n      add = seen |> Map.get(x, []) |> Enum.count(fn i -> rem(i * j, k) == 0 end)\n      {Map.update(seen, x, [j], &[j | &1]), ans + add}\n    end)\n    |> elem(1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_pairs/2]).\n\ncount_pairs(Nums, K) ->\n    {_, Ans} =\n        lists:foldl(\n            fun({X, J}, {Seen, Acc}) ->\n                Prev = maps:get(X, Seen, []),\n                Add = length([I || I <- Prev, (I * J) rem K =:= 0]),\n                {maps:put(X, [J | Prev], Seen), Acc + Add}\n            end,\n            {#{}, 0},\n            lists:zip(Nums, lists:seq(0, length(Nums) - 1))\n        ),\n    Ans.\n"
   }
  },
  "tags": [

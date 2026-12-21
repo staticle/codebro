@@ -1448,6 +1448,12 @@
   },
   "cpp": {
    "solution": "class Solution {\npublic:\n    int countServers(vector<vector<int>>& grid) {\n        int m = grid.size(), n = grid[0].size();\n        vector<int> row(m), col(n);\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                row[i] += grid[i][j];\n                col[j] += grid[i][j];\n            }\n        }\n        int ans = 0;\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                ans += grid[i][j] && (row[i] > 1 || col[j] > 1);\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_servers(grid) do\n    row_sums = Enum.map(grid, &Enum.sum/1)\n\n    col_sums =\n      grid\n      |> Enum.zip()\n      |> Enum.map(fn col -> col |> Tuple.to_list() |> Enum.sum() end)\n      |> List.to_tuple()\n\n    row_sums\n    |> Enum.zip(grid)\n    |> Enum.map(fn {rs, row} ->\n      row\n      |> Enum.with_index()\n      |> Enum.count(fn {v, j} -> v != 0 and (rs > 1 or elem(col_sums, j) > 1) end)\n    end)\n    |> Enum.sum()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_servers/1]).\n\ncount_servers(Grid) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    M = tuple_size(Rows),\n    N = tuple_size(element(1, Rows)),\n    RowSums = list_to_tuple([lists:sum(tuple_to_list(element(I, Rows))) || I <- lists:seq(1, M)]),\n    ColSums = list_to_tuple([col_sum(Rows, M, J) || J <- lists:seq(1, N)]),\n    lists:sum([count_row(element(I, Rows), I, RowSums, ColSums, 1, N) || I <- lists:seq(1, M)]).\n\ncol_sum(Rows, M, J) ->\n    lists:sum([element(J, element(I, Rows)) || I <- lists:seq(1, M)]).\n\ncount_row(_Row, _I, _RowSums, _ColSums, J, N) when J > N ->\n    0;\ncount_row(Row, I, RowSums, ColSums, J, N) ->\n    V = element(J, Row),\n    Hit = case V =/= 0 andalso (element(I, RowSums) > 1 orelse element(J, ColSums) > 1) of\n        true -> 1;\n        false -> 0\n    end,\n    Hit + count_row(Row, I, RowSums, ColSums, J + 1, N).\n"
   }
  },
  "tags": [

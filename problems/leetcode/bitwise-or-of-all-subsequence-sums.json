@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func subsequenceSumOr(nums: [Int]) -> Int {\n        var cnt = [Int](repeating: 0, count: 64)\n        var ans = 0\n        for v in nums {\n            for i in 0..<31 {\n                if (v >> i) & 1 == 1 {\n                    cnt[i] += 1\n                }\n            }\n        }\n        for i in 0..<63 {\n            if cnt[i] > 0 {\n                ans |= 1 << i\n            }\n            cnt[i + 1] += cnt[i] / 2\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def subsequence_sum_or(nums) do\n    counts =\n      (for i <- 0..30, do: Enum.count(nums, fn v -> ((v >>> i) &&& 1) == 1 end)) ++\n        List.duplicate(0, 33)\n\n    {ans, _rest} =\n      Enum.reduce(0..62, {0, counts}, fn i, {ans, [c, next | rest]} ->\n        ans = if c > 0, do: ans ||| (1 <<< i), else: ans\n        {ans, [next + div(c, 2) | rest]}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([subsequence_sum_or/1]).\n\nsubsequence_sum_or(Nums) ->\n    Counts = [count_bit(Nums, I) || I <- lists:seq(0, 30)] ++ lists:duplicate(33, 0),\n    carry(Counts, 0, 0).\n\ncount_bit(Nums, I) ->\n    length([V || V <- Nums, V band (1 bsl I) =/= 0]).\n\ncarry([C, Next | Rest], I, Ans) ->\n    Ans1 = case C > 0 of\n        true -> Ans bor (1 bsl I);\n        false -> Ans\n    end,\n    carry([Next + C div 2 | Rest], I + 1, Ans1);\ncarry([_], _I, Ans) ->\n    Ans.\n"
   }
  },
  "tags": [

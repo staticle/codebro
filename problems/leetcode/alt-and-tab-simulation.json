@@ -1304,6 +1304,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func simulationResult(windows: [Int], queries: [Int]) -> [Int] {\n        let n = windows.count\n        var s = [Bool](repeating: false, count: n + 1)\n        var ans: [Int] = []\n        for i in stride(from: queries.count - 1, through: 0, by: -1) {\n            let q = queries[i]\n            if !s[q] {\n                ans.append(q)\n                s[q] = true\n            }\n        }\n        for w in windows {\n            if !s[w] {\n                ans.append(w)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def simulation_result(windows, queries) do\n    head = queries |> Enum.reverse() |> Enum.uniq()\n    seen = MapSet.new(head)\n\n    head ++ Enum.reject(windows, &MapSet.member?(seen, &1))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([simulation_result/2]).\n\nsimulation_result(Windows, Queries) ->\n    {RevHead, Seen} =\n        lists:foldl(\n            fun(Q, {Acc, S}) ->\n                case maps:is_key(Q, S) of\n                    true -> {Acc, S};\n                    false -> {[Q | Acc], S#{Q => true}}\n                end\n            end,\n            {[], #{}},\n            lists:reverse(Queries)\n        ),\n    Head = lists:reverse(RevHead),\n    Tail = [W || W <- Windows, not maps:is_key(W, Seen)],\n    Head ++ Tail.\n"
   }
  },
  "tags": [

@@ -142,6 +142,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun bestTower(towers: List<List<Int>>, center: List<Int>, radius: Int): List<Int> {\n        val cx = center[0]\n        val cy = center[1]\n        var idx = -1\n        for (i in towers.indices) {\n            val x = towers[i][0]\n            val y = towers[i][1]\n            val q = towers[i][2]\n            val dist = kotlin.math.abs(x - cx) + kotlin.math.abs(y - cy)\n            if (dist > radius) continue\n            if (idx == -1 || towers[idx][2] < q ||\n                (towers[idx][2] == q && (x < towers[idx][0] || (x == towers[idx][0] && y < towers[idx][1])))) {\n                idx = i\n            }\n        }\n        if (idx == -1) return listOf(-1, -1) else listOf(towers[idx][0], towers[idx][1])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def best_tower(towers, [cx, cy], radius) do\n    case Enum.reduce(towers, nil, fn [x, y, q], best ->\n           if abs(x - cx) + abs(y - cy) <= radius do\n             better({q, x, y}, best)\n           else\n             best\n           end\n         end) do\n      nil -> [-1, -1]\n      {_q, x, y} -> [x, y]\n    end\n  end\n\n  defp better(candidate, nil), do: candidate\n\n  defp better({q, x, y} = candidate, {bq, bx, by}) do\n    if q > bq or (q == bq and (x < bx or (x == bx and y < by))) do\n      candidate\n    else\n      {bq, bx, by}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([best_tower/3]).\n\nbest_tower(Towers, [Cx, Cy], Radius) ->\n    case lists:foldl(\n        fun([X, Y, Q], Best) ->\n            case abs(X - Cx) + abs(Y - Cy) =< Radius of\n                true -> better({Q, X, Y}, Best);\n                false -> Best\n            end\n        end,\n        none,\n        Towers\n    ) of\n        none -> [-1, -1];\n        {_Q, X, Y} -> [X, Y]\n    end.\n\nbetter(Candidate, none) ->\n    Candidate;\nbetter({Q, X, Y} = Candidate, {Bq, Bx, By}) ->\n    case Q > Bq orelse (Q =:= Bq andalso (X < Bx orelse (X =:= Bx andalso Y < By))) of\n        true -> Candidate;\n        false -> {Bq, Bx, By}\n    end.\n"
   }
  },
  "tags": [

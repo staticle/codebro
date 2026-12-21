@@ -1677,6 +1677,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSubmatrices(grid: [[Int]], k: Int) -> Int {\n        let m = grid.count, n = grid[0].count\n        var s = Array(repeating: Array(repeating: 0, count: n + 1), count: m + 1)\n        var ans = 0\n        for i in 1...m {\n            for j in 1...n {\n                s[i][j] = s[i - 1][j] + s[i][j - 1] - s[i - 1][j - 1] + grid[i - 1][j - 1]\n                if s[i][j] <= k {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_submatrices([first | _] = grid, k) do\n    n = length(first)\n\n    {_prev, ans} =\n      Enum.reduce(grid, {List.duplicate(0, n), 0}, fn row, {prev, ans} ->\n        {cur, ans} = scan(row, prev, 0, 0, [], ans, k)\n        {cur, ans}\n      end)\n\n    ans\n  end\n\n  defp scan([], _prev, _left, _up_left, acc, ans, _k), do: {Enum.reverse(acc), ans}\n\n  defp scan([x | xs], [p | ps], left, up_left, acc, ans, k) do\n    v = p + left - up_left + x\n    ans = if v <= k, do: ans + 1, else: ans\n    scan(xs, ps, v, p, [v | acc], ans, k)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_submatrices/2]).\n\ncount_submatrices([First | _] = Grid, K) ->\n    N = length(First),\n    {_Prev, Ans} =\n        lists:foldl(\n            fun(Row, {Prev, A}) ->\n                {Cur, A1} = scan(Row, Prev, 0, 0, [], A, K),\n                {Cur, A1}\n            end,\n            {lists:duplicate(N, 0), 0},\n            Grid\n        ),\n    Ans.\n\nscan([], _Prev, _Left, _UpLeft, Acc, Ans, _K) ->\n    {lists:reverse(Acc), Ans};\nscan([X | Xs], [P | Ps], Left, UpLeft, Acc, Ans, K) ->\n    V = P + Left - UpLeft + X,\n    Ans1 = case V =< K of\n        true -> Ans + 1;\n        false -> Ans\n    end,\n    scan(Xs, Ps, V, P, [V | Acc], Ans1, K).\n"
   }
  },
  "tags": [

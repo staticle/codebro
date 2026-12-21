@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func ambiguousCoordinates(s: String) -> [String] {\n        let chars = Array(s)\n        let n = chars.count\n        var ans = [String]()\n        \n        func f(_ i: Int, _ j: Int) -> [String] {\n            var res = [String]()\n            for k in 1...(j - i) {\n                let l = String(chars[i..<(i + k)])\n                let r = String(chars[(i + k)..<j])\n                let ok = (l == \"0\" || !l.hasPrefix(\"0\")) && !r.hasSuffix(\"0\")\n                if ok {\n                    res.append(l + (k < j - i ? \".\" : \"\") + r)\n                }\n            }\n            return res\n        }\n        \n        for i in 2..<(n - 1) {\n            for x in f(1, i) {\n                for y in f(i, n - 1) {\n                    ans.append(\"(\\(x), \\(y))\")\n                }\n            }\n        }\n        \n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def ambiguous_coordinates(s) do\n    n = byte_size(s)\n\n    for i <- 2..(n - 2), x <- parts(s, 1, i), y <- parts(s, i, n - 1) do\n      \"(\" <> x <> \", \" <> y <> \")\"\n    end\n  end\n\n  defp parts(s, i, j) do\n    Enum.flat_map(1..(j - i), fn k ->\n      l = binary_part(s, i, k)\n      r = binary_part(s, i + k, j - i - k)\n\n      if (l == \"0\" or not String.starts_with?(l, \"0\")) and not String.ends_with?(r, \"0\") do\n        sep = if k < j - i, do: \".\", else: \"\"\n        [l <> sep <> r]\n      else\n        []\n      end\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([ambiguous_coordinates/1]).\n\nambiguous_coordinates(S) ->\n    N = length(S),\n    lists:append([\n        lists:append([\n            [\"(\" ++ X ++ \", \" ++ Y ++ \")\" || Y <- parts(S, I, N - 1)]\n            || X <- parts(S, 1, I)\n        ])\n        || I <- lists:seq(2, N - 2)\n    ]).\n\nparts(S, I, J) ->\n    parts(S, I, 1, J - I, []).\n\nparts(_S, _I, K, Len, Acc) when K > Len ->\n    lists:reverse(Acc);\nparts(S, I, K, Len, Acc) ->\n    L = lists:sublist(S, I + 1, K),\n    R = lists:sublist(S, I + K + 1, Len - K),\n    Ok = (L =:= \"0\" orelse hd(L) =/= $0) andalso (R =:= [] orelse lists:last(R) =/= $0),\n    Acc1 =\n        case Ok of\n            true ->\n                Sep = case K < Len of true -> \".\"; false -> \"\" end,\n                [L ++ Sep ++ R | Acc];\n            false ->\n                Acc\n        end,\n    parts(S, I, K + 1, Len, Acc1).\n"
   }
  },
  "tags": [

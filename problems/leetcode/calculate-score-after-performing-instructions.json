@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func calculateScore(instructions: [String], values: [Int]) -> Int {\n        let n = values.count\n        var vis = [Bool](repeating: false, count: n)\n        var ans = 0\n        var i = 0\n        while i >= 0 && i < n && !vis[i] {\n            vis[i] = true\n            if instructions[i][instructions[i].startIndex] == \"a\" {\n                ans += values[i]\n                i += 1\n            } else {\n                i = i + values[i]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def calculate_score(instructions, values) do\n    instr = List.to_tuple(instructions)\n    vals = List.to_tuple(values)\n    walk(instr, vals, tuple_size(vals), 0, 0, MapSet.new())\n  end\n\n  defp walk(instr, vals, n, i, score, seen) when i >= 0 and i < n do\n    cond do\n      MapSet.member?(seen, i) ->\n        score\n\n      i >= tuple_size(instr) ->\n        score\n\n      true ->\n        seen = MapSet.put(seen, i)\n\n        case elem(instr, i) do\n          <<?a, _::binary>> -> walk(instr, vals, n, i + 1, score + elem(vals, i), seen)\n          _ -> walk(instr, vals, n, i + elem(vals, i), score, seen)\n        end\n    end\n  end\n\n  defp walk(_instr, _vals, _n, _i, score, _seen), do: score\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([calculate_score/2]).\n\ncalculate_score(Instructions, Values) ->\n    Instr = list_to_tuple(Instructions),\n    Vals = list_to_tuple(Values),\n    N = tuple_size(Vals),\n    walk(Instr, Vals, N, 0, 0, #{}).\n\nwalk(Instr, Vals, N, I, Score, Seen) when I >= 0, I < N ->\n    case maps:is_key(I, Seen) orelse I >= tuple_size(Instr) of\n        true ->\n            Score;\n        false ->\n            Seen1 = maps:put(I, true, Seen),\n            case element(I + 1, Instr) of\n                [$a | _] ->\n                    walk(Instr, Vals, N, I + 1, Score + element(I + 1, Vals), Seen1);\n                _ ->\n                    walk(Instr, Vals, N, I + element(I + 1, Vals), Score, Seen1)\n            end\n    end;\nwalk(_Instr, _Vals, _N, _I, Score, _Seen) ->\n    Score.\n"
   }
  },
  "tags": [

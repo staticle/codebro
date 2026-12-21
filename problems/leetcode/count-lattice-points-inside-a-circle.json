@@ -382,6 +382,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countLatticePoints(circles: [[Int]]) -> Int {\n        var mx = 0, my = 0\n        for c in circles {\n            mx = max(mx, c[0] + c[2])\n            my = max(my, c[1] + c[2])\n        }\n        var ans = 0\n        for i in 0...mx {\n            for j in 0...my {\n                for c in circles {\n                    let dx = i - c[0], dy = j - c[1]\n                    if dx * dx + dy * dy <= c[2] * c[2] {\n                        ans += 1\n                        break\n                    }\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_lattice_points([]), do: 0\n\n  def count_lattice_points(circles) do\n    mx = circles |> Enum.map(fn [x, _y, r] -> x + r end) |> Enum.max()\n    my = circles |> Enum.map(fn [_x, y, r] -> y + r end) |> Enum.max()\n\n    if mx < 0 or my < 0 do\n      0\n    else\n      Enum.reduce(0..mx, 0, fn i, acc ->\n        Enum.reduce(0..my, acc, fn j, acc2 ->\n          if Enum.any?(circles, fn [x, y, r] ->\n               dx = i - x\n               dy = j - y\n               dx * dx + dy * dy <= r * r\n             end),\n             do: acc2 + 1,\n             else: acc2\n        end)\n      end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_lattice_points/1]).\n\ncount_lattice_points([]) ->\n    0;\ncount_lattice_points(Circles) ->\n    Mx = lists:max([X + R || [X, _Y, R] <- Circles]),\n    My = lists:max([Y + R || [_X, Y, R] <- Circles]),\n    case Mx < 0 orelse My < 0 of\n        true -> 0;\n        false -> row(0, Mx, My, Circles, 0)\n    end.\n\nrow(I, Mx, _My, _Circles, Acc) when I > Mx ->\n    Acc;\nrow(I, Mx, My, Circles, Acc) ->\n    row(I + 1, Mx, My, Circles, col(0, My, I, Circles, Acc)).\n\ncol(J, My, _I, _Circles, Acc) when J > My ->\n    Acc;\ncol(J, My, I, Circles, Acc) ->\n    Acc1 =\n        case inside(Circles, I, J) of\n            true -> Acc + 1;\n            false -> Acc\n        end,\n    col(J + 1, My, I, Circles, Acc1).\n\ninside([], _, _) ->\n    false;\ninside([[X, Y, R] | Rest], I, J) ->\n    Dx = I - X,\n    Dy = J - Y,\n    case Dx * Dx + Dy * Dy =< R * R of\n        true -> true;\n        false -> inside(Rest, I, J)\n    end.\n"
   }
  },
  "tags": [

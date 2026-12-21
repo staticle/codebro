@@ -1369,6 +1369,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countGoodStrings(low: Int, high: Int, zero: Int, one: Int) -> Int {\n        let mod = 1_000_000_007\n        var f = [Int](repeating: -1, count: high + 1)\n\n        func dfs(_ i: Int) -> Int {\n            if i > high {\n                return 0\n            }\n            if f[i] != -1 {\n                return f[i]\n            }\n            var ans = 0\n            if i >= low && i <= high {\n                ans += 1\n            }\n            ans += dfs(i + zero) + dfs(i + one)\n            ans %= mod\n            f[i] = ans\n            return ans\n        }\n\n        return dfs(0)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_good_strings(low, high, zero, one) do\n    dp =\n      Enum.reduce(1..high, :array.set(0, 1, :array.new(high + 1, default: 0)), fn i, arr ->\n        a = if i >= zero, do: :array.get(i - zero, arr), else: 0\n        b = if i >= one, do: :array.get(i - one, arr), else: 0\n        :array.set(i, rem(a + b, @mod), arr)\n      end)\n\n    Enum.reduce(low..high, 0, fn i, acc -> rem(acc + :array.get(i, dp), @mod) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_good_strings/4]).\n\n-define(MOD, 1000000007).\n\ncount_good_strings(Low, High, Zero, One) ->\n    Arr0 = array:set(0, 1, array:new(High + 1, [{default, 0}])),\n    Arr = fill(1, High, Zero, One, Arr0),\n    sum(Low, High, Arr, 0).\n\nfill(I, High, _Zero, _One, Arr) when I > High ->\n    Arr;\nfill(I, High, Zero, One, Arr) ->\n    A = case I >= Zero of\n            true -> array:get(I - Zero, Arr);\n            false -> 0\n        end,\n    B = case I >= One of\n            true -> array:get(I - One, Arr);\n            false -> 0\n        end,\n    fill(I + 1, High, Zero, One, array:set(I, (A + B) rem ?MOD, Arr)).\n\nsum(I, High, _Arr, Acc) when I > High ->\n    Acc;\nsum(I, High, Arr, Acc) ->\n    sum(I + 1, High, Arr, (Acc + array:get(I, Arr)) rem ?MOD).\n"
   }
  },
  "tags": [

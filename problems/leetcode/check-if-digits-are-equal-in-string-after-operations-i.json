@@ -86,6 +86,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func hasSameDigits(s: String) -> Bool {\n        var t = s.map { Int(String($0))! }\n        let n = t.count\n        var k = n - 1\n        while k > 1 {\n            for i in 0..<k {\n                t[i] = (t[i] + t[i + 1]) % 10\n            }\n            k -= 1\n        }\n        return t[0] == t[1]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def has_same_digits(s) do\n    [a, b] = s |> :binary.bin_to_list() |> Enum.map(&(&1 - ?0)) |> shrink()\n    a == b\n  end\n\n  defp shrink([a, b]) do\n    [a, b]\n  end\n\n  defp shrink(digits) do\n    shrink(pass(digits, []))\n  end\n\n  defp pass([a, b | rest], acc) do\n    pass([b | rest], [rem(a + b, 10) | acc])\n  end\n\n  defp pass([_], acc) do\n    Enum.reverse(acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([has_same_digits/1]).\n\nhas_same_digits(S) ->\n    [A, B] = shrink([C - $0 || C <- S]),\n    A =:= B.\n\nshrink([A, B]) ->\n    [A, B];\nshrink(Digits) ->\n    shrink(pass(Digits, [])).\n\npass([A, B | Rest], Acc) ->\n    pass([B | Rest], [(A + B) rem 10 | Acc]);\npass([_], Acc) ->\n    lists:reverse(Acc).\n"
   }
  },
  "tags": [

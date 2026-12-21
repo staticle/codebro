@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countLargestGroup(n: Int) -> Int {\n        var cnt = [Int](repeating: 0, count: 40)\n        var ans = 0, mx = 0\n        for i in 1...n {\n            var s = 0\n            var x = i\n            while x > 0 {\n                s += x % 10\n                x /= 10\n            }\n            cnt[s] += 1\n            if mx < cnt[s] {\n                mx = cnt[s]\n                ans = 1\n            } else if mx == cnt[s] {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_largest_group(n) do\n    {ans, _mx, _cnt} =\n      Enum.reduce(1..n, {0, 0, %{}}, fn i, {ans, mx, cnt} ->\n        s = digit_sum(i, 0)\n        c = Map.get(cnt, s, 0) + 1\n        cnt = Map.put(cnt, s, c)\n\n        cond do\n          mx < c -> {1, c, cnt}\n          mx == c -> {ans + 1, mx, cnt}\n          true -> {ans, mx, cnt}\n        end\n      end)\n\n    ans\n  end\n\n  defp digit_sum(0, acc), do: acc\n  defp digit_sum(i, acc), do: digit_sum(div(i, 10), acc + rem(i, 10))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_largest_group/1]).\n\ncount_largest_group(N) ->\n    {Ans, _Mx, _Cnt} =\n        lists:foldl(\n            fun(I, {Ans, Mx, Cnt}) ->\n                S = digit_sum(I, 0),\n                C = maps:get(S, Cnt, 0) + 1,\n                Cnt1 = maps:put(S, C, Cnt),\n                if\n                    Mx < C -> {1, C, Cnt1};\n                    Mx =:= C -> {Ans + 1, Mx, Cnt1};\n                    true -> {Ans, Mx, Cnt1}\n                end\n            end,\n            {0, 0, #{}},\n            lists:seq(1, N)\n        ),\n    Ans.\n\ndigit_sum(0, Acc) ->\n    Acc;\ndigit_sum(I, Acc) ->\n    digit_sum(I div 10, Acc + I rem 10).\n"
   }
  },
  "tags": [

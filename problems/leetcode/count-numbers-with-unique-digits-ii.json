@@ -1454,6 +1454,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var num: String\n    private lateinit var f: Array<Array<IntArray?>>\n\n    fun numberCount(a: Int, b: Int): Int {\n        num = (a - 1).toString()\n        f = Array(num.length) { arrayOfNulls<IntArray>(1 shl 10) }\n        val x = dfs(0, 0, true)\n        num = b.toString()\n        f = Array(num.length) { arrayOfNulls<IntArray>(1 shl 10) }\n        val y = dfs(0, 0, true)\n        return y - x\n    }\n\n    private fun dfs(pos: Int, mask: Int, limit: Boolean): Int {\n        if (pos >= num.length) {\n            if (mask > 0) return 1 else 0\n        }\n        if (!limit && f[pos][mask] != null) {\n            return f[pos][mask]!![0]\n        }\n        val up = if (limit) num[pos] - '0' else 9\n        var ans = 0\n        for (i in 0..up) {\n            if ((mask shr i) and 1 == 1) {\n                continue\n            }\n            val nxt = if (mask == 0 && i == 0) 0 else mask or (1 shl i)\n            ans += dfs(pos + 1, nxt, limit && i == up)\n        }\n        if (!limit) {\n            f[pos][mask] = intArrayOf(ans)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def number_count(a, b), do: Enum.count(a..b, &unique_digits?/1)\n\n  defp unique_digits?(n), do: unique_digits?(n, 0)\n\n  defp unique_digits?(0, _mask), do: true\n\n  defp unique_digits?(n, mask) do\n    bit = 1 <<< rem(n, 10)\n\n    if (mask &&& bit) != 0 do\n      false\n    else\n      unique_digits?(div(n, 10), mask ||| bit)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_count/2]).\n\nnumber_count(A, B) ->\n    length([X || X <- lists:seq(A, B), unique_digits(X)]).\n\nunique_digits(N) ->\n    unique_digits(N, 0).\n\nunique_digits(0, _Mask) ->\n    true;\nunique_digits(N, Mask) ->\n    Bit = 1 bsl (N rem 10),\n    case Mask band Bit of\n        0 -> unique_digits(N div 10, Mask bor Bit);\n        _ -> false\n    end.\n"
   }
  },
  "tags": [

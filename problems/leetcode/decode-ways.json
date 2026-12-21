@@ -219,6 +219,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numDecodings(s: String) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var f = [Int](repeating: 0, count: n + 1)\n        f[0] = 1\n        for i in 1...n {\n            if chars[i - 1] != \"0\" {\n                f[i] = f[i - 1]\n            }\n            if i > 1 && chars[i - 2] != \"0\" {\n                let two = Int(String(chars[(i - 2)...(i - 1)]))!\n                if two <= 26 {\n                    f[i] += f[i - 2]\n                }\n            }\n        }\n        return f[n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_decodings(s), do: loop(s, nil, 0, 1)\n\n  defp loop(<<>>, _prev, _a, b), do: b\n\n  defp loop(<<ch, rest::binary>>, prev, a, b) do\n    c = if ch != ?0, do: b, else: 0\n\n    c =\n      case prev do\n        nil -> c\n        _ -> if prev != ?0 and (prev - ?0) * 10 + (ch - ?0) <= 26, do: c + a, else: c\n      end\n\n    loop(rest, ch, b, c)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_decodings/1]).\n\nnum_decodings(S) -> loop(S, none, 0, 1).\n\nloop([], _Prev, _A, B) -> B;\nloop([Ch | Rest], Prev, A, B) ->\n    C0 =\n        if\n            Ch =/= $0 -> B;\n            true -> 0\n        end,\n    C =\n        case Prev of\n            none ->\n                C0;\n            _ ->\n                if\n                    Prev =/= $0, (Prev - $0) * 10 + (Ch - $0) =< 26 -> C0 + A;\n                    true -> C0\n                end\n        end,\n    loop(Rest, Ch, B, C).\n"
   }
  },
  "tags": [

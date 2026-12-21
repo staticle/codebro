@@ -1009,6 +1009,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun customSortString(order: String, s: String): String {\n        val d = IntArray(26)\n        for (i in order.indices) {\n            d[order[i] - 'a'] = i\n        }\n        val cs = s.toMutableList()\n        cs.sortWith { a, b -> d[a - 'a'] - d[b - 'a'] }\n        return cs.joinToString(\"\")\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def custom_sort_string(order, s) do\n    rank =\n      order\n      |> String.to_charlist()\n      |> Enum.with_index()\n      |> Enum.reduce(%{}, fn {c, i}, acc -> Map.put(acc, c, i) end)\n\n    s\n    |> String.to_charlist()\n    |> Enum.reduce(%{}, fn c, acc ->\n      Map.update(acc, Map.get(rank, c, 0), [c], &[c | &1])\n    end)\n    |> Enum.sort_by(fn {key, _chars} -> key end)\n    |> Enum.flat_map(fn {_key, chars} -> Enum.reverse(chars) end)\n    |> List.to_string()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([custom_sort_string/2]).\n\ncustom_sort_string(Order, S) ->\n    Rank = rank(Order, 0, #{}),\n    Buckets =\n        lists:foldl(\n            fun(C, Acc) ->\n                K = maps:get(C, Rank, 0),\n                maps:update_with(K, fun(L) -> [C | L] end, [C], Acc)\n            end,\n            #{},\n            S\n        ),\n    lists:append([lists:reverse(maps:get(K, Buckets)) || K <- lists:sort(maps:keys(Buckets))]).\n\nrank([], _I, Acc) ->\n    Acc;\nrank([C | T], I, Acc) ->\n    rank(T, I + 1, maps:put(C, I, Acc)).\n"
   }
  },
  "tags": [

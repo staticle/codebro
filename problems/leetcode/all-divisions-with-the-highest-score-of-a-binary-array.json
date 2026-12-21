@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxScoreIndices(nums: [Int]) -> [Int] {\n        var l0 = 0\n        var r1 = nums.reduce(0, +)\n        var mx = r1\n        var ans = [0]\n        for (i, x) in nums.enumerated() {\n            l0 += x ^ 1\n            r1 -= x\n            let t = l0 + r1\n            if mx == t {\n                ans.append(i + 1)\n            } else if mx < t {\n                mx = t\n                ans = [i + 1]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_score_indices(nums) do\n    ones = Enum.sum(nums)\n\n    {_i, _zeros, _ones, _best, acc} =\n      Enum.reduce(nums, {0, 0, ones, ones, [0]}, fn x, {i, zeros, ones, best, acc} ->\n        i = i + 1\n        zeros = zeros + 1 - x\n        ones = ones - x\n        score = zeros + ones\n\n        cond do\n          score == best -> {i, zeros, ones, best, [i | acc]}\n          score > best -> {i, zeros, ones, score, [i]}\n          true -> {i, zeros, ones, best, acc}\n        end\n      end)\n\n    Enum.reverse(acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_score_indices/1]).\n\nmax_score_indices(Nums) ->\n    Ones = lists:sum(Nums),\n    {_I, _Zeros, _Ones, _Best, Acc} =\n        lists:foldl(\n            fun(X, {I, Z, O, Best, A}) ->\n                I1 = I + 1,\n                Z1 = Z + 1 - X,\n                O1 = O - X,\n                Score = Z1 + O1,\n                if\n                    Score =:= Best -> {I1, Z1, O1, Best, [I1 | A]};\n                    Score > Best -> {I1, Z1, O1, Score, [I1]};\n                    true -> {I1, Z1, O1, Best, A}\n                end\n            end,\n            {0, 0, Ones, Ones, [0]},\n            Nums),\n    lists:reverse(Acc).\n"
   }
  },
  "tags": [

@@ -1472,6 +1472,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func leastBricks(wall: [[Int]]) -> Int {\n        var cnt = [Int: Int]()\n        for row in wall {\n            var s = 0\n            for i in 0..<(row.count - 1) {\n                s += row[i]\n                cnt[s, default: 0] += 1\n            }\n        }\n        let mx = cnt.values.max() ?? 0\n        return wall.count - mx\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def least_bricks(wall) do\n    counts =\n      Enum.reduce(wall, %{}, fn row, acc ->\n        {_sum, acc} =\n          row\n          |> Enum.drop(-1)\n          |> Enum.reduce({0, acc}, fn x, {sum, map} ->\n            sum = sum + x\n            {sum, Map.update(map, sum, 1, &(&1 + 1))}\n          end)\n\n        acc\n      end)\n\n    best =\n      case Map.values(counts) do\n        [] -> 0\n        values -> Enum.max(values)\n      end\n\n    length(wall) - best\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([least_bricks/1]).\n\nleast_bricks(Wall) ->\n    Counts = lists:foldl(fun count_row/2, #{}, Wall),\n    length(Wall) - max_count(maps:values(Counts), 0).\n\ncount_row(Row, Counts) ->\n    count_edges(Row, 0, Counts).\n\ncount_edges([], _Sum, Counts) ->\n    Counts;\ncount_edges([_Last], _Sum, Counts) ->\n    Counts;\ncount_edges([X | Rest], Sum, Counts) ->\n    S = Sum + X,\n    C = case maps:find(S, Counts) of\n        {ok, V} -> V;\n        error -> 0\n    end,\n    count_edges(Rest, S, maps:put(S, C + 1, Counts)).\n\nmax_count([], Best) ->\n    Best;\nmax_count([V | Rest], Best) when V > Best ->\n    max_count(Rest, V);\nmax_count([_ | Rest], Best) ->\n    max_count(Rest, Best).\n"
   }
  },
  "tags": [

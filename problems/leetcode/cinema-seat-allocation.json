@@ -180,6 +180,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxNumberOfFamilies(n: Int, reservedSeats: List<List<Int>>): Int {\n        val d = HashMap<Int, Int>()\n        for (seat in reservedSeats) {\n            val i = seat[0]\n            val j = seat[1]\n            d[i] = d.getOrElse(i) { 0 } or (1 shl (10 - j))\n        }\n        val masks = intArrayOf(0b0111100000, 0b0000011110, 0b0001111000)\n        var ans = (n - d.size) * 2\n        for (x in d.values) {\n            var cur = x\n            for (mask in masks) {\n                if (cur and mask == 0) {\n                    cur = cur or mask\n                    ans++\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def max_number_of_families(n, reserved_seats) do\n    rows =\n      Enum.reduce(reserved_seats, %{}, fn [row, seat], acc ->\n        Map.update(acc, row, 1 <<< (10 - seat), &(&1 ||| (1 <<< (10 - seat))))\n      end)\n\n    base = (n - map_size(rows)) * 2\n\n    Enum.reduce(rows, base, fn {_row, mask}, acc ->\n      acc + count_row(mask)\n    end)\n  end\n\n  defp count_row(mask) do\n    {_mask, count} =\n      Enum.reduce([0b0111100000, 0b0000011110, 0b0001111000], {mask, 0}, fn block, {m, c} ->\n        if (m &&& block) == 0 do\n          {m ||| block, c + 1}\n        else\n          {m, c}\n        end\n      end)\n\n    count\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_number_of_families/2]).\n\nmax_number_of_families(N, ReservedSeats) ->\n    Rows = lists:foldl(\n        fun([Row, Seat], Acc) ->\n            Bit = 1 bsl (10 - Seat),\n            case maps:find(Row, Acc) of\n                {ok, Mask} -> maps:put(Row, Mask bor Bit, Acc);\n                error -> maps:put(Row, Bit, Acc)\n            end\n        end,\n        #{},\n        ReservedSeats\n    ),\n    Base = (N - map_size(Rows)) * 2,\n    Base + maps:fold(\n        fun(_Row, Mask, Sum) -> Sum + count_row(Mask) end,\n        0,\n        Rows\n    ).\n\ncount_row(Mask) ->\n    {_Mask, Count} = lists:foldl(\n        fun(Block, {M, C}) ->\n            case M band Block of\n                0 -> {M bor Block, C + 1};\n                _ -> {M, C}\n            end\n        end,\n        {Mask, 0},\n        [16#1E0, 16#1E, 16#78]\n    ),\n    Count.\n"
   }
  },
  "tags": [

@@ -1465,6 +1465,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func decode(encoded: [Int]) -> [Int] {\n        let n = encoded.count + 1\n        var a = 0\n        var b = 0\n        var i = 0\n        while i < n - 1 {\n            a ^= encoded[i]\n            i += 2\n        }\n        for j in 1...n {\n            b ^= j\n        }\n        var perm = [Int](repeating: 0, count: n)\n        perm[n - 1] = a ^ b\n        i = n - 2\n        while i >= 0 {\n            perm[i] = encoded[i] ^ perm[i + 1]\n            i -= 1\n        }\n        return perm\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def decode(encoded) do\n    n = length(encoded) + 1\n    a = encoded |> Enum.take_every(2) |> Enum.reduce(0, &bxor/2)\n    b = Enum.reduce(1..n, 0, &bxor/2)\n    last = bxor(a, b)\n    build(Enum.reverse(encoded), last, [last])\n  end\n\n  defp build([], _nxt, acc), do: acc\n\n  defp build([x | rest], nxt, acc) do\n    prev = bxor(x, nxt)\n    build(rest, prev, [prev | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decode/1]).\n\ndecode(Encoded) ->\n    N = length(Encoded) + 1,\n    A = xor_every_other(Encoded),\n    B = lists:foldl(fun(X, Acc) -> Acc bxor X end, 0, lists:seq(1, N)),\n    Last = A bxor B,\n    build(lists:reverse(Encoded), Last, [Last]).\n\nxor_every_other([]) ->\n    0;\nxor_every_other([X]) ->\n    X;\nxor_every_other([X, _Y | Rest]) ->\n    X bxor xor_every_other(Rest).\n\nbuild([], _Nxt, Acc) ->\n    Acc;\nbuild([X | Rest], Nxt, Acc) ->\n    Prev = X bxor Nxt,\n    build(Rest, Prev, [Prev | Acc]).\n"
   }
  },
  "tags": [

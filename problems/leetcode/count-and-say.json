@@ -283,6 +283,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countAndSay(n: Int) -> String {\n        var s = \"1\"\n        for _ in 1..<n {\n            var t = \"\"\n            var i = s.startIndex\n            while i < s.endIndex {\n                var j = i\n                while j < s.endIndex && s[j] == s[i] {\n                    j = s.index(after: j)\n                }\n                t += \"\\(s.distance(from: i, to: j))\"\n                t += String(s[i])\n                i = j\n            }\n            s = t\n        }\n        return s\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_and_say(n) when n <= 1, do: \"1\"\n  def count_and_say(n), do: rle(count_and_say(n - 1))\n\n  defp rle(s) do\n    s\n    |> String.to_charlist()\n    |> Enum.chunk_by(&(&1))\n    |> Enum.map(fn [h | t] -> [Integer.to_string(length(t) + 1), h] end)\n    |> IO.iodata_to_binary()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_and_say/1]).\n\ncount_and_say(1) ->\n    \"1\";\ncount_and_say(N) ->\n    rle(count_and_say(N - 1)).\n\nrle(S) ->\n    lists:append([run_text(R) || R <- lists:reverse(runs(S, []))]).\n\nruns([], Acc) ->\n    Acc;\nruns([H | T], Acc) ->\n    {Same, Rest} = lists:splitwith(fun(X) -> X =:= H end, T),\n    runs(Rest, [{length(Same) + 1, H} | Acc]).\n\nrun_text({Count, Char}) ->\n    integer_to_list(Count) ++ [Char].\n"
   }
  },
  "tags": [

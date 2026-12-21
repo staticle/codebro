@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [[Bool?]] = []\n    private var s: [Int] = []\n    private var m: Int = 0\n\n    func canSplitArray(nums: [Int], m: Int) -> Bool {\n        let n = nums.count\n        f = Array(repeating: Array(repeating: nil, count: n), count: n)\n        s = [Int](repeating: 0, count: n + 1)\n        for i in 1...n {\n            s[i] = s[i - 1] + nums[i - 1]\n        }\n        self.m = m\n        return dfs(0, n - 1)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Bool {\n        if i == j {\n            return true\n        }\n        if let cached = f[i][j] {\n            return cached\n        }\n        for k in i..<j {\n            let a = k == i || s[k + 1] - s[i] >= m\n            let b = k == j - 1 || s[j + 1] - s[k + 1] >= m\n            if a && b && dfs(i, k) && dfs(k + 1, j) {\n                f[i][j] = true\n                return true\n            }\n        }\n        f[i][j] = false\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_split_array([_], _m), do: true\n  def can_split_array([_, _], _m), do: true\n\n  def can_split_array([a, b | rest], m) do\n    a + b >= m or adjacent?(rest, b, m)\n  end\n\n  defp adjacent?([], _prev, _m), do: false\n  defp adjacent?([c | rest], prev, m), do: prev + c >= m or adjacent?(rest, c, m)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_split_array/2]).\n\ncan_split_array([_], _M) ->\n    true;\ncan_split_array([_, _], _M) ->\n    true;\ncan_split_array([A, B | Rest], M) ->\n    A + B >= M orelse adjacent(Rest, B, M).\n\nadjacent([], _Prev, _M) ->\n    false;\nadjacent([C | Rest], Prev, M) ->\n    Prev + C >= M orelse adjacent(Rest, C, M).\n"
   }
  },
  "tags": [

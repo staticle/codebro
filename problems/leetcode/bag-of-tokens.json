@@ -1681,6 +1681,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func bagOfTokensScore(tokens: [Int], power: Int) -> Int {\n        let sorted = tokens.sorted()\n        var ans = 0, score = 0\n        var i = 0, j = sorted.count - 1\n        var power = power\n        while i <= j {\n            if power >= sorted[i] {\n                power -= sorted[i]\n                score += 1\n                i += 1\n                ans = max(ans, score)\n            } else if score > 0 {\n                power += sorted[j]\n                score -= 1\n                j -= 1\n            } else {\n                break\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def bag_of_tokens_score(tokens, power) do\n    sorted = tokens |> Enum.sort() |> List.to_tuple()\n    loop(sorted, 0, tuple_size(sorted) - 1, power, 0, 0)\n  end\n\n  defp loop(tokens, i, j, power, score, best) when i <= j do\n    token = elem(tokens, i)\n\n    cond do\n      power >= token ->\n        loop(tokens, i + 1, j, power - token, score + 1, max(best, score + 1))\n\n      score > 0 ->\n        loop(tokens, i, j - 1, power + elem(tokens, j), score - 1, best)\n\n      true ->\n        best\n    end\n  end\n\n  defp loop(_tokens, _i, _j, _power, _score, best), do: best\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([bag_of_tokens_score/2]).\n\nbag_of_tokens_score(Tokens, Power) ->\n    Sorted = list_to_tuple(lists:sort(Tokens)),\n    loop(Sorted, 0, tuple_size(Sorted) - 1, Power, 0, 0).\n\nloop(Tokens, I, J, Power, Score, Best) when I =< J ->\n    Token = element(I + 1, Tokens),\n    if\n        Power >= Token ->\n            loop(Tokens, I + 1, J, Power - Token, Score + 1, max(Best, Score + 1));\n        Score > 0 ->\n            loop(Tokens, I, J - 1, Power + element(J + 1, Tokens), Score - 1, Best);\n        true ->\n            Best\n    end;\nloop(_Tokens, _I, _J, _Power, _Score, Best) ->\n    Best.\n"
   }
  },
  "tags": [

@@ -1478,6 +1478,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func uniformArray(nums1: [Int]) -> Bool {\n        let mn = nums1.filter({ $0 % 2 == 1 }).min()\n        guard let mn = mn else { return true }\n        return nums1.allSatisfy { $0 % 2 == 0 ? $0 >= mn : true }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def uniform_array(nums1) do\n    case min_odd(nums1, :none) do\n      :none -> true\n      mn -> evens_at_least(nums1, mn)\n    end\n  end\n\n  defp min_odd([], acc), do: acc\n\n  defp min_odd([x | rest], acc) when rem(x, 2) != 0 do\n    case acc do\n      :none -> min_odd(rest, x)\n      m when x < m -> min_odd(rest, x)\n      _ -> min_odd(rest, acc)\n    end\n  end\n\n  defp min_odd([_ | rest], acc), do: min_odd(rest, acc)\n\n  defp evens_at_least([], _mn), do: true\n\n  defp evens_at_least([x | rest], mn) when rem(x, 2) == 0 do\n    x >= mn and evens_at_least(rest, mn)\n  end\n\n  defp evens_at_least([_ | rest], mn), do: evens_at_least(rest, mn)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([uniform_array/1]).\n\nuniform_array(Nums1) ->\n    case min_odd(Nums1, none) of\n        none -> true;\n        Mn -> evens_at_least(Nums1, Mn)\n    end.\n\nmin_odd([], Acc) ->\n    Acc;\nmin_odd([X | Rest], Acc) when X rem 2 =/= 0 ->\n    case Acc of\n        none -> min_odd(Rest, X);\n        M when X < M -> min_odd(Rest, X);\n        _ -> min_odd(Rest, Acc)\n    end;\nmin_odd([_ | Rest], Acc) ->\n    min_odd(Rest, Acc).\n\nevens_at_least([], _Mn) ->\n    true;\nevens_at_least([X | Rest], Mn) when X rem 2 =:= 0 ->\n    X >= Mn andalso evens_at_least(Rest, Mn);\nevens_at_least([_ | Rest], Mn) ->\n    evens_at_least(Rest, Mn).\n"
   }
  },
  "tags": [

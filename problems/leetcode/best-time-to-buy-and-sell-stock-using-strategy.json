@@ -1313,6 +1313,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxProfit(prices: [Int], strategy: [Int], k: Int) -> Int {\n        let n = prices.count\n        var s = [Int](repeating: 0, count: n + 1)\n        var t = [Int](repeating: 0, count: n + 1)\n        for i in 1...n {\n            let a = prices[i - 1]\n            let b = strategy[i - 1]\n            s[i] = s[i - 1] + a * b\n            t[i] = t[i - 1] + a\n        }\n        var ans = s[n]\n        for i in k...n {\n            ans = max(ans, s[n] - (s[i] - s[i - k]) + (t[i] - t[i - k / 2]))\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_profit(prices, strategy, k) do\n    n = length(prices)\n\n    {s_rev, t_rev} =\n      Enum.reduce(Enum.zip(prices, strategy), {[0], [0]}, fn {a, b}, {[s | _] = ss, [t | _] = ts} ->\n        {[s + a * b | ss], [t + a | ts]}\n      end)\n\n    m = min(n, length(strategy))\n    s = List.to_tuple(Enum.reverse(s_rev) ++ List.duplicate(0, n - m))\n    t = List.to_tuple(Enum.reverse(t_rev) ++ List.duplicate(0, n - m))\n\n    base = elem(s, n)\n    h = div(k, 2)\n\n    if k > n do\n      base\n    else\n      Enum.reduce(k..n, base, fn i, acc ->\n        max(acc, base - elem(s, i) + elem(s, i - k) + elem(t, i) - elem(t, i - h))\n      end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_profit/3]).\n\nmax_profit(Prices, Strategy, K) ->\n    N = length(Prices),\n    Pairs = zip_trunc(Prices, Strategy),\n    M = length(Pairs),\n    {SRev, TRev} =\n        lists:foldl(\n            fun({A, B}, {[S | _] = Ss, [T | _] = Ts}) -> {[S + A * B | Ss], [T + A | Ts]} end,\n            {[0], [0]},\n            Pairs\n        ),\n    S = list_to_tuple(lists:reverse(SRev) ++ lists:duplicate(N - M, 0)),\n    T = list_to_tuple(lists:reverse(TRev) ++ lists:duplicate(N - M, 0)),\n    Base = element(N + 1, S),\n    H = K div 2,\n    case K > N of\n        true ->\n            Base;\n        false ->\n            lists:foldl(\n                fun(I, Acc) ->\n                    max(\n                        Acc,\n                        Base - element(I + 1, S) + element(I - K + 1, S)\n                            + element(I + 1, T) - element(I - H + 1, T)\n                    )\n                end,\n                Base,\n                lists:seq(K, N)\n            )\n    end.\n\nzip_trunc([A | As], [B | Bs]) -> [{A, B} | zip_trunc(As, Bs)];\nzip_trunc(_, _) -> [].\n"
   }
  },
  "tags": [

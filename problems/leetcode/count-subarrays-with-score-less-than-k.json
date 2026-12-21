@@ -1674,6 +1674,12 @@
   },
   "typescript": {
    "solution": "function countSubarrays(nums: number[], k: number): number {\n    const n = nums.length;\n    const s: number[] = Array(n + 1).fill(0);\n    for (let i = 0; i < n; ++i) {\n        s[i + 1] = s[i] + nums[i];\n    }\n    let ans = 0;\n    for (let i = 1; i <= n; ++i) {\n        let [l, r] = [0, i];\n        while (l < r) {\n            const mid = (l + r + 1) >> 1;\n            if ((s[i] - s[i - mid]) * mid < k) {\n                l = mid;\n            } else {\n                r = mid - 1;\n            }\n        }\n        ans += l;\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_subarrays(nums, k) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n    loop(0, 0, 0, 0, n, t, k)\n  end\n\n  defp loop(right, _left, _sum, ans, n, _t, _k) when right == n, do: ans\n\n  defp loop(right, left, sum, ans, n, t, k) do\n    sum = sum + elem(t, right)\n    {left, sum} = shrink(left, sum, right + 1, t, k)\n    loop(right + 1, left, sum, ans + right - left + 1, n, t, k)\n  end\n\n  defp shrink(left, sum, len, t, k) when sum * len >= k do\n    shrink(left + 1, sum - elem(t, left), len, t, k)\n  end\n\n  defp shrink(left, sum, _len, _t, _k), do: {left, sum}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_subarrays/2]).\n\ncount_subarrays(Nums, K) ->\n    T = list_to_tuple(Nums),\n    loop(0, 0, 0, 0, tuple_size(T), T, K).\n\nloop(Right, _Left, _Sum, Ans, N, _T, _K) when Right =:= N ->\n    Ans;\nloop(Right, Left, Sum, Ans, N, T, K) ->\n    Sum1 = Sum + element(Right + 1, T),\n    {Left1, Sum2} = shrink(Left, Sum1, Right + 1, T, K),\n    loop(Right + 1, Left1, Sum2, Ans + Right - Left1 + 1, N, T, K).\n\nshrink(Left, Sum, Len, T, K) when Sum * Len >= K ->\n    shrink(Left + 1, Sum - element(Left + 1, T), Len, T, K);\nshrink(Left, Sum, _Len, _T, _K) ->\n    {Left, Sum}.\n"
   }
  },
  "tags": [

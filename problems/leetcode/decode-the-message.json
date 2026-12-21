@@ -1676,6 +1676,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun decodeMessage(key: String, message: String): String {\n        val d = CharArray(128)\n        d[' '.code] = ' '\n        var j = 0\n        for (c in key) {\n            if (d[c.code] == '\\u0000') {\n                d[c.code] = ('a' + j)\n                j++\n            }\n        }\n        val ans = CharArray(message.length)\n        for (i in message.indices) {\n            ans[i] = d[message[i].code]\n        }\n        return (ans).concatToString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decode_message(key, message) do\n    map = build_map(key, ?a, %{})\n\n    for <<c <- message>>, into: \"\" do\n      <<if c == ?\\s, do: c, else: Map.fetch!(map, c)>>\n    end\n  end\n\n  defp build_map(_key, next, map) when next > ?z, do: map\n  defp build_map(<<>>, _next, map), do: map\n\n  defp build_map(<<c, rest::binary>>, next, map) do\n    cond do\n      c == ?\\s -> build_map(rest, next, map)\n      Map.has_key?(map, c) -> build_map(rest, next, map)\n      true -> build_map(rest, next + 1, Map.put(map, c, next))\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decode_message/2]).\n\ndecode_message(Key, Message) ->\n    Map = build_map(Key, $a, #{}),\n    [decode_char(C, Map) || C <- Message].\n\nbuild_map(_Key, Next, Map) when Next > $z -> Map;\nbuild_map([], _Next, Map) -> Map;\nbuild_map([C | Rest], Next, Map) ->\n    case C =:= $\\s orelse maps:is_key(C, Map) of\n        true -> build_map(Rest, Next, Map);\n        false -> build_map(Rest, Next + 1, maps:put(C, Next, Map))\n    end.\n\ndecode_char($\\s, _Map) -> $\\s;\ndecode_char(C, Map) -> maps:get(C, Map).\n"
   }
  },
  "tags": [

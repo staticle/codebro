@@ -1679,6 +1679,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun bestHand(ranks: List<Int>, suits: List<String>): String {\n        if (suits.all { it == suits[0] }) {\n            return \"Flush\"\n        }\n        val cnt = IntArray(14)\n        var pair = false\n        for (x in ranks) {\n            cnt[x]++\n            if (cnt[x] == 3) {\n                return \"Three of a Kind\"\n            }\n            if (cnt[x] == 2) {\n                pair = true\n            }\n        }\n        if (pair) return \"Pair\" else \"High Card\"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def best_hand(ranks, suits) do\n    if flush?(suits) do\n      \"Flush\"\n    else\n      best = ranks |> Enum.frequencies() |> Map.values() |> Enum.max(fn -> 0 end)\n\n      cond do\n        best >= 3 -> \"Three of a Kind\"\n        best == 2 -> \"Pair\"\n        true -> \"High Card\"\n      end\n    end\n  end\n\n  defp flush?([]), do: true\n  defp flush?([suit | rest]), do: Enum.all?(rest, &(&1 == suit))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([best_hand/2]).\n\nbest_hand(Ranks, Suits) ->\n    case all_same(Suits) of\n        true ->\n            \"Flush\";\n        false ->\n            Counts = count(Ranks, #{}),\n            Best = maps:fold(fun(_Rank, N, Acc) -> max(N, Acc) end, 0, Counts),\n            if\n                Best >= 3 -> \"Three of a Kind\";\n                Best =:= 2 -> \"Pair\";\n                true -> \"High Card\"\n            end\n    end.\n\nall_same([]) ->\n    true;\nall_same([H | T]) ->\n    lists:all(fun(X) -> X =:= H end, T).\n\ncount([], Acc) ->\n    Acc;\ncount([Rank | Rest], Acc) ->\n    count(Rest, maps:update_with(Rank, fun(N) -> N + 1 end, 1, Acc)).\n"
   }
  },
  "tags": [

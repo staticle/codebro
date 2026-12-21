@@ -1518,6 +1518,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func waysToDistribute(n: Int, k: Int) -> Int {\n        let mod = 1_000_000_007\n        var f = Array(repeating: Array(repeating: 0, count: k + 1), count: n + 1)\n        f[0][0] = 1\n        for i in 1...n {\n            for j in 1...k {\n                f[i][j] = (f[i - 1][j] * j % mod + f[i - 1][j - 1]) % mod\n            }\n        }\n        return f[n][k]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def ways_to_distribute(n, k) do\n    row = List.to_tuple([1 | List.duplicate(0, k)])\n\n    final =\n      Enum.reduce(1..n, row, fn _, prev ->\n        next = Enum.map(1..k, fn j -> rem(elem(prev, j) * j + elem(prev, j - 1), @mod) end)\n        List.to_tuple([0 | next])\n      end)\n\n    elem(final, k)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([ways_to_distribute/2]).\n\n-define(MOD, 1000000007).\n\nways_to_distribute(N, K) ->\n    Row0 = list_to_tuple([1 | lists:duplicate(K, 0)]),\n    Row = distribute(N, K, Row0),\n    element(K + 1, Row).\n\ndistribute(0, _K, Row) ->\n    Row;\ndistribute(N, K, Row) ->\n    Next = [0 | [((element(J + 1, Row) * J) + element(J, Row)) rem ?MOD\n                  || J <- lists:seq(1, K)]],\n    distribute(N - 1, K, list_to_tuple(Next)).\n"
   }
  },
  "tags": [

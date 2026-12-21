@@ -1496,6 +1496,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func asteroidCollision(asteroids: [Int]) -> [Int] {\n        var stk = [Int]()\n        for x in asteroids {\n            if x > 0 {\n                stk.append(x)\n            } else {\n                while let top = stk.last, top > 0, top < -x {\n                    stk.removeLast()\n                }\n                if let top = stk.last, top == -x {\n                    stk.removeLast()\n                } else if stk.isEmpty || stk.last! < 0 {\n                    stk.append(x)\n                }\n            }\n        }\n        return stk\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def asteroid_collision(asteroids) do\n    asteroids\n    |> Enum.reduce([], &add/2)\n    |> Enum.reverse()\n  end\n\n  defp add(x, stk) when x > 0, do: [x | stk]\n  defp add(x, [top | rest]) when top > 0 and top < -x, do: add(x, rest)\n  defp add(x, [top | rest]) when top == -x, do: rest\n  defp add(_x, [top | _] = stk) when top > 0, do: stk\n  defp add(x, stk), do: [x | stk]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([asteroid_collision/1]).\n\nasteroid_collision(Asteroids) ->\n    lists:reverse(lists:foldl(fun add/2, [], Asteroids)).\n\nadd(X, Stk) when X > 0 ->\n    [X | Stk];\nadd(X, [Top | Rest]) when Top > 0, Top < -X ->\n    add(X, Rest);\nadd(X, [Top | Rest]) when Top =:= -X ->\n    Rest;\nadd(_X, [Top | _] = Stk) when Top > 0 ->\n    Stk;\nadd(X, Stk) ->\n    [X | Stk].\n"
   }
  },
  "tags": [

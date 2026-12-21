@@ -80,6 +80,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun decryptMessage(s: String): String {\n        val ans = mutableListOf<String>()\n        for (w in s.split(\" \")) {\n            val i = w.indexOf('#')\n            val x = w.substring(i + 1).toLong() % 26\n            val sb = StringBuilder()\n            for (j in 0 until i) {\n                val c = ('a' + ((w[j] - 'a' - x + 26) % 26).toInt())\n                sb.append(c)\n            }\n            ans.add(sb.toString())\n        }\n        return ans.joinToString(\" \")\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def decrypt_message(s) do\n    s |> String.split(\" \") |> Enum.map(&decrypt_token/1) |> Enum.join(\" \")\n  end\n\n  defp decrypt_token(token) do\n    [letters, key] = String.split(token, \"#\", parts: 2)\n    shift = rem(String.to_integer(key), 26)\n\n    letters\n    |> String.to_charlist()\n    |> Enum.map(fn c -> ?a + rem(c - ?a - shift + 26, 26) end)\n    |> List.to_string()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([decrypt_message/1]).\n\ndecrypt_message(S) ->\n    lists:flatten(lists:join($\\s, [decrypt_token(T) || T <- split_spaces(S)])).\n\nsplit_spaces(S) -> split_spaces(S, [], []).\n\nsplit_spaces([], [], Acc) -> lists:reverse(Acc);\nsplit_spaces([], Cur, Acc) -> lists:reverse([lists:reverse(Cur) | Acc]);\nsplit_spaces([$\\s | Rest], Cur, Acc) -> split_spaces(Rest, [], [lists:reverse(Cur) | Acc]);\nsplit_spaces([C | Rest], Cur, Acc) -> split_spaces(Rest, [C | Cur], Acc).\n\ndecrypt_token(Token) ->\n    {Letters, [$# | KeyChars]} = lists:splitwith(fun(C) -> C =/= $# end, Token),\n    Shift = list_to_integer(KeyChars),\n    [shift_char(C, Shift) || C <- Letters].\n\nshift_char(C, Shift) -> $a + ((C - $a - Shift) rem 26 + 26) rem 26.\n"
   }
  },
  "tags": [],

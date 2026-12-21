@@ -1473,6 +1473,12 @@
   },
   "kotlin": {
    "solution": "\nclass Solution {\n    fun countTriples(n: Int): Int {\n        var ans = 0\n        for (a in 1 until n) {\n            for (b in 1 until n) {\n                val x = a * a + b * b\n                val c = kotlin.math.sqrt(x.toDouble()).toInt()\n                if (c <= n && c * c == x) {\n                    ans++\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_triples(n) when n < 2, do: 0\n\n  def count_triples(n) do\n    squares = for c <- 1..n, into: MapSet.new(), do: c * c\n\n    Enum.reduce(1..(n - 1), 0, fn a, acc ->\n      Enum.reduce(1..(n - 1), acc, fn b, acc2 ->\n        if MapSet.member?(squares, a * a + b * b), do: acc2 + 1, else: acc2\n      end)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_triples/1]).\n\ncount_triples(N) ->\n    Squares = maps:from_list([{C * C, true} || C <- lists:seq(1, N)]),\n    lists:foldl(\n        fun(A, Acc) ->\n            lists:foldl(\n                fun(B, Acc2) ->\n                    case maps:is_key(A * A + B * B, Squares) of\n                        true -> Acc2 + 1;\n                        false -> Acc2\n                    end\n                end,\n                Acc,\n                lists:seq(1, N - 1))\n        end,\n        0,\n        lists:seq(1, N - 1)).\n"
   }
  },
  "tags": [

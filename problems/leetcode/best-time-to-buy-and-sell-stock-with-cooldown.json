@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var prices: [Int] = []\n    private var f: [[Int?]] = []\n\n    func maxProfit(prices: [Int]) -> Int {\n        self.prices = prices\n        f = Array(repeating: Array(repeating: nil, count: 2), count: prices.count)\n        return dfs(0, 0)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Int {\n        if i >= prices.count {\n            return 0\n        }\n        if let cached = f[i][j] {\n            return cached\n        }\n        var ans = dfs(i + 1, j)\n        if j > 0 {\n            ans = max(ans, prices[i] + dfs(i + 2, 0))\n        } else {\n            ans = max(ans, -prices[i] + dfs(i + 1, 1))\n        }\n        f[i][j] = ans\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @neg -1_000_000_000\n\n  def max_profit(prices) do\n    {_hold, sold, rest} =\n      Enum.reduce(prices, {@neg, @neg, 0}, fn price, {hold, sold, rest} ->\n        {max(hold, rest - price), hold + price, max(rest, sold)}\n      end)\n\n    max(sold, rest)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_profit/1]).\n\n-define(NEG, -1000000000).\n\nmax_profit(Prices) ->\n    {_Hold, Sold, Rest} =\n        lists:foldl(\n            fun(Price, {Hold, Sold, Rest}) ->\n                {max(Hold, Rest - Price), Hold + Price, max(Rest, Sold)}\n            end,\n            {?NEG, ?NEG, 0},\n            Prices\n        ),\n    max(Sold, Rest).\n"
   }
  },
  "tags": [

@@ -1668,6 +1668,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numGoodSubarrays(nums: List<Int>, k: Int): Int {\n        val cnt = HashMap<Int, Int>()\n        cnt[0] = 1\n        var ans = 0\n        var s = 0\n        for (x in nums) {\n            s = (s + x) % k\n            ans += cnt.getOrElse(s) { 0 }\n            cnt[s] = cnt.getOrElse(s) { 0 } + 1\n        }\n        val n = nums.size\n        var i = 0\n        while (i < n) {\n            var j = i + 1\n            while (j < n && nums[j] == nums[i]) {\n                j++\n            }\n            val m = j - i\n            for (h in 1..m) {\n                if (nums[i].toLong() * h % k == 0L) {\n                    ans -= m - h\n                }\n            }\n            i = j\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_good_subarrays(nums, k) do\n    {ans, _s, _cnt} =\n      Enum.reduce(nums, {0, 0, %{0 => 1}}, fn x, {ans, s, cnt} ->\n        s2 = rem(s + x, k)\n        c = Map.get(cnt, s2, 0)\n        {ans + c, s2, Map.put(cnt, s2, c + 1)}\n      end)\n\n    ans - duplicates(nums, k)\n  end\n\n  defp duplicates([], _k), do: 0\n\n  defp duplicates([h | t], k) do\n    {m, rest} = run(t, h, 1)\n    dup_run(m, h, k, 1) + duplicates(rest, k)\n  end\n\n  defp run([h | t], h, m), do: run(t, h, m + 1)\n  defp run(rest, _h, m), do: {m, rest}\n\n  defp dup_run(m, _v, _k, h) when h > m, do: 0\n\n  defp dup_run(m, v, k, h) do\n    extra = if rem(h * v, k) == 0, do: m - h, else: 0\n    extra + dup_run(m, v, k, h + 1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_good_subarrays/2]).\n\nnum_good_subarrays(Nums, K) ->\n    {Ans, _S, _Cnt} =\n        lists:foldl(\n            fun(X, {A, S, C}) ->\n                S2 = (S + X) rem K,\n                N = maps:get(S2, C, 0),\n                {A + N, S2, maps:put(S2, N + 1, C)}\n            end,\n            {0, 0, #{0 => 1}},\n            Nums\n        ),\n    Ans - duplicates(Nums, K).\n\nduplicates([], _K) ->\n    0;\nduplicates([H | T], K) ->\n    {M, Rest} = run(T, H, 1),\n    dup_run(M, H, K, 1) + duplicates(Rest, K).\n\nrun([H | T], H, M) ->\n    run(T, H, M + 1);\nrun(Rest, _H, M) ->\n    {M, Rest}.\n\ndup_run(M, _V, _K, H) when H > M ->\n    0;\ndup_run(M, V, K, H) ->\n    Extra = case (H * V) rem K of\n        0 -> M - H;\n        _ -> 0\n    end,\n    Extra + dup_run(M, V, K, H + 1).\n"
   }
  },
  "tags": [

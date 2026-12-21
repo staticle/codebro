@@ -1479,6 +1479,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countSquares(matrix: [[Int]]) -> Int {\n        let m = matrix.count\n        let n = matrix[0].count\n        var f = Array(repeating: Array(repeating: 0, count: n), count: m)\n        var ans = 0\n        for i in 0..<m {\n            for j in 0..<n {\n                if matrix[i][j] == 0 {\n                    continue\n                }\n                if i == 0 || j == 0 {\n                    f[i][j] = 1\n                } else {\n                    f[i][j] = Swift.min(f[i - 1][j - 1], Swift.min(f[i - 1][j], f[i][j - 1])) + 1\n                }\n                ans += f[i][j]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_squares(matrix) do\n    {ans, _prev} =\n      Enum.reduce(matrix, {0, {}}, fn row, {ans, prev} ->\n        {row_sum, curr_rev} =\n          row\n          |> Enum.with_index()\n          |> Enum.reduce({0, []}, fn {v, j}, {sum, curr_rev} ->\n            left =\n              case curr_rev do\n                [l | _] -> l\n                [] -> 0\n              end\n\n            val =\n              cond do\n                v == 0 -> 0\n                j == 0 -> 1\n                tuple_size(prev) == 0 -> 1\n                true -> min(min(elem(prev, j), elem(prev, j - 1)), left) + 1\n              end\n\n            {sum + val, [val | curr_rev]}\n          end)\n\n        {ans + row_sum, curr_rev |> Enum.reverse() |> List.to_tuple()}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_squares/1]).\n\ncount_squares(Matrix) ->\n    {Ans, _} =\n        lists:foldl(\n            fun(Row, {A, Prev}) ->\n                {RowSum, CurrRev} = row(Row, Prev, 0, 0, []),\n                {A + RowSum, list_to_tuple(lists:reverse(CurrRev))}\n            end,\n            {0, {}},\n            Matrix),\n    Ans.\n\nrow([], _Prev, _J, Sum, Curr) ->\n    {Sum, Curr};\nrow([V | Rest], Prev, J, Sum, Curr) ->\n    Left =\n        case Curr of\n            [L | _] -> L;\n            [] -> 0\n        end,\n    Val =\n        if\n            V =:= 0 -> 0;\n            J =:= 0 -> 1;\n            tuple_size(Prev) =:= 0 -> 1;\n            true -> dp(Prev, J, Left)\n        end,\n    row(Rest, Prev, J + 1, Sum + Val, [Val | Curr]).\n\ndp(Prev, J, Left) ->\n    min(min(element(J + 1, Prev), element(J, Prev)), Left) + 1.\n"
   }
  },
  "tags": [

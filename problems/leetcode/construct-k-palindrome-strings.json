@@ -1682,6 +1682,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canConstruct(s: String, k: Int) -> Bool {\n        let n = s.count\n        if n < k {\n            return false\n        }\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in s {\n            cnt[Int(c.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        var x = 0\n        for v in cnt {\n            x += v & 1\n        }\n        return x <= k\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_construct(s, k) do\n    chars = String.to_charlist(s)\n\n    odd =\n      Enum.reduce(chars, MapSet.new(), fn c, acc ->\n        if MapSet.member?(acc, c), do: MapSet.delete(acc, c), else: MapSet.put(acc, c)\n      end)\n\n    length(chars) >= k and MapSet.size(odd) <= k\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_construct/2]).\n\ncan_construct(S, K) ->\n    Odd = lists:foldl(\n        fun(C, Acc) ->\n            case maps:is_key(C, Acc) of\n                true -> maps:remove(C, Acc);\n                false -> maps:put(C, true, Acc)\n            end\n        end,\n        #{},\n        S\n    ),\n    length(S) >= K andalso maps:size(Odd) =< K.\n"
   }
  },
  "tags": [

@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func beautifulSubstrings(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        let vs = Set(\"aeiou\")\n        var ans = 0\n        for i in 0..<n {\n            var vowels = 0\n            for j in i..<n {\n                if vs.contains(chars[j]) {\n                    vowels += 1\n                }\n                let consonants = j - i + 1 - vowels\n                if vowels == consonants && vowels * consonants % k == 0 {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def beautiful_substrings(s, k) do\n    t = s |> String.to_charlist() |> List.to_tuple()\n    n = tuple_size(t)\n\n    Enum.reduce(0..(n - 1), 0, fn i, acc ->\n      {_, best} =\n        Enum.reduce(i..(n - 1), {0, acc}, fn j, {vowels, count} ->\n          vowels = if vowel?(elem(t, j)), do: vowels + 1, else: vowels\n          consonants = j - i + 1 - vowels\n          count = if vowels == consonants and rem(vowels * consonants, k) == 0, do: count + 1, else: count\n          {vowels, count}\n        end)\n\n      best\n    end)\n  end\n\n  defp vowel?(c), do: c in ~c\"aeiou\"\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([beautiful_substrings/2]).\n\nbeautiful_substrings(S, K) ->\n    count_starts(S, K, 0).\n\ncount_starts([], _K, Acc) ->\n    Acc;\ncount_starts(S, K, Acc) ->\n    count_starts(tl(S), K, scan(S, K, 0, 0, Acc)).\n\nscan([], _K, _Vowels, _Len, Acc) ->\n    Acc;\nscan([C | Rest], K, Vowels, Len, Acc) ->\n    Vowels1 = Vowels + vowel(C),\n    Len1 = Len + 1,\n    Consonants = Len1 - Vowels1,\n    Acc1 =\n        case Vowels1 =:= Consonants andalso (Vowels1 * Consonants) rem K =:= 0 of\n            true -> Acc + 1;\n            false -> Acc\n        end,\n    scan(Rest, K, Vowels1, Len1, Acc1).\n\nvowel($a) -> 1;\nvowel($e) -> 1;\nvowel($i) -> 1;\nvowel($o) -> 1;\nvowel($u) -> 1;\nvowel(_) -> 0.\n"
   }
  },
  "tags": [

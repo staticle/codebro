@@ -1879,6 +1879,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canConvertString(s: String, t: String, k: Int) -> Bool {\n        let sArr = Array(s)\n        let tArr = Array(t)\n        if sArr.count != tArr.count {\n            return false\n        }\n        var cnt = [Int](repeating: 0, count: 26)\n        for i in 0..<sArr.count {\n            let x = ((Int(tArr[i].asciiValue!) - Int(sArr[i].asciiValue!)) + 26) % 26\n            cnt[x] += 1\n        }\n        for i in 1..<26 {\n            if i + 26 * (cnt[i] - 1) > k {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_convert_string(s, t, k) do\n    if byte_size(s) != byte_size(t) do\n      false\n    else\n      cnt =\n        s\n        |> :binary.bin_to_list()\n        |> Enum.zip(:binary.bin_to_list(t))\n        |> Enum.reduce(%{}, fn {a, b}, acc ->\n          x = rem(b - a + 26, 26)\n          Map.update(acc, x, 1, &(&1 + 1))\n        end)\n\n      Enum.all?(1..25, fn i -> i + 26 * (Map.get(cnt, i, 0) - 1) <= k end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_convert_string/3]).\n\ncan_convert_string(S, T, K) ->\n    case length(S) =:= length(T) of\n        false ->\n            false;\n        true ->\n            Cnt = count(lists:zip(S, T), #{}),\n            check(lists:seq(1, 25), Cnt, K)\n    end.\n\ncount([], Cnt) ->\n    Cnt;\ncount([{A, B} | Rest], Cnt) ->\n    X = ((B - A) + 26) rem 26,\n    count(Rest, maps:update_with(X, fun(C) -> C + 1 end, 1, Cnt)).\n\ncheck([], _Cnt, _K) ->\n    true;\ncheck([I | Rest], Cnt, K) ->\n    case I + 26 * (maps:get(I, Cnt, 0) - 1) > K of\n        true -> false;\n        false -> check(Rest, Cnt, K)\n    end.\n"
   }
  },
  "tags": [

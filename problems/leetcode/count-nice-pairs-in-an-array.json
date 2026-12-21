@@ -1475,6 +1475,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countNicePairs(nums: [Int]) -> Int {\n        func rev(_ x: Int) -> Int {\n            var x = x\n            var y = 0\n            while x > 0 {\n                y = y * 10 + x % 10\n                x /= 10\n            }\n            return y\n        }\n\n        var cnt = [Int: Int]()\n        for x in nums {\n            let diff = x - rev(x)\n            cnt[diff, default: 0] += 1\n        }\n\n        let mod = 1_000_000_007\n        var ans = 0\n        for v in cnt.values {\n            ans = (ans + v * (v - 1) / 2) % mod\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_nice_pairs(nums) do\n    nums\n    |> Enum.reduce(%{}, fn x, acc ->\n      key = x - rev(x, 0)\n      Map.update(acc, key, 1, &(&1 + 1))\n    end)\n    |> Map.values()\n    |> Enum.reduce(0, fn v, acc -> rem(acc + div(v * (v - 1), 2), @mod) end)\n  end\n\n  defp rev(0, y), do: y\n  defp rev(x, y), do: rev(div(x, 10), y * 10 + rem(x, 10))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_nice_pairs/1]).\n\ncount_nice_pairs(Nums) ->\n    Counts =\n        lists:foldl(\n            fun(X, Acc) ->\n                Key = X - rev(X, 0),\n                maps:update_with(Key, fun(V) -> V + 1 end, 1, Acc)\n            end,\n            #{},\n            Nums\n        ),\n    Mod = 1000000007,\n    lists:foldl(\n        fun(V, Acc) -> (Acc + (V * (V - 1)) div 2) rem Mod end,\n        0,\n        maps:values(Counts)\n    ).\n\nrev(0, Y) ->\n    Y;\nrev(X, Y) ->\n    rev(X div 10, Y * 10 + X rem 10).\n"
   }
  },
  "tags": [

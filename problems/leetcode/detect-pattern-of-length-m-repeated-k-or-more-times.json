@@ -1882,6 +1882,12 @@
   },
   "typescript": {
    "solution": "function containsPattern(arr: number[], m: number, k: number): boolean {\n    if (arr.length < m * k) {\n        return false;\n    }\n    const target = (k - 1) * m;\n    let cnt = 0;\n    for (let i = m; i < arr.length; ++i) {\n        if (arr[i] === arr[i - m]) {\n            if (++cnt === target) {\n                return true;\n            }\n        } else {\n            cnt = 0;\n        }\n    }\n    return false;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def contains_pattern(arr, m, k) do\n    if length(arr) < m * k do\n      false\n    else\n      {_, best} =\n        arr\n        |> Enum.zip(Enum.drop(arr, m))\n        |> Enum.reduce({0, 0}, fn {a, b}, {run, best} ->\n          run = if a == b, do: run + 1, else: 0\n          {run, max(run, best)}\n        end)\n\n      best >= (k - 1) * m\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([contains_pattern/3]).\n\ncontains_pattern(Arr, M, K) ->\n    case length(Arr) < M * K of\n        true ->\n            false;\n        false ->\n            Pairs = lists:zip(Arr, lists:nthtail(M, Arr)),\n            {_, Best} = lists:foldl(\n                fun({A, B}, {Run, Best}) ->\n                    Run1 = case A =:= B of true -> Run + 1; false -> 0 end,\n                    {Run1, max(Run1, Best)}\n                end,\n                {0, 0},\n                Pairs\n            ),\n            Best >= (K - 1) * M\n    end.\n"
   }
  },
  "tags": [

@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numTeams(rating: [Int]) -> Int {\n        let n = rating.count\n        var ans = 0\n        for i in 0..<n {\n            var l = 0, r = 0\n            for j in 0..<i {\n                if rating[j] < rating[i] {\n                    l += 1\n                }\n            }\n            for j in (i + 1)..<n {\n                if rating[j] > rating[i] {\n                    r += 1\n                }\n            }\n            ans += l * r\n            ans += (i - l) * (n - i - 1 - r)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_teams(rating), do: count(rating, [])\n\n  defp count([], _prefix), do: 0\n\n  defp count([b | rest], prefix) do\n    less = Enum.count(prefix, &(&1 < b))\n    greater = Enum.count(rest, &(&1 > b))\n    nl = length(prefix)\n    nr = length(rest)\n    less * greater + (nl - less) * (nr - greater) + count(rest, [b | prefix])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_teams/1]).\n\nnum_teams(Rating) ->\n    count(Rating, []).\n\ncount([], _Prefix) ->\n    0;\ncount([B | Rest], Prefix) ->\n    Less = length([X || X <- Prefix, X < B]),\n    Nl = length(Prefix),\n    Nr = length(Rest),\n    Greater = length([X || X <- Rest, X > B]),\n    Less * Greater + (Nl - Less) * (Nr - Greater) + count(Rest, [B | Prefix]).\n"
   }
  },
  "tags": [

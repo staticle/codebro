@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countDominantElements(nums: [Int]) -> Int {\n        var ans = 0\n        for i in 0..<nums.count {\n            var s = 0\n            var cnt = 0\n            if i > 0 {\n                s += nums[i - 1]\n                cnt += 1\n            }\n            if i < nums.count - 1 {\n                s += nums[i + 1]\n                cnt += 1\n            }\n            if cnt == 0 || nums[i] * cnt >= s {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_dominant_elements(nums) do\n    arr = List.to_tuple(nums)\n    n = tuple_size(arr)\n\n    Enum.count(0..(n - 1), fn i ->\n      left = if i > 0, do: elem(arr, i - 1), else: nil\n      right = if i < n - 1, do: elem(arr, i + 1), else: nil\n      dominant?(elem(arr, i), left, right)\n    end)\n  end\n\n  defp dominant?(_x, nil, nil), do: true\n  defp dominant?(x, l, nil), do: x >= l\n  defp dominant?(x, nil, r), do: x >= r\n  defp dominant?(x, l, r), do: 2 * x >= l + r\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_dominant_elements/1]).\n\ncount_dominant_elements(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Acc) ->\n            case dominant(T, I, N) of\n                true -> Acc + 1;\n                false -> Acc\n            end\n        end,\n        0,\n        lists:seq(0, N - 1)\n    ).\n\ndominant(T, I, N) ->\n    X = element(I + 1, T),\n    Left = case I > 0 of\n        true -> element(I, T);\n        false -> none\n    end,\n    Right = case I < N - 1 of\n        true -> element(I + 2, T);\n        false -> none\n    end,\n    case {Left, Right} of\n        {none, none} -> true;\n        {L, none} -> X >= L;\n        {none, R} -> X >= R;\n        {L, R} -> 2 * X >= L + R\n    end.\n"
   }
  },
  "tags": [],

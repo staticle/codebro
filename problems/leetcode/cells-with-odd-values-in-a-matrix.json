@@ -101,6 +101,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun oddCells(m: Int, n: Int, indices: List<List<Int>>): Int {\n        val g = Array(m) { IntArray(n) }\n        for (e in indices) {\n            val r = e[0]\n            val c = e[1]\n            for (i in 0 until m) {\n                g[i][c]++\n            }\n            for (j in 0 until n) {\n                g[r][j]++\n            }\n        }\n        var ans = 0\n        for (row in g) {\n            for (v in row) {\n                ans += v % 2\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def odd_cells(m, n, indices) do\n    if m == 0 or n == 0 do\n      0\n    else\n      {rows, cols} =\n        Enum.reduce(indices, {%{}, %{}}, fn [r, c], {rs, cs} ->\n          {Map.update(rs, r, 1, &(&1 + 1)), Map.update(cs, c, 1, &(&1 + 1))}\n        end)\n\n      odd_rows = Enum.count(Map.values(rows), &(rem(&1, 2) == 1))\n      odd_cols = Enum.count(Map.values(cols), &(rem(&1, 2) == 1))\n      odd_rows * (n - odd_cols) + (m - odd_rows) * odd_cols\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([odd_cells/3]).\n\nodd_cells(M, N, Indices) when M =:= 0; N =:= 0 ->\n    0;\nodd_cells(M, N, Indices) ->\n    {Rows, Cols} =\n        lists:foldl(\n            fun([R, C], {Rs, Cs}) ->\n                {maps:update_with(R, fun(V) -> V + 1 end, 1, Rs),\n                    maps:update_with(C, fun(V) -> V + 1 end, 1, Cs)}\n            end,\n            {#{}, #{}},\n            Indices\n        ),\n    OddRows = length([V || V <- maps:values(Rows), V rem 2 =:= 1]),\n    OddCols = length([V || V <- maps:values(Cols), V rem 2 =:= 1]),\n    OddRows * (N - OddCols) + (M - OddRows) * OddCols.\n"
   }
  },
  "tags": [

@@ -1671,6 +1671,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func queryString(s: String, n: Int) -> Bool {\n        if n > 1000 {\n            return false\n        }\n        for i in stride(from: n, through: n / 2 + 1, by: -1) {\n            var num = i\n            var bits = \"\"\n            while num > 0 {\n                bits = String(num % 2, radix: 10) + bits\n                num /= 2\n            }\n            if !s.contains(bits) {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def query_string(s, n) do\n    l = bit_length(n)\n\n    subs =\n      Enum.reduce([l - 1, l], %{}, fn len, acc ->\n        put_windows(s, len, byte_size(s), acc)\n      end)\n\n    (div(n, 2) + 1)..n\n    |> Enum.all?(fn i -> Map.has_key?(subs, Integer.to_string(i, 2)) end)\n  end\n\n  defp bit_length(n), do: n |> Integer.to_string(2) |> byte_size()\n\n  defp put_windows(_s, len, size, acc) when len <= 0 or len > size, do: acc\n\n  defp put_windows(s, len, size, acc) do\n    Enum.reduce(0..(size - len), acc, fn i, acc ->\n      Map.put(acc, binary_part(s, i, len), true)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([query_string/2]).\n\nquery_string(S, N) ->\n    L = length(integer_to_list(N, 2)),\n    Size = length(S),\n    Subs = lists:foldl(fun(Len, Acc) -> put_windows(S, Len, Size, Acc) end, #{}, [L - 1, L]),\n    check(div(N, 2) + 1, N, Subs).\n\ncheck(I, N, _Subs) when I > N ->\n    true;\ncheck(I, N, Subs) ->\n    case maps:is_key(integer_to_list(I, 2), Subs) of\n        true -> check(I + 1, N, Subs);\n        false -> false\n    end.\n\nput_windows(_S, Len, Size, Acc) when Len =< 0; Len > Size ->\n    Acc;\nput_windows(S, Len, Size, Acc) ->\n    lists:foldl(\n        fun(I, A) -> maps:put(lists:sublist(S, I + 1, Len), true, A) end,\n        Acc,\n        lists:seq(0, Size - Len)\n    ).\n"
   }
  },
  "tags": [

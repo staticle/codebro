@@ -107,6 +107,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func addStrings(num1: String, num2: String) -> String {\n        let a = Array(num1)\n        let b = Array(num2)\n        var i = a.count - 1\n        var j = b.count - 1\n        var ans = [Character]()\n        var c = 0\n        while i >= 0 || j >= 0 || c > 0 {\n            let x = i >= 0 ? Int(a[i].asciiValue! - Character(\"0\").asciiValue!) : 0\n            let y = j >= 0 ? Int(b[j].asciiValue! - Character(\"0\").asciiValue!) : 0\n            c += x + y\n            ans.append(Character(String(c % 10)))\n            c /= 10\n            i -= 1\n            j -= 1\n        }\n        return String(ans.reversed())\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def add_strings(num1, num2) do\n    do_add(String.reverse(num1), String.reverse(num2), 0, [])\n  end\n\n  defp do_add(\"\", \"\", carry, acc) do\n    digits = Enum.join(acc)\n\n    if carry == 0, do: digits, else: Integer.to_string(carry) <> digits\n  end\n\n  defp do_add(<<a, rest1::binary>>, <<b, rest2::binary>>, carry, acc) do\n    total = a - ?0 + (b - ?0) + carry\n    do_add(rest1, rest2, div(total, 10), [Integer.to_string(rem(total, 10)) | acc])\n  end\n\n  defp do_add(<<a, rest1::binary>>, \"\", carry, acc) do\n    total = a - ?0 + carry\n    do_add(rest1, \"\", div(total, 10), [Integer.to_string(rem(total, 10)) | acc])\n  end\n\n  defp do_add(\"\", <<b, rest2::binary>>, carry, acc) do\n    total = b - ?0 + carry\n    do_add(\"\", rest2, div(total, 10), [Integer.to_string(rem(total, 10)) | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add_strings/2]).\n\nadd_strings(Num1, Num2) ->\n    do_add(lists:reverse(Num1), lists:reverse(Num2), 0, []).\n\ndo_add([], [], Carry, Acc) ->\n    case Carry of\n        0 -> Acc;\n        _ -> [Carry + $0 | Acc]\n    end;\ndo_add([A | Rest1], [B | Rest2], Carry, Acc) ->\n    Total = (A - $0) + (B - $0) + Carry,\n    do_add(Rest1, Rest2, Total div 10, [Total rem 10 + $0 | Acc]);\ndo_add([A | Rest1], [], Carry, Acc) ->\n    Total = (A - $0) + Carry,\n    do_add(Rest1, [], Total div 10, [Total rem 10 + $0 | Acc]);\ndo_add([], [B | Rest2], Carry, Acc) ->\n    Total = (B - $0) + Carry,\n    do_add([], Rest2, Total div 10, [Total rem 10 + $0 | Acc]).\n"
   }
  },
  "tags": [

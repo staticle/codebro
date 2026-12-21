@@ -1105,6 +1105,12 @@
   },
   "javascript": {
    "solution": "function checkValid(matrix) {\n    const n = matrix.length;\n    const vis = Array(n + 1).fill(false);\n    for (const row of matrix) {\n        vis.fill(false);\n        for (const x of row) {\n            if (vis[x]) {\n                return false;\n            }\n            vis[x] = true;\n        }\n    }\n    for (let j = 0; j < n; ++j) {\n        vis.fill(false);\n        for (let i = 0; i < n; ++i) {\n            if (vis[matrix[i][j]]) {\n                return false;\n            }\n            vis[matrix[i][j]] = true;\n        }\n    }\n    return true;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_valid(matrix) do\n    n = length(matrix)\n    expected = Enum.to_list(1..n)\n    rows = Enum.all?(matrix, fn row -> Enum.sort(row) == expected end)\n    rows and Enum.all?(transpose(matrix), fn col -> Enum.sort(col) == expected end)\n  end\n\n  defp transpose([]), do: []\n\n  defp transpose(rows) do\n    rows |> Enum.zip() |> Enum.map(&Tuple.to_list/1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_valid/1]).\n\ncheck_valid(Matrix) ->\n    N = length(Matrix),\n    Expected = lists:seq(1, N),\n    rows_ok(Matrix, Expected) andalso cols_ok(transpose(Matrix), Expected).\n\nrows_ok([], _Expected) ->\n    true;\nrows_ok([Row | Rest], Expected) ->\n    lists:sort(Row) =:= Expected andalso rows_ok(Rest, Expected).\n\ncols_ok([], _Expected) ->\n    true;\ncols_ok([Col | Rest], Expected) ->\n    lists:sort(Col) =:= Expected andalso cols_ok(Rest, Expected).\n\ntranspose([]) ->\n    [];\ntranspose([First | _] = Rows) ->\n    transpose(Rows, length(First)).\n\ntranspose(_Rows, 0) ->\n    [];\ntranspose(Rows, K) ->\n    [[hd(R) || R <- Rows] | transpose([tl(R) || R <- Rows], K - 1)].\n"
   }
  },
  "tags": [

@@ -1873,6 +1873,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun tripletCount(a: List<Int>, b: List<Int>, c: List<Int>): Int {\n        val cnt1 = IntArray(2)\n        val cnt2 = IntArray(2)\n        val cnt3 = IntArray(2)\n        for (x in a) {\n            cnt1[(x).countOneBits() and 1]++\n        }\n        for (x in b) {\n            cnt2[(x).countOneBits() and 1]++\n        }\n        for (x in c) {\n            cnt3[(x).countOneBits() and 1]++\n        }\n        var ans = 0\n        for (i in 0..1) {\n            for (j in 0..1) {\n                for (k in 0..1) {\n                    if ((i + j + k) % 2 == 0) {\n                        ans += cnt1[i] * cnt2[j] * cnt3[k]\n                    }\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def triplet_count(a, b, c) do\n    {e1, o1} = counts(a)\n    {e2, o2} = counts(b)\n    {e3, o3} = counts(c)\n    e1 * e2 * e3 + e1 * o2 * o3 + o1 * e2 * o3 + o1 * o2 * e3\n  end\n\n  defp counts(list) do\n    Enum.reduce(list, {0, 0}, fn x, {e, o} ->\n      if parity(x) == 0, do: {e + 1, o}, else: {e, o + 1}\n    end)\n  end\n\n  defp parity(0), do: 0\n  defp parity(x), do: bxor(x &&& 1, parity(x >>> 1))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([triplet_count/3]).\n\ntriplet_count(A, B, C) ->\n    {E1, O1} = counts(A),\n    {E2, O2} = counts(B),\n    {E3, O3} = counts(C),\n    E1 * E2 * E3 + E1 * O2 * O3 + O1 * E2 * O3 + O1 * O2 * E3.\n\ncounts(List) ->\n    lists:foldl(\n        fun(X, {E, O}) ->\n            case parity(X) of\n                0 -> {E + 1, O};\n                _ -> {E, O + 1}\n            end\n        end,\n        {0, 0},\n        List).\n\nparity(0) ->\n    0;\nparity(X) ->\n    (X band 1) bxor parity(X bsr 1).\n"
   }
  },
  "tags": [

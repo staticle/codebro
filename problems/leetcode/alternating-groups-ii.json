@@ -1681,6 +1681,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfAlternatingGroups(colors: [Int], k: Int) -> Int {\n        let n = colors.count\n        var ans = 0\n        var cnt = 0\n        for i in 0..<(n << 1) {\n            if i > 0 && colors[i % n] == colors[(i - 1) % n] {\n                cnt = 1\n            } else {\n                cnt += 1\n            }\n            if i >= n && cnt >= k {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of_alternating_groups(colors, k) do\n    n = length(colors)\n    tiles = List.to_tuple(colors)\n\n    {groups, _streak} =\n      Enum.reduce(0..(2 * n - 1), {0, 0}, fn i, {groups, streak} ->\n        streak =\n          if i > 0 and elem(tiles, rem(i, n)) == elem(tiles, rem(i - 1, n)) do\n            1\n          else\n            streak + 1\n          end\n\n        groups = if i >= n and streak >= k, do: groups + 1, else: groups\n        {groups, streak}\n      end)\n\n    groups\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of_alternating_groups/2]).\n\nnumber_of_alternating_groups(Colors, K) ->\n    N = length(Colors),\n    Tiles = list_to_tuple(Colors),\n    loop(0, 2 * N - 1, Tiles, N, K, 0, 0).\n\nloop(I, Max, _Tiles, _N, _K, Groups, _Streak) when I > Max ->\n    Groups;\nloop(I, Max, Tiles, N, K, Groups, Streak) ->\n    NextStreak =\n        case I > 0 andalso element(rem(I, N) + 1, Tiles) =:= element(rem(I - 1, N) + 1, Tiles) of\n            true -> 1;\n            false -> Streak + 1\n        end,\n    NextGroups =\n        case I >= N andalso NextStreak >= K of\n            true -> Groups + 1;\n            false -> Groups\n        end,\n    loop(I + 1, Max, Tiles, N, K, NextGroups, NextStreak).\n"
   }
  },
  "tags": [

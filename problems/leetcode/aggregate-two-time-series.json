@@ -544,6 +544,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun aggregateTimeSeries(series1: List<List<Int>>, series2: List<List<Int>>): List<List<Int>> {\n        val m = series1.size\n        val n = series2.size\n        var i = 0\n        var j = 0\n        val ans = mutableListOf<List<Int>>()\n\n        while (i < m && j < n) {\n            val t1 = series1[i][0]\n            val v1 = series1[i][1]\n            val t2 = series2[j][0]\n            val v2 = series2[j][1]\n\n            if (t1 == t2) {\n                ans.add(listOf(t1, v1 + v2))\n                i++\n                j++\n            } else if (t1 < t2) {\n                ans.add(listOf(t1, v1 + v2))\n                i++\n            } else {\n                ans.add(listOf(t2, v1 + v2))\n                j++\n            }\n        }\n\n        while (i < m) {\n            ans.add(listOf(series1[i][0], series1[i][1]))\n            i++\n        }\n\n        while (j < n) {\n            ans.add(listOf(series2[j][0], series2[j][1]))\n            j++\n        }\n\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def aggregate_time_series(series1, series2) do\n    do_aggregate(series1, series2, [])\n  end\n\n  defp do_aggregate([], [], acc), do: Enum.reverse(acc)\n\n  defp do_aggregate([], series2, acc), do: Enum.reverse(acc, series2)\n\n  defp do_aggregate(series1, [], acc), do: Enum.reverse(acc, series1)\n\n  defp do_aggregate([[t1, v1] | rest1] = series1, [[t2, v2] | rest2] = series2, acc) do\n    cond do\n      t1 == t2 -> do_aggregate(rest1, rest2, [[t1, v1 + v2] | acc])\n      t1 < t2 -> do_aggregate(rest1, series2, [[t1, v1 + v2] | acc])\n      true -> do_aggregate(series1, rest2, [[t2, v1 + v2] | acc])\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([aggregate_time_series/2]).\n\naggregate_time_series(Series1, Series2) ->\n    do_aggregate(Series1, Series2, []).\n\ndo_aggregate([], [], Acc) ->\n    lists:reverse(Acc);\ndo_aggregate([], Series2, Acc) ->\n    lists:reverse(Acc) ++ Series2;\ndo_aggregate(Series1, [], Acc) ->\n    lists:reverse(Acc) ++ Series1;\ndo_aggregate([[T1, V1] | Rest1] = Series1, [[T2, V2] | Rest2] = Series2, Acc) ->\n    if\n        T1 =:= T2 -> do_aggregate(Rest1, Rest2, [[T1, V1 + V2] | Acc]);\n        T1 < T2 -> do_aggregate(Rest1, Series2, [[T1, V1 + V2] | Acc]);\n        true -> do_aggregate(Series1, Rest2, [[T2, V1 + V2] | Acc])\n    end.\n"
   }
  },
  "tags": [

@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkArray(nums: [Int], k: Int) -> Bool {\n        let n = nums.count\n        var nums = nums\n        var d = [Int](repeating: 0, count: n + 1)\n        var s = 0\n        for i in 0..<n {\n            s += d[i]\n            nums[i] += s\n            if nums[i] == 0 {\n                continue\n            }\n            if nums[i] < 0 || i + k > n {\n                return false\n            }\n            s -= nums[i]\n            d[i + k] += nums[i]\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_array(nums, k) do\n    n = length(nums)\n    walk(nums, 0, 0, List.to_tuple(List.duplicate(0, n + 1)), k, n)\n  end\n\n  defp walk([], _i, _s, _d, _k, _n), do: true\n\n  defp walk([x0 | rest], i, s, d, k, n) do\n    s = s + elem(d, i)\n    x = x0 + s\n\n    cond do\n      x == 0 ->\n        walk(rest, i + 1, s, d, k, n)\n\n      x < 0 or i + k > n ->\n        false\n\n      true ->\n        d = put_elem(d, i + k, elem(d, i + k) + x)\n        walk(rest, i + 1, s - x, d, k, n)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_array/2]).\n\ncheck_array(Nums, K) ->\n    N = length(Nums),\n    walk(Nums, 0, 0, erlang:make_tuple(N + 1, 0), K, N).\n\nwalk([], _I, _S, _D, _K, _N) ->\n    true;\nwalk([X0 | Rest], I, S0, D, K, N) ->\n    S = S0 + element(I + 1, D),\n    X = X0 + S,\n    if\n        X =:= 0 ->\n            walk(Rest, I + 1, S, D, K, N);\n        X < 0; I + K > N ->\n            false;\n        true ->\n            D1 = setelement(I + K + 1, D, element(I + K + 1, D) + X),\n            walk(Rest, I + 1, S - X, D1, K, N)\n    end.\n"
   }
  },
  "tags": [

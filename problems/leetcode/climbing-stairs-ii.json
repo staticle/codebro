@@ -1648,6 +1648,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func climbStairs(n: Int, costs: [Int]) -> Int {\n        let n = costs.count\n        let inf = Int.max / 2\n        var f = [Int](repeating: inf, count: n + 1)\n        f[0] = 0\n        for i in 1...n {\n            let x = costs[i - 1]\n            for j in max(0, i - 3)..<i {\n                f[i] = min(f[i], f[j] + x + (i - j) * (i - j))\n            }\n        }\n        return f[n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def climb_stairs(_n, costs) do\n    costs\n    |> Enum.reduce([0], fn x, dp ->\n      best =\n        dp\n        |> Enum.with_index(1)\n        |> Enum.reduce(nil, fn {d, k}, acc ->\n          cost = d + x + k * k\n\n          case acc do\n            nil -> cost\n            _ -> min(acc, cost)\n          end\n        end)\n\n      Enum.take([best | dp], 3)\n    end)\n    |> hd()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([climb_stairs/2]).\n\nclimb_stairs(_N, Costs) ->\n    Dp = lists:foldl(fun step/2, [0], Costs),\n    hd(Dp).\n\nstep(X, Dp) ->\n    Best = best(X, Dp, 1, nil),\n    lists:sublist([Best | Dp], 3).\n\nbest(_X, [], _K, Acc) ->\n    Acc;\nbest(X, [D | Rest], K, Acc) ->\n    Cost = D + X + K * K,\n    Next =\n        case Acc of\n            nil -> Cost;\n            _ -> min(Acc, Cost)\n        end,\n    best(X, Rest, K + 1, Next).\n"
   }
  },
  "tags": [],

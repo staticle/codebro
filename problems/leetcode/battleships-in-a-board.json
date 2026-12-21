@@ -1470,6 +1470,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countBattleships(board: [[String]]) -> Int {\n        let m = board.count, n = board[0].count\n        var ans = 0\n        for i in 0..<m {\n            for j in 0..<n {\n                if board[i][j] == \".\" {\n                    continue\n                }\n                if i > 0 && board[i - 1][j] == \"X\" {\n                    continue\n                }\n                if j > 0 && board[i][j - 1] == \"X\" {\n                    continue\n                }\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_battleships([first | rest]) do\n    count_rows(rest, first, count_cells(first, nil, nil, 0))\n  end\n\n  defp count_rows([], _prev, acc), do: acc\n\n  defp count_rows([row | rest], prev, acc) do\n    count_rows(rest, row, count_cells(row, prev, nil, acc))\n  end\n\n  defp count_cells([], _prev, _left, acc), do: acc\n\n  defp count_cells([cell | rest], prev, left, acc) do\n    up = if prev == nil, do: nil, else: hd(prev)\n    prev = if prev == nil, do: nil, else: tl(prev)\n    hit = cell != \".\" and up != \"X\" and left != \"X\"\n    count_cells(rest, prev, cell, if(hit, do: acc + 1, else: acc))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_battleships/1]).\n\ncount_battleships([First | Rest]) ->\n    count_rows(Rest, First, count_cells(First, [], [], 0)).\n\ncount_rows([], _Prev, Acc) ->\n    Acc;\ncount_rows([Row | Rest], Prev, Acc) ->\n    count_rows(Rest, Row, count_cells(Row, Prev, [], Acc)).\n\ncount_cells([], _Prev, _Left, Acc) ->\n    Acc;\ncount_cells([Cell | Rest], Prev, Left, Acc) ->\n    {Up, PrevRest} = case Prev of\n        [] -> {[], []};\n        [P | Ps] -> {P, Ps}\n    end,\n    Hit = Cell =/= \".\" andalso Up =/= \"X\" andalso Left =/= \"X\",\n    Acc1 = case Hit of\n        true -> Acc + 1;\n        false -> Acc\n    end,\n    count_cells(Rest, PrevRest, Cell, Acc1).\n"
   }
  },
  "tags": [
