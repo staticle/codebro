@@ -554,6 +554,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findChampion(n: Int, edges: List<List<Int>>): Int {\n        val indeg = IntArray(n)\n        for (e in edges) {\n            indeg[e[1]]++\n        }\n        var ans = -1\n        var cnt = 0\n        for (i in 0 until n) {\n            if (indeg[i] == 0) {\n                cnt++\n                ans = i\n            }\n        }\n        if (cnt == 1) return ans else -1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_champion(n, edges) do\n    indeg =\n      Enum.reduce(edges, %{}, fn [_u, v], acc ->\n        Map.update(acc, v, 1, &(&1 + 1))\n      end)\n\n    case for(i <- 0..(n - 1), not Map.has_key?(indeg, i), do: i) do\n      [champion] -> champion\n      _ -> -1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_champion/2]).\n\nfind_champion(N, Edges) ->\n    Indeg = lists:foldl(\n        fun([_U, V], Acc) -> maps:update_with(V, fun(C) -> C + 1 end, 1, Acc) end,\n        #{},\n        Edges\n    ),\n    case [I || I <- lists:seq(0, N - 1), not maps:is_key(I, Indeg)] of\n        [Champion] -> Champion;\n        _ -> -1\n    end.\n"
   }
  },
  "tags": [

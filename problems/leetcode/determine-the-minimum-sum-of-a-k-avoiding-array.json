@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimumSum(n: Int, k: Int) -> Int {\n        var s = 0, i = 1\n        var vis = Set<Int>()\n        for _ in 0..<n {\n            while vis.contains(i) {\n                i += 1\n            }\n            vis.insert(k - i)\n            s += i\n            i += 1\n        }\n        return s\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def minimum_sum(n, k), do: pick(n, k, 1, 0, MapSet.new())\n\n  defp pick(0, _k, _i, sum, _taken), do: sum\n\n  defp pick(n, k, i, sum, taken) do\n    if MapSet.member?(taken, i) do\n      pick(n, k, i + 1, sum, taken)\n    else\n      pick(n - 1, k, i + 1, sum + i, MapSet.put(taken, k - i))\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimum_sum/2]).\n\nminimum_sum(N, K) ->\n    pick(N, K, 1, 0, #{}).\n\npick(0, _K, _I, Sum, _Taken) ->\n    Sum;\npick(N, K, I, Sum, Taken) ->\n    case maps:is_key(I, Taken) of\n        true ->\n            pick(N, K, I + 1, Sum, Taken);\n        false ->\n            pick(N - 1, K, I + 1, Sum + I, Taken#{K - I => true})\n    end.\n"
   }
  },
  "tags": [

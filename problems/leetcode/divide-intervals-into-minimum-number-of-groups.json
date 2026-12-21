@@ -1462,6 +1462,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinGroups(int[][] intervals) {\n        Array.Sort(intervals, (a, b) => a[0].CompareTo(b[0]));\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n        foreach (var e in intervals) {\n            if (pq.Count > 0 && pq.Peek() < e[0]) {\n                pq.Dequeue();\n            }\n            pq.Enqueue(e[1], e[1]);\n        }\n        return pq.Count;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_groups(intervals) do\n    intervals\n    |> Enum.flat_map(fn [l, r] -> [{l, 1}, {r + 1, -1}] end)\n    |> Enum.sort()\n    |> sweep(0, 0)\n  end\n\n  defp sweep([], _cur, best), do: best\n\n  defp sweep([{_pos, d} | rest], cur, best) do\n    cur = cur + d\n    sweep(rest, cur, max(best, cur))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_groups/1]).\n\nmin_groups(Intervals) ->\n    Events = lists:sort(\n        lists:flatmap(fun([L, R]) -> [{L, 1}, {R + 1, -1}] end, Intervals)\n    ),\n    sweep(Events, 0, 0).\n\nsweep([], _Cur, Best) ->\n    Best;\nsweep([{_Pos, D} | Rest], Cur, Best) ->\n    Cur1 = Cur + D,\n    sweep(Rest, Cur1, max(Best, Cur1)).\n"
   }
  },
  "tags": [

@@ -1585,6 +1585,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findNumberIn2DArray(_ matrix: [[Int]], _ target: Int) -> Bool {\n        for row in matrix {\n            if let _ = row.firstIndex(of: target) {\n                return true\n            }\n        }\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_number_in2_d_array([], _target), do: false\n\n  def find_number_in2_d_array([row | _] = matrix, target) do\n    grid = matrix |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n    search(grid, tuple_size(grid), length(row), 0, length(row) - 1, target)\n  end\n\n  defp search(_grid, m, _n, i, _j, _target) when i >= m, do: false\n  defp search(_grid, _m, _n, _i, j, _target) when j < 0, do: false\n\n  defp search(grid, m, n, i, j, target) do\n    v = grid |> elem(i) |> elem(j)\n\n    cond do\n      v == target -> true\n      v > target -> search(grid, m, n, i, j - 1, target)\n      true -> search(grid, m, n, i + 1, j, target)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_number_in2_d_array/2]).\n\nfind_number_in2_d_array([], _Target) ->\n    false;\nfind_number_in2_d_array([Row | _] = Matrix, Target) ->\n    M = length(Matrix),\n    N = length(Row),\n    Grid = list_to_tuple([list_to_tuple(R) || R <- Matrix]),\n    search(Grid, M, N, 1, N, Target).\n\nsearch(_Grid, M, _N, I, _J, _Target) when I > M ->\n    false;\nsearch(_Grid, _M, _N, _I, J, _Target) when J < 1 ->\n    false;\nsearch(Grid, M, N, I, J, Target) ->\n    V = element(J, element(I, Grid)),\n    if\n        V =:= Target -> true;\n        V > Target -> search(Grid, M, N, I, J - 1, Target);\n        true -> search(Grid, M, N, I + 1, J, Target)\n    end.\n"
   }
  },
  "tags": [

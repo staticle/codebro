@@ -926,6 +926,12 @@
   },
   "javascript": {
    "solution": "function earliestFinishTime(landStartTime, landDuration, waterStartTime, waterDuration) {\n    const x = calc(landStartTime, landDuration, waterStartTime, waterDuration);\n    const y = calc(waterStartTime, waterDuration, landStartTime, landDuration);\n    return Math.min(x, y);\n}\nfunction calc(a1, t1, a2, t2) {\n    let minEnd = Number.MAX_SAFE_INTEGER;\n    for (let i = 0; i < a1.length; i++) {\n        minEnd = Math.min(minEnd, a1[i] + t1[i]);\n    }\n    let ans = Number.MAX_SAFE_INTEGER;\n    for (let i = 0; i < a2.length; i++) {\n        ans = Math.min(ans, Math.max(minEnd, a2[i]) + t2[i]);\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def earliest_finish_time(land_start_time, land_duration, water_start_time, water_duration) do\n    min(\n      calc(land_start_time, land_duration, water_start_time, water_duration),\n      calc(water_start_time, water_duration, land_start_time, land_duration)\n    )\n  end\n\n  defp calc(start1, duration1, start2, duration2) do\n    min_end =\n      Enum.zip(start1, duration1)\n      |> Enum.map(fn {start, duration} -> start + duration end)\n      |> Enum.min()\n\n    Enum.zip(start2, duration2)\n    |> Enum.map(fn {start, duration} -> max(start, min_end) + duration end)\n    |> Enum.min()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([earliest_finish_time/4]).\n\nearliest_finish_time(LandStartTime, LandDuration, WaterStartTime, WaterDuration) ->\n    min(\n        calc(LandStartTime, LandDuration, WaterStartTime, WaterDuration),\n        calc(WaterStartTime, WaterDuration, LandStartTime, LandDuration)\n    ).\n\ncalc(Start1, Duration1, Start2, Duration2) ->\n    MinEnd = lists:min([Start + Duration || {Start, Duration} <- zip(Start1, Duration1)]),\n    lists:min([max(Start, MinEnd) + Duration || {Start, Duration} <- zip(Start2, Duration2)]).\n\nzip([Head1 | Tail1], [Head2 | Tail2]) -> [{Head1, Head2} | zip(Tail1, Tail2)];\nzip(_, _) -> [].\n"
   }
  },
  "tags": [

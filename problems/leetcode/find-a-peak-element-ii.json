@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findPeakGrid(_ mat: [[Int]]) -> [Int] {\n        var l = 0, r = mat.count - 1\n        while l < r {\n            let mid = (l + r) >> 1\n            let j = maxPos(mat[mid])\n            if mat[mid][j] > mat[mid + 1][j] {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return [l, maxPos(mat[l])]\n    }\n\n    private func maxPos(_ arr: [Int]) -> Int {\n        var j = 0\n        for i in 1..<arr.count {\n            if arr[j] < arr[i] {\n                j = i\n            }\n        }\n        return j\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_peak_grid(mat) do\n    rows = List.to_tuple(mat)\n    i = search(rows, 0, tuple_size(rows) - 1)\n    [i, max_index(elem(rows, i))]\n  end\n\n  defp search(_rows, l, r) when l >= r, do: l\n\n  defp search(rows, l, r) do\n    mid = div(l + r, 2)\n    row = elem(rows, mid)\n    j = max_index(row)\n\n    if Enum.at(row, j) > Enum.at(elem(rows, mid + 1), j) do\n      search(rows, l, mid)\n    else\n      search(rows, mid + 1, r)\n    end\n  end\n\n  defp max_index(row) do\n    {_best, index} =\n      row\n      |> Enum.with_index()\n      |> Enum.reduce({-1, 0}, fn {value, index}, {best, best_index} ->\n        if value > best, do: {value, index}, else: {best, best_index}\n      end)\n\n    index\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_peak_grid/1]).\n\nfind_peak_grid(Mat) ->\n    Rows = list_to_tuple(Mat),\n    I = search(Rows, 0, tuple_size(Rows) - 1),\n    [I, max_index(element(I + 1, Rows))].\n\nsearch(_Rows, L, R) when L >= R ->\n    L;\nsearch(Rows, L, R) ->\n    Mid = (L + R) div 2,\n    Row = element(Mid + 1, Rows),\n    J = max_index(Row),\n    Above = lists:nth(J + 1, Row),\n    Below = lists:nth(J + 1, element(Mid + 2, Rows)),\n    case Above > Below of\n        true -> search(Rows, L, Mid);\n        false -> search(Rows, Mid + 1, R)\n    end.\n\nmax_index(Row) ->\n    max_index(Row, 0, -1, 0).\n\nmax_index([], _I, _Best, BestIndex) ->\n    BestIndex;\nmax_index([Value | Rest], I, Best, BestIndex) ->\n    case Value > Best of\n        true -> max_index(Rest, I + 1, Value, I);\n        false -> max_index(Rest, I + 1, Best, BestIndex)\n    end.\n"
   }
  },
  "tags": [

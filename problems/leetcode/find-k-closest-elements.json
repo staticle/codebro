@@ -1885,6 +1885,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findClosestElements(arr: [Int], k: Int, x: Int) -> [Int] {\n        let sorted = arr.sorted { a, b in\n            let da = abs(a - x)\n            let db = abs(b - x)\n            if da != db { return da < db }\n            return a < b\n        }\n        return Array(sorted.prefix(k)).sorted()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_closest_elements(arr, k, x) do\n    t = List.to_tuple(arr)\n    start = search(t, 0, tuple_size(t) - k, k, x)\n    Enum.slice(arr, start, k)\n  end\n\n  defp search(_t, lo, hi, _k, _x) when lo >= hi, do: lo\n\n  defp search(t, lo, hi, k, x) do\n    mid = div(lo + hi, 2)\n\n    if elem(t, mid + k) - x < x - elem(t, mid) do\n      search(t, mid + 1, hi, k, x)\n    else\n      search(t, lo, mid, k, x)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_closest_elements/3]).\n\nfind_closest_elements(Arr, K, X) ->\n    T = list_to_tuple(Arr),\n    Start = search(T, 0, tuple_size(T) - K, K, X),\n    lists:sublist(Arr, Start + 1, K).\n\nsearch(_T, Lo, Hi, _K, _X) when Lo >= Hi ->\n    Lo;\nsearch(T, Lo, Hi, K, X) ->\n    Mid = (Lo + Hi) div 2,\n    case element(Mid + K + 1, T) - X < X - element(Mid + 1, T) of\n        true -> search(T, Mid + 1, Hi, K, X);\n        false -> search(T, Lo, Mid, K, X)\n    end.\n"
   }
  },
  "tags": [

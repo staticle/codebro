@@ -1606,6 +1606,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func badSensor(_ sensor1: [Int], _ sensor2: [Int]) -> Int {\n        let n = sensor1.count\n        var i = 0\n        while i < n - 1 && sensor1[i] == sensor2[i] {\n            i += 1\n        }\n        while i < n - 1 {\n            if sensor1[i + 1] != sensor2[i] {\n                return 1\n            }\n            if sensor1[i] != sensor2[i + 1] {\n                return 2\n            }\n            i += 1\n        }\n        return -1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def bad_sensor(sensor1, sensor2) do\n    n = length(sensor1)\n    i = skip(sensor1, sensor2, 0, n)\n    check(sensor1, sensor2, i, n)\n  end\n\n  defp skip(_s1, _s2, i, n) when i >= n - 1, do: i\n\n  defp skip(s1, s2, i, n) do\n    if Enum.at(s1, i) == Enum.at(s2, i) do\n      skip(s1, s2, i + 1, n)\n    else\n      i\n    end\n  end\n\n  defp check(_s1, _s2, i, n) when i >= n - 1, do: -1\n\n  defp check(s1, s2, i, n) do\n    cond do\n      Enum.at(s1, i + 1) != Enum.at(s2, i) -> 1\n      Enum.at(s1, i) != Enum.at(s2, i + 1) -> 2\n      true -> check(s1, s2, i + 1, n)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([bad_sensor/2]).\n\nbad_sensor(Sensor1, Sensor2) ->\n    N = length(Sensor1),\n    I = skip(Sensor1, Sensor2, 0, N),\n    check(Sensor1, Sensor2, I, N).\n\nskip(_S1, _S2, I, N) when I >= N - 1 ->\n    I;\nskip(S1, S2, I, N) ->\n    case nth(S1, I) =:= nth(S2, I) of\n        true -> skip(S1, S2, I + 1, N);\n        false -> I\n    end.\n\ncheck(_S1, _S2, I, N) when I >= N - 1 ->\n    -1;\ncheck(S1, S2, I, N) ->\n    case nth(S1, I + 1) =:= nth(S2, I) of\n        false ->\n            1;\n        true ->\n            case nth(S1, I) =:= nth(S2, I + 1) of\n                false -> 2;\n                true -> check(S1, S2, I + 1, N)\n            end\n    end.\n\nnth([H | _], 0) ->\n    H;\nnth([_ | T], I) when I > 0 ->\n    nth(T, I - 1);\nnth(_, _) ->\n    undefined.\n"
   }
  },
  "tags": [

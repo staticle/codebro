@@ -1768,6 +1768,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findDisappearedNumbers(nums: [Int], lower: Int, upper: Int) -> [[Int]] {\n        var ans = [[Int]]()\n        var prev = lower - 1\n        let sorted = Array(Set(nums)).sorted()\n        for x in sorted {\n            if x < lower {\n                continue\n            }\n            if x > upper {\n                break\n            }\n            if x - prev > 1 {\n                ans.append([prev + 1, x - 1])\n            }\n            prev = x\n        }\n        if prev < upper {\n            ans.append([prev + 1, upper])\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_disappeared_numbers(nums, lower, upper) do\n    {ranges, prev} =\n      nums\n      |> Enum.sort()\n      |> Enum.reduce_while({[], lower - 1}, fn x, {acc, prev} ->\n        cond do\n          x < lower -> {:cont, {acc, prev}}\n          x > upper -> {:halt, {acc, prev}}\n          x - prev > 1 -> {:cont, {[[prev + 1, x - 1] | acc], x}}\n          true -> {:cont, {acc, x}}\n        end\n      end)\n\n    ranges = if prev < upper, do: [[prev + 1, upper] | ranges], else: ranges\n    Enum.reverse(ranges)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_disappeared_numbers/3]).\n\nfind_disappeared_numbers(Nums, Lower, Upper) ->\n    ranges(lists:usort(Nums), Lower, Upper, Lower - 1, []).\n\nranges([], _Lower, Upper, Prev, Acc) ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) when X < Lower ->\n    ranges(Rest, Lower, Upper, Prev, Acc);\nranges([X | _Rest], _Lower, Upper, Prev, Acc) when X > Upper ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) ->\n    case X - Prev > 1 of\n        true -> ranges(Rest, Lower, Upper, X, [[Prev + 1, X - 1] | Acc]);\n        false -> ranges(Rest, Lower, Upper, X, Acc)\n    end.\n\nfinish(Upper, Prev, Acc) when Prev < Upper ->\n    lists:reverse([[Prev + 1, Upper] | Acc]);\nfinish(_Upper, _Prev, Acc) ->\n    lists:reverse(Acc).\n"
   }
  },
  "tags": [

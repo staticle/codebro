@@ -1473,6 +1473,12 @@
   },
   "kotlin": {
    "solution": "\nclass Solution {\n    fun predictPartyVictory(senate: String): String {\n        val n = senate.length\n        val qr = ArrayDeque<Int>()\n        val qd = ArrayDeque<Int>()\n        for (i in 0 until n) {\n            if (senate[i] == 'R') {\n                qr.addLast(i)\n            } else {\n                qd.addLast(i)\n            }\n        }\n        while (qr.isNotEmpty() && qd.isNotEmpty()) {\n            if (qr.first() < qd.first()) {\n                qr.addLast(qr.first() + n)\n            } else {\n                qd.addLast(qd.first() + n)\n            }\n            qr.removeFirst()\n            qd.removeFirst()\n        }\n        return if (qr.isNotEmpty()) \"Radiant\" else \"Dire\"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def predict_party_victory(senate) do\n    n = byte_size(senate)\n\n    {r, d} =\n      senate\n      |> :binary.bin_to_list()\n      |> Enum.with_index()\n      |> Enum.reduce({:queue.new(), :queue.new()}, fn\n        {?R, i}, {r, d} -> {:queue.in(i, r), d}\n        {?D, i}, {r, d} -> {r, :queue.in(i, d)}\n      end)\n\n    duel(r, d, n)\n  end\n\n  defp duel(r, d, n) do\n    case {:queue.out(r), :queue.out(d)} do\n      {{:empty, _}, _} ->\n        \"Dire\"\n\n      {_, {:empty, _}} ->\n        \"Radiant\"\n\n      {{{:value, ri}, r}, {{:value, di}, d}} ->\n        if ri < di do\n          duel(:queue.in(ri + n, r), d, n)\n        else\n          duel(r, :queue.in(di + n, d), n)\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([predict_party_victory/1]).\n\npredict_party_victory(Senate) ->\n    N = length(Senate),\n    {R, D} = lists:foldl(\n        fun({C, I}, {Rq, Dq}) ->\n            case C of\n                $R -> {queue:in(I, Rq), Dq};\n                $D -> {Rq, queue:in(I, Dq)}\n            end\n        end,\n        {queue:new(), queue:new()},\n        lists:zip(Senate, lists:seq(0, N - 1))\n    ),\n    duel(R, D, N).\n\nduel(R, D, N) ->\n    case {queue:out(R), queue:out(D)} of\n        {{empty, _}, _} ->\n            \"Dire\";\n        {_, {empty, _}} ->\n            \"Radiant\";\n        {{{value, Ri}, R1}, {{value, Di}, D1}} ->\n            case Ri < Di of\n                true -> duel(queue:in(Ri + N, R1), D1, N);\n                false -> duel(R1, queue:in(Di + N, D1), N)\n            end\n    end.\n"
   }
  },
  "tags": [

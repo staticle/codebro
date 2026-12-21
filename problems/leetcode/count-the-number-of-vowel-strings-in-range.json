@@ -1358,6 +1358,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun vowelStrings(words: List<String>, left: Int, right: Int): Int {\n        val vowels = setOf('a', 'e', 'i', 'o', 'u')\n        var ans = 0\n        for (i in left..right) {\n            val w = words[i]\n            if (w[0] in vowels && w[w.length - 1] in vowels) {\n                ans++\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @vowels ~w(a e i o u)\n\n  def vowel_strings(words, left, right) do\n    n = length(words)\n    start = clamp(if(left < 0, do: n + left, else: left), n)\n    stop = clamp(if(right + 1 < 0, do: n + right + 1, else: right + 1), n)\n\n    if start >= stop do\n      0\n    else\n      words\n      |> Enum.slice(start..(stop - 1))\n      |> Enum.count(&vowel?/1)\n    end\n  end\n\n  defp clamp(x, n), do: x |> max(0) |> min(n)\n\n  defp vowel?(w) do\n    String.first(w) in @vowels and String.last(w) in @vowels\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([vowel_strings/3]).\n\nvowel_strings(Words, Left, Right) ->\n    N = length(Words),\n    Start = clamp(Left, N),\n    Stop = clamp(Right + 1, N),\n    case Start >= Stop of\n        true ->\n            0;\n        false ->\n            Sub = lists:sublist(Words, Start + 1, Stop - Start),\n            length([W || W <- Sub, vowel(W)])\n    end.\n\nclamp(X, N) when X < 0 ->\n    max(N + X, 0);\nclamp(X, N) ->\n    min(X, N).\n\nvowel([]) ->\n    false;\nvowel(W) ->\n    lists:member(hd(W), \"aeiou\") andalso lists:member(lists:last(W), \"aeiou\").\n"
   }
  },
  "tags": [

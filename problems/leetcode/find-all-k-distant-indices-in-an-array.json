@@ -1877,6 +1877,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findKDistantIndices(nums: [Int], key: Int, k: Int) -> [Int] {\n        var ans = [Int]()\n        let n = nums.count\n        for i in 0..<n {\n            for j in 0..<n {\n                if abs(i - j) <= k && nums[j] == key {\n                    ans.append(i)\n                    break\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_k_distant_indices(nums, key, k) do\n    n = length(nums)\n\n    nums\n    |> Enum.with_index()\n    |> Enum.filter(fn {v, _i} -> v == key end)\n    |> Enum.map(fn {_v, i} -> {max(0, i - k), min(n - 1, i + k)} end)\n    |> merge()\n    |> Enum.flat_map(fn {lo, hi} -> Enum.to_list(lo..hi) end)\n  end\n\n  defp merge([]), do: []\n  defp merge([{lo, hi} | rest]), do: merge(rest, lo, hi)\n\n  defp merge([], lo, hi), do: [{lo, hi}]\n\n  defp merge([{lo2, hi2} | rest], lo, hi) when lo2 <= hi + 1 do\n    merge(rest, lo, max(hi, hi2))\n  end\n\n  defp merge([{lo2, hi2} | rest], lo, hi), do: [{lo, hi} | merge(rest, lo2, hi2)]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_k_distant_indices/3]).\n\nfind_k_distant_indices(Nums, Key, K) ->\n    N = length(Nums),\n    Pos = [I || {V, I} <- lists:zip(Nums, lists:seq(0, N - 1)), V =:= Key],\n    Intervals = [{max(0, P - K), min(N - 1, P + K)} || P <- Pos],\n    lists:append([lists:seq(Lo, Hi) || {Lo, Hi} <- merge(Intervals)]).\n\nmerge([]) ->\n    [];\nmerge([{Lo, Hi} | Rest]) ->\n    merge(Rest, Lo, Hi).\n\nmerge([], Lo, Hi) ->\n    [{Lo, Hi}];\nmerge([{Lo2, Hi2} | Rest], Lo, Hi) when Lo2 =< Hi + 1 ->\n    merge(Rest, Lo, max(Hi, Hi2));\nmerge([{Lo2, Hi2} | Rest], Lo, Hi) ->\n    [{Lo, Hi} | merge(Rest, Lo2, Hi2)].\n"
   }
  },
  "tags": [

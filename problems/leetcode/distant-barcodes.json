@@ -1468,6 +1468,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func rearrangeBarcodes(_ barcodes: [Int]) -> [Int] {\n        let n = barcodes.count\n        var cnt = [Int]()\n        var mx = 0\n        for x in barcodes {\n            mx = max(mx, x)\n        }\n        cnt = Array(repeating: 0, count: mx + 1)\n        for x in barcodes {\n            cnt[x] += 1\n        }\n        let sorted = barcodes.sorted { a, b in\n            cnt[a] == cnt[b] ? a < b : cnt[a] > cnt[b]\n        }\n        var ans = [Int](repeating: 0, count: n)\n        var j = 0\n        for k in 0..<2 {\n            var i = k\n            while i < n {\n                ans[i] = sorted[j]\n                j += 1\n                i += 2\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def rearrange_barcodes(barcodes) do\n    freq = Enum.reduce(barcodes, %{}, fn x, acc -> Map.update(acc, x, 1, &(&1 + 1)) end)\n\n    sorted = Enum.sort_by(barcodes, fn x -> {-Map.fetch!(freq, x), x} end)\n\n    half = div(length(sorted) + 1, 2)\n    {first, second} = Enum.split(sorted, half)\n    weave(first, second)\n  end\n\n  defp weave([], _second), do: []\n  defp weave([a | rest], []), do: [a | weave(rest, [])]\n  defp weave([a | rest], [b | rest2]), do: [a, b | weave(rest, rest2)]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([rearrange_barcodes/1]).\n\nrearrange_barcodes(Barcodes) ->\n    Freq = lists:foldl(\n        fun(X, Acc) -> maps:put(X, maps:get(X, Acc, 0) + 1, Acc) end,\n        #{},\n        Barcodes\n    ),\n    Decorated = [{-Count, Value} || {Value, Count} <- maps:to_list(Freq)],\n    Values = [Value || {_, Value} <- lists:keysort(1, Decorated)],\n    Half = (length(Values) + 1) div 2,\n    {First, Second} = lists:split(Half, Values),\n    weave(First, Second).\n\nweave([], _Second) -> [];\nweave([A | Rest], []) -> [A | weave(Rest, [])];\nweave([A | Rest], [B | Rest2]) -> [A, B | weave(Rest, Rest2)].\n"
   }
  },
  "tags": [

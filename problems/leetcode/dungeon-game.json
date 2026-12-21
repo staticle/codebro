@@ -1477,6 +1477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func calculateMinimumHP(dungeon: [[Int]]) -> Int {\n        let m = dungeon.count, n = dungeon[0].count\n        let inf = Int.max / 2\n        var dp = Array(repeating: Array(repeating: inf, count: n + 1), count: m + 1)\n        dp[m][n - 1] = 1\n        dp[m - 1][n] = 1\n        for i in stride(from: m - 1, through: 0, by: -1) {\n            for j in stride(from: n - 1, through: 0, by: -1) {\n                dp[i][j] = max(1, min(dp[i + 1][j], dp[i][j + 1]) - dungeon[i][j])\n            }\n        }\n        return dp[0][0]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def calculate_minimum_hp(dungeon) do\n    n = length(hd(dungeon))\n    below = List.duplicate(1_000_000_000_000, n - 1) ++ [1]\n\n    {dp, _right} =\n      dungeon\n      |> Enum.reverse()\n      |> Enum.reduce({below, 1}, fn row, {down, right0} ->\n        {row_dp, _} =\n          row\n          |> Enum.reverse()\n          |> Enum.zip(Enum.reverse(down))\n          |> Enum.reduce({[], right0}, fn {cell, down_cell}, {acc, right} ->\n            value = max(1, min(down_cell, right) - cell)\n            {[value | acc], value}\n          end)\n\n        {row_dp, 1_000_000_000_000}\n      end)\n\n    hd(dp)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([calculate_minimum_hp/1]).\n\ncalculate_minimum_hp(Dungeon) ->\n    N = length(hd(Dungeon)),\n    Inf = 1000000000000,\n    Below0 = lists:duplicate(N - 1, Inf) ++ [1],\n    {Dp, _Right} =\n        lists:foldl(\n            fun(Row, {Below, Right0}) ->\n                {RowDp, _} =\n                    lists:foldl(\n                        fun({Cell, Down}, {Acc, Right}) ->\n                            Value = max(1, min(Down, Right) - Cell),\n                            {[Value | Acc], Value}\n                        end,\n                        {[], Right0},\n                        lists:zip(lists:reverse(Row), lists:reverse(Below))\n                    ),\n                {RowDp, Inf}\n            end,\n            {Below0, 1},\n            lists:reverse(Dungeon)\n        ),\n    hd(Dp).\n"
   }
  },
  "tags": [

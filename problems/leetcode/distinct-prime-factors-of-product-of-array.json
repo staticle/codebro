@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func distinctPrimeFactors(nums: [Int]) -> Int {\n        var s = Set<Int>()\n        for n in nums {\n            var n = n\n            var i = 2\n            while i <= n / i {\n                if n % i == 0 {\n                    s.insert(i)\n                    while n % i == 0 {\n                        n /= i\n                    }\n                }\n                i += 1\n            }\n            if n > 1 {\n                s.insert(n)\n            }\n        }\n        return s.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def distinct_prime_factors(nums) do\n    nums\n    |> Enum.reduce(MapSet.new(), fn n, acc -> factor(n, 2, acc) end)\n    |> MapSet.size()\n  end\n\n  defp factor(n, i, acc) when i * i > n do\n    if n > 1, do: MapSet.put(acc, n), else: acc\n  end\n\n  defp factor(n, i, acc) do\n    if rem(n, i) == 0 do\n      factor(div(n, i), i, MapSet.put(acc, i))\n    else\n      factor(n, i + 1, acc)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([distinct_prime_factors/1]).\n\ndistinct_prime_factors(Nums) ->\n    Set = lists:foldl(fun(N, Acc) -> factor(N, 2, Acc) end, #{}, Nums),\n    maps:size(Set).\n\nfactor(N, I, Acc) when I * I > N ->\n    case N > 1 of\n        true -> maps:put(N, true, Acc);\n        false -> Acc\n    end;\nfactor(N, I, Acc) ->\n    case N rem I of\n        0 -> factor(N div I, I, maps:put(I, true, Acc));\n        _ -> factor(N, I + 1, Acc)\n    end.\n"
   }
  },
  "tags": [

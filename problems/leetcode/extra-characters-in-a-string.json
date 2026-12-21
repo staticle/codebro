@@ -1671,6 +1671,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minExtraChar(s: String, dictionary: List<String>): Int {\n        val ss = dictionary.toHashSet()\n        val n = s.length\n        val f = IntArray(n + 1)\n        for (i in 1..n) {\n            f[i] = f[i - 1] + 1\n            for (j in 0 until i) {\n                if (s.substring(j, i) in ss && f[j] < f[i]) {\n                    f[i] = f[j]\n                }\n            }\n        }\n        return f[n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_extra_char(\"\", _dictionary), do: 0\n\n  def min_extra_char(s, dictionary) do\n    words = MapSet.new(dictionary)\n    n = byte_size(s)\n\n    f =\n      Enum.reduce(1..n, %{0 => 0}, fn i, f ->\n        best =\n          Enum.reduce(0..(i - 1), Map.fetch!(f, i - 1) + 1, fn j, acc ->\n            if MapSet.member?(words, binary_part(s, j, i - j)) and Map.fetch!(f, j) < acc do\n              Map.fetch!(f, j)\n            else\n              acc\n            end\n          end)\n\n        Map.put(f, i, best)\n      end)\n\n    Map.fetch!(f, n)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_extra_char/2]).\n\nmin_extra_char(S, Dictionary) ->\n    Words = maps:from_list([{list_to_binary(W), true} || W <- Dictionary]),\n    Sb = list_to_binary(S),\n    N = byte_size(Sb),\n    F = lists:foldl(\n        fun(I, Acc) ->\n            Best = lists:foldl(\n                fun(J, A) ->\n                    case maps:is_key(binary:part(Sb, J, I - J), Words) andalso maps:get(J, Acc) < A of\n                        true -> maps:get(J, Acc);\n                        false -> A\n                    end\n                end,\n                maps:get(I - 1, Acc) + 1,\n                lists:seq(0, I - 1)\n            ),\n            maps:put(I, Best, Acc)\n        end,\n        #{0 => 0},\n        lists:seq(1, N)\n    ),\n    maps:get(N, F).\n"
   }
  },
  "tags": [

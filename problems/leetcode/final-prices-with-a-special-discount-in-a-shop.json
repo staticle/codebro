@@ -1479,6 +1479,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func finalPrices(_ prices: [Int]) -> [Int] {\n        var result = prices\n        var stk: [Int] = []\n        for i in stride(from: prices.count - 1, through: 0, by: -1) {\n            let x = prices[i]\n            while !stk.isEmpty && x < stk.last! {\n                stk.removeLast()\n            }\n            if !stk.isEmpty {\n                result[i] -= stk.last!\n            }\n            stk.append(x)\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def final_prices(prices) do\n    {reversed, _stack} =\n      prices\n      |> Enum.reverse()\n      |> Enum.reduce({[], []}, fn x, {acc, stack} ->\n        stack = drop_while(stack, x)\n        price =\n          case stack do\n            [top | _] -> x - top\n            [] -> x\n          end\n\n        {[price | acc], [x | stack]}\n      end)\n\n    Enum.reverse(reversed)\n  end\n\n  defp drop_while([top | rest], x) when top > x, do: drop_while(rest, x)\n  defp drop_while(stack, _x), do: stack\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([final_prices/1]).\n\nfinal_prices(Prices) ->\n    {Reversed, _Stack} = lists:foldl(\n        fun(X, {Acc, Stk}) ->\n            Stk1 = drop_while(Stk, X),\n            Price = case Stk1 of\n                [Top | _] -> X - Top;\n                [] -> X\n            end,\n            {[Price | Acc], [X | Stk1]}\n        end,\n        {[], []},\n        lists:reverse(Prices)),\n    lists:reverse(Reversed).\n\ndrop_while([Top | Rest], X) when Top > X ->\n    drop_while(Rest, X);\ndrop_while(Stk, _X) ->\n    Stk.\n"
   }
  },
  "tags": [

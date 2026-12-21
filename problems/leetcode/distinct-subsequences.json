@@ -1683,6 +1683,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numDistinct(s: String, t: String) -> Int {\n        let sArr = Array(s)\n        let tArr = Array(t)\n        let m = sArr.count, n = tArr.count\n        var f = [[Int]](repeating: [Int](repeating: 0, count: n + 1), count: m + 1)\n        for i in 0...m {\n            f[i][0] = 1\n        }\n        for i in 1...m {\n            for j in 1...n {\n                f[i][j] = f[i - 1][j]\n                if sArr[i - 1] == tArr[j - 1] {\n                    f[i][j] += f[i - 1][j - 1]\n                }\n            }\n        }\n        return f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_distinct(s, t) do\n    tc = String.to_charlist(t)\n    n = length(tc)\n    tt = List.to_tuple(tc)\n    js = Enum.reverse(1..n)\n\n    dp =\n      s\n      |> String.to_charlist()\n      |> Enum.reduce(%{0 => 1}, fn c, dp ->\n        Enum.reduce(js, dp, fn j, dp ->\n          if elem(tt, j - 1) == c do\n            Map.update(dp, j, Map.get(dp, j - 1, 0), &(&1 + Map.get(dp, j - 1, 0)))\n          else\n            dp\n          end\n        end)\n      end)\n\n    Map.get(dp, n, 0)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_distinct/2]).\n\nnum_distinct(S, T) ->\n    N = length(T),\n    TT = list_to_tuple(T),\n    Js = lists:seq(N, 1, -1),\n    Dp =\n        lists:foldl(\n            fun(C, Dp) ->\n                lists:foldl(\n                    fun(J, Dp) ->\n                        case element(J, TT) of\n                            C ->\n                                Prev = maps:get(J - 1, Dp, 0),\n                                maps:put(J, maps:get(J, Dp, 0) + Prev, Dp);\n                            _ ->\n                                Dp\n                        end\n                    end, Dp, Js)\n            end, #{0 => 1}, S),\n    maps:get(N, Dp, 0).\n"
   }
  },
  "tags": [

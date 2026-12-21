@@ -196,6 +196,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun evaluate(s: String, knowledge: List<List<String>>): String {\n        val d = HashMap<String, String>()\n        for (e in knowledge) {\n            d[e[0]] = e[1]\n        }\n        val ans = StringBuilder()\n        var i = 0\n        val n = s.length\n        while (i < n) {\n            if (s[i] == '(') {\n                val j = s.indexOf(')', i + 1)\n                ans.append(d.getOrElse(s.substring(i + 1, j)) { \"?\" })\n                i = j\n            } else {\n                ans.append(s[i])\n            }\n            i += 1\n        }\n        return ans.toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def evaluate(s, knowledge) do\n    dict = Map.new(knowledge, fn [key, value] -> {key, value} end)\n    scan(s, 0, byte_size(s), dict, [])\n  end\n\n  defp scan(_s, i, n, _dict, acc) when i >= n do\n    acc |> Enum.reverse() |> IO.iodata_to_binary()\n  end\n\n  defp scan(s, i, n, dict, acc) do\n    case :binary.at(s, i) do\n      ?( ->\n        j = find_close(s, i + 1)\n        key = binary_part(s, i + 1, j - i - 1)\n        scan(s, j + 1, n, dict, [Map.get(dict, key, \"?\") | acc])\n\n      c ->\n        scan(s, i + 1, n, dict, [<<c>> | acc])\n    end\n  end\n\n  defp find_close(s, j) do\n    if :binary.at(s, j) == ?), do: j, else: find_close(s, j + 1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([evaluate/2]).\n\nevaluate(S, Knowledge) ->\n    Dict = maps:from_list([{K, V} || [K, V] <- Knowledge]),\n    lists:reverse(scan(S, Dict, [])).\n\nscan([], _Dict, Acc) ->\n    Acc;\nscan([$( | Rest], Dict, Acc) ->\n    {Key, After} = take_key(Rest, []),\n    Value = maps:get(Key, Dict, \"?\"),\n    scan(After, Dict, lists:reverse(Value) ++ Acc);\nscan([C | Rest], Dict, Acc) ->\n    scan(Rest, Dict, [C | Acc]).\n\ntake_key([$) | Rest], Key) ->\n    {lists:reverse(Key), Rest};\ntake_key([C | Rest], Key) ->\n    take_key(Rest, [C | Key]).\n"
   }
  },
  "tags": [

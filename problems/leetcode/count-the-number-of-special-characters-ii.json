@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfSpecialChars(word: String) -> Int {\n        var first = [Character: Int]()\n        var last = [Character: Int]()\n        for (i, c) in word.enumerated() {\n            if first[c] == nil {\n                first[c] = i\n            }\n            last[c] = i\n        }\n        var ans = 0\n        for i in 0..<26 {\n            let a = Character(UnicodeScalar(97 + i)!)\n            let b = Character(UnicodeScalar(65 + i)!)\n            if let la = last[a], let fb = first[b], la < fb {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of_special_chars(word) do\n    {first, last} =\n      word\n      |> String.to_charlist()\n      |> Enum.with_index()\n      |> Enum.reduce({%{}, %{}}, fn {c, i}, {f, l} ->\n        {Map.put_new(f, c, i), Map.put(l, c, i)}\n      end)\n\n    Enum.count(?a..?z, fn a ->\n      b = a - 32\n      Map.has_key?(last, a) and Map.has_key?(first, b) and Map.fetch!(last, a) < Map.fetch!(first, b)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of_special_chars/1]).\n\nnumber_of_special_chars(Word) ->\n    {First, Last} = scan(Word, 0, #{}, #{}),\n    length([A || A <- lists:seq($a, $z),\n                  maps:is_key(A, Last),\n                  maps:is_key(A - 32, First),\n                  maps:get(A, Last) < maps:get(A - 32, First)]).\n\nscan([], _I, First, Last) ->\n    {First, Last};\nscan([C | Rest], I, First, Last) ->\n    First2 = case maps:is_key(C, First) of\n        true -> First;\n        false -> maps:put(C, I, First)\n    end,\n    scan(Rest, I + 1, First2, maps:put(C, I, Last)).\n"
   }
  },
  "tags": [

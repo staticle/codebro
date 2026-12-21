@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun exchange(nums: List<Int>): List<Int> {\n        val arr = nums.toMutableList()\n        var j = 0\n        for (i in arr.indices) {\n            if (arr[i] and 1 == 1) {\n                val tmp = arr[i]\n                arr[i] = arr[j]\n                arr[j] = tmp\n                j++\n            }\n        }\n        return arr\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def exchange(nums) do\n    {odds, evens} =\n      Enum.reduce(nums, {[], :queue.new()}, fn x, {odds, evens} ->\n        if rem(x, 2) == 1 do\n          {[x | odds], rotate(evens)}\n        else\n          {odds, :queue.in(x, evens)}\n        end\n      end)\n\n    Enum.reverse(odds) ++ :queue.to_list(evens)\n  end\n\n  defp rotate(q) do\n    case :queue.out(q) do\n      {{:value, x}, q1} -> :queue.in(x, q1)\n      {:empty, q1} -> q1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([exchange/1]).\n\nexchange(Nums) ->\n    {Odds, Evens} = lists:foldl(fun step/2, {[], queue:new()}, Nums),\n    lists:reverse(Odds) ++ queue:to_list(Evens).\n\nstep(X, {Odds, Evens}) when X rem 2 =:= 1 ->\n    {[X | Odds], rotate(Evens)};\nstep(X, {Odds, Evens}) ->\n    {Odds, queue:in(X, Evens)}.\n\nrotate(Q) ->\n    case queue:out(Q) of\n        {{value, X}, Q1} -> queue:in(X, Q1);\n        {empty, Q1} -> Q1\n    end.\n"
   }
  },
  "tags": [],

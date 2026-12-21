@@ -878,6 +878,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] FindLonely(int[] nums) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.TryGetValue(x, out int c) ? c + 1 : 1;\n        }\n\n        var ans = new List<int>();\n        foreach (var kv in cnt) {\n            int x = kv.Key;\n            int v = kv.Value;\n            if (v == 1 && !cnt.ContainsKey(x - 1) && !cnt.ContainsKey(x + 1)) {\n                ans.Add(x);\n            }\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_lonely(nums) do\n    freq = Enum.frequencies(nums)\n\n    nums\n    |> Enum.uniq()\n    |> Enum.filter(fn x ->\n      freq[x] == 1 and not Map.has_key?(freq, x - 1) and not Map.has_key?(freq, x + 1)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_lonely/1]).\n\nfind_lonely(Nums) ->\n    Freq = count(Nums, #{}),\n    lonely(Nums, Freq, #{}, []).\n\ncount([], Freq) ->\n    Freq;\ncount([X | Rest], Freq) ->\n    count(Rest, maps:update_with(X, fun(V) -> V + 1 end, 1, Freq)).\n\nlonely([], _Freq, _Seen, Acc) ->\n    lists:reverse(Acc);\nlonely([X | Rest], Freq, Seen, Acc) ->\n    case maps:is_key(X, Seen) of\n        true ->\n            lonely(Rest, Freq, Seen, Acc);\n        false ->\n            Seen1 = Seen#{X => true},\n            case\n                maps:get(X, Freq) =:= 1 andalso\n                    not maps:is_key(X - 1, Freq) andalso\n                    not maps:is_key(X + 1, Freq)\n            of\n                true -> lonely(Rest, Freq, Seen1, [X | Acc]);\n                false -> lonely(Rest, Freq, Seen1, Acc)\n            end\n    end.\n"
   }
  },
  "tags": [

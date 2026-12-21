@@ -1478,6 +1478,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func distinctSubseqII(s: String) -> Int {\n        let mod = 1_000_000_007\n        var f = [Int](repeating: 0, count: 26)\n        for c in s {\n            var x = 1\n            for v in f {\n                x = (x + v) % mod\n            }\n            f[Int(c.asciiValue! - Character(\"a\").asciiValue!)] = x\n        }\n        var ans = 0\n        for v in f {\n            ans = (ans + v) % mod\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def distinct_subseq_ii(s), do: count(s, :erlang.make_tuple(26, 0))\n\n  defp count(\"\", f), do: rem(total(f), @mod)\n\n  defp count(<<c, rest::binary>>, f) do\n    i = c - ?a\n    count(rest, put_elem(f, i, rem(total(f) + 1, @mod)))\n  end\n\n  defp total(f), do: f |> Tuple.to_list() |> Enum.sum()\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([distinct_subseq_ii/1]).\n\n-define(MOD, 1000000007).\n\ndistinct_subseq_ii(S) ->\n    count(S, erlang:make_tuple(26, 0)).\n\ncount([], F) ->\n    lists:sum(tuple_to_list(F)) rem ?MOD;\ncount([C | Rest], F) ->\n    I = C - $a + 1,\n    Total = lists:sum(tuple_to_list(F)),\n    count(Rest, setelement(I, F, (Total + 1) rem ?MOD)).\n"
   }
  },
  "tags": [

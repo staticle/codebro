@@ -1677,6 +1677,12 @@
   },
   "typescript": {
    "solution": "function closestToTarget(arr: number[], target: number): number {\n    let ans = Math.abs(arr[0] - target);\n    let pre = new Set<number>();\n    pre.add(arr[0]);\n    for (const x of arr) {\n        const cur = new Set<number>();\n        cur.add(x);\n        for (const y of pre) {\n            cur.add(x & y);\n        }\n        for (const y of cur) {\n            ans = Math.min(ans, Math.abs(y - target));\n        }\n        pre = cur;\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def closest_to_target([first | _] = arr, target) do\n    {answer, _values} =\n      Enum.reduce(arr, {abs(first - target), MapSet.new([first])}, fn x, {answer, values} ->\n        values =\n          values\n          |> Enum.map(fn y -> band(x, y) end)\n          |> MapSet.new()\n          |> MapSet.put(x)\n\n        best = values |> Enum.map(fn y -> abs(y - target) end) |> Enum.min()\n        {min(answer, best), values}\n      end)\n\n    answer\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([closest_to_target/2]).\n\nclosest_to_target([First | _] = Arr, Target) ->\n    {Answer, _Values} =\n        lists:foldl(\n            fun(X, {Ans, Values}) ->\n                NewValues = lists:usort([X band Y || Y <- Values] ++ [X]),\n                Best = lists:min([abs(Y - Target) || Y <- NewValues]),\n                {min(Ans, Best), NewValues}\n            end,\n            {abs(First - Target), [First]},\n            Arr\n        ),\n    Answer.\n"
   }
  },
  "tags": [

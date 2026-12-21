@@ -1683,6 +1683,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func closeStrings(word1: String, word2: String) -> Bool {\n        var cnt1 = [Int](repeating: 0, count: 26)\n        var cnt2 = [Int](repeating: 0, count: 26)\n        for ch in word1 {\n            cnt1[Int(ch.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        for ch in word2 {\n            cnt2[Int(ch.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        for i in 0..<26 {\n            if (cnt1[i] == 0) != (cnt2[i] == 0) {\n                return false\n            }\n        }\n        let s1 = cnt1.filter { $0 > 0 }.sorted()\n        let s2 = cnt2.filter { $0 > 0 }.sorted()\n        return s1 == s2\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def close_strings(word1, word2) do\n    c1 = counts(word1)\n    c2 = counts(word2)\n    k1 = c1 |> Map.keys() |> Enum.sort()\n    k2 = c2 |> Map.keys() |> Enum.sort()\n    v1 = c1 |> Map.values() |> Enum.sort()\n    v2 = c2 |> Map.values() |> Enum.sort()\n    k1 == k2 and v1 == v2\n  end\n\n  defp counts(word) do\n    word\n    |> :binary.bin_to_list()\n    |> Enum.reduce(%{}, fn c, acc -> Map.update(acc, c, 1, &(&1 + 1)) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([close_strings/2]).\n\nclose_strings(Word1, Word2) ->\n    C1 = counts(Word1),\n    C2 = counts(Word2),\n    lists:sort(maps:keys(C1)) =:= lists:sort(maps:keys(C2))\n        andalso lists:sort(maps:values(C1)) =:= lists:sort(maps:values(C2)).\n\ncounts(Word) ->\n    lists:foldl(fun(C, Acc) -> maps:update_with(C, fun(N) -> N + 1 end, 1, Acc) end, #{}, Word).\n"
   }
  },
  "tags": [

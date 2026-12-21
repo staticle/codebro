@@ -1123,6 +1123,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findAndReplacePattern(words: [String], pattern: String) -> [String] {\n        func match(_ s: String, _ t: String) -> Bool {\n            let sChars = Array(s)\n            let tChars = Array(t)\n            var m1 = [Int](repeating: 0, count: 128)\n            var m2 = [Int](repeating: 0, count: 128)\n            for i in 0..<sChars.count {\n                let c1 = Int(sChars[i].asciiValue!)\n                let c2 = Int(tChars[i].asciiValue!)\n                if m1[c1] != m2[c2] {\n                    return false\n                }\n                m1[c1] = i + 1\n                m2[c2] = i + 1\n            }\n            return true\n        }\n\n        return words.filter { match($0, pattern) }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_and_replace_pattern(words, pattern) do\n    target = String.to_charlist(pattern)\n\n    Enum.filter(words, fn w ->\n      matches?(String.to_charlist(w), target, 1, %{}, %{})\n    end)\n  end\n\n  defp matches?([], _t, _i, _m1, _m2), do: true\n  defp matches?(_s, [], _i, _m1, _m2), do: true\n\n  defp matches?([a | s], [b | t], i, m1, m2) do\n    if Map.get(m1, a, 0) == Map.get(m2, b, 0) do\n      matches?(s, t, i + 1, Map.put(m1, a, i), Map.put(m2, b, i))\n    else\n      false\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_and_replace_pattern/2]).\n\nfind_and_replace_pattern(Words, Pattern) ->\n    [W || W <- Words, matches(W, Pattern, 1, #{}, #{})].\n\nmatches([], _T, _I, _M1, _M2) ->\n    true;\nmatches(_S, [], _I, _M1, _M2) ->\n    true;\nmatches([A | S], [B | T], I, M1, M2) ->\n    case {maps:get(A, M1, 0), maps:get(B, M2, 0)} of\n        {P, P} ->\n            matches(S, T, I + 1, M1#{A => I}, M2#{B => I});\n        _ ->\n            false\n    end.\n"
   }
  },
  "tags": [

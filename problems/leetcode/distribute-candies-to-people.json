@@ -1670,6 +1670,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func distributeCandies(candies: Int, num_people: Int) -> [Int] {\n        var ans = [Int](repeating: 0, count: num_people)\n        var i = 0\n        var remaining = candies\n        while remaining > 0 {\n            let give = Swift.min(remaining, i + 1)\n            ans[i % num_people] += give\n            remaining -= give\n            i += 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def distribute_candies(candies, num_people) do\n    dist = fill(candies, num_people, 0, %{})\n    for i <- 0..(num_people - 1), do: Map.get(dist, i, 0)\n  end\n\n  defp fill(0, _n, _i, dist), do: dist\n\n  defp fill(candies, n, i, dist) do\n    give = min(candies, i + 1)\n    fill(candies - give, n, i + 1, Map.update(dist, rem(i, n), give, &(&1 + give)))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([distribute_candies/2]).\n\ndistribute_candies(Candies, NumPeople) ->\n    Dist = fill(Candies, NumPeople, 0, #{}),\n    [maps:get(I, Dist, 0) || I <- lists:seq(0, NumPeople - 1)].\n\nfill(0, _N, _I, Dist) ->\n    Dist;\nfill(Candies, N, I, Dist) ->\n    Give = min(Candies, I + 1),\n    fill(Candies - Give, N, I + 1, maps:update_with(I rem N, fun(V) -> V + Give end, Give, Dist)).\n"
   }
  },
  "tags": [

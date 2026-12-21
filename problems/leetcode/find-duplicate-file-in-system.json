@@ -1453,6 +1453,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findDuplicate(paths: [String]) -> [[String]] {\n        var d = [String: [String]]()\n        for p in paths {\n            let ps = p.split(separator: \" \").map(String.init)\n            for i in 1..<ps.count {\n                let f = ps[i]\n                guard let parenIdx = f.firstIndex(of: \"(\") else { continue }\n                let name = String(f[f.startIndex..<parenIdx])\n                let afterParen = f.index(after: parenIdx)\n                let content = String(f[afterParen..<f.index(before: f.endIndex)])\n                let fullPath = ps[0] + \"/\" + name\n                if d[content] == nil {\n                    d[content] = [fullPath]\n                } else {\n                    d[content]!.append(fullPath)\n                }\n            }\n        }\n        var ans = [[String]]()\n        for (_, v) in d {\n            if v.count > 1 {\n                ans.append(v)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_duplicate(paths) do\n    paths\n    |> Enum.reduce(%{}, fn p, acc ->\n      [dir | files] = String.split(p, \" \", trim: true)\n\n      Enum.reduce(files, acc, fn f, acc2 ->\n        [name, rest] = String.split(f, \"(\", parts: 2)\n        content = binary_part(rest, 0, byte_size(rest) - 1)\n        full = dir <> \"/\" <> name\n        Map.update(acc2, content, [full], &[full | &1])\n      end)\n    end)\n    |> Map.values()\n    |> Enum.filter(fn group -> length(group) > 1 end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_duplicate/1]).\n\nfind_duplicate(Paths) ->\n    Grouped =\n        lists:foldl(\n            fun(P, Acc) ->\n                [Dir | Files] = string:lexemes(P, \" \"),\n                lists:foldl(\n                    fun(F, Acc2) ->\n                        [Name, Rest] = string:split(F, \"(\"),\n                        Content = lists:droplast(Rest),\n                        Full = Dir ++ \"/\" ++ Name,\n                        maps:update_with(Content, fun(L) -> [Full | L] end, [Full], Acc2)\n                    end,\n                    Acc,\n                    Files\n                )\n            end,\n            #{},\n            Paths\n        ),\n    [L || L <- maps:values(Grouped), length(L) > 1].\n"
   }
  },
  "tags": [

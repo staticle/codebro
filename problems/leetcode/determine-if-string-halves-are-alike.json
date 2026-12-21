@@ -1315,6 +1315,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func halvesAreAlike(s: String) -> Bool {\n        let chars = Array(s)\n        let n = chars.count >> 1\n        let vowels: Set<Character> = Set(\"aeiouAEIOU\")\n        var cnt = 0\n        for i in 0..<n {\n            cnt += vowels.contains(chars[i]) ? 1 : 0\n            cnt -= vowels.contains(chars[i + n]) ? 1 : 0\n        }\n        return cnt == 0\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @vowels 'aeiouAEIOU'\n\n  def halves_are_alike(s) do\n    n = div(byte_size(s), 2)\n    <<a::binary-size(n), b::binary-size(n), _::binary>> = s\n    count(a) == count(b)\n  end\n\n  defp count(bin), do: count(bin, 0)\n\n  defp count(<<>>, acc), do: acc\n\n  defp count(<<c, rest::binary>>, acc) do\n    count(rest, if(c in @vowels, do: acc + 1, else: acc))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([halves_are_alike/1]).\n\nhalves_are_alike(S) ->\n    N = length(S) div 2,\n    {A, Rest} = lists:split(N, S),\n    {B, _Tail} = lists:split(N, Rest),\n    count(A) =:= count(B).\n\ncount(L) ->\n    count(L, 0).\n\ncount([], Acc) ->\n    Acc;\ncount([C | Rest], Acc) ->\n    case is_vowel(C) of\n        true -> count(Rest, Acc + 1);\n        false -> count(Rest, Acc)\n    end.\n\nis_vowel(C) ->\n    C =:= $a orelse C =:= $e orelse C =:= $i orelse C =:= $o orelse C =:= $u\n        orelse C =:= $A orelse C =:= $E orelse C =:= $I orelse C =:= $O orelse C =:= $U.\n"
   }
  },
  "tags": [

@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func distinctNumbers(nums: [Int], k: Int) -> [Int] {\n        var cnt = [Int: Int]()\n        for i in 0..<k {\n            cnt[nums[i], default: 0] += 1\n        }\n        let n = nums.count\n        var ans = [Int]()\n        ans.append(cnt.count)\n        for i in k..<n {\n            cnt[nums[i], default: 0] += 1\n            let out = nums[i - k]\n            cnt[out]! -= 1\n            if cnt[out] == 0 {\n                cnt.removeValue(forKey: out)\n            }\n            ans.append(cnt.count)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def distinct_numbers(nums, k) do\n    window = Enum.take(nums, k)\n    cnt = Enum.frequencies(window)\n    pairs = Enum.zip(nums, Enum.drop(nums, k))\n    slide(pairs, cnt, [map_size(cnt)]) |> Enum.reverse()\n  end\n\n  defp slide([], _cnt, acc), do: acc\n\n  defp slide([{out, inc} | rest], cnt, acc) do\n    cnt = Map.update(cnt, inc, 1, fn c -> c + 1 end)\n    c = Map.fetch!(cnt, out)\n    cnt = if c == 1, do: Map.delete(cnt, out), else: Map.put(cnt, out, c - 1)\n    slide(rest, cnt, [map_size(cnt) | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([distinct_numbers/2]).\n\ndistinct_numbers(Nums, K) ->\n    {Window, Rest} = lists:split(K, Nums),\n    Cnt = lists:foldl(\n        fun(X, M) -> maps:put(X, maps:get(X, M, 0) + 1, M) end,\n        #{},\n        Window\n    ),\n    Pairs = lists:zip(Nums, Rest),\n    lists:reverse(slide(Pairs, Cnt, [maps:size(Cnt)])).\n\nslide([], _Cnt, Acc) ->\n    Acc;\nslide([{Out, Inc} | Rest], Cnt, Acc) ->\n    Cnt1 = maps:put(Inc, maps:get(Inc, Cnt, 0) + 1, Cnt),\n    Count = maps:get(Out, Cnt1),\n    Cnt2 =\n        case Count of\n            1 -> maps:remove(Out, Cnt1);\n            _ -> maps:put(Out, Count - 1, Cnt1)\n        end,\n    slide(Rest, Cnt2, [maps:size(Cnt2) | Acc]).\n"
   }
  },
  "tags": [

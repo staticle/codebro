@@ -1476,6 +1476,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun canSortArray(nums: List<Int>): Boolean {\n        var preMx = 0\n        var i = 0\n        val n = nums.size\n        while (i < n) {\n            val cnt = (nums[i]).countOneBits()\n            var j = i + 1\n            var mi = nums[i]\n            var mx = nums[i]\n            while (j < n && (nums[j]).countOneBits() == cnt) {\n                mi = minOf(mi, nums[j])\n                mx = maxOf(mx, nums[j])\n                j++\n            }\n            if (preMx > mi) {\n                return false\n            }\n            preMx = mx\n            i = j\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def can_sort_array(nums) do\n    check(nums, 0)\n  end\n\n  defp check([], _pre_max), do: true\n\n  defp check([x | rest], pre_max) do\n    {run, rest1} = take_run(rest, popcount(x, 0), [x])\n\n    if pre_max > Enum.min(run) do\n      false\n    else\n      check(rest1, Enum.max(run))\n    end\n  end\n\n  defp take_run([x | rest], cnt, acc) do\n    if popcount(x, 0) == cnt do\n      take_run(rest, cnt, [x | acc])\n    else\n      {acc, [x | rest]}\n    end\n  end\n\n  defp take_run([], _cnt, acc), do: {acc, []}\n\n  defp popcount(0, c), do: c\n  defp popcount(x, c), do: popcount(band(x, x - 1), c + 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_sort_array/1]).\n\ncan_sort_array(Nums) ->\n    check(Nums, 0).\n\ncheck([], _PreMax) ->\n    true;\ncheck([X | Rest], PreMax) ->\n    Cnt = popcount(X, 0),\n    {Run, Rest1} = take_run(Rest, Cnt, [X]),\n    case PreMax > lists:min(Run) of\n        true -> false;\n        false -> check(Rest1, lists:max(Run))\n    end.\n\ntake_run([X | Rest], Cnt, Acc) ->\n    case popcount(X, 0) =:= Cnt of\n        true -> take_run(Rest, Cnt, [X | Acc]);\n        false -> {Acc, [X | Rest]}\n    end;\ntake_run([], _Cnt, Acc) ->\n    {Acc, []}.\n\npopcount(0, C) ->\n    C;\npopcount(X, C) ->\n    popcount(X band (X - 1), C + 1).\n"
   }
  },
  "tags": [

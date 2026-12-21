@@ -113,6 +113,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func evalRPN(_ tokens: [String]) -> Int {\n        var stk = [Int]()\n        for t in tokens {\n            if t.count > 1 || t.first!.isNumber {\n                stk.append(Int(t)!)\n            } else {\n                let y = stk.removeLast()\n                let x = stk.removeLast()\n                switch t {\n                case \"+\": stk.append(x + y)\n                case \"-\": stk.append(x - y)\n                case \"*\": stk.append(x * y)\n                default:  stk.append(x / y)\n                }\n            }\n        }\n        return stk.last!\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def eval_rpn(tokens), do: eval(tokens, [])\n\n  defp eval([], [result]), do: result\n\n  defp eval([token | rest], stack) do\n    case token do\n      \"+\" -> binary(rest, stack, &(&1 + &2))\n      \"-\" -> binary(rest, stack, &(&1 - &2))\n      \"*\" -> binary(rest, stack, &(&1 * &2))\n      \"/\" -> binary(rest, stack, &div/2)\n      _ ->\n        {value, _} = Integer.parse(token)\n        eval(rest, [value | stack])\n    end\n  end\n\n  defp binary(rest, [b, a | stack], op), do: eval(rest, [op.(a, b) | stack])\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([eval_rpn/1]).\n\neval_rpn(Tokens) ->\n    eval(Tokens, []).\n\neval([], [Result]) ->\n    Result;\neval([Token | Rest], Stack) ->\n    case Token of\n        \"+\" -> binary(Rest, Stack, fun(A, B) -> A + B end);\n        \"-\" -> binary(Rest, Stack, fun(A, B) -> A - B end);\n        \"*\" -> binary(Rest, Stack, fun(A, B) -> A * B end);\n        \"/\" -> binary(Rest, Stack, fun(A, B) -> A div B end);\n        _ -> eval(Rest, [list_to_integer(Token) | Stack])\n    end.\n\nbinary(Rest, [B, A | Stack], Op) ->\n    eval(Rest, [Op(A, B) | Stack]).\n"
   }
  },
  "tags": [

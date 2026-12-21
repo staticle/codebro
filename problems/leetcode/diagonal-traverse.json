@@ -1479,6 +1479,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findDiagonalOrder(mat: [[Int]]) -> [Int] {\n        let m = mat.count, n = mat[0].count\n        var ans = [Int]()\n        ans.reserveCapacity(m * n)\n        for k in 0..<(m + n - 1) {\n            var t = [Int]()\n            var i = k < n ? 0 : k - n + 1\n            var j = k < n ? k : n - 1\n            while i < m && j >= 0 {\n                t.append(mat[i][j])\n                i += 1\n                j -= 1\n            }\n            if k % 2 == 0 {\n                t = t.reversed()\n            }\n            ans.append(contentsOf: t)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_diagonal_order(mat) do\n    m = length(mat)\n    n = length(hd(mat))\n    rows = mat |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n\n    Enum.flat_map(0..(m + n - 2), fn k ->\n      i0 = if k < n, do: 0, else: k - n + 1\n      j0 = if k < n, do: k, else: n - 1\n      desc = walk(rows, i0, j0, m, [])\n      if rem(k, 2) == 0, do: desc, else: Enum.reverse(desc)\n    end)\n  end\n\n  defp walk(_rows, i, j, m, acc) when i >= m or j < 0, do: acc\n\n  defp walk(rows, i, j, m, acc) do\n    walk(rows, i + 1, j - 1, m, [elem(elem(rows, i), j) | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_diagonal_order/1]).\n\nfind_diagonal_order(Mat) ->\n    M = length(Mat),\n    N = length(hd(Mat)),\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Mat]),\n    lists:append([diagonal(Rows, K, N, M) || K <- lists:seq(0, M + N - 2)]).\n\ndiagonal(Rows, K, N, M) ->\n    I0 = case K < N of true -> 0; false -> K - N + 1 end,\n    J0 = case K < N of true -> K; false -> N - 1 end,\n    Desc = walk(Rows, I0, J0, M, []),\n    case K rem 2 of\n        0 -> Desc;\n        1 -> lists:reverse(Desc)\n    end.\n\nwalk(_Rows, I, J, M, Acc) when I >= M; J < 0 ->\n    Acc;\nwalk(Rows, I, J, M, Acc) ->\n    walk(Rows, I + 1, J - 1, M, [element(J + 1, element(I + 1, Rows)) | Acc]).\n"
   }
  },
  "tags": [

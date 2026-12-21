@@ -1071,6 +1071,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun earliestFullBloom(plantTime: List<Int>, growTime: List<Int>): Int {\n        val n = plantTime.size\n        val idx = Array(n) { it }\n        idx.sortBy { -growTime[it] }\n        var ans = 0\n        var t = 0\n        for (i in idx) {\n            t += plantTime[i]\n            ans = maxOf(ans, t + growTime[i])\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def earliest_full_bloom(plant_time, grow_time) do\n    plant_time\n    |> Enum.zip(grow_time)\n    |> Enum.sort_by(fn {_plant, grow} -> -grow end)\n    |> Enum.reduce({0, 0}, fn {plant, grow}, {time, answer} ->\n      time = time + plant\n      {time, max(answer, time + grow)}\n    end)\n    |> elem(1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([earliest_full_bloom/2]).\n\nearliest_full_bloom(PlantTime, GrowTime) ->\n    Pairs = lists:sort(\n        fun({_, Grow1}, {_, Grow2}) -> Grow1 >= Grow2 end,\n        lists:zip(PlantTime, GrowTime)\n    ),\n    {_Time, Answer} =\n        lists:foldl(\n            fun({Plant, Grow}, {Time, Answer}) ->\n                Time1 = Time + Plant,\n                {Time1, max(Answer, Time1 + Grow)}\n            end,\n            {0, 0},\n            Pairs\n        ),\n    Answer.\n"
   }
  },
  "tags": [

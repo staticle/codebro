@@ -1879,6 +1879,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findIndices(nums: List<Int>, indexDifference: Int, valueDifference: Int): List<Int> {\n        var mi = 0\n        var mx = 0\n        for (i in indexDifference until nums.size) {\n            val j = i - indexDifference\n            if (nums[j] < nums[mi]) {\n                mi = j\n            }\n            if (nums[j] > nums[mx]) {\n                mx = j\n            }\n            if (nums[i] - nums[mi] >= valueDifference) {\n                return listOf(mi, i)\n            }\n            if (nums[mx] - nums[i] >= valueDifference) {\n                return listOf(mx, i)\n            }\n        }\n        return listOf(-1, -1)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_indices(nums, index_difference, value_difference) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n    scan(t, index_difference, n, index_difference, value_difference, 0, 0)\n  end\n\n  defp scan(_t, i, n, _idx, _vd, _mi, _mx) when i >= n, do: [-1, -1]\n\n  defp scan(t, i, n, idx, vd, mi, mx) do\n    j = i - idx\n    vj = elem(t, j)\n    mi = if vj < elem(t, mi), do: j, else: mi\n    mx = if vj > elem(t, mx), do: j, else: mx\n    vi = elem(t, i)\n\n    cond do\n      vi - elem(t, mi) >= vd -> [mi, i]\n      elem(t, mx) - vi >= vd -> [mx, i]\n      true -> scan(t, i + 1, n, idx, vd, mi, mx)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_indices/3]).\n\nfind_indices(Nums, IndexDifference, ValueDifference) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    scan(T, IndexDifference, N, IndexDifference, ValueDifference, 0, 0).\n\nscan(_T, I, N, _Idx, _Vd, _Mi, _Mx) when I >= N ->\n    [-1, -1];\nscan(T, I, N, Idx, Vd, Mi, Mx) ->\n    J = I - Idx,\n    Vj = element(J + 1, T),\n    Mi1 = case Vj < element(Mi + 1, T) of true -> J; false -> Mi end,\n    Mx1 = case Vj > element(Mx + 1, T) of true -> J; false -> Mx end,\n    Vi = element(I + 1, T),\n    case Vi - element(Mi1 + 1, T) >= Vd of\n        true ->\n            [Mi1, I];\n        false ->\n            case element(Mx1 + 1, T) - Vi >= Vd of\n                true -> [Mx1, I];\n                false -> scan(T, I + 1, N, Idx, Vd, Mi1, Mx1)\n            end\n    end.\n"
   }
  },
  "tags": [

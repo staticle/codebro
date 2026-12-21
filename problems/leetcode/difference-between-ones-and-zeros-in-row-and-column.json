@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func onesMinusZeros(grid: [[Int]]) -> [[Int]] {\n        let m = grid.count, n = grid[0].count\n        var rows = [Int](repeating: 0, count: m)\n        var cols = [Int](repeating: 0, count: n)\n        for i in 0..<m {\n            for j in 0..<n {\n                let v = grid[i][j]\n                rows[i] += v\n                cols[j] += v\n            }\n        }\n        var diff = [[Int]](repeating: [Int](repeating: 0, count: n), count: m)\n        for i in 0..<m {\n            for j in 0..<n {\n                diff[i][j] = rows[i] + cols[j] - (n - rows[i]) - (m - cols[j])\n            }\n        }\n        return diff\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def ones_minus_zeros(grid) do\n    m = length(grid)\n    n = length(hd(grid))\n    rows = Enum.map(grid, &Enum.sum/1)\n\n    cols =\n      grid\n      |> Enum.zip()\n      |> Enum.map(fn col -> col |> Tuple.to_list() |> Enum.sum() end)\n\n    for r <- rows do\n      for c <- cols do\n        r + c - (n - r) - (m - c)\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([ones_minus_zeros/1]).\n\nones_minus_zeros(Grid) ->\n    M = length(Grid),\n    N = length(hd(Grid)),\n    Rows = [lists:sum(Row) || Row <- Grid],\n    Cols = [lists:sum(Col) || Col <- transpose(Grid)],\n    [[R + C - (N - R) - (M - C) || C <- Cols] || R <- Rows].\n\ntranspose([]) -> [];\ntranspose([[] | _]) -> [];\ntranspose(Rows) ->\n    [[H || [H | _] <- Rows] | transpose([T || [_ | T] <- Rows])].\n"
   }
  },
  "tags": [

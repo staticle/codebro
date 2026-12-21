@@ -418,6 +418,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func divideString(_ s: String, _ k: Int, _ fill: String) -> [String] {\n        let chars = Array(s)\n        let n = chars.count\n        var result = [String]()\n        var i = 0\n        while i < n {\n            var group = String(chars[i..<min(i + k, n)])\n            while group.count < k {\n                group += fill\n            }\n            result.append(group)\n            i += k\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def divide_string(s, k, fill) do\n    s\n    |> String.graphemes()\n    |> Enum.chunk_every(k)\n    |> Enum.map(fn group ->\n      Enum.join(group) <> String.duplicate(fill, k - length(group))\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([divide_string/3]).\n\ndivide_string(S, K, Fill) ->\n    divide(S, K, Fill, []).\n\ndivide([], _K, _Fill, Acc) ->\n    lists:reverse(Acc);\ndivide(S, K, Fill, Acc) ->\n    {Group, Rest} = take(S, K, []),\n    Pad = K - length(Group),\n    Chunk = Group ++ lists:duplicate(Pad, hd(Fill)),\n    divide(Rest, K, Fill, [Chunk | Acc]).\n\ntake(S, 0, Acc) ->\n    {lists:reverse(Acc), S};\ntake([], _N, Acc) ->\n    {lists:reverse(Acc), []};\ntake([H | T], N, Acc) ->\n    take(T, N - 1, [H | Acc]).\n"
   }
  },
  "tags": [

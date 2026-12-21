@@ -1670,6 +1670,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numKLenSubstrNoRepeats(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        if n < k { return 0 }\n        var cnt = [Character: Int]()\n        for i in 0..<k {\n            cnt[chars[i], default: 0] += 1\n        }\n        var ans = cnt.count == k ? 1 : 0\n        for i in k..<n {\n            cnt[chars[i], default: 0] += 1\n            let out = chars[i - k]\n            cnt[out]! -= 1\n            if cnt[out] == 0 {\n                cnt.removeValue(forKey: out)\n            }\n            ans += cnt.count == k ? 1 : 0\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_k_len_substr_no_repeats(s, k) do\n    s\n    |> String.to_charlist()\n    |> Enum.with_index()\n    |> Enum.reduce({0, %{}, 0}, fn {c, i}, {start, last, ans} ->\n      start = max(start, Map.get(last, c, -1) + 1)\n      ans = if i - start + 1 >= k, do: ans + 1, else: ans\n      {start, Map.put(last, c, i), ans}\n    end)\n    |> elem(2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_k_len_substr_no_repeats/2]).\n\nnum_k_len_substr_no_repeats(S, K) ->\n    count(S, 0, 0, #{}, 0, K).\n\ncount([], _I, _Start, _Last, Ans, _K) ->\n    Ans;\ncount([C | Rest], I, Start, Last, Ans, K) ->\n    Start1 = max(Start, maps:get(C, Last, -1) + 1),\n    Ans1 = case I - Start1 + 1 >= K of\n        true -> Ans + 1;\n        false -> Ans\n    end,\n    count(Rest, I + 1, Start1, Last#{C => I}, Ans1, K).\n"
   }
  },
  "tags": [

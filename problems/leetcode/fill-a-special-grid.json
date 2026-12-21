@@ -116,6 +116,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n    private var val: Int = 0\n\n    func specialGrid(n: Int) -> [[Int]] {\n        let m = 1 << n\n        ans = Array(repeating: Array(repeating: 0, count: m), count: m)\n        val = 0\n        dfs(x: 0, y: m - 1, k: m)\n        return ans\n    }\n\n    private func dfs(x: Int, y: Int, k: Int) {\n        if k == 1 {\n            ans[x][y] = val\n            val += 1\n            return\n        }\n        let h = k / 2\n        dfs(x: x, y: y, k: h)\n        dfs(x: x + h, y: y, k: h)\n        dfs(x: x + h, y: y - h, k: h)\n        dfs(x: x, y: y - h, k: h)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def special_grid(n) do\n    build(1 <<< n, 0)\n  end\n\n  defp build(1, base), do: [[base]]\n\n  defp build(k, base) do\n    h = div(k, 2)\n    area = h * h\n    tr = build(h, base)\n    br = build(h, base + area)\n    bl = build(h, base + 2 * area)\n    tl = build(h, base + 3 * area)\n    top = Enum.zip(tl, tr) |> Enum.map(fn {l, r} -> l ++ r end)\n    bottom = Enum.zip(bl, br) |> Enum.map(fn {l, r} -> l ++ r end)\n    top ++ bottom\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([special_grid/1]).\n\nspecial_grid(N) ->\n    build(1 bsl N, 0).\n\nbuild(1, Base) ->\n    [[Base]];\nbuild(K, Base) ->\n    H = K div 2,\n    Area = H * H,\n    Tr = build(H, Base),\n    Br = build(H, Base + Area),\n    Bl = build(H, Base + 2 * Area),\n    Tl = build(H, Base + 3 * Area),\n    Top = [L ++ R || {L, R} <- lists:zip(Tl, Tr)],\n    Bottom = [L ++ R || {L, R} <- lists:zip(Bl, Br)],\n    Top ++ Bottom.\n"
   }
  },
  "tags": [

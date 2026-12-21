@@ -1707,6 +1707,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func searchRange(_ nums: [Int], _ target: Int) -> [Int] {\n        let l = search(nums, target)\n        let r = search(nums, target + 1)\n        return l == r ? [-1, -1] : [l, r - 1]\n    }\n\n    private func search(_ nums: [Int], _ x: Int) -> Int {\n        var left = 0, right = nums.count\n        while left < right {\n            let mid = left + (right - left) / 2\n            if nums[mid] >= x {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def search_range(nums, target) do\n    l = bisect_left(nums, target)\n    r = bisect_left(nums, target + 1)\n    if l == r, do: [-1, -1], else: [l, r - 1]\n  end\n\n  defp bisect_left(nums, x) do\n    t = List.to_tuple(nums)\n    bs(t, x, 0, tuple_size(t))\n  end\n\n  defp bs(t, x, lo, hi) when lo < hi do\n    mid = div(lo + hi, 2)\n    if elem(t, mid) < x, do: bs(t, x, mid + 1, hi), else: bs(t, x, lo, mid)\n  end\n\n  defp bs(_t, _x, lo, _hi), do: lo\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([search_range/2]).\n\nsearch_range(Nums, Target) ->\n    L = bisect_left(Nums, Target),\n    R = bisect_left(Nums, Target + 1),\n    case L =:= R of\n        true -> [-1, -1];\n        false -> [L, R - 1]\n    end.\n\nbisect_left(List, X) ->\n    T = list_to_tuple(List),\n    bs(T, X, 0, tuple_size(T)).\n\nbs(T, X, Lo, Hi) when Lo < Hi ->\n    Mid = (Lo + Hi) div 2,\n    case element(Mid + 1, T) < X of\n        true -> bs(T, X, Mid + 1, Hi);\n        false -> bs(T, X, Lo, Mid)\n    end;\nbs(_T, _X, Lo, _Hi) ->\n    Lo.\n"
   }
  },
  "tags": [

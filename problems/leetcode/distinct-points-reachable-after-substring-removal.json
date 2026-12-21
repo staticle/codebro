@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func distinctPoints(_ s: String, _ k: Int) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var f = [Int](repeating: 0, count: n + 1)\n        var g = [Int](repeating: 0, count: n + 1)\n        var x = 0, y = 0\n        for i in 1...n {\n            switch chars[i - 1] {\n            case \"U\": y += 1\n            case \"D\": y -= 1\n            case \"L\": x -= 1\n            default:  x += 1\n            }\n            f[i] = x\n            g[i] = y\n        }\n        var st = Set<Int64>()\n        for i in k...n {\n            let a = f[n] - (f[i] - f[i - k])\n            let b = g[n] - (g[i] - g[i - k])\n            st.insert(Int64(a) * Int64(n + 1) + Int64(b))\n        }\n        return st.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def distinct_points(s, k) do\n    prefix = s |> String.to_charlist() |> prefix([{0, 0}])\n    {tx, ty} = List.last(prefix)\n\n    prefix\n    |> Enum.zip(Enum.drop(prefix, k))\n    |> Enum.reduce(MapSet.new(), fn {{x1, y1}, {x2, y2}}, acc ->\n      MapSet.put(acc, {tx - (x2 - x1), ty - (y2 - y1)})\n    end)\n    |> MapSet.size()\n  end\n\n  defp prefix([], acc), do: Enum.reverse(acc)\n\n  defp prefix([c | rest], [{x, y} | _] = acc) do\n    {dx, dy} = step(c)\n    prefix(rest, [{x + dx, y + dy} | acc])\n  end\n\n  defp step(?U), do: {0, 1}\n  defp step(?D), do: {0, -1}\n  defp step(?L), do: {-1, 0}\n  defp step(?R), do: {1, 0}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([distinct_points/2]).\n\ndistinct_points(S, K) ->\n    Prefix = prefix(S, [{0, 0}]),\n    {TX, TY} = lists:last(Prefix),\n    Pairs = lists:zip(Prefix, lists:nthtail(K, Prefix)),\n    Set = lists:foldl(\n        fun({{X1, Y1}, {X2, Y2}}, Acc) ->\n            maps:put({TX - (X2 - X1), TY - (Y2 - Y1)}, true, Acc)\n        end,\n        #{},\n        Pairs\n    ),\n    maps:size(Set).\n\nprefix([], Acc) ->\n    lists:reverse(Acc);\nprefix([C | Rest], [{X, Y} | _] = Acc) ->\n    {DX, DY} = step(C),\n    prefix(Rest, [{X + DX, Y + DY} | Acc]).\n\nstep($U) -> {0, 1};\nstep($D) -> {0, -1};\nstep($L) -> {-1, 0};\nstep($R) -> {1, 0}.\n"
   }
  },
  "tags": [

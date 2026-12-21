@@ -2086,6 +2086,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func dietPlanPerformance(_ calories: [Int], _ k: Int, _ lower: Int, _ upper: Int) -> Int {\n        let n = calories.count\n        var s = [Int](repeating: 0, count: n + 1)\n        for i in 0..<n {\n            s[i + 1] = s[i] + calories[i]\n        }\n        var ans = 0\n        for i in 0...(n - k) {\n            let t = s[i + k] - s[i]\n            if t < lower {\n                ans -= 1\n            } else if t > upper {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def diet_plan_performance(calories, k, lower, upper) do\n    {window, rest} = Enum.split(calories, k)\n    loop(calories, rest, Enum.sum(window), lower, upper, 0)\n  end\n\n  defp loop(out, inc, window, lower, upper, acc) do\n    acc = acc + points(window, lower, upper)\n\n    case inc do\n      [x | inc_rest] ->\n        [h | out_rest] = out\n        loop(out_rest, inc_rest, window - h + x, lower, upper, acc)\n\n      [] ->\n        acc\n    end\n  end\n\n  defp points(t, lower, _upper) when t < lower, do: -1\n  defp points(t, _lower, upper) when t > upper, do: 1\n  defp points(_t, _lower, _upper), do: 0\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([diet_plan_performance/4]).\n\ndiet_plan_performance(Calories, K, Lower, Upper) ->\n    {Window, Rest} = lists:split(K, Calories),\n    loop(Calories, Rest, lists:sum(Window), Lower, Upper, 0).\n\nloop(Out, Inc, Window, Lower, Upper, Acc) ->\n    Acc1 = Acc + points(Window, Lower, Upper),\n    case Inc of\n        [X | Inc1] ->\n            [H | Out1] = Out,\n            loop(Out1, Inc1, Window - H + X, Lower, Upper, Acc1);\n        [] ->\n            Acc1\n    end.\n\npoints(T, Lower, _Upper) when T < Lower -> -1;\npoints(T, _Lower, Upper) when T > Upper -> 1;\npoints(_T, _Lower, _Upper) -> 0.\n"
   }
  },
  "tags": [

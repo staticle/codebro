@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximizeSweetness(sweetness: [Int], k: Int) -> Int {\n        func check(_ x: Int) -> Bool {\n            var s = 0, cnt = 0\n            for v in sweetness {\n                s += v\n                if s >= x {\n                    s = 0\n                    cnt += 1\n                }\n            }\n            return cnt > k\n        }\n        var l = 0, r = sweetness.reduce(0, +)\n        while l < r {\n            let mid = (l + r + 1) >> 1\n            if check(mid) {\n                l = mid\n            } else {\n                r = mid - 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def maximize_sweetness(sweetness, k) do\n    bsearch(sweetness, k, 0, Enum.sum(sweetness))\n  end\n\n  defp bsearch(_sweetness, _k, l, r) when l >= r, do: l\n\n  defp bsearch(sweetness, k, l, r) do\n    mid = div(l + r + 1, 2)\n\n    if check(sweetness, k, mid) do\n      bsearch(sweetness, k, mid, r)\n    else\n      bsearch(sweetness, k, l, mid - 1)\n    end\n  end\n\n  defp check(sweetness, k, x) do\n    {cnt, _} =\n      Enum.reduce(sweetness, {0, 0}, fn v, {cnt, s} ->\n        s = s + v\n        if s >= x, do: {cnt + 1, 0}, else: {cnt, s}\n      end)\n\n    cnt > k\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([maximize_sweetness/2]).\n\nmaximize_sweetness(Sweetness, K) ->\n    bsearch(Sweetness, K, 0, lists:sum(Sweetness)).\n\nbsearch(_Sweetness, _K, L, R) when L >= R ->\n    L;\nbsearch(Sweetness, K, L, R) ->\n    Mid = (L + R + 1) div 2,\n    case check(Sweetness, K, Mid) of\n        true -> bsearch(Sweetness, K, Mid, R);\n        false -> bsearch(Sweetness, K, L, Mid - 1)\n    end.\n\ncheck(Sweetness, K, X) ->\n    {Cnt, _} =\n        lists:foldl(\n            fun(V, {Cnt, S}) ->\n                S1 = S + V,\n                case S1 >= X of\n                    true -> {Cnt + 1, 0};\n                    false -> {Cnt, S1}\n                end\n            end,\n            {0, 0},\n            Sweetness\n        ),\n    Cnt > K.\n"
   }
  },
  "tags": [

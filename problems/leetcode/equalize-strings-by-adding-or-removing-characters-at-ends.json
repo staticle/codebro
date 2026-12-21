@@ -1675,6 +1675,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minOperations(initial: String, target: String) -> Int {\n        let a = Array(initial)\n        let b = Array(target)\n        let m = a.count, n = b.count\n        var f = Array(repeating: Array(repeating: 0, count: n + 1), count: m + 1)\n        var mx = 0\n        for i in 1...m {\n            for j in 1...n {\n                if a[i - 1] == b[j - 1] {\n                    f[i][j] = f[i - 1][j - 1] + 1\n                    mx = max(mx, f[i][j])\n                }\n            }\n        }\n        return m + n - 2 * mx\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_operations(initial, target) do\n    a = String.to_charlist(initial)\n    b = String.to_charlist(target)\n    m = length(a)\n    n = length(b)\n\n    {_prev, mx} =\n      Enum.reduce(a, {List.duplicate(0, n + 1), 0}, fn ai, {prev, mx} ->\n        {rev, mx} =\n          Enum.zip(b, prev)\n          |> Enum.reduce({[], mx}, fn {bch, diag}, {acc, mx2} ->\n            v = if bch == ai, do: diag + 1, else: 0\n            {[v | acc], max(mx2, v)}\n          end)\n\n        {[0 | Enum.reverse(rev)], mx}\n      end)\n\n    m + n - 2 * mx\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_operations/2]).\n\nmin_operations(Initial, Target) ->\n    M = length(Initial),\n    N = length(Target),\n    Prev0 = lists:duplicate(N + 1, 0),\n    {_Prev, Mx} =\n        lists:foldl(\n            fun(A, {Prev, MxAcc}) ->\n                {Rev, Mx1} =\n                    lists:foldl(\n                        fun({B, Diag}, {Acc, Mx2}) ->\n                            V = case B =:= A of\n                                    true -> Diag + 1;\n                                    false -> 0\n                                end,\n                            {[V | Acc], max(Mx2, V)}\n                        end,\n                        {[], MxAcc},\n                        lists:zip(Target, Prev)\n                    ),\n                {[0 | lists:reverse(Rev)], Mx1}\n            end,\n            {Prev0, 0},\n            Initial\n        ),\n    M + N - 2 * Mx.\n"
   }
  },
  "tags": [

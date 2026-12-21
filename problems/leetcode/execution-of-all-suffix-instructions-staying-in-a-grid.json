@@ -1870,6 +1870,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func executeInstructions(n: Int, startPos: [Int], s: String) -> [Int] {\n        var ans = [Int]()\n        let m = s.count\n        let chars = Array(s)\n        let mp: [Character: (Int, Int)] = [\"L\": (0, -1), \"R\": (0, 1), \"U\": (-1, 0), \"D\": (1, 0)]\n        for i in 0..<m {\n            var x = startPos[0], y = startPos[1]\n            var t = 0\n            for j in i..<m {\n                let (a, b) = mp[chars[j]]!\n                if 0 <= x + a && x + a < n && 0 <= y + b && y + b < n {\n                    x += a\n                    y += b\n                    t += 1\n                } else {\n                    break\n                }\n            }\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def execute_instructions(n, start_pos, s) do\n    moves = s |> String.to_charlist() |> List.to_tuple()\n    [sr, sc] = start_pos\n    m = tuple_size(moves)\n    for i <- 0..(m - 1) do\n      run(moves, i, sr, sc, n, 0)\n    end\n  end\n\n  defp run(moves, i, r, c, n, count) when i < tuple_size(moves) do\n    {dr, dc} =\n      case elem(moves, i) do\n        ?L -> {0, -1}\n        ?R -> {0, 1}\n        ?U -> {-1, 0}\n        ?D -> {1, 0}\n      end\n\n    nr = r + dr\n    nc = c + dc\n\n    if nr >= 0 and nr < n and nc >= 0 and nc < n do\n      run(moves, i + 1, nr, nc, n, count + 1)\n    else\n      count\n    end\n  end\n\n  defp run(_moves, _i, _r, _c, _n, count), do: count\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([execute_instructions/3]).\n\nexecute_instructions(N, StartPos, S) ->\n    [Sr, Sc] = StartPos,\n    Moves = list_to_tuple(S),\n    M = tuple_size(Moves),\n    [run(Moves, I, Sr, Sc, N, 0) || I <- lists:seq(0, M - 1)].\n\nrun(Moves, I, R, C, N, Count) when I < tuple_size(Moves) ->\n    {Dr, Dc} =\n        case element(I + 1, Moves) of\n            $L -> {0, -1};\n            $R -> {0, 1};\n            $U -> {-1, 0};\n            $D -> {1, 0}\n        end,\n    Nr = R + Dr,\n    Nc = C + Dc,\n    case Nr >= 0 andalso Nr < N andalso Nc >= 0 andalso Nc < N of\n        true -> run(Moves, I + 1, Nr, Nc, N, Count + 1);\n        false -> Count\n    end;\nrun(_Moves, _I, _R, _C, _N, Count) ->\n    Count.\n"
   }
  },
  "tags": [

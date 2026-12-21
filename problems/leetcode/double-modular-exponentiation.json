@@ -86,6 +86,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun getGoodIndices(variables: List<List<Int>>, target: Int): List<Int> {\n        val ans = mutableListOf<Int>()\n        for (i in variables.indices) {\n            val e = variables[i]\n            val a = e[0]\n            val b = e[1]\n            val c = e[2]\n            val m = e[3]\n            if (qpow(qpow(a.toLong(), b, 10).toLong(), c, m) == target) {\n                ans.add(i)\n            }\n        }\n        return ans\n    }\n\n    private fun qpow(a: Long, n: Int, mod: Int): Int {\n        var result = 1L\n        var base = a % mod\n        var exp = n\n        while (exp > 0) {\n            if (exp and 1 == 1) {\n                result = result * base % mod\n            }\n            base = base * base % mod\n            exp = exp shr 1\n        }\n        return result.toInt()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_good_indices(variables, target) do\n    variables\n    |> Enum.with_index()\n    |> Enum.filter(fn {[a, b, c, m], _i} -> pow_mod(pow_mod(a, b, 10), c, m) == target end)\n    |> Enum.map(fn {_v, i} -> i end)\n  end\n\n  defp pow_mod(base, exp, mod), do: pow_mod(rem(base, mod), exp, mod, rem(1, mod))\n\n  defp pow_mod(_b, 0, _mod, acc), do: acc\n\n  defp pow_mod(b, e, mod, acc) when rem(e, 2) == 1 do\n    pow_mod(rem(b * b, mod), div(e, 2), mod, rem(acc * b, mod))\n  end\n\n  defp pow_mod(b, e, mod, acc), do: pow_mod(rem(b * b, mod), div(e, 2), mod, acc)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_good_indices/2]).\n\nget_good_indices(Variables, Target) ->\n    {Rev, _} = lists:foldl(\n        fun([A, B, C, M], {Acc, I}) ->\n            case pow_mod(pow_mod(A, B, 10), C, M) of\n                Target -> {[I | Acc], I + 1};\n                _ -> {Acc, I + 1}\n            end\n        end,\n        {[], 0},\n        Variables\n    ),\n    lists:reverse(Rev).\n\npow_mod(Base, Exp, Mod) ->\n    pow_mod(Base rem Mod, Exp, Mod, 1 rem Mod).\n\npow_mod(_B, 0, _Mod, Acc) ->\n    Acc;\npow_mod(B, E, Mod, Acc) when E rem 2 =:= 1 ->\n    pow_mod((B * B) rem Mod, E div 2, Mod, (Acc * B) rem Mod);\npow_mod(B, E, Mod, Acc) ->\n    pow_mod((B * B) rem Mod, E div 2, Mod, Acc).\n"
   }
  },
  "tags": [
