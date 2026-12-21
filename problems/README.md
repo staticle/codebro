@@ -51,9 +51,9 @@ merges it into the problem files and records it.
 | ruby | 3069 | 3731 | 82.3% |
 | php | 3163 | 3409 | 92.8% |
 | typescript | 2567 | 3384 | 75.9% |
+| elixir | 712 | 712 | 100.0% |
+| erlang | 709 | 709 | 100.0% |
 | scala | 17 | 637 | 2.7% |
 | dart | 4 | 170 | 2.4% |
-| elixir | 92 | 99 | 92.9% |
-| erlang | 80 | 99 | 80.8% |
-| **all** | **41299** | **53857** | **76.7%** |
+| **all** | **42548** | **53857** | **79.0%** |
 <!-- verified:end -->
