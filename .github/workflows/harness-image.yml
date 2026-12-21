@@ -1,0 +1,77 @@
+name: Harness image
+
+# Publishes the Docker harness image to GHCR under a tag derived from the
+# docker/ context, so every job can pull it instead of rebuilding and loading
+# it from the Actions cache: with load: true, buildx re-downloads every layer
+# blob from the cache API at export time, whose throughput is slow and erratic
+# (observed 1 MB/s to 20 MB/s on the same image). A pull from GHCR is stable,
+# and the image is only built when the context hash has no published image.
+
+on:
+  workflow_call:
+    outputs:
+      image:
+        description: Harness image reference (ghcr.io/<repo>/harness:<tag>)
+        value: ${{ jobs.image.outputs.image }}
+
+permissions: {}
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.tag.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # The tag is a content hash of the build context: the image is reused
+      # until docker/ changes, then rebuilt automatically.
+      - name: Compute the image tag
+        id: tag
+        run: |
+          tag=$(find docker -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-32)
+          ref="ghcr.io/${GITHUB_REPOSITORY}/harness:${tag}"
+          echo "ref=$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
+      # GHCR packages are private by default; GITHUB_TOKEN reads and writes
+      # them, so the same token serves the build and the pulling jobs.
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check for a published image
+        id: hit
+        run: |
+          if docker manifest inspect '${{ steps.tag.outputs.ref }}' > /dev/null 2>&1; then
+            echo 'hit=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.hit.outputs.hit != 'true'
+
+      # The Actions cache only accelerates rebuilds after docker/ changes;
+      # cross-run reuse is the published image itself.
+      - name: Build and publish the harness image
+        if: steps.hit.outputs.hit != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: docker
+          push: true
+          tags: ${{ steps.tag.outputs.ref }}
+          cache-from: type=gha
+          cache-to: type=gha
+
+      - name: Summarize
+        run: |
+          if [ '${{ steps.hit.outputs.hit }}' = 'true' ]; then
+            echo "Harness image \`${{ steps.tag.outputs.ref }}\` already published; reused." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Harness image \`${{ steps.tag.outputs.ref }}\` built and published." >> "$GITHUB_STEP_SUMMARY"
+          fi

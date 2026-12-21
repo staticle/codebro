@@ -49,7 +49,15 @@ env:
   JOBS: ${{ inputs.jobs }}
 
 jobs:
+  # Publishes (or reuses) the harness image once; the ship job pulls it.
+  harness:
+    uses: ./.github/workflows/harness-image.yml
+    permissions:
+      contents: read
+      packages: write
+
   ship:
+    needs: harness
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -89,18 +97,19 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           docker image prune -af
 
-      - uses: docker/setup-buildx-action@v4
+      # GHCR packages are private by default; GITHUB_TOKEN can read them.
+      - uses: docker/login-action@v3
         if: steps.targets.outputs.slugs != ''
-
-      - name: Build the harness image
-        if: steps.targets.outputs.slugs != ''
-        uses: docker/build-push-action@v7
         with:
-          context: docker
-          load: true
-          tags: codebro-template-check
-          cache-from: type=gha
-          cache-to: type=gha
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get the harness image
+        if: steps.targets.outputs.slugs != ''
+        run: |
+          docker pull '${{ needs.harness.outputs.image }}'
+          docker tag '${{ needs.harness.outputs.image }}' codebro-template-check
 
       # Fresh verified.json: the solutions are judged against the reference on
       # the generated cases. Only languages that agree are written out.
