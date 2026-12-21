@@ -1881,6 +1881,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findKthNumber(m: Int, n: Int, k: Int) -> Int {\n        var left = 1, right = m * n\n        while left < right {\n            let mid = (left + right) >> 1\n            var cnt = 0\n            for i in 1...m {\n                cnt += Swift.min(mid / i, n)\n            }\n            if cnt >= k {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_kth_number(m, n, k), do: search(1, m * n, m, n, k)\n\n  defp search(lo, hi, _m, _n, _k) when lo >= hi, do: lo\n\n  defp search(lo, hi, m, n, k) do\n    mid = div(lo + hi, 2)\n\n    if count(m, n, mid) >= k,\n      do: search(lo, mid, m, n, k),\n      else: search(mid + 1, hi, m, n, k)\n  end\n\n  defp count(m, n, x), do: Enum.reduce(1..m, 0, fn i, acc -> acc + min(n, div(x, i)) end)\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_kth_number/3]).\n\nfind_kth_number(M, N, K) ->\n    search(1, M * N, M, N, K).\n\nsearch(Lo, Hi, _M, _N, _K) when Lo >= Hi ->\n    Lo;\nsearch(Lo, Hi, M, N, K) ->\n    Mid = (Lo + Hi) div 2,\n    case count(M, N, Mid) >= K of\n        true -> search(Lo, Mid, M, N, K);\n        false -> search(Mid + 1, Hi, M, N, K)\n    end.\n\ncount(M, N, X) ->\n    lists:foldl(fun(I, Acc) -> Acc + min(N, X div I) end, 0, lists:seq(1, M))."
   }
  },
  "tags": [

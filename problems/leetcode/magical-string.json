@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func magicalString(n: Int) -> Int {\n        if n <= 0 { return 0 }\n        if n <= 3 { return 1 }\n        var s = [1, 2, 2]\n        var i = 2\n        while s.count < n {\n            let pre = s[s.count - 1]\n            let cur = 3 - pre\n            for _ in 0..<s[i] {\n                s.append(cur)\n            }\n            i += 1\n        }\n        var count = 0\n        for j in 0..<n {\n            if s[j] == 1 {\n                count += 1\n            }\n        }\n        return count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def magical_string(n) when n <= 0, do: 0\n\n  def magical_string(n) do\n    s = grow(%{0 => 1, 1 => 2, 2 => 2}, 2, 3, n)\n    Enum.count(0..(n - 1), fn i -> s[i] == 1 end)\n  end\n\n  defp grow(s, _i, len, n) when len >= n, do: s\n\n  defp grow(s, i, len, n) do\n    next = 3 - s[len - 1]\n\n    {s, len} =\n      Enum.reduce(1..s[i], {s, len}, fn _, {s, len} ->\n        {Map.put(s, len, next), len + 1}\n      end)\n\n    grow(s, i + 1, len, n)\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([magical_string/1]).\n\nmagical_string(N) when N =< 0 ->\n    0;\nmagical_string(N) ->\n    S = grow(#{0 => 1, 1 => 2, 2 => 2}, 2, 3, N),\n    length([I || I <- lists:seq(0, N - 1), maps:get(I, S) =:= 1]).\n\ngrow(S, _I, Len, N) when Len >= N ->\n    S;\ngrow(S, I, Len, N) ->\n    Next = 3 - maps:get(Len - 1, S),\n    Count = maps:get(I, S),\n    {S2, Len2} = lists:foldl(\n        fun(_, {Acc, L}) -> {Acc#{L => Next}, L + 1} end,\n        {S, Len},\n        lists:seq(1, Count)\n    ),\n    grow(S2, I + 1, Len2, N)."
   }
  },
  "tags": [

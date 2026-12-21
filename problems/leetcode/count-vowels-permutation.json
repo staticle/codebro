@@ -1473,6 +1473,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countVowelPermutation(n: Int) -> Int {\n        var f = [1, 1, 1, 1, 1]\n        let mod = 1_000_000_007\n        for _ in 1..<n {\n            var g = [0, 0, 0, 0, 0]\n            g[0] = (f[1] + f[2] + f[4]) % mod\n            g[1] = (f[0] + f[2]) % mod\n            g[2] = (f[1] + f[3]) % mod\n            g[3] = f[2]\n            g[4] = (f[2] + f[3]) % mod\n            f = g\n        }\n        return f.reduce(0) { ($0 + $1) % mod }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_vowel_permutation(n) when n <= 0, do: 0\n\n  def count_vowel_permutation(n) do\n    {a, e, i, o, u} = Enum.reduce(1..(n - 1)//1, {1, 1, 1, 1, 1}, fn _, acc -> step(acc) end)\n    rem(a + e + i + o + u, @mod)\n  end\n\n  # Counts of strings ending in a, e, i, o, u after appending one vowel.\n  defp step({a, e, i, o, u}) do\n    {rem(e + i + u, @mod), rem(a + i, @mod), rem(e + o, @mod), i, rem(i + o, @mod)}\n  end\nend\n"
   }
  },
  "tags": [

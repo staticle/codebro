@@ -1465,6 +1465,12 @@
   },
   "c": {
    "solution": "static int findIntegersDfs(int n, int i, int pre, int limit, int memo[32][2]) {\n    if (i < 0) {\n        return 1;\n    }\n    if (!limit && memo[i][pre] != -1) {\n        return memo[i][pre];\n    }\n    int up = limit ? ((n >> i) & 1) : 1;\n    long long ans = 0;\n    for (int j = 0; j <= up; ++j) {\n        if (j == 1 && pre == 1) {\n            continue;\n        }\n        ans += findIntegersDfs(n, i - 1, j, limit && (j == up), memo);\n    }\n    int res = (int)ans;\n    if (!limit) {\n        memo[i][pre] = res;\n    }\n    return res;\n}\n\nint findIntegers(int n) {\n    int m = 0;\n    for (int tmp = n; tmp > 0; tmp >>= 1) {\n        ++m;\n    }\n    int memo[32][2];\n    for (int i = 0; i < 32; ++i) {\n        memo[i][0] = -1;\n        memo[i][1] = -1;\n    }\n    return findIntegersDfs(n, m - 1, 0, 1, memo);\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def find_integers(n) do\n    fibs = Enum.reduce(2..31, %{0 => 1, 1 => 2}, fn i, f -> Map.put(f, i, f[i - 1] + f[i - 2]) end)\n    loop(fibs, n, 30, 0, 0)\n  end\n\n  defp loop(_fibs, _n, i, _prev, count) when i < 0, do: count + 1\n\n  defp loop(fibs, n, i, prev, count) do\n    if ((n >>> i) &&& 1) == 1 do\n      count = count + fibs[i]\n      if prev == 1, do: count, else: loop(fibs, n, i - 1, 1, count)\n    else\n      loop(fibs, n, i - 1, 0, count)\n    end\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_integers/1]).\n\nfind_integers(N) ->\n    Fibs = lists:foldl(\n        fun(I, F) -> F#{I => maps:get(I - 1, F) + maps:get(I - 2, F)} end,\n        #{0 => 1, 1 => 2},\n        lists:seq(2, 31)\n    ),\n    loop(Fibs, N, 30, 0, 0).\n\nloop(_Fibs, _N, I, _Prev, Count) when I < 0 ->\n    Count + 1;\nloop(Fibs, N, I, Prev, Count) ->\n    case (N bsr I) band 1 of\n        1 ->\n            NewCount = Count + maps:get(I, Fibs),\n            case Prev of\n                1 -> NewCount;\n                0 -> loop(Fibs, N, I - 1, 1, NewCount)\n            end;\n        0 ->\n            loop(Fibs, N, I - 1, 0, Count)\n    end."
   }
  },
  "tags": [

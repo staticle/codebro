@@ -2093,6 +2093,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun reachingPoints(sx: Int, sy: Int, tx: Int, ty: Int): Boolean {\n        while (tx > sx && ty > sy && tx != ty) {\n            if (tx > ty) {\n                tx %= ty\n            } else {\n                ty %= tx\n            }\n        }\n        if (tx == sx && ty == sy) {\n            return true\n        }\n        if (tx == sx) {\n            return ty > sy && (ty - sy) % tx == 0\n        }\n        if (ty == sy) {\n            return tx > sx && (tx - sx) % ty == 0\n        }\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def reaching_points(sx, sy, tx, ty) do\n    cond do\n      tx < sx or ty < sy ->\n        false\n\n      tx == sx and ty == sy ->\n        true\n\n      tx > ty ->\n        if ty == sy do\n          rem(tx - sx, ty) == 0\n        else\n          reaching_points(sx, sy, rem(tx, ty), ty)\n        end\n\n      true ->\n        if tx == sx do\n          rem(ty - sy, tx) == 0\n        else\n          reaching_points(sx, sy, tx, rem(ty, tx))\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([reaching_points/4]).\n\nreaching_points(Sx, Sy, Tx, Ty) ->\n    reach(Sx, Sy, Tx, Ty).\n\nreach(Sx, Sy, Tx, Ty) when Tx < Sx; Ty < Sy ->\n    false;\nreach(Sx, Sy, Sx, Sy) ->\n    true;\nreach(Sx, Sy, Tx, Ty) ->\n    if\n        Tx =:= Sx -> (Ty - Sy) rem Sx =:= 0;\n        Ty =:= Sy -> (Tx - Sx) rem Sy =:= 0;\n        Tx > Ty -> reach(Sx, Sy, Tx rem Ty, Ty);\n        Ty > Tx -> reach(Sx, Sy, Tx, Ty rem Tx);\n        true -> false\n    end.\n"
   }
  },
  "tags": [

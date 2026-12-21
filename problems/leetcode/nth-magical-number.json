@@ -1877,6 +1877,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun nthMagicalNumber(n: Int, a: Int, b: Int): Int {\n        val mod = 1000000007\n        val c = a.toLong() * b / gcd(a, b)\n        var l = 0L\n        var r = (a + b).toLong() * n\n        while (l < r) {\n            val mid = l + (r - l) / 2\n            if (mid / a + mid / b - mid / c >= n) {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return (l % mod).toInt()\n    }\n\n    private fun gcd(a: Int, b: Int): Int {\n        if (b == 0) return a else gcd(b, a % b)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def nth_magical_number(n, a, b) do\n    a = abs(a)\n    b = abs(b)\n\n    cond do\n      n <= 0 ->\n        0\n\n      a == 0 and b == 0 ->\n        0\n\n      a == 0 ->\n        Integer.mod(n * b, @mod)\n\n      b == 0 ->\n        Integer.mod(n * a, @mod)\n\n      true ->\n        c = div(a * b, gcd(a, b))\n        n |> smallest(a, b, c, 0, (a + b) * n) |> Integer.mod(@mod)\n    end\n  end\n\n  defp smallest(_n, _a, _b, _c, left, right) when left >= right, do: left\n\n  defp smallest(n, a, b, c, left, right) do\n    mid = div(left + right, 2)\n\n    if div(mid, a) + div(mid, b) - div(mid, c) >= n do\n      smallest(n, a, b, c, left, mid)\n    else\n      smallest(n, a, b, c, mid + 1, right)\n    end\n  end\n\n  defp gcd(a, 0), do: a\n  defp gcd(a, b), do: gcd(b, rem(a, b))\nend\n"
   }
  },
  "tags": [

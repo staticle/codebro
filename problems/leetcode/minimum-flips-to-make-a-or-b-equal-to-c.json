@@ -1881,6 +1881,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minFlips(a: Int, b: Int, c: Int) -> Int {\n        var ans = 0\n        for i in 0..<32 {\n            let x = (a >> i) & 1\n            let y = (b >> i) & 1\n            let z = (c >> i) & 1\n            if z == 0 {\n                ans += x + y\n            } else {\n                if x == 0 && y == 0 {\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def min_flips(a, b, c) do\n    Enum.reduce(0..31, 0, fn i, ans ->\n      x = a >>> i &&& 1\n      y = b >>> i &&& 1\n      z = c >>> i &&& 1\n\n      cond do\n        z == 0 -> ans + x + y\n        x == 0 and y == 0 -> ans + 1\n        true -> ans\n      end\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_flips/3]).\n\n%% Bit by bit: where C has a 1, at least one of A, B must have a 1; where C\n%% has a 0, both A and B must be 0.\nmin_flips(A0, B0, C0) ->\n    min_flips(abs(A0), abs(B0), abs(C0), 0).\n\nmin_flips(0, 0, 0, Acc) ->\n    Acc;\nmin_flips(A, B, C, Acc) ->\n    Ab = A band 1,\n    Bb = B band 1,\n    Add = case C band 1 of\n              1 ->\n                  case Ab bor Bb of\n                      0 -> 1;\n                      _ -> 0\n                  end;\n              0 ->\n                  Ab + Bb\n          end,\n    min_flips(A bsr 1, B bsr 1, C bsr 1, Acc + Add).\n"
   }
  },
  "tags": [

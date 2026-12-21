@@ -1482,6 +1482,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func binaryGap(n: Int) -> Int {\n        var ans = 0\n        var pre = Int.max / 2\n        var cur = 0\n        var n = n\n        while n != 0 {\n            if n & 1 == 1 {\n                ans = max(ans, cur - pre)\n                pre = cur\n            }\n            cur += 1\n            n >>= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def binary_gap(n) do\n    n\n    |> abs()\n    |> Integer.digits(2)\n    |> Enum.with_index()\n    |> Enum.filter(fn {digit, _index} -> digit == 1 end)\n    |> Enum.map(fn {_digit, index} -> index end)\n    |> Enum.chunk_every(2, 1, :discard)\n    |> Enum.map(fn [left, right] -> right - left end)\n    |> Enum.max(fn -> 0 end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([binary_gap/1]).\n\nbinary_gap(N) ->\n    gap(abs(N), 0, -1, 0).\n\ngap(0, _Cur, _Pre, Best) ->\n    Best;\ngap(N, Cur, Pre, Best) ->\n    case N band 1 of\n        1 ->\n            Best1 =\n                case Pre of\n                    -1 -> Best;\n                    _ -> max(Best, Cur - Pre)\n                end,\n            gap(N bsr 1, Cur + 1, Cur, Best1);\n        0 ->\n            gap(N bsr 1, Cur + 1, Pre, Best)\n    end.\n"
   }
  },
  "tags": [

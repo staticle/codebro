@@ -1478,6 +1478,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numSquares(n: Int) -> Int {\n        let m = Int(Double(n).squareRoot())\n        var f = [[Int]](repeating: [Int](repeating: Int.max / 2, count: n + 1), count: m + 1)\n        f[0][0] = 0\n        for i in 1...m {\n            for j in 0...n {\n                f[i][j] = f[i - 1][j]\n                if j >= i * i {\n                    f[i][j] = Swift.min(f[i][j], f[i][j - i * i] + 1)\n                }\n            }\n        }\n        return f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_squares(0), do: 0\n\n  def num_squares(n) do\n    squares = for j <- 1..trunc(:math.sqrt(n)), do: j * j\n\n    dp =\n      Enum.reduce(1..n, %{0 => 0}, fn i, dp ->\n        best =\n          Enum.reduce(squares, i, fn s, best ->\n            if s <= i, do: min(best, dp[i - s] + 1), else: best\n          end)\n\n        Map.put(dp, i, best)\n      end)\n\n    dp[n]\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_squares/1]).\n\nnum_squares(0) ->\n    0;\nnum_squares(N) ->\n    Squares = [J * J || J <- lists:seq(1, trunc(math:sqrt(N)))],\n    Dp = lists:foldl(\n        fun(I, D) ->\n            Best = lists:foldl(\n                fun(S, B) when S =< I -> min(B, maps:get(I - S, D) + 1);\n                   (_S, B) -> B\n                end,\n                I,\n                Squares\n            ),\n            D#{I => Best}\n        end,\n        #{0 => 0},\n        lists:seq(1, N)\n    ),\n    maps:get(N, Dp)."
   }
  },
  "tags": [

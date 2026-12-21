@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var s: [Character] = []\n    private var m: Int = 0\n    private var f: [[Int?]] = []\n\n    func countDigitOne(n: Int) -> Int {\n        s = Array(String(n))\n        m = s.count\n        f = Array(repeating: Array(repeating: nil, count: m), count: m)\n        return dfs(0, 0, true)\n    }\n\n    private func dfs(_ i: Int, _ cnt: Int, _ limit: Bool) -> Int {\n        if i >= m {\n            return cnt\n        }\n        if !limit && f[i][cnt] != nil {\n            return f[i][cnt]!\n        }\n        let up = limit ? Int(String(s[i]))! : 9\n        var ans = 0\n        for j in 0...up {\n            ans += dfs(i + 1, cnt + (j == 1 ? 1 : 0), limit && j == up)\n        }\n        if !limit {\n            f[i][cnt] = ans\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_digit_one(n) when n <= 0, do: 0\n  def count_digit_one(n), do: count(n, 1, 0)\n\n  defp count(n, i, acc) when i > n, do: acc\n\n  defp count(n, i, acc) do\n    high = div(n, i * 10)\n    cur = rem(div(n, i), 10)\n    low = rem(n, i)\n\n    add =\n      cond do\n        cur == 0 -> high * i\n        cur == 1 -> high * i + low + 1\n        true -> (high + 1) * i\n      end\n\n    count(n, i * 10, acc + add)\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_digit_one/1]).\n\ncount_digit_one(N) when N =< 0 ->\n    0;\ncount_digit_one(N) ->\n    count(N, 1, 0).\n\ncount(N, I, Acc) when I > N -> Acc;\ncount(N, I, Acc) ->\n    High = N div (I * 10),\n    Cur = (N div I) rem 10,\n    Low = N rem I,\n    Add = if\n        Cur =:= 0 -> High * I;\n        Cur =:= 1 -> High * I + Low + 1;\n        true -> (High + 1) * I\n    end,\n    count(N, I * 10, Acc + Add)."
   }
  },
  "tags": [

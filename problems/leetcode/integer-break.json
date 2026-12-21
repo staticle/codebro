@@ -477,6 +477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func integerBreak(n: Int) -> Int {\n        var f = [Int](repeating: 1, count: n + 1)\n        for i in 2...n {\n            for j in 1..<i {\n                f[i] = max(f[i], f[i - j] * j, (i - j) * j)\n            }\n        }\n        return f[n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def integer_break(n) do\n    dp =\n      Enum.reduce(2..n, %{1 => 1}, fn i, dp ->\n        best =\n          Enum.reduce(1..(i - 1), 0, fn j, acc ->\n            left = max(j, dp[j])\n            right = max(i - j, dp[i - j])\n            max(acc, left * right)\n          end)\n\n        Map.put(dp, i, best)\n      end)\n\n    dp[n]\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([integer_break/1]).\n\ninteger_break(N) ->\n    Dp = lists:foldl(\n        fun(I, D) ->\n            Best = lists:foldl(\n                fun(J, Acc) ->\n                    Left = max(J, maps:get(J, D)),\n                    Right = max(I - J, maps:get(I - J, D)),\n                    max(Acc, Left * Right)\n                end,\n                0,\n                lists:seq(1, I - 1)\n            ),\n            D#{I => Best}\n        end,\n        #{1 => 1},\n        lists:seq(2, N)\n    ),\n    maps:get(N, Dp)."
   }
  },
  "tags": [

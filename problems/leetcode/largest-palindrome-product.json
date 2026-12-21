@@ -81,6 +81,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun largestPalindrome(n: Int): Int {\n        var mx = 1\n        repeat(n) { mx *= 10 }\n        mx -= 1\n        for (a in mx downTo mx / 10 + 1) {\n            var b = a\n            var x = a.toLong()\n            while (b != 0) {\n                x = x * 10 + b % 10\n                b /= 10\n            }\n            var t = mx.toLong()\n            while (t * t >= x) {\n                if (x % t == 0L) {\n                    return (x % 1337).toInt()\n                }\n                t--\n            }\n        }\n        return 9\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_palindrome(1), do: 9\n\n  def largest_palindrome(n) do\n    upper = Integer.pow(10, n)\n    lower = div(upper, 10)\n\n    (upper - 1)..lower//-1\n    |> Enum.find_value(fn half ->\n      pal = half * upper + reverse(half, 0)\n      factor(pal, upper - 1, upper)\n    end) || 0\n  end\n\n  defp factor(_pal, d, _upper) when d * d < 0, do: nil\n\n  defp factor(pal, d, upper) when d > 0 do\n    cond do\n      d * d < pal -> nil\n      rem(pal, d) == 0 and div(pal, d) < upper -> rem(pal, 1337)\n      true -> factor(pal, d - 1, upper)\n    end\n  end\n\n  defp reverse(0, r), do: r\n  defp reverse(v, r), do: reverse(div(v, 10), r * 10 + rem(v, 10))\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_palindrome/1]).\n\nlargest_palindrome(1) ->\n    9;\nlargest_palindrome(N) ->\n    Upper = trunc(math:pow(10, N)),\n    Lower = Upper div 10,\n    find_palindrome(Upper - 1, Lower, Upper).\n\nfind_palindrome(Half, Lower, _Upper) when Half < Lower ->\n    0;\nfind_palindrome(Half, Lower, Upper) ->\n    Pal = Half * Upper + reverse(Half, 0),\n    case factor(Pal, Upper - 1, Upper) of\n        {ok, Value} -> Value;\n        none -> find_palindrome(Half - 1, Lower, Upper)\n    end.\n\nfactor(_Pal, D, _Upper) when D * D < 0 ->\n    none;\nfactor(Pal, D, Upper) ->\n    if\n        D * D < Pal -> none;\n        Pal rem D =:= 0, Pal div D < Upper -> {ok, Pal rem 1337};\n        true -> factor(Pal, D - 1, Upper)\n    end.\n\nreverse(0, R) -> R;\nreverse(V, R) -> reverse(V div 10, R * 10 + V rem 10)."
   }
  },
  "tags": [

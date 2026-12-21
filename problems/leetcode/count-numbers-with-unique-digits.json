@@ -132,6 +132,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [[Int?]] = []\n\n    func countNumbersWithUniqueDigits(n: Int) -> Int {\n        if n == 0 { return 1 }\n        f = Array(repeating: Array(repeating: nil, count: 1 << 10), count: n)\n        return dfs(n - 1, 0, true)\n    }\n\n    private func dfs(_ i: Int, _ mask: Int, _ lead: Bool) -> Int {\n        if i < 0 { return 1 }\n        if !lead {\n            if let v = f[i][mask] { return v }\n        }\n        var ans = 0\n        for j in 0...9 {\n            if (mask >> j & 1) == 1 { continue }\n            if lead && j == 0 {\n                ans += dfs(i - 1, mask, true)\n            } else {\n                ans += dfs(i - 1, mask | (1 << j), false)\n            }\n        }\n        if !lead {\n            f[i][mask] = ans\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_numbers_with_unique_digits(0), do: 1\n\n  def count_numbers_with_unique_digits(n) do\n    Enum.reduce(1..min(n, 10), 1, fn k, total -> total + count(k) end)\n  end\n\n  defp count(1), do: 9\n  defp count(k), do: Enum.reduce(2..k, 9, fn i, acc -> acc * (11 - i) end)\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_numbers_with_unique_digits/1]).\n\ncount_numbers_with_unique_digits(0) ->\n    1;\ncount_numbers_with_unique_digits(N) ->\n    lists:sum([count(K) || K <- lists:seq(1, min(N, 10))]) + 1.\n\ncount(1) ->\n    9;\ncount(K) ->\n    lists:foldl(fun(I, Acc) -> Acc * (11 - I) end, 9, lists:seq(2, K))."
   }
  },
  "tags": [

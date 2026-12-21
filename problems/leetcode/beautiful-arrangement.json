@@ -176,6 +176,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var n: Int = 0\n    private var ans: Int = 0\n    private var vis: [Bool] = []\n    private var match: [[Int]] = []\n\n    func countArrangement(_ n: Int) -> Int {\n        self.n = n\n        ans = 0\n        vis = Array(repeating: false, count: n + 1)\n        match = Array(repeating: [], count: n + 1)\n        for i in 1...n {\n            for j in 1...n {\n                if j % i == 0 || i % j == 0 {\n                    match[i].append(j)\n                }\n            }\n        }\n        dfs(1)\n        return ans\n    }\n\n    private func dfs(_ i: Int) {\n        if i == n + 1 {\n            ans += 1\n            return\n        }\n        for j in match[i] {\n            if !vis[j] {\n                vis[j] = true\n                dfs(i + 1)\n                vis[j] = false\n            }\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_arrangement(n), do: dfs(1, n, MapSet.new())\n\n  defp dfs(pos, n, _used) when pos > n, do: 1\n\n  defp dfs(pos, n, used) do\n    Enum.reduce(1..n, 0, fn v, acc ->\n      if MapSet.member?(used, v) or (rem(pos, v) != 0 and rem(v, pos) != 0) do\n        acc\n      else\n        acc + dfs(pos + 1, n, MapSet.put(used, v))\n      end\n    end)\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_arrangement/1]).\n\ncount_arrangement(N) ->\n    dfs(1, N, #{}).\n\ndfs(Pos, N, _Used) when Pos > N ->\n    1;\ndfs(Pos, N, Used) ->\n    lists:sum([\n        case maps:is_key(V, Used) of\n            true ->\n                0;\n            false ->\n                case Pos rem V =:= 0 orelse V rem Pos =:= 0 of\n                    true -> dfs(Pos + 1, N, Used#{V => true});\n                    false -> 0\n                end\n        end\n     || V <- lists:seq(1, N)])."
   }
  },
  "tags": [

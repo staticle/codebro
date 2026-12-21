@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private let d = [0, 1, -1, -1, -1, -1, 9, -1, 8, 6]\n    private var s: [Character] = []\n\n    func confusingNumberII(n: Int) -> Int {\n        s = Array(String(n))\n        return dfs(pos: 0, limit: true, x: 0)\n    }\n\n    private func dfs(pos: Int, limit: Bool, x: Int) -> Int {\n        if pos >= s.count {\n            return check(x) ? 1 : 0\n        }\n        let up = limit ? Int(String(s[pos]))! : 9\n        var ans = 0\n        for i in 0...up {\n            if d[i] != -1 {\n                ans += dfs(pos: pos + 1, limit: limit && i == up, x: x * 10 + i)\n            }\n        }\n        return ans\n    }\n\n    private func check(_ x: Int) -> Bool {\n        var y = 0\n        var t = x\n        while t > 0 {\n            let v = t % 10\n            y = y * 10 + d[v]\n            t /= 10\n        }\n        return x != y\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @valid_digits [0, 1, 6, 8, 9]\n  @rotated %{0 => 0, 1 => 1, 6 => 9, 8 => 8, 9 => 6}\n\n  def confusing_number_ii(n) when n <= 0, do: 0\n\n  def confusing_number_ii(n) do\n    digits = Integer.digits(n)\n    dfs(digits, length(digits), 0, true, 0)\n  end\n\n  defp dfs(_digits, len, pos, _limit, x) when pos >= len do\n    if rotate(x) != x, do: 1, else: 0\n  end\n\n  defp dfs(digits, len, pos, limit, x) do\n    up = if limit, do: Enum.at(digits, pos), else: 9\n\n    Enum.reduce(@valid_digits, 0, fn d, acc ->\n      if d <= up do\n        acc + dfs(digits, len, pos + 1, limit and d == up, x * 10 + d)\n      else\n        acc\n      end\n    end)\n  end\n\n  defp rotate(x), do: rotate(x, 0)\n\n  defp rotate(0, acc), do: acc\n  defp rotate(x, acc), do: rotate(div(x, 10), acc * 10 + Map.fetch!(@rotated, rem(x, 10)))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([confusing_number_ii/1]).\n\nconfusing_number_ii(N) when N =< 0 ->\n    0;\nconfusing_number_ii(N) ->\n    lists:sum([dfs(D, N) || D <- [1, 6, 8, 9]]).\n\ndfs(X, N) when X > N ->\n    0;\ndfs(X, N) ->\n    Count = case is_confusing(X) of true -> 1; false -> 0 end,\n    Count + lists:sum([dfs(X * 10 + D, N) || D <- [0, 1, 6, 8, 9], X * 10 + D =< N]).\n\nis_confusing(X) ->\n    rotate(X, 0) =/= X.\n\nrotate(0, Acc) -> Acc;\nrotate(X, Acc) -> rotate(X div 10, Acc * 10 + rot_digit(X rem 10)).\n\nrot_digit(0) -> 0;\nrot_digit(1) -> 1;\nrot_digit(6) -> 9;\nrot_digit(8) -> 8;\nrot_digit(9) -> 6.\n"
   }
  },
  "tags": [

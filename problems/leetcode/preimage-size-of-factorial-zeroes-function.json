@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func preimageSizeFZF(k: Int) -> Int {\n        return g(k + 1) - g(k)\n    }\n\n    private func g(_ k: Int) -> Int {\n        var left: Int64 = 0\n        var right: Int64 = Int64(k) * 5\n        while left < right {\n            let mid = (left + right) >> 1\n            if f(mid) >= k {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return Int(left)\n    }\n\n    private func f(_ x: Int64) -> Int {\n        if x == 0 {\n            return 0\n        }\n        return Int(x / 5) + f(x / 5)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def preimage_size_fzf(k) do\n    lo = first_at_least(k, 0, 5 * k + 5)\n\n    if trailing_zeros(lo) == k do\n      first_at_least(k + 1, lo, 5 * k + 5) - lo\n    else\n      0\n    end\n  end\n\n  # Smallest n in [lo, hi] with f(n) >= k; f(5k + 5) >= k + 1 bounds the search.\n  defp first_at_least(_k, lo, hi) when lo >= hi, do: lo\n\n  defp first_at_least(k, lo, hi) do\n    mid = div(lo + hi, 2)\n\n    if trailing_zeros(mid) >= k do\n      first_at_least(k, lo, mid)\n    else\n      first_at_least(k, mid + 1, hi)\n    end\n  end\n\n  # Number of trailing zeroes of n!.\n  defp trailing_zeros(n) when n < 5, do: 0\n  defp trailing_zeros(n), do: div(n, 5) + trailing_zeros(div(n, 5))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([preimage_size_fzf/1]).\n\npreimage_size_fzf(K) ->\n    X = lower_bound(0, 5 * K, K),\n    case trailing_zeroes(X) =:= K of\n        true -> 5;\n        false -> 0\n    end.\n\nlower_bound(Lo, Hi, _K) when Lo >= Hi ->\n    Lo;\nlower_bound(Lo, Hi, K) ->\n    Mid = (Lo + Hi) div 2,\n    case trailing_zeroes(Mid) >= K of\n        true -> lower_bound(Lo, Mid, K);\n        false -> lower_bound(Mid + 1, Hi, K)\n    end.\n\ntrailing_zeroes(X) when X >= 5 ->\n    X div 5 + trailing_zeroes(X div 5);\ntrailing_zeroes(_X) ->\n    0.\n"
   }
  },
  "tags": [

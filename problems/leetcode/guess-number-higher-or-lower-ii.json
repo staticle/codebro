@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func getMoneyAmount(n: Int) -> Int {\n        var f = Array(repeating: Array(repeating: 0, count: n + 2), count: n + 2)\n        for i in stride(from: n - 1, through: 1, by: -1) {\n            for j in i + 1...n {\n                f[i][j] = j + f[i][j - 1]\n                for k in i..<j {\n                    f[i][j] = min(f[i][j], max(f[i][max(k - 1, 0)], f[min(k + 1, n + 1)][j]) + k)\n                }\n            }\n        }\n        return f[1][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_money_amount(1), do: 0\n\n  def get_money_amount(n) do\n    dp =\n      Enum.reduce(2..n, %{}, fn len, dp ->\n        Enum.reduce(1..(n - len + 1), dp, fn i, dp ->\n          j = i + len - 1\n\n          best =\n            Enum.reduce(i..j, 1_000_000_000, fn k, best ->\n              cost = k + max(Map.get(dp, {i, k - 1}, 0), Map.get(dp, {k + 1, j}, 0))\n              min(best, cost)\n            end)\n\n          Map.put(dp, {i, j}, best)\n        end)\n      end)\n\n    dp[{1, n}]\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_money_amount/1]).\n\nget_money_amount(1) ->\n    0;\nget_money_amount(N) ->\n    Dp = lists:foldl(\n        fun(Len, D) ->\n            lists:foldl(\n                fun(I, D2) ->\n                    J = I + Len - 1,\n                    Best = lists:foldl(\n                        fun(K, B) ->\n                            Cost = K + max(maps:get({I, K - 1}, D2, 0), maps:get({K + 1, J}, D2, 0)),\n                            min(B, Cost)\n                        end,\n                        1000000000,\n                        lists:seq(I, J)\n                    ),\n                    D2#{{I, J} => Best}\n                end,\n                D,\n                lists:seq(1, N - Len + 1)\n            )\n        end,\n        #{},\n        lists:seq(2, N)\n    ),\n    maps:get({1, N}, Dp)."
   }
  },
  "tags": [

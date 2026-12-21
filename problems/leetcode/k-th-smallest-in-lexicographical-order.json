@@ -1549,6 +1549,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n: Int = 0\n\n    fun findKthNumber(n: Int, k: Int): Int {\n        this.n = n\n        var curr = 1L\n        var remaining = (k - 1).toLong()\n        while (remaining > 0) {\n            var cnt = count(curr)\n            if (remaining >= cnt) {\n                remaining -= cnt\n                curr++\n            } else {\n                remaining--\n                curr *= 10\n            }\n        }\n        return curr.toInt()\n    }\n\n    private fun count(curr: Long): Long {\n        var next = curr + 1\n        var cnt = 0L\n        var c = curr\n        while (c <= n) {\n            cnt += minOf((n - c + 1).toLong(), next - c)\n            next *= 10\n            c *= 10\n        }\n        return cnt\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_kth_number(n, k), do: loop(n, k - 1, 1)\n\n  defp loop(_n, 0, cur), do: cur\n\n  defp loop(n, k, cur) do\n    steps = count(n, cur, cur + 1)\n\n    if steps <= k do\n      loop(n, k - steps, cur + 1)\n    else\n      loop(n, k - 1, cur * 10)\n    end\n  end\n\n  defp count(n, first, _last) when first > n, do: 0\n  defp count(n, first, last), do: min(last, n + 1) - first + count(n, first * 10, last * 10)\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_kth_number/2]).\n\nfind_kth_number(N, K) ->\n    loop(N, K - 1, 1).\n\nloop(_N, 0, Cur) ->\n    Cur;\nloop(N, K, Cur) ->\n    Steps = count(N, Cur, Cur + 1),\n    if\n        Steps =< K -> loop(N, K - Steps, Cur + 1);\n        true -> loop(N, K - 1, Cur * 10)\n    end.\n\ncount(N, First, _Last) when First > N ->\n    0;\ncount(N, First, Last) ->\n    min(Last, N + 1) - First + count(N, First * 10, Last * 10)."
   }
  },
  "tags": [

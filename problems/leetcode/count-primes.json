@@ -1485,6 +1485,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countPrimes(n: Int) -> Int {\n        if n <= 2 { return 0 }\n        var primes = [Bool](repeating: true, count: n)\n        var ans = 0\n        for i in 2..<n {\n            if primes[i] {\n                ans += 1\n                var j = i + i\n                while j < n {\n                    primes[j] = false\n                    j += i\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_primes(n) when n < 3, do: 0\n\n  def count_primes(n) do\n    {_, count} =\n      Enum.reduce(2..(n - 1), {MapSet.new(), 0}, fn i, {comp, count} ->\n        if MapSet.member?(comp, i) do\n          {comp, count}\n        else\n          {mark(comp, i * i, n, i), count + 1}\n        end\n      end)\n\n    count\n  end\n\n  defp mark(set, j, n, i) when j < n, do: mark(MapSet.put(set, j), j + i, n, i)\n  defp mark(set, _j, _n, _i), do: set\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_primes/1]).\n\ncount_primes(N) when N < 3 ->\n    0;\ncount_primes(N) ->\n    {_, Count} = lists:foldl(\n        fun(I, {Comp, C}) ->\n            case maps:is_key(I, Comp) of\n                true -> {Comp, C};\n                false -> {mark(Comp, I * I, N, I), C + 1}\n            end\n        end,\n        {#{}, 0},\n        lists:seq(2, N - 1)\n    ),\n    Count.\n\nmark(Comp, J, N, I) when J < N -> mark(Comp#{J => true}, J + I, N, I);\nmark(Comp, _J, _N, _I) -> Comp."
   }
  },
  "tags": [

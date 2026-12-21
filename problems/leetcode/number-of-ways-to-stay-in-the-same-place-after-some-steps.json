@@ -1674,6 +1674,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [[Int?]]!\n    private var n: Int!\n\n    func numWays(steps: Int, arrLen: Int) -> Int {\n        f = Array(repeating: Array(repeating: nil, count: steps + 1), count: steps)\n        n = arrLen\n        return dfs(0, steps)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Int {\n        if i > j || i >= n || i < 0 || j < 0 {\n            return 0\n        }\n        if i == 0 && j == 0 {\n            return 1\n        }\n        if let cached = f[i][j] {\n            return cached\n        }\n        let mod = 1_000_000_007\n        var ans = 0\n        for k in -1...1 {\n            ans = (ans + dfs(i + k, j - 1)) % mod\n        }\n        f[i][j] = ans\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def num_ways(steps, _arr_len) when steps < 0, do: 0\n  def num_ways(_steps, arr_len) when arr_len <= 0, do: 0\n  def num_ways(0, _arr_len), do: 1\n\n  def num_ways(steps, arr_len) do\n    m = min(arr_len, steps + 1)\n    dp = List.to_tuple([1 | List.duplicate(0, m)])\n\n    dp =\n      Enum.reduce(1..steps//1, dp, fn s, dp ->\n        max_pos = min(m - 1, steps - s)\n\n        row =\n          Enum.map(0..max_pos, fn i ->\n            v = elem(dp, i) + elem(dp, i + 1)\n            v = if i > 0, do: v + elem(dp, i - 1), else: v\n            rem(v, @mod)\n          end)\n\n        List.to_tuple(row ++ List.duplicate(0, m - max_pos))\n      end)\n\n    elem(dp, 0)\n  end\nend\n"
   }
  },
  "tags": [

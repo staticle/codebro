@@ -400,6 +400,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numMusicPlaylists(n: Int, goal: Int, k: Int): Int {\n        val mod = 1000000007\n        val f = Array(goal + 1) { LongArray(n + 1) }\n        f[0][0] = 1\n        for (i in 1..goal) {\n            for (j in 1..n) {\n                f[i][j] = f[i - 1][j - 1] * (n - j + 1)\n                if (j > k) {\n                    f[i][j] = f[i][j] + f[i - 1][j] * (j - k)\n                }\n                f[i][j] = f[i][j] % mod\n            }\n        }\n        return f[goal][n].toInt()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def num_music_playlists(n, goal, k) do\n    cond do\n      n <= 0 ->\n        if goal <= 0, do: 1, else: 0\n\n      goal <= 0 ->\n        0\n\n      true ->\n        row = List.to_tuple([1 | List.duplicate(0, n)])\n        row = play(row, goal, n, max(k, 0))\n        elem(row, n)\n    end\n  end\n\n  defp play(row, 0, _n, _k), do: row\n\n  defp play(row, steps, n, k) do\n    cells =\n      Enum.map(1..n, fn j ->\n        fresh = elem(row, j - 1) * (n - j + 1)\n        repeat = if j > k, do: elem(row, j) * (j - k), else: 0\n        Integer.mod(fresh + repeat, @mod)\n      end)\n\n    play(List.to_tuple([0 | cells]), steps - 1, n, k)\n  end\nend\n"
   }
  },
  "tags": [

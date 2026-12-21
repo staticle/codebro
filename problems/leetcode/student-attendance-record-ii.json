@@ -1474,6 +1474,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkRecord(_ n: Int) -> Int {\n        let mod = 1_000_000_007\n        var f = [[1, 1, 1], [1, 1, 1]]\n        for _ in 0..<n {\n            var g = [[0, 0, 0], [0, 0, 0]]\n            for j in 0..<2 {\n                for k in 0..<3 {\n                    var ans = f[j][0]\n                    if j == 0 {\n                        ans = (ans + f[1][0]) % mod\n                    }\n                    if k < 2 {\n                        ans = (ans + f[j][k + 1]) % mod\n                    }\n                    g[j][k] = ans % mod\n                }\n            }\n            f = g\n        }\n        return f[0][0]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def check_record(0), do: 1\n\n  def check_record(n) do\n    1..n\n    |> Enum.reduce(%{{0, 0} => 1}, fn _, dp ->\n      Enum.reduce(dp, %{}, fn {{a, l}, v}, next ->\n        next = bump(next, {a, 0}, v)\n        next = if a < 1, do: bump(next, {a + 1, 0}, v), else: next\n        if l < 2, do: bump(next, {a, l + 1}, v), else: next\n      end)\n    end)\n    |> Map.values()\n    |> Enum.sum()\n    |> rem(@mod)\n  end\n\n  defp bump(map, key, v), do: Map.update(map, key, v, &rem(&1 + v, @mod))\nend"
   }
  },
  "tags": [

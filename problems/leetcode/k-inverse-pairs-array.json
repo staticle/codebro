@@ -1673,6 +1673,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kInversePairs(n: Int, k: Int): Int {\n        val mod = 1000000007\n        val f = IntArray(k + 1)\n        val s = IntArray(k + 2)\n        f[0] = 1\n        for (idx in s.indices) {\n            s[idx] = 1\n        }\n        s[0] = 0\n        for (i in 1..n) {\n            for (j in 1..k) {\n                f[j] = (s[j + 1] - s[maxOf(0, j - (i - 1))] + mod) % mod\n            }\n            for (j in 1..k + 1) {\n                s[j] = (s[j - 1] + f[j - 1]) % mod\n            }\n        }\n        return f[k]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def k_inverse_pairs(n, k) do\n    dp = :erlang.make_tuple(k + 1, 0) |> put_elem(0, 1)\n\n    dp\n    |> then(fn dp -> Enum.reduce(2..n//1, dp, fn i, dp -> step(i, dp, k) end) end)\n    |> elem(k)\n  end\n\n  defp step(i, dp, k) do\n    {next, _window} =\n      Enum.reduce(0..k, {:erlang.make_tuple(k + 1, 0), 0}, fn j, {next, window} ->\n        window = rem(window + elem(dp, j), @mod)\n        window = if j >= i, do: rem(window - elem(dp, j - i) + @mod, @mod), else: window\n        {put_elem(next, j, window), window}\n      end)\n\n    next\n  end\nend"
   }
  },
  "tags": [

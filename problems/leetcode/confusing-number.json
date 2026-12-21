@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func confusingNumber(n: Int) -> Bool {\n        let d = [0, 1, -1, -1, -1, -1, 9, -1, 8, 6]\n        var x = n, y = 0\n        while x > 0 {\n            let v = x % 10\n            if d[v] < 0 {\n                return false\n            }\n            y = y * 10 + d[v]\n            x /= 10\n        }\n        return y != n\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @rotated %{0 => 0, 1 => 1, 6 => 9, 8 => 8, 9 => 6}\n\n  def confusing_number(n) when n >= 0 do\n    reduced =\n      n\n      |> Integer.digits()\n      |> Enum.reverse()\n      |> Enum.reduce_while({:ok, 0}, fn d, {:ok, acc} ->\n        case Map.fetch(@rotated, d) do\n          {:ok, r} -> {:cont, {:ok, acc * 10 + r}}\n          :error -> {:halt, :invalid}\n        end\n      end)\n\n    case reduced do\n      {:ok, rotated} -> rotated != n\n      :invalid -> false\n    end\n  end\n\n  def confusing_number(_n), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([confusing_number/1]).\n\nconfusing_number(N) ->\n    case rotate(abs(N), 0) of\n        invalid -> false;\n        R -> R =/= N\n    end.\n\nrotate(0, Acc) ->\n    Acc;\nrotate(X, Acc) ->\n    case rot_digit(X rem 10) of\n        invalid -> invalid;\n        D -> rotate(X div 10, Acc * 10 + D)\n    end.\n\nrot_digit(0) -> 0;\nrot_digit(1) -> 1;\nrot_digit(6) -> 9;\nrot_digit(8) -> 8;\nrot_digit(9) -> 6;\nrot_digit(_) -> invalid.\n"
   }
  },
  "tags": [

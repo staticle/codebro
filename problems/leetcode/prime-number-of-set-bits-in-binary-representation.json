@@ -1651,6 +1651,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countPrimeSetBits(left: Int, right: Int): Int {\n        val primes = setOf(2, 3, 5, 7, 11, 13, 17, 19)\n        var ans = 0\n        for (i in left..right) {\n            if (primes.contains(i.countOneBits())) {\n                ans++\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  # For right <= 10^6 fewer than 20 bits are needed.\n  @primes [2, 3, 5, 7, 11, 13, 17, 19]\n\n  def count_prime_set_bits(left, right) when left > right, do: 0\n\n  def count_prime_set_bits(left, right) do\n    Enum.reduce(@primes, 0, fn b, acc ->\n      acc + count_upto(right, b) - count_upto(left - 1, b)\n    end)\n  end\n\n  # Numbers in 0..x whose binary representation has exactly b ones.\n  defp count_upto(x, _b) when x < 0, do: 0\n\n  defp count_upto(x, b) do\n    count_prefix(binary_digits(x), b, 0)\n  end\n\n  # Walk the bits of x from the most significant one, keeping the prefix\n  # equal to x. At every set bit we may place 0 instead and let the\n  # remaining `free` bits hold whatever is missing.\n  defp count_prefix([], b, ones), do: if(ones == b, do: 1, else: 0)\n\n  defp count_prefix([1 | rest], b, ones) do\n    free = length(rest)\n    need = b - ones\n\n    taken =\n      if need >= 0 and need <= free do\n        choose(free, need)\n      else\n        0\n      end\n\n    taken + count_prefix(rest, b, ones + 1)\n  end\n\n  defp count_prefix([0 | rest], b, ones), do: count_prefix(rest, b, ones)\n\n  # Small binomial coefficient, n stays below 32 here.\n  defp choose(_n, 0), do: 1\n  defp choose(n, k), do: div(choose(n, k - 1) * (n - k + 1), k)\n\n  defp binary_digits(0), do: [0]\n  defp binary_digits(n), do: binary_digits(n, [])\n\n  defp binary_digits(0, acc), do: acc\n  defp binary_digits(n, acc), do: binary_digits(div(n, 2), [rem(n, 2) | acc])\nend\n"
   }
  },
  "tags": [

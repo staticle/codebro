@@ -139,6 +139,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n: Int = 0\n    private var ans: Int = 0\n    private val cols = BooleanArray(10)\n    private val dg = BooleanArray(20)\n    private val udg = BooleanArray(20)\n\n    fun totalNQueens(n: Int): Int {\n        this.n = n\n        dfs(0)\n        return ans\n    }\n\n    private fun dfs(i: Int) {\n        if (i == n) {\n            ++ans\n            return\n        }\n        for (j in 0 until n) {\n            val a = i + j\n            val b = i - j + n\n            if (cols[j] || dg[a] || udg[b]) {\n                continue\n            }\n            cols[j] = true\n            dg[a] = true\n            udg[b] = true\n            dfs(i + 1)\n            cols[j] = false\n            dg[a] = false\n            udg[b] = false\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def total_n_queens(n) do\n    full = (1 <<< n) - 1\n    count(0, 0, 0, 0, full, n)\n  end\n\n  defp count(row, _cols, _d1, _d2, _full, n) when row == n, do: 1\n\n  defp count(row, cols, d1, d2, full, n) do\n    avail = full &&& bnot(cols ||| d1 ||| d2)\n    place(avail, row, cols, d1, d2, full, n)\n  end\n\n  defp place(0, _row, _cols, _d1, _d2, _full, _n), do: 0\n\n  defp place(avail, row, cols, d1, d2, full, n) do\n    bit = avail &&& -avail\n\n    count(row + 1, cols ||| bit, (d1 ||| bit) <<< 1, (d2 ||| bit) >>> 1, full, n) +\n      place(avail ^^^ bit, row, cols, d1, d2, full, n)\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([total_n_queens/1]).\n\ntotal_n_queens(N) ->\n    Full = (1 bsl N) - 1,\n    count(0, 0, 0, 0, Full, N).\n\ncount(Row, _Cols, _D1, _D2, _Full, N) when Row =:= N ->\n    1;\ncount(Row, Cols, D1, D2, Full, N) ->\n    Avail = Full band (bnot(Cols bor D1 bor D2)),\n    place(Avail, Row, Cols, D1, D2, Full, N).\n\nplace(0, _Row, _Cols, _D1, _D2, _Full, _N) ->\n    0;\nplace(Avail, Row, Cols, D1, D2, Full, N) ->\n    Bit = Avail band (-Avail),\n    count(Row + 1, Cols bor Bit, (D1 bor Bit) bsl 1, (D2 bor Bit) bsr 1, Full, N)\n        + place(Avail bxor Bit, Row, Cols, D1, D2, Full, N)."
   }
  },
  "tags": [
