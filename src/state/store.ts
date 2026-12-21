@@ -190,6 +190,11 @@ function resolvedProblemId(state: { activeProblemId: number }): number {
  * a reload racing the timer still gets the latest text.
  */
 function deferredLocalStorage(delay = 250): StateStorage {
+  // The prerender step evaluates this module in Node, where there is no
+  // window, document or localStorage: hand back a storage that never persists.
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
+  }
   let timer: ReturnType<typeof setTimeout> | null = null;
   let pending: { name: string; value: string } | null = null;
   const flush = (): void => {

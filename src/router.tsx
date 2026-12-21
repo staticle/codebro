@@ -201,13 +201,22 @@ const routeTree = rootRoute.addChildren([
   catchAllRoute,
 ]);
 
-export const router = createRouter({
-  routeTree,
-  // `/problemset/` keeps its trailing slash while problem URLs stay
-  // `/problems/<slug>`.
-  trailingSlash: 'preserve',
-  defaultPendingComponent: PendingPage,
-});
+/**
+ * Builds the app router. The prerender step passes a memory history pinned to
+ * the prerendered path; the browser app uses the default history.
+ */
+export function createAppRouter(options: Parameters<typeof createRouter>[0] = {}) {
+  return createRouter({
+    routeTree,
+    // `/problemset/` keeps its trailing slash while problem URLs stay
+    // `/problems/<slug>`.
+    trailingSlash: 'preserve',
+    defaultPendingComponent: PendingPage,
+    ...options,
+  });
+}
+
+export const router = createAppRouter();
 
 /** Shown while a page's chunk loads; the pages themselves render in one frame. */
 function PendingPage() {

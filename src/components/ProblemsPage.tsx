@@ -550,6 +550,7 @@ function ProblemsToolbar({
           value={percent}
           size={18}
           thickness={5}
+          aria-label={`Solved ${percent}%`}
           sx={{ color: colors.green }}
         />
         <Typography sx={{ fontSize: 12.5, color: colors.textSecondary }}>
@@ -648,6 +649,7 @@ function ProgressCard({ stats }: { stats: ProgressStats }) {
             value={100}
             size={62}
             thickness={4}
+            aria-hidden="true"
             sx={{ color: colors.border }}
           />
           <CircularProgress
@@ -655,6 +657,7 @@ function ProgressCard({ stats }: { stats: ProgressStats }) {
             value={percent}
             size={62}
             thickness={4}
+            aria-label={`Solved ${percent}%`}
             sx={{
               position: 'absolute',
               left: 0,

@@ -14,6 +14,9 @@ interface VirtualListProps<T> {
   empty?: ReactNode;
 }
 
+/** Rows rendered while the list's viewport height is still unknown. */
+const UNMEASURED_ROWS = 24;
+
 /** A windowed list: only the rows around the viewport are mounted. */
 export default function VirtualList<T>({
   items,
@@ -28,9 +31,9 @@ export default function VirtualList<T>({
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(0);
 
-  // Measure before paint: the first commit must not render every row. Until the
-  // viewport height is known the list renders no rows at all, then the layout
-  // effect below turns on the window in the same commit.
+  // Measure before paint: the first commit renders a fixed window of rows, not
+  // every row, and the layout effect below corrects the window in the same
+  // commit once the viewport height is known.
   useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -57,7 +60,10 @@ export default function VirtualList<T>({
   }, [activeIndex, rowHeight, items]);
 
   const start = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);
-  const visible = height ? Math.ceil(height / rowHeight) + overscan * 2 : 0;
+  // Until the host is measured the list renders a fixed window: the prerendered
+  // page and the first client frame must agree on the rows (hydration), and
+  // the measuring layout effect corrects the window before paint.
+  const visible = height ? Math.ceil(height / rowHeight) + overscan * 2 : UNMEASURED_ROWS;
   const end = Math.min(items.length, start + visible);
   return (
     <Box
