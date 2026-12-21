@@ -32,6 +32,10 @@ on:
 
 permissions:
   contents: write
+  # The commit below is pushed with GITHUB_TOKEN, and GitHub does not start
+  # other workflows from those events. workflow_dispatch is the exception, so
+  # the deploy is dispatched explicitly.
+  actions: write
 
 concurrency:
   # Shared with "Verify problems": both commit to the verification record.
@@ -146,3 +150,6 @@ jobs:
           git add problems src/data/problems
           git commit -m "feat(problems): ship verified $LANGUAGES solutions"
           git push
+          gh workflow run deploy-netlify.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
