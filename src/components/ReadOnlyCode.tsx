@@ -12,17 +12,24 @@ interface ReadOnlyCodeProps {
   language?: string;
   /** Caps the block height; longer code scrolls. */
   maxHeight?: number;
+  /** Show the line-number gutter (default true). */
+  lineNumbers?: boolean;
 }
 
-export default function ReadOnlyCode({ code, language, maxHeight = 420 }: ReadOnlyCodeProps) {
+export default function ReadOnlyCode({
+  code,
+  language,
+  maxHeight = 420,
+  lineNumbers = true,
+}: ReadOnlyCodeProps) {
   const host = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!host.current) return undefined;
     const extensions = language ? languageExtensions(language as LanguageId) : [];
-    const view = createReadOnlyEditor(host.current, code, extensions);
+    const view = createReadOnlyEditor(host.current, code, extensions, { lineNumbers });
     return () => view.destroy();
-  }, [code, language]);
+  }, [code, language, lineNumbers]);
 
   return (
     <Box

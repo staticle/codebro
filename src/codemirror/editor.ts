@@ -167,11 +167,12 @@ export function createReadOnlyEditor(
   parent: HTMLElement,
   doc: string,
   extensions: Extension[] = [],
+  options: { lineNumbers?: boolean } = {},
 ): EditorView {
   const state = EditorState.create({
     doc,
     extensions: [
-      lineNumbers(),
+      ...(options.lineNumbers === false ? [] : [lineNumbers()]),
       highlightSpecialChars(),
       bracketMatching(),
       codebroTheme,

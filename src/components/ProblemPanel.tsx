@@ -17,7 +17,6 @@ import ThumbDownOffAltIcon from '@mui/icons-material/ThumbDownOffAlt';
 import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import { Box, Button, ButtonBase, Chip, Snackbar, Tooltip, Typography } from '@mui/material';
 import { memo, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
-import { proLessonForProblem } from '../data/learn';
 import { groupLabel } from '../groups';
 import { dueLabel } from '../learn/srs';
 import { LANGUAGES, languageLabel } from '../languages';
@@ -26,8 +25,8 @@ import type { Difficulty, LanguageId, Problem } from '../types';
 import GradeButtons from './GradeButtons';
 import { inlineCodeSx, Markdown, renderRich } from './markdown';
 import NotesPane from './NotesPane';
-import ProLessonNotes from './ProLessonNotes';
 import SolutionViewer from './SolutionViewer';
+import EditorialNotes from './EditorialNotes';
 import { useReviewSession } from './use-review-session';
 
 /** The extra option a tab-driven navigation needs when it corrects the URL. */
@@ -72,11 +71,6 @@ const TAB_ITEMS = [
 type TabItem = (typeof TAB_ITEMS)[number];
 export type TabId = TabItem['id'];
 type EmptyTabId = Exclude<TabId, 'description' | 'review'>;
-
-/** The tabs a problem shows: Editorial only when an imported Pro lesson covers it. */
-function tabsFor(problem: Problem): readonly TabItem[] {
-  return TAB_ITEMS.filter(({ id }) => id !== 'editorial' || proLessonForProblem(problem.slug));
-}
 
 function difficultyColor(difficulty: Difficulty): string {
   switch (difficulty) {
@@ -716,7 +710,7 @@ function TabContent({
       />
     );
   }
-  if (tab === 'editorial') return <ProLessonNotes problemSlug={problem.slug} />;
+  if (tab === 'editorial') return <EditorialNotes problemSlug={problem.slug} />;
   if (tab === 'review') return <ProblemReviewPanel key={`review-${problem.id}`} problem={problem} />;
   if (tab === 'notes') {
     return (
@@ -729,10 +723,10 @@ function TabContent({
 }
 
 function ProblemPanel(props: ProblemPanelProps) {
-  const { problem, tab: requestedTab, onTabChange } = props;
-  const tabs = useMemo(() => tabsFor(problem), [problem]);
-  // A hand-edited tab (or an Editorial URL for a problem without a lesson)
-  // falls back to Description, and the URL is corrected in place.
+  const { tab: requestedTab, onTabChange } = props;
+  const tabs = TAB_ITEMS;
+  // A hand-edited tab in the URL falls back to Description, and the URL is
+  // corrected in place.
   const tab = tabs.find((item) => item.id === requestedTab)?.id ?? 'description';
 
   useEffect(() => {
