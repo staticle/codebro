@@ -3,8 +3,9 @@ name: Verify problems
 # Re-runs the shipped problems' embedded solutions in the Docker harness shim.
 # A problem/language pair already listed in problems/verified.json is skipped,
 # so a run only spends time on unverified solutions; failed programs are
-# retried inside the verifier. One runner verifies one language in parallel,
-# then a merge job unions the per-language records and commits the result.
+# retried inside the verifier. The matrix splits each language into shards so a
+# large backlog fits many runners in parallel, then a merge job unions the
+# per-shard records and commits the result.
 #
 # Manual only: verification is slow and its result is a committed record, so it
 # runs on demand instead of on every commit.
@@ -25,6 +26,10 @@ on:
         description: Retries per failed program
         type: number
         default: 2
+      shards:
+        description: Shards per language (each shard is its own runner)
+        type: number
+        default: 4
 
 permissions:
   contents: write
@@ -38,6 +43,7 @@ env:
   SCOPE: ${{ inputs.scope || 'unverified' }}
   LANGUAGES: ${{ inputs.languages }}
   RETRIES: ${{ inputs.retries || 2 }}
+  SHARDS: ${{ inputs.shards || 4 }}
 
 jobs:
   # Lists the languages that still have work, so the matrix only spends
@@ -47,6 +53,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       languages: ${{ steps.list.outputs.languages }}
+      shards: ${{ steps.list.outputs.shards }}
     steps:
       - uses: actions/checkout@v5
 
@@ -66,6 +73,9 @@ jobs:
           languages=$(node scripts/verify-problems.mjs --list-languages "${args[@]}")
           echo "languages: $languages"
           echo "languages=$languages" >> "$GITHUB_OUTPUT"
+          shards=$(node -e 'console.log(JSON.stringify(Array.from({length: Number(process.env.SHARDS)}, (_, i) => i + 1)))')
+          echo "shards: $shards"
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
 
       - name: Explain an empty scope
         if: steps.list.outputs.languages == '["none"]'
@@ -73,8 +83,9 @@ jobs:
           echo "Every shipped solution in this scope is already recorded; nothing to verify." >> "$GITHUB_STEP_SUMMARY"
           echo "A language the doocs set has but problems/leetcode/ does not is shipped by the **Ship language solutions** workflow." >> "$GITHUB_STEP_SUMMARY"
 
-  # One runner per language: each builds the harness image, verifies only its
-  # language and uploads the record it updated.
+  # One runner per language and shard: each builds the harness image, verifies
+  # its slice of the language and uploads the record it updated. The slices are
+  # disjoint, so the record job unions them.
   verify:
     needs: discover
     if: needs.discover.outputs.languages != '["none"]'
@@ -84,6 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         language: ${{ fromJSON(needs.discover.outputs.languages) }}
+        shard: ${{ fromJSON(needs.discover.outputs.shards) }}
     steps:
       - uses: actions/checkout@v5
 
@@ -110,16 +122,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha
 
-      - name: Verify ${{ matrix.language }}
+      - name: Verify ${{ matrix.language }} shard ${{ matrix.shard }}/${{ env.SHARDS }}
         run: |
-          args=(--languages "${{ matrix.language }}" --shards 1 --retries "$RETRIES" --no-build --update --no-table)
+          args=(--languages "${{ matrix.language }}" --shards "$SHARDS" --shard "${{ matrix.shard }}/$SHARDS" --retries "$RETRIES" --no-build --update --no-table)
           if [ "$SCOPE" = "all" ]; then args+=(--all); fi
           node scripts/verify-problems.mjs "${args[@]}"
 
       - name: Upload the language record
         uses: actions/upload-artifact@v6
         with:
-          name: verified-${{ matrix.language }}
+          name: verified-${{ matrix.language }}-${{ matrix.shard }}
           path: problems/verified.json
           retention-days: 7
 

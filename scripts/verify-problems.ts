@@ -191,9 +191,9 @@ function validateOptions(options: Options): void {
   if (options.shard !== undefined && (options.shard < 0 || options.shard >= options.shards)) {
     throw new Error(`--shard needs 1/${options.shards} through ${options.shards}/${options.shards}`);
   }
-  if (options.update && options.shard !== undefined) {
-    throw new Error('--update writes the whole record; run it without --shard');
-  }
+  // A sharded --update writes this shard's passes folded into the starting
+  // record; the shards are disjoint, so merging the written records recovers
+  // the whole run (the CI matrix does exactly that).
 }
 
 /** Parses `--name value` flags and positional problem paths. */
