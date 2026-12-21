@@ -1662,6 +1662,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kthCharacter(s: String, k: Int): String {\n        var kk = k.toLong()\n        for (w in s.split(\" \")) {\n            val m = (1L + w.length) * w.length / 2\n            if (kk == m) {\n                return \" \"\n            }\n            if (kk > m) {\n                kk -= m + 1\n            } else {\n                var cur = 0L\n                for (i in w.indices) {\n                    cur += i + 1\n                    if (kk < cur) {\n                        return w[i].toString()\n                    }\n                }\n            }\n        }\n        return \" \"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_character(s, k), do: walk(String.split(s, \" \"), k)\n\n  defp walk([], _k), do: \"\"\n\n  defp walk([w | ws], k) do\n    l = byte_size(w)\n    m = div(l * (l + 1), 2)\n\n    cond do\n      k == m -> \" \"\n      k > m -> walk(ws, k - m - 1)\n      true -> nth(w, k, 0)\n    end\n  end\n\n  defp nth(<<c, _::binary>>, k, cur) when k < cur + 1, do: <<c>>\n  defp nth(<<_c, rest::binary>>, k, cur), do: nth(rest, k, cur + 1)\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_character/2]).\n\nkth_character(S, K) ->\n    walk(split_words(S), K).\n\nsplit_words(S) ->\n    split_words(S, [], []).\n\nsplit_words([], [], Acc) ->\n    lists:reverse(Acc);\nsplit_words([], Cur, Acc) ->\n    lists:reverse([lists:reverse(Cur) | Acc]);\nsplit_words([$\\s | T], Cur, Acc) ->\n    split_words(T, [], [lists:reverse(Cur) | Acc]);\nsplit_words([C | T], Cur, Acc) ->\n    split_words(T, [C | Cur], Acc).\n\nwalk([], _) ->\n    [];\nwalk([W | Ws], K) ->\n    L = length(W),\n    M = (L * (L + 1)) div 2,\n    if\n        K == M ->\n            \" \";\n        K > M ->\n            walk(Ws, K - M - 1);\n        true ->\n            nth(W, K, 0)\n    end.\n\nnth([C | _], K, Cur) when K < Cur + 1 ->\n    [C];\nnth([_C | Rest], K, Cur) ->\n    nth(Rest, K, Cur + 1)."
   }
  },
  "tags": [

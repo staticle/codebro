@@ -1480,6 +1480,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findRightInterval(intervals: [[Int]]) -> [Int] {\n        let n = intervals.count\n        var ans = [Int](repeating: -1, count: n)\n        var arr = (0..<n).map { (intervals[$0][0], $0) }\n        arr.sort { $0.0 < $1.0 }\n        for i in 0..<n {\n            let ed = intervals[i][1]\n            var l = 0, r = n\n            while l < r {\n                let mid = (l + r) >> 1\n                if arr[mid].0 >= ed {\n                    r = mid\n                } else {\n                    l = mid + 1\n                }\n            }\n            if l < n {\n                ans[i] = arr[l].1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_right_interval(intervals) do\n    n = length(intervals)\n\n    arr =\n      intervals\n      |> Enum.with_index()\n      |> Enum.map(fn {[st | _], i} -> {st, i} end)\n      |> Enum.sort()\n      |> List.to_tuple()\n\n    Enum.map(intervals, fn [_, ed] ->\n      j = lower_bound(arr, ed, 0, n)\n      if j < n, do: elem(elem(arr, j), 1), else: -1\n    end)\n  end\n\n  defp lower_bound(arr, target, lo, hi) when lo < hi do\n    mid = div(lo + hi, 2)\n\n    if elem(elem(arr, mid), 0) >= target do\n      lower_bound(arr, target, lo, mid)\n    else\n      lower_bound(arr, target, mid + 1, hi)\n    end\n  end\n\n  defp lower_bound(_arr, _target, lo, _hi), do: lo\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_right_interval/1]).\n\nfind_right_interval(Intervals) ->\n    N = length(Intervals),\n    Arr = list_to_tuple(lists:sort(pairs(Intervals, 0, []))),\n    [answer(End, Arr, N) || [_, End] <- Intervals].\n\npairs([H | T], I, Acc) ->\n    pairs(T, I + 1, [{element(1, H), I} | Acc]);\npairs([], _I, Acc) ->\n    lists:reverse(Acc).\n\nanswer(End, Arr, N) ->\n    J = lower_bound(Arr, End, 0, N),\n    case J < N of\n        true -> element(2, element(J + 1, Arr));\n        false -> -1\n    end.\n\nlower_bound(Arr, Target, Lo, Hi) when Lo < Hi ->\n    Mid = (Lo + Hi) div 2,\n    case element(1, element(Mid + 1, Arr)) >= Target of\n        true -> lower_bound(Arr, Target, Lo, Mid);\n        false -> lower_bound(Arr, Target, Mid + 1, Hi)\n    end;\nlower_bound(_Arr, _Target, Lo, _Hi) ->\n    Lo."
   }
  },
  "tags": [

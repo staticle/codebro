@@ -1477,6 +1477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findOriginalArray(changed: [Int]) -> [Int] {\n        let n = changed.count\n        if n % 2 != 0 {\n            return []\n        }\n        let sorted = changed.sorted()\n        let maxVal = sorted[n - 1]\n        var cnt = [Int](repeating: 0, count: maxVal + 1)\n        for x in sorted {\n            cnt[x] += 1\n        }\n        var ans = [Int]()\n        ans.reserveCapacity(n / 2)\n        for x in sorted {\n            if cnt[x] == 0 {\n                continue\n            }\n            cnt[x] -= 1\n            let y = x << 1\n            if y >= cnt.count || cnt[y] <= 0 {\n                return []\n            }\n            cnt[y] -= 1\n            ans.append(x)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_original_array(changed) do\n    sorted = Enum.sort(changed)\n    cnt = Enum.frequencies(sorted)\n\n    {rev_ans, ok?} =\n      Enum.reduce_while(sorted, {[], cnt}, fn x, {acc, cnt} ->\n        case Map.get(cnt, x, 0) do\n          0 ->\n            {:cont, {acc, cnt}}\n          _ ->\n            cnt = Map.put(cnt, x, Map.fetch!(cnt, x) - 1)\n\n            case Map.get(cnt, 2 * x, 0) do\n              v when v <= 0 -> {:halt, {acc, false}}\n              v -> {:cont, {[x | acc], Map.put(cnt, 2 * x, v - 1)}}\n            end\n        end\n      end)\n\n    if ok?, do: Enum.reverse(rev_ans), else: []\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_original_array/1]).\n\nfind_original_array(Changed) ->\n    Sorted = lists:sort(Changed),\n    Cnt0 = counts(Sorted, #{}),\n    case step(Sorted, [], Cnt0) of\n        fail -> [];\n        Ans -> Ans\n    end.\n\ncounts([], Cnt) -> Cnt;\ncounts([X | T], Cnt) -> counts(T, maps:update_with(X, fun(V) -> V + 1 end, 1, Cnt)).\n\nstep([], Acc, _Cnt) -> lists:reverse(Acc);\nstep([X | T], Acc, Cnt) ->\n    case maps:get(X, Cnt, 0) of\n        0 -> step(T, Acc, Cnt);\n        _ ->\n            Cnt1 = maps:update(X, maps:get(X, Cnt) - 1, Cnt),\n            case maps:get(2 * X, Cnt1, 0) of\n                V when V =< 0 -> fail;\n                V -> step(T, [X | Acc], maps:update(2 * X, V - 1, Cnt1))\n            end\n    end."
   }
  },
  "tags": [

@@ -1885,6 +1885,12 @@
   },
   "javascript": {
    "solution": "// LeetCode JS environment shim: the lodash helpers this solution uses.\nconst _ = {\n  sortedIndex: (a, v) => __cbLowerBound(a, (x) => x < v),\n  sortedLastIndex: (a, v) => __cbLowerBound(a, (x) => x <= v),\n  sortedIndexBy: (a, v, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    const val = f(v);\n    return __cbLowerBound(a, (x) => f(x) < val);\n  },\n  sortBy: (a, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    return a.map((x, i) => [f(x), i, x]).sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1])).map((t) => t[2]);\n  },\n  sortedUniq: (a) => a.filter((x, i) => i === 0 || x !== a[i - 1]),\n};\nfunction __cbLowerBound(a, below) {\n  let lo = 0;\n  let hi = a.length;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (below(a[m])) lo = m + 1;\n    else hi = m;\n  }\n  return lo;\n}\n\nfunction findTheDistanceValue(arr1, arr2, d) {\n    arr2.sort((a, b) => a - b);\n    let ans = 0;\n    for (const x of arr1) {\n        const i = _.sortedIndex(arr2, x - d);\n        if (i === arr2.length || arr2[i] > x + d) {\n            ++ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_the_distance_value(arr1, arr2, d) do\n    Enum.count(arr1, fn x -> Enum.all?(arr2, fn y -> abs(x - y) > d end) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_the_distance_value/3]).\n\nfind_the_distance_value(Arr1, Arr2, D) ->\n    lists:foldl(\n        fun(X, Acc) ->\n            case lists:all(fun(Y) -> abs(X - Y) > D end, Arr2) of\n                true -> Acc + 1;\n                false -> Acc\n            end\n        end,\n        0,\n        Arr1\n    ).\n"
   }
  },
  "tags": [

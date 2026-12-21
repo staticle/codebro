@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxFreqSum(s: String) -> Int {\n        var cnt = [Character: Int]()\n        for c in s {\n            cnt[c, default: 0] += 1\n        }\n        let vowels: Set<Character> = [\"a\", \"e\", \"i\", \"o\", \"u\"]\n        var a = 0, b = 0\n        for (c, v) in cnt {\n            if vowels.contains(c) {\n                a = max(a, v)\n            } else {\n                b = max(b, v)\n            }\n        }\n        return a + b\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_freq_sum(s) do\n    {vmax, cmax} =\n      s\n      |> String.to_charlist()\n      |> Enum.frequencies()\n      |> Enum.reduce({0, 0}, fn\n        {c, n}, {v, cc} when c in [?a, ?e, ?i, ?o, ?u] -> {max(v, n), cc}\n        {_c, n}, {v, cc} -> {v, max(cc, n)}\n      end)\n\n    vmax + cmax\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_freq_sum/1]).\n\nmax_freq_sum(S) ->\n    Counts = lists:foldl(\n        fun(C, Acc) -> maps:update_with(C, fun(V) -> V + 1 end, 1, Acc) end,\n        #{},\n        S\n    ),\n    {VA, VC} = lists:foldl(\n        fun({C, N}, {VAcc, VCAcc}) ->\n            case lists:member(C, \"aeiou\") of\n                true -> {max(VAcc, N), VCAcc};\n                false -> {VAcc, max(VCAcc, N)}\n            end\n        end,\n        {0, 0},\n        maps:to_list(Counts)\n    ),\n    VA + VC.\n"
   }
  },
  "tags": [

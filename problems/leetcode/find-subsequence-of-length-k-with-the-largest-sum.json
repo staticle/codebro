@@ -1680,6 +1680,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSubsequence(nums: [Int], k: Int) -> [Int] {\n        let n = nums.count\n        let idx = Array(0..<n).sorted { nums[$0] < nums[$1] }.suffix(k)\n        return idx.sorted().map { nums[$0] }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_subsequence(nums, k) do\n    keep =\n      nums\n      |> Enum.with_index()\n      |> Enum.map(fn {v, i} -> {v, i} end)\n      |> Enum.sort()\n      |> Enum.take(-k)\n      |> MapSet.new()\n\n    for {v, i} <- Enum.with_index(nums), MapSet.member?(keep, {v, i}), do: v\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_subsequence/2]).\n\nmax_subsequence(Nums, K) ->\n    N = length(Nums),\n    Pairs = pairs(Nums, 0, []),\n    Sorted = lists:sort(Pairs),\n    Top = lists:sublist(Sorted, N - K + 1, K),\n    Idx = lists:sort([I || {_, I} <- Top]),\n    [lists:nth(I + 1, Nums) || I <- Idx].\n\npairs([X | Rest], I, Acc) ->\n    pairs(Rest, I + 1, [{X, I} | Acc]);\npairs([], _I, Acc) ->\n    lists:reverse(Acc)."
   }
  },
  "tags": [

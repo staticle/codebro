@@ -1467,6 +1467,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countOfPairs(nums: [Int]) -> Int {\n        let mod = 1_000_000_007\n        let n = nums.count\n        let m = nums.max()!\n        var f = Array(repeating: Array(repeating: 0, count: m + 1), count: n)\n        for j in 0...nums[0] {\n            f[0][j] = 1\n        }\n        for i in 1..<n {\n            var g = Array(repeating: 0, count: m + 1)\n            g[0] = f[i - 1][0]\n            for j in 1...m {\n                g[j] = (g[j - 1] + f[i - 1][j]) % mod\n            }\n            for j in 0...nums[i] {\n                let k = Swift.min(j, j + nums[i - 1] - nums[i])\n                if k >= 0 {\n                    f[i][j] = g[k]\n                }\n            }\n        }\n        var ans = 0\n        for j in 0...nums[n - 1] {\n            ans = (ans + f[n - 1][j]) % mod\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def count_of_pairs(nums) do\n    [x0 | rest] = nums\n    row0 = List.duplicate(1, x0 + 1)\n\n    {row, _} =\n      Enum.reduce(rest, {row0, x0}, fn x, {prev, px} -> {next_row(prev, px, x), x} end)\n\n    Enum.sum(row) |> rem(@mod)\n  end\n\n  defp next_row(prev, px, x) do\n    ps = prefix_sums(prev)\n\n    for j <- 0..x do\n      k = min(j, j + px - x)\n      if k >= 0, do: rem(Enum.at(ps, k), @mod), else: 0\n    end\n  end\n\n  defp prefix_sums(prev) do\n    {rev, _} = Enum.reduce(prev, {[], 0}, fn v, {acc, s} -> s = s + v; {[s | acc], s} end)\n    Enum.reverse(rev)\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_of_pairs/1]).\n\n-define(MOD, 1000000007).\n\ncount_of_pairs(Nums) ->\n    [X0 | Rest] = Nums,\n    {FinalRow, _} =\n        lists:foldl(\n            fun(X, {Prev, PX}) -> {next_row(Prev, PX, X), X} end,\n            {lists:duplicate(X0 + 1, 1), X0},\n            Rest\n        ),\n    lists:sum(FinalRow) rem ?MOD.\n\nnext_row(Prev, PX, X) ->\n    PS = prefix_sums(Prev),\n    [next_val(PS, J, PX, X) || J <- lists:seq(0, X)].\n\nnext_val(PS, J, PX, X) ->\n    K = erlang:min(J, J + PX - X),\n    case K >= 0 of\n        true -> lists:nth(K + 1, PS) rem ?MOD;\n        false -> 0\n    end.\n\nprefix_sums(L) ->\n    {Rev, _} =\n        lists:foldl(fun(V, {Acc, S}) -> S1 = S + V, {[S1 | Acc], S1} end, {[], 0}, L),\n    lists:reverse(Rev)."
   }
  },
  "tags": [

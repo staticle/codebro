@@ -1684,6 +1684,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun longestCommonPrefix(arr1: List<Int>, arr2: List<Int>): Int {\n        val s = HashSet<Int>()\n        for (x in arr1) {\n            var v = x\n            while (v > 0) {\n                s.add(v)\n                v /= 10\n            }\n        }\n        var mx = 0\n        for (x in arr2) {\n            var v = x\n            while (v > 0) {\n                if (s.contains(v)) {\n                    if (v > mx) mx = v\n                    break\n                }\n                v /= 10\n            }\n        }\n        if (mx > 0) return mx.toString().length else 0\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_common_prefix(arr1, arr2) do\n    set =\n      arr1\n      |> Enum.flat_map(&walk/1)\n      |> MapSet.new()\n\n    mx =\n      Enum.reduce(arr2, 0, fn x, acc ->\n        case Enum.find(walk(x), &MapSet.member?(set, &1)) do\n          nil -> acc\n          p -> Kernel.max(acc, p)\n        end\n      end)\n\n    if mx == 0, do: 0, else: byte_size(Integer.to_string(mx))\n  end\n\n  # Decimal prefixes of x, longest first: [x, x // 10, ..., leading digit].\n  defp walk(x), do: walk(x, [])\n  defp walk(0, acc), do: Enum.reverse(acc)\n  defp walk(x, acc), do: walk(div(x, 10), [x | acc])\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_common_prefix/2]).\n\nlongest_common_prefix(Arr1, Arr2) ->\n    Set = lists:foldl(fun add_prefixes/2, #{}, Arr1),\n    Max = lists:foldl(fun(X, Acc) ->\n        case longest_prefix(X, Set) of\n            none -> Acc;\n            P -> erlang:max(Acc, P)\n        end\n    end, 0, Arr2),\n    case Max of\n        0 -> 0;\n        _ -> length(integer_to_list(Max))\n    end.\n\nadd_prefixes(0, M) -> M;\nadd_prefixes(X, M) -> add_prefixes(X div 10, M#{X => true}).\n\nlongest_prefix(0, _Set) -> none;\nlongest_prefix(X, Set) ->\n    case maps:is_key(X, Set) of\n        true -> X;\n        false -> longest_prefix(X div 10, Set)\n    end.\n"
   }
  },
  "tags": [

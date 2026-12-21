@@ -1471,6 +1471,12 @@
   },
   "kotlin": {
    "solution": "fun <K, V> MutableMap<K, V>.cbMerge(key: K, value: V, fn: (V, V) -> V): V {\n    val old = this[key]\n    val new = if (old == null) value else fn(old, value)\n    this[key] = new\n    return new\n}\n\nclass Solution {\n    fun maximumNumberOfStringPairs(words: List<String>): Int {\n        val cnt = HashMap<Int, Int>()\n        var ans = 0\n        for (w in words) {\n            val a = w[0] - 'a'\n            val b = w[1] - 'a'\n            ans += cnt.getOrElse(b shl 5 or a) { 0 }\n            cnt.cbMerge(a shl 5 or b, 1, Int::plus)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def maximum_number_of_string_pairs(words) do\n    {pairs, _counts} =\n      Enum.reduce(words, {0, %{}}, fn word, {pairs, counts} ->\n        {pairs + Map.get(counts, String.reverse(word), 0), Map.update(counts, word, 1, &(&1 + 1))}\n      end)\n\n    pairs\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([maximum_number_of_string_pairs/1]).\n\nmaximum_number_of_string_pairs(Words) ->\n    {Pairs, _Counts} =\n        lists:foldl(\n            fun(Word, {Pairs0, Counts}) ->\n                Rev = lists:reverse(Word),\n                {Pairs0 + maps:get(Rev, Counts, 0),\n                 maps:update_with(Word, fun(V) -> V + 1 end, 1, Counts)}\n            end,\n            {0, #{}},\n            Words\n        ),\n    Pairs."
   }
  },
  "tags": [

@@ -1681,6 +1681,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var nums: [Int] = []\n\n    func largestInteger(nums: [Int], k: Int) -> Int {\n        self.nums = nums\n        if k == 1 {\n            var cnt = [Int: Int]()\n            for x in nums {\n                cnt[x, default: 0] += 1\n            }\n            var ans = -1\n            for (key, value) in cnt {\n                if value == 1 {\n                    ans = max(ans, key)\n                }\n            }\n            return ans\n        }\n        if k == nums.count {\n            return nums.max()!\n        }\n        return max(f(0), f(nums.count - 1))\n    }\n\n    private func f(_ k: Int) -> Int {\n        for i in 0..<nums.count {\n            if i != k && nums[i] == nums[k] {\n                return -1\n            }\n        }\n        return nums[k]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_integer(nums, k) do\n    n = length(nums)\n\n    counts =\n        Enum.reduce(0..(n - k), %{}, fn w, acc ->\n            nums\n            |> Enum.slice(w, k)\n            |> Enum.uniq()\n            |> Enum.reduce(acc, fn v, a -> Map.update(a, v, 1, &(&1 + 1)) end)\n        end)\n\n    case Enum.filter(counts, fn {_v, c} -> c == 1 end) |> Enum.map(fn {v, _} -> v end) do\n        [] -> -1\n        values -> Enum.max(values)\n    end\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_integer/2]).\n\nlargest_integer(Nums, K) ->\n    Tup = list_to_tuple(Nums),\n    N = size(Tup),\n    Counts =\n        lists:foldl(\n            fun(W, Acc) ->\n                Win = [element(I, Tup) || I <- lists:seq(W + 1, W + K)],\n                lists:foldl(fun(V, A) -> bump(V, A) end, Acc, lists:usort(Win))\n            end,\n            [],\n            lists:seq(0, N - K)\n        ),\n    case [V || {V, 1} <- Counts] of\n        [] -> -1;\n        Best -> lists:max(Best)\n    end.\n\nbump(V, Acc) ->\n    case lists:keyfind(V, 1, Acc) of\n        {V, C} -> lists:keyreplace(V, 1, Acc, {V, C + 1});\n        false -> [{V, 1} | Acc]\n    end."
   }
  },
  "tags": [

@@ -95,6 +95,12 @@
   },
   "typescript": {
    "solution": "function longestAwesome(s: string): number {\n    const d: number[] = Array(1024).fill(-1);\n    let [st, ans] = [0, 1];\n    d[0] = 0;\n\n    for (let i = 1; i <= s.length; ++i) {\n        const v = s.charCodeAt(i - 1) - '0'.charCodeAt(0);\n        st ^= 1 << v;\n\n        if (d[st] >= 0) {\n            ans = Math.max(ans, i - d[st]);\n        } else {\n            d[st] = i;\n        }\n\n        for (let v = 0; v < 10; ++v) {\n            if (d[st ^ (1 << v)] >= 0) {\n                ans = Math.max(ans, i - d[st ^ (1 << v)]);\n            }\n        }\n    }\n\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def longest_awesome(s) do\n    {ans, _st, _d} =\n      Enum.reduce(0..(byte_size(s) - 1)//1, {1, 0, %{0 => -1}}, fn i, {ans, st, d} ->\n        v = :binary.at(s, i) - 48\n        st = bxor(st, bsl(1, v))\n        d = if Map.has_key?(d, st), do: d, else: Map.put(d, st, i)\n        ans = max(ans, i - Map.fetch!(d, st))\n\n        ans =\n          Enum.reduce(0..9//1, ans, fn k, acc ->\n            case Map.fetch(d, bxor(st, bsl(1, k))) do\n              {:ok, idx} -> max(acc, i - idx)\n              :error -> acc\n            end\n          end)\n\n        {ans, st, d}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_awesome/1]).\n\nlongest_awesome(S) ->\n    {Ans, _St, _D} =\n        lists:foldl(\n            fun(I, {Ans0, St, D}) ->\n                V = lists:nth(I + 1, S) - 48,\n                St1 = bxor(St, 1 bsl V),\n                D1 =\n                    case maps:is_key(St1, D) of\n                        true -> D;\n                        false -> maps:put(St1, I, D)\n                    end,\n                Ans1 = max(Ans0, I - maps:get(St1, D1)),\n                Ans2 =\n                    lists:foldl(\n                        fun(K, Acc) ->\n                            case maps:find(bxor(St1, 1 bsl K), D1) of\n                                {ok, Idx} -> max(Acc, I - Idx);\n                                error -> Acc\n                            end\n                        end,\n                        Ans1,\n                        lists:seq(0, 9)\n                    ),\n                {Ans2, St1, D1}\n            end,\n            {1, 0, #{0 => -1}},\n            lists:seq(0, length(S) - 1)\n        ),\n    Ans.\n"
   }
  },
  "tags": [

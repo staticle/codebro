@@ -939,6 +939,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func answerString(word: String, numFriends: Int) -> String {\n        if numFriends == 1 {\n            return word\n        }\n        let chars = Array(word)\n        let n = chars.count\n        var ans = \"\"\n        for i in 0..<n {\n            let end = min(n, i + n - (numFriends - 1))\n            let t = String(chars[i..<end])\n            if t > ans {\n                ans = t\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def answer_string(word, num_friends) do\n    n = byte_size(word)\n\n    cond do\n      num_friends == 1 ->\n        word\n\n      # Window length n - (numFriends - 1) is <= 0: every slice is empty.\n      num_friends > n ->\n        \"\"\n\n      true ->\n        len = n - (num_friends - 1)\n\n        for i <- 0..(n - 1), reduce: \"\" do\n          best ->\n            part = binary_part(word, i, Kernel.min(len, n - i))\n            if part > best, do: part, else: best\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([answer_string/2]).\n\nanswer_string(Word, NumFriends) ->\n    N = length(Word),\n    if\n        NumFriends =:= 1 ->\n            Word;\n        NumFriends > N ->\n            [];\n        true ->\n            Len = N - (NumFriends - 1),\n            lists:max([lists:sublist(Word, I + 1, erlang:min(Len, N - I)) || I <- lists:seq(0, N - 1)])\n    end.\n"
   }
  },
  "tags": [

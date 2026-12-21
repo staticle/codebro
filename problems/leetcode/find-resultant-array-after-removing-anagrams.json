@@ -1470,6 +1470,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func removeAnagrams(words: [String]) -> [String] {\n        var ans = [words[0]]\n        for i in 1..<words.count {\n            if check(s: words[i - 1], t: words[i]) {\n                ans.append(words[i])\n            }\n        }\n        return ans\n    }\n\n    private func check(s: String, t: String) -> Bool {\n        if s.count != t.count {\n            return true\n        }\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in s {\n            cnt[Int(c.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        for c in t {\n            let idx = Int(c.asciiValue! - Character(\"a\").asciiValue!)\n            cnt[idx] -= 1\n            if cnt[idx] < 0 {\n                return true\n            }\n        }\n        return false\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def remove_anagrams(words) do\n    {rev, _prev} =\n      Enum.reduce(words, {[], nil}, fn w, {acc, prev} ->\n        cond do\n          is_nil(prev) -> {[w | acc], w}\n          anagram?(prev, w) -> {acc, w}\n          true -> {[w | acc], w}\n        end\n      end)\n\n    Enum.reverse(rev)\n  end\n\n  defp anagram?(a, b) when byte_size(a) == byte_size(b) do\n    Enum.sort(String.to_charlist(a)) == Enum.sort(String.to_charlist(b))\n  end\n\n  defp anagram?(_a, _b), do: false\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([remove_anagrams/1]).\n\nremove_anagrams([W0 | Rest]) ->\n    lists:reverse(step(Rest, W0, [W0])).\n\nstep([], _Prev, Acc) ->\n    Acc;\nstep([W | Rest], Prev, Acc) ->\n    case anagram(Prev, W) of\n        true -> step(Rest, W, Acc);\n        false -> step(Rest, W, [W | Acc])\n    end.\n\nanagram(A, B) when length(A) == length(B) ->\n    lists:sort(A) == lists:sort(B);\nanagram(_, _) ->\n    false."
   }
  },
  "tags": [

@@ -1651,6 +1651,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kthSmallest(mat: List<List<Int>>, k: Int): Int {\n        var pre = listOf(0)\n        for (cur in mat) {\n            val next = mutableListOf<Int>()\n            for (a in pre) {\n                for (j in 0 until minOf(k, cur.size)) {\n                    next.add(a + cur[j])\n                }\n            }\n            next.sort()\n            pre = next.subList(0, minOf(k, next.size)).toList()\n        }\n        return pre[pre.size - 1]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_smallest(mat, k) do\n    Enum.reduce(mat, [0], fn row, pre ->\n      row\n      |> Enum.take(k)\n      |> Enum.flat_map(fn b -> Enum.map(pre, &(&1 + b)) end)\n      |> Enum.sort()\n      |> Enum.take(k)\n    end)\n    |> List.last()\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_smallest/2]).\n\nkth_smallest(Mat, K) ->\n    lists:last(\n        lists:foldl(\n            fun(Row, Pre) ->\n                Sums = [[B + A || A <- Pre] || B <- lists:sublist(Row, K)],\n                lists:sublist(lists:sort(lists:append(Sums)), K)\n            end,\n            [0],\n            Mat\n        )\n    )."
   }
  },
  "tags": [

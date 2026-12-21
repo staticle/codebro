@@ -1878,6 +1878,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func occurrencesOfElement(nums: [Int], queries: [Int], x: Int) -> [Int] {\n        var ids: [Int] = []\n        for (i, v) in nums.enumerated() {\n            if v == x {\n                ids.append(i)\n            }\n        }\n        return queries.map { q in\n            let idx = q - 1\n            return idx < ids.count ? ids[idx] : -1\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def occurrences_of_element(nums, queries, x) do\n    ids = List.to_tuple(find_all(nums, 0, x, []))\n    max = tuple_size(ids)\n\n    for q <- queries do\n      if q <= max, do: elem(ids, q - 1), else: -1\n    end\n  end\n\n  defp find_all([x | t], i, x, acc), do: find_all(t, i + 1, x, [i | acc])\n  defp find_all([_ | t], i, x, acc), do: find_all(t, i + 1, x, acc)\n  defp find_all([], _i, _x, acc), do: Enum.reverse(acc)\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([occurrences_of_element/3]).\n\noccurrences_of_element(Nums, Queries, X) ->\n    Ids = list_to_tuple(find_all(Nums, 0, X, [])),\n    Max = tuple_size(Ids),\n    [answer(Q, Ids, Max) || Q <- Queries].\n\nfind_all([X | T], I, X, Acc) -> find_all(T, I + 1, X, [I | Acc]);\nfind_all([_ | T], I, X, Acc) -> find_all(T, I + 1, X, Acc);\nfind_all([], _I, _X, Acc) -> lists:reverse(Acc).\n\nanswer(Q, Ids, Max) when Q =< Max -> element(Q, Ids);\nanswer(_Q, _Ids, _Max) -> -1."
   }
  },
  "tags": [

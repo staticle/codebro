@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findTheLongestBalancedSubstring(s: String) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var ans = 0\n        for i in 0..<n {\n            for j in (i + 1)..<n {\n                if check(chars, i, j) {\n                    ans = max(ans, j - i + 1)\n                }\n            }\n        }\n        return ans\n    }\n\n    private func check(_ s: [Character], _ i: Int, _ j: Int) -> Bool {\n        var cnt = 0\n        for k in i...j {\n            if s[k] == \"1\" {\n                cnt += 1\n            } else if cnt > 0 {\n                return false\n            }\n        }\n        return cnt * 2 == j - i + 1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_the_longest_balanced_substring(s) do\n    n = byte_size(s)\n    arr = s |> :binary.bin_to_list() |> List.to_tuple()\n\n    Enum.reduce(0..(n - 1), 0, fn i, ans ->\n      Enum.reduce((i + 1)..(n - 1), ans, fn j, acc ->\n        if balanced?(arr, i, j), do: Kernel.max(acc, j - i + 1), else: acc\n      end)\n    end)\n  end\n\n  # A substring is balanced when it is 0^k 1^k: no 0 after a 1, and equal counts.\n  defp balanced?(arr, i, j) do\n    case count_ones(arr, i, j, 0) do\n      :bad -> false\n      cnt -> cnt * 2 == j - i + 1\n    end\n  end\n\n  defp count_ones(_arr, i, j, cnt) when i > j, do: cnt\n  defp count_ones(arr, i, j, cnt) do\n    case elem(arr, i) do\n      ?1 -> count_ones(arr, i + 1, j, cnt + 1)\n      _ -> if cnt > 0, do: :bad, else: count_ones(arr, i + 1, j, cnt)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_the_longest_balanced_substring/1]).\n\nfind_the_longest_balanced_substring(S) ->\n    N = length(S),\n    A = list_to_tuple(S),\n    lists:foldl(fun(I, Ans) ->\n        lists:foldl(fun(J, Acc) ->\n            case balanced(A, I, J) of\n                true -> erlang:max(Acc, J - I + 1);\n                false -> Acc\n            end\n        end, Ans, lists:seq(I + 1, N - 1))\n    end, 0, lists:seq(0, N - 1)).\n\nbalanced(A, I, J) ->\n    case count_ones(A, I, J, 0) of\n        C when is_integer(C) -> C * 2 =:= J - I + 1;\n        bad -> false\n    end.\n\ncount_ones(_A, I, J, C) when I > J -> C;\ncount_ones(A, I, J, C) ->\n    case element(I + 1, A) of\n        $1 -> count_ones(A, I + 1, J, C + 1);\n        _ -> case C of\n                 0 -> count_ones(A, I + 1, J, C);\n                 _ -> bad\n             end\n    end.\n"
   }
  },
  "tags": [

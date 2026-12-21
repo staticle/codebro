@@ -1471,6 +1471,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun largestPerimeter(nums: List<Int>): Long {\n        val sorted = nums.sorted()\n        val n = sorted.size\n        val s = LongArray(n + 1)\n        for (i in 1..n) {\n            s[i] = s[i - 1] + sorted[i - 1]\n        }\n        var ans = -1L\n        for (k in 3..n) {\n            if (s[k - 1] > sorted[k - 1]) {\n                ans = maxOf(ans, s[k])\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_perimeter(nums) do\n    sorted = Enum.sort(nums)\n    st = List.to_tuple(sorted)\n\n    prefix =\n      {_, rev} = Enum.reduce(sorted, {0, []}, fn x, {s, acc} -> {s + x, [s | acc]} end)\n      rev |> Enum.reverse() |> List.to_tuple()\n\n    find(tuple_size(st) - 1, st, prefix)\n  end\n\n  defp find(k, _st, _prefix) when k < 3, do: -1\n\n  defp find(k, st, prefix) do\n    if elem(prefix, k - 1) > elem(st, k - 1) do\n      elem(prefix, k)\n    else\n      find(k - 1, st, prefix)\n    end\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_perimeter/1]).\n\nlargest_perimeter(Nums) ->\n    Sorted = lists:sort(Nums),\n    ST = list_to_tuple(Sorted),\n    PT = list_to_tuple(prefix_sums(Sorted, 0, [])),\n    scan(length(Sorted), ST, PT).\n\nprefix_sums([], _S, Acc) ->\n    lists:reverse(Acc);\nprefix_sums([X | Rest], S, Acc) ->\n    prefix_sums(Rest, S + X, [S | Acc]).\n\nscan(K, _ST, _PT) when K < 3 ->\n    -1;\nscan(K, ST, PT) ->\n    case element(K, PT) > element(K, ST) of\n        true -> element(K + 1, PT);\n        false -> scan(K - 1, ST, PT)\n    end."
   }
  },
  "tags": [

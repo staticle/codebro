@@ -1884,6 +1884,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func nearestValidPoint(x: Int, y: Int, points: [[Int]]) -> Int {\n        var ans = -1\n        var mi = Int.max\n        for (i, point) in points.enumerated() {\n            let a = point[0], b = point[1]\n            if a == x || b == y {\n                let d = abs(a - x) + abs(b - y)\n                if d < mi {\n                    mi = d\n                    ans = i\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def nearest_valid_point(x, y, points) do\n    points\n    |> Enum.with_index()\n    |> Enum.reduce({-1, nil}, fn {[a, b], i}, {ans, best} ->\n      if a == x or b == y do\n        d = abs(a - x) + abs(b - y)\n        if is_nil(best) or d < best, do: {i, d}, else: {ans, best}\n      else\n        {ans, best}\n      end\n    end)\n    |> elem(0)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([nearest_valid_point/3]).\n\nnearest_valid_point(X, Y, Points) ->\n    Indexed = lists:zip(Points, lists:seq(0, length(Points) - 1)),\n    {Ans, _Best} = lists:foldl(\n        fun({[A, B], I}, {Ans0, Best}) ->\n            case A =:= X orelse B =:= Y of\n                true ->\n                    D = abs(A - X) + abs(B - Y),\n                    case Best of\n                        none -> {I, D};\n                        _ when D < Best -> {I, D};\n                        _ -> {Ans0, Best}\n                    end;\n                false -> {Ans0, Best}\n            end\n        end,\n        {-1, none},\n        Indexed\n    ),\n    Ans.\n"
   }
  },
  "tags": [

@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxBalancedSubarray(nums: [Int]) -> Int {\n        var d = [Int: Int]()\n        var a = 0\n        var b = 0\n        var ans = 0\n        d[0] = -1\n        for (i, x) in nums.enumerated() {\n            a ^= x\n            b += x % 2 == 0 ? 1 : -1\n            let key = a &* 200001 &+ b\n            if let prev = d[key] {\n                ans = max(ans, i - prev)\n            } else {\n                d[key] = i\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def max_balanced_subarray(nums) do\n    {_seen, _a, _b, ans} =\n      Enum.reduce(Enum.with_index(nums), {%{{0, 0} => -1}, 0, 0, 0}, fn {x, i},\n                                                                       {seen, a, b, ans} ->\n        a = a ^^^ x\n        b = if rem(x, 2) == 0, do: b + 1, else: b - 1\n        key = {a, b}\n\n        case Map.fetch(seen, key) do\n          {:ok, j} -> {seen, a, b, max(ans, i - j)}\n          :error -> {Map.put(seen, key, i), a, b, ans}\n        end\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_balanced_subarray/1]).\n\nmax_balanced_subarray(Nums) ->\n    {_, _, _, Ans} =\n        lists:foldl(\n            fun({X, I}, {Seen, A, B, Ans0}) ->\n                A1 = A bxor X,\n                B1 =\n                    case X rem 2 of\n                        0 -> B + 1;\n                        _ -> B - 1\n                    end,\n                case maps:find({A1, B1}, Seen) of\n                    {ok, J} -> {Seen, A1, B1, max(Ans0, I - J)};\n                    error -> {maps:put({A1, B1}, I, Seen), A1, B1, Ans0}\n                end\n            end,\n            {#{{0, 0} => -1}, 0, 0, 0},\n            lists:zip(Nums, lists:seq(0, length(Nums) - 1))\n        ),\n    Ans.\n"
   }
  },
  "tags": [

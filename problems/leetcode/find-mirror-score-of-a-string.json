@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun calculateScore(s: String): Int {\n        val d = HashMap<Char, ArrayDeque<Int>>()\n        var ans = 0\n        for (i in s.indices) {\n            val x = s[i]\n            val y = ('a'.code + 'z'.code - x.code).toChar()\n            val list = d[y]\n            if (list != null && list.isNotEmpty()) {\n                val j = list.removeLast()\n                ans += i - j\n            } else {\n                d.getOrPut(x) { ArrayDeque() }.addLast(i)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def calculate_score(s) do\n    {score, _stacks} =\n      s\n      |> :binary.bin_to_list()\n      |> Enum.with_index()\n      |> Enum.reduce({0, %{}}, fn {c, i}, {score, stacks} ->\n        mirror = ?a + ?z - c\n\n        case stacks do\n          %{^mirror => [j | rest]} ->\n            {score + i - j, %{stacks | mirror => rest}}\n\n          _ ->\n            {score, Map.update(stacks, c, [i], &[i | &1])}\n        end\n      end)\n\n    score\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([calculate_score/1]).\n\ncalculate_score(S) ->\n    {Score, _Stacks} =\n        lists:foldl(\n            fun({I, C}, {Score0, Stacks}) ->\n                Mirror = $a + $z - C,\n                case maps:find(Mirror, Stacks) of\n                    {ok, [J | Rest]} ->\n                        {Score0 + I - J, Stacks#{Mirror => Rest}};\n                    _ ->\n                        New = case maps:find(C, Stacks) of\n                            {ok, L} -> [I | L];\n                            error -> [I]\n                        end,\n                        {Score0, Stacks#{C => New}}\n                end\n            end,\n            {0, #{}},\n            lists:zip(lists:seq(0, length(S) - 1), S)\n        ),\n    Score."
   }
  },
  "tags": [

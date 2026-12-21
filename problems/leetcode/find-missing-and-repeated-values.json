@@ -80,6 +80,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findMissingAndRepeatedValues(grid: [[Int]]) -> [Int] {\n        let n = grid.count\n        var cnt = [Int](repeating: 0, count: n * n + 1)\n        for row in grid {\n            for v in row {\n                cnt[v] += 1\n            }\n        }\n        var ans = [0, 0]\n        for i in 1...n * n {\n            if cnt[i] == 2 {\n                ans[0] = i\n            }\n            if cnt[i] == 0 {\n                ans[1] = i\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_missing_and_repeated_values(grid) do\n    counts = grid |> List.flatten() |> Enum.frequencies()\n    n = length(grid)\n\n    {a, b} =\n      Enum.reduce(1..(n * n), {nil, nil}, fn v, {a, b} ->\n        case Map.get(counts, v, 0) do\n          2 -> {v, b}\n          0 -> {a, v}\n          _ -> {a, b}\n        end\n      end)\n\n    [a, b]\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_missing_and_repeated_values/1]).\n\nfind_missing_and_repeated_values(Grid) ->\n    N = length(Grid),\n    Counts =\n        lists:foldl(\n            fun(V, C) -> maps:update_with(V, fun(X) -> X + 1 end, 1, C) end,\n            #{},\n            lists:flatten(Grid)\n        ),\n    find(1, N * N, Counts, 0, 0).\n\nfind(I, Top, Counts, A, B) when I =< Top ->\n    case maps:get(I, Counts, 0) of\n        2 -> find(I + 1, Top, Counts, I, B);\n        0 -> find(I + 1, Top, Counts, A, I);\n        _ -> find(I + 1, Top, Counts, A, B)\n    end;\nfind(_I, _Top, _Counts, A, B) ->\n    [A, B]."
   }
  },
  "tags": [

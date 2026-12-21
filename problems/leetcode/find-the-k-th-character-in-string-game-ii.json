@@ -235,6 +235,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func kthCharacter(k: Int, operations: [Int]) -> String {\n        var n = 1\n        var i = 0\n        while n < k {\n            n *= 2\n            i += 1\n        }\n        var d = 0\n        var kk = k\n        while n > 1 {\n            if kk > n / 2 {\n                kk -= n / 2\n                d += operations[i - 1]\n            }\n            n /= 2\n            i -= 1\n        }\n        let ascii = Int(UnicodeScalar(\"a\").value) + (d % 26)\n        return String(UnicodeScalar(ascii)!)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_character(k, operations) do\n    ops = List.to_tuple(operations)\n    {n, i} = double({1, 0}, k)\n    <<97 + rem(descend(n, i, k, 0, ops), 26)>>\n  end\n\n  defp double({n, i}, k) when n < k, do: double({n * 2, i + 1}, k)\n  defp double(pair, _k), do: pair\n\n  defp descend(1, _i, _k, d, _ops), do: d\n\n  defp descend(n, i, k, d, ops) do\n    half = div(n, 2)\n\n    {k, d} =\n      if k > half do\n        {k - half, d + elem(ops, i - 1)}\n      else\n        {k, d}\n      end\n\n    descend(half, i - 1, k, d, ops)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_character/2]).\n\nkth_character(K, Operations) ->\n    {N, I} = double({1, 0}, K),\n    D = descend(N, I, K, 0, Operations),\n    [97 + D rem 26].\n\ndouble({N, I}, K) when N < K ->\n    double({N * 2, I + 1}, K);\ndouble(Pair, _K) ->\n    Pair.\n\ndescend(1, _I, _K, D, _Ops) ->\n    D;\ndescend(N, I, K, D, Ops) ->\n    Half = N div 2,\n    {K2, D2} =\n        case K > Half of\n            true -> {K - Half, D + lists:nth(I, Ops)};\n            false -> {K, D}\n        end,\n    descend(Half, I - 1, K2, D2, Ops).\n"
   }
  },
  "tags": [

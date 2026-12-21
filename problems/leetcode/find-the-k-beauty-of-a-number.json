@@ -807,6 +807,12 @@
   },
   "typescript": {
    "solution": "function divisorSubstrings(num: number, k: number): number {\n    let ans = 0;\n    const s = num.toString();\n    for (let i = 0; i < s.length - k + 1; ++i) {\n        const t = parseInt(s.substring(i, i + k));\n        if (t !== 0 && num % t === 0) {\n            ++ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def divisor_substrings(num, k) do\n    s = Integer.to_string(num)\n    n = String.length(s)\n\n    if k < 1 or k > n do\n      0\n    else\n      Enum.reduce(0..(n - k), 0, fn i, acc ->\n        case Integer.parse(String.slice(s, i, k)) do\n          {t, _} when t != 0 -> if rem(num, t) == 0, do: acc + 1, else: acc\n          _ -> acc\n        end\n      end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([divisor_substrings/2]).\n\ndivisor_substrings(Num, K) ->\n    S = integer_to_list(Num),\n    N = length(S),\n    case K < 1 orelse K > N of\n        true -> 0;\n        false -> CountWin(S, K, N, Num, 0, 0)\n    end.\n\nCountWin(S, K, N, Num, I, Acc) when I =< N - K ->\n    Win = lists:sublist(S, I + 1, K),\n    Acc2 =\n        case parse_win(Win) of\n            error -> Acc;\n            0 -> Acc;\n            T ->\n                case rem(Num, T) of\n                    0 -> Acc + 1;\n                    _ -> Acc\n                end\n        end,\n    CountWin(S, K, N, Num, I + 1, Acc2);\nCountWin(_S, _K, _N, _Num, _I, Acc) ->\n    Acc.\n\nparse_win(Win) ->\n    case Win of\n        [$- | R] when R =/= [] -> Sign(R, -1);\n        _ -> Sign(Win, 1)\n    end.\n\nSign(Cs, Sign) ->\n    case lists:all(fun(C) -> C >= $0 andalso C =< $9 end, Cs) of\n        true -> lists:foldl(fun(C, V) -> V * 10 + (C - $0) end, 0, Cs) * Sign;\n        false -> error\n    end.\n"
   }
  },
  "tags": [

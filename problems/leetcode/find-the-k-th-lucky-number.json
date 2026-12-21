@@ -1465,6 +1465,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kthLuckyNumber(k: Int): String {\n        var n = 1\n        while (k > (1 shl n)) {\n            k -= (1 shl n)\n            n++\n        }\n        val sb = StringBuilder()\n        while (n > 0) {\n            n--\n            if (k <= (1 shl n)) {\n                sb.append('4')\n            } else {\n                sb.append('7')\n                k -= (1 shl n)\n            }\n        }\n        return sb.toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_lucky_number(k) do\n    {k, n, p} = level(k, 1, 2)\n\n    digits(k, n, div(p, 2), [])\n    |> Enum.reverse()\n    |> List.to_string()\n  end\n\n  defp level(k, n, p) when k > p, do: level(k - p, n + 1, p * 2)\n  defp level(k, n, p), do: {k, n, p}\n\n  defp digits(_k, 0, _p, acc), do: acc\n\n  defp digits(k, n, p, acc) do\n    if k <= p do\n      digits(k, n - 1, div(p, 2), [\"4\" | acc])\n    else\n      digits(k - p, n - 1, div(p, 2), [\"7\" | acc])\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_lucky_number/1]).\n\nkth_lucky_number(K) ->\n    {K2, N, P} = level(K, 1, 2),\n    lists:reverse(digits(K2, N, P div 2, [])).\n\nlevel(K, N, P) when K > P ->\n    level(K - P, N + 1, P * 2);\nlevel(K, N, P) ->\n    {K, N, P}.\n\ndigits(_K, 0, _P, Acc) ->\n    Acc;\ndigits(K, N, P, Acc) when K =< P ->\n    digits(K, N - 1, P div 2, [$4 | Acc]);\ndigits(K, N, P, Acc) ->\n    digits(K - P, N - 1, P div 2, [$7 | Acc]).\n"
   }
  },
  "tags": [
