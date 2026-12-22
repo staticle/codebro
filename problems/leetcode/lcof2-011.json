@@ -1345,6 +1345,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findMaxLength(nums: List<Int>): Int {\n        val d = HashMap<Int, Int>()\n        d[0] = -1\n        var ans = 0\n        var s = 0\n        for (i in nums.indices) {\n            s += if (nums[i] == 0) -1 else 1\n            if (d.containsKey(s)) {\n                ans = maxOf(ans, i - d[s]!!)\n            } else {\n                d[s] = i\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_max_length(nums) do\n    {ans, _sum, _first} =\n      Enum.reduce(Enum.with_index(nums), {0, 0, %{0 => -1}}, fn {x, i}, {ans, sum, first} ->\n        sum = if x == 1, do: sum + 1, else: sum - 1\n\n        case Map.fetch(first, sum) do\n          {:ok, j} -> {max(ans, i - j), sum, first}\n          :error -> {ans, sum, Map.put(first, sum, i)}\n        end\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_max_length/1]).\n\nfind_max_length(Nums) ->\n    loop(Nums, 0, 0, 0, #{0 => -1}).\n\nloop([], _I, _Sum, Ans, _First) ->\n    Ans;\nloop([X | Rest], I, Sum, Ans, First) ->\n    Sum1 = case X of 1 -> Sum + 1; _ -> Sum - 1 end,\n    case maps:find(Sum1, First) of\n        {ok, J} -> loop(Rest, I + 1, Sum1, max(Ans, I - J), First);\n        error -> loop(Rest, I + 1, Sum1, Ans, maps:put(Sum1, I, First))\n    end.\n"
   }
  },
  "tags": [

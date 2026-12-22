@@ -1682,6 +1682,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun divide(a: Int, b: Int): Int {\n        if (b == 1) {\n            return a\n        }\n        if (a == Int.MIN_VALUE && b == -1) {\n            return Int.MAX_VALUE\n        }\n        val sign = (a > 0 && b > 0) || (a < 0 && b < 0)\n        var a = if (a > 0) -a else a\n        var b = if (b > 0) -b else b\n        var ans = 0\n        while (a <= b) {\n            var x = b\n            var cnt = 1\n            while (x >= (Int.MIN_VALUE shr 1) && a <= (x shl 1)) {\n                x = x shl 1\n                cnt = cnt shl 1\n            }\n            a -= x\n            ans += cnt\n        }\n        if (sign) return ans else -ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def divide(a, 1), do: a\n  def divide(a, b) when a == -2147483648 and b == -1, do: 2147483647\n\n  def divide(a, b) do\n    sign = (a > 0 and b > 0) or (a < 0 and b < 0)\n    a = if a > 0, do: -a, else: a\n    b = if b > 0, do: -b, else: b\n    ans = quotient(a, b, 0)\n    if sign, do: ans, else: -ans\n  end\n\n  defp quotient(a, b, ans) when a <= b do\n    {x, cnt} = shift(b, 1, a)\n    quotient(a - x, b, ans + cnt)\n  end\n\n  defp quotient(_a, _b, ans), do: ans\n\n  defp shift(x, cnt, a) do\n    if x >= -1073741824 and a <= x + x do\n      shift(x + x, cnt + cnt, a)\n    else\n      {x, cnt}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([divide/2]).\n\ndivide(A, 1) ->\n    A;\ndivide(A, B) when A =:= -2147483648, B =:= -1 ->\n    2147483647;\ndivide(A, B) ->\n    Sign = (A > 0 andalso B > 0) orelse (A < 0 andalso B < 0),\n    A1 = if A > 0 -> -A; true -> A end,\n    B1 = if B > 0 -> -B; true -> B end,\n    Ans = quotient(A1, B1, 0),\n    case Sign of\n        true -> Ans;\n        false -> -Ans\n    end.\n\nquotient(A, B, Ans) when A =< B ->\n    {X, Cnt} = shift(B, 1, A),\n    quotient(A - X, B, Ans + Cnt);\nquotient(_A, _B, Ans) ->\n    Ans.\n\nshift(X, Cnt, A) ->\n    case X >= -1073741824 andalso A =< X + X of\n        true -> shift(X + X, Cnt + Cnt, A);\n        false -> {X, Cnt}\n    end.\n"
   }
  },
  "tags": [

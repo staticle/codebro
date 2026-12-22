@@ -1495,6 +1495,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func largestRectangleArea(heights: [Int]) -> Int {\n        let n = heights.count\n        var stk = [Int]()\n        var left = [Int](repeating: -1, count: n)\n        var right = [Int](repeating: n, count: n)\n        for i in 0..<n {\n            while !stk.isEmpty && heights[stk.last!] >= heights[i] {\n                right[stk.removeLast()] = i\n            }\n            if !stk.isEmpty {\n                left[i] = stk.last!\n            }\n            stk.append(i)\n        }\n        var res = 0\n        for i in 0..<n {\n            res = max(res, heights[i] * (right[i] - left[i] - 1))\n        }\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_rectangle_area(heights) do\n    {stack, best} =\n      heights\n      |> Enum.with_index()\n      |> Enum.reduce({[], 0}, fn {h, i}, {stack, best} -> push(stack, h, i, best) end)\n\n    {_, best} = drain(stack, length(heights), best)\n    best\n  end\n\n  defp push(stack, h, i, best), do: push(stack, h, i, i, best)\n\n  defp push([{s, ph} | rest], h, i, start, best) when ph >= h do\n    push(rest, h, i, s, max(best, ph * (i - s)))\n  end\n\n  defp push(stack, h, _i, start, best), do: {[{start, h} | stack], best}\n\n  defp drain([], _n, best), do: {[], best}\n\n  defp drain([{s, h} | rest], n, best) do\n    drain(rest, n, max(best, h * (n - s)))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_rectangle_area/1]).\n\nlargest_rectangle_area(Heights) ->\n    {Stack, Best} =\n        lists:foldl(\n            fun({H, I}, {St, B}) -> push(St, H, I, B) end,\n            {[], 0},\n            lists:zip(Heights, lists:seq(0, length(Heights) - 1))\n        ),\n    {_, Best1} = drain(Stack, length(Heights), Best),\n    Best1.\n\npush(Stack, H, I, Best) ->\n    push(Stack, H, I, I, Best).\n\npush([{S, PH} | Rest], H, I, Start, Best) when PH >= H ->\n    push(Rest, H, I, S, max(Best, PH * (I - S)));\npush(Stack, H, _I, Start, Best) ->\n    {[{Start, H} | Stack], Best}.\n\ndrain([], _N, Best) ->\n    {[], Best};\ndrain([{S, H} | Rest], N, Best) ->\n    drain(Rest, N, max(Best, H * (N - S))).\n"
   }
  },
  "tags": [

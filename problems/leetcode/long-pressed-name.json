@@ -1679,6 +1679,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isLongPressedName(name: String, typed: String) -> Bool {\n        let nameArr = Array(name)\n        let typedArr = Array(typed)\n        let m = nameArr.count, n = typedArr.count\n        var i = 0, j = 0\n        while i < m && j < n {\n            if nameArr[i] != typedArr[j] {\n                return false\n            }\n            var x = i + 1\n            while x < m && nameArr[x] == nameArr[i] {\n                x += 1\n            }\n            var y = j + 1\n            while y < n && typedArr[y] == typedArr[j] {\n                y += 1\n            }\n            if x - i > y - j {\n                return false\n            }\n            i = x\n            j = y\n        }\n        return i == m && j == n\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_long_pressed_name(name, typed), do: check(name, typed)\n\n  defp check(<<c, name_rest::binary>>, <<c, typed_rest::binary>>) do\n    {name_run, name_rest} = take(c, name_rest, 1)\n    {typed_run, typed_rest} = take(c, typed_rest, 1)\n    name_run <= typed_run and check(name_rest, typed_rest)\n  end\n\n  defp check(<<>>, <<>>), do: true\n  defp check(_name, _typed), do: false\n\n  defp take(c, <<c, rest::binary>>, count), do: take(c, rest, count + 1)\n  defp take(_c, rest, count), do: {count, rest}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_long_pressed_name/2]).\n\nis_long_pressed_name(Name, Typed) ->\n    check(Name, Typed).\n\ncheck([C | NameRest], [C | TypedRest]) ->\n    {NameRun, NameRest1} = take(C, NameRest, 1),\n    {TypedRun, TypedRest1} = take(C, TypedRest, 1),\n    NameRun =< TypedRun andalso check(NameRest1, TypedRest1);\ncheck([], []) ->\n    true;\ncheck(_Name, _Typed) ->\n    false.\n\ntake(C, [C | Rest], Count) ->\n    take(C, Rest, Count + 1);\ntake(_C, Rest, Count) ->\n    {Count, Rest}.\n"
   }
  },
  "tags": [

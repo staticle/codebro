@@ -1671,6 +1671,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minTime(time: List<Int>, m: Int): Int {\n        var left = 0\n        var right = 0\n        for (x in time) {\n            right += x\n        }\n        while (left < right) {\n            val mid = (left + right) / 2\n            if (check(mid, time, m)) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n\n    private fun check(t: Int, time: List<Int>, m: Int): Boolean {\n        var s = 0\n        var mx = 0\n        var d = 1\n        for (x in time) {\n            s += x\n            mx = maxOf(mx, x)\n            if (s - mx > t) {\n                s = x\n                mx = x\n                d++\n            }\n        }\n        return d <= m\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_time(time, m) do\n    search(time, m, 0, Enum.sum(time))\n  end\n\n  defp search(_time, _m, lo, hi) when lo >= hi, do: lo\n\n  defp search(time, m, lo, hi) do\n    mid = div(lo + hi, 2)\n\n    if feasible?(time, m, mid) do\n      search(time, m, lo, mid)\n    else\n      search(time, m, mid + 1, hi)\n    end\n  end\n\n  defp feasible?(time, m, limit) do\n    {days, _sum, _max} =\n      Enum.reduce(time, {1, 0, 0}, fn x, {days, sum, mx} ->\n        sum = sum + x\n        mx = max(mx, x)\n\n        if sum - mx > limit do\n          {days + 1, x, x}\n        else\n          {days, sum, mx}\n        end\n      end)\n\n    days <= m\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_time/2]).\n\nmin_time(Time, M) ->\n    search(Time, M, 0, lists:sum(Time)).\n\nsearch(_Time, _M, Lo, Hi) when Lo >= Hi ->\n    Lo;\nsearch(Time, M, Lo, Hi) ->\n    Mid = (Lo + Hi) div 2,\n    case feasible(Time, M, Mid) of\n        true -> search(Time, M, Lo, Mid);\n        false -> search(Time, M, Mid + 1, Hi)\n    end.\n\nfeasible(Time, M, Limit) ->\n    {Days, _Sum, _Max} =\n        lists:foldl(\n            fun(X, {D, S, Mx}) ->\n                S1 = S + X,\n                Mx1 = max(Mx, X),\n                case S1 - Mx1 > Limit of\n                    true -> {D + 1, X, X};\n                    false -> {D, S1, Mx1}\n                end\n            end,\n            {1, 0, 0},\n            Time\n        ),\n    Days =< M.\n"
   }
  },
  "tags": [

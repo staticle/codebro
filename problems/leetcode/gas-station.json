@@ -1091,6 +1091,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func canCompleteCircuit(gas: [Int], cost: [Int]) -> Int {\n        let n = gas.count\n        var i = n - 1\n        var j = n - 1\n        var cnt = 0\n        var s = 0\n        while cnt < n {\n            s += gas[j] - cost[j]\n            cnt += 1\n            j = (j + 1) % n\n            while s < 0 && cnt < n {\n                i -= 1\n                s += gas[i] - cost[i]\n                cnt += 1\n            }\n        }\n        return s < 0 ? -1 : i\n    }\n}"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_complete_circuit/2]).\n\ncan_complete_circuit(Gas, Cost) ->\n    G = list_to_tuple(Gas),\n    C = list_to_tuple(Cost),\n    N = tuple_size(G),\n    loop(G, C, N, N - 1, N - 1, 0, 0).\n\nloop(_G, _C, N, I, _J, Cnt, S) when Cnt >= N ->\n    case S < 0 of\n        true -> -1;\n        false -> I\n    end;\nloop(G, C, N, I, J, Cnt, S) ->\n    S1 = S + element(J + 1, G) - element(J + 1, C),\n    Cnt1 = Cnt + 1,\n    J1 = (J + 1) rem N,\n    {I1, Cnt2, S2} = drain(G, C, N, I, Cnt1, S1),\n    loop(G, C, N, I1, J1, Cnt2, S2).\n\ndrain(_G, _C, N, I, Cnt, S) when S >= 0; Cnt >= N ->\n    {I, Cnt, S};\ndrain(G, C, N, I, Cnt, S) ->\n    I1 = I - 1,\n    S1 = S + element(I1 + 1, G) - element(I1 + 1, C),\n    drain(G, C, N, I1, Cnt + 1, S1).\n"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_complete_circuit(gas, cost) do\n    g = List.to_tuple(gas)\n    c = List.to_tuple(cost)\n    n = tuple_size(g)\n    loop(g, c, n, n - 1, n - 1, 0, 0)\n  end\n\n  defp loop(_g, _c, n, i, _j, cnt, s) when cnt >= n do\n    if s < 0, do: -1, else: i\n  end\n\n  defp loop(g, c, n, i, j, cnt, s) do\n    s = s + elem(g, j) - elem(c, j)\n    cnt = cnt + 1\n    j = rem(j + 1, n)\n    {i, cnt, s} = drain(g, c, n, i, cnt, s)\n    loop(g, c, n, i, j, cnt, s)\n  end\n\n  defp drain(_g, _c, n, i, cnt, s) when s >= 0 or cnt >= n, do: {i, cnt, s}\n\n  defp drain(g, c, n, i, cnt, s) do\n    i = i - 1\n    s = s + elem(g, i) - elem(c, i)\n    drain(g, c, n, i, cnt + 1, s)\n  end\nend\n"
   }
  },
  "tags": [

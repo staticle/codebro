@@ -1466,6 +1466,12 @@
   },
   "csharp": {
    "solution": "public class Solution\n{\n    private readonly Dictionary<int, HashSet<int>> _indexMap = new Dictionary<int, HashSet<int>>();\n    private readonly List<int> _values = new List<int>();\n    private readonly Random _random = new Random();\n\n    public bool Insert(int val)\n    {\n        if (!_indexMap.TryGetValue(val, out HashSet<int> indices))\n        {\n            indices = new HashSet<int>();\n            _indexMap[val] = indices;\n        }\n\n        indices.Add(_values.Count);\n        _values.Add(val);\n        return indices.Count == 1;\n    }\n\n    public bool Remove(int val)\n    {\n        if (!_indexMap.TryGetValue(val, out HashSet<int> indices) || indices.Count == 0)\n        {\n            return false;\n        }\n\n        int removeIdx = indices.First();\n        indices.Remove(removeIdx);\n\n        int lastIdx = _values.Count - 1;\n        int lastVal = _values[lastIdx];\n\n        _values[removeIdx] = lastVal;\n\n        HashSet<int> lastIndices = _indexMap[lastVal];\n        lastIndices.Remove(lastIdx);\n        if (removeIdx < lastIdx)\n        {\n            lastIndices.Add(removeIdx);\n        }\n\n        if (indices.Count == 0)\n        {\n            _indexMap.Remove(val);\n        }\n\n        _values.RemoveAt(lastIdx);\n        return true;\n    }\n\n    public int GetRandom()\n    {\n        int size = _values.Count;\n        if (size == 0)\n        {\n            return -1;\n        }\n\n        return _values[_random.Next(size)];\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @state :randomized_collection\n\n  def insert(val) do\n    counts =\n      case :erlang.get(@state) do\n        :undefined -> %{}\n        existing -> existing\n      end\n\n    fresh = not Map.has_key?(counts, val)\n    :erlang.put(@state, Map.put(counts, val, Map.get(counts, val, 0) + 1))\n    fresh\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([insert/1]).\n\ninsert(Val) ->\n    Counts = case get(randomized_collection) of\n                 undefined -> #{};\n                 Existing -> Existing\n             end,\n    Fresh = maps:is_key(Val, Counts) =:= false,\n    put(randomized_collection, Counts#{Val => maps:get(Val, Counts, 0) + 1}),\n    Fresh.\n"
   }
  },
  "tags": [

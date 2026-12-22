@@ -1488,6 +1488,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func rob(nums: [Int]) -> Int {\n        func _rob(_ nums: [Int]) -> Int {\n            var f = 0, g = 0\n            for x in nums {\n                let newF = max(f, g)\n                let newG = f + x\n                f = newF\n                g = newG\n            }\n            return max(f, g)\n        }\n\n        if nums.count == 1 {\n            return nums[0]\n        }\n        return max(_rob(Array(nums[1...])), _rob(Array(nums[0..<(nums.count - 1)])))\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def rob([x]), do: x\n\n  def rob(nums) do\n    n = length(nums)\n    {without_last, _} = Enum.split(nums, n - 1)\n    [_ | rest] = nums\n    max(linear(rest), linear(without_last))\n  end\n\n  defp linear(list) do\n    {f, g} = Enum.reduce(list, {0, 0}, fn x, {f, g} -> {max(f, g), f + x} end)\n    max(f, g)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([rob/1]).\n\nrob([X]) ->\n    X;\nrob(Nums) ->\n    [_ | Rest] = Nums,\n    WithoutLast = lists:droplast(Nums),\n    max(linear(Rest), linear(WithoutLast)).\n\nlinear(List) ->\n    {F, G} = lists:foldl(fun(X, {A, B}) -> {max(A, B), A + X} end, {0, 0}, List),\n    max(F, G).\n"
   }
  },
  "tags": [

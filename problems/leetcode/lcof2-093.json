@@ -1254,6 +1254,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun lenLongestFibSubseq(arr: List<Int>): Int {\n        val n = arr.size\n        val mp = HashMap<Int, Int>()\n        for (i in 0 until n) {\n            mp[arr[i]] = i\n        }\n        val dp = Array(n) { IntArray(n) }\n        for (i in 0 until n) {\n            for (j in 0 until i) {\n                dp[j][i] = 2\n            }\n        }\n        var ans = 0\n        for (i in 0 until n) {\n            for (j in 0 until i) {\n                val delta = arr[i] - arr[j]\n                if (mp.containsKey(delta)) {\n                    val k = mp[delta]!!\n                    if (k < j) {\n                        dp[j][i] = dp[k][j] + 1\n                        ans = maxOf(ans, dp[j][i])\n                    }\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def len_longest_fib_subseq(arr) do\n    t = List.to_tuple(arr)\n    n = tuple_size(t)\n    mp = for i <- 0..(n - 1), into: %{}, do: {elem(t, i), i}\n\n    {ans, _dp} =\n      for i <- 0..(n - 1), j <- 0..(i - 1), j >= 0, j < i, reduce: {0, %{}} do\n        {ans, dp} ->\n          case Map.fetch(mp, elem(t, i) - elem(t, j)) do\n            {:ok, k} when k < j ->\n              len = Map.get(dp, {k, j}, 2) + 1\n              {max(ans, len), Map.put(dp, {j, i}, len)}\n\n            _ ->\n              {ans, dp}\n          end\n      end\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([len_longest_fib_subseq/1]).\n\nlen_longest_fib_subseq(Arr) ->\n    T = list_to_tuple(Arr),\n    N = tuple_size(T),\n    Mp = maps:from_list([{element(I + 1, T), I} || I <- lists:seq(0, N - 1)]),\n    outer(0, N, T, Mp, #{}, 0).\n\nouter(I, N, _T, _Mp, _Dp, Ans) when I >= N ->\n    Ans;\nouter(I, N, T, Mp, Dp0, Ans0) ->\n    {Dp, Ans} = inner(0, I, T, Mp, Dp0, Ans0),\n    outer(I + 1, N, T, Mp, Dp, Ans).\n\ninner(J, I, _T, _Mp, Dp, Ans) when J >= I ->\n    {Dp, Ans};\ninner(J, I, T, Mp, Dp0, Ans0) ->\n    A = element(J + 1, T),\n    B = element(I + 1, T),\n    case maps:find(B - A, Mp) of\n        {ok, K} when K < J ->\n            Len = maps:get({K, J}, Dp0, 2) + 1,\n            inner(J + 1, I, T, Mp, maps:put({J, I}, Len, Dp0), max(Ans0, Len));\n        _ ->\n            inner(J + 1, I, T, Mp, Dp0, Ans0)\n    end.\n"
   }
  },
  "tags": [

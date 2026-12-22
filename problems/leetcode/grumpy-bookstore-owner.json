@@ -1885,6 +1885,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSatisfied(customers: [Int], grumpy: [Int], minutes: Int) -> Int {\n        let n = customers.count\n        var cnt = 0\n        var tot = 0\n        for i in 0..<minutes {\n            cnt += customers[i] * grumpy[i]\n            tot += customers[i] * (1 - grumpy[i])\n        }\n        var mx = cnt\n        for i in minutes..<n {\n            cnt += customers[i] * grumpy[i]\n            cnt -= customers[i - minutes] * grumpy[i - minutes]\n            mx = max(mx, cnt)\n            tot += customers[i] * (1 - grumpy[i])\n        }\n        return tot + mx\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_satisfied(customers, grumpy, minutes) do\n    pairs = Enum.zip(customers, grumpy)\n\n    base =\n      Enum.reduce(pairs, 0, fn {c, g}, acc -> if g == 0, do: acc + c, else: acc end)\n\n    gains = Enum.map(pairs, fn {c, g} -> c * g end)\n    base + max_window(gains, minutes)\n  end\n\n  defp max_window(gains, minutes) do\n    arr = List.to_tuple(gains)\n    n = tuple_size(arr)\n\n    {_cur, best} =\n      Enum.reduce(0..(n - 1), {0, 0}, fn i, {cur, best} ->\n        cur = cur + elem(arr, i)\n        cur = if i >= minutes, do: cur - elem(arr, i - minutes), else: cur\n\n        if i >= minutes - 1 do\n          {cur, max(best, cur)}\n        else\n          {cur, best}\n        end\n      end)\n\n    best\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_satisfied/3]).\n\nmax_satisfied(Customers, Grumpy, Minutes) ->\n    Pairs = lists:zip(Customers, Grumpy),\n    Base = lists:sum([C || {C, G} <- Pairs, G =:= 0]),\n    Gains = [C * G || {C, G} <- Pairs],\n    Base + max_window(lists:scanl(fun(V, Acc) -> V + Acc end, 0, Gains), Minutes).\n\nmax_window(Prefix, Minutes) ->\n    walk(lists:nthtail(Minutes, Prefix), Prefix, 0).\n\nwalk([], _Start, Best) ->\n    Best;\nwalk([End | EndRest], [Start | StartRest], Best) ->\n    walk(EndRest, StartRest, max(Best, End - Start)).\n"
   }
  },
  "tags": [

@@ -1060,6 +1060,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var p: [Int] = Array(0..<26)\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func smallestEquivalentString(s1: String, s2: String, baseStr: String) -> String {\n        let a1 = Array(s1)\n        let a2 = Array(s2)\n        for i in 0..<a1.count {\n            let x = a1[i].asciiValue! - 97\n            let y = a2[i].asciiValue! - 97\n            let px = find(Int(x))\n            let py = find(Int(y))\n            if px < py {\n                p[py] = px\n            } else {\n                p[px] = py\n            }\n        }\n        var result = \"\"\n        for c in baseStr {\n            let idx = find(Int(c.asciiValue! - 97))\n            result.append(Character(UnicodeScalar(UInt8(97 + idx))))\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def smallest_equivalent_string(s1, s2, base_str) do\n    parent =\n      union(\n        :binary.bin_to_list(s1),\n        :binary.bin_to_list(s2),\n        List.to_tuple(Enum.to_list(0..25))\n      )\n\n    base_str\n    |> String.to_charlist()\n    |> Enum.map(fn c -> elem(parent, find(c - ?a, parent)) + ?a end)\n    |> List.to_string()\n  end\n\n  defp union([a | as], [b | bs], parent) do\n    x = find(a - ?a, parent)\n    y = find(b - ?a, parent)\n    parent = if x < y, do: put_elem(parent, y, x), else: put_elem(parent, x, y)\n    union(as, bs, parent)\n  end\n\n  defp union([], [], parent), do: parent\n\n  defp find(x, parent) do\n    r = elem(parent, x)\n    if r == x, do: x, else: find(r, parent)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([smallest_equivalent_string/3]).\n\nsmallest_equivalent_string(S1, S2, BaseStr) ->\n    Parent0 = list_to_tuple(lists:seq(0, 25)),\n    Parent = union(S1, S2, Parent0),\n    case [element(find(C - $a, Parent) + 1, Parent) + $a || C <- BaseStr] of\n        [] -> <<>>;\n        Result -> Result\n    end.\n\nunion([A | As], [B | Bs], Parent) ->\n    X = find(A - $a, Parent),\n    Y = find(B - $a, Parent),\n    Parent1 =\n        if\n            X < Y -> setelement(Y + 1, Parent, X);\n            true -> setelement(X + 1, Parent, Y)\n        end,\n    union(As, Bs, Parent1);\nunion([], [], Parent) ->\n    Parent.\n\nfind(X, Parent) ->\n    R = element(X + 1, Parent),\n    case R =:= X of\n        true -> X;\n        false -> find(R, Parent)\n    end.\n"
   }
  },
  "tags": [

@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func toGoatLatin(sentence: String) -> String {\n        let vowels: Set<Character> = [\"a\", \"e\", \"i\", \"o\", \"u\", \"A\", \"E\", \"I\", \"O\", \"U\"]\n        var ans: [String] = []\n        for (i, word) in sentence.split(separator: \" \").enumerated() {\n            var w = Array(word)\n            if !vowels.contains(w[0]) {\n                let first = w.removeFirst()\n                w.append(first)\n            }\n            var result = String(w) + \"ma\"\n            result += String(repeating: \"a\", count: i + 1)\n            ans.append(result)\n        }\n        return ans.joined(separator: \" \")\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def to_goat_latin(sentence) do\n    sentence\n    |> String.split(\" \")\n    |> Enum.with_index(1)\n    |> Enum.map(fn {word, i} -> latin(word, i) end)\n    |> Enum.join(\" \")\n  end\n\n  defp latin(<<c, rest::binary>>, i) do\n    base =\n      if c in [?a, ?e, ?i, ?o, ?u, ?A, ?E, ?I, ?O, ?U] do\n        <<c, rest::binary>>\n      else\n        rest <> <<c>>\n      end\n\n    base <> \"ma\" <> String.duplicate(\"a\", i)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([to_goat_latin/1]).\n\nto_goat_latin(Sentence) ->\n    Words = string:split(Sentence, \" \", all),\n    join(lists:reverse(convert(Words, 1, []))).\n\nconvert([], _I, Acc) ->\n    Acc;\nconvert([W | Rest], I, Acc) ->\n    convert(Rest, I + 1, [latin(W, I) | Acc]).\n\nlatin([C | Rest], I) ->\n    Base =\n        case is_vowel(C) of\n            true -> [C | Rest];\n            false -> Rest ++ [C]\n        end,\n    Base ++ \"ma\" ++ lists:duplicate(I, $a).\n\nis_vowel(C) ->\n    lists:member(C, \"aeiouAEIOU\").\n\njoin([]) ->\n    [];\njoin([W]) ->\n    W;\njoin([W | Rest]) ->\n    W ++ [$\\s | join(Rest)].\n"
   }
  },
  "tags": [

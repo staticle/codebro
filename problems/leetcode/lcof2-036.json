@@ -87,6 +87,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun evalRPN(tokens: List<String>): Int {\n        val stk = ArrayDeque<Int>()\n        for (t in tokens) {\n            if (t.length > 1 || t[0].isDigit()) {\n                stk.addLast(t.toInt())\n            } else {\n                val y = stk.removeLast()\n                val x = stk.removeLast()\n                when (t) {\n                    \"+\" -> stk.addLast(x + y)\n                    \"-\" -> stk.addLast(x - y)\n                    \"*\" -> stk.addLast(x * y)\n                    else -> stk.addLast(x / y)\n                }\n            }\n        }\n        return stk.removeLast()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def eval_rpn(tokens) do\n    [result] = Enum.reduce(tokens, [], &step/2)\n    result\n  end\n\n  defp step(\"+\", [a, b | rest]), do: [b + a | rest]\n  defp step(\"-\", [a, b | rest]), do: [b - a | rest]\n  defp step(\"*\", [a, b | rest]), do: [b * a | rest]\n  defp step(\"/\", [a, b | rest]), do: [div(b, a) | rest]\n  defp step(token, stack), do: [String.to_integer(token) | stack]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([eval_rpn/1]).\n\neval_rpn(Tokens) ->\n    [Result] = lists:foldl(fun step/2, [], Tokens),\n    Result.\n\nstep([$+], [A, B | Rest]) -> [B + A | Rest];\nstep([$-], [A, B | Rest]) -> [B - A | Rest];\nstep([$*], [A, B | Rest]) -> [B * A | Rest];\nstep([$/], [A, B | Rest]) -> [B div A | Rest];\nstep(Token, Stack) -> [list_to_integer(Token) | Stack].\n"
   }
  },
  "tags": [

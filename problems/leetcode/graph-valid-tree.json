@@ -1512,6 +1512,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var p: IntArray\n\n    fun validTree(n: Int, edges: List<List<Int>>): Boolean {\n        p = IntArray(n) { it }\n        var count = n\n        for (e in edges) {\n            val pa = find(e[0])\n            val pb = find(e[1])\n            if (pa == pb) {\n                return false\n            }\n            p[pa] = pb\n            count--\n        }\n        return count == 1\n    }\n\n    private fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def valid_tree(n, edges) do\n    case union_all(edges, n, %{}, %{}) do\n      :cycle -> false\n      count -> count == 1\n    end\n  end\n\n  defp union_all([], count, _parent, _size), do: count\n\n  defp union_all([[a, b] | rest], count, parent, size) do\n    ra = find(parent, a)\n    rb = find(parent, b)\n\n    if ra == rb do\n      :cycle\n    else\n      sa = Map.get(size, ra, 1)\n      sb = Map.get(size, rb, 1)\n\n      if sa < sb do\n        union_all(rest, count - 1, Map.put(parent, ra, rb), Map.put(size, rb, sa + sb))\n      else\n        union_all(rest, count - 1, Map.put(parent, rb, ra), Map.put(size, ra, sa + sb))\n      end\n    end\n  end\n\n  defp find(parent, x) do\n    case Map.get(parent, x) do\n      nil -> x\n      p -> find(parent, p)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([valid_tree/2]).\n\nvalid_tree(N, Edges) ->\n    case union_all(Edges, N, #{}, #{}) of\n        cycle -> false;\n        Count -> Count =:= 1\n    end.\n\nunion_all([], Count, _Parent, _Size) ->\n    Count;\nunion_all([[A, B] | Rest], Count, Parent, Size) ->\n    RA = find(Parent, A),\n    RB = find(Parent, B),\n    case RA =:= RB of\n        true ->\n            cycle;\n        false ->\n            SA = maps:get(RA, Size, 1),\n            SB = maps:get(RB, Size, 1),\n            case SA < SB of\n                true ->\n                    union_all(Rest, Count - 1, maps:put(RA, RB, Parent), maps:put(RB, SA + SB, Size));\n                false ->\n                    union_all(Rest, Count - 1, maps:put(RB, RA, Parent), maps:put(RA, SA + SB, Size))\n            end\n    end.\n\nfind(Parent, X) ->\n    case maps:find(X, Parent) of\n        error -> X;\n        {ok, P} -> find(Parent, P)\n    end.\n"
   }
  },
  "tags": [

@@ -1464,6 +1464,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func alternatingSubarray(nums: [Int]) -> Int {\n        let ans: Int\n        let n = nums.count\n        var result = -1\n        for i in 0..<n {\n            var k = 1\n            var j = i\n            while j + 1 < n && nums[j + 1] - nums[j] == k {\n                j += 1\n                k *= -1\n            }\n            if j - i + 1 > 1 {\n                result = Swift.max(result, j - i + 1)\n            }\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def alternating_subarray(nums) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n\n    Enum.reduce(0..(n - 1), -1, fn i, ans ->\n      len = walk(t, n, i + 1, i, 1)\n      if len > 1, do: max(ans, len), else: ans\n    end)\n  end\n\n  defp walk(t, n, j, i, k) do\n    if j + 1 < n and elem(t, j + 1) - elem(t, j) == k do\n      walk(t, n, j + 1, i, -k)\n    else\n      j - i + 1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([alternating_subarray/1]).\n\nalternating_subarray(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Ans) ->\n            Len = walk(T, N, I + 1, I, 1),\n            case Len > 1 of\n                true -> max(Ans, Len);\n                false -> Ans\n            end\n        end,\n        -1,\n        lists:seq(0, N - 1)\n    ).\n\nwalk(T, N, J, I, K) when J + 1 < N ->\n    case element(T, J + 2) - element(T, J + 1) =:= K of\n        true -> walk(T, N, J + 1, I, -K);\n        false -> J - I + 1\n    end;\nwalk(_T, _N, J, I, _K) ->\n    J - I + 1.\n"
   }
  },
  "tags": [

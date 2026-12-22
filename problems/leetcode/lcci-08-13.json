@@ -689,6 +689,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun pileBox(box: List<List<Int>>): Int {\n        val sorted = box.sortedWith { a, b ->\n            if (a[0] == b[0]) b[1] - a[1] else a[0] - b[0]\n        }\n        val n = sorted.size\n        val f = IntArray(n)\n        var ans = 0\n        for (i in 0 until n) {\n            for (j in 0 until i) {\n                if (sorted[j][1] < sorted[i][1] && sorted[j][2] < sorted[i][2]) {\n                    f[i] = maxOf(f[i], f[j])\n                }\n            }\n            f[i] += sorted[i][2]\n            ans = maxOf(ans, f[i])\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def pile_box(box) do\n    sorted = Enum.sort_by(box, fn b -> {Enum.at(b, 0), -Enum.at(b, 1)} end)\n\n    {best, _acc} =\n      Enum.reduce(sorted, {0, []}, fn b, {best, acc} ->\n        d = Enum.at(b, 1)\n        h = Enum.at(b, 2)\n\n        cur =\n          Enum.reduce(acc, h, fn {d0, h0, v0}, m ->\n            if d0 < d and h0 < h, do: max(m, v0 + h), else: m\n          end)\n\n        {max(best, cur), [{d, h, cur} | acc]}\n      end)\n\n    best\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([pile_box/1]).\n\npile_box(Box) ->\n    Tagged = [{key(B), B} || B <- Box],\n    Sorted = [B || {_, B} <- lists:keysort(1, Tagged)],\n    {Best, _Acc} =\n        lists:foldl(\n            fun(B, {Best0, Acc}) ->\n                D = lists:nth(2, B),\n                H = lists:nth(3, B),\n                Cur =\n                    lists:foldl(\n                        fun({D0, H0, V0}, M) ->\n                            case D0 < D andalso H0 < H of\n                                true -> mx(M, V0 + H);\n                                false -> M\n                            end\n                        end,\n                        H,\n                        Acc\n                    ),\n                {mx(Best0, Cur), [{D, H, Cur} | Acc]}\n            end,\n            {0, []},\n            Sorted\n        ),\n    Best.\n\nkey(B) ->\n    {hd(B), -lists:nth(2, B)}.\n\nmx(A, B) ->\n    case A > B of\n        true -> A;\n        false -> B\n    end.\n"
   }
  },
  "tags": [

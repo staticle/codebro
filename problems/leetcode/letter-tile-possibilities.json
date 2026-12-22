@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numTilePossibilities(tiles: String) -> Int {\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in tiles {\n            cnt[Int(c.asciiValue! - 65)] += 1\n        }\n        return dfs(cnt: &cnt)\n    }\n\n    private func dfs(cnt: inout [Int]) -> Int {\n        var res = 0\n        for i in 0..<26 {\n            if cnt[i] > 0 {\n                res += 1\n                cnt[i] -= 1\n                res += dfs(cnt: &cnt)\n                cnt[i] += 1\n            }\n        }\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_tile_possibilities(tiles) do\n    counts = tiles |> String.to_charlist() |> Enum.frequencies()\n    dfs(counts)\n  end\n\n  defp dfs(counts) do\n    Enum.reduce(counts, 0, fn {c, k}, acc ->\n      if k == 0 do\n        acc\n      else\n        acc + 1 + dfs(Map.put(counts, c, k - 1))\n      end\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_tile_possibilities/1]).\n\nnum_tile_possibilities(Tiles) ->\n    Counts = lists:foldl(\n        fun(C, M) -> maps:put(C, maps:get(C, M, 0) + 1, M) end,\n        #{},\n        Tiles\n    ),\n    dfs(Counts).\n\ndfs(Counts) ->\n    maps:fold(\n        fun(_C, 0, Acc) ->\n                Acc;\n           (C, _K, Acc) ->\n                Acc + 1 + dfs(maps:put(C, maps:get(C, Counts) - 1, Counts))\n        end,\n        0,\n        Counts\n    ).\n"
   }
  },
  "tags": [

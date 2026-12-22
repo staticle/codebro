@@ -1467,6 +1467,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun isPalindrome(s: String): Boolean {\n        var i = 0\n        var j = s.length - 1\n        while (i < j) {\n            while (i < j && !s[i].isLetterOrDigit()) {\n                i++\n            }\n            while (i < j && !s[j].isLetterOrDigit()) {\n                j--\n            }\n            if (s[i].lowercaseChar() != s[j].lowercaseChar()) {\n                return false\n            }\n            i++\n            j--\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_palindrome(s) do\n    t = s |> String.to_charlist() |> List.to_tuple()\n    check(t, 0, tuple_size(t) - 1)\n  end\n\n  defp check(_t, i, j) when i >= j, do: true\n\n  defp check(t, i, j) do\n    cond do\n      not alnum?(elem(t, i)) -> check(t, i + 1, j)\n      not alnum?(elem(t, j)) -> check(t, i, j - 1)\n      lower(elem(t, i)) == lower(elem(t, j)) -> check(t, i + 1, j - 1)\n      true -> false\n    end\n  end\n\n  defp alnum?(c), do: (c >= ?a and c <= ?z) or (c >= ?A and c <= ?Z) or (c >= ?0 and c <= ?9)\n  defp lower(c) when c >= ?A and c <= ?Z, do: c + 32\n  defp lower(c), do: c\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_palindrome/1]).\n\nis_palindrome(S) ->\n    T = list_to_tuple(S),\n    check(T, 0, tuple_size(T) - 1).\n\ncheck(_T, I, J) when I >= J ->\n    true;\ncheck(T, I, J) ->\n    CI = element(I + 1, T),\n    CJ = element(J + 1, T),\n    case {alnum(CI), alnum(CJ)} of\n        {false, _} ->\n            check(T, I + 1, J);\n        {_, false} ->\n            check(T, I, J - 1);\n        _ ->\n            case lower(CI) =:= lower(CJ) of\n                true -> check(T, I + 1, J - 1);\n                false -> false\n            end\n    end.\n\nalnum(C) ->\n    (C >= $a andalso C =< $z) orelse (C >= $A andalso C =< $Z) orelse (C >= $0 andalso C =< $9).\n\nlower(C) when C >= $A, C =< $Z -> C + 32;\nlower(C) -> C.\n"
   }
  },
  "tags": [

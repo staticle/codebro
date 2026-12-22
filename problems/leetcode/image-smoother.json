@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func imageSmoother(img: [[Int]]) -> [[Int]] {\n        let m = img.count\n        let n = img[0].count\n        var ans = [[Int]](repeating: [Int](repeating: 0, count: n), count: m)\n        for i in 0..<m {\n            for j in 0..<n {\n                var s = 0\n                var cnt = 0\n                for x in max(0, i - 1)...min(m - 1, i + 1) {\n                    for y in max(0, j - 1)...min(n - 1, j + 1) {\n                        cnt += 1\n                        s += img[x][y]\n                    }\n                }\n                ans[i][j] = s / cnt\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def image_smoother(img) do\n    rows = List.to_tuple(Enum.map(img, &List.to_tuple/1))\n    m = tuple_size(rows)\n    n = tuple_size(elem(rows, 0))\n\n    for i <- 0..(m - 1) do\n      for j <- 0..(n - 1) do\n        {sum, count} =\n          Enum.reduce(max(i - 1, 0)..min(i + 1, m - 1), {0, 0}, fn x, {sum, count} ->\n            Enum.reduce(max(j - 1, 0)..min(j + 1, n - 1), {sum, count}, fn y, {s, c} ->\n              {s + elem(elem(rows, x), y), c + 1}\n            end)\n          end)\n\n        div(sum, count)\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([image_smoother/1]).\n\nimage_smoother(Img) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Img]),\n    M = tuple_size(Rows),\n    N = tuple_size(element(1, Rows)),\n    [[cell(Rows, I, J, M, N) || J <- lists:seq(0, N - 1)] || I <- lists:seq(0, M - 1)].\n\ncell(Rows, I, J, M, N) ->\n    {S, C} =\n        lists:foldl(\n            fun(X, {S0, C0}) ->\n                lists:foldl(\n                    fun(Y, {S1, C1}) ->\n                        {S1 + element(Y + 1, element(X + 1, Rows)), C1 + 1}\n                    end,\n                    {S0, C0},\n                    lists:seq(max(J - 1, 0), min(J + 1, N - 1))\n                )\n            end,\n            {0, 0},\n            lists:seq(max(I - 1, 0), min(I + 1, M - 1))\n        ),\n    S div C.\n"
   }
  },
  "tags": [

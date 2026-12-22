@@ -794,6 +794,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numOfUnplacedFruits(fruits: List<Int>, baskets: List<Int>): Int {\n        val n = fruits.size\n        val vis = BooleanArray(n)\n        var ans = n\n        for (x in fruits) {\n            for (i in 0 until n) {\n                if (baskets[i] >= x && !vis[i]) {\n                    vis[i] = true\n                    ans--\n                    break\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_of_unplaced_fruits(fruits, baskets) do\n    bt = List.to_tuple(baskets)\n    n = tuple_size(bt)\n\n    {ans, _used} =\n      Enum.reduce(fruits, {length(fruits), %{}}, fn x, {ans, used} ->\n        case find_basket(bt, n, x, used, 0) do\n          nil -> {ans, used}\n          i -> {ans - 1, Map.put(used, i, true)}\n        end\n      end)\n\n    ans\n  end\n\n  defp find_basket(_bt, n, _x, _used, i) when i >= n, do: nil\n\n  defp find_basket(bt, n, x, used, i) do\n    if elem(bt, i) >= x and not Map.has_key?(used, i) do\n      i\n    else\n      find_basket(bt, n, x, used, i + 1)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_of_unplaced_fruits/2]).\n\nnum_of_unplaced_fruits(Fruits, Baskets) ->\n    BT = list_to_tuple(Baskets),\n    N = tuple_size(BT),\n    {Ans, _Used} =\n        lists:foldl(\n            fun(X, {A, Used}) ->\n                case find_basket(BT, N, X, Used, 0) of\n                    none -> {A, Used};\n                    I -> {A - 1, [I | Used]}\n                end\n            end,\n            {length(Fruits), []},\n            Fruits\n        ),\n    Ans.\n\nfind_basket(_BT, N, _X, _Used, I) when I >= N ->\n    none;\nfind_basket(BT, N, X, Used, I) ->\n    case element(I + 1, BT) >= X andalso not lists:member(I, Used) of\n        true -> I;\n        false -> find_basket(BT, N, X, Used, I + 1)\n    end.\n"
   }
  },
  "tags": [

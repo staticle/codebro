@@ -660,6 +660,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun isAlienSorted(words: List<String>, order: String): Boolean {\n        val index = IntArray(26)\n        for (i in 0 until 26) {\n            index[order[i] - 'a'] = i\n        }\n        for (i in 0 until words.size - 1) {\n            val w1 = words[i]\n            val w2 = words[i + 1]\n            val l1 = w1.length\n            val l2 = w2.length\n            for (j in 0 until maxOf(l1, l2)) {\n                val i1 = if (j >= l1) -1 else index[w1[j] - 'a']\n                val i2 = if (j >= l2) -1 else index[w2[j] - 'a']\n                if (i1 > i2) {\n                    return false\n                }\n                if (i1 < i2) {\n                    break\n                }\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_alien_sorted(words, order) do\n    rank =\n      order\n      |> String.to_charlist()\n      |> Enum.with_index()\n      |> Map.new()\n\n    words\n    |> Enum.chunk_every(2, 1, :discard)\n    |> Enum.all?(fn [a, b] -> le?(a, b, rank) end)\n  end\n\n  # Compares left to right; an exhausted word ranks below any remaining char.\n  defp le?(a, b, rank) do\n    case {a, b} do\n      {_, \"\"} ->\n        a == \"\"\n\n      {\"\", _} ->\n        true\n\n      {<<ca, ra::binary>>, <<cb, rb::binary>>} ->\n        ia = Map.fetch!(rank, ca)\n        ib = Map.fetch!(rank, cb)\n\n        cond do\n          ia > ib -> false\n          ia < ib -> true\n          true -> le?(ra, rb, rank)\n        end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_alien_sorted/2]).\n\nis_alien_sorted(Words, Order) ->\n    Rank = maps:from_list(lists:zip(Order, lists:seq(0, length(Order) - 1))),\n    sorted_pairs(Words, Rank).\n\nsorted_pairs([], _Rank) -> true;\nsorted_pairs([_], _Rank) -> true;\nsorted_pairs([A, B | Rest], Rank) ->\n    le(A, B, Rank) andalso sorted_pairs([B | Rest], Rank).\n\n%% Compares left to right; an exhausted word ranks below any remaining char.\nle([], []) -> true;\nle([], _B) -> true;\nle(_A, []) -> false;\nle([Ca | Ra], [Cb | Rb], Rank) ->\n    Ia = maps:get(Ca, Rank),\n    Ib = maps:get(Cb, Rank),\n    if\n        Ia > Ib -> false;\n        Ia < Ib -> true;\n        true -> le(Ra, Rb, Rank)\n    end.\n"
   }
  },
  "tags": [

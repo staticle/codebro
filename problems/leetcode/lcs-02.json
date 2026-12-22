@@ -1464,6 +1464,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func halfQuestions(questions: [Int]) -> Int {\n        var cnt = [Int](repeating: 0, count: 1010)\n        for x in questions {\n            cnt[x] += 1\n        }\n        cnt.sort()\n        var ans = 0\n        var n = questions.count >> 1\n        for i in stride(from: cnt.count - 1, through: 0, by: -1) {\n            ans += 1\n            n -= cnt[i]\n            if n <= 0 {\n                break\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def half_questions(questions) do\n    half = div(length(questions), 2)\n\n    questions\n    |> Enum.frequencies()\n    |> Map.values()\n    |> Enum.sort(:desc)\n    |> pick(half, 0)\n  end\n\n  defp pick(_counts, left, ans) when left <= 0, do: ans\n  defp pick([], _left, ans), do: ans\n  defp pick([count | rest], left, ans), do: pick(rest, left - count, ans + 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([half_questions/1]).\n\nhalf_questions(Questions) ->\n    Half = length(Questions) div 2,\n    Counts = lists:foldl(\n        fun(Q, Acc) -> maps:put(Q, maps:get(Q, Acc, 0) + 1, Acc) end,\n        #{},\n        Questions\n    ),\n    pick(lists:reverse(lists:sort(maps:values(Counts))), Half, 0).\n\npick(_Counts, Left, Ans) when Left =< 0 -> Ans;\npick([], _Left, Ans) -> Ans;\npick([Count | Rest], Left, Ans) -> pick(Rest, Left - Count, Ans + 1).\n"
   }
  },
  "tags": [

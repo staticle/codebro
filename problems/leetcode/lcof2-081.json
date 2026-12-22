@@ -557,6 +557,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var ans: MutableList<MutableList<Int>>\n    private var target: Int = 0\n    private lateinit var candidates: List<Int>\n\n    fun combinationSum(candidates: List<Int>, target: Int): List<List<Int>> {\n        ans = mutableListOf()\n        this.target = target\n        this.candidates = candidates\n        dfs(0, 0, mutableListOf())\n        return ans\n    }\n\n    private fun dfs(s: Int, u: Int, t: MutableList<Int>) {\n        if (s == target) {\n            ans.add(t.toMutableList())\n            return\n        }\n        if (s > target) {\n            return\n        }\n        for (i in u until candidates.size) {\n            val c = candidates[i]\n            t.add(c)\n            dfs(s + c, i, t)\n            t.removeAt(t.size - 1)\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum(candidates, target) do\n    t = List.to_tuple(candidates)\n    dfs(0, 0, t, tuple_size(t), target, [])\n  end\n\n  defp dfs(s, _u, _t, _n, target, cur) when s == target, do: [cur]\n  defp dfs(s, _u, _t, _n, target, _cur) when s > target, do: []\n  defp dfs(_s, u, _t, n, _target, _cur) when u >= n, do: []\n\n  defp dfs(s, u, t, n, target, cur) do\n    Enum.flat_map(u..(n - 1), fn i ->\n      c = elem(t, i)\n      dfs(s + c, i, t, n, target, cur ++ [c])\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum/2]).\n\ncombination_sum(Candidates, Target) ->\n    T = list_to_tuple(Candidates),\n    N = tuple_size(T),\n    dfs(0, 0, T, N, Target, []).\n\ndfs(S, _U, _T, _N, Target, Cur) when S =:= Target ->\n    [lists:reverse(Cur)];\ndfs(S, _U, _T, _N, Target, _Cur) when S > Target ->\n    [];\ndfs(_S, U, _T, N, _Target, _Cur) when U >= N ->\n    [];\ndfs(S, U, T, N, Target, Cur) ->\n    lists:flatmap(\n        fun(I) ->\n            C = element(I + 1, T),\n            dfs(S + C, I, T, N, Target, [C | Cur])\n        end,\n        lists:seq(U, N - 1)\n    ).\n"
   }
  },
  "tags": [

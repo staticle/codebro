@@ -1670,6 +1670,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minCapability(_ nums: [Int], _ k: Int) -> Int {\n        func f(_ x: Int) -> Bool {\n            var cnt = 0\n            var j = -2\n            for (i, num) in nums.enumerated() {\n                if num > x || i == j + 1 {\n                    continue\n                }\n                cnt += 1\n                j = i\n            }\n            return cnt >= k\n        }\n\n        var left = 0, right = nums.max()!\n        while left < right {\n            let mid = (left + right) >> 1\n            if f(mid) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_capability(nums, k) do\n    search(nums, k, 0, Enum.max(nums))\n  end\n\n  defp search(_nums, _k, lo, hi) when lo >= hi, do: lo\n\n  defp search(nums, k, lo, hi) do\n    mid = div(lo + hi, 2)\n\n    if feasible?(nums, k, mid) do\n      search(nums, k, lo, mid)\n    else\n      search(nums, k, mid + 1, hi)\n    end\n  end\n\n  defp feasible?(nums, k, x), do: count(nums, x, false, 0) >= k\n\n  defp count([], _x, _taken, cnt), do: cnt\n\n  defp count([num | rest], x, taken, cnt) do\n    if num > x or taken do\n      count(rest, x, false, cnt)\n    else\n      count(rest, x, true, cnt + 1)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_capability/2]).\n\nmin_capability(Nums, K) ->\n    search(Nums, K, 0, lists:max(Nums)).\n\nsearch(_Nums, _K, Lo, Hi) when Lo >= Hi ->\n    Lo;\nsearch(Nums, K, Lo, Hi) ->\n    Mid = (Lo + Hi) div 2,\n    case feasible(Nums, K, Mid) of\n        true -> search(Nums, K, Lo, Mid);\n        false -> search(Nums, K, Mid + 1, Hi)\n    end.\n\nfeasible(Nums, K, X) ->\n    count(Nums, X, false, 0) >= K.\n\ncount([], _X, _Taken, Cnt) ->\n    Cnt;\ncount([Num | Rest], X, Taken, Cnt) ->\n    case Num > X orelse Taken of\n        true -> count(Rest, X, false, Cnt);\n        false -> count(Rest, X, true, Cnt + 1)\n    end.\n"
   }
  },
  "tags": [

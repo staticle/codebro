@@ -1466,6 +1466,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun longestConsecutive(nums: List<Int>): Int {\n        val n = nums.size\n        if (n < 2) return n\n        val sorted = nums.sorted()\n        var ans = 1\n        var t = 1\n        for (i in 1 until n) {\n            if (sorted[i] == sorted[i - 1]) continue\n            if (sorted[i] == sorted[i - 1] + 1) {\n                t++\n                ans = maxOf(ans, t)\n            } else {\n                t = 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_consecutive([]), do: 0\n\n  def longest_consecutive(nums) do\n    set = MapSet.new(nums)\n\n    Enum.reduce(set, 0, fn x, best ->\n      if MapSet.member?(set, x - 1) do\n        best\n      else\n        max(best, run(set, x, 0))\n      end\n    end)\n  end\n\n  defp run(set, x, len) do\n    if MapSet.member?(set, x) do\n      run(set, x + 1, len + 1)\n    else\n      len\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_consecutive/1]).\n\nlongest_consecutive([]) ->\n    0;\nlongest_consecutive(Nums) ->\n    Set = lists:foldl(fun(X, M) -> maps:put(X, true, M) end, #{}, Nums),\n    maps:fold(\n        fun(X, _V, Best) ->\n            case maps:is_key(X - 1, Set) of\n                true -> Best;\n                false -> max(Best, run(Set, X, 0))\n            end\n        end,\n        0,\n        Set\n    ).\n\nrun(Set, X, Len) ->\n    case maps:is_key(X, Set) of\n        true -> run(Set, X + 1, Len + 1);\n        false -> Len\n    end.\n"
   }
  },
  "tags": [

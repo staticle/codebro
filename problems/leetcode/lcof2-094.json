@@ -1473,6 +1473,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minCut(s: String): Int {\n        val n = s.length\n        val g = Array(n) { BooleanArray(n) { true } }\n        for (i in n - 1 downTo 0) {\n            for (j in i + 1 until n) {\n                g[i][j] = s[i] == s[j] && g[i + 1][j - 1]\n            }\n        }\n        val f = IntArray(n) { it }\n        for (i in 1 until n) {\n            for (j in 0..i) {\n                if (g[j][i]) {\n                    f[i] = minOf(f[i], if (j > 0) 1 + f[j - 1] else 0)\n                }\n            }\n        }\n        return f[n - 1]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_cut(s) do\n    t = s |> String.to_charlist() |> List.to_tuple()\n    n = tuple_size(t)\n    f = put_elem(:erlang.make_tuple(n + 1, 0), 0, -1)\n    loop(0, n, t, f, {true})\n  end\n\n  defp loop(j, n, _t, f, _g) when j >= n, do: elem(f, n)\n\n  defp loop(j, n, t, f, g) do\n    {g1, best} = column(j, j, t, elem(t, j), g, f, n + 1, [])\n    loop(j + 1, n, t, put_elem(f, j + 1, best), g1)\n  end\n\n  defp column(j, i, t, c, g, f, best, acc) when i >= 0 do\n    pal = elem(t, i) == c and (j - i < 2 or elem(g, i + 1))\n    best1 = if pal, do: min(best, elem(f, i) + 1), else: best\n    column(j, i - 1, t, c, g, f, best1, [pal | acc])\n  end\n\n  defp column(_j, _i, _t, _c, _g, _f, best, acc), do: {List.to_tuple(acc), best}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_cut/1]).\n\nmin_cut(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    F = setelement(1, erlang:make_tuple(N + 1, 0), -1),\n    loop(0, N, T, F, {true}).\n\nloop(J, N, _T, F, _G) when J >= N ->\n    element(N + 1, F);\nloop(J, N, T, F, G) ->\n    C = element(J + 1, T),\n    {G1, Best} = column(J, J, T, C, G, F, N + 1, []),\n    loop(J + 1, N, T, setelement(J + 2, F, Best), G1).\n\ncolumn(J, I, T, C, G, F, Best, Acc) when I >= 0 ->\n    Pal = element(I + 1, T) =:= C andalso (J - I < 2 orelse element(I + 2, G)),\n    Best1 =\n        case Pal of\n            true -> min(Best, element(I + 1, F) + 1);\n            false -> Best\n        end,\n    column(J, I - 1, T, C, G, F, Best1, [Pal | Acc]);\ncolumn(_J, _I, _T, _C, _G, _F, Best, Acc) ->\n    {list_to_tuple(Acc), Best}.\n"
   }
  },
  "tags": [

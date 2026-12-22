@@ -1683,6 +1683,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findPairs(nums: [Int], k: Int) -> Int {\n        var ans = Set<Int>()\n        var vis = Set<Int>()\n        for x in nums {\n            if vis.contains(x - k) {\n                ans.insert(x - k)\n            }\n            if vis.contains(x + k) {\n                ans.insert(x)\n            }\n            vis.insert(x)\n        }\n        return ans.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_pairs(nums, k) do\n    {pairs, _seen} =\n      Enum.reduce(nums, {MapSet.new(), MapSet.new()}, fn x, {pairs, seen} ->\n        pairs = if MapSet.member?(seen, x - k), do: MapSet.put(pairs, x - k), else: pairs\n        pairs = if MapSet.member?(seen, x + k), do: MapSet.put(pairs, x), else: pairs\n        {pairs, MapSet.put(seen, x)}\n      end)\n\n    MapSet.size(pairs)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_pairs/2]).\n\nfind_pairs(Nums, K) ->\n    {Pairs, _Seen} =\n        lists:foldl(\n            fun(X, {Pairs0, Seen}) ->\n                Pairs1 =\n                    case maps:is_key(X - K, Seen) of\n                        true -> maps:put(X - K, true, Pairs0);\n                        false -> Pairs0\n                    end,\n                Pairs2 =\n                    case maps:is_key(X + K, Seen) of\n                        true -> maps:put(X, true, Pairs1);\n                        false -> Pairs1\n                    end,\n                {Pairs2, maps:put(X, true, Seen)}\n            end,\n            {#{}, #{}},\n            Nums),\n    map_size(Pairs).\n"
   }
  },
  "tags": [

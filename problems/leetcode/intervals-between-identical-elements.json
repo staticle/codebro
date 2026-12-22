@@ -1466,6 +1466,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func getDistances(arr: [Int]) -> [Int] {\n        var d = [Int: [Int]]()\n        let n = arr.count\n        for (i, v) in arr.enumerated() {\n            d[v, default: []].append(i)\n        }\n        var ans = [Int](repeating: 0, count: n)\n        for (_, v) in d {\n            let m = v.count\n            var val = 0\n            for e in v {\n                val += e\n            }\n            val -= m * v[0]\n            for i in 0..<m {\n                let delta = i >= 1 ? v[i] - v[i - 1] : 0\n                val += i * delta - (m - i) * delta\n                ans[v[i]] = val\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_distances(arr) do\n    indexed = Enum.with_index(arr)\n    left = contributions(indexed)\n    right = indexed |> Enum.reverse() |> contributions() |> Enum.reverse()\n\n    Enum.zip(left, right)\n    |> Enum.map(fn {l, r} -> l - r end)\n  end\n\n  defp contributions(indexed) do\n    {_counts, _sums, acc} =\n      Enum.reduce(indexed, {%{}, %{}, []}, fn {x, i}, {counts, sums, acc} ->\n        c = Map.get(counts, x, 0)\n        s = Map.get(sums, x, 0)\n        {Map.put(counts, x, c + 1), Map.put(sums, x, s + i), [c * i - s | acc]}\n      end)\n\n    Enum.reverse(acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_distances/1]).\n\nget_distances(Arr) ->\n    Indexed = lists:zip(Arr, lists:seq(0, length(Arr) - 1)),\n    Left = contributions(Indexed),\n    Right = lists:reverse(contributions(lists:reverse(Indexed))),\n    lists:zipwith(fun(L, R) -> L - R end, Left, Right).\n\ncontributions(Indexed) ->\n    {_Counts, _Sums, Acc} =\n        lists:foldl(\n            fun({X, I}, {Counts, Sums, Acc}) ->\n                C = maps:get(X, Counts, 0),\n                S = maps:get(X, Sums, 0),\n                {maps:put(X, C + 1, Counts), maps:put(X, S + I, Sums), [C * I - S | Acc]}\n            end,\n            {#{}, #{}, []},\n            Indexed\n        ),\n    lists:reverse(Acc).\n"
   }
  },
  "tags": [

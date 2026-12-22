@@ -1478,6 +1478,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun makeSmallestPalindrome(s: String): String {\n        val cs = s.toCharArray()\n        var i = 0\n        var j = cs.size - 1\n        while (i < j) {\n            val m = minOf(cs[i], cs[j])\n            cs[i] = m\n            cs[j] = m\n            i++\n            j--\n        }\n        return (cs).concatToString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def make_smallest_palindrome(s) do\n    cs = :binary.bin_to_list(s)\n    half = div(length(cs), 2)\n    left = Enum.take(cs, half)\n    right = cs |> Enum.reverse() |> Enum.take(half)\n    mins = Enum.zip(left, right) |> Enum.map(fn {a, b} -> min(a, b) end)\n    middle = if rem(length(cs), 2) == 1, do: [Enum.at(cs, half)], else: []\n\n    List.to_string(mins ++ middle ++ Enum.reverse(mins))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([make_smallest_palindrome/1]).\n\nmake_smallest_palindrome([]) ->\n    <<>>;\nmake_smallest_palindrome(S) ->\n    N = length(S),\n    Half = N div 2,\n    Left = lists:sublist(S, Half),\n    Right = lists:reverse(lists:nthtail(N - Half, S)),\n    Mins = [smaller(A, B) || {A, B} <- lists:zip(Left, Right)],\n    Middle =\n        case N rem 2 of\n            1 -> [lists:nth(Half + 1, S)];\n            0 -> []\n        end,\n    Mins ++ Middle ++ lists:reverse(Mins).\n\nsmaller(A, B) when A =< B ->\n    A;\nsmaller(_A, B) ->\n    B.\n"
   }
  },
  "tags": [

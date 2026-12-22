@@ -1449,6 +1449,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string[][] GroupStrings(string[] strings) {\n        var groups = new Dictionary<string, List<string>>();\n        foreach (var s in strings) {\n            char[] t = s.ToCharArray();\n            int diff = t[0] - 'a';\n            for (int i = 0; i < t.Length; i++) {\n                int c = t[i] - diff;\n                if (c < 'a') {\n                    c += 26;\n                }\n                t[i] = (char)c;\n            }\n            string key = new string(t);\n            if (!groups.TryGetValue(key, out var list)) {\n                list = new List<string>();\n                groups[key] = list;\n            }\n            list.Add(s);\n        }\n        var result = new string[groups.Count][];\n        int idx = 0;\n        foreach (var list in groups.Values) {\n            result[idx++] = list.ToArray();\n        }\n        return result;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def group_strings(strings) do\n    {groups, order} =\n      Enum.reduce(strings, {%{}, []}, fn s, {g, order} ->\n        k = key(s)\n\n        case g do\n          %{^k => list} -> {Map.put(g, k, [s | list]), order}\n          _ -> {Map.put(g, k, [s]), [k | order]}\n        end\n      end)\n\n    order\n    |> Enum.reverse()\n    |> Enum.map(fn k -> groups |> Map.fetch!(k) |> Enum.reverse() end)\n  end\n\n  defp key(s) do\n    [h | _] = String.to_charlist(s)\n    for c <- String.to_charlist(s), do: rem(c - h + 26, 26)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([group_strings/1]).\n\ngroup_strings(Strings) ->\n    {Groups, Order} =\n        lists:foldl(\n            fun(S, {G, Order}) ->\n                K = key(S),\n                case maps:is_key(K, G) of\n                    true -> {maps:update_with(K, fun(L) -> [S | L] end, G), Order};\n                    false -> {maps:put(K, [S], G), [K | Order]}\n                end\n            end,\n            {#{}, []},\n            Strings\n        ),\n    [lists:reverse(maps:get(K, Groups)) || K <- lists:reverse(Order)].\n\nkey(S) ->\n    [H | _] = S,\n    [((C - H) rem 26 + 26) rem 26 || C <- S].\n"
   }
  },
  "tags": [

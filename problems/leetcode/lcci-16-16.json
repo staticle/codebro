@@ -1461,6 +1461,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun subSort(array: List<Int>): List<Int> {\n        val n = array.size\n        var mi = Int.MAX_VALUE\n        var mx = Int.MIN_VALUE\n        var left = -1\n        var right = -1\n        for (i in 0 until n) {\n            if (array[i] < mx) {\n                right = i\n            } else {\n                mx = array[i]\n            }\n        }\n        for (i in n - 1 downTo 0) {\n            if (array[i] > mi) {\n                left = i\n            } else {\n                mi = array[i]\n            }\n        }\n        return listOf(left, right)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def sub_sort([]), do: [-1, -1]\n\n  def sub_sort(array) do\n    t = List.to_tuple(array)\n    n = tuple_size(t)\n    right = right_scan(t, 1, elem(t, 0), -1, n)\n    left = left_scan(t, n - 2, elem(t, n - 1), -1)\n    [left, right]\n  end\n\n  defp right_scan(_t, i, _mx, right, n) when i >= n, do: right\n\n  defp right_scan(t, i, mx, right, n) do\n    x = elem(t, i)\n\n    if x < mx do\n      right_scan(t, i + 1, mx, i, n)\n    else\n      right_scan(t, i + 1, x, right, n)\n    end\n  end\n\n  defp left_scan(_t, i, _mi, left) when i < 0, do: left\n\n  defp left_scan(t, i, mi, left) do\n    x = elem(t, i)\n\n    if x > mi do\n      left_scan(t, i - 1, mi, i)\n    else\n      left_scan(t, i - 1, x, left)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([sub_sort/1]).\n\nsub_sort([]) ->\n    [-1, -1];\nsub_sort(Array) ->\n    T = list_to_tuple(Array),\n    N = tuple_size(T),\n    Right = right_scan(T, 2, element(1, T), -1, N),\n    Left = left_scan(T, N - 1, element(N, T), -1),\n    [Left, Right].\n\nright_scan(_T, I, _Mx, Right, N) when I > N ->\n    Right;\nright_scan(T, I, Mx, Right, N) ->\n    X = element(I, T),\n    case X < Mx of\n        true -> right_scan(T, I + 1, Mx, I - 1, N);\n        false -> right_scan(T, I + 1, X, Right, N)\n    end.\n\nleft_scan(_T, I, _Mi, Left) when I < 1 ->\n    Left;\nleft_scan(T, I, Mi, Left) ->\n    X = element(I, T),\n    case X > Mi of\n        true -> left_scan(T, I - 1, Mi, I - 1);\n        false -> left_scan(T, I - 1, X, Left)\n    end.\n"
   }
  },
  "tags": [

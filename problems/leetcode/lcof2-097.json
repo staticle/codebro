@@ -1668,6 +1668,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numDistinct(s: String, t: String): Int {\n        val m = s.length\n        val n = t.length\n        val f = Array(m + 1) { IntArray(n + 1) }\n        for (i in 0..m) {\n            f[i][0] = 1\n        }\n        for (i in 1..m) {\n            for (j in 1..n) {\n                f[i][j] = f[i - 1][j]\n                if (s[i - 1] == t[j - 1]) {\n                    f[i][j] += f[i - 1][j - 1]\n                }\n            }\n        }\n        return f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_distinct(s, t) do\n    tt = List.to_tuple(String.to_charlist(t))\n    n = tuple_size(tt)\n    dp0 = put_elem(List.to_tuple(List.duplicate(0, n + 1)), 0, 1)\n\n    dp =\n      Enum.reduce(String.to_charlist(s), dp0, fn c, dp ->\n        match_down(tt, n, c, dp)\n      end)\n\n    elem(dp, n)\n  end\n\n  defp match_down(_tt, 0, _c, dp), do: dp\n\n  defp match_down(tt, j, c, dp) do\n    dp =\n      if elem(tt, j - 1) == c do\n        put_elem(dp, j, elem(dp, j) + elem(dp, j - 1))\n      else\n        dp\n      end\n\n    match_down(tt, j - 1, c, dp)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_distinct/2]).\n\nnum_distinct(S, T) ->\n    TT = list_to_tuple(T),\n    N = tuple_size(TT),\n    Dp0 = setelement(1, list_to_tuple(lists:duplicate(N + 1, 0)), 1),\n    Dp = lists:foldl(fun(C, D) -> match_down(TT, N, C, D) end, Dp0, S),\n    element(N + 1, Dp).\n\nmatch_down(_TT, 0, _C, Dp) ->\n    Dp;\nmatch_down(TT, J, C, Dp) ->\n    Dp1 =\n        case element(J, TT) =:= C of\n            true -> setelement(J + 1, Dp, element(J + 1, Dp) + element(J, Dp));\n            false -> Dp\n        end,\n    match_down(TT, J - 1, C, Dp1).\n"
   }
  },
  "tags": [

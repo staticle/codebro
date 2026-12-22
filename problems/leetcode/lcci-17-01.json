@@ -1662,6 +1662,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun add(a: Int, b: Int): Int {\n        var sum = 0\n        var carry = 0\n        var x = a\n        var y = b\n        while (y != 0) {\n            sum = x xor y\n            carry = (x and y) shl 1\n            x = sum\n            y = carry\n        }\n        return x\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def add(a, b) do\n    r = sum(a &&& 0xFFFFFFFF, b &&& 0xFFFFFFFF)\n    if r >= 0x80000000, do: r - 0x100000000, else: r\n  end\n\n  defp sum(a, 0), do: a\n\n  defp sum(a, b) do\n    sum(bxor(a, b), ((a &&& b) <<< 1) &&& 0xFFFFFFFF)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add/2]).\n\nadd(A, B) ->\n    signed(sum(A band 16#FFFFFFFF, B band 16#FFFFFFFF)).\n\nsum(A, 0) ->\n    A;\nsum(A, B) ->\n    sum(A bxor B, ((A band B) bsl 1) band 16#FFFFFFFF).\n\nsigned(R) when R >= 16#80000000 ->\n    R - 16#100000000;\nsigned(R) ->\n    R.\n"
   }
  },
  "tags": [

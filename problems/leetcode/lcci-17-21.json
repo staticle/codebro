@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun trap(height: List<Int>): Int {\n        val n = height.size\n        if (n < 3) return 0\n        val left = IntArray(n)\n        val right = IntArray(n)\n        left[0] = height[0]\n        right[n - 1] = height[n - 1]\n        for (i in 1 until n) {\n            left[i] = maxOf(left[i - 1], height[i])\n            right[n - i - 1] = maxOf(right[n - i], height[n - i - 1])\n        }\n        var ans = 0\n        for (i in 0 until n) {\n            ans += minOf(left[i], right[i]) - height[i]\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def trap(height) do\n    if length(height) < 3 do\n      0\n    else\n      left = Enum.scan(height, &max/2)\n      right = height |> Enum.reverse() |> Enum.scan(&max/2) |> Enum.reverse()\n\n      Enum.zip(left, Enum.zip(right, height))\n      |> Enum.map(fn {l, {r, h}} -> min(l, r) - h end)\n      |> Enum.sum()\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([trap/1]).\n\ntrap(H) when length(H) < 3 ->\n    0;\ntrap(H) ->\n    Left = prefix_max(H),\n    Right = lists:reverse(prefix_max(lists:reverse(H))),\n    lists:sum([min(L, R) - X || {L, R, X} <- lists:zip3(Left, Right, H)]).\n\nprefix_max([]) ->\n    [];\nprefix_max([X | Xs]) ->\n    prefix_max(Xs, X, [X]).\n\nprefix_max([], _Acc, Out) ->\n    lists:reverse(Out);\nprefix_max([X | Xs], Acc, Out) ->\n    Acc1 = max(Acc, X),\n    prefix_max(Xs, Acc1, [Acc1 | Out]).\n"
   }
  },
  "tags": [

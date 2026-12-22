@@ -1470,6 +1470,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func sortString(s: String) -> String {\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in s {\n            cnt[Int(c.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        var result = \"\"\n        let n = s.count\n        while result.count < n {\n            for i in 0..<26 {\n                if cnt[i] > 0 {\n                    result.append(Character(UnicodeScalar(97 + i)!))\n                    cnt[i] -= 1\n                }\n            }\n            for i in stride(from: 25, through: 0, by: -1) {\n                if cnt[i] > 0 {\n                    result.append(Character(UnicodeScalar(97 + i)!))\n                    cnt[i] -= 1\n                }\n            }\n        }\n        return result\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def sort_string(s) do\n    chars = String.to_charlist(s)\n    cnt = Enum.frequencies(chars)\n    build(cnt, length(chars), 0, [])\n  end\n\n  defp build(_cnt, n, len, acc) when len >= n do\n    acc |> Enum.reverse() |> List.to_string()\n  end\n\n  defp build(cnt, n, len, acc) do\n    up = ?a..?z\n    {cnt, len, acc} = pass(cnt, len, acc, up)\n    {cnt, len, acc} = pass(cnt, len, acc, Enum.reverse(up))\n    build(cnt, n, len, acc)\n  end\n\n  defp pass(cnt, len, acc, range) do\n    Enum.reduce(range, {cnt, len, acc}, fn c, {cnt, len, acc} ->\n      case Map.get(cnt, c, 0) do\n        0 -> {cnt, len, acc}\n        v -> {Map.put(cnt, c, v - 1), len + 1, [c | acc]}\n      end\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([sort_string/1]).\n\nsort_string(S) ->\n    Cnt = count(S, #{}),\n    build(Cnt, length(S), 0, []).\n\nbuild(_Cnt, N, Len, Acc) when Len >= N ->\n    lists:reverse(Acc);\nbuild(Cnt, N, Len, Acc) ->\n    {Cnt1, Len1, Acc1} = pass(Cnt, Len, Acc, lists:seq($a, $z)),\n    {Cnt2, Len2, Acc2} = pass(Cnt1, Len1, Acc1, lists:reverse(lists:seq($a, $z))),\n    build(Cnt2, N, Len2, Acc2).\n\npass(Cnt, Len, Acc, []) ->\n    {Cnt, Len, Acc};\npass(Cnt, Len, Acc, [C | Cs]) ->\n    case maps:get(C, Cnt, 0) of\n        0 -> pass(Cnt, Len, Acc, Cs);\n        V -> pass(maps:put(C, V - 1, Cnt), Len + 1, [C | Acc], Cs)\n    end.\n\ncount([], Acc) ->\n    Acc;\ncount([C | Rest], Acc) ->\n    count(Rest, maps:update_with(C, fun(V) -> V + 1 end, 1, Acc)).\n"
   }
  },
  "tags": [

@@ -1464,6 +1464,12 @@
   },
   "c": {
    "solution": "int minimumOperations(char* leaves) {\n    int n = (int)strlen(leaves);\n    if (n < 3) {\n        return 0;\n    }\n    const long long inf = 1LL << 30;\n    long long (*f)[3] = malloc(sizeof(long long[3]) * (size_t)n);\n    for (int i = 0; i < n; ++i) {\n        f[i][0] = inf;\n        f[i][1] = inf;\n        f[i][2] = inf;\n    }\n    f[0][0] = (leaves[0] == 'y') ? 1LL : 0LL;\n    for (int i = 1; i < n; ++i) {\n        if (leaves[i] == 'r') {\n            f[i][0] = f[i - 1][0];\n            long long m01 = f[i - 1][0] < f[i - 1][1] ? f[i - 1][0] : f[i - 1][1];\n            f[i][1] = m01 + 1LL;\n            long long m21 = f[i - 1][2] < f[i - 1][1] ? f[i - 1][2] : f[i - 1][1];\n            f[i][2] = m21;\n        } else {\n            f[i][0] = f[i - 1][0] + 1LL;\n            long long m01 = f[i - 1][0] < f[i - 1][1] ? f[i - 1][0] : f[i - 1][1];\n            f[i][1] = m01;\n            long long m21 = f[i - 1][2] < f[i - 1][1] ? f[i - 1][2] : f[i - 1][1];\n            f[i][2] = m21 + 1LL;\n        }\n    }\n    int ans = (int)f[n - 1][2];\n    free(f);\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @inf 1_000_000_000\n\n  def minimum_operations(leaves) do\n    [first | rest] = String.to_charlist(leaves)\n    f0 = if first == ?y, do: 1, else: 0\n    {_f0, _f1, f2} = Enum.reduce(rest, {f0, @inf, @inf}, &step/2)\n    f2\n  end\n\n  defp step(?r, {f0, f1, f2}), do: {f0, min(f0, f1) + 1, min(f2, f1)}\n  defp step(?y, {f0, f1, f2}), do: {f0 + 1, min(f0, f1), min(f2, f1) + 1}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimum_operations/1]).\n\nminimum_operations([First | Rest]) ->\n    F0 = case First of\n        $y -> 1;\n        _ -> 0\n    end,\n    {_, _, F2} = lists:foldl(fun step/2, {F0, 1000000000, 1000000000}, Rest),\n    F2.\n\nstep($r, {F0, F1, F2}) ->\n    {F0, min(F0, F1) + 1, min(F2, F1)};\nstep($y, {F0, F1, F2}) ->\n    {F0 + 1, min(F0, F1), min(F2, F1) + 1}.\n"
   }
  },
  "tags": [

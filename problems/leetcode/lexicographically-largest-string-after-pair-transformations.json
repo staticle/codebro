@@ -1460,6 +1460,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun largestString(nums: List<Int>): List<String> {\n        val ans = mutableListOf<String>()\n        for (x0 in nums) {\n            val sb = StringBuilder()\n            var x = x0\n            for (j in 25 downTo 0) {\n                val t = x shr j\n                val ch = ('a' + j)\n                for (i in 0 until t) {\n                    sb.append(ch)\n                }\n                x = x and ((1 shl j) - 1)\n            }\n            ans.add(sb.toString())\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_string(nums) do\n    Enum.map(nums, &largest/1)\n  end\n\n  defp largest(x) do\n    x\n    |> build(25, 33_554_432, [])\n    |> Enum.reverse()\n    |> IO.iodata_to_binary()\n  end\n\n  defp build(_x, j, _p, acc) when j < 0, do: acc\n\n  defp build(x, j, p, acc) do\n    t = div(x, p)\n    acc = if t == 0, do: acc, else: [List.duplicate(?a + j, t) | acc]\n    build(rem(x, p), j - 1, div(p, 2), acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_string/1]).\n\nlargest_string(Nums) ->\n    [largest(X) || X <- Nums].\n\nlargest(X) ->\n    chunks_to_string(build(X, 25, 33554432, [])).\n\nbuild(_X, J, _P, Acc) when J < 0 ->\n    lists:reverse(Acc);\nbuild(X, J, P, Acc) ->\n    T = X div P,\n    Acc1 =\n        case T of\n            0 -> Acc;\n            _ -> [lists:duplicate(T, $a + J) | Acc]\n        end,\n    build(X rem P, J - 1, P div 2, Acc1).\n\nchunks_to_string([]) ->\n    <<>>;\nchunks_to_string(Chunks) ->\n    lists:flatten(Chunks).\n"
   }
  },
  "tags": [

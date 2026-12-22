@@ -774,6 +774,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun waysToChange(n: Int): Int {\n        val mod = 1000000007\n        val coins = intArrayOf(25, 10, 5, 1)\n        val f = Array(5) { IntArray(n + 1) }\n        f[0][0] = 1\n        for (i in 1..4) {\n            for (j in 0..n) {\n                f[i][j] = f[i - 1][j]\n                if (j >= coins[i - 1]) {\n                    f[i][j] = (f[i][j] + f[i][j - coins[i - 1]]) % mod\n                }\n            }\n        }\n        return f[4][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def ways_to_change(n) do\n    rem(sum(div(n, 25), div(n, 5), 0), @mod)\n  end\n\n  defp sum(d, _k, acc) when d < 0, do: acc\n  defp sum(d, k, acc), do: sum(d - 1, k - 5, acc + pairs(k))\n\n  # ways to pay 5*k + r with dimes, nickels and pennies, summed over r in 0..4\n  defp pairs(k) do\n    q = div(k, 2)\n    if rem(k, 2) == 0, do: (q + 1) * (q + 1), else: (q + 1) * (q + 2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([ways_to_change/1]).\n\nways_to_change(N) ->\n    sum(N div 25, N div 5, 0) rem 1000000007.\n\nsum(D, _K, Acc) when D < 0 ->\n    Acc;\nsum(D, K, Acc) ->\n    sum(D - 1, K - 5, Acc + pairs(K)).\n\npairs(K) ->\n    Q = K div 2,\n    case K rem 2 of\n        0 -> (Q + 1) * (Q + 1);\n        _ -> (Q + 1) * (Q + 2)\n    end.\n"
   }
  },
  "tags": [

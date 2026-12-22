@@ -1462,6 +1462,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findLongestSubarray(array: List<String>): List<String> {\n        val vis = HashMap<Int, Int>()\n        vis[0] = -1\n        var s = 0\n        var mx = 0\n        var k = 0\n        for (i in array.indices) {\n            val c = array[i][0]\n            s += if (c in 'A'..'Z') 1 else -1\n            if (vis.containsKey(s)) {\n                val j = vis[s]!!\n                if (mx < i - j) {\n                    mx = i - j\n                    k = j + 1\n                }\n            } else {\n                vis[s] = i\n            }\n        }\n        return array.subList(k, k + mx)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_longest_subarray(array) do\n    {_seen, _sum, len, start} =\n      array\n      |> Enum.with_index()\n      |> Enum.reduce({%{0 => -1}, 0, 0, 0}, fn {x, i}, {seen, sum, len, start} ->\n        sum = if letter?(x), do: sum + 1, else: sum - 1\n\n        case Map.fetch(seen, sum) do\n          {:ok, j} ->\n            if i - j > len, do: {seen, sum, i - j, j + 1}, else: {seen, sum, len, start}\n\n          :error ->\n            {Map.put(seen, sum, i), sum, len, start}\n        end\n      end)\n\n    Enum.slice(array, start, len)\n  end\n\n  defp letter?(x), do: x != \"\" and Enum.all?(String.to_charlist(x), &ascii_letter?/1)\n\n  defp ascii_letter?(c), do: (c >= ?a and c <= ?z) or (c >= ?A and c <= ?Z)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_longest_subarray/1]).\n\nfind_longest_subarray(Array) ->\n    scan(Array, 0, #{0 => -1}, 0, 0, 0, Array).\n\nscan([], _I, _Seen, _Sum, Len, Start, Array) ->\n    lists:sublist(lists:nthtail(Start, Array), Len);\nscan([X | Rest], I, Seen, Sum0, Len, Start, Array) ->\n    Sum = case letter(X) of\n        true -> Sum0 + 1;\n        false -> Sum0 - 1\n    end,\n    case maps:find(Sum, Seen) of\n        {ok, J} ->\n            case I - J > Len of\n                true -> scan(Rest, I + 1, Seen, Sum, I - J, J + 1, Array);\n                false -> scan(Rest, I + 1, Seen, Sum, Len, Start, Array)\n            end;\n        error ->\n            scan(Rest, I + 1, maps:put(Sum, I, Seen), Sum, Len, Start, Array)\n    end.\n\nletter([]) ->\n    false;\nletter(X) ->\n    lists:all(fun ascii_letter/1, X).\n\nascii_letter(C) ->\n    (C >= $a andalso C =< $z) orelse (C >= $A andalso C =< $Z).\n"
   }
  },
  "tags": [

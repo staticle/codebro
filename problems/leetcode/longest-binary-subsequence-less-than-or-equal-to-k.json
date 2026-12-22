@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestSubsequence(s: String, k: Int) -> Int {\n        var ans = 0\n        var v = 0\n        for c in s.reversed() {\n            if c == \"0\" {\n                ans += 1\n            } else if ans < 30 && (v | (1 << ans)) <= k {\n                v |= 1 << ans\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def longest_subsequence(s, k) do\n    {ans, _v} =\n      s\n      |> :binary.bin_to_list()\n      |> Enum.reverse()\n      |> Enum.reduce({0, 0}, fn c, {ans, v} ->\n        cond do\n          c == ?0 -> {ans + 1, v}\n          ans < 30 and bor(v, 1 <<< ans) <= k -> {ans + 1, bor(v, 1 <<< ans)}\n          true -> {ans, v}\n        end\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_subsequence/2]).\n\nlongest_subsequence(S, K) ->\n    longest(lists:reverse(S), K, 0, 0).\n\nlongest([], _K, Ans, _V) ->\n    Ans;\nlongest([$0 | Rest], K, Ans, V) ->\n    longest(Rest, K, Ans + 1, V);\nlongest([_ | Rest], K, Ans, V) when Ans >= 30 ->\n    longest(Rest, K, Ans, V);\nlongest([_ | Rest], K, Ans, V) ->\n    Cand = V bor (1 bsl Ans),\n    case Cand =< K of\n        true -> longest(Rest, K, Ans + 1, Cand);\n        false -> longest(Rest, K, Ans, V)\n    end.\n"
   }
  },
  "tags": [

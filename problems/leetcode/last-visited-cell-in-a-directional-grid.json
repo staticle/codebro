@@ -1460,6 +1460,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func lastVisitedCell(grid: [[String]]) -> [Int] {\n        let m = grid.count, n = grid[0].count\n        var r = 0, c = 0\n        var vis = [[Bool]](repeating: [Bool](repeating: false, count: n), count: m)\n        while true {\n            let cur = [r, c]\n            vis[r][c] = true\n            switch grid[r][c] {\n            case \"L\": c -= 1\n            case \"R\": c += 1\n            case \"U\": r -= 1\n            case \"D\": r += 1\n            default: break\n            }\n            if r >= 0 && r < m && c >= 0 && c < n && !vis[r][c] {\n                continue\n            }\n            return cur\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def last_visited_cell(grid) do\n    rows = List.to_tuple(Enum.map(grid, &List.to_tuple/1))\n    m = tuple_size(rows)\n    n = tuple_size(elem(rows, 0))\n    walk(rows, m, n, 0, 0, MapSet.new())\n  end\n\n  defp walk(rows, m, n, r, c, vis) do\n    vis = MapSet.put(vis, r * n + c)\n\n    {nr, nc} =\n      case elem(elem(rows, r), c) do\n        \"L\" -> {r, c - 1}\n        \"R\" -> {r, c + 1}\n        \"U\" -> {r - 1, c}\n        \"D\" -> {r + 1, c}\n        _ -> {r, c}\n      end\n\n    if nr >= 0 and nr < m and nc >= 0 and nc < n and not MapSet.member?(vis, nr * n + nc) do\n      walk(rows, m, n, nr, nc, vis)\n    else\n      [r, c]\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([last_visited_cell/1]).\n\nlast_visited_cell([First | _] = Grid) ->\n    N = length(First),\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    walk(Rows, tuple_size(Rows), N, 0, 0, #{}).\n\nwalk(Rows, M, N, R, C, Vis) ->\n    Vis1 = Vis#{R * N + C => true},\n    {Nr, Nc} =\n        case element(C + 1, element(R + 1, Rows)) of\n            \"L\" -> {R, C - 1};\n            \"R\" -> {R, C + 1};\n            \"U\" -> {R - 1, C};\n            \"D\" -> {R + 1, C};\n            _ -> {R, C}\n        end,\n    Inside = Nr >= 0 andalso Nr < M andalso Nc >= 0 andalso Nc < N,\n    if\n        Inside andalso not is_map_key(Nr * N + Nc, Vis1) ->\n            walk(Rows, M, N, Nr, Nc, Vis1);\n        true ->\n            [R, C]\n    end.\n"
   }
  },
  "tags": [],

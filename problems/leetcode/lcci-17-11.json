@@ -1836,6 +1836,12 @@
   },
   "python": {
    "solution": "class Solution:\n    def find_closest(self, words: list[str], word1: str, word2: str) -> int:\n        i, j = inf, -inf\n        ans = inf\n        for k, w in enumerate(words):\n            if w == word1:\n                i = k\n            elif w == word2:\n                j = k\n            ans = min(ans, abs(i - j))\n        return ans"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_closest(words, word1, word2) do\n    {ans, _i, _j} =\n      words\n      |> Enum.with_index()\n      |> Enum.reduce({nil, nil, nil}, fn {w, k}, {ans, i, j} ->\n        cond do\n          w == word1 -> {closer(ans, j, k), k, j}\n          w == word2 -> {closer(ans, i, k), i, k}\n          true -> {ans, i, j}\n        end\n      end)\n\n    if ans == nil, do: \"Infinity\", else: ans\n  end\n\n  defp closer(ans, nil, _k), do: ans\n  defp closer(nil, index, k), do: abs(index - k)\n  defp closer(ans, index, k), do: min(ans, abs(index - k))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_closest/3]).\n\nfind_closest(Words, Word1, Word2) ->\n    {Ans, _I, _J} =\n        lists:foldl(\n            fun({W, K}, {A, I, J}) ->\n                if\n                    W =:= Word1 -> {closer(A, J, K), K, J};\n                    W =:= Word2 -> {closer(A, I, K), I, K};\n                    true -> {A, I, J}\n                end\n            end,\n            {none, none, none},\n            lists:zip(Words, lists:seq(0, length(Words) - 1))),\n    case Ans of\n        none -> 'Infinity';\n        _ -> Ans\n    end.\n\ncloser(A, none, _K) -> A;\ncloser(none, J, K) -> abs(J - K);\ncloser(A, J, K) -> min(A, abs(J - K)).\n"
   }
  },
  "tags": [

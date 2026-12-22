@@ -1675,6 +1675,12 @@
   },
   "javascript": {
    "solution": "var replaceWords = function(dictionary, sentence) {\n    const s = new Set(dictionary);\n    const words = sentence.split(\" \");\n    for (let i = 0; i < words.length; i++) {\n        const word = words[i];\n        for (let j = 1; j <= word.length; j++) {\n            const prefix = word.slice(0, j);\n            if (s.has(prefix)) {\n                words[i] = prefix;\n                break;\n            }\n        }\n    }\n    return words.join(\" \");\n};"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def replace_words(dictionary, sentence) do\n    trie = Enum.reduce(dictionary, %{}, &insert(&2, &1))\n\n    sentence\n    |> String.split(\" \")\n    |> Enum.map(fn word ->\n      case shortest(trie, word, []) do\n        nil -> word\n        root -> root\n      end\n    end)\n    |> Enum.join(\" \")\n  end\n\n  defp insert(node, \"\"), do: Map.put(node, :end, true)\n\n  defp insert(node, <<c, rest::binary>>) do\n    Map.put(node, c, insert(Map.get(node, c, %{}), rest))\n  end\n\n  defp shortest(node, rest, acc) do\n    if Map.get(node, :end, false) do\n      acc |> Enum.reverse() |> List.to_string()\n    else\n      case rest do\n        <<c, tail::binary>> ->\n          case Map.fetch(node, c) do\n            {:ok, child} -> shortest(child, tail, [c | acc])\n            :error -> nil\n          end\n\n        \"\" ->\n          nil\n      end\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([replace_words/2]).\n\nreplace_words(Dictionary, Sentence) ->\n    Trie = lists:foldl(fun insert/2, #{}, Dictionary),\n    Words = string:split(Sentence, \" \", all),\n    Replaced =\n        [case shortest(Trie, Word, []) of\n             notfound -> Word;\n             Root -> Root\n         end || Word <- Words],\n    lists:flatten(lists:join(\" \", Replaced)).\n\ninsert(Node, []) ->\n    maps:put('$end', true, Node);\ninsert(Node, [C | Rest]) ->\n    maps:put(C, insert(maps:get(C, Node, #{}), Rest), Node).\n\nshortest(Node, Rest, Acc) ->\n    case maps:is_key('$end', Node) of\n        true ->\n            lists:reverse(Acc);\n        false ->\n            case Rest of\n                [C | Tail] ->\n                    case maps:find(C, Node) of\n                        {ok, Child} -> shortest(Child, Tail, [C | Acc]);\n                        error -> notfound\n                    end;\n                [] ->\n                    notfound\n            end\n    end.\n"
   }
  },
  "tags": [

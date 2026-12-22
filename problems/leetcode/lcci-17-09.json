@@ -1452,6 +1452,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun getKthMagicNumber(k: Int): Int {\n        val h = mutableListOf(1L)\n        val vis = mutableSetOf(1L)\n        for (i in 0 until k - 1) {\n            val cur = h.removeAt(0)\n            for (f in longArrayOf(3, 5, 7)) {\n                val nxt = cur * f\n                if (nxt !in vis) {\n                    vis.add(nxt)\n                    h.add(nxt)\n                }\n            }\n            h.sort()\n        }\n        return h[0].toInt()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_kth_magic_number(k) when k <= 1, do: 1\n\n  def get_kth_magic_number(k) do\n    loop(k - 1, 1, {[3], []}, {[5], []}, {[7], []})\n  end\n\n  defp loop(0, cur, _q3, _q5, _q7), do: cur\n\n  defp loop(n, _cur, q3, q5, q7) do\n    m = min(peek(q3), min(peek(q5), peek(q7)))\n    loop(n - 1, m, step(q3, m, 3), step(q5, m, 5), step(q7, m, 7))\n  end\n\n  defp step(q, m, f) do\n    q = if peek(q) == m, do: pop(q), else: q\n    push(q, m * f)\n  end\n\n  defp push({front, back}, x), do: {front, [x | back]}\n\n  defp pop({[], back}), do: pop({Enum.reverse(back), []})\n  defp pop({[_ | front], back}), do: {front, back}\n\n  defp peek({[head | _], _back}), do: head\n  defp peek({[], back}), do: List.last(back)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_kth_magic_number/1]).\n\nget_kth_magic_number(K) when K =< 1 ->\n    1;\nget_kth_magic_number(K) ->\n    loop(K - 1, 1, {[3], []}, {[5], []}, {[7], []}).\n\nloop(0, Cur, _Q3, _Q5, _Q7) ->\n    Cur;\nloop(N, _Cur, Q3, Q5, Q7) ->\n    M = min(peek(Q3), min(peek(Q5), peek(Q7))),\n    loop(N - 1, M, step(Q3, M, 3), step(Q5, M, 5), step(Q7, M, 7)).\n\nstep(Q, M, F) ->\n    Q1 =\n        case peek(Q) of\n            M -> pop(Q);\n            _ -> Q\n        end,\n    push(Q1, M * F).\n\npush({Front, Back}, X) ->\n    {Front, [X | Back]}.\n\npop({[], Back}) ->\n    pop({lists:reverse(Back), []});\npop({[_ | Front], Back}) ->\n    {Front, Back}.\n\npeek({[Head | _], _Back}) ->\n    Head;\npeek({[], Back}) ->\n    lists:last(Back).\n"
   }
  },
  "tags": [

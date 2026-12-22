@@ -831,6 +831,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] TopKFrequent(int[] nums, int k) {\n        Dictionary<int, int> frequency = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            if (frequency.ContainsKey(x)) {\n                frequency[x]++;\n            } else {\n                frequency[x] = 1;\n            }\n        }\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n        foreach (var kvp in frequency) {\n            pq.Enqueue(kvp.Key, kvp.Value);\n            if (pq.Count > k) {\n                pq.Dequeue();\n            }\n        }\n        int[] ans = new int[pq.Count];\n        int idx = 0;\n        while (pq.Count > 0) {\n            ans[idx++] = pq.Dequeue();\n        }\n        return ans;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def top_k_frequent(nums, k) do\n    if k <= 0 do\n      []\n    else\n      nums\n      |> Enum.frequencies()\n      |> Enum.sort_by(fn {_value, count} -> -count end)\n      |> Enum.take(k)\n      |> Enum.map(fn {value, _count} -> value end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([top_k_frequent/2]).\n\ntop_k_frequent(_Nums, K) when K =< 0 ->\n    [];\ntop_k_frequent(Nums, K) ->\n    Freq = lists:foldl(fun(X, Acc) -> maps:update_with(X, fun(C) -> C + 1 end, 1, Acc) end, #{}, Nums),\n    Sorted = lists:sort(fun({_, A}, {_, B}) -> A > B end, maps:to_list(Freq)),\n    [Value || {Value, _Count} <- lists:sublist(Sorted, K)].\n"
   }
  },
  "tags": [

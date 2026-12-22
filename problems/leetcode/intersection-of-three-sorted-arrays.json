@@ -1555,6 +1555,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func arraysIntersection(arr1: [Int], arr2: [Int], arr3: [Int]) -> [Int] {\n        var cnt = [Int](repeating: 0, count: 2001)\n        for x in arr1 { cnt[x] += 1 }\n        for x in arr2 { cnt[x] += 1 }\n        var ans = [Int]()\n        for x in arr3 {\n            cnt[x] += 1\n            if cnt[x] == 3 {\n                ans.append(x)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def arrays_intersection(arr1, arr2, arr3) do\n    counts =\n      Enum.reduce([arr1, arr2, arr3], %{}, fn arr, acc ->\n        Enum.reduce(arr, acc, fn x, a -> Map.update(a, x, 1, &(&1 + 1)) end)\n      end)\n\n    Enum.filter(arr1, fn x -> Map.get(counts, x) == 3 end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([arrays_intersection/3]).\n\narrays_intersection(Arr1, Arr2, Arr3) ->\n    Counts = lists:foldl(\n        fun(Arr, Acc) -> lists:foldl(fun(X, A) -> bump(X, A) end, Acc, Arr) end,\n        #{},\n        [Arr1, Arr2, Arr3]),\n    lists:filter(fun(X) -> maps:get(X, Counts, 0) =:= 3 end, Arr1).\n\nbump(X, Counts) ->\n    case maps:is_key(X, Counts) of\n        true -> maps:put(X, maps:get(X, Counts) + 1, Counts);\n        false -> maps:put(X, 1, Counts)\n    end.\n"
   }
  },
  "tags": [

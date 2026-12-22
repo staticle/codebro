@@ -1472,6 +1472,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minFlipsMonoIncr(s: String): Int {\n        val n = s.length\n        var left0 = 0\n        var right0 = 0\n        for (i in 0 until n) {\n            if (s[i] == '0') {\n                ++right0\n            }\n        }\n        var ans = minOf(right0, n - right0)\n        for (i in 1..n) {\n            val x = if (s[i - 1] == '0') 0 else 1\n            right0 -= x xor 1\n            left0 += x xor 1\n            ans = minOf(ans, i - left0 + right0)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_flips_mono_incr(s) do\n    {dp0, dp1} =\n      for <<c <- s>>, reduce: {0, 0} do\n        {z, o} ->\n          if c == ?0, do: {z, min(z, o) + 1}, else: {z + 1, min(z, o)}\n      end\n\n    min(dp0, dp1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_flips_mono_incr/1]).\n\nmin_flips_mono_incr(S) ->\n    min_flips_mono_incr(S, 0, 0).\n\nmin_flips_mono_incr([], Dp0, Dp1) ->\n    min(Dp0, Dp1);\nmin_flips_mono_incr([$0 | Rest], Dp0, Dp1) ->\n    min_flips_mono_incr(Rest, Dp0, min(Dp0, Dp1) + 1);\nmin_flips_mono_incr([_ | Rest], Dp0, Dp1) ->\n    min_flips_mono_incr(Rest, Dp0 + 1, min(Dp0, Dp1)).\n"
   }
  },
  "tags": [

@@ -1667,6 +1667,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun beautifulBouquet(flowers: List<Int>, cnt: Int): Int {\n        val mod = 1_000_000_007\n        val mx = flowers.maxOf { it }\n        val d = IntArray(mx + 1)\n        var ans = 0\n        var j = 0\n        for (i in flowers.indices) {\n            d[flowers[i]]++\n            while (d[flowers[i]] > cnt) {\n                d[flowers[j]]--\n                j++\n            }\n            ans = (ans + i - j + 1) % mod\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def beautiful_bouquet(flowers, cnt) do\n    arr = List.to_tuple(flowers)\n    loop(arr, 0, tuple_size(arr), 0, 0, %{}, cnt)\n  end\n\n  defp loop(_arr, i, n, _j, ans, _d, _cnt) when i == n, do: ans\n\n  defp loop(arr, i, n, j, ans, d, cnt) do\n    x = elem(arr, i)\n    d = Map.update(d, x, 1, &(&1 + 1))\n    {j, d} = shrink(arr, j, d, x, cnt)\n    loop(arr, i + 1, n, j, rem(ans + i - j + 1, @mod), d, cnt)\n  end\n\n  defp shrink(arr, j, d, x, cnt) do\n    if Map.fetch!(d, x) > cnt do\n      y = elem(arr, j)\n      shrink(arr, j + 1, Map.update!(d, y, &(&1 - 1)), x, cnt)\n    else\n      {j, d}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([beautiful_bouquet/2]).\n\nbeautiful_bouquet(Flowers, Cnt) ->\n    Arr = list_to_tuple(Flowers),\n    loop(Arr, 0, tuple_size(Arr), 0, 0, #{}, Cnt).\n\nloop(_Arr, I, N, _J, Ans, _D, _Cnt) when I >= N ->\n    Ans;\nloop(Arr, I, N, J, Ans, D, Cnt) ->\n    X = element(I + 1, Arr),\n    D1 = maps:put(X, maps:get(X, D, 0) + 1, D),\n    {J1, D2} = shrink(Arr, J, D1, X, Cnt),\n    loop(Arr, I + 1, N, J1, (Ans + I - J1 + 1) rem 1000000007, D2, Cnt).\n\nshrink(Arr, J, D, X, Cnt) ->\n    case maps:get(X, D) > Cnt of\n        true ->\n            Y = element(J + 1, Arr),\n            shrink(Arr, J + 1, maps:put(Y, maps:get(Y, D) - 1, D), X, Cnt);\n        false ->\n            {J, D}\n    end.\n"
   }
  },
  "tags": [

@@ -232,6 +232,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun stringHash(s: String, k: Int): String {\n        val ans = StringBuilder()\n        var i = 0\n        while (i < s.length) {\n            var t = 0\n            for (j in i until i + k) {\n                t += s[j] - 'a'\n            }\n            val hashedChar = t % 26\n            ans.append('a' + hashedChar)\n            i += k\n        }\n        return ans.toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def string_hash(s, k) do\n    s\n    |> :binary.bin_to_list()\n    |> Enum.chunk_every(k)\n    |> Enum.map(fn chunk ->\n      sum = Enum.reduce(chunk, 0, fn c, acc -> acc + c - ?a end)\n      ?a + rem(sum, 26)\n    end)\n    |> List.to_string()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([string_hash/2]).\n\nstring_hash(S, K) ->\n    [ $a + (lists:sum([C - $a || C <- Chunk]) rem 26) || Chunk <- chunks(S, K) ].\n\nchunks(L, K) -> chunks(L, K, []).\n\nchunks([], _K, Acc) ->\n    lists:reverse(Acc);\nchunks(L, K, Acc) ->\n    {H, T} = lists:split(K, L),\n    chunks(T, K, [H | Acc]).\n"
   }
  },
  "tags": [

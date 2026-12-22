@@ -1630,6 +1630,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun relativeSortArray(arr1: List<Int>, arr2: List<Int>): List<Int> {\n        val pos = HashMap<Int, Int>(arr2.size)\n        for (i in arr2.indices) {\n            pos[arr2[i]] = i\n        }\n        return arr1.sortedWith { a, b ->\n            val pa = pos.getOrElse(a) { arr2.size + a }\n            val pb = pos.getOrElse(b) { arr2.size + b }\n            pa - pb\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def relative_sort_array(arr1, arr2) do\n    pos =\n      arr2\n      |> Enum.with_index()\n      |> Map.new(fn {x, i} -> {x, i} end)\n\n    Enum.sort_by(arr1, fn x -> Map.get(pos, x, 1000 + x) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([relative_sort_array/2]).\n\nrelative_sort_array(Arr1, Arr2) ->\n    Pos = position_map(Arr2, 0, #{}),\n    [X || {_, X} <- lists:keysort(1, [{key(X, Pos), X} || X <- Arr1])].\n\nposition_map([], _I, Pos) ->\n    Pos;\nposition_map([X | Rest], I, Pos) ->\n    position_map(Rest, I + 1, maps:put(X, I, Pos)).\n\nkey(X, Pos) ->\n    case maps:find(X, Pos) of\n        {ok, I} -> I;\n        error -> 1000 + X\n    end.\n"
   }
  },
  "tags": [

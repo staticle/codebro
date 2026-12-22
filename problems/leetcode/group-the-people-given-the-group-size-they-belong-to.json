@@ -1439,6 +1439,12 @@
   },
   "python": {
    "solution": "class Solution:\n    def group_the_people(self, groupSizes: list[int]) -> list[list[int]]:\n        g = defaultdict(list)\n        for i, v in enumerate(groupSizes):\n            g[v].append(i)\n        return [v[j : j + i] for i, v in g.items() for j in range(0, len(v), i)]"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def group_the_people(group_sizes) do\n    {groups, order} =\n      group_sizes\n      |> Enum.with_index()\n      |> Enum.reduce({%{}, []}, fn {v, i}, {g, order} ->\n        case g do\n          %{^v => list} -> {Map.put(g, v, [i | list]), order}\n          _ -> {Map.put(g, v, [i]), [v | order]}\n        end\n      end)\n\n    for v <- Enum.reverse(order),\n        chunk <- groups |> Map.fetch!(v) |> Enum.reverse() |> Enum.chunk_every(v) do\n      chunk\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([group_the_people/1]).\n\ngroup_the_people(GroupSizes) ->\n    {Groups, Order} =\n        lists:foldl(\n            fun({V, I}, {G, Order}) ->\n                case maps:is_key(V, G) of\n                    true -> {maps:update_with(V, fun(L) -> [I | L] end, G), Order};\n                    false -> {maps:put(V, [I], G), [V | Order]}\n                end\n            end,\n            {#{}, []},\n            lists:zip(GroupSizes, lists:seq(0, length(GroupSizes) - 1))\n        ),\n    lists:append([chunks(lists:reverse(maps:get(V, Groups)), V) || V <- lists:reverse(Order)]).\n\nchunks([], _V) ->\n    [];\nchunks(L, V) ->\n    {H, T} = lists:split(V, L),\n    [H | chunks(T, V)].\n"
   }
  },
  "tags": [

@@ -1465,6 +1465,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun reverseBits(num: Int): Int {\n        var ans = 0\n        var cnt = 0\n        var j = 0\n        for (i in 0 until 32) {\n            cnt += (num ushr i) and 1 xor 1\n            while (cnt > 1) {\n                cnt -= (num ushr j) and 1 xor 1\n                j++\n            }\n            ans = maxOf(ans, i - j + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def reverse_bits(num) do\n    bits = for i <- 0..31, do: (num >>> i) &&& 1\n\n    {ans, _j, _zeros} =\n      bits\n      |> Enum.with_index()\n      |> Enum.reduce({0, 0, 0}, fn {b, i}, {ans, j, zeros} ->\n        {j, zeros} = shrink(j, zeros + 1 - b, bits)\n        {max(ans, i - j + 1), j, zeros}\n      end)\n\n    ans\n  end\n\n  defp shrink(j, zeros, _bits) when zeros <= 1, do: {j, zeros}\n\n  defp shrink(j, zeros, bits) do\n    shrink(j + 1, zeros - (1 - Enum.at(bits, j)), bits)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([reverse_bits/1]).\n\nreverse_bits(Num) ->\n    Bits = [(Num bsr I) band 1 || I <- lists:seq(0, 31)],\n    {Ans, _J, _Zeros} =\n        lists:foldl(\n            fun({B, I}, {Ans0, J, Zeros}) ->\n                {J1, Zeros1} = shrink(J, Zeros + 1 - B, Bits),\n                {max(Ans0, I - J1 + 1), J1, Zeros1}\n            end,\n            {0, 0, 0},\n            lists:zip(Bits, lists:seq(0, 31))\n        ),\n    Ans.\n\nshrink(J, Zeros, _Bits) when Zeros =< 1 ->\n    {J, Zeros};\nshrink(J, Zeros, Bits) ->\n    shrink(J + 1, Zeros - (1 - lists:nth(J + 1, Bits)), Bits).\n"
   }
  },
  "tags": [

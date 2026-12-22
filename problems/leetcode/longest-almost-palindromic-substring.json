@@ -1471,6 +1471,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n = 0\n    private lateinit var s: CharArray\n\n    fun almostPalindromic(s: String): Int {\n        n = s.length\n        this.s = s.toCharArray()\n        var ans = 0\n        for (i in 0 until n) {\n            ans = maxOf(ans, f(i, i))\n            ans = maxOf(ans, f(i, i + 1))\n        }\n        return ans\n    }\n\n    private fun f(l0: Int, r0: Int): Int {\n        var r = r0\n        var l = l0\n        while (l >= 0 && r < n && s[l] == s[r]) {\n            l--\n            r++\n        }\n\n        var l1 = l - 1\n        var r1 = r\n        var l2 = l\n        var r2 = r + 1\n\n        while (l1 >= 0 && r1 < n && s[l1] == s[r1]) {\n            l1--\n            r1++\n        }\n        while (l2 >= 0 && r2 < n && s[l2] == s[r2]) {\n            l2--\n            r2++\n        }\n\n        return minOf(n, maxOf(r1 - l1 - 1, r2 - l2 - 1))\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def almost_palindromic(s) do\n    n = byte_size(s)\n\n    Enum.reduce(0..(n - 1), 0, fn i, ans ->\n      ans = expand(s, n, i, i, ans)\n      expand(s, n, i, i + 1, ans)\n    end)\n  end\n\n  defp expand(_s, n, _l, _r, ans) when ans >= n, do: ans\n\n  defp expand(s, n, l, r, ans) do\n    {l, r} = match(s, n, l, r)\n    {l1, r1} = match(s, n, l - 1, r)\n    {l2, r2} = match(s, n, l, r + 1)\n    max(ans, min(n, max(r1 - l1 - 1, r2 - l2 - 1)))\n  end\n\n  defp match(s, n, l, r) when l >= 0 and r < n do\n    if :binary.at(s, l) == :binary.at(s, r) do\n      match(s, n, l - 1, r + 1)\n    else\n      {l, r}\n    end\n  end\n\n  defp match(_s, _n, l, r), do: {l, r}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([almost_palindromic/1]).\n\nalmost_palindromic(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Ans) ->\n            Ans1 = expand(T, N, I + 1, I + 1, Ans),\n            expand(T, N, I + 1, I + 2, Ans1)\n        end,\n        0,\n        lists:seq(0, N - 1)\n    ).\n\nexpand(_T, N, _L, _R, Ans) when Ans >= N ->\n    Ans;\nexpand(T, N, L, R, Ans) ->\n    {L1, R1} = match(T, N, L, R),\n    {L2, R2} = match(T, N, L1 - 1, R1),\n    {L3, R3} = match(T, N, L1, R1 + 1),\n    max(Ans, min(N, max(R2 - L2 - 1, R3 - L3 - 1))).\n\nmatch(T, N, L, R) when L >= 1, R =< N ->\n    case element(T, L) =:= element(T, R) of\n        true -> match(T, N, L - 1, R + 1);\n        false -> {L, R}\n    end;\nmatch(_T, _N, L, R) ->\n    {L, R}.\n"
   }
  },
  "tags": [

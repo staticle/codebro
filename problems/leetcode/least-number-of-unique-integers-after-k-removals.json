@@ -1678,6 +1678,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findLeastNumOfUniqueInts(arr: [Int], k: Int) -> Int {\n        var cnt = [Int: Int]()\n        for x in arr {\n            cnt[x, default: 0] += 1\n        }\n        let nums = cnt.values.sorted()\n        var k = k\n        for (i, v) in nums.enumerated() {\n            k -= v\n            if k < 0 {\n                return nums.count - i\n            }\n        }\n        return 0\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_least_num_of_unique_ints(arr, k) do\n    freqs = arr |> Enum.frequencies() |> Map.values() |> Enum.sort()\n    consume(freqs, k, 0, length(freqs))\n  end\n\n  defp consume([], _k, _i, _total), do: 0\n\n  defp consume([v | rest], k, i, total) do\n    k = k - v\n    if k < 0, do: total - i, else: consume(rest, k, i + 1, total)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_least_num_of_unique_ints/2]).\n\nfind_least_num_of_unique_ints(Arr, K) ->\n    Counts = lists:foldl(\n        fun(X, Acc) -> maps:put(X, maps:get(X, Acc, 0) + 1, Acc) end,\n        #{},\n        Arr\n    ),\n    Freqs = lists:sort(maps:values(Counts)),\n    consume(Freqs, K, 0, length(Freqs)).\n\nconsume([], _K, _I, _Total) ->\n    0;\nconsume([V | Rest], K, I, Total) ->\n    K1 = K - V,\n    case K1 < 0 of\n        true -> Total - I;\n        false -> consume(Rest, K1, I + 1, Total)\n    end.\n"
   }
  },
  "tags": [

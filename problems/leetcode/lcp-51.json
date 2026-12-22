@@ -1319,6 +1319,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun perfectMenu(materials: List<Int>, cookbooks: List<List<Int>>, attribute: List<List<Int>>, limit: Int): Int {\n        val n = cookbooks.size\n        var ans = -1\n        for (mask in 0 until (1 shl n)) {\n            var a = 0\n            var b = 0\n            val cnt = IntArray(5)\n            for (i in 0 until n) {\n                if (mask shr i and 1 == 1) {\n                    a += attribute[i][0]\n                    b += attribute[i][1]\n                    for (j in 0 until 5) {\n                        cnt[j] += cookbooks[i][j]\n                    }\n                }\n            }\n            var ok = true\n            for (i in 0 until 5) {\n                if (cnt[i] > materials[i]) {\n                    ok = false\n                    break\n                }\n            }\n            if (b >= limit && ans < a && ok) {\n                ans = a\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def perfect_menu(materials, cookbooks, attribute, limit) do\n    best(Enum.zip(cookbooks, attribute), materials, limit, 0, 0, [0, 0, 0, 0, 0], -1)\n  end\n\n  defp best([], materials, limit, a, b, cnt, ans) do\n    if b >= limit and a > ans and fits?(cnt, materials), do: a, else: ans\n  end\n\n  defp best([{book, [x, y]} | rest], materials, limit, a, b, cnt, ans) do\n    ans1 = best(rest, materials, limit, a, b, cnt, ans)\n    best(rest, materials, limit, a + x, b + y, add(cnt, book), ans1)\n  end\n\n  defp add([], _), do: []\n  defp add([c | cs], [x | xs]), do: [c + x | add(cs, xs)]\n\n  defp fits?([], []), do: true\n  defp fits?([c | cs], [m | ms]), do: c <= m and fits?(cs, ms)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([perfect_menu/4]).\n\nperfect_menu(Materials, Cookbooks, Attribute, Limit) ->\n    best(lists:zip(Cookbooks, Attribute), Materials, Limit, 0, 0, [0, 0, 0, 0, 0], -1).\n\nbest([], Materials, Limit, A, B, Cnt, Ans) ->\n    case B >= Limit andalso A > Ans andalso fits(Cnt, Materials) of\n        true -> A;\n        false -> Ans\n    end;\nbest([{Book, [X, Y]} | Rest], Materials, Limit, A, B, Cnt, Ans) ->\n    Ans1 = best(Rest, Materials, Limit, A, B, Cnt, Ans),\n    best(Rest, Materials, Limit, A + X, B + Y, add(Cnt, Book), Ans1).\n\nadd([], _) ->\n    [];\nadd([C | Cs], [X | Xs]) ->\n    [C + X | add(Cs, Xs)].\n\nfits([], []) ->\n    true;\nfits([C | Cs], [M | Ms]) ->\n    C =< M andalso fits(Cs, Ms).\n"
   }
  },
  "tags": [

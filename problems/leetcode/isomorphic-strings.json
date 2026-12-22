@@ -1097,6 +1097,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isIsomorphic(s: String, t: String) -> Bool {\n        var d1 = [Character: Character]()\n        var d2 = [Character: Character]()\n        let sa = Array(s)\n        let ta = Array(t)\n        for i in 0..<sa.count {\n            let a = sa[i], b = ta[i]\n            if let mapped = d1[a], mapped != b {\n                return false\n            }\n            if let mapped = d2[b], mapped != a {\n                return false\n            }\n            d1[a] = b\n            d2[b] = a\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_isomorphic(s, t) do\n    check(:binary.bin_to_list(s), :binary.bin_to_list(t), %{}, %{})\n  end\n\n  defp check([a | as], [b | bs], d1, d2) do\n    c1 = Map.has_key?(d1, a) and Map.fetch!(d1, a) != b\n    c2 = Map.has_key?(d2, b) and Map.fetch!(d2, b) != a\n\n    if c1 or c2 do\n      false\n    else\n      check(as, bs, Map.put(d1, a, b), Map.put(d2, b, a))\n    end\n  end\n\n  defp check(_, _, _, _), do: true\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_isomorphic/2]).\n\nis_isomorphic(S, T) ->\n    check(S, T, #{}, #{}).\n\ncheck([A | As], [B | Bs], D1, D2) ->\n    C1 = case maps:find(A, D1) of\n             {ok, V1} -> V1 =/= B;\n             error -> false\n         end,\n    C2 = case maps:find(B, D2) of\n             {ok, V2} -> V2 =/= A;\n             error -> false\n         end,\n    case C1 orelse C2 of\n        true -> false;\n        false -> check(As, Bs, D1#{A => B}, D2#{B => A})\n    end;\ncheck(_, _, _, _) ->\n    true.\n"
   }
  },
  "tags": [

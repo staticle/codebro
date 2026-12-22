@@ -407,6 +407,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func lexicalOrder(n: Int) -> [Int] {\n        var ans = [Int]()\n        var v = 1\n        for _ in 0..<n {\n            ans.append(v)\n            if v * 10 <= n {\n                v *= 10\n            } else {\n                while v % 10 == 9 || v + 1 > n {\n                    v /= 10\n                }\n                v += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def lexical_order(n) do\n    build(1, n, n, [])\n  end\n\n  defp build(_v, _n, 0, acc), do: Enum.reverse(acc)\n\n  defp build(v, n, left, acc) do\n    next =\n      if v * 10 <= n do\n        v * 10\n      else\n        shrink(v, n)\n      end\n\n    build(next, n, left - 1, [v | acc])\n  end\n\n  defp shrink(v, n) do\n    if rem(v, 10) == 9 or v + 1 > n do\n      shrink(div(v, 10), n)\n    else\n      v + 1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([lexical_order/1]).\n\nlexical_order(N) ->\n    build(1, N, N, []).\n\nbuild(_V, _N, 0, Acc) ->\n    lists:reverse(Acc);\nbuild(V, N, Left, Acc) ->\n    Next =\n        case V * 10 =< N of\n            true -> V * 10;\n            false -> shrink(V, N)\n        end,\n    build(Next, N, Left - 1, [V | Acc]).\n\nshrink(V, N) ->\n    case V rem 10 =:= 9 orelse V + 1 > N of\n        true -> shrink(V div 10, N);\n        false -> V + 1\n    end.\n"
   }
  },
  "tags": [

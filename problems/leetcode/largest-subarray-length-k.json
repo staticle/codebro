@@ -1674,6 +1674,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun largestSubarray(nums: List<Int>, k: Int): List<Int> {\n        var j = 0\n        for (i in 1 until nums.size - k + 1) {\n            if (nums[j] < nums[i]) {\n                j = i\n            }\n        }\n        return nums.subList(j, j + k)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_subarray(nums, k) do\n    prefix_len = length(nums) - k + 1\n\n    i =\n      nums\n      |> Enum.take(prefix_len)\n      |> Enum.with_index()\n      |> Enum.max_by(fn {v, _i} -> v end)\n      |> elem(1)\n\n    Enum.slice(nums, i, k)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_subarray/2]).\n\nlargest_subarray(Nums, K) ->\n    N = length(Nums),\n    Prefix = lists:sublist(Nums, N - K + 1),\n    {_, I} =\n        lists:foldl(\n            fun({V, J}, {MV, MI}) ->\n                case V > MV of\n                    true -> {V, J};\n                    false -> {MV, MI}\n                end\n            end,\n            {-1, 0},\n            lists:zip(Prefix, lists:seq(0, N - K))\n        ),\n    lists:sublist(lists:nthtail(I, Nums), K).\n"
   }
  },
  "tags": [

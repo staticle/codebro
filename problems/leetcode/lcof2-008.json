@@ -1674,6 +1674,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minSubArrayLen(target: Int, nums: List<Int>): Int {\n        val inf = Int.MAX_VALUE\n        var ans = inf\n        var s = 0\n        var i = 0\n        for (j in nums.indices) {\n            s += nums[j]\n            while (s >= target) {\n                ans = minOf(ans, j - i + 1)\n                s -= nums[i]\n                i++\n            }\n        }\n        if (ans == inf) return 0 else ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_sub_array_len(target, nums) do\n    t = List.to_tuple(nums)\n    window(t, tuple_size(t), target, 0, 0, 0, :infinity)\n  end\n\n  defp window(t, n, target, i, j, sum, best) when sum >= target do\n    window(t, n, target, i + 1, j, sum - elem(t, i), min(best, j - i))\n  end\n\n  defp window(_t, n, _target, _i, j, _sum, best) when j >= n do\n    if best == :infinity, do: 0, else: best\n  end\n\n  defp window(t, n, target, i, j, sum, best) do\n    window(t, n, target, i, j + 1, sum + elem(t, j), best)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_sub_array_len/2]).\n\nmin_sub_array_len(Target, Nums) ->\n    T = list_to_tuple(Nums),\n    window(T, tuple_size(T), Target, 0, 0, 0, infinity).\n\nwindow(T, N, Target, I, J, Sum, Best) when Sum >= Target ->\n    window(T, N, Target, I + 1, J, Sum - element(I + 1, T), min(Best, J - I));\nwindow(_T, N, _Target, _I, J, _Sum, Best) when J >= N ->\n    case Best of\n        infinity -> 0;\n        _ -> Best\n    end;\nwindow(T, N, Target, I, J, Sum, Best) ->\n    window(T, N, Target, I, J + 1, Sum + element(J + 1, T), Best).\n"
   }
  },
  "tags": [

@@ -1398,6 +1398,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func killProcess(pid: [Int], ppid: [Int], kill: Int) -> [Int] {\n        var g = [Int: [Int]]()\n        for i in 0..<pid.count {\n            g[ppid[i], default: []].append(pid[i])\n        }\n        var ans = [Int]()\n        func dfs(_ i: Int) {\n            ans.append(i)\n            if let children = g[i] {\n                for j in children {\n                    dfs(j)\n                }\n            }\n        }\n        dfs(kill)\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kill_process(pid, ppid, kill) do\n    children =\n      Enum.zip(ppid, pid)\n      |> Enum.reduce(%{}, fn {parent, child}, acc ->\n        Map.update(acc, parent, [child], fn kids -> [child | kids] end)\n      end)\n\n    kill\n    |> collect(children, [])\n    |> Enum.reverse()\n  end\n\n  defp collect([], _children, acc), do: acc\n\n  defp collect([process | rest], children, acc) do\n    kids = children |> Map.get(process, []) |> Enum.reverse()\n    collect(kids ++ rest, children, [process | acc])\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kill_process/3]).\n\nkill_process(Pid, Ppid, Kill) ->\n    Children =\n        lists:foldl(\n            fun({Parent, Child}, Acc) ->\n                case maps:find(Parent, Acc) of\n                    {ok, Kids} -> maps:put(Parent, [Child | Kids], Acc);\n                    error -> maps:put(Parent, [Child], Acc)\n                end\n            end,\n            #{},\n            lists:zip(Ppid, Pid)\n        ),\n    lists:reverse(collect([Kill], Children, [])).\n\ncollect([], _Children, Acc) ->\n    Acc;\ncollect([Process | Rest], Children, Acc) ->\n    Kids = lists:reverse(maps:get(Process, Children, [])),\n    collect(Kids ++ Rest, Children, [Process | Acc]).\n"
   }
  },
  "tags": [

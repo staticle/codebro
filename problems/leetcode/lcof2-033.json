@@ -1448,6 +1448,12 @@
   },
   "javascript": {
    "solution": "function groupAnagrams(strs) {\n    const d = new Map();\n    for (const s of strs) {\n        const k = s.split('').sort().join('');\n        if (!d.has(k)) {\n            d.set(k, []);\n        }\n        d.get(k).push(s);\n    }\n    return Array.from(d.values());\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def group_anagrams(strs) do\n    {groups, order} =\n      Enum.reduce(strs, {%{}, []}, fn word, {groups, order} ->\n        key = word |> String.to_charlist() |> Enum.sort()\n\n        case Map.fetch(groups, key) do\n          {:ok, words} -> {Map.put(groups, key, [word | words]), order}\n          :error -> {Map.put(groups, key, [word]), [key | order]}\n        end\n      end)\n\n    order\n    |> Enum.reverse()\n    |> Enum.map(fn key -> groups |> Map.fetch!(key) |> Enum.reverse() end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([group_anagrams/1]).\n\ngroup_anagrams(Strs) ->\n    {Groups, Order} = lists:foldl(fun group_one/2, {#{}, []}, Strs),\n    [[word_out(Word) || Word <- lists:reverse(maps:get(Key, Groups))] || Key <- lists:reverse(Order)].\n\ngroup_one(Word, {Groups, Order}) ->\n    Key = lists:sort(Word),\n    case maps:find(Key, Groups) of\n        {ok, Words} -> {maps:put(Key, [Word | Words], Groups), Order};\n        error -> {maps:put(Key, [Word], Groups), [Key | Order]}\n    end.\n\n%% The harness decodes an empty charlist as [], not \"\", so an empty word is\n%% returned as an empty binary.\nword_out([]) -> <<>>;\nword_out(Word) -> Word.\n"
   }
  },
  "tags": [

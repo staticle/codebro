@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun merge(intervals: List<List<Int>>): List<List<Int>> {\n        val sorted = intervals.sortedWith(compareBy({ it[0] }, { it[1] }))\n        val ans = mutableListOf<List<Int>>()\n        var st = sorted[0][0]\n        var ed = sorted[0][1]\n        for (i in 1 until sorted.size) {\n            val s = sorted[i][0]\n            val e = sorted[i][1]\n            if (ed < s) {\n                ans.add(listOf(st, ed))\n                st = s\n                ed = e\n            } else {\n                ed = maxOf(ed, e)\n            }\n        }\n        ans.add(listOf(st, ed))\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def merge(intervals) do\n    intervals\n    |> Enum.sort()\n    |> Enum.reduce([], fn\n      [s, e], [] ->\n        [[s, e]]\n\n      [s, e], [[st, ed] | rest] ->\n        if ed < s do\n          [[s, e], [st, ed] | rest]\n        else\n          [[st, max(ed, e)] | rest]\n        end\n    end)\n    |> Enum.reverse()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([merge/1]).\n\nmerge(Intervals) ->\n    Sorted = lists:sort(Intervals),\n    lists:reverse(merge_loop(Sorted, [])).\n\nmerge_loop([], Acc) ->\n    Acc;\nmerge_loop([[S, E] | Rest], []) ->\n    merge_loop(Rest, [[S, E]]);\nmerge_loop([[S, E] | Rest], [[St, Ed] | Acc]) ->\n    case Ed < S of\n        true -> merge_loop(Rest, [[S, E], [St, Ed] | Acc]);\n        false -> merge_loop(Rest, [[St, max(Ed, E)] | Acc])\n    end.\n"
   }
  },
  "tags": [

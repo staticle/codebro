@@ -469,6 +469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun cuttingRope(n: Int): Int {\n        val f = IntArray(n + 1) { 1 }\n        for (i in 2..n) {\n            for (j in 1 until i) {\n                f[i] = maxOf(f[i], maxOf(f[i - j] * j, (i - j) * j))\n            }\n        }\n        return f[n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def cutting_rope(n) do\n    f =\n      Enum.reduce(2..n, %{0 => 1, 1 => 1}, fn i, f ->\n        best =\n          Enum.reduce(1..(i - 1), Map.get(f, i, 1), fn j, best ->\n            a = Map.fetch!(f, i - j) * j\n            b = (i - j) * j\n            max(best, max(a, b))\n          end)\n\n        Map.put(f, i, best)\n      end)\n\n    Map.fetch!(f, n)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([cutting_rope/1]).\n\ncutting_rope(N) ->\n    F = lists:foldl(fun(I, Acc) -> maps:put(I, best(I, Acc), Acc) end, #{0 => 1, 1 => 1}, lists:seq(2, N)),\n    maps:get(N, F).\n\nbest(I, F) ->\n    lists:foldl(\n      fun(J, Best) ->\n          A = maps:get(I - J, F) * J,\n          B = (I - J) * J,\n          max(Best, max(A, B))\n      end,\n      maps:get(I, F, 1),\n      lists:seq(1, I - 1)).\n"
   }
  },
  "tags": [

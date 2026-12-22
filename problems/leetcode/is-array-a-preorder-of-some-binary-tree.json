@@ -1421,6 +1421,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var g: [Int: [Int]] = [:]\n    private var nodes: [[Int]] = []\n    private var k: Int = 0\n\n    func isPreorder(_ nodes: [[Int]]) -> Bool {\n        self.nodes = nodes\n        for node in nodes {\n            g[node[1], default: []].append(node[0])\n        }\n        k = 0\n        return dfs(nodes[0][0]) && k == nodes.count\n    }\n\n    private func dfs(_ i: Int) -> Bool {\n        if i != nodes[k][0] {\n            return false\n        }\n        k += 1\n        if let children = g[i] {\n            for j in children {\n                if !dfs(j) {\n                    return false\n                }\n            }\n        }\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_preorder(nodes) do\n    ids = nodes |> Enum.map(fn [i, _p] -> i end) |> List.to_tuple()\n    n = tuple_size(ids)\n\n    children =\n      Enum.reduce(nodes, %{}, fn [i, p], g ->\n        Map.update(g, p, [i], fn cs -> [i | cs] end)\n      end)\n\n    walk([elem(ids, 0)], 0, n, ids, children)\n  end\n\n  defp walk([], k, n, _ids, _children), do: k == n\n\n  defp walk([x | stack], k, n, ids, children) do\n    if k < n and elem(ids, k) == x do\n      walk(Enum.reverse(Map.get(children, x, [])) ++ stack, k + 1, n, ids, children)\n    else\n      false\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_preorder/1]).\n\nis_preorder(Nodes) ->\n    Ids = list_to_tuple([I || [I, _P] <- Nodes]),\n    N = tuple_size(Ids),\n    Children =\n        lists:foldl(\n            fun([I, P], G) ->\n                Cs = maps:get(P, G, []),\n                maps:put(P, [I | Cs], G)\n            end,\n            #{},\n            Nodes\n        ),\n    walk([element(1, Ids)], 0, N, Ids, Children).\n\nwalk([], K, N, _Ids, _Children) ->\n    K =:= N;\nwalk([X | Stack], K, N, Ids, Children) ->\n    case K < N andalso element(K + 1, Ids) =:= X of\n        true ->\n            walk(lists:reverse(maps:get(X, Children, [])) ++ Stack, K + 1, N, Ids, Children);\n        false ->\n            false\n    end.\n"
   }
  },
  "tags": [

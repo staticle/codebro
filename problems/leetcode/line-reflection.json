@@ -456,6 +456,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isReflected(points: [[Int]]) -> Bool {\n        var minX = Int64.max\n        var maxX = Int64.min\n\n        struct PointKey: Hashable {\n            let x: Int64\n            let y: Int64\n        }\n\n        var pointSet = Set<PointKey>()\n\n        for p in points {\n            guard p.count >= 2 else { continue }\n            let x = Int64(p[0])\n            let y = Int64(p[1])\n            if x < minX { minX = x }\n            if x > maxX { maxX = x }\n            pointSet.insert(PointKey(x: x, y: y))\n        }\n\n        let s = minX + maxX\n        for p in points {\n            guard p.count >= 2 else { continue }\n            let x = Int64(p[0])\n            let y = Int64(p[1])\n            if !pointSet.contains(PointKey(x: s - x, y: y)) {\n                return false\n            }\n        }\n\n        return true\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def is_reflected(points) do\n    xs = Enum.map(points, fn [x, _y] -> x end)\n    sum = Enum.min(xs) + Enum.max(xs)\n    point_set = MapSet.new(points)\n\n    Enum.all?(points, fn [x, y] -> MapSet.member?(point_set, [sum - x, y]) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([is_reflected/1]).\n\nis_reflected(Points) ->\n    Xs = [X || [X, _Y] <- Points],\n    Sum = lists:min(Xs) + lists:max(Xs),\n    PointSet = maps:from_list([{Point, true} || Point <- Points]),\n    lists:all(fun([X, Y]) -> maps:is_key([Sum - X, Y], PointSet) end, Points).\n"
   }
  },
  "tags": [

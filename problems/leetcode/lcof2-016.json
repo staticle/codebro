@@ -1476,6 +1476,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun lengthOfLongestSubstring(s: String): Int {\n        val ss = BooleanArray(128)\n        var ans = 0\n        var j = 0\n        for (i in s.indices) {\n            val c = s[i]\n            while (ss[c.code]) {\n                ss[s[j].code] = false\n                j++\n            }\n            ans = maxOf(ans, i - j + 1)\n            ss[c.code] = true\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def length_of_longest_substring(s) do\n    scan(String.to_charlist(s), 0, 0, %{}, 0)\n  end\n\n  defp scan([], _left, _i, _last, best), do: best\n\n  defp scan([c | rest], left, i, last, best) do\n    left =\n      case Map.get(last, c) do\n        j when is_integer(j) and j >= left -> j + 1\n        _ -> left\n      end\n\n    scan(rest, left, i + 1, Map.put(last, c, i), max(best, i - left + 1))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([length_of_longest_substring/1]).\n\nlength_of_longest_substring(S) ->\n    scan(S, 0, 0, #{}, 0).\n\nscan([], _Left, _I, _Last, Best) ->\n    Best;\nscan([C | Rest], Left, I, Last, Best) ->\n    Left1 =\n        case maps:find(C, Last) of\n            {ok, J} when J >= Left -> J + 1;\n            _ -> Left\n        end,\n    scan(Rest, Left1, I + 1, maps:put(C, I, Last), max(Best, I - Left1 + 1)).\n"
   }
  },
  "tags": [

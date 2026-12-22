@@ -208,6 +208,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun totalFruit(fruits: List<Int>): Int {\n        val cnt = HashMap<Int, Int>()\n        var ans = 0\n        var j = 0\n        for (i in fruits.indices) {\n            val x = fruits[i]\n            cnt[x] = (cnt[x] ?: 0) + 1\n            while (cnt.size > 2) {\n                val y = fruits[j]\n                val c = (cnt[y] ?: 0) - 1\n                if (c == 0) {\n                    cnt.remove(y)\n                } else {\n                    cnt[y] = c\n                }\n                j++\n            }\n            ans = maxOf(ans, i - j + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def total_fruit(fruits) do\n    t = List.to_tuple(fruits)\n    slide(t, tuple_size(t), 0, 0, %{}, 0, 0)\n  end\n\n  defp slide(_t, n, i, _j, _cnt, _distinct, ans) when i >= n, do: ans\n\n  defp slide(t, n, i, j, cnt, distinct, ans) do\n    x = elem(t, i)\n    c = Map.get(cnt, x, 0)\n    cnt = Map.put(cnt, x, c + 1)\n    distinct = if c == 0, do: distinct + 1, else: distinct\n    {j, cnt, distinct} = shrink(t, j, cnt, distinct)\n    slide(t, n, i + 1, j, cnt, distinct, max(ans, i - j + 1))\n  end\n\n  defp shrink(_t, j, cnt, distinct) when distinct <= 2, do: {j, cnt, distinct}\n\n  defp shrink(t, j, cnt, distinct) do\n    y = elem(t, j)\n    c = Map.fetch!(cnt, y)\n    cnt = Map.put(cnt, y, c - 1)\n    distinct = if c == 1, do: distinct - 1, else: distinct\n    shrink(t, j + 1, cnt, distinct)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([total_fruit/1]).\n\ntotal_fruit(Fruits) ->\n    T = list_to_tuple(Fruits),\n    N = tuple_size(T),\n    slide(T, N, 0, 0, #{}, 0, 0).\n\nslide(_T, N, I, _J, _Cnt, _Distinct, Ans) when I >= N ->\n    Ans;\nslide(T, N, I, J, Cnt, Distinct, Ans) ->\n    X = element(I + 1, T),\n    C = maps:get(X, Cnt, 0),\n    Cnt1 = Cnt#{X => C + 1},\n    Distinct1 =\n        case C of\n            0 -> Distinct + 1;\n            _ -> Distinct\n        end,\n    {J1, Cnt2, Distinct2} = shrink(T, J, Cnt1, Distinct1),\n    slide(T, N, I + 1, J1, Cnt2, Distinct2, max(Ans, I - J1 + 1)).\n\nshrink(_T, J, Cnt, Distinct) when Distinct =< 2 ->\n    {J, Cnt, Distinct};\nshrink(T, J, Cnt, Distinct) ->\n    Y = element(J + 1, T),\n    C = maps:get(Y, Cnt),\n    Cnt1 = Cnt#{Y => C - 1},\n    Distinct1 =\n        case C of\n            1 -> Distinct - 1;\n            _ -> Distinct\n        end,\n    shrink(T, J + 1, Cnt1, Distinct1).\n"
   }
  },
  "tags": [

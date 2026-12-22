@@ -1427,6 +1427,12 @@
   },
   "python": {
    "solution": "class Solution:\n    def kth_smallest_path(self, destination: list[int], k: int) -> str:\n        v, h = destination\n        ans = []\n        for _ in range(h + v):\n            if h == 0:\n                ans.append(\"V\")\n            else:\n                x = comb(h + v - 1, h - 1)\n                if k > x:\n                    ans.append(\"V\")\n                    v -= 1\n                    k -= x\n                else:\n                    ans.append(\"H\")\n                    h -= 1\n        return \"\".join(ans)"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_smallest_path(destination, k) do\n    [v, h] = destination\n    build(h, v, k, [])\n  end\n\n  defp build(h, v, _k, acc) when h + v <= 0 do\n    acc |> Enum.reverse() |> List.to_string()\n  end\n\n  defp build(0, v, k, acc), do: build(0, v - 1, k, [?V | acc])\n\n  defp build(h, v, k, acc) do\n    x = comb(h + v - 1, h - 1)\n\n    if k > x do\n      build(h, v - 1, k - x, [?V | acc])\n    else\n      build(h - 1, v, k, [?H | acc])\n    end\n  end\n\n  defp comb(n, k) when k < 0 or k > n, do: 0\n  defp comb(n, k), do: div(fact(n), fact(k) * fact(n - k))\n\n  defp fact(0), do: 1\n  defp fact(n), do: n * fact(n - 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_smallest_path/2]).\n\nkth_smallest_path(Destination, K) ->\n    [V, H] = Destination,\n    lists:reverse(build(H, V, K, [])).\n\nbuild(H, V, _K, Acc) when H + V =< 0 ->\n    Acc;\nbuild(0, V, K, Acc) ->\n    build(0, V - 1, K, [$V | Acc]);\nbuild(H, V, K, Acc) ->\n    X = comb(H + V - 1, H - 1),\n    case K > X of\n        true -> build(H, V - 1, K - X, [$V | Acc]);\n        false -> build(H - 1, V, K, [$H | Acc])\n    end.\n\ncomb(N, K) when K < 0; K > N ->\n    0;\ncomb(N, K) ->\n    fact(N) div (fact(K) * fact(N - K)).\n\nfact(0) -> 1;\nfact(N) -> N * fact(N - 1).\n"
   }
  },
  "tags": [

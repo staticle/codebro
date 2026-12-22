@@ -1872,6 +1872,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun breakfastNumber(staple: List<Int>, drinks: List<Int>, x: Int): Int {\n        var res = 0\n        val n = drinks.size\n        val sorted = drinks.sorted()\n        for (s in staple) {\n            val remain = x - s\n            if (remain >= sorted[0]) {\n                var left = 0\n                var right = n - 1\n                while (left < right) {\n                    val mid = (left + right + 1) / 2\n                    if (sorted[mid] <= remain) {\n                        left = mid\n                    } else {\n                        right = mid - 1\n                    }\n                }\n                res = (res + left + 1) % 1000000007\n            }\n        }\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @mod 1_000_000_007\n\n  def breakfast_number(staple, drinks, x) do\n    d = drinks |> Enum.sort() |> List.to_tuple()\n    n = tuple_size(d)\n\n    Enum.reduce(staple, 0, fn s, acc ->\n      remain = x - s\n\n      if remain >= elem(d, 0) do\n        rem(acc + upper_bound(d, n, remain), @mod)\n      else\n        acc\n      end\n    end)\n  end\n\n  # Count of sorted elements <= value (value is at least the first element).\n  defp upper_bound(d, n, value), do: ub(d, 0, n - 1, value)\n\n  defp ub(_d, lo, hi, _value) when lo >= hi, do: lo + 1\n\n  defp ub(d, lo, hi, value) do\n    mid = div(lo + hi + 1, 2)\n\n    if elem(d, mid) <= value do\n      ub(d, mid, hi, value)\n    else\n      ub(d, lo, mid - 1, value)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([breakfast_number/3]).\n\nbreakfast_number(Staple, Drinks, X) ->\n    D = list_to_tuple(lists:sort(Drinks)),\n    N = tuple_size(D),\n    lists:foldl(\n        fun(S, Acc) ->\n            Remain = X - S,\n            case Remain >= element(1, D) of\n                true -> (Acc + upper_bound(D, N, Remain)) rem 1000000007;\n                false -> Acc\n            end\n        end,\n        0,\n        Staple\n    ).\n\nupper_bound(D, N, Value) ->\n    ub(D, 0, N - 1, Value).\n\nub(_D, Lo, Hi, _Value) when Lo >= Hi ->\n    Lo + 1;\nub(D, Lo, Hi, Value) ->\n    Mid = (Lo + Hi + 1) div 2,\n    case element(Mid + 1, D) =< Value of\n        true -> ub(D, Mid, Hi, Value);\n        false -> ub(D, Lo, Mid - 1, Value)\n    end.\n"
   }
  },
  "tags": [

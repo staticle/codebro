@@ -1688,6 +1688,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findRadius(houses: [Int], heaters: [Int]) -> Int {\n        var h = houses.sorted()\n        var ht = heaters.sorted()\n        \n        func check(_ r: Int) -> Bool {\n            let m = h.count, n = ht.count\n            var i = 0, j = 0\n            while i < m {\n                if j >= n {\n                    return false\n                }\n                let mi = ht[j] - r\n                let mx = ht[j] + r\n                if h[i] < mi {\n                    return false\n                }\n                if h[i] > mx {\n                    j += 1\n                } else {\n                    i += 1\n                }\n            }\n            return true\n        }\n        \n        var left = 0, right = 1_000_000_000\n        while left < right {\n            let mid = left + (right - left) / 2\n            if check(mid) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_radius(houses, heaters) do\n    radius(Enum.sort(houses), Enum.sort(heaters), 0)\n  end\n\n  defp radius([], _heaters, best), do: best\n\n  defp radius([h | rest], [x | xs] = heaters, best) do\n    if xs != [] and abs(hd(xs) - h) <= abs(x - h) do\n      radius([h | rest], xs, best)\n    else\n      radius(rest, heaters, max(best, abs(x - h)))\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_radius/2]).\n\nfind_radius(Houses, Heaters) ->\n    radius(lists:sort(Houses), lists:sort(Heaters), 0).\n\nradius([], _Heaters, Best) ->\n    Best;\nradius([H | Rest], [X | Xs] = Heaters, Best) ->\n    case Xs =/= [] andalso abs(hd(Xs) - H) =< abs(X - H) of\n        true -> radius([H | Rest], Xs, Best);\n        false -> radius(Rest, Heaters, max(Best, abs(X - H)))\n    end.\n"
   }
  },
  "tags": [

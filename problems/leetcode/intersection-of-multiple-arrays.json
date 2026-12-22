@@ -1345,6 +1345,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func intersection(nums: [[Int]]) -> [Int] {\n        var cnt = [Int](repeating: 0, count: 1001)\n        for arr in nums {\n            for x in arr {\n                cnt[x] += 1\n            }\n        }\n        var ans = [Int]()\n        for x in 0...1000 {\n            if cnt[x] == nums.count {\n                ans.append(x)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def intersection(nums) do\n    k = length(nums)\n\n    nums\n    |> Enum.reduce(%{}, fn arr, acc ->\n      Enum.reduce(arr, acc, fn x, a -> Map.update(a, x, 1, &(&1 + 1)) end)\n    end)\n    |> Map.to_list()\n    |> Enum.reduce([], fn\n      {x, count}, acc when count == k -> [x | acc]\n      {_x, _count}, acc -> acc\n    end)\n    |> Enum.sort()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([intersection/1]).\n\nintersection(Nums) ->\n    Counts = lists:foldl(\n        fun(Arr, Acc) -> lists:foldl(fun(X, A) -> bump(X, A) end, Acc, Arr) end,\n        #{},\n        Nums),\n    K = length(Nums),\n    Pairs = maps:to_list(Counts),\n    lists:sort(\n        lists:foldl(\n            fun({X, C}, Acc) when C =:= K -> [X | Acc];\n               ({_X, _C}, Acc) -> Acc\n            end,\n            [],\n            Pairs)).\n\nbump(X, Counts) ->\n    case maps:is_key(X, Counts) of\n        true -> maps:put(X, maps:get(X, Counts) + 1, Counts);\n        false -> maps:put(X, 1, Counts)\n    end.\n"
   }
  },
  "tags": [

@@ -1468,6 +1468,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numSpecialEquivGroups(words: [String]) -> Int {\n        var s = Set<String>()\n        for word in words {\n            var even = [Character]()\n            var odd = [Character]()\n            for (i, ch) in word.enumerated() {\n                if i % 2 == 0 {\n                    even.append(ch)\n                } else {\n                    odd.append(ch)\n                }\n            }\n            even.sort()\n            odd.sort()\n            s.insert(String(even) + String(odd))\n        }\n        return s.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_special_equiv_groups(words) do\n    words\n    |> Enum.map(&key/1)\n    |> Enum.uniq()\n    |> length()\n  end\n\n  defp key(word) do\n    {even, odd} =\n      word\n      |> String.to_charlist()\n      |> Enum.with_index()\n      |> Enum.split_with(fn {_c, i} -> rem(i, 2) == 0 end)\n\n    {even |> Enum.map(&elem(&1, 0)) |> Enum.sort(),\n     odd |> Enum.map(&elem(&1, 0)) |> Enum.sort()}\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_special_equiv_groups/1]).\n\nnum_special_equiv_groups(Words) ->\n    length(lists:usort([key(W) || W <- Words])).\n\nkey(W) ->\n    {Even, Odd} = split(W, 0, [], []),\n    {lists:sort(Even), lists:sort(Odd)}.\n\nsplit([], _I, Even, Odd) ->\n    {Even, Odd};\nsplit([C | Rest], I, Even, Odd) ->\n    case I rem 2 of\n        0 -> split(Rest, I + 1, [C | Even], Odd);\n        _ -> split(Rest, I + 1, Even, [C | Odd])\n    end.\n"
   }
  },
  "tags": [

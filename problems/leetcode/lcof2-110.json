@@ -132,6 +132,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun allPathsSourceTarget(graph: List<List<Int>>): List<List<Int>> {\n        val ans = mutableListOf<List<Int>>()\n\n        fun dfs(i: Int, path: MutableList<Int>) {\n            if (i == graph.size - 1) {\n                ans.add(path.toList())\n                return\n            }\n            for (j in graph[i]) {\n                path.add(j)\n                dfs(j, path)\n                path.removeAt(path.size - 1)\n            }\n        }\n\n        dfs(0, mutableListOf(0))\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def all_paths_source_target(graph) do\n    n = length(graph)\n    g = List.to_tuple(graph)\n    dfs(g, 0, n - 1, [0], []) |> Enum.reverse()\n  end\n\n  defp dfs(g, node, target, path, acc) do\n    if node == target do\n      [Enum.reverse(path) | acc]\n    else\n      Enum.reduce(elem(g, node), acc, fn nxt, acc2 ->\n        dfs(g, nxt, target, [nxt | path], acc2)\n      end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([all_paths_source_target/1]).\n\nall_paths_source_target(Graph) ->\n    N = length(Graph),\n    G = list_to_tuple(Graph),\n    lists:reverse(dfs(G, 0, N - 1, [0], [])).\n\ndfs(G, Node, Target, Path, Acc) when Node =:= Target ->\n    [lists:reverse(Path) | Acc];\ndfs(G, Node, Target, Path, Acc) ->\n    lists:foldl(\n        fun(Nxt, Acc2) -> dfs(G, Nxt, Target, [Nxt | Path], Acc2) end,\n        Acc,\n        element(Node + 1, G)\n    ).\n"
   }
  },
  "tags": [

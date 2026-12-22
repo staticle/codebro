@@ -1454,6 +1454,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func highFive(items: [[Int]]) -> [[Int]] {\n        var d = [Int: [Int]]()\n        var m = 0\n        for item in items {\n            let id = item[0], score = item[1]\n            if d[id] == nil {\n                d[id] = []\n            }\n            d[id]!.append(score)\n            m = max(m, id)\n        }\n        var ans = [[Int]]()\n        for i in 1...m {\n            if let xs = d[i], !xs.isEmpty {\n                let sorted = xs.sorted(by: >)\n                let top5 = Array(sorted.prefix(5))\n                let avg = top5.reduce(0, +) / 5\n                ans.append([i, avg])\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def high_five(items) do\n    items\n    |> Enum.group_by(fn [id, _] -> id end, fn [_, score] -> score end)\n    |> Enum.sort_by(fn {id, _} -> id end)\n    |> Enum.map(fn {id, scores} ->\n      [id, scores |> Enum.sort(:desc) |> Enum.take(5) |> Enum.sum() |> div(5)]\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([high_five/1]).\n\nhigh_five(Items) ->\n    group(lists:sort([{Id, Score} || [Id, Score] <- Items])).\n\ngroup([]) ->\n    [];\ngroup([{Id, _} | _] = Pairs) ->\n    {Group, Rest} = lists:splitwith(fun({I, _}) -> I =:= Id end, Pairs),\n    Scores = lists:reverse([S || {_, S} <- Group]),\n    Top5 = lists:sublist(Scores, 5),\n    [{Id, lists:sum(Top5) div 5} | group(Rest)].\n"
   }
  },
  "tags": [

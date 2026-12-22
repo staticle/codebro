@@ -1163,6 +1163,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func rob(nums: [Int], colors: [Int]) -> Int {\n        let n = nums.count\n        var f = 0, g = nums[0]\n        for i in 1..<n {\n            let prev = max(f, g)\n            if colors[i - 1] == colors[i] {\n                g = f + nums[i]\n            } else {\n                g = prev + nums[i]\n            }\n            f = prev\n        }\n        return max(f, g)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def rob(nums, colors) do\n    [{first, first_color} | rest] = Enum.zip(nums, colors)\n\n    {_, f, g} =\n      Enum.reduce(rest, {first_color, 0, first}, fn {num, color}, {prev, f, g} ->\n        best = max(f, g)\n        g2 = if color == prev, do: f + num, else: best + num\n        {color, best, g2}\n      end)\n\n    max(f, g)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([rob/2]).\n\nrob([First | Rest], [FirstColor | RestColors]) ->\n    {F, G} = lists:foldl(\n        fun({Num, Color}, {Prev, A, B}) ->\n            Best = max(A, B),\n            G2 = case Color =:= Prev of\n                true -> A + Num;\n                false -> Best + Num\n            end,\n            {Color, Best, G2}\n        end,\n        {FirstColor, 0, First},\n        lists:zip(Rest, RestColors)),\n    max(F, G).\n"
   }
  },
  "tags": [

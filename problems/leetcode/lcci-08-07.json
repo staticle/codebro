@@ -1120,6 +1120,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var s: CharArray\n    private lateinit var t: CharArray\n    private lateinit var vis: BooleanArray\n    private val ans = mutableListOf<String>()\n\n    fun permutation(S: String): List<String> {\n        s = S.toCharArray()\n        val n = s.size\n        vis = BooleanArray(n)\n        t = CharArray(n)\n        dfs(0)\n        return ans\n    }\n\n    private fun dfs(i: Int) {\n        if (i >= s.size) {\n            ans.add((t).concatToString())\n            return\n        }\n        for (j in s.indices) {\n            if (!vis[j]) {\n                vis[j] = true\n                t[i] = s[j]\n                dfs(i + 1)\n                vis[j] = false\n            }\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def permutation(s) do\n    dfs(String.to_charlist(s), [])\n  end\n\n  defp dfs([], acc), do: [acc |> Enum.reverse() |> List.to_string()]\n\n  defp dfs(chars, acc) do\n    chars\n    |> Enum.with_index()\n    |> Enum.flat_map(fn {char, index} ->\n      dfs(List.delete_at(chars, index), [char | acc])\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([permutation/1]).\n\npermutation(S) ->\n    dfs(S, []).\n\ndfs([], Acc) ->\n    [lists:reverse(Acc)];\ndfs(Cs, Acc) ->\n    lists:append([\n        dfs(remove_at(I, Cs), [lists:nth(I + 1, Cs) | Acc])\n     || I <- lists:seq(0, length(Cs) - 1)\n    ]).\n\nremove_at(I, Cs) ->\n    lists:sublist(Cs, I) ++ lists:nthtail(I + 1, Cs).\n"
   }
  },
  "tags": [

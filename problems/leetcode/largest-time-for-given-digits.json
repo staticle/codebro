@@ -1458,6 +1458,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func largestTimeFromDigits(arr: [Int]) -> String {\n        var cnt = [Int](repeating: 0, count: 10)\n        for v in arr {\n            cnt[v] += 1\n        }\n        for h in stride(from: 23, through: 0, by: -1) {\n            for m in stride(from: 59, through: 0, by: -1) {\n                var t = [Int](repeating: 0, count: 10)\n                t[h / 10] += 1\n                t[h % 10] += 1\n                t[m / 10] += 1\n                t[m % 10] += 1\n                if cnt == t {\n                    return String(format: \"%02d:%02d\", h, m)\n                }\n            }\n        }\n        return \"\"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_time_from_digits(arr) do\n    find(23, 59, Enum.frequencies(arr))\n  end\n\n  defp find(h, _m, _cnt) when h < 0, do: \"\"\n\n  defp find(h, m, cnt) when m < 0, do: find(h - 1, 59, cnt)\n\n  defp find(h, m, cnt) do\n    t = Enum.frequencies([div(h, 10), rem(h, 10), div(m, 10), rem(m, 10)])\n\n    if t == cnt do\n      pad(h) <> \":\" <> pad(m)\n    else\n      find(h, m - 1, cnt)\n    end\n  end\n\n  defp pad(x) when x < 10, do: \"0\" <> Integer.to_string(x)\n  defp pad(x), do: Integer.to_string(x)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_time_from_digits/1]).\n\nlargest_time_from_digits(Arr) ->\n    find(23, 59, counts(Arr)).\n\ncounts(L) ->\n    lists:foldl(fun(X, M) -> maps:update_with(X, fun(V) -> V + 1 end, 1, M) end, #{}, L).\n\nfind(H, _M, _Cnt) when H < 0 ->\n    \"\";\nfind(H, M, Cnt) when M < 0 ->\n    find(H - 1, 59, Cnt);\nfind(H, M, Cnt) ->\n    T = counts([H div 10, H rem 10, M div 10, M rem 10]),\n    case T =:= Cnt of\n        true -> pad(H) ++ \":\" ++ pad(M);\n        false -> find(H, M - 1, Cnt)\n    end.\n\npad(X) when X < 10 ->\n    [$0, X + $0];\npad(X) ->\n    integer_to_list(X).\n"
   }
  },
  "tags": [

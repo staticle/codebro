@@ -1472,6 +1472,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxProduct(words: List<String>): Int {\n        val n = words.size\n        val mask = IntArray(n)\n        for (i in 0 until n) {\n            for (c in words[i]) {\n                mask[i] = mask[i] or (1 shl (c - 'a'))\n            }\n        }\n        var ans = 0\n        for (i in 0 until n) {\n            for (j in i + 1 until n) {\n                if ((mask[i] and mask[j]) == 0) {\n                    ans = maxOf(ans, words[i].length * words[j].length)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def max_product(words) do\n    masks =\n      Enum.reduce(words, %{}, fn w, acc ->\n        m = mask(w)\n        len = byte_size(w)\n        Map.update(acc, m, len, &max(&1, len))\n      end)\n\n    best(Map.to_list(masks), 0)\n  end\n\n  defp mask(w) do\n    w\n    |> String.to_charlist()\n    |> Enum.reduce(0, fn c, m -> bor(m, bsl(1, c - ?a)) end)\n  end\n\n  defp best([], acc), do: acc\n\n  defp best([{m, l} | rest], acc) do\n    acc =\n      Enum.reduce(rest, acc, fn {m2, l2}, b ->\n        if band(m, m2) == 0, do: max(b, l * l2), else: b\n      end)\n\n    best(rest, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_product/1]).\n\nmax_product(Words) ->\n    Masks =\n        lists:foldl(\n            fun(W, Acc) ->\n                M = mask(W, 0),\n                Len = length(W),\n                case maps:find(M, Acc) of\n                    {ok, L} -> maps:put(M, max(L, Len), Acc);\n                    error -> maps:put(M, Len, Acc)\n                end\n            end,\n            #{},\n            Words\n        ),\n    best(maps:to_list(Masks), 0).\n\nmask([], M) ->\n    M;\nmask([C | T], M) ->\n    mask(T, M bor (1 bsl (C - $a))).\n\nbest([], Acc) ->\n    Acc;\nbest([{M, L} | Rest], Acc) ->\n    Acc1 =\n        lists:foldl(\n            fun({M2, L2}, B) ->\n                case M band M2 of\n                    0 -> max(B, L * L2);\n                    _ -> B\n                end\n            end,\n            Acc,\n            Rest\n        ),\n    best(Rest, Acc1).\n"
   }
  },
  "tags": [

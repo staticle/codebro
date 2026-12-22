@@ -1445,6 +1445,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val a = IntArray(12)\n    private val dp = Array(12) { IntArray(12) { -1 } }\n\n    fun numberOf2sInRange(n: Int): Int {\n        var num = n\n        var len = 0\n        while (num > 0) {\n            a[++len] = num % 10\n            num /= 10\n        }\n        for (e in dp) {\n            e.fill(-1)\n        }\n        return dfs(len, 0, true)\n    }\n\n    private fun dfs(pos: Int, cnt: Int, limit: Boolean): Int {\n        if (pos <= 0) {\n            return cnt\n        }\n        if (!limit && dp[pos][cnt] != -1) {\n            return dp[pos][cnt]\n        }\n        val up = if (limit) a[pos] else 9\n        var ans = 0\n        for (i in 0..up) {\n            ans += dfs(pos - 1, cnt + if (i == 2) 1 else 0, limit && i == up)\n        }\n        if (!limit) {\n            dp[pos][cnt] = ans\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def number_of2s_in_range(n), do: count(n, 1, 0)\n\n  defp count(n, p, acc) when n < p, do: acc\n\n  defp count(n, p, acc) do\n    higher = div(n, p * 10)\n    cur = rem(div(n, p), 10)\n    lower = rem(n, p)\n\n    add =\n      cond do\n        cur > 2 -> (higher + 1) * p\n        cur == 2 -> higher * p + lower + 1\n        true -> higher * p\n      end\n\n    count(n, p * 10, acc + add)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([number_of2s_in_range/1]).\n\nnumber_of2s_in_range(N) ->\n    count(N, 1, 0).\n\ncount(N, P, Acc) when N < P ->\n    Acc;\ncount(N, P, Acc) ->\n    Higher = N div (P * 10),\n    Cur = (N div P) rem 10,\n    Lower = N rem P,\n    Add =\n        if\n            Cur > 2 -> (Higher + 1) * P;\n            Cur =:= 2 -> Higher * P + Lower + 1;\n            true -> Higher * P\n        end,\n    count(N, P * 10, Acc + Add).\n"
   }
  },
  "tags": [

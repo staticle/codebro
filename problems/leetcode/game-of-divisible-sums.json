@@ -1465,6 +1465,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var nums: [Int] = []\n    private var memo: [Int64?] = []\n\n    func maxDifference(_ nums: [Int]) -> Int {\n        self.nums = nums\n        memo = Array(repeating: nil, count: nums.count)\n        return Int(dfs(0))\n    }\n\n    private func dfs(_ i: Int) -> Int64 {\n        if i >= nums.count {\n            return 0\n        }\n        if let m = memo[i] {\n            return m\n        }\n        let x = nums[i]\n        var res: Int64 = x % 3 == 0 ? Int64(x) - dfs(i + 1) : Int64(x) + dfs(i + 1)\n        if i + 1 < nums.count {\n            let s = x + nums[i + 1]\n            let t: Int64 = s % 3 == 0 ? Int64(s) - dfs(i + 2) : Int64(s) + dfs(i + 2)\n            res = max(res, t)\n        }\n        memo[i] = res\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_difference(nums) do\n    {_nxt, f1, _f2} =\n      nums\n      |> Enum.reverse()\n      |> Enum.reduce({nil, 0, 0}, fn x, {nxt, f1, f2} ->\n        one = if rem(x, 3) == 0, do: x - f1, else: x + f1\n\n        two =\n          case nxt do\n            nil ->\n              one\n\n            y ->\n              s = x + y\n              if rem(s, 3) == 0, do: s - f2, else: s + f2\n          end\n\n        {x, max(one, two), f1}\n      end)\n\n    f1\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_difference/1]).\n\nmax_difference(Nums) ->\n    {_Nxt, F1, _F2} = fold(lists:reverse(Nums), none, 0, 0),\n    F1.\n\nfold([], Nxt, F1, F2) ->\n    {Nxt, F1, F2};\nfold([X | T], Nxt, F1, F2) ->\n    One =\n        case X rem 3 of\n            0 -> X - F1;\n            _ -> X + F1\n        end,\n    Two =\n        case Nxt of\n            none ->\n                One;\n            Y ->\n                S = X + Y,\n                case S rem 3 of\n                    0 -> S - F2;\n                    _ -> S + F2\n                end\n        end,\n    fold(T, X, max(One, Two), F1).\n"
   }
  },
  "tags": [],

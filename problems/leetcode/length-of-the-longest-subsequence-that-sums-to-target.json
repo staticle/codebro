@@ -1679,6 +1679,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun lengthOfLongestSubsequence(nums: List<Int>, target: Int): Int {\n        val n = nums.size\n        val inf = 1 shl 30\n        val f = Array(n + 1) { IntArray(target + 1) { -inf } }\n        f[0][0] = 0\n        for (i in 1..n) {\n            val x = nums[i - 1]\n            for (j in 0..target) {\n                f[i][j] = f[i - 1][j]\n                if (j >= x) {\n                    f[i][j] = maxOf(f[i][j], f[i - 1][j - x] + 1)\n                }\n            }\n        }\n        if (f[n][target] <= 0) return -1 else f[n][target]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def length_of_longest_subsequence(nums, target) do\n    dp =\n      Enum.reduce(nums, List.to_tuple([0 | List.duplicate(-1, target)]), fn x, acc ->\n        update(acc, x, target)\n      end)\n\n    case elem(dp, target) do\n      best when best > 0 -> best\n      _ -> -1\n    end\n  end\n\n  defp update(dp, x, target) when x <= target, do: fill(dp, target, x)\n  defp update(dp, _x, _target), do: dp\n\n  defp fill(dp, j, x) when j >= x do\n    prev = elem(dp, j - x)\n    cur = elem(dp, j)\n\n    dp =\n      if prev >= 0 and prev + 1 > cur do\n        put_elem(dp, j, prev + 1)\n      else\n        dp\n      end\n\n    fill(dp, j - 1, x)\n  end\n\n  defp fill(dp, _j, _x), do: dp\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([length_of_longest_subsequence/2]).\n\nlength_of_longest_subsequence(Nums, Target) ->\n    Dp0 = list_to_tuple([0 | lists:duplicate(Target, -1)]),\n    Dp = lists:foldl(fun(X, Acc) -> update(Acc, X, Target) end, Dp0, Nums),\n    case element(Target + 1, Dp) of\n        Best when Best > 0 -> Best;\n        _ -> -1\n    end.\n\nupdate(Dp, X, Target) when X =< Target ->\n    fill(Dp, Target, X);\nupdate(Dp, _X, _Target) ->\n    Dp.\n\nfill(Dp, J, X) when J >= X ->\n    Prev = element(J - X + 1, Dp),\n    Cur = element(J + 1, Dp),\n    Dp1 =\n        case Prev >= 0 andalso Prev + 1 > Cur of\n            true -> setelement(J + 1, Dp, Prev + 1);\n            false -> Dp\n        end,\n    fill(Dp1, J - 1, X);\nfill(Dp, _J, _X) ->\n    Dp.\n"
   }
  },
  "tags": [

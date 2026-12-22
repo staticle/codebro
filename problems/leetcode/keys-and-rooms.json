@@ -342,6 +342,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var cnt: Int = 0\n    private var vis: [Bool] = []\n    private var g: [[Int]] = []\n\n    func canVisitAllRooms(_ rooms: [[Int]]) -> Bool {\n        g = rooms\n        vis = [Bool](repeating: false, count: g.count)\n        dfs(0)\n        return cnt == g.count\n    }\n\n    private func dfs(_ i: Int) {\n        if vis[i] {\n            return\n        }\n        vis[i] = true\n        cnt += 1\n        for j in g[i] {\n            dfs(j)\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def can_visit_all_rooms(rooms) do\n    rooms = List.to_tuple(rooms)\n    MapSet.size(visit([0], rooms, MapSet.new())) == tuple_size(rooms)\n  end\n\n  defp visit([], _rooms, seen), do: seen\n\n  defp visit([room | rest], rooms, seen) do\n    if MapSet.member?(seen, room) do\n      visit(rest, rooms, seen)\n    else\n      visit(elem(rooms, room) ++ rest, rooms, MapSet.put(seen, room))\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([can_visit_all_rooms/1]).\n\ncan_visit_all_rooms(Rooms) ->\n    T = list_to_tuple(Rooms),\n    maps:size(visit([0], T, #{})) =:= tuple_size(T).\n\nvisit([], _Rooms, Seen) ->\n    Seen;\nvisit([Room | Rest], Rooms, Seen) ->\n    case maps:is_key(Room, Seen) of\n        true ->\n            visit(Rest, Rooms, Seen);\n        false ->\n            visit(tuple_to_list(element(Room + 1, Rooms)) ++ Rest, Rooms, maps:put(Room, true, Seen))\n    end.\n"
   }
  },
  "tags": [

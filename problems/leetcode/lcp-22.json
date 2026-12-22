@@ -1545,6 +1545,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun paintingPlan(n: Int, k: Int): Int {\n        if (k == n * n) {\n            return 1\n        }\n        val c = Array(n + 1) { IntArray(n + 1) }\n        for (i in 0..n) {\n            c[i][0] = 1\n            for (j in 1..i) {\n                c[i][j] = c[i - 1][j - 1] + c[i - 1][j]\n            }\n        }\n        var ans = 0\n        for (i in 0..n) {\n            for (j in 0..n) {\n                if (n * (i + j) - i * j == k) {\n                    ans += c[n][i] * c[n][j]\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def painting_plan(n, k) when k == n * n, do: 1\n\n  def painting_plan(n, k) do\n    Enum.reduce(0..n, 0, fn i, acc ->\n      Enum.reduce(0..n, acc, fn j, acc ->\n        if n * (i + j) - i * j == k do\n          acc + choose(n, i) * choose(n, j)\n        else\n          acc\n        end\n      end)\n    end)\n  end\n\n  defp choose(n, r), do: div(fact(n), fact(r) * fact(n - r))\n\n  defp fact(0), do: 1\n  defp fact(x), do: x * fact(x - 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([painting_plan/2]).\n\npainting_plan(N, K) when K =:= N * N ->\n    1;\npainting_plan(N, K) ->\n    lists:sum([\n        choose(N, I) * choose(N, J)\n     || I <- lists:seq(0, N),\n        J <- lists:seq(0, N),\n        N * (I + J) - I * J =:= K\n    ]).\n\nchoose(N, R) ->\n    fact(N) div (fact(R) * fact(N - R)).\n\nfact(0) -> 1;\nfact(X) -> X * fact(X - 1).\n"
   }
  },
  "tags": [

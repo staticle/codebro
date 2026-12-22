@@ -1071,6 +1071,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func gridGame(grid: [[Int]]) -> Int {\n        var ans = Int.max\n        var s1 = grid[0].reduce(0, +)\n        var s2 = 0\n        for j in 0..<grid[0].count {\n            s1 -= grid[0][j]\n            ans = min(ans, max(s1, s2))\n            s2 += grid[1][j]\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def grid_game([row0, row1 | _]) do\n    {ans, _, _} =\n      Enum.zip(row0, row1)\n      |> Enum.reduce({nil, Enum.sum(row0), 0}, fn {v, w}, {ans, s1, s2} ->\n        s1 = s1 - v\n        top = max(s1, s2)\n        ans = if ans == nil, do: top, else: min(ans, top)\n        {ans, s1, s2 + w}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([grid_game/1]).\n\ngrid_game([Row0, Row1 | _]) ->\n    {Ans, _S1, _S2} =\n        lists:foldl(\n            fun({V, W}, {Ans0, S1, S2}) ->\n                S1b = S1 - V,\n                Top = if S1b > S2 -> S1b; true -> S2 end,\n                Ans1 =\n                    if\n                        Ans0 =:= nil -> Top;\n                        Top < Ans0 -> Top;\n                        true -> Ans0\n                    end,\n                {Ans1, S1b, S2 + W}\n            end,\n            {nil, lists:sum(Row0), 0},\n            lists:zip(Row0, Row1)\n        ),\n    Ans.\n"
   }
  },
  "tags": [

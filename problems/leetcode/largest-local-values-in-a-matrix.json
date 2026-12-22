@@ -690,6 +690,12 @@
   },
   "typescript": {
    "solution": "function largestLocal(grid: number[][]): number[][] {\n    const n = grid.length;\n    const res = Array.from({ length: n - 2 }, () => new Array(n - 2).fill(0));\n    for (let i = 0; i < n - 2; i++) {\n        for (let j = 0; j < n - 2; j++) {\n            let max = 0;\n            for (let k = i; k < i + 3; k++) {\n                for (let z = j; z < j + 3; z++) {\n                    max = Math.max(max, grid[k][z]);\n                }\n            }\n            res[i][j] = max;\n        }\n    }\n    return res;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_local(grid) do\n    n = length(grid)\n\n    if n < 3 do\n      []\n    else\n      g = grid |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n\n      for i <- 0..(n - 3) do\n        for j <- 0..(n - 3) do\n          window_max(g, i, j)\n        end\n      end\n    end\n  end\n\n  defp window_max(g, i, j) do\n    cells = for x <- i..(i + 2), y <- j..(j + 2), do: elem(elem(g, x), y)\n    Enum.max(cells)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_local/1]).\n\nlargest_local(Grid) ->\n    N = length(Grid),\n    case N < 3 of\n        true ->\n            [];\n        false ->\n            G = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n            [[window_max(G, I, J) || J <- lists:seq(0, N - 3)] || I <- lists:seq(0, N - 3)]\n    end.\n\nwindow_max(G, I, J) ->\n    lists:max([element(Y + 1, element(X + 1, G)) || X <- lists:seq(I, I + 2), Y <- lists:seq(J, J + 2)]).\n"
   }
  },
  "tags": [

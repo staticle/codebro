@@ -1669,6 +1669,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun oneEditAway(first: String, second: String): Boolean {\n        val m = first.length\n        val n = second.length\n        if (m < n) {\n            return oneEditAway(second, first)\n        }\n        if (m - n > 1) {\n            return false\n        }\n        if (m == n) {\n            var cnt = 0\n            for (i in 0 until n) {\n                if (first[i] != second[i]) {\n                    cnt++\n                    if (cnt > 1) return false\n                }\n            }\n            return true\n        }\n        var i = 0\n        var j = 0\n        var cnt = 0\n        while (i < m) {\n            if (j == n || (j < n && first[i] != second[j])) {\n                cnt++\n            } else {\n                j++\n            }\n            i++\n        }\n        return cnt < 2\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def one_edit_away(first, second) do\n    a = String.to_charlist(first)\n    b = String.to_charlist(second)\n\n    case length(a) - length(b) do\n      0 -> one_replace?(a, b)\n      1 -> one_insert?(a, b)\n      -1 -> one_insert?(b, a)\n      _ -> false\n    end\n  end\n\n  defp one_replace?([], []), do: true\n\n  defp one_replace?([x | xs], [y | ys]) do\n    if x == y, do: one_replace?(xs, ys), else: xs == ys\n  end\n\n  defp one_insert?([x | xs], [y | ys]) do\n    if x == y, do: one_insert?(xs, ys), else: xs == [y | ys]\n  end\n\n  defp one_insert?([_], []), do: true\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([one_edit_away/2]).\n\none_edit_away(First, Second) ->\n    case length(First) - length(Second) of\n        0 -> one_replace(First, Second);\n        1 -> one_insert(First, Second);\n        -1 -> one_insert(Second, First);\n        _ -> false\n    end.\n\none_replace([], []) ->\n    true;\none_replace([X | Xs], [Y | Ys]) ->\n    case X =:= Y of\n        true -> one_replace(Xs, Ys);\n        false -> Xs =:= Ys\n    end.\n\none_insert([X | Xs], [Y | Ys]) ->\n    case X =:= Y of\n        true -> one_insert(Xs, Ys);\n        false -> Xs =:= [Y | Ys]\n    end;\none_insert([_], []) ->\n    true.\n"
   }
  },
  "tags": [

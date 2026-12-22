@@ -725,6 +725,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun constructArr(a: List<Int>): List<Int> {\n        val n = a.size\n        val ans = IntArray(n)\n        var left = 1\n        for (i in 0 until n) {\n            ans[i] = left\n            left *= a[i]\n        }\n        var right = 1\n        for (i in n - 1 downTo 0) {\n            ans[i] *= right\n            right *= a[i]\n        }\n        return ans.toList()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def construct_arr(a) do\n    n = length(a)\n    left = a |> Enum.scan(1, fn x, acc -> acc * x end) |> Enum.take(n)\n    right = a |> Enum.reverse() |> Enum.scan(1, fn x, acc -> acc * x end) |> Enum.take(n) |> Enum.reverse()\n\n    left\n    |> Enum.zip(right)\n    |> Enum.map(fn {l, r} -> l * r end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([construct_arr/1]).\n\nconstruct_arr(A) ->\n    N = length(A),\n    Left = lists:sublist(scan(A, 1), N),\n    Right = tl(lists:reverse(scan(lists:reverse(A), 1))),\n    lists:zipwith(fun(X, Y) -> X * Y end, Left, Right).\n\nscan(L, Acc) ->\n    scan(L, Acc, []).\n\nscan([], _Acc, Out) ->\n    lists:reverse(Out);\nscan([X | Rest], Acc, Out) ->\n    scan(Rest, Acc * X, [Acc | Out]).\n"
   }
  },
  "tags": [],

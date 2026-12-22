@@ -1472,6 +1472,12 @@
   },
   "typescript": {
    "solution": "function largestCombination(candidates: number[]): number {\n    const mx = Math.max(...candidates);\n    const m = mx.toString(2).length;\n    let ans = 0;\n    for (let i = 0; i < m; ++i) {\n        let cnt = 0;\n        for (const x of candidates) {\n            cnt += (x >> i) & 1;\n        }\n        ans = Math.max(ans, cnt);\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_combination(candidates), do: count_bits(candidates, 1, Enum.max(candidates), 0)\n\n  defp count_bits(_candidates, bit, limit, best) when bit > limit, do: best\n\n  defp count_bits(candidates, bit, limit, best) do\n    count = Enum.count(candidates, fn x -> :erlang.band(x, bit) != 0 end)\n    count_bits(candidates, bit * 2, limit, max(best, count))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_combination/1]).\n\nlargest_combination(Candidates) ->\n    count_bits(Candidates, 1, lists:max(Candidates), 0).\n\ncount_bits(_Candidates, Bit, Limit, Best) when Bit > Limit ->\n    Best;\ncount_bits(Candidates, Bit, Limit, Best) ->\n    Count = length([X || X <- Candidates, X band Bit =/= 0]),\n    count_bits(Candidates, Bit * 2, Limit, max(Best, Count)).\n"
   }
  },
  "tags": [

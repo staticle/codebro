@@ -1472,6 +1472,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func largestInteger(num: Int) -> Int {\n        let s = String(num)\n        var cnt = [Int](repeating: 0, count: 10)\n        for c in s {\n            cnt[Int(String(c))!] += 1\n        }\n        var idx = [8, 9]\n        var ans = 0\n        for c in s {\n            let x = Int(String(c))!\n            while cnt[idx[x & 1]] == 0 {\n                idx[x & 1] -= 2\n            }\n            ans = ans * 10 + idx[x & 1]\n            cnt[idx[x & 1]] -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_integer(num) do\n    digits = Integer.digits(num)\n    odds = digits |> Enum.filter(&(rem(&1, 2) == 1)) |> Enum.sort(:desc)\n    evens = digits |> Enum.filter(&(rem(&1, 2) == 0)) |> Enum.sort(:desc)\n\n    {value, _, _} =\n      Enum.reduce(digits, {0, odds, evens}, fn d, {acc, os, es} ->\n        if rem(d, 2) == 1 do\n          [o | os2] = os\n          {acc * 10 + o, os2, es}\n        else\n          [e | es2] = es\n          {acc * 10 + e, os, es2}\n        end\n      end)\n\n    value\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_integer/1]).\n\nlargest_integer(Num) ->\n    Digits = digits(Num, []),\n    Odds = lists:reverse(lists:sort([D || D <- Digits, D rem 2 =:= 1])),\n    Evens = lists:reverse(lists:sort([D || D <- Digits, D rem 2 =:= 0])),\n    build(Digits, Odds, Evens, 0).\n\ndigits(0, Acc) ->\n    Acc;\ndigits(N, Acc) ->\n    digits(N div 10, [N rem 10 | Acc]).\n\nbuild([], _Odds, _Evens, Acc) ->\n    Acc;\nbuild([D | Rest], Odds, Evens, Acc) ->\n    case D rem 2 of\n        1 ->\n            [O | Os] = Odds,\n            build(Rest, Os, Evens, Acc * 10 + O);\n        0 ->\n            [E | Es] = Evens,\n            build(Rest, Odds, Es, Acc * 10 + E)\n    end.\n"
   }
  },
  "tags": [

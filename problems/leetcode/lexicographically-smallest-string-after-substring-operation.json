@@ -1472,6 +1472,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun smallestString(s: String): String {\n        val n = s.length\n        var i = 0\n        while (i < n && s[i] == 'a') {\n            ++i\n        }\n        if (i == n) {\n            return s.substring(0, n - 1) + \"z\"\n        }\n        val cs = s.toCharArray()\n        var j = i\n        while (j < n && cs[j] != 'a') {\n            cs[j] = (cs[j] - 1)\n            ++j\n        }\n        return (cs).concatToString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def smallest_string(s) do\n    cs = String.to_charlist(s)\n    {as, rest} = Enum.split_while(cs, &(&1 == ?a))\n\n    case rest do\n      [] ->\n        {init, _} = Enum.split(as, length(as) - 1)\n        List.to_string(init ++ [?z])\n\n      _ ->\n        {seg, tail} = Enum.split_while(rest, &(&1 != ?a))\n        List.to_string(as ++ Enum.map(seg, &(&1 - 1)) ++ tail)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([smallest_string/1]).\n\nsmallest_string(S) ->\n    {As, Rest} = lists:splitwith(fun(C) -> C =:= $a end, S),\n    case Rest of\n        [] ->\n            {Init, _} = lists:split(length(As) - 1, As),\n            Init ++ [$z];\n        _ ->\n            {Seg, Tail} = lists:splitwith(fun(C) -> C =/= $a end, Rest),\n            As ++ [C - 1 || C <- Seg] ++ Tail\n    end.\n"
   }
  },
  "tags": [

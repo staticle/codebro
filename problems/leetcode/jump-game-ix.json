@@ -1472,6 +1472,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxValue(_ nums: [Int]) -> [Int] {\n        let n = nums.count\n        var ans = [Int](repeating: 0, count: n)\n        var preMax = [Int](repeating: nums[0], count: n)\n        for i in 1..<n {\n            preMax[i] = Swift.max(preMax[i - 1], nums[i])\n        }\n        var sufMin = Int.max\n        for i in stride(from: n - 1, through: 0, by: -1) {\n            ans[i] = preMax[i] > sufMin ? ans[i + 1] : preMax[i]\n            sufMin = Swift.min(sufMin, nums[i])\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_value([]), do: []\n\n  def max_value(nums) do\n    pre = Enum.scan(nums, &max/2)\n\n    {ans_rev, _suf} =\n      Enum.zip(Enum.reverse(pre), Enum.reverse(nums))\n      |> Enum.reduce({[], :none}, fn {p, x}, {acc, suf} ->\n        a =\n          case suf do\n            :none -> p\n            s -> if p > s, do: hd(acc), else: p\n          end\n\n        suf2 =\n          case suf do\n            :none -> x\n            s -> min(s, x)\n          end\n\n        {[a | acc], suf2}\n      end)\n\n    Enum.reverse(ans_rev)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_value/1]).\n\nmax_value([]) ->\n    [];\nmax_value([H | T] = Nums) ->\n    Pre = scan_max(H, T),\n    {AnsRev, _} =\n        lists:foldl(\n            fun({P, X}, {Acc, Suf}) ->\n                A =\n                    case Suf of\n                        none -> P;\n                        S when P > S -> hd(Acc);\n                        _ -> P\n                    end,\n                Suf2 =\n                    case Suf of\n                        none -> X;\n                        S2 -> min(S2, X)\n                    end,\n                {[A | Acc], Suf2}\n            end,\n            {[], none},\n            lists:zip(lists:reverse(Pre), lists:reverse(Nums))\n        ),\n    lists:reverse(AnsRev).\n\nscan_max(Acc, []) ->\n    [Acc];\nscan_max(Acc, [X | Rest]) ->\n    [Acc | scan_max(max(Acc, X), Rest)].\n"
   }
  },
  "tags": [

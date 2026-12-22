@@ -1657,6 +1657,12 @@
   },
   "ruby": {
    "solution": "def unique_paths(m, n)\n  f = Array.new(m) { Array.new(n, 0) }\n  f[0][0] = 1\n  (0...m).each do |i|\n    (0...n).each do |j|\n      f[i][j] += f[i - 1][j] if i > 0\n      f[i][j] += f[i][j - 1] if j > 0\n    end\n  end\n  f[m - 1][n - 1]\nend"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def unique_paths(m, n) do\n    rows(m, List.duplicate(1, n)) |> List.last()\n  end\n\n  defp rows(1, row), do: row\n  defp rows(m, row), do: rows(m - 1, step(row))\n\n  defp step([h | t]) do\n    {rev, _} =\n      Enum.reduce(t, {[h], h}, fn x, {acc, left} ->\n        v = left + x\n        {[v | acc], v}\n      end)\n\n    Enum.reverse(rev)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([unique_paths/2]).\n\nunique_paths(M, N) ->\n    lists:last(rows(M, lists:duplicate(N, 1))).\n\nrows(1, Row) ->\n    Row;\nrows(M, Row) ->\n    rows(M - 1, step(Row)).\n\nstep([H | T]) ->\n    {Rev, _} =\n        lists:foldl(\n            fun(X, {Acc, Left}) ->\n                V = Left + X,\n                {[V | Acc], V}\n            end,\n            {[H], H},\n            T\n        ),\n    lists:reverse(Rev).\n"
   }
  },
  "tags": [

@@ -331,6 +331,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findTargetSumWays(nums: List<Int>, target: Int): Int {\n        if (target < -1000 || target > 1000) {\n            return 0\n        }\n\n        val n = nums.size\n        val dp = Array(n) { IntArray(2001) }\n\n        dp[0][nums[0] + 1000] += 1\n        dp[0][-nums[0] + 1000] += 1\n\n        for (i in 1 until n) {\n            for (j in -1000..1000) {\n                if (dp[i - 1][j + 1000] > 0) {\n                    dp[i][j + nums[i] + 1000] += dp[i - 1][j + 1000]\n                    dp[i][j - nums[i] + 1000] += dp[i - 1][j + 1000]\n                }\n            }\n        }\n        return dp[n - 1][target + 1000]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_target_sum_ways(nums, target) do\n    total = Enum.sum(nums)\n\n    if target > total or target < -total do\n      0\n    else\n      s = total + target\n\n      if rem(s, 2) == 0 do\n        count_subsets(nums, div(s, 2))\n      else\n        0\n      end\n    end\n  end\n\n  defp count_subsets(nums, s) do\n    dp = :array.new(s + 1, default: 0) |> :array.set(0, 1)\n\n    dp =\n      Enum.reduce(nums, dp, fn x, dp ->\n        if x > s do\n          dp\n        else\n          Enum.reduce(s..x, dp, fn j, dp ->\n            :array.set(j, :array.get(j, dp) + :array.get(j - x, dp), dp)\n          end)\n        end\n      end)\n\n    :array.get(s, dp)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_target_sum_ways/2]).\n\nfind_target_sum_ways(Nums, Target) ->\n    Total = lists:sum(Nums),\n    case Target > Total orelse Target < -Total of\n        true ->\n            0;\n        false ->\n            S = Total + Target,\n            case S rem 2 of\n                0 -> count_subsets(Nums, S div 2);\n                _ -> 0\n            end\n    end.\n\ncount_subsets(Nums, S) ->\n    Dp0 = array:set(0, 1, array:new(S + 1, {default, 0})),\n    Dp = lists:foldl(\n        fun(X, D) ->\n            case X > S of\n                true ->\n                    D;\n                false ->\n                    lists:foldl(\n                        fun(J, D2) ->\n                            array:set(J, array:get(J, D2) + array:get(J - X, D2), D2)\n                        end,\n                        D,\n                        lists:seq(S, X, -1))\n            end\n        end,\n        Dp0,\n        Nums),\n    array:get(S, Dp).\n"
   }
  },
  "tags": [

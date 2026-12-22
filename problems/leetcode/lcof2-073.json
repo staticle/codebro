@@ -1553,6 +1553,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minEatingSpeed(piles: List<Int>, h: Int): Int {\n        var mx = 0\n        for (pile in piles) {\n            if (pile > mx) mx = pile\n        }\n        var left = 1\n        var right = mx\n        while (left < right) {\n            val mid = (left + right) / 2\n            var s = 0\n            for (pile in piles) {\n                s += (pile + mid - 1) / mid\n            }\n            if (s <= h) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_eating_speed(piles, h) do\n    bin(piles, h, 1, Enum.max(piles))\n  end\n\n  defp bin(_piles, _h, left, right) when left >= right, do: left\n\n  defp bin(piles, h, left, right) do\n    mid = div(left + right, 2)\n    total = Enum.reduce(piles, 0, fn pile, acc -> acc + div(pile + mid - 1, mid) end)\n\n    if total <= h do\n      bin(piles, h, left, mid)\n    else\n      bin(piles, h, mid + 1, right)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_eating_speed/2]).\n\nmin_eating_speed(Piles, H) ->\n    bin(Piles, H, 1, lists:max(Piles)).\n\nbin(_Piles, _H, Left, Right) when Left >= Right ->\n    Left;\nbin(Piles, H, Left, Right) ->\n    Mid = (Left + Right) div 2,\n    Total = lists:foldl(fun(Pile, Acc) -> Acc + (Pile + Mid - 1) div Mid end, 0, Piles),\n    case Total =< H of\n        true -> bin(Piles, H, Left, Mid);\n        false -> bin(Piles, H, Mid + 1, Right)\n    end.\n"
   }
  },
  "tags": [

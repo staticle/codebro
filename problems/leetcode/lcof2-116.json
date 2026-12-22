@@ -328,6 +328,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var isConnected: List<List<Int>>\n    private lateinit var vis: BooleanArray\n    private var n: Int = 0\n\n    fun findCircleNum(isConnected: List<List<Int>>): Int {\n        n = isConnected.size\n        vis = BooleanArray(n)\n        this.isConnected = isConnected\n        var ans = 0\n        for (i in 0 until n) {\n            if (!vis[i]) {\n                dfs(i)\n                ans++\n            }\n        }\n        return ans\n    }\n\n    private fun dfs(i: Int) {\n        vis[i] = true\n        for (j in 0 until n) {\n            if (!vis[j] && isConnected[i][j] == 1) {\n                dfs(j)\n            }\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_circle_num(is_connected) do\n    mt = is_connected |> Enum.map(&List.to_tuple/1) |> List.to_tuple()\n    n = tuple_size(mt)\n    count(0, n, mt, MapSet.new(), 0)\n  end\n\n  defp count(i, n, _mt, _vis, ans) when i == n, do: ans\n\n  defp count(i, n, mt, vis, ans) do\n    if MapSet.member?(vis, i) do\n      count(i + 1, n, mt, vis, ans)\n    else\n      count(i + 1, n, mt, dfs(i, mt, n, MapSet.put(vis, i)), ans + 1)\n    end\n  end\n\n  defp dfs(i, mt, n, vis) do\n    Enum.reduce(0..(n - 1), vis, fn j, vis ->\n      if not MapSet.member?(vis, j) and elem(elem(mt, i), j) == 1 do\n        dfs(j, mt, n, MapSet.put(vis, j))\n      else\n        vis\n      end\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_circle_num/1]).\n\nfind_circle_num(IsConnected) ->\n    MT = list_to_tuple([list_to_tuple(Row) || Row <- IsConnected]),\n    N = tuple_size(MT),\n    count(0, N, MT, #{}, 0).\n\ncount(I, N, _MT, _Vis, Ans) when I =:= N ->\n    Ans;\ncount(I, N, MT, Vis, Ans) ->\n    case maps:is_key(I, Vis) of\n        true -> count(I + 1, N, MT, Vis, Ans);\n        false -> count(I + 1, N, MT, dfs(I, MT, N, maps:put(I, true, Vis)), Ans + 1)\n    end.\n\ndfs(I, MT, N, Vis) ->\n    lists:foldl(\n        fun(J, V) ->\n            case not maps:is_key(J, V) andalso element(J + 1, element(I + 1, MT)) =:= 1 of\n                true -> dfs(J, MT, N, maps:put(J, true, V));\n                false -> V\n            end\n        end,\n        Vis,\n        lists:seq(0, N - 1)\n    ).\n"
   }
  },
  "tags": [

@@ -1423,6 +1423,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minEatingSpeed(piles: [Int], h: Int) -> Int {\n        var l = 1, r = 1_000_000_000\n        while l < r {\n            let mid = l + (r - l) / 2\n            var s = 0\n            for x in piles {\n                s += (x + mid - 1) / mid\n            }\n            if s <= h {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_eating_speed(piles, h) do\n    search(piles, h, 1, Enum.max(piles))\n  end\n\n  defp search(_piles, _h, lo, hi) when lo >= hi, do: lo\n\n  defp search(piles, h, lo, hi) do\n    mid = div(lo + hi, 2)\n\n    if hours(piles, mid) <= h do\n      search(piles, h, lo, mid)\n    else\n      search(piles, h, mid + 1, hi)\n    end\n  end\n\n  defp hours(piles, k), do: Enum.reduce(piles, 0, fn p, acc -> acc + div(p + k - 1, k) end)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_eating_speed/2]).\n\nmin_eating_speed(Piles, H) ->\n    search(Piles, H, 1, lists:max(Piles)).\n\nsearch(_Piles, _H, Lo, Hi) when Lo >= Hi ->\n    Lo;\nsearch(Piles, H, Lo, Hi) ->\n    Mid = (Lo + Hi) div 2,\n    case hours(Piles, Mid) =< H of\n        true -> search(Piles, H, Lo, Mid);\n        false -> search(Piles, H, Mid + 1, Hi)\n    end.\n\nhours(Piles, K) ->\n    lists:foldl(fun(P, Acc) -> Acc + (P + K - 1) div K end, 0, Piles).\n"
   }
  },
  "tags": [

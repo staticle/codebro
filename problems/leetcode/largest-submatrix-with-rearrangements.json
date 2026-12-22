@@ -1479,6 +1479,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func largestSubmatrix(matrix: [[Int]]) -> Int {\n        var mat = matrix\n        let m = mat.count\n        guard m > 0 else { return 0 }\n        let n = mat[0].count\n        for i in 1..<m {\n            for j in 0..<n {\n                if mat[i][j] == 1 {\n                    mat[i][j] = mat[i - 1][j] + 1\n                }\n            }\n        }\n        var ans = 0\n        for row in mat {\n            let sorted = row.sorted(by: >)\n            for (j, v) in sorted.enumerated() {\n                if v == 0 { break }\n                ans = max(ans, (j + 1) * v)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_submatrix([first | rest]) do\n    {_prev, best} =\n      Enum.reduce(rest, {first, row_best(first)}, fn row, {prev, best} ->\n        cur =\n          Enum.zip(row, prev)\n          |> Enum.map(fn {x, p} -> if x == 1, do: p + 1, else: 0 end)\n\n        {cur, max(best, row_best(cur))}\n      end)\n\n    best\n  end\n\n  defp row_best(row) do\n    row\n    |> Enum.sort(:desc)\n    |> Enum.with_index(1)\n    |> Enum.reduce(0, fn {h, j}, best -> max(best, h * j) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_submatrix/1]).\n\nlargest_submatrix([First | Rest]) ->\n    {_Prev, Best} =\n        lists:foldl(\n            fun(Row, {Prev, B}) ->\n                Cur = lists:zipwith(fun(X, P) -> if X =:= 1 -> P + 1; true -> 0 end end, Row, Prev),\n                {Cur, max(B, row_best(Cur))}\n            end,\n            {First, row_best(First)},\n            Rest\n        ),\n    Best.\n\nrow_best(Row) ->\n    row_best(lists:reverse(lists:sort(Row)), 1, 0).\n\nrow_best([], _J, Best) ->\n    Best;\nrow_best([H | T], J, Best) ->\n    row_best(T, J + 1, max(Best, H * J)).\n"
   }
  },
  "tags": [

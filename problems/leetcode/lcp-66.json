@@ -1463,6 +1463,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minNumBooths(demand: List<String>): Int {\n        val cnt = IntArray(26)\n        var ans = 0\n        for (s in demand) {\n            for (c in s) {\n                val j = c - 'a'\n                if (cnt[j] > 0) {\n                    cnt[j]--\n                } else {\n                    ans++\n                }\n            }\n            for (c in s) {\n                cnt[c - 'a']++\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_num_booths(demand) do\n    demand\n    |> Enum.reduce(%{}, fn s, best ->\n      s\n      |> String.to_charlist()\n      |> Enum.frequencies()\n      |> Enum.reduce(best, fn {c, n}, acc -> Map.update(acc, c, n, &max(&1, n)) end)\n    end)\n    |> Enum.reduce(0, fn {_c, n}, acc -> acc + n end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_num_booths/1]).\n\nmin_num_booths(Demand) ->\n    Best = lists:foldl(fun(S, Acc) -> merge_counts(Acc, counts(S, #{})) end, #{}, Demand),\n    maps:fold(fun(_C, N, Sum) -> Sum + N end, 0, Best).\n\ncounts([], M) ->\n    M;\ncounts([C | Rest], M) ->\n    counts(Rest, M#{C => maps:get(C, M, 0) + 1}).\n\nmerge_counts(Acc, Freq) ->\n    maps:fold(\n        fun(C, N, A) ->\n            case maps:get(C, A, 0) of\n                M when M >= N -> A;\n                _ -> A#{C => N}\n            end\n        end,\n        Acc,\n        Freq\n    ).\n"
   }
  },
  "tags": [

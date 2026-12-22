@@ -1483,6 +1483,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func islandPerimeter(grid: [[Int]]) -> Int {\n        let m = grid.count\n        let n = grid[0].count\n        var ans = 0\n        for i in 0..<m {\n            for j in 0..<n {\n                if grid[i][j] == 1 {\n                    ans += 4\n                    if i < m - 1 && grid[i + 1][j] == 1 {\n                        ans -= 2\n                    }\n                    if j < n - 1 && grid[i][j + 1] == 1 {\n                        ans -= 2\n                    }\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def island_perimeter(grid) do\n    rows = List.to_tuple(Enum.map(grid, &List.to_tuple/1))\n    m = tuple_size(rows)\n    n = tuple_size(elem(rows, 0))\n\n    Enum.reduce(0..(m - 1), 0, fn i, acc ->\n      Enum.reduce(0..(n - 1), acc, fn j, acc2 ->\n        if elem(elem(rows, i), j) == 1 do\n          up = if i > 0 and elem(elem(rows, i - 1), j) == 1, do: 2, else: 0\n          left = if j > 0 and elem(elem(rows, i), j - 1) == 1, do: 2, else: 0\n          acc2 + 4 - up - left\n        else\n          acc2\n        end\n      end)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([island_perimeter/1]).\n\nisland_perimeter(Grid) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    M = tuple_size(Rows),\n    N = tuple_size(element(1, Rows)),\n    lists:foldl(\n        fun(I, Acc) ->\n            lists:foldl(\n                fun(J, Acc2) ->\n                    case element(J + 1, element(I + 1, Rows)) of\n                        1 ->\n                            Up =\n                                case I > 0 andalso element(J + 1, element(I, Rows)) =:= 1 of\n                                    true -> 2;\n                                    false -> 0\n                                end,\n                            Left =\n                                case J > 0 andalso element(J, element(I + 1, Rows)) =:= 1 of\n                                    true -> 2;\n                                    false -> 0\n                                end,\n                            Acc2 + 4 - Up - Left;\n                        _ ->\n                            Acc2\n                    end\n                end,\n                Acc,\n                lists:seq(0, N - 1)\n            )\n        end,\n        0,\n        lists:seq(0, M - 1)\n    ).\n"
   }
  },
  "tags": [

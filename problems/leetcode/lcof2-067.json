@@ -1475,6 +1475,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findMaximumXOR(nums: List<Int>): Int {\n        var max = 0\n        var mask = 0\n        for (i in 30 downTo 0) {\n            val current = 1 shl i\n            mask = mask xor current\n            val set = HashSet<Int>()\n            for (num in nums) {\n                set.add(num and mask)\n            }\n            val flag = max or current\n            for (prefix in set) {\n                if (set.contains(prefix xor flag)) {\n                    max = flag\n                    break\n                }\n            }\n        }\n        return max\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def find_maximum_xor(nums) do\n    {max, _mask} =\n      Enum.reduce(30..0, {0, 0}, fn i, {max, mask} ->\n        mask = mask ||| (1 <<< i)\n        prefixes = MapSet.new(Enum.map(nums, &(&1 &&& mask)))\n        flag = max ||| (1 <<< i)\n\n        max =\n          if Enum.any?(prefixes, fn prefix -> MapSet.member?(prefixes, prefix ^^^ flag) end) do\n            flag\n          else\n            max\n          end\n\n        {max, mask}\n      end)\n\n    max\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_maximum_xor/1]).\n\nfind_maximum_xor(Nums) ->\n    find(Nums, 30, 0, 0).\n\nfind(_Nums, I, Max, _Mask) when I < 0 ->\n    Max;\nfind(Nums, I, Max, Mask) ->\n    Mask1 = Mask bor (1 bsl I),\n    Prefixes = maps:from_keys([N band Mask1 || N <- Nums], true),\n    Flag = Max bor (1 bsl I),\n    Max1 =\n        case lists:any(fun(P) -> maps:is_key(P bxor Flag, Prefixes) end, maps:keys(Prefixes)) of\n            true -> Flag;\n            false -> Max\n        end,\n    find(Nums, I - 1, Max1, Mask1).\n"
   }
  },
  "tags": [

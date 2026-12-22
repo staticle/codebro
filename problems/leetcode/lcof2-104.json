@@ -957,6 +957,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func combinationSum4(_ nums: [Int], _ target: Int) -> Int {\n        var dp = [Int](repeating: 0, count: target + 1)\n        dp[0] = 1\n        \n        for i in 1...target {\n            for num in nums {\n                if i >= num, dp[i] <= Int.max - dp[i - num] {\n                    dp[i] += dp[i - num]\n                }\n            }\n        }\n\n        return dp[target]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum4(_nums, 0), do: 1\n\n  def combination_sum4(nums, target) do\n    dp = :array.new(target + 1, default: 0) |> :array.set(0, 1)\n\n    dp =\n      Enum.reduce(1..target, dp, fn i, dp ->\n        cnt =\n          Enum.reduce(nums, 0, fn x, acc ->\n            if x <= i, do: acc + :array.get(i - x, dp), else: acc\n          end)\n\n        :array.set(i, cnt, dp)\n      end)\n\n    :array.get(target, dp)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum4/2]).\n\ncombination_sum4(_Nums, 0) ->\n    1;\ncombination_sum4(Nums, Target) ->\n    Dp0 = array:set(0, 1, array:new(Target + 1, {default, 0})),\n    Dp = lists:foldl(\n        fun(I, DpIn) ->\n            Cnt = lists:foldl(\n                fun(X, Acc) ->\n                    case X =< I of\n                        true -> Acc + array:get(I - X, DpIn);\n                        false -> Acc\n                    end\n                end,\n                0,\n                Nums),\n            array:set(I, Cnt, DpIn)\n        end,\n        Dp0,\n        lists:seq(1, Target)),\n    array:get(Target, Dp).\n"
   }
  },
  "tags": [

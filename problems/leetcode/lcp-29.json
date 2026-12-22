@@ -1848,6 +1848,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func orchestraLayout(num: Int, xPos: Int, yPos: Int) -> Int {\n        let n = num\n        let x = xPos\n        let y = yPos\n\n        let layer = Swift.min(Swift.min(x, y), Swift.min(n - 1 - x, n - 1 - y))\n        let side = n - 2 * layer\n        let start = ((4 * (layer % 9)) % 9 * ((n - layer) % 9)) % 9 + 1\n\n        let offset: Int\n        if x == layer {\n            offset = y - layer\n        } else if y == n - layer - 1 {\n            offset = side - 1 + x - layer\n        } else if x == n - layer - 1 {\n            offset = 2 * side - 2 + n - layer - 1 - y\n        } else {\n            offset = 3 * side - 3 + n - layer - 1 - x\n        }\n\n        return (start - 1 + offset) % 9 + 1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def orchestra_layout(num, x_pos, y_pos) do\n    layer = Enum.min([x_pos, y_pos, num - 1 - x_pos, num - 1 - y_pos])\n    side = num - 2 * layer\n    start = mod9(4 * (num - 1) * layer - 4 * layer * (layer - 1)) + 1\n\n    offset =\n      cond do\n        x_pos == layer -> y_pos - layer\n        y_pos == num - layer - 1 -> side - 1 + x_pos - layer\n        x_pos == num - layer - 1 -> 2 * side - 2 + num - layer - 1 - y_pos\n        true -> 3 * side - 3 + num - layer - 1 - x_pos\n      end\n\n    mod9(start - 1 + offset) + 1\n  end\n\n  defp mod9(a), do: rem(rem(a, 9) + 9, 9)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([orchestra_layout/3]).\n\norchestra_layout(Num, XPos, YPos) ->\n    Layer = lists:min([XPos, YPos, Num - 1 - XPos, Num - 1 - YPos]),\n    Side = Num - 2 * Layer,\n    Start = mod9(4 * (Num - 1) * Layer - 4 * Layer * (Layer - 1)) + 1,\n    Offset =\n        if\n            XPos =:= Layer -> YPos - Layer;\n            YPos =:= Num - Layer - 1 -> Side - 1 + XPos - Layer;\n            XPos =:= Num - Layer - 1 -> 2 * Side - 2 + Num - Layer - 1 - YPos;\n            true -> 3 * Side - 3 + Num - Layer - 1 - XPos\n        end,\n    mod9(Start - 1 + Offset) + 1.\n\nmod9(A) ->\n    ((A rem 9) + 9) rem 9.\n"
   }
  },
  "tags": [

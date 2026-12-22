@@ -1469,6 +1469,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func entityParser(text: String) -> String {\n        let d: [String: String] = [\n            \"&quot;\": \"\\\"\",\n            \"&apos;\": \"'\",\n            \"&amp;\": \"&\",\n            \"&gt;\": \">\",\n            \"&lt;\": \"<\",\n            \"&frasl;\": \"/\",\n        ]\n        let chars = Array(text)\n        let n = chars.count\n        var i = 0\n        var ans: [String] = []\n        while i < n {\n            var found = false\n            for l in 1..<8 {\n                let j = i + l\n                if j <= n {\n                    let t = String(chars[i..<j])\n                    if let val = d[t] {\n                        ans.append(val)\n                        i = j\n                        found = true\n                        break\n                    }\n                }\n            }\n            if !found {\n                ans.append(String(chars[i]))\n                i += 1\n            }\n        }\n        return ans.joined()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def entity_parser(text) do\n    text\n    |> String.replace(\"&quot;\", \"\\\"\")\n    |> String.replace(\"&apos;\", \"'\")\n    |> String.replace(\"&gt;\", \">\")\n    |> String.replace(\"&lt;\", \"<\")\n    |> String.replace(\"&frasl;\", \"/\")\n    |> String.replace(\"&amp;\", \"&\")\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([entity_parser/1]).\n\nentity_parser(Text) ->\n    lists:reverse(parse(Text, [])).\n\nparse([], Acc) ->\n    Acc;\nparse([$& | Rest], Acc) ->\n    case entity(Rest) of\n        {Char, Rest1} -> parse(Rest1, [Char | Acc]);\n        none -> parse(Rest, [$& | Acc])\n    end;\nparse([Char | Rest], Acc) ->\n    parse(Rest, [Char | Acc]).\n\nentity([$q, $u, $o, $t, $; | Rest]) -> {$\", Rest};\nentity([$a, $p, $o, $s, $; | Rest]) -> {$', Rest};\nentity([$a, $m, $p, $; | Rest]) -> {$&, Rest};\nentity([$g, $t, $; | Rest]) -> {$>, Rest};\nentity([$l, $t, $; | Rest]) -> {$<, Rest};\nentity([$f, $r, $a, $s, $l, $; | Rest]) -> {$/, Rest};\nentity(_) -> none.\n"
   }
  },
  "tags": [

@@ -483,6 +483,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func largestTriangleArea(points: [[Int]]) -> Double {\n        var ans = 0.0\n        for p1 in points {\n            let x1 = p1[0], y1 = p1[1]\n            for p2 in points {\n                let x2 = p2[0], y2 = p2[1]\n                for p3 in points {\n                    let x3 = p3[0], y3 = p3[1]\n                    let u1 = x2 - x1, v1 = y2 - y1\n                    let u2 = x3 - x1, v2 = y3 - y1\n                    let t = Double(abs(u1 * v2 - u2 * v1)) / 2.0\n                    ans = max(ans, t)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def largest_triangle_area(points) do\n    pts = Enum.map(points, fn [x, y] -> {x, y} end)\n\n    if length(pts) < 3 do\n      0.0\n    else\n      t = List.to_tuple(pts)\n      n = tuple_size(t)\n\n      Enum.reduce(0..(n - 1), 0.0, fn i, b1 ->\n        {x1, y1} = elem(t, i)\n\n        Enum.reduce(0..(n - 1), b1, fn j, b2 ->\n          {x2, y2} = elem(t, j)\n\n          Enum.reduce(0..(n - 1), b2, fn k, b3 ->\n            {x3, y3} = elem(t, k)\n            max(b3, abs((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)) / 2)\n          end)\n        end)\n      end)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([largest_triangle_area/1]).\n\nlargest_triangle_area(Points) when length(Points) < 3 ->\n    0.0;\nlargest_triangle_area(Points) ->\n    T = list_to_tuple(Points),\n    N = tuple_size(T),\n    Indexes = lists:seq(0, N - 1),\n    lists:foldl(\n        fun(I, B1) ->\n            [X1, Y1] = element(I + 1, T),\n            lists:foldl(\n                fun(J, B2) ->\n                    [X2, Y2] = element(J + 1, T),\n                    lists:foldl(\n                        fun(K, B3) ->\n                            [X3, Y3] = element(K + 1, T),\n                            max(B3, abs((X2 - X1) * (Y3 - Y1) - (X3 - X1) * (Y2 - Y1)) / 2)\n                        end,\n                        B2,\n                        Indexes\n                    )\n                end,\n                B1,\n                Indexes\n            )\n        end,\n        0.0,\n        Indexes\n    ).\n"
   }
  },
  "tags": [

@@ -1676,6 +1676,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\r\n    public int LongestCommonSubsequence(string text1, string text2) {\r\n        int m = text1.Length, n = text2.Length;\r\n        int[,] f = new int[m + 1, n + 1];\r\n        for (int i = 1; i <= m; ++i) {\r\n            for (int j = 1; j <= n; ++j) {\r\n                if (text1[i - 1] == text2[j - 1]) {\r\n                    f[i, j] = f[i - 1, j - 1] + 1;\r\n                } else {\r\n                    f[i, j] = Math.Max(f[i - 1, j], f[i, j - 1]);\r\n                }\r\n            }\r\n        }\r\n        return f[m, n];\r\n    }\r\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_common_subsequence(text1, text2) do\n    a = text1 |> String.to_charlist() |> List.to_tuple()\n    b = text2 |> String.to_charlist() |> List.to_tuple()\n    n = tuple_size(b)\n    prev = rows(1, tuple_size(a), a, b, n, :erlang.make_tuple(n + 1, 0))\n    elem(prev, n)\n  end\n\n  defp rows(i, m, _a, _b, _n, prev) when i > m, do: prev\n\n  defp rows(i, m, a, b, n, prev) do\n    row = build(1, n, elem(a, i - 1), b, prev, [0], 0)\n    rows(i + 1, m, a, b, n, List.to_tuple(Enum.reverse(row)))\n  end\n\n  defp build(j, n, _c, _b, _prev, acc, _left) when j > n, do: acc\n\n  defp build(j, n, c, b, prev, acc, left) do\n    val =\n      if elem(b, j - 1) == c do\n        elem(prev, j - 1) + 1\n      else\n        max(elem(prev, j), left)\n      end\n\n    build(j + 1, n, c, b, prev, [val | acc], val)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_common_subsequence/2]).\n\nlongest_common_subsequence(A, B) ->\n    TA = list_to_tuple(A),\n    TB = list_to_tuple(B),\n    N = tuple_size(TB),\n    Prev = lcs_rows(1, tuple_size(TA), TA, TB, N, erlang:make_tuple(N + 1, 0)),\n    element(N + 1, Prev).\n\nlcs_rows(I, M, _TA, _TB, _N, Prev) when I > M ->\n    Prev;\nlcs_rows(I, M, TA, TB, N, Prev) ->\n    Row = lcs_row(1, N, element(I, TA), TB, Prev, [0], 0),\n    lcs_rows(I + 1, M, TA, TB, N, list_to_tuple(lists:reverse(Row))).\n\nlcs_row(J, N, _C, _TB, _Prev, Acc, _Left) when J > N ->\n    Acc;\nlcs_row(J, N, C, TB, Prev, Acc, Left) ->\n    Val =\n        case element(J, TB) =:= C of\n            true -> element(J, Prev) + 1;\n            false -> max(element(J + 1, Prev), Left)\n        end,\n    lcs_row(J + 1, N, C, TB, Prev, [Val | Acc], Val).\n"
   }
  },
  "tags": [

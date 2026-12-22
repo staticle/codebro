@@ -1643,6 +1643,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun giveGem(gem: List<Int>, operations: List<List<Int>>): Int {\n        val g = gem.toMutableList()\n        for (op in operations) {\n            val x = op[0]\n            val y = op[1]\n            val v = g[x] / 2\n            g[y] += v\n            g[x] -= v\n        }\n        var mx = Int.MIN_VALUE\n        var mi = Int.MAX_VALUE\n        for (x in g) {\n            if (x > mx) mx = x\n            if (x < mi) mi = x\n        }\n        return mx - mi\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def give_gem(gem, operations) do\n    gems = gem |> Enum.with_index() |> Map.new(fn {v, i} -> {i, v} end)\n\n    gems =\n      Enum.reduce(operations, gems, fn [x, y], acc ->\n        v = div(Map.fetch!(acc, x), 2)\n\n        acc\n        |> Map.update!(x, &(&1 - v))\n        |> Map.update!(y, &(&1 + v))\n      end)\n\n    values = Map.values(gems)\n    Enum.max(values) - Enum.min(values)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([give_gem/2]).\n\ngive_gem(Gem, Operations) ->\n    M0 = maps:from_list(lists:zip(lists:seq(0, length(Gem) - 1), Gem)),\n    M =\n        lists:foldl(\n            fun([X, Y], Acc) ->\n                V = maps:get(X, Acc) div 2,\n                Acc1 = maps:update_with(X, fun(G) -> G - V end, Acc),\n                maps:update_with(Y, fun(G) -> G + V end, Acc1)\n            end,\n            M0,\n            Operations\n        ),\n    Values = maps:values(M),\n    lists:max(Values) - lists:min(Values).\n"
   }
  },
  "tags": [

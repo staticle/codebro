@@ -182,6 +182,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun evolutionaryRecord(parents: List<Int>): String {\n        val n = parents.size\n        val g = Array(n) { mutableListOf<Int>() }\n        for (i in 1 until n) {\n            g[parents[i]].add(i)\n        }\n        return dfs(0, g).substring(1).trimEnd('1')\n    }\n\n    private fun dfs(i: Int, g: Array<MutableList<Int>>): String {\n        val t = g[i].map { dfs(it, g) }.sorted()\n        return \"0\" + t.joinToString(\"\") + \"1\"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def evolutionary_record(parents) do\n    children =\n      parents\n      |> Enum.with_index()\n      |> Enum.reduce(%{}, fn\n        {_parent, 0}, acc -> acc\n        {parent, i}, acc -> Map.update(acc, parent, [i], &[i | &1])\n      end)\n\n    encoded = dfs(0, children)\n    encoded |> binary_part(1, byte_size(encoded) - 1) |> String.trim_trailing(\"1\")\n  end\n\n  defp dfs(i, children) do\n    parts =\n      children\n      |> Map.get(i, [])\n      |> Enum.map(&dfs(&1, children))\n      |> Enum.sort()\n\n    \"0\" <> Enum.join(parts) <> \"1\"\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([evolutionary_record/1]).\n\nevolutionary_record(Parents) ->\n    Children = build_children(Parents),\n    Encoded = dfs(0, Children),\n    trim_ones(tl(Encoded)).\n\nbuild_children(Parents) ->\n    Pairs = lists:zip(lists:seq(1, length(Parents) - 1), tl(Parents)),\n    lists:foldl(\n        fun({I, P}, Acc) ->\n            maps:update_with(P, fun(L) -> [I | L] end, [I], Acc)\n        end,\n        #{},\n        Pairs\n    ).\n\ndfs(I, Children) ->\n    Encodings = lists:sort([dfs(C, Children) || C <- maps:get(I, Children, [])]),\n    [$0] ++ lists:append(Encodings) ++ [$1].\n\ntrim_ones(List) ->\n    case drop_ones(lists:reverse(List)) of\n        [] -> <<>>;\n        Trimmed -> lists:reverse(Trimmed)\n    end.\n\ndrop_ones([$1 | Rest]) ->\n    drop_ones(Rest);\ndrop_ones(List) ->\n    List.\n"
   }
  },
  "tags": [],

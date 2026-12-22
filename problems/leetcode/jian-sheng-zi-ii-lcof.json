@@ -71,6 +71,12 @@
   },
   "c": {
    "solution": "static long long modPow3(long long exp, long long mod) {\n    long long res = 1;\n    long long base = 3 % mod;\n    while (exp > 0) {\n        if (exp & 1LL) {\n            res = (res * base) % mod;\n        }\n        base = (base * base) % mod;\n        exp >>= 1;\n    }\n    return res;\n}\n\nint cuttingRope(int n) {\n    const long long mod = 1000000007LL;\n    if (n < 4) {\n        return n - 1;\n    }\n    int quot = n / 3;\n    int rem = n % 3;\n    if (rem == 0) {\n        return (int)modPow3(quot, mod);\n    }\n    if (rem == 1) {\n        return (int)((4LL * modPow3(quot - 1, mod)) % mod);\n    }\n    return (int)((2LL * modPow3(quot, mod)) % mod);\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def cutting_rope(n) when n < 4, do: n - 1\n\n  def cutting_rope(n) do\n    mod = 1_000_000_007\n\n    case rem(n, 3) do\n      0 -> pow_mod(3, div(n, 3), mod)\n      1 -> rem(pow_mod(3, div(n, 3) - 1, mod) * 4, mod)\n      _ -> rem(pow_mod(3, div(n, 3), mod) * 2, mod)\n    end\n  end\n\n  defp pow_mod(base, exp, mod), do: pow_mod(base, exp, mod, 1)\n\n  defp pow_mod(_base, 0, _mod, acc), do: acc\n\n  defp pow_mod(base, exp, mod, acc) do\n    acc = if rem(exp, 2) == 1, do: rem(acc * base, mod), else: acc\n    pow_mod(rem(base * base, mod), div(exp, 2), mod, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([cutting_rope/1]).\n\ncutting_rope(N) when N < 4 ->\n    N - 1;\ncutting_rope(N) ->\n    Mod = 1000000007,\n    Q = N div 3,\n    case N rem 3 of\n        0 -> pow_mod(3, Q, Mod);\n        1 -> (pow_mod(3, Q - 1, Mod) * 4) rem Mod;\n        _ -> (pow_mod(3, Q, Mod) * 2) rem Mod\n    end.\n\npow_mod(Base, Exp, Mod) ->\n    pow_mod(Base, Exp, Mod, 1).\n\npow_mod(_Base, 0, _Mod, Acc) ->\n    Acc;\npow_mod(Base, Exp, Mod, Acc) ->\n    Acc1 = case Exp rem 2 of\n               1 -> (Acc * Base) rem Mod;\n               0 -> Acc\n           end,\n    pow_mod((Base * Base) rem Mod, Exp div 2, Mod, Acc1).\n"
   }
  },
  "tags": [

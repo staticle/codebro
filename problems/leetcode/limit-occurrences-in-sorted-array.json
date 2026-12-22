@@ -1672,6 +1672,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func limitOccurrences(nums: [Int], k: Int) -> [Int] {\n        var nums = nums\n        let n = nums.count\n        var cnt = 1\n        var l = 1\n\n        for r in 1..<n {\n            if nums[r] != nums[r - 1] {\n                cnt = 1\n            } else {\n                cnt += 1\n            }\n\n            if cnt <= k {\n                nums[l] = nums[r]\n                l += 1\n            }\n        }\n\n        return Array(nums[0..<l])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def limit_occurrences(nums, k) do\n    {kept, _prev, _count} =\n      Enum.reduce(nums, {[], nil, 0}, fn x, {kept, prev, count} ->\n        count = if x == prev, do: count + 1, else: 1\n        kept = if count <= k, do: [x | kept], else: kept\n        {kept, x, count}\n      end)\n\n    Enum.reverse(kept)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([limit_occurrences/2]).\n\n%% The harness decodes an Erlang list of printable integers as a string\n%% (charlists are Erlang strings); a tuple always decodes as a JSON array.\nlimit_occurrences(Nums, K) ->\n    {Rev, _Prev, _Count} =\n        lists:foldl(\n            fun(X, {Kept, Prev, Count}) ->\n                Count1 =\n                    case X =:= Prev of\n                        true -> Count + 1;\n                        false -> 1\n                    end,\n                Kept1 =\n                    case Count1 =< K of\n                        true -> [X | Kept];\n                        false -> Kept\n                    end,\n                {Kept1, X, Count1}\n            end,\n            {[], none, 0},\n            Nums\n        ),\n    list_to_tuple(lists:reverse(Rev)).\n"
   }
  },
  "tags": [

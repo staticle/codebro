@@ -1669,6 +1669,12 @@
   },
   "c": {
    "solution": "char* getSmallestString(char* s, int k) {\n    int n = (int)strlen(s);\n    char* res = (char*)malloc((size_t)n + 1);\n    if (!res) {\n        return NULL;\n    }\n\n    for (int i = 0; i < n; ++i) {\n        char c1 = s[i];\n        char chosen = c1;\n        for (char c2 = 'a'; c2 < c1; ++c2) {\n            int diff = c1 - c2;\n            int d = diff < (26 - diff) ? diff : (26 - diff);\n            if (d <= k) {\n                chosen = c2;\n                k -= d;\n                break;\n            }\n        }\n        res[i] = chosen;\n    }\n    res[n] = '\\0';\n    return res;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_smallest_string(s, k) do\n    {cs, _k} =\n      s\n      |> String.to_charlist()\n      |> Enum.map_reduce(k, fn c, k ->\n        t = best(c, ?a, k)\n        {t, k - dist(c, t)}\n      end)\n\n    List.to_string(cs)\n  end\n\n  defp best(c, t, k) when t < c do\n    if min(c - t, 26 - c + t) <= k, do: t, else: best(c, t + 1, k)\n  end\n\n  defp best(c, _t, _k), do: c\n\n  defp dist(c1, c2), do: min(c1 - c2, 26 - c1 + c2)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_smallest_string/2]).\n\nget_smallest_string(S, K) ->\n    {Cs, _} =\n        lists:mapfoldl(\n            fun(C, K0) ->\n                T = best(C, $a, K0),\n                {T, K0 - dist(C, T)}\n            end,\n            K,\n            S),\n    Cs.\n\nbest(C, T, K) when T < C ->\n    case min(C - T, 26 - C + T) =< K of\n        true -> T;\n        false -> best(C, T + 1, K)\n    end;\nbest(C, _T, _K) ->\n    C.\n\ndist(C1, C2) ->\n    min(C1 - C2, 26 - C1 + C2).\n"
   }
  },
  "tags": [

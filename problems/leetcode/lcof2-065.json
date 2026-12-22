@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Trie {\n    val children = arrayOfNulls<Trie>(26)\n}\n\nclass Solution {\n    fun minimumLengthEncoding(words: List<String>): Int {\n        val root = Trie()\n        for (w in words) {\n            var cur = root\n            for (i in w.length - 1 downTo 0) {\n                val idx = w[i] - 'a'\n                if (cur.children[idx] == null) {\n                    cur.children[idx] = Trie()\n                }\n                cur = cur.children[idx]!!\n            }\n        }\n        return dfs(root, 1)\n    }\n\n    private fun dfs(cur: Trie, l: Int): Int {\n        var isLeaf = true\n        var ans = 0\n        for (i in 0 until 26) {\n            if (cur.children[i] != null) {\n                isLeaf = false\n                ans += dfs(cur.children[i]!!, l + 1)\n            }\n        }\n        if (isLeaf) {\n            ans += l\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def minimum_length_encoding(words) do\n    reversed = words |> Enum.map(&String.reverse/1) |> Enum.uniq()\n    prefixes = reversed |> Enum.flat_map(&proper_prefixes/1) |> MapSet.new()\n\n    Enum.reduce(reversed, 0, fn word, total ->\n      if MapSet.member?(prefixes, word) do\n        total\n      else\n        total + byte_size(word) + 1\n      end\n    end)\n  end\n\n  defp proper_prefixes(word) when byte_size(word) <= 1, do: []\n\n  defp proper_prefixes(word) do\n    for len <- 1..(byte_size(word) - 1), do: binary_part(word, 0, len)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimum_length_encoding/1]).\n\nminimum_length_encoding(Words) ->\n    Reversed = lists:usort([lists:reverse(W) || W <- Words]),\n    Prefixes = maps:from_keys(lists:append([proper_prefixes(R) || R <- Reversed]), true),\n    lists:sum([length(R) + 1 || R <- Reversed, not maps:is_key(R, Prefixes)]).\n\nproper_prefixes(Word) ->\n    [lists:sublist(Word, Len) || Len <- lists:seq(1, length(Word) - 1)].\n"
   }
  },
  "tags": [

@@ -1477,6 +1477,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun asteroidCollision(asteroids: List<Int>): List<Int> {\n        val stk = mutableListOf<Int>()\n        for (x in asteroids) {\n            if (x > 0) {\n                stk.add(x)\n            } else {\n                while (stk.isNotEmpty() && stk.last() > 0 && stk.last() < -x) {\n                    stk.removeAt(stk.size - 1)\n                }\n                if (stk.isNotEmpty() && stk.last() == -x) {\n                    stk.removeAt(stk.size - 1)\n                } else if (stk.isEmpty() || stk.last() < 0) {\n                    stk.add(x)\n                }\n            }\n        }\n        return stk\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def asteroid_collision(asteroids) do\n    asteroids\n    |> Enum.reduce([], fn x, stk ->\n      if x > 0 do\n        [x | stk]\n      else\n        size = -x\n        stk = pop_smaller(stk, size)\n\n        case stk do\n          [h | t] when h == size -> t\n          [h | _] when h >= 0 -> stk\n          _ -> [x | stk]\n        end\n      end\n    end)\n    |> Enum.reverse()\n  end\n\n  defp pop_smaller([h | t], size) when h > 0 and h < size, do: pop_smaller(t, size)\n  defp pop_smaller(stk, _size), do: stk\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([asteroid_collision/1]).\n\nasteroid_collision(Asteroids) ->\n    lists:reverse(lists:foldl(fun step/2, [], Asteroids)).\n\nstep(X, Stk) when X > 0 ->\n    [X | Stk];\nstep(X, Stk) ->\n    Size = -X,\n    Stk1 = pop_smaller(Stk, Size),\n    case Stk1 of\n        [H | T] when H =:= Size -> T;\n        [H | _] when H >= 0 -> Stk1;\n        _ -> [X | Stk1]\n    end.\n\npop_smaller([H | T], Size) when H > 0, H < Size ->\n    pop_smaller(T, Size);\npop_smaller(Stk, _Size) ->\n    Stk.\n"
   }
  },
  "tags": [

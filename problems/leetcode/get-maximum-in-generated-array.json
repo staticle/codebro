@@ -782,6 +782,12 @@
   },
   "typescript": {
    "solution": "function getMaximumGenerated(n: number): number {\n    if (n === 0) {\n        return 0;\n    }\n    const nums: number[] = new Array(n + 1).fill(0);\n    nums[1] = 1;\n    for (let i = 2; i < n + 1; ++i) {\n        nums[i] = i % 2 === 0 ? nums[i >> 1] : nums[i >> 1] + nums[(i >> 1) + 1];\n    }\n    return Math.max(...nums);\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_maximum_generated(n) when n < 2, do: n\n\n  def get_maximum_generated(n) do\n    t = :erlang.make_tuple(n + 1, 0) |> put_elem(1, 1)\n\n    t =\n      Enum.reduce(2..n, t, fn i, t ->\n        half = div(i, 2)\n\n        v =\n          if rem(i, 2) == 0 do\n            elem(t, half)\n          else\n            elem(t, half) + elem(t, half + 1)\n          end\n\n        put_elem(t, i, v)\n      end)\n\n    t |> Tuple.to_list() |> Enum.max()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_maximum_generated/1]).\n\nget_maximum_generated(N) when N < 2 ->\n    N;\nget_maximum_generated(N) ->\n    T0 = list_to_tuple(lists:duplicate(N + 1, 0)),\n    T1 = setelement(2, T0, 1),\n    T =\n        lists:foldl(\n            fun(I, Acc) ->\n                Half = I div 2,\n                V =\n                    case I rem 2 of\n                        0 -> element(Half + 1, Acc);\n                        _ -> element(Half + 1, Acc) + element(Half + 2, Acc)\n                    end,\n                setelement(I + 1, Acc, V)\n            end,\n            T1,\n            lists:seq(2, N)\n        ),\n    lists:max(tuple_to_list(T)).\n"
   }
  },
  "tags": [

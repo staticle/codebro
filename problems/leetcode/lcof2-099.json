@@ -1469,6 +1469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minPathSum(grid: List<List<Int>>): Int {\n        val m = grid.size\n        val n = grid[0].size\n        val dp = Array(m) { IntArray(n) }\n        dp[0][0] = grid[0][0]\n        for (i in 1 until m) {\n            dp[i][0] = dp[i - 1][0] + grid[i][0]\n        }\n        for (j in 1 until n) {\n            dp[0][j] = dp[0][j - 1] + grid[0][j]\n        }\n        for (i in 1 until m) {\n            for (j in 1 until n) {\n                dp[i][j] = minOf(dp[i - 1][j], dp[i][j - 1]) + grid[i][j]\n            }\n        }\n        return dp[m - 1][n - 1]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_path_sum([first | rest]) do\n    rest\n    |> Enum.reduce(accumulate(first), fn row, prev -> step(row, prev) end)\n    |> List.last()\n  end\n\n  defp accumulate([h | t]) do\n    {rev, _} =\n      Enum.reduce(t, {[h], h}, fn x, {acc, sum} ->\n        v = sum + x\n        {[v | acc], v}\n      end)\n\n    Enum.reverse(rev)\n  end\n\n  defp step([h | t], [ph | pt]) do\n    first = ph + h\n\n    {rev, _} =\n      Enum.zip(t, pt)\n      |> Enum.reduce({[first], first}, fn {x, p}, {acc, left} ->\n        v = min(left, p) + x\n        {[v | acc], v}\n      end)\n\n    Enum.reverse(rev)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_path_sum/1]).\n\nmin_path_sum([First | Rest]) ->\n    lists:last(lists:foldl(fun(Row, Prev) -> step(Row, Prev) end, accumulate(First), Rest)).\n\naccumulate([H | T]) ->\n    {Rev, _} =\n        lists:foldl(\n            fun(X, {Acc, Sum}) ->\n                V = Sum + X,\n                {[V | Acc], V}\n            end,\n            {[H], H},\n            T\n        ),\n    lists:reverse(Rev).\n\nstep([H | T], [PH | PT]) ->\n    First = PH + H,\n    {Rev, _} =\n        lists:foldl(\n            fun({X, P}, {Acc, Left}) ->\n                V = min(Left, P) + X,\n                {[V | Acc], V}\n            end,\n            {[First], First},\n            lists:zip(T, PT)\n        ),\n    lists:reverse(Rev).\n"
   }
  },
  "tags": [

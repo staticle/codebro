@@ -1673,6 +1673,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func kConcatenationMaxSum(arr: [Int], k: Int) -> Int {\n        var s: Int64 = 0\n        var mxPre: Int64 = 0\n        var miPre: Int64 = 0\n        var mxSub: Int64 = 0\n        for x in arr {\n            s += Int64(x)\n            mxPre = Swift.max(mxPre, s)\n            miPre = Swift.min(miPre, s)\n            mxSub = Swift.max(mxSub, s - miPre)\n        }\n        var ans = mxSub\n        let mod: Int64 = 1_000_000_007\n        if k == 1 {\n            return Int(ans % mod)\n        }\n        let mxSuf = s - miPre\n        ans = Swift.max(ans, mxPre + mxSuf)\n        if s > 0 {\n            ans = Swift.max(ans, Int64(k - 2) * s + mxPre + mxSuf)\n        }\n        return Int(ans % mod)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def k_concatenation_max_sum(arr, k) do\n    {total, max_prefix, min_prefix, max_subarray} =\n      Enum.reduce(arr, {0, 0, 0, 0}, fn x, {s, mx_pre, mi_pre, mx_sub} ->\n        s = s + x\n        mx_pre = max(mx_pre, s)\n        mi_pre = min(mi_pre, s)\n        {s, mx_pre, mi_pre, max(mx_sub, s - mi_pre)}\n      end)\n\n    mod = 1_000_000_007\n\n    if k == 1 do\n      rem(max_subarray, mod)\n    else\n      max_suffix = total - min_prefix\n      ans = max(max_subarray, max_prefix + max_suffix)\n      ans = if total > 0, do: max(ans, (k - 2) * total + max_prefix + max_suffix), else: ans\n      rem(ans, mod)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([k_concatenation_max_sum/2]).\n\nk_concatenation_max_sum(Arr, K) ->\n    {S, MxPre, MiPre, MxSub} =\n        lists:foldl(\n            fun(X, {S0, MxP0, MiP0, MxS0}) ->\n                S = S0 + X,\n                MxP = max(MxP0, S),\n                MiP = min(MiP0, S),\n                {S, MxP, MiP, max(MxS0, S - MiP)}\n            end,\n            {0, 0, 0, 0},\n            Arr),\n    Mod = 1000000007,\n    case K of\n        1 ->\n            MxSub rem Mod;\n        _ ->\n            MxSuf = S - MiPre,\n            Ans0 = max(MxSub, MxPre + MxSuf),\n            Ans =\n                case S > 0 of\n                    true -> max(Ans0, (K - 2) * S + MxPre + MxSuf);\n                    false -> Ans0\n                end,\n            Ans rem Mod\n    end.\n"
   }
  },
  "tags": [

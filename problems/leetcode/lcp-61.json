@@ -1114,6 +1114,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun temperatureTrend(temperatureA: List<Int>, temperatureB: List<Int>): Int {\n        var ans = 0\n        var f = 0\n        for (i in 0 until temperatureA.size - 1) {\n            val x = temperatureA[i + 1] - temperatureA[i]\n            val y = temperatureB[i + 1] - temperatureB[i]\n            if ((x == 0 && y == 0) || x * y > 0) {\n                f++\n                ans = maxOf(ans, f)\n            } else {\n                f = 0\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def temperature_trend(temperature_a, temperature_b) do\n    case Enum.zip(temperature_a, temperature_b) do\n      [] -> 0\n      [_] -> 0\n      [{a, b} | rest] -> scan(rest, {a, b}, 0, 0)\n    end\n  end\n\n  defp scan([], _prev, _run, ans), do: ans\n\n  defp scan([{a2, b2} | rest], {a1, b1}, run, ans) do\n    x = a2 - a1\n    y = b2 - b1\n\n    if (x == 0 and y == 0) or x * y > 0 do\n      run2 = run + 1\n      scan(rest, {a2, b2}, run2, max(ans, run2))\n    else\n      scan(rest, {a2, b2}, 0, ans)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([temperature_trend/2]).\n\ntemperature_trend(TemperatureA, TemperatureB) ->\n    case lists:zip(TemperatureA, TemperatureB) of\n        [] ->\n            0;\n        [_] ->\n            0;\n        [{A, B} | Rest] ->\n            scan(Rest, {A, B}, 0, 0)\n    end.\n\nscan([], _Prev, _Run, Ans) ->\n    Ans;\nscan([{A2, B2} | Rest], {A1, B1}, Run, Ans) ->\n    X = A2 - A1,\n    Y = B2 - B1,\n    case (X =:= 0 andalso Y =:= 0) orelse X * Y > 0 of\n        true ->\n            Run2 = Run + 1,\n            scan(Rest, {A2, B2}, Run2, max(Ans, Run2));\n        false ->\n            scan(Rest, {A2, B2}, 0, Ans)\n    end.\n"
   }
  },
  "tags": [

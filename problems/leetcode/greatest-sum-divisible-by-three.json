@@ -1477,6 +1477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSumDivThree(nums: [Int]) -> Int {\n        let n = nums.count\n        let inf = 1 << 30\n        var f = Array(repeating: Array(repeating: -inf, count: 3), count: n + 1)\n        f[0][0] = 0\n        for i in 1...n {\n            let x = nums[i - 1]\n            for j in 0..<3 {\n                f[i][j] = Swift.max(f[i - 1][j], f[i - 1][(j - x % 3 + 3) % 3] + x)\n            }\n        }\n        return f[n][0]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_sum_div_three(nums) do\n    nums\n    |> Enum.reduce([0, -1, -1], fn x, dp ->\n      Enum.reduce(0..2, dp, fn j, acc ->\n        prev = Enum.at(dp, Integer.mod(j - x, 3))\n\n        if prev < 0 do\n          acc\n        else\n          cand = prev + x\n\n          if cand > Enum.at(acc, j) do\n            List.replace_at(acc, j, cand)\n          else\n            acc\n          end\n        end\n      end)\n    end)\n    |> hd()\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_sum_div_three/1]).\n\nmax_sum_div_three(Nums) ->\n    [D0, _D1, _D2] = lists:foldl(fun step/2, [0, -1, -1], Nums),\n    D0.\n\nstep(X, Dp) ->\n    lists:foldl(\n        fun(J, Acc) ->\n            Prev = lists:nth(((J - X) rem 3 + 3) rem 3 + 1, Dp),\n            case Prev < 0 of\n                true ->\n                    Acc;\n                false ->\n                    Cand = Prev + X,\n                    case Cand > lists:nth(J + 1, Acc) of\n                        true -> set_nth(J + 1, Cand, Acc);\n                        false -> Acc\n                    end\n            end\n        end,\n        Dp,\n        [0, 1, 2]\n    ).\n\nset_nth(1, V, [_ | T]) -> [V | T];\nset_nth(N, V, [H | T]) -> [H | set_nth(N - 1, V, T)].\n"
   }
  },
  "tags": [

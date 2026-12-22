@@ -1663,6 +1663,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun pairSums(nums: List<Int>, target: Int): List<List<Int>> {\n        val cnt = HashMap<Int, Int>()\n        val ans = mutableListOf<List<Int>>()\n        for (x in nums) {\n            val y = target - x\n            val c = cnt[y] ?: 0\n            if (c > 0) {\n                if (c == 1) cnt.remove(y) else cnt[y] = c - 1\n                ans.add(listOf(x, y))\n            } else {\n                cnt[x] = (cnt[x] ?: 0) + 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def pair_sums(nums, target) do\n    {ans, _counts} =\n      Enum.reduce(nums, {[], %{}}, fn x, {ans, counts} ->\n        y = target - x\n\n        case Map.get(counts, y, 0) do\n          0 -> {ans, Map.put(counts, x, Map.get(counts, x, 0) + 1)}\n          c -> {[[x, y] | ans], Map.put(counts, y, c - 1)}\n        end\n      end)\n\n    Enum.reverse(ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([pair_sums/2]).\n\npair_sums(Nums, Target) ->\n    {Ans, _Counts} =\n        lists:foldl(\n            fun(X, {Ans, Counts}) ->\n                Y = Target - X,\n                case maps:get(Y, Counts, 0) of\n                    0 ->\n                        {Ans, maps:put(X, maps:get(X, Counts, 0) + 1, Counts)};\n                    C ->\n                        {[[X, Y] | Ans], maps:put(Y, C - 1, Counts)}\n                end\n            end,\n            {[], #{}},\n            Nums),\n    lists:reverse(Ans).\n"
   }
  },
  "tags": [

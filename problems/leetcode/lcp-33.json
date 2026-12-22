@@ -580,6 +580,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun storeWater(bucket: List<Int>, vat: List<Int>): Int {\n        val mx = vat.maxOf { it }\n        if (mx == 0) return 0\n        var ans = Int.MAX_VALUE\n        for (x in 1..mx) {\n            var y = 0\n            for (i in vat.indices) {\n                y += maxOf(0, (vat[i] + x - 1) / x - bucket[i])\n            }\n            ans = minOf(ans, x + y)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def store_water(bucket, vat) do\n    mx = Enum.max(vat)\n\n    if mx == 0 do\n      0\n    else\n      pairs = Enum.zip(vat, bucket)\n\n      1..mx\n      |> Enum.map(fn x ->\n        extra =\n          Enum.reduce(pairs, 0, fn {v, b}, acc ->\n            acc + max(0, div(v + x - 1, x) - b)\n          end)\n\n        x + extra\n      end)\n      |> Enum.min()\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([store_water/2]).\n\nstore_water(Bucket, Vat) ->\n    case lists:max(Vat) of\n        0 ->\n            0;\n        Mx ->\n            Pairs = lists:zip(Vat, Bucket),\n            lists:min([\n                X + lists:sum([max(0, (V + X - 1) div X - B) || {V, B} <- Pairs])\n             || X <- lists:seq(1, Mx)\n            ])\n    end.\n"
   }
  },
  "tags": [

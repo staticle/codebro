@@ -1469,6 +1469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun dailyTemperatures(temperatures: List<Int>): List<Int> {\n        val n = temperatures.size\n        val ans = IntArray(n)\n        val stk = ArrayDeque<Int>()\n        for (i in 0 until n) {\n            while (stk.isNotEmpty() && temperatures[stk.last()] < temperatures[i]) {\n                val j = stk.removeLast()\n                ans[j] = i - j\n            }\n            stk.addLast(i)\n        }\n        return ans.toList()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def daily_temperatures(temperatures) do\n    {ans, _stk, _i} =\n      temperatures\n      |> Enum.reverse()\n      |> Enum.reduce({[], [], length(temperatures) - 1}, fn t, {ans, stk, i} ->\n        stk = pop_cooler(stk, t)\n\n        a =\n          case stk do\n            [] -> 0\n            [{_, j} | _] -> j - i\n          end\n\n        {[a | ans], [{t, i} | stk], i - 1}\n      end)\n\n    ans\n  end\n\n  defp pop_cooler([{v, _} | rest], t) when v <= t, do: pop_cooler(rest, t)\n  defp pop_cooler(stk, _t), do: stk\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([daily_temperatures/1]).\n\ndaily_temperatures(Temperatures) ->\n    N = length(Temperatures),\n    {Ans, _Stk, _I} =\n        lists:foldl(\n            fun(T, {Ans0, Stk0, I}) ->\n                Stk = pop_cooler(Stk0, T),\n                A =\n                    case Stk of\n                        [] -> 0;\n                        [{_, J} | _] -> J - I\n                    end,\n                {[A | Ans0], [{T, I} | Stk], I - 1}\n            end,\n            {[], [], N - 1},\n            lists:reverse(Temperatures)\n        ),\n    Ans.\n\npop_cooler([{V, _} | Rest], T) when V =< T ->\n    pop_cooler(Rest, T);\npop_cooler(Stk, _T) ->\n    Stk.\n"
   }
  },
  "tags": [

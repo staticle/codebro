@@ -1469,6 +1469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun majorityElement(nums: List<Int>): Int {\n        var cnt = 0\n        var m = 0\n        for (v in nums) {\n            if (cnt == 0) {\n                m = v\n                cnt = 1\n            } else {\n                cnt += if (m == v) 1 else -1\n            }\n        }\n        cnt = 0\n        for (v in nums) {\n            if (m == v) {\n                ++cnt\n            }\n        }\n        if (cnt > nums.size / 2) return m else -1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def majority_element(nums) do\n    {cand, _count} =\n      Enum.reduce(nums, {nil, 0}, fn v, {cand, count} ->\n        cond do\n          count == 0 -> {v, 1}\n          v == cand -> {cand, count + 1}\n          true -> {cand, count - 1}\n        end\n      end)\n\n    if cand != nil and Enum.count(nums, &(&1 == cand)) > div(length(nums), 2) do\n      cand\n    else\n      -1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([majority_element/1]).\n\nmajority_element(Nums) ->\n    {Cand, _} = lists:foldl(fun step/2, {none, 0}, Nums),\n    N = length(Nums),\n    Count = length([X || X <- Nums, X =:= Cand]),\n    case Cand =/= none andalso Count > N div 2 of\n        true -> Cand;\n        false -> -1\n    end.\n\nstep(V, {_Cand, 0}) -> {V, 1};\nstep(V, {V, Count}) -> {V, Count + 1};\nstep(_V, {Cand, Count}) -> {Cand, Count - 1}.\n"
   }
  },
  "tags": [

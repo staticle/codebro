@@ -1666,6 +1666,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] FindSwapValues(int[] array1, int[] array2) {\n        long s1 = 0;\n        long s2 = 0;\n        var set2 = new HashSet<long>();\n        foreach (int x in array1) {\n            s1 += x;\n        }\n        foreach (int x in array2) {\n            s2 += x;\n            set2.Add(x);\n        }\n        long diff = s1 - s2;\n        if ((diff & 1L) != 0) {\n            return Array.Empty<int>();\n        }\n        long targetDiff = diff >> 1;\n        foreach (int a in array1) {\n            long b = a - targetDiff;\n            if (set2.Contains(b)) {\n                return new int[] { a, (int)b };\n            }\n        }\n        return Array.Empty<int>();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_swap_values(array1, array2) do\n    diff = Enum.sum(array1) - Enum.sum(array2)\n\n    if rem(diff, 2) != 0 do\n      []\n    else\n      find(array1, div(diff, 2), MapSet.new(array2))\n    end\n  end\n\n  defp find([a | rest], half, seen) do\n    b = a - half\n    if MapSet.member?(seen, b), do: [a, b], else: find(rest, half, seen)\n  end\n\n  defp find([], _half, _seen), do: []\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_swap_values/2]).\n\nfind_swap_values(Array1, Array2) ->\n    Diff = lists:sum(Array1) - lists:sum(Array2),\n    case Diff rem 2 of\n        0 ->\n            Seen = maps:from_list([{X, true} || X <- Array2]),\n            find(Array1, Diff div 2, Seen);\n        _ ->\n            []\n    end.\n\nfind([A | Rest], Half, Seen) ->\n    B = A - Half,\n    case maps:is_key(B, Seen) of\n        true -> [A, B];\n        false -> find(Rest, Half, Seen)\n    end;\nfind([], _Half, _Seen) ->\n    [].\n"
   }
  },
  "tags": [

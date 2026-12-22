@@ -82,6 +82,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun addBinary(a: String, b: String): String {\n        val sb = StringBuilder()\n        var i = a.length - 1\n        var j = b.length - 1\n        var carry = 0\n        while (i >= 0 || j >= 0 || carry > 0) {\n            carry += (if (i >= 0) a[i] - '0' else 0) + (if (j >= 0) b[j] - '0' else 0)\n            sb.append(carry % 2)\n            carry /= 2\n            i--\n            j--\n        }\n        return sb.reverse().toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def add_binary(a, b), do: add(a, byte_size(a) - 1, b, byte_size(b) - 1, 0, [])\n\n  defp add(_a, i, _b, j, 0, acc) when i < 0 and j < 0 do\n    List.to_string(acc)\n  end\n\n  defp add(a, i, b, j, carry, acc) do\n    total = bit(a, i) + bit(b, j) + carry\n    add(a, i - 1, b, j - 1, div(total, 2), [rem(total, 2) + ?0 | acc])\n  end\n\n  defp bit(_s, i) when i < 0, do: 0\n  defp bit(s, i), do: if(binary_part(s, i, 1) == \"1\", do: 1, else: 0)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add_binary/2]).\n\nadd_binary(A, B) ->\n    add(lists:reverse(A), lists:reverse(B), 0, []).\n\nadd([], [], 0, Acc) ->\n    Acc;\nadd(X, Y, Carry, Acc) ->\n    {C, XR} = pop(X),\n    {D, YR} = pop(Y),\n    Total = C + D + Carry,\n    add(XR, YR, Total div 2, [Total rem 2 + $0 | Acc]).\n\npop([]) -> {0, []};\npop([C | Rest]) -> {C - $0, Rest}.\n"
   }
  },
  "tags": [

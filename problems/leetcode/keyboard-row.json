@@ -1462,6 +1462,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findWords(words: [String]) -> [String] {\n        let s1 = Set(\"qwertyuiop\")\n        let s2 = Set(\"asdfghjkl\")\n        let s3 = Set(\"zxcvbnm\")\n        var ans = [String]()\n        for w in words {\n            let s = Set(w.lowercased())\n            if s.isSubset(of: s1) || s.isSubset(of: s2) || s.isSubset(of: s3) {\n                ans.append(w)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_words(words) do\n    rows = [\n      \"qwertyuiop\" |> String.to_charlist() |> MapSet.new(),\n      \"asdfghjkl\" |> String.to_charlist() |> MapSet.new(),\n      \"zxcvbnm\" |> String.to_charlist() |> MapSet.new()\n    ]\n\n    Enum.filter(words, fn word ->\n      chars = word |> String.downcase() |> String.to_charlist()\n      Enum.any?(rows, fn row -> Enum.all?(chars, &MapSet.member?(row, &1)) end)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_words/1]).\n\nfind_words(Words) ->\n    R1 = sets:from_list(\"qwertyuiop\"),\n    R2 = sets:from_list(\"asdfghjkl\"),\n    R3 = sets:from_list(\"zxcvbnm\"),\n    [W || W <- Words, single_row(lower(W), R1, R2, R3)].\n\nlower(Word) ->\n    [lower_char(C) || C <- Word].\n\nlower_char(C) when C >= $A, C =< $Z -> C + 32;\nlower_char(C) -> C.\n\nsingle_row([], _R1, _R2, _R3) ->\n    true;\nsingle_row([C | Rest], R1, R2, R3) ->\n    case sets:is_element(C, R1) of\n        true ->\n            all_in(Rest, R1);\n        false ->\n            case sets:is_element(C, R2) of\n                true -> all_in(Rest, R2);\n                false -> all_in(Rest, R3)\n            end\n    end.\n\nall_in([], _Set) ->\n    true;\nall_in([C | Rest], Set) ->\n    sets:is_element(C, Set) andalso all_in(Rest, Set).\n"
   }
  },
  "tags": [

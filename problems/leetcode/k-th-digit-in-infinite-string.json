@@ -1462,6 +1462,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kthDigit(k: Int): Int {\n        if (k <= 9) {\n            return k\n        }\n\n        var kk = k.toLong() - 9\n        var d = 2L\n        var start = 1L\n        var size = 0L\n\n        while (true) {\n            var cnt = 9L\n            repeat((d - 2).toInt()) { cnt *= 10 }\n            size = 10 * d\n\n            if (kk <= cnt * size) {\n                break\n            }\n\n            kk -= cnt * size\n            d++\n            start *= 10\n        }\n\n        val b = start + (kk - 1) / size\n        val pos = (kk - 1) % size\n\n        val i = pos / d\n\n        val num = if (b % 2 == 0L) 10 * b + i else 10 * b + 9 - i\n\n        return num.toString()[(pos % d).toInt()] - '0'\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def kth_digit(k) when k <= 9, do: k\n\n  def kth_digit(k) do\n    loop(k - 9, 2, 1)\n  end\n\n  defp loop(k, d, start) do\n    cnt = 9 * pow10(d - 2)\n    size = 10 * d\n\n    if k <= cnt * size do\n      b = start + div(k - 1, size)\n      pos = rem(k - 1, size)\n      i = div(pos, d)\n\n      num =\n        if rem(b, 2) == 0 do\n          10 * b + i\n        else\n          10 * b + 9 - i\n        end\n\n      rem(div(num, pow10(d - 1 - rem(pos, d))), 10)\n    else\n      loop(k - cnt * size, d + 1, start * 10)\n    end\n  end\n\n  defp pow10(0), do: 1\n  defp pow10(n), do: 10 * pow10(n - 1)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([kth_digit/1]).\n\nkth_digit(K) when K =< 9 ->\n    K;\nkth_digit(K) ->\n    loop(K - 9, 2, 1).\n\nloop(K, D, Start) ->\n    Cnt = 9 * pow10(D - 2),\n    Size = 10 * D,\n    case K =< Cnt * Size of\n        true ->\n            B = Start + (K - 1) div Size,\n            Pos = (K - 1) rem Size,\n            I = Pos div D,\n            Num =\n                case B rem 2 of\n                    0 -> 10 * B + I;\n                    _ -> 10 * B + 9 - I\n                end,\n            (Num div pow10(D - 1 - (Pos rem D))) rem 10;\n        false ->\n            loop(K - Cnt * Size, D + 1, Start * 10)\n    end.\n\npow10(0) -> 1;\npow10(N) -> 10 * pow10(N - 1).\n"
   }
  },
  "tags": [

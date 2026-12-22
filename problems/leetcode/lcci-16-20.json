@@ -1663,6 +1663,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun getValidT9Words(num: String, words: List<String>): List<String> {\n        val s = \"22233344455566677778889999\"\n        val d = IntArray(26) { s[it] - '0' }\n        val ans = mutableListOf<String>()\n        val n = num.length\n        for (w in words) {\n            var ok = true\n            for (i in 0 until n) {\n                if (d[w[i] - 'a'] != num[i] - '0') {\n                    ok = false\n                    break\n                }\n            }\n            if (ok) {\n                ans.add(w)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  @digits %{\n    ?a => ?2,\n    ?b => ?2,\n    ?c => ?2,\n    ?d => ?3,\n    ?e => ?3,\n    ?f => ?3,\n    ?g => ?4,\n    ?h => ?4,\n    ?i => ?4,\n    ?j => ?5,\n    ?k => ?5,\n    ?l => ?5,\n    ?m => ?6,\n    ?n => ?6,\n    ?o => ?6,\n    ?p => ?7,\n    ?q => ?7,\n    ?r => ?7,\n    ?s => ?7,\n    ?t => ?8,\n    ?u => ?8,\n    ?v => ?8,\n    ?w => ?9,\n    ?x => ?9,\n    ?y => ?9,\n    ?z => ?9\n  }\n\n  def get_valid_t9_words(num, words) do\n    size = byte_size(num)\n    Enum.filter(words, fn word -> byte_size(word) == size and matches?(word, num) end)\n  end\n\n  defp matches?(<<c, rest::binary>>, <<d, num_rest::binary>>) do\n    case Map.fetch!(@digits, c) do\n      ^d -> matches?(rest, num_rest)\n      _ -> false\n    end\n  end\n\n  defp matches?(<<>>, <<>>), do: true\n  defp matches?(_, _), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_valid_t9_words/2]).\n\nget_valid_t9_words(Num, Words) ->\n    Len = length(Num),\n    [W || W <- Words, length(W) =:= Len, matches(W, Num)].\n\nmatches([], []) ->\n    true;\nmatches([C | Ws], [D | Ns]) ->\n    case digit(C) of\n        D -> matches(Ws, Ns);\n        _ -> false\n    end;\nmatches(_, _) ->\n    false.\n\ndigit(C) when C >= $a, C =< $c -> $2;\ndigit(C) when C >= $d, C =< $f -> $3;\ndigit(C) when C >= $g, C =< $i -> $4;\ndigit(C) when C >= $j, C =< $l -> $5;\ndigit(C) when C >= $m, C =< $o -> $6;\ndigit(C) when C >= $p, C =< $s -> $7;\ndigit(C) when C >= $t, C =< $v -> $8;\ndigit(C) when C >= $w, C =< $z -> $9.\n"
   }
  },
  "tags": [

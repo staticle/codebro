@@ -1680,6 +1680,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxSubarrayLength(nums: List<Int>, k: Int): Int {\n        var ans = 0\n        var l = 0\n        val cnt = HashMap<Int, Int>()\n        for (r in nums.indices) {\n            val x = nums[r]\n            cnt[x] = (cnt[x] ?: 0) + 1\n            while (cnt[x]!! > k) {\n                cnt[nums[l]] = cnt[nums[l]]!! - 1\n                l++\n            }\n            ans = maxOf(ans, r - l + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_subarray_length(nums, k) do\n    t = List.to_tuple(nums)\n    scan(t, tuple_size(t), 0, 0, %{}, 0, k)\n  end\n\n  defp scan(_t, n, r, _l, _cnt, ans, _k) when r >= n, do: ans\n\n  defp scan(t, n, r, l, cnt, ans, k) do\n    x = elem(t, r)\n    cnt = Map.update(cnt, x, 1, &(&1 + 1))\n    {l, cnt} = shrink(t, l, cnt, x, k)\n    scan(t, n, r + 1, l, cnt, max(ans, r - l + 1), k)\n  end\n\n  defp shrink(t, l, cnt, x, k) do\n    if Map.fetch!(cnt, x) > k do\n      y = elem(t, l)\n      shrink(t, l + 1, Map.update!(cnt, y, &(&1 - 1)), x, k)\n    else\n      {l, cnt}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_subarray_length/2]).\n\nmax_subarray_length(Nums, K) ->\n    T = list_to_tuple(Nums),\n    scan(T, tuple_size(T), 0, 0, #{}, 0, K).\n\nscan(_T, N, R, _L, _Cnt, Ans, _K) when R >= N ->\n    Ans;\nscan(T, N, R, L0, Cnt0, Ans, K) ->\n    X = element(R + 1, T),\n    Cnt1 = maps:put(X, maps:get(X, Cnt0, 0) + 1, Cnt0),\n    {L, Cnt} = shrink(T, L0, Cnt1, X, K),\n    scan(T, N, R + 1, L, Cnt, max(Ans, R - L + 1), K).\n\nshrink(T, L, Cnt, X, K) ->\n    case maps:get(X, Cnt) > K of\n        true ->\n            Y = element(L + 1, T),\n            shrink(T, L + 1, maps:put(Y, maps:get(Y, Cnt) - 1, Cnt), X, K);\n        false ->\n            {L, Cnt}\n    end.\n"
   }
  },
  "tags": [

@@ -1467,6 +1467,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func runeReserve(runes: [Int]) -> Int {\n        let sorted = runes.sorted()\n        var ans = 0\n        var i = 0\n        for j in 0..<sorted.count {\n            if j > 0 && sorted[j] - sorted[j - 1] > 1 {\n                i = j\n            } else {\n                ans = max(ans, j - i + 1)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def rune_reserve([]), do: 0\n\n  def rune_reserve(runes) do\n    [first | rest] = Enum.sort(runes)\n\n    {best, _run, _prev} =\n      Enum.reduce(rest, {1, 1, first}, fn x, {best, run, prev} ->\n        if x - prev <= 1 do\n          {max(best, run + 1), run + 1, x}\n        else\n          {best, 1, x}\n        end\n      end)\n\n    best\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([rune_reserve/1]).\n\nrune_reserve([]) ->\n    0;\nrune_reserve(Runes) ->\n    [First | Rest] = lists:sort(Runes),\n    {Best, _Run, _Prev} = lists:foldl(\n        fun(X, {Best, Run, Prev}) ->\n            case X - Prev =< 1 of\n                true -> {max(Best, Run + 1), Run + 1, X};\n                false -> {Best, 1, X}\n            end\n        end,\n        {1, 1, First},\n        Rest\n    ),\n    Best.\n"
   }
  },
  "tags": [],

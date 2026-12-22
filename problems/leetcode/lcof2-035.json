@@ -79,6 +79,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findMinDifference(timePoints: List<String>): Int {\n        if (timePoints.size > 1440) {\n            return 0\n        }\n        val nums = timePoints.map { it.substring(0, 2).toInt() * 60 + it.substring(3).toInt() }.sorted().toIntArray()\n        val n = nums.size\n        var ans = Int.MAX_VALUE\n        for (i in 0 until n) {\n            val diff = if (i == 0) nums[0] + 1440 - nums[n - 1] else nums[i] - nums[i - 1]\n            ans = minOf(ans, diff)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_min_difference(time_points) do\n    if length(time_points) > 1440 do\n      0\n    else\n      minutes = time_points |> Enum.map(&to_minutes/1) |> Enum.sort()\n      [first | _] = minutes\n\n      minutes\n      |> Kernel.++([first + 1440])\n      |> Enum.chunk_every(2, 1, :discard)\n      |> Enum.map(fn [a, b] -> b - a end)\n      |> Enum.min()\n    end\n  end\n\n  defp to_minutes(time) do\n    [hour, minute] = String.split(time, \":\")\n    String.to_integer(hour) * 60 + String.to_integer(minute)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_min_difference/1]).\n\nfind_min_difference(TimePoints) ->\n    case length(TimePoints) > 1440 of\n        true ->\n            0;\n        false ->\n            Minutes = lists:sort([to_minutes(Time) || Time <- TimePoints]),\n            [First | _] = Minutes,\n            min_gap(Minutes ++ [First + 1440])\n    end.\n\nto_minutes([H1, H2, $:, M1, M2]) ->\n    list_to_integer([H1, H2]) * 60 + list_to_integer([M1, M2]).\n\nmin_gap([A, B]) ->\n    B - A;\nmin_gap([A, B | Rest]) ->\n    min(B - A, min_gap([B | Rest])).\n"
   }
  },
  "tags": [

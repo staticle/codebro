@@ -1657,6 +1657,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var ans: MutableList<MutableList<Int>>\n    private lateinit var cands: IntArray\n    private var target: Int = 0\n\n    fun combinationSum2(candidates: List<Int>, target: Int): List<List<Int>> {\n        ans = mutableListOf()\n        cands = candidates.toIntArray()\n        cands.sort()\n        this.target = target\n        dfs(0, 0, mutableListOf())\n        return ans\n    }\n\n    private fun dfs(u: Int, s: Int, t: MutableList<Int>) {\n        if (s > target) {\n            return\n        }\n        if (s == target) {\n            ans.add(t.toMutableList())\n            return\n        }\n        for (i in u until cands.size) {\n            if (i > u && cands[i] == cands[i - 1]) {\n                continue\n            }\n            t.add(cands[i])\n            dfs(i + 1, s + cands[i], t)\n            t.removeAt(t.size - 1)\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combination_sum2(candidates, target) do\n    candidates\n    |> Enum.sort()\n    |> loop(target, [], [])\n    |> Enum.reverse()\n  end\n\n  defp loop(_rest, remaining, _path, acc) when remaining < 0, do: acc\n  defp loop(_rest, 0, path, acc), do: [Enum.reverse(path) | acc]\n  defp loop([], _remaining, _path, acc), do: acc\n\n  defp loop([c | rest], remaining, path, acc) do\n    acc = loop(rest, remaining - c, [c | path], acc)\n    loop(drop_equal(rest, c), remaining, path, acc)\n  end\n\n  defp drop_equal([h | t], c) when h == c, do: drop_equal(t, c)\n  defp drop_equal(list, _c), do: list\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combination_sum2/2]).\n\ncombination_sum2(Candidates, Target) ->\n    lists:reverse(loop(lists:sort(Candidates), Target, [], [])).\n\nloop(_Rest, Remaining, _Path, Acc) when Remaining < 0 ->\n    Acc;\nloop(_Rest, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\nloop([], _Remaining, _Path, Acc) ->\n    Acc;\nloop([C | Rest], Remaining, Path, Acc) ->\n    Acc1 = loop(Rest, Remaining - C, [C | Path], Acc),\n    loop(drop_equal(Rest, C), Remaining, Path, Acc1).\n\ndrop_equal([H | T], C) when H =:= C ->\n    drop_equal(T, C);\ndrop_equal(List, _C) ->\n    List.\n"
   }
  },
  "tags": [

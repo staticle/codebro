@@ -1471,6 +1471,12 @@
   },
   "typescript": {
    "solution": "function maxLengthBetweenEqualCharacters(s: string): number {\n    const d = Array(26).fill(-1);\n    let ans = -1;\n    for (let i = 0; i < s.length; ++i) {\n        const j = s.charCodeAt(i) - 97;\n        if (d[j] === -1) {\n            d[j] = i;\n        } else {\n            ans = Math.max(ans, i - d[j] - 1);\n        }\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_length_between_equal_characters(s) do\n    {ans, _seen} =\n      s\n      |> String.to_charlist()\n      |> Enum.with_index()\n      |> Enum.reduce({-1, %{}}, fn {c, i}, {ans, seen} ->\n        case Map.fetch(seen, c) do\n          {:ok, j} -> {max(ans, i - j - 1), seen}\n          :error -> {ans, Map.put(seen, c, i)}\n        end\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_length_between_equal_characters/1]).\n\nmax_length_between_equal_characters(S) ->\n    max_between(S, 0, #{}, -1).\n\nmax_between([], _I, _Seen, Ans) ->\n    Ans;\nmax_between([C | Rest], I, Seen, Ans) ->\n    case maps:find(C, Seen) of\n        {ok, J} -> max_between(Rest, I + 1, Seen, max(Ans, I - J - 1));\n        error -> max_between(Rest, I + 1, maps:put(C, I, Seen), Ans)\n    end.\n"
   }
  },
  "tags": [

@@ -1665,6 +1665,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun smallestDifference(a: List<Int>, b: List<Int>): Int {\n        val sortedB = b.sorted()\n        var ans = Long.MAX_VALUE\n        val n = sortedB.size\n        for (x in a) {\n            val j = search(sortedB, x)\n            if (j < n) {\n                ans = minOf(ans, sortedB[j].toLong() - x)\n            }\n            if (j > 0) {\n                ans = minOf(ans, x.toLong() - sortedB[j - 1])\n            }\n        }\n        return ans.toInt()\n    }\n\n    private fun search(nums: List<Int>, x: Int): Int {\n        var l = 0\n        var r = nums.size\n        while (l < r) {\n            val mid = (l + r) / 2\n            if (nums[mid] >= x) {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def smallest_difference(a, b) do\n    walk(Enum.sort(a), Enum.sort(b), :inf)\n  end\n\n  defp walk([], _b, best), do: best\n  defp walk(_a, [], best), do: best\n\n  defp walk([x | ar] = a, [y | br] = b, best) do\n    d = abs(x - y)\n    best = min(best, d)\n\n    cond do\n      x < y -> walk(ar, b, best)\n      y < x -> walk(a, br, best)\n      true -> 0\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([smallest_difference/2]).\n\nsmallest_difference(A, B) ->\n    walk(lists:sort(A), lists:sort(B), infinity).\n\nwalk([], _B, Best) ->\n    Best;\nwalk(_A, [], Best) ->\n    Best;\nwalk([X | Ar] = A, [Y | Br] = B, Best) ->\n    D = abs(X - Y),\n    Best1 = case Best of\n        infinity -> D;\n        _ -> min(Best, D)\n    end,\n    if\n        X < Y -> walk(Ar, B, Best1);\n        Y < X -> walk(A, Br, Best1);\n        true -> 0\n    end.\n"
   }
  },
  "tags": [

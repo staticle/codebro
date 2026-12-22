@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkZeroOnes(s: String) -> Bool {\n        func f(_ x: Character) -> Int {\n            var cnt = 0, mx = 0\n            for c in s {\n                if c == x {\n                    cnt += 1\n                    mx = max(mx, cnt)\n                } else {\n                    cnt = 0\n                }\n            }\n            return mx\n        }\n        return f(\"1\") > f(\"0\")\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def check_zero_ones(s) do\n    {ones, zeros} = scan(s, nil, 0, 0, 0)\n    ones > zeros\n  end\n\n  defp scan(<<>>, _prev, _run, ones, zeros), do: {ones, zeros}\n\n  defp scan(<<c, rest::binary>>, prev, run, ones, zeros) do\n    run = if c == prev, do: run + 1, else: 1\n    ones = if c == ?1 and run > ones, do: run, else: ones\n    zeros = if c == ?0 and run > zeros, do: run, else: zeros\n    scan(rest, c, run, ones, zeros)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([check_zero_ones/1]).\n\ncheck_zero_ones(S) ->\n    {Ones, Zeros} = scan(S, none, 0, 0, 0),\n    Ones > Zeros.\n\nscan([], _Prev, _Run, Ones, Zeros) ->\n    {Ones, Zeros};\nscan([C | Rest], Prev, Run, Ones, Zeros) ->\n    Run1 = case C =:= Prev of\n        true -> Run + 1;\n        false -> 1\n    end,\n    Ones1 = case C =:= $1 andalso Run1 > Ones of\n        true -> Run1;\n        false -> Ones\n    end,\n    Zeros1 = case C =:= $0 andalso Run1 > Zeros of\n        true -> Run1;\n        false -> Zeros\n    end,\n    scan(Rest, C, Run1, Ones1, Zeros1).\n"
   }
  },
  "tags": [

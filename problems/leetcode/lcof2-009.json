@@ -894,6 +894,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numSubarrayProductLessThanK(nums: List<Int>, k: Int): Int {\n        var s = 1L\n        var ans = 0\n        var i = 0\n        for (j in nums.indices) {\n            s *= nums[j]\n            while (i <= j && s >= k) {\n                s /= nums[i]\n                i++\n            }\n            ans += j - i + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_subarray_product_less_than_k(nums, k) do\n    t = List.to_tuple(nums)\n    count(t, tuple_size(t), k, 0, 0, 1, 0)\n  end\n\n  defp count(_t, n, _k, _i, j, _prod, ans) when j >= n, do: ans\n\n  defp count(t, n, k, i, j, prod, ans) do\n    {i1, p1} = shrink(t, k, i, j, prod * elem(t, j))\n    count(t, n, k, i1, j + 1, p1, ans + (j - i1 + 1))\n  end\n\n  defp shrink(t, k, i, j, prod) when i <= j and prod >= k do\n    shrink(t, k, i + 1, j, div(prod, elem(t, i)))\n  end\n\n  defp shrink(_t, _k, i, _j, prod), do: {i, prod}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_subarray_product_less_than_k/2]).\n\nnum_subarray_product_less_than_k(Nums, K) ->\n    T = list_to_tuple(Nums),\n    count(T, tuple_size(T), K, 0, 0, 1, 0).\n\ncount(_T, N, _K, _I, J, _Prod, Ans) when J >= N ->\n    Ans;\ncount(T, N, K, I, J, Prod, Ans) ->\n    {I1, P1} = shrink(T, K, I, J, Prod * element(J + 1, T)),\n    count(T, N, K, I1, J + 1, P1, Ans + (J - I1 + 1)).\n\nshrink(T, K, I, J, Prod) when I =< J, Prod >= K ->\n    shrink(T, K, I + 1, J, Prod div element(I + 1, T));\nshrink(_T, _K, I, _J, Prod) ->\n    {I, Prod}.\n"
   }
  },
  "tags": [

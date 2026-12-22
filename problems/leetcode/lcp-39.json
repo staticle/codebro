@@ -1668,6 +1668,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minimumSwitchingTimes(source: List<List<Int>>, target: List<List<Int>>): Int {\n        val cnt = HashMap<Int, Int>()\n        for (row in source) {\n            for (x in row) {\n                cnt[x] = (cnt[x] ?: 0) + 1\n            }\n        }\n        for (row in target) {\n            for (x in row) {\n                cnt[x] = (cnt[x] ?: 0) - 1\n            }\n        }\n        var ans = 0\n        for (v in cnt.values) {\n            ans += kotlin.math.abs(v)\n        }\n        return ans / 2\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def minimum_switching_times(source, target) do\n    cnt =\n      Enum.reduce(Enum.concat(source), %{}, fn x, acc ->\n        Map.update(acc, x, 1, &(&1 + 1))\n      end)\n\n    cnt =\n      Enum.reduce(Enum.concat(target), cnt, fn x, acc ->\n        Map.update(acc, x, -1, &(&1 - 1))\n      end)\n\n    cnt\n    |> Map.values()\n    |> Enum.map(&abs/1)\n    |> Enum.sum()\n    |> div(2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([minimum_switching_times/2]).\n\nminimum_switching_times(Source, Target) ->\n    Cnt0 =\n        lists:foldl(\n            fun(X, Acc) -> maps:update_with(X, fun(C) -> C + 1 end, 1, Acc) end,\n            #{},\n            lists:append(Source)\n        ),\n    Cnt =\n        lists:foldl(\n            fun(X, Acc) -> maps:update_with(X, fun(C) -> C - 1 end, -1, Acc) end,\n            Cnt0,\n            lists:append(Target)\n        ),\n    lists:sum([abs(V) || V <- maps:values(Cnt)]) div 2.\n"
   }
  },
  "tags": [],

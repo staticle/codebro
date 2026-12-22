@@ -1876,6 +1876,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var vis: Array<BooleanArray>\n    private var m: Int = 0\n    private var n: Int = 0\n    private var k: Int = 0\n\n    fun movingCount(m: Int, n: Int, k: Int): Int {\n        this.m = m\n        this.n = n\n        this.k = k\n        vis = Array(m) { BooleanArray(n) }\n        return dfs(0, 0)\n    }\n\n    private fun dfs(i: Int, j: Int): Int {\n        if (i >= m || j >= n || vis[i][j] || (i % 10 + i / 10 + j % 10 + j / 10) > k) {\n            return 0\n        }\n        vis[i][j] = true\n        return 1 + dfs(i + 1, j) + dfs(i, j + 1)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def moving_count(m, n, k) do\n    walk([{0, 0}], MapSet.new(), m, n, k, 0)\n  end\n\n  defp walk([], _seen, _m, _n, _k, count), do: count\n\n  defp walk([{i, j} | rest], seen, m, n, k, count) do\n    if i >= m or j >= n or digit_sum(i) + digit_sum(j) > k or MapSet.member?(seen, {i, j}) do\n      walk(rest, seen, m, n, k, count)\n    else\n      walk([{i + 1, j}, {i, j + 1} | rest], MapSet.put(seen, {i, j}), m, n, k, count + 1)\n    end\n  end\n\n  defp digit_sum(x), do: digit_sum(x, 0)\n  defp digit_sum(0, acc), do: acc\n  defp digit_sum(x, acc), do: digit_sum(div(x, 10), acc + rem(x, 10))\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([moving_count/3]).\n\nmoving_count(M, N, K) ->\n    walk([{0, 0}], #{}, M, N, K, 0).\n\nwalk([], _Seen, _M, _N, _K, Count) ->\n    Count;\nwalk([{I, J} | Rest], Seen, M, N, K, Count) ->\n    case I >= M orelse J >= N orelse digit_sum(I) + digit_sum(J) > K orelse maps:is_key({I, J}, Seen) of\n        true ->\n            walk(Rest, Seen, M, N, K, Count);\n        false ->\n            walk([{I + 1, J}, {I, J + 1} | Rest], Seen#{{I, J} => true}, M, N, K, Count + 1)\n    end.\n\ndigit_sum(X) ->\n    digit_sum(X, 0).\n\ndigit_sum(0, Acc) ->\n    Acc;\ndigit_sum(X, Acc) ->\n    digit_sum(X div 10, Acc + X rem 10).\n"
   }
  },
  "tags": [],

@@ -1464,6 +1464,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var s: String\n\n    fun countSubstrings(s: String): Int {\n        var ans = 0\n        this.s = s\n        for (i in s.indices) {\n            ans += f(i, i)\n            ans += f(i, i + 1)\n        }\n        return ans\n    }\n\n    private fun f(i: Int, j: Int): Int {\n        var cnt = 0\n        var left = i\n        var right = j\n        while (left >= 0 && right < s.length && s[left] == s[right]) {\n            cnt++\n            left--\n            right++\n        }\n        return cnt\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def count_substrings(s) do\n    t = s |> String.to_charlist() |> List.to_tuple()\n    n = tuple_size(t)\n    Enum.reduce(0..(n - 1), 0, fn i, acc -> acc + expand(t, i, i, n) + expand(t, i, i + 1, n) end)\n  end\n\n  defp expand(_t, i, j, n) when i < 0 or j >= n, do: 0\n\n  defp expand(t, i, j, n) do\n    if elem(t, i) == elem(t, j), do: 1 + expand(t, i - 1, j + 1, n), else: 0\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([count_substrings/1]).\n\ncount_substrings(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    count(T, N, 0, 0).\n\ncount(_T, N, I, Acc) when I >= N ->\n    Acc;\ncount(T, N, I, Acc) ->\n    count(T, N, I + 1, Acc + expand(T, N, I, I) + expand(T, N, I, I + 1)).\n\nexpand(_T, N, I, J) when I < 0; J >= N ->\n    0;\nexpand(T, N, I, J) ->\n    case element(I + 1, T) =:= element(J + 1, T) of\n        true -> 1 + expand(T, N, I - 1, J + 1);\n        false -> 0\n    end.\n"
   }
  },
  "tags": [

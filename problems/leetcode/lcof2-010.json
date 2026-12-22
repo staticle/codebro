@@ -1670,6 +1670,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun subarraySum(nums: List<Int>, k: Int): Int {\n        val cnt = HashMap<Int, Int>()\n        cnt[0] = 1\n        var ans = 0\n        var s = 0\n        for (x in nums) {\n            s += x\n            ans += cnt.getOrElse(s - k) { 0 }\n            cnt[s] = cnt.getOrElse(s) { 0 } + 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def subarray_sum(nums, k) do\n    {ans, _sum, _cnt} =\n      Enum.reduce(nums, {0, 0, %{0 => 1}}, fn x, {ans, sum, cnt} ->\n        sum = sum + x\n        found = Map.get(cnt, sum - k, 0)\n        {ans + found, sum, Map.update(cnt, sum, 1, &(&1 + 1))}\n      end)\n\n    ans\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([subarray_sum/2]).\n\nsubarray_sum(Nums, K) ->\n    loop(Nums, K, 0, 0, #{0 => 1}).\n\nloop([], _K, _Sum, Ans, _Cnt) ->\n    Ans;\nloop([X | Rest], K, Sum, Ans, Cnt) ->\n    Sum1 = Sum + X,\n    Found = maps:get(Sum1 - K, Cnt, 0),\n    Cnt1 = maps:put(Sum1, maps:get(Sum1, Cnt, 0) + 1, Cnt),\n    loop(Rest, K, Sum1, Ans + Found, Cnt1).\n"
   }
  },
  "tags": [

@@ -1633,6 +1633,12 @@
   },
   "python": {
    "solution": "class Solution:\n    def master_mind(self, solution: str, guess: str) -> list[int]:\n        x = sum(a == b for a, b in zip(solution, guess))\n        y = sum((Counter(solution) & Counter(guess)).values())\n        return [x, y - x]"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def master_mind(solution, guess) do\n    s = :binary.bin_to_list(solution)\n    g = :binary.bin_to_list(guess)\n\n    hits =\n      s\n      |> Enum.zip(g)\n      |> Enum.count(fn {a, b} -> a == b end)\n\n    {common, _} =\n      Enum.reduce(g, {0, count(s)}, fn c, {common, counts} ->\n        case Map.get(counts, c, 0) do\n          0 -> {common, counts}\n          v -> {common + 1, Map.put(counts, c, v - 1)}\n        end\n      end)\n\n    [hits, common - hits]\n  end\n\n  defp count(chars) do\n    Enum.reduce(chars, %{}, fn c, acc -> Map.update(acc, c, 1, &(&1 + 1)) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([master_mind/2]).\n\nmaster_mind(Solution, Guess) ->\n    Hits = hits(Solution, Guess),\n    Common = common(Solution, Guess),\n    [Hits, Common - Hits].\n\nhits([A | As], [B | Bs]) when A =:= B ->\n    1 + hits(As, Bs);\nhits([_ | As], [_ | Bs]) ->\n    hits(As, Bs);\nhits(_, _) ->\n    0.\n\ncommon(Solution, Guess) ->\n    {Total, _} = lists:foldl(\n        fun(C, {Total, Counts}) ->\n            case maps:get(C, Counts, 0) of\n                0 -> {Total, Counts};\n                V -> {Total + 1, maps:put(C, V - 1, Counts)}\n            end\n        end,\n        {0, counts(Solution)},\n        Guess\n    ),\n    Total.\n\ncounts(Chars) ->\n    lists:foldl(fun(C, Acc) -> maps:update_with(C, fun(V) -> V + 1 end, 1, Acc) end, #{}, Chars).\n"
   }
  },
  "tags": [

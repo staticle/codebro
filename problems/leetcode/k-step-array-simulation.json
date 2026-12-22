@@ -1668,6 +1668,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun simulateArray(nums0: List<Int>, k: Int): List<Int> {\n        var nums = nums0\n        val updated = nums.toMutableList()\n        val n = nums.size\n        for (t in 0 until k) {\n            for (i in 0 until n) {\n                if (i > 0 && nums[i] > nums[i - 1]) {\n                    updated[i] += 1\n                }\n                if (i < n - 1 && nums[i] <= nums[i + 1]) {\n                    updated[i] -= 1\n                }\n            }\n            for (i in 0 until n) {\n                nums = nums.toMutableList().also { it[i] = updated[i] }\n            }\n            nums = updated.toList()\n        }\n        return nums\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def simulate_array(nums, k), do: run(nums, k)\n\n  defp run(nums, 0), do: nums\n\n  defp run(nums, k) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n\n    updated =\n      for i <- 0..(n - 1) do\n        x = elem(t, i)\n        inc = if i > 0 and x > elem(t, i - 1), do: 1, else: 0\n        dec = if i < n - 1 and x <= elem(t, i + 1), do: 1, else: 0\n        x + inc - dec\n      end\n\n    run(updated, k - 1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([simulate_array/2]).\n\nsimulate_array(Nums, 0) ->\n    Nums;\nsimulate_array(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    Updated =\n        [\n            begin\n                X = element(I + 1, T),\n                Inc =\n                    case I > 0 andalso X > element(I, T) of\n                        true -> 1;\n                        false -> 0\n                    end,\n                Dec =\n                    case I < N - 1 andalso X =< element(I + 2, T) of\n                        true -> 1;\n                        false -> 0\n                    end,\n                X + Inc - Dec\n            end\n         || I <- lists:seq(0, N - 1)\n        ],\n    simulate_array(Updated, K - 1).\n"
   }
  },
  "tags": [],

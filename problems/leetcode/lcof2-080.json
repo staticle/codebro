@@ -1223,6 +1223,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun combine(n: Int, k: Int): List<List<Int>> {\n        val res = mutableListOf<List<Int>>()\n\n        fun dfs(i: Int, n: Int, k: Int, t: MutableList<Int>) {\n            if (t.size == k) {\n                res.add(t.toList())\n                return\n            }\n            for (j in i..n) {\n                t.add(j)\n                dfs(j + 1, n, k, t)\n                t.removeAt(t.size - 1)\n            }\n        }\n\n        dfs(1, n, k, mutableListOf())\n        return res\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def combine(n, k), do: dfs(1, n, k, [])\n\n  defp dfs(_i, _n, 0, cur), do: [cur]\n  defp dfs(i, n, _need, _cur) when i > n, do: []\n\n  defp dfs(i, n, need, cur) do\n    Enum.flat_map(i..n, fn j -> dfs(j + 1, n, need - 1, cur ++ [j]) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([combine/2]).\n\ncombine(N, K) ->\n    dfs(1, N, K, []).\n\ndfs(_I, _N, 0, Cur) ->\n    [lists:reverse(Cur)];\ndfs(I, N, _Need, _Cur) when I > N ->\n    [];\ndfs(I, N, Need, Cur) ->\n    lists:flatmap(\n        fun(J) -> dfs(J + 1, N, Need - 1, [J | Cur]) end,\n        lists:seq(I, N)\n    ).\n"
   }
  },
  "tags": [

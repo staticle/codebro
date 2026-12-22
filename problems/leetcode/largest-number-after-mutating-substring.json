@@ -93,6 +93,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximumNumber(num: String, change: [Int]) -> String {\n        var s = Array(num)\n        var changed = false\n        for i in 0..<s.count {\n            let digit = Int(String(s[i]))!\n            let d = Character(String(change[digit]))\n            if changed && d < s[i] {\n                break\n            }\n            if d > s[i] {\n                changed = true\n                s[i] = d\n            }\n        }\n        return String(s)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def maximum_number(num, change) do\n    ch = List.to_tuple(change)\n\n    {digits, _} =\n      Enum.map_reduce(for(<<c <- num>>, do: c - ?0), :before, fn d, state ->\n        nd = elem(ch, d)\n\n        case state do\n          :before ->\n            if nd > d, do: {nd, :inside}, else: {d, :before}\n\n          :inside ->\n            if nd >= d, do: {nd, :inside}, else: {d, :done}\n\n          :done ->\n            {d, :done}\n        end\n      end)\n\n    for d <- digits, into: \"\", do: <<d + ?0>>\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([maximum_number/2]).\n\nmaximum_number(Num, Change) ->\n    Ch = list_to_tuple(Change),\n    {Digits, _} = lists:mapfoldl(\n        fun(C, State) ->\n            D = C - $0,\n            N = element(D + 1, Ch),\n            case State of\n                before ->\n                    case N > D of\n                        true -> {N, inside};\n                        false -> {D, before}\n                    end;\n                inside ->\n                    case N >= D of\n                        true -> {N, inside};\n                        false -> {D, done}\n                    end;\n                done ->\n                    {D, done}\n            end\n        end,\n        before,\n        Num\n    ),\n    [D + $0 || D <- Digits].\n"
   }
  },
  "tags": [

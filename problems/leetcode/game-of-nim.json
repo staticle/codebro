@@ -1112,6 +1112,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val memo = HashMap<Int, Boolean>()\n    private val p = IntArray(8)\n\n    init {\n        p[0] = 1\n        for (i in 1 until 8) {\n            p[i] = p[i - 1] * 8\n        }\n    }\n\n    fun nimGame(piles: List<Int>): Boolean {\n        return dfs(piles.toIntArray())\n    }\n\n    private fun dfs(piles: IntArray): Boolean {\n        val st = f(piles)\n        memo[st]?.let { return it }\n        for (i in piles.indices) {\n            for (j in 1..piles[i]) {\n                piles[i] -= j\n                if (!dfs(piles)) {\n                    piles[i] += j\n                    memo[st] = true\n                    return true\n                }\n                piles[i] += j\n            }\n        }\n        memo[st] = false\n        return false\n    }\n\n    private fun f(piles: IntArray): Int {\n        var st = 0\n        for (i in piles.indices) {\n            st += piles[i] * p[i]\n        }\n        return st\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def nim_game(piles) do\n    Enum.reduce(piles, 0, fn x, acc -> bxor(x, acc) end) != 0\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([nim_game/1]).\n\nnim_game(Piles) ->\n    lists:foldl(fun(X, Acc) -> X bxor Acc end, 0, Piles) =/= 0.\n"
   }
  },
  "tags": [

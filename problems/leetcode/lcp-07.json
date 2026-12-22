@@ -93,6 +93,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numWays(n: Int, relation: List<List<Int>>, k: Int): Int {\n        val f = Array(k + 1) { IntArray(n) }\n        f[0][0] = 1\n        for (i in 1..k) {\n            for (r in relation) {\n                val a = r[0]\n                val b = r[1]\n                f[i][b] += f[i - 1][a]\n            }\n        }\n        return f[k][n - 1]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def num_ways(n, relation, k) do\n    start = List.to_tuple([1 | List.duplicate(0, n - 1)])\n\n    final =\n      Enum.reduce(1..k, start, fn _, prev ->\n        Enum.reduce(relation, Tuple.duplicate(0, n), fn [a, b], cur ->\n          put_elem(cur, b, elem(cur, b) + elem(prev, a))\n        end)\n      end)\n\n    elem(final, n - 1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([num_ways/3]).\n\nnum_ways(N, Relation, K) ->\n    Start = list_to_tuple([1 | lists:duplicate(N - 1, 0)]),\n    Final =\n        lists:foldl(\n            fun(_, Prev) -> step(Prev, N, Relation) end,\n            Start,\n            lists:seq(1, K)\n        ),\n    element(N, Final).\n\nstep(Prev, N, Relation) ->\n    lists:foldl(\n        fun([A, B], Cur) ->\n            Pos = B + 1,\n            setelement(Pos, Cur, element(Pos, Cur) + element(A + 1, Prev))\n        end,\n        erlang:make_tuple(N, 0),\n        Relation\n    ).\n"
   }
  },
  "tags": [

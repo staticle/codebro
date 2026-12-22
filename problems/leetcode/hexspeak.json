@@ -76,6 +76,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun toHexspeak(num: String): String {\n        val s = setOf('A', 'B', 'C', 'D', 'E', 'F', 'I', 'O')\n        val t = num.toLong().toString(16).uppercase().replace(\"0\", \"O\").replace(\"1\", \"I\")\n        if (t.all { it in s }) return t else \"ERROR\"\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def to_hexspeak(num) do\n    s =\n      num\n      |> String.to_integer()\n      |> hex([])\n      |> String.replace(\"0\", \"O\")\n      |> String.replace(\"1\", \"I\")\n\n    if valid?(s), do: s, else: \"ERROR\"\n  end\n\n  defp hex(0, []), do: \"0\"\n  defp hex(0, acc), do: List.to_string(acc)\n\n  defp hex(n, acc) do\n    d = rem(n, 16)\n    c = if d < 10, do: ?0 + d, else: ?A + d - 10\n    hex(div(n, 16), [c | acc])\n  end\n\n  defp valid?(<<>>), do: true\n  defp valid?(<<c, rest::binary>>) when (c in ?A..?F) or c == ?I or c == ?O, do: valid?(rest)\n  defp valid?(_), do: false\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([to_hexspeak/1]).\n\nto_hexspeak(Num) ->\n    Hex = to_hex(list_to_integer(Num), []),\n    case conv(Hex, []) of\n        {ok, Out} -> Out;\n        error -> \"ERROR\"\n    end.\n\nto_hex(0, []) ->\n    \"0\";\nto_hex(0, Acc) ->\n    Acc;\nto_hex(N, Acc) ->\n    D = N rem 16,\n    C = if D < 10 -> $0 + D; true -> $A + D - 10 end,\n    to_hex(N div 16, [C | Acc]).\n\nconv([], Acc) ->\n    {ok, lists:reverse(Acc)};\nconv([$0 | Rest], Acc) ->\n    conv(Rest, [$O | Acc]);\nconv([$1 | Rest], Acc) ->\n    conv(Rest, [$I | Acc]);\nconv([C | Rest], Acc) when C >= $A, C =< $F ->\n    conv(Rest, [C | Acc]);\nconv(_, _) ->\n    error.\n"
   }
  },
  "tags": [

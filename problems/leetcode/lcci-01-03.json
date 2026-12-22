@@ -1667,6 +1667,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun replaceSpaces(S: String, length: Int): String {\n        val n = minOf(length, S.length)\n        return S.substring(0, n).replace(\" \", \"%20\")\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def replace_spaces(s, length) do\n    s |> do_replace(length, []) |> :erlang.iolist_to_binary()\n  end\n\n  defp do_replace(_s, 0, acc), do: Enum.reverse(acc)\n\n  defp do_replace(<<\" \", rest::binary>>, n, acc) do\n    do_replace(rest, n - 1, [\"%20\" | acc])\n  end\n\n  defp do_replace(<<char::utf8, rest::binary>>, n, acc) do\n    do_replace(rest, n - 1, [<<char::utf8>> | acc])\n  end\n\n  defp do_replace(<<>>, _n, acc), do: Enum.reverse(acc)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([replace_spaces/2]).\n\nreplace_spaces(S, Length) ->\n    lists:reverse(replace(S, Length, [])).\n\nreplace(_S, 0, Acc) ->\n    Acc;\nreplace([], _Length, Acc) ->\n    Acc;\nreplace([$\\s | Rest], Length, Acc) ->\n    replace(Rest, Length - 1, [$0, $2, $% | Acc]);\nreplace([Char | Rest], Length, Acc) ->\n    replace(Rest, Length - 1, [Char | Acc]).\n"
   }
  },
  "tags": [
