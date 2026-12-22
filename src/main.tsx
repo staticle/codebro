@@ -22,7 +22,8 @@ const app = (
 // `/` redirect has resolved, so hydrating whenever the router sits on the
 // problemset route matches the prerendered tree; every other path renders
 // fresh over the markup. The router must finish loading (lazy page chunks
-// included) before the first render either way.
+// included) before the first render either way. The persisted slice is
+// applied after mount by usePersistedState (src/App.tsx).
 router.load().then(() => {
   if (router.state.location.pathname === PROBLEMSET_PATH) {
     ReactDOM.hydrateRoot(container, app);

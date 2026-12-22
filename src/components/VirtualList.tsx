@@ -15,7 +15,7 @@ interface VirtualListProps<T> {
 }
 
 /** Rows rendered while the list's viewport height is still unknown. */
-const UNMEASURED_ROWS = 24;
+const UNMEASURED_ROWS = 8;
 
 /** A windowed list: only the rows around the viewport are mounted. */
 export default function VirtualList<T>({

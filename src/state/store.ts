@@ -9,6 +9,7 @@ import {
   type CodeLingoProgress,
 } from '../learn/codelingo';
 import { todayKey } from '../learn/day';
+import { useIsomorphicLayoutEffect } from '../hooks';
 import { gradeReview as nextReview, newReview } from '../learn/srs';
 import { LESSON_PROBLEM_ID_BASE, type ReviewGrade, type ReviewState } from '../learn/types';
 import type { ConsoleLine, LanguageId, ProblemSummary, RunResult } from '../types';
@@ -242,6 +243,18 @@ function deferredLocalStorage(delay = 250): StateStorage {
 
 const storage = createJSONStorage<PersistedState>(() => deferredLocalStorage());
 
+/**
+ * Applies the persisted slice once after mount. The document ships with
+ * prerendered markup that hydrates in the default state, so the first render
+ * must not read storage (see the persist options below); running before the
+ * paint keeps the stored state from flashing in afterwards.
+ */
+export function usePersistedState(): void {
+  useIsomorphicLayoutEffect(() => {
+    if (!useAppStore.persist.hasHydrated()) useAppStore.persist.rehydrate();
+  }, []);
+}
+
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
@@ -381,6 +394,10 @@ export const useAppStore = create<AppState>()(
     {
       name: 'codebro-state',
       version: 5,
+      // Prerendered markup ships in the document and hydrates in the default
+      // state, so the persisted slice is applied on purpose after mount
+      // (usePersistedState).
+      skipHydration: true,
       migrate: migrateState,
       // A snapshot written by an older build with the same version number never
       // runs `migrate`, so the merge applies the same field defaults itself.

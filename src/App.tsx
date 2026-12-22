@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import { Outlet } from '@tanstack/react-router';
+import { usePersistedState } from './state/store';
 
 const SHELL_SX = {
   display: 'flex',
@@ -11,6 +12,7 @@ const SHELL_SX = {
 
 /** The app shell: the routed page fills the viewport below the browser chrome. */
 export default function App() {
+  usePersistedState();
   return (
     <Box sx={SHELL_SX}>
       <Outlet />

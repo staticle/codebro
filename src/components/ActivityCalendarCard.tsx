@@ -10,6 +10,7 @@ import { PickersDay, type PickersDayProps } from '@mui/x-date-pickers/PickersDay
 import dayjs, { type Dayjs } from 'dayjs';
 import { useMemo, useState } from 'react';
 import { PROBLEM_SUMMARIES } from '../data/problems';
+import { useIsomorphicLayoutEffect } from '../hooks';
 import { bestStreak, currentStreak, solvedOn } from '../learn/daily';
 import { todayKey } from '../learn/day';
 import { useAppStore } from '../state/store';
@@ -41,6 +42,29 @@ function ActivityDay(props: PickersDayProps<Dayjs> & { solvedDays?: Set<string> 
 }
 
 export default function ActivityCalendarCard() {
+  // The card reads today's date and the persisted activity log, so its markup
+  // depends on when and where it loads: a prerendered snapshot (see
+  // src/prerender.tsx) can never hydrate cleanly. Render the empty card first
+  // (identical on the server and during hydration) and fill it in a layout
+  // effect, before the browser paints, so nothing shifts.
+  const [mounted, setMounted] = useState(false);
+  useIsomorphicLayoutEffect(() => setMounted(true), []);
+  return (
+    <Box
+      sx={{
+        p: 2,
+        borderRadius: 2,
+        backgroundColor: colors.panel,
+        border: `1px solid ${colors.border}`,
+      }}
+    >
+      <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Activity</Typography>
+      {mounted && <ActivityCalendarCardBody />}
+    </Box>
+  );
+}
+
+function ActivityCalendarCardBody() {
   const activity = useAppStore((state) => state.activity);
   const solved = useAppStore((state) => state.solved);
   const [selected, setSelected] = useState<Dayjs>(dayjs());
@@ -61,15 +85,7 @@ export default function ActivityCalendarCard() {
     .filter((problem): problem is NonNullable<typeof problem> => Boolean(problem));
 
   return (
-    <Box
-      sx={{
-        p: 2,
-        borderRadius: 2,
-        backgroundColor: colors.panel,
-        border: `1px solid ${colors.border}`,
-      }}
-    >
-      <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Activity</Typography>
+    <>
       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mt: 0.5 }}>
         <Typography sx={{ fontSize: 24, fontWeight: 700, color: colors.orange }}>
           {streak}
@@ -126,6 +142,6 @@ export default function ActivityCalendarCard() {
           </Typography>
         )}
       </Box>
-    </Box>
+    </>
   );
 }
