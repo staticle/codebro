@@ -268,14 +268,27 @@ function guestNet(): NetSpec {
   };
 }
 
-function dataDisk(backend: 'opfs' | 'idb'): DataDiskSpec {
+function dataDisk(backend: 'opfs' | 'idb', version: string): DataDiskSpec {
   return {
     kind: 'data',
     template: 'bundled',
     backend,
     name: DATA_DISK_NAME,
+    version,
     size: DATA_DISK_SIZE,
   };
+}
+
+/**
+ * The data disk's store version. The disk is the writable overlay over the
+ * distro image, so a saved overlay must not outlive the image it was made
+ * from: an old deletion leaves a whiteout that hides a file the new image
+ * ships, and an upgraded package shadows the image's copy. The guest then
+ * misses programs that are provably in the image. Keying the store by the
+ * image's content version starts a fresh overlay whenever the image changes.
+ */
+function dataDiskVersion(distroVersion: string | undefined): string {
+  return distroVersion ? `v1-${distroVersion}` : 'v1';
 }
 
 /**
@@ -357,11 +370,19 @@ function inlineBootAssets(
   return inlineKernel;
 }
 
-async function inlineDiskFor(template: Uint8Array | undefined): Promise<CowDisk | undefined> {
+async function inlineDiskFor(
+  template: Uint8Array | undefined,
+  version: string,
+): Promise<CowDisk | undefined> {
   if (inlineDisk) return inlineDisk;
   if (!template) return undefined;
   try {
-    inlineDisk = await openDataDisk({ template, backend: 'idb', name: DATA_DISK_NAME });
+    inlineDisk = await openDataDisk({
+      template,
+      backend: 'idb',
+      name: DATA_DISK_NAME,
+      version,
+    });
   } catch (err) {
     log(`data disk unavailable (running without persistence): ${errorMessage(err)}`);
   }
@@ -385,6 +406,7 @@ async function bootGuestWith(signal: AbortSignal): Promise<VmGuest> {
   if (!support.ok) throw new VmSupportError(support.problems);
 
   const assets = await resolveVmAssets();
+  const diskVersion = dataDiskVersion(assets.distroVersion);
 
   const work = new MemoryFs();
   work.mkdirp('/.codebro');
@@ -407,7 +429,7 @@ async function bootGuestWith(signal: AbortSignal): Promise<VmGuest> {
           mounts,
           net: guestNet(),
           worker: true,
-          disks: [dataDisk('opfs')],
+          disks: [dataDisk('opfs', diskVersion)],
           cpus,
           memoryMiB: guestMemoryMiB(),
           profile,
@@ -426,7 +448,7 @@ async function bootGuestWith(signal: AbortSignal): Promise<VmGuest> {
     // needs a dedicated worker) and hand the compiled module to the kernel so
     // it is not downloaded and compiled twice.
     const { module, template } = await inlineBootAssets(assets.kernelUrl);
-    const disk = await inlineDiskFor(template);
+    const disk = await inlineDiskFor(template, diskVersion);
     const vm = await createKernel({
       kernel: module,
       distro: assets.distroUrl,

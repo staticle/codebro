@@ -33,6 +33,8 @@ export class VmAssetError extends Error {
 interface VmAssets {
   kernelUrl: string;
   distroUrl: string;
+  /** Content version of the distro image, when the index records one. */
+  distroVersion?: string;
 }
 
 /** The subset of distros.json this app understands (the VM scripts' shape). */
@@ -56,8 +58,9 @@ export async function resolveVmAssets(): Promise<VmAssets> {
   // /vm/* cache fresh, so it is read whenever one of the URLs is unset.
   const index = envKernel && envDistro ? undefined : await fetchDistroIndex();
   const kernelUrl = envKernel || versioned(DEFAULT_KERNEL_URL, index?.versions?.unkernel);
-  const distroUrl = envDistro || distroUrlFromIndex(index ?? {});
-  return { kernelUrl, distroUrl };
+  // An explicit distro URL names an image the index knows nothing about.
+  const distro = envDistro ? { url: envDistro } : distroFromIndex(index ?? {});
+  return { kernelUrl, distroUrl: distro.url, distroVersion: distro.version };
 }
 
 /** Appends the asset's content version, so an immutable cache is never stale. */
@@ -66,12 +69,13 @@ function versioned(url: string, version: string | undefined): string {
   return `${url}?v=${encodeURIComponent(version)}`;
 }
 
-function distroUrlFromIndex(index: DistroIndexJson): string {
+function distroFromIndex(index: DistroIndexJson): { url: string; version?: string } {
   const picked = pickDistro(index);
   if (!picked) {
     throw new VmAssetError(`${DEFAULT_DISTRO_INDEX_URL} does not name a distro image.`);
   }
-  return versioned(toVmUrl(picked.file), picked.name ? index.versions?.[picked.name] : undefined);
+  const version = picked.name ? index.versions?.[picked.name] : undefined;
+  return { url: versioned(toVmUrl(picked.file), version), version };
 }
 
 async function fetchDistroIndex(): Promise<DistroIndexJson> {
