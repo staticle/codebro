@@ -77,7 +77,7 @@ export default function NotificationBell() {
     <>
       <Tooltip title="Notifications">
         <IconButton
-          aria-label="Notifications"
+          aria-label={`Notifications, ${unread.length} unread`}
           onClick={(event) => setAnchor(event.currentTarget)}
           sx={{
             width: 32,

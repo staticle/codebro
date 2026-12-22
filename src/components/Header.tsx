@@ -93,6 +93,7 @@ function HeaderLeft(props: HeaderLeftProps) {
       <Button
         size="small"
         onClick={props.onToggleProblemList}
+        aria-label="Problem List"
         startIcon={<FormatListBulletedIcon sx={{ fontSize: '16px !important' }} />}
         endIcon={<KeyboardArrowDownIcon sx={{ fontSize: '16px !important' }} />}
         sx={{

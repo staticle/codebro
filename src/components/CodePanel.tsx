@@ -594,8 +594,24 @@ function useLanguageServer(
 ): { status: LspStatus; error?: string } {
   const [status, setStatus] = useState<LspStatus>('idle');
   const [error, setError] = useState<string>();
+  // Starting the server pulls in the language-service worker (megabytes for
+  // TypeScript), so it waits for the page to go idle instead of competing
+  // with the editor's own first render.
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
+    if (armed) return;
+    const arm = (): void => setArmed(true);
+    if (typeof globalThis.requestIdleCallback === 'function') {
+      const handle = globalThis.requestIdleCallback(arm, { timeout: 2_000 });
+      return () => globalThis.cancelIdleCallback(handle);
+    }
+    const handle = window.setTimeout(arm, 500);
+    return () => window.clearTimeout(handle);
+  }, [armed]);
+
+  useEffect(() => {
+    if (!armed) return;
     if (!LSP_SERVERS[language]) {
       setStatus('idle');
       setError(undefined);
@@ -630,7 +646,7 @@ function useLanguageServer(
       if (client) void client.dispose().catch(() => undefined);
       setStatus('idle');
     };
-  }, [language, compartment, editorRef, currentDocument, clientRef]);
+  }, [armed, language, compartment, editorRef, currentDocument, clientRef]);
 
   return { status, error };
 }

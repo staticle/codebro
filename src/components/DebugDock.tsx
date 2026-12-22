@@ -40,11 +40,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from 'react';
-import {
-  createDebugClient,
-  supportsVariableExpansion,
-  type DapClientOptions,
-} from '../engine/dap';
+import { supportsVariableExpansion, type DapClientOptions } from '../engine/dap';
 import { programText } from '../engine/driver-source';
 import { LANGUAGE_BY_ID } from '../languages';
 import { useAppStore } from '../state/store';
@@ -228,13 +224,27 @@ function useDebugConnection(options: DebugSessionOptions): {
       file,
       problem,
     };
-    const session = createDebugClient(config);
-    setClient(session);
-    setState(session.state());
-    const unsubscribe = session.subscribe(setState);
+    // The debug client (and with it the VM engine) is imported on demand, so
+    // the effect connects asynchronously and tears down whatever it got.
+    let disposed = false;
+    let session: DebugClient | undefined;
+    let unsubscribe: (() => void) | undefined;
+    void (async () => {
+      const { createDebugClient } = await import('../engine/dap');
+      if (disposed) return;
+      session = await createDebugClient(config);
+      if (disposed) {
+        void session.disconnect().catch(() => undefined);
+        return;
+      }
+      setClient(session);
+      setState(session.state());
+      unsubscribe = session.subscribe(setState);
+    })();
     return () => {
-      unsubscribe();
-      void session.disconnect().catch(() => undefined);
+      disposed = true;
+      unsubscribe?.();
+      void session?.disconnect().catch(() => undefined);
     };
   }, [open, language, file, problem]);
 

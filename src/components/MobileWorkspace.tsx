@@ -2,7 +2,7 @@ import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CodeIcon from '@mui/icons-material/Code';
 import { BottomNavigation, BottomNavigationAction, Box } from '@mui/material';
-import { memo, type ElementType, type ReactNode } from 'react';
+import { memo, useEffect, useState, type ElementType, type ReactNode } from 'react';
 import { colors } from '../theme';
 
 export type MobileTab = 'problem' | 'code' | 'tests';
@@ -47,11 +47,17 @@ const NAV_SX = {
 } as const;
 
 /**
- * Keeps every pane mounted so editor, language server and test state survive a
- * tab switch; hidden panes are invisible and out of the tab order but keep
- * their layout, so CodeMirror never has to re-measure.
+ * Keeps a pane mounted once it has been visited so editor, language server and
+ * test state survive a tab switch; hidden panes are invisible and out of the
+ * tab order but keep their layout, so CodeMirror never has to re-measure.
+ * A pane that was never opened is not mounted at all: the first visit should
+ * not pay for the editor and test panel it has not shown yet.
  */
 function Pane({ active, children }: { active: boolean; children: ReactNode }) {
+  const [mounted, setMounted] = useState(active);
+  useEffect(() => {
+    if (active) setMounted(true);
+  }, [active]);
   return (
     <Box
       aria-hidden={!active}
@@ -63,7 +69,7 @@ function Pane({ active, children }: { active: boolean; children: ReactNode }) {
         visibility: active ? 'visible' : 'hidden',
       }}
     >
-      {children}
+      {mounted ? children : null}
     </Box>
   );
 }

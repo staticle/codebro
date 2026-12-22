@@ -2,7 +2,7 @@ import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } 
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { bracketMatching, foldGutter, indentOnInput } from '@codemirror/language';
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
-import { EditorState, type Extension, type Range } from '@codemirror/state';
+import { EditorState, Prec, type Extension, type Range } from '@codemirror/state';
 import { oneDark } from '@codemirror/theme-one-dark';
 import {
   crosshairCursor,
@@ -26,29 +26,33 @@ import { lspPopover } from './lsp-popover';
 /** Compact dark theme that matches the app chrome. */
 const codebroTheme: Extension = [
   oneDark,
-  EditorView.theme(
-    {
-      '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4', height: '100%', fontSize: '13px' },
-      '.cm-scroller': {
-        fontFamily:
-          '"Cascadia Code", "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace',
-        lineHeight: '1.6',
+  // Highest precedence: oneDark registers its own theme rules too, and
+  // without this its gutter colors win the cascade over ours.
+  Prec.highest(
+    EditorView.theme(
+      {
+        '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4', height: '100%', fontSize: '13px' },
+        '.cm-scroller': {
+          fontFamily:
+            '"Cascadia Code", "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace',
+          lineHeight: '1.6',
+        },
+        '.cm-content': { padding: '8px 0' },
+        '.cm-gutters': {
+          backgroundColor: '#1e1e1e',
+          // 5.4:1 on the editor surface: line numbers are still readable text.
+          color: colors.textMuted,
+          border: 'none',
+          paddingLeft: '6px',
+        },
+        '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#c9d1d9' },
+        '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.03)' },
+        '.cm-cursor': { borderLeftColor: '#d4d4d4' },
+        '&.cm-focused': { outline: 'none' },
+        '.cm-selectionBackground, ::selection': { backgroundColor: '#264f78 !important' },
       },
-      '.cm-content': { padding: '8px 0' },
-      '.cm-gutters': {
-        backgroundColor: '#1e1e1e',
-        // 5.4:1 on the editor surface: line numbers are still readable text.
-        color: colors.textMuted,
-        border: 'none',
-        paddingLeft: '6px',
-      },
-      '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#c9d1d9' },
-      '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.03)' },
-      '.cm-cursor': { borderLeftColor: '#d4d4d4' },
-      '&.cm-focused': { outline: 'none' },
-      '.cm-selectionBackground, ::selection': { backgroundColor: '#264f78 !important' },
-    },
-    { dark: true },
+      { dark: true },
+    ),
   ),
 ];
 
@@ -139,6 +143,8 @@ export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorVi
       indentWithTab,
     ]),
     codebroTheme,
+    // The contenteditable input has no visible label; name it for screen readers.
+    EditorView.contentAttributes.of({ 'aria-label': 'Code editor' }),
     lspPopover(),
     ...(opts.extensions ?? []),
     EditorView.updateListener.of((update) => {
@@ -176,6 +182,7 @@ export function createReadOnlyEditor(
       highlightSpecialChars(),
       bracketMatching(),
       codebroTheme,
+      EditorView.contentAttributes.of({ 'aria-label': 'Code sample' }),
       ...extensions,
       EditorView.editable.of(false),
       EditorState.readOnly.of(true),

@@ -172,7 +172,10 @@ const lockEdits = EditorState.transactionFilter.of((transaction) => {
 
 const lockTheme = EditorView.theme({
   '.cm-locked': {
-    backgroundColor: 'rgba(255, 226, 130, 0.14)',
+    // No background tint: the syntax palette is tuned for the editor surface,
+    // and a tinted background pushes several token colors below AA contrast.
+    // An inset bar marks the locked lines instead.
+    boxShadow: 'inset 2px 0 0 rgba(255, 226, 130, 0.55)',
     color: '#e8dca8',
   },
 });

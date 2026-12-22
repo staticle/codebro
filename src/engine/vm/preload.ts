@@ -9,8 +9,9 @@
  * Nothing boots before an interaction: a page that is only read never pays
  * for a 2 GiB guest.
  */
-import { vmEngine } from './index';
-import { preloadGuest } from './kernel';
+// The VM engine is huge (the Vulkan shader alone is nearly 1 MiB), so it is
+// imported only when an interaction actually asks for the guest: a page that
+// is just read never parses or downloads it.
 
 /** Interactions that show the user is working in the page. */
 const INTENTS = ['keydown', 'pointerdown'] as const;
@@ -55,5 +56,9 @@ function whenIdle(task: () => void): void {
 
 /** Boots the guest only where the VM is actually usable (support and assets). */
 async function warmGuest(): Promise<void> {
+  const [{ vmEngine }, { preloadGuest }] = await Promise.all([
+    import('./index'),
+    import('./kernel'),
+  ]);
   if (await vmEngine.isVmAvailable()) await preloadGuest();
 }

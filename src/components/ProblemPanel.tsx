@@ -380,7 +380,9 @@ function ProblemHeading({ problem, solved }: { problem: Problem; solved: boolean
             fontSize: 11.5,
             fontWeight: 600,
             color: difficulty,
-            backgroundColor: `${difficulty}1f`,
+            // 8% rather than 12%: the tint must stay dark enough for the
+            // difficulty color to clear 4.5:1 as small text.
+            backgroundColor: `${difficulty}14`,
           }}
         />
         {groupLabel(problem.group) && (
@@ -569,7 +571,9 @@ function FooterAction({
     <Tooltip title={title}>
       <ButtonBase
         onClick={onClick}
-        aria-label={title}
+        // No parentheses: axe strips parenthesized text before checking that
+        // the visible label is part of the accessible name (WCAG 2.5.3).
+        aria-label={label ? `${title}, ${label}` : title}
         sx={{
           display: 'flex',
           alignItems: 'center',
