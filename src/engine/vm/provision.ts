@@ -11,6 +11,7 @@
  */
 import type { KernelHandle } from 'unkernel/web';
 import { getGuest } from './kernel';
+import { errorMessage } from './util';
 
 const APT_HOST = 'deb.debian.org';
 const SOURCE_LIST = '/etc/apt/sources.list.d/codebro.list';
@@ -26,11 +27,17 @@ async function run(vm: KernelHandle, program: string, args: string[], input?: st
  * asking for four packages should not pay four of them.
  */
 async function missing(vm: KernelHandle, packages: string[]): Promise<string[]> {
-  const result = await run(vm, 'dpkg-query', [
-    '-W',
-    '-f=${Package}\t${Status}\n',
-    ...packages,
-  ]);
+  let result;
+  try {
+    result = await run(vm, 'dpkg-query', ['-W', '-f=${Package}\t${Status}\n', ...packages]);
+  } catch (err) {
+    // A guest booted from a stale or partial image has no dpkg-query at all;
+    // every later apt command would fail with the same opaque exec error.
+    throw new Error(
+      `The guest could not run dpkg-query (${errorMessage(err)}). ` +
+        'The VM image in this browser may be stale or incomplete: clear the site data and reload.',
+    );
+  }
   const installed = new Set<string>();
   for (const line of result.stdout.split('\n')) {
     const [name, ...status] = line.split('\t');

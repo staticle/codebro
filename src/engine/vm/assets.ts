@@ -6,7 +6,7 @@
  *
  *   /vm/unkernel.wasm      the kernel + base initramfs
  *   /vm/<name>.erofs       the distro image
- *   /vm/distros.json       { default, files } (written by scripts/fetch-vm-assets.mjs)
+ *   /vm/distros.json       { default, files, versions } (written by the VM scripts)
  *
  * `VITE_KERNEL_URL` and `VITE_DISTRO_URL` override the defaults. Everything
  * here is lazy: nothing touches `fetch` or the DOM at module load.
@@ -35,30 +35,43 @@ interface VmAssets {
   distroUrl: string;
 }
 
-/** The subset of distros.json this app understands (the fetch script's shape). */
+/** The subset of distros.json this app understands (the VM scripts' shape). */
 interface DistroIndexJson {
   default?: string;
   files?: Record<string, string>;
+  /**
+   * Short content hash per asset. Appended as `?v=` so a rebuilt image is a
+   * new cache entry: /vm/* is served immutable for a year.
+   */
+  versions?: Record<string, string>;
   /** The SDK's own richer index shape, accepted as a fallback. */
   distros?: Array<{ name: string; file: string }>;
 }
 
 /** Kernel and distro URLs for this page, from env overrides or /vm/distros.json. */
 export async function resolveVmAssets(): Promise<VmAssets> {
-  const kernelUrl =
-    (import.meta.env.VITE_KERNEL_URL as string | undefined)?.trim() || DEFAULT_KERNEL_URL;
+  const envKernel = (import.meta.env.VITE_KERNEL_URL as string | undefined)?.trim();
   const envDistro = (import.meta.env.VITE_DISTRO_URL as string | undefined)?.trim();
-  const distroUrl = envDistro || (await distroUrlFromIndex());
+  // The index also carries the content versions that keep the immutable
+  // /vm/* cache fresh, so it is read whenever one of the URLs is unset.
+  const index = envKernel && envDistro ? undefined : await fetchDistroIndex();
+  const kernelUrl = envKernel || versioned(DEFAULT_KERNEL_URL, index?.versions?.unkernel);
+  const distroUrl = envDistro || distroUrlFromIndex(index ?? {});
   return { kernelUrl, distroUrl };
 }
 
-async function distroUrlFromIndex(): Promise<string> {
-  const index = await fetchDistroIndex();
-  const file = pickDistroFile(index);
-  if (!file) {
+/** Appends the asset's content version, so an immutable cache is never stale. */
+function versioned(url: string, version: string | undefined): string {
+  if (!version || url.includes('?')) return url;
+  return `${url}?v=${encodeURIComponent(version)}`;
+}
+
+function distroUrlFromIndex(index: DistroIndexJson): string {
+  const picked = pickDistro(index);
+  if (!picked) {
     throw new VmAssetError(`${DEFAULT_DISTRO_INDEX_URL} does not name a distro image.`);
   }
-  return toVmUrl(file);
+  return versioned(toVmUrl(picked.file), picked.name ? index.versions?.[picked.name] : undefined);
 }
 
 async function fetchDistroIndex(): Promise<DistroIndexJson> {
@@ -80,23 +93,32 @@ async function fetchDistroIndex(): Promise<DistroIndexJson> {
   }
 }
 
-function pickDistroFile(index: DistroIndexJson): string | undefined {
+/** A distro entry: the file to serve and the name its version is keyed by. */
+interface PickedDistro {
+  name?: string;
+  file: string;
+}
+
+function pickDistro(index: DistroIndexJson): PickedDistro | undefined {
   return pickFromFiles(index) ?? pickFromDistros(index);
 }
 
-/** The `{ default, files }` shape written by scripts/fetch-vm-assets.mjs. */
-function pickFromFiles(index: DistroIndexJson): string | undefined {
+/** The `{ default, files }` shape written by the VM scripts. */
+function pickFromFiles(index: DistroIndexJson): PickedDistro | undefined {
   if (!index.files) return undefined;
-  if (index.default && index.files[index.default]) return index.files[index.default];
-  return Object.values(index.files)[0];
+  if (index.default && index.files[index.default]) {
+    return { name: index.default, file: index.files[index.default] };
+  }
+  const [name, file] = Object.entries(index.files)[0] ?? [];
+  return file ? { name, file } : undefined;
 }
 
 /** The SDK's own `{ distros: [{ name, file }] }` shape. */
-function pickFromDistros(index: DistroIndexJson): string | undefined {
+function pickFromDistros(index: DistroIndexJson): PickedDistro | undefined {
   const distros = index.distros;
   if (!distros?.length) return undefined;
   const named = index.default ? distros.find((entry) => entry.name === index.default) : undefined;
-  return (named ?? distros[0]).file;
+  return named ?? distros[0];
 }
 
 function toVmUrl(file: string): string {

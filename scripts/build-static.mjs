@@ -59,11 +59,14 @@ rmSync(resolve(distVm, 'apt'), { recursive: true, force: true });
 for (const entry of readdirSync(distVm)) {
   if (entry.endsWith('.erofs')) rmSync(resolve(distVm, entry), { force: true });
 }
-// Keep the index honest: it must not name images this directory does not ship.
-writeFileSync(
-  resolve(distVm, 'distros.json'),
-  `${JSON.stringify({ default: name, files: { [name]: file } }, null, 2)}\n`,
+// Keep the index honest: it must not name images this directory does not ship,
+// and it keeps only the versions of the assets that remain.
+const versions = Object.fromEntries(
+  Object.entries(index.versions ?? {}).filter(([key]) => key === name || key === 'unkernel'),
 );
+const distroIndex = { default: name, files: { [name]: file } };
+if (Object.keys(versions).length) distroIndex.versions = versions;
+writeFileSync(resolve(distVm, 'distros.json'), `${JSON.stringify(distroIndex, null, 2)}\n`);
 
 for (const required of ['unkernel.wasm', file, 'distros.json']) {
   if (!existsSync(resolve(distVm, required))) fail(`dist/vm/${required} is missing.`);

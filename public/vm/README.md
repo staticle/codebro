@@ -11,7 +11,12 @@ is gitignored except for this README and `.gitkeep`.
 | --- | --- |
 | `/vm/unkernel.wasm` | The kernel + base initramfs, copied from `node_modules/unkernel/dist/unkernel.wasm`. |
 | `/vm/<name>.erofs` | The distro image (aarch64 user space: shell, package manager, toolchains). |
-| `/vm/distros.json` | `{ "default": "<name>", "files": { "<name>": "<name>.erofs" } }` (written by the fetch script). |
+| `/vm/distros.json` | `{ "default": "<name>", "files": { "<name>": "<name>.erofs" }, "versions": { "<name>": "<hash>" } }` (written by the VM scripts). |
+
+`versions` holds a short content hash per asset (distro names plus
+`unkernel`). The app appends it as `?v=<hash>`, because `/vm/*` is cached
+immutably for a year: a rebuilt image under the same file name would otherwise
+never reach a browser that already downloaded the old one.
 
 The SDK's own richer index (`{ abi, base, distros: [{ name, file, … }] }`) is
 also accepted when `files` is absent.
@@ -69,14 +74,20 @@ writable data disk changes at run time. `npm run fetch:vm` keeps an existing
 default distro (so the fat image stays selected) and only switches it when
 `UNKERNEL_DISTRO_NAME` or `UNKERNEL_DISTRO_URL` is set explicitly.
 
+Before deploying, run `node scripts/sync-vm-index.mjs`: it records each asset's
+content hash in `distros.json`, which the app appends as `?v=`. The `/vm/*`
+responses are cached immutably for a year, so a rebuilt image under the same
+file name would otherwise never reach a browser that already has the old one.
+
 
 ## Runtime overrides
 
 The engine resolves URLs at run time, never at module load:
 
-- `VITE_KERNEL_URL` overrides the kernel URL (default `/vm/unkernel.wasm`).
+- `VITE_KERNEL_URL` overrides the kernel URL (default `/vm/unkernel.wasm`,
+  versioned from `distros.json`).
 - `VITE_DISTRO_URL` overrides the distro URL; otherwise the default entry of
-  `/vm/distros.json` is used.
+  `/vm/distros.json` is used (with its `?v=` content version).
 - `VITE_VM_TIMEOUT_MS` (default `15000`) is the judge limit for one run.
 - `VITE_VM_COMPILE_TIMEOUT_MS` (default `60000`) is the limit for a build step.
 

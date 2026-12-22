@@ -10,6 +10,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readIndex, registerAsset, registerKernel, writeIndex } from './vm-index.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = resolve(root, 'public/vm');
@@ -52,16 +53,13 @@ if (existsSync(distroOut)) {
 // registers the fat image there, and refreshing the kernel must not silently
 // switch the app back to the stock distro, which reinstalls every debug
 // toolchain on first use.
-const indexPath = resolve(outDir, 'distros.json');
-const previous = existsSync(indexPath) ? JSON.parse(readFileSync(indexPath, 'utf8')) : {};
-const files = { ...(previous.files ?? {}), [distroName]: `${distroName}.erofs` };
-const previousFile = previous.default ? files[previous.default] : undefined;
+const index = readIndex(outDir);
+await registerAsset(outDir, index, distroName, `${distroName}.erofs`);
+await registerKernel(outDir, index);
+const previousFile = index.default ? index.files?.[index.default] : undefined;
 const keepDefault =
   !explicitDistro && Boolean(previousFile) && existsSync(resolve(outDir, previousFile));
-const defaultName = keepDefault ? previous.default : distroName;
+index.default = keepDefault ? index.default : distroName;
 
-writeFileSync(
-  resolve(outDir, 'distros.json'),
-  `${JSON.stringify({ default: defaultName, files }, null, 2)}\n`,
-);
-console.log(`index   → public/vm/distros.json (default: ${defaultName})`);
+writeIndex(outDir, index);
+console.log(`index   → public/vm/distros.json (default: ${index.default})`);

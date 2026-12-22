@@ -109,6 +109,9 @@ jobs:
       - name: Point the distro index at the fat image
         run: |
           node -e "const fs=require('fs');const p='public/vm/distros.json';const d=fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):{};d.default='debian-fat';d.files={...(d.files||{}),'debian-fat':'debian-fat.ext4'};fs.writeFileSync(p,JSON.stringify(d,null,2)+'\n')"
+          # A restored image cache skips the build that records its version;
+          # without one the image keeps its old URL and browsers keep the old copy.
+          node scripts/sync-vm-index.mjs
 
       - run: npm run build
 
