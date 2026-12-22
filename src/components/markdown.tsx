@@ -69,9 +69,12 @@ function matchLink(text: string, index: number): MarkdownToken | null {
   if (text[index] !== '[') return null;
   const labelEnd = text.indexOf('](', index + 1);
   if (labelEnd < 0) return null;
+  const label = text.slice(index + 1, labelEnd);
+  // Bracket notation before an image (`A[i][j] ... ![](url)`) is not a link
+  // label: matching it would swallow the image.
+  if (/[[\]\n]/.test(label)) return null;
   const end = text.indexOf(')', labelEnd + 2);
   if (end < 0) return null;
-  const label = text.slice(index + 1, labelEnd);
   const href = text.slice(labelEnd + 2, end).trim();
   if (!label || !href) return null;
   const external = /^(?:https?:)?\/\//i.test(href);
