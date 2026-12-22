@@ -1470,6 +1470,12 @@
   },
   "swift": {
    "solution": "class TrieNode {\n    var children: [TrieNode?] = Array(repeating: nil, count: 26)\n    var isEnd: Bool = false\n}\n\nclass Trie {\n    let root = TrieNode()\n\n    func insert(_ w: String) {\n        var node = root\n        for c in w {\n            let idx = c.asciiValue! - Character(\"a\").asciiValue!\n            if node.children[Int(idx)] == nil {\n                node.children[Int(idx)] = TrieNode()\n            }\n            node = node.children[Int(idx)]!\n        }\n        node.isEnd = true\n    }\n\n    func search(_ w: String) -> Bool {\n        var node = root\n        for c in w {\n            let idx = c.asciiValue! - Character(\"a\").asciiValue!\n            let child = node.children[Int(idx)]\n            if child == nil || !child!.isEnd {\n                return false\n            }\n            node = child!\n        }\n        return true\n    }\n}\n\nclass Solution {\n    func longestWord(words: [String]) -> String {\n        let trie = Trie()\n        for w in words {\n            trie.insert(w)\n        }\n        var ans = \"\"\n        for w in words {\n            if trie.search(w) && (ans.count < w.count || (ans.count == w.count && w < ans)) {\n                ans = w\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_word(words) do\n    set = MapSet.new(words)\n\n    words\n    |> Enum.sort_by(fn w -> {-byte_size(w), w} end)\n    |> Enum.find(\"\", fn w -> all_prefixes?(w, set) end)\n  end\n\n  defp all_prefixes?(\"\", _set), do: true\n\n  defp all_prefixes?(w, set) do\n    n = byte_size(w)\n    Enum.all?(1..n, fn i -> MapSet.member?(set, binary_part(w, 0, i)) end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_word/1]).\n\nlongest_word(Words) ->\n    Set = maps:from_list([{W, true} || W <- Words]),\n    Sorted = [W || {_Len, W} <- lists:sort([{-length(W), W} || W <- Words])],\n    case [W || W <- Sorted, all_prefixes(W, Set)] of\n        [Best | _] -> Best;\n        [] -> <<>>\n    end.\n\nall_prefixes(W, Set) ->\n    all_prefixes(W, [], Set).\n\nall_prefixes([], _Prefix, _Set) ->\n    true;\nall_prefixes([C | Rest], Prefix, Set) ->\n    P = Prefix ++ [C],\n    maps:is_key(P, Set) andalso all_prefixes(Rest, P, Set).\n"
   }
  },
  "tags": [

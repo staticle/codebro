@@ -1519,6 +1519,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestCommonPrefix(strs: [String]) -> String {\n        for i in 0..<strs[0].count {\n            for j in 1..<strs.count {\n                if strs[j].count <= i || strs[j][strs[j].index(strs[j].startIndex, offsetBy: i)] != strs[0][strs[0].index(strs[0].startIndex, offsetBy: i)] {\n                    return String(strs[0].prefix(i))\n                }\n            }\n        }\n        return strs[0]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_common_prefix([first | rest]) do\n    binary_part(first, 0, common_len(first, rest, 0))\n  end\n\n  defp common_len(first, _rest, i) when i >= byte_size(first), do: i\n\n  defp common_len(first, rest, i) do\n    if Enum.all?(rest, fn s -> i < byte_size(s) and :binary.at(s, i) == :binary.at(first, i) end) do\n      common_len(first, rest, i + 1)\n    else\n      i\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_common_prefix/1]).\n\nlongest_common_prefix([First | Rest]) ->\n    case common(First, Rest) of\n        [] -> <<>>;\n        Result -> Result\n    end.\n\ncommon(First, []) ->\n    First;\ncommon([C | Fs], [[C | Ss] | Rest]) ->\n    [C | common(Fs, [Ss | Rest])];\ncommon(_First, _Rest) ->\n    [].\n"
   }
  },
  "tags": [

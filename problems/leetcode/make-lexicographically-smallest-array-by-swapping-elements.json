@@ -1687,6 +1687,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func lexicographicallySmallestArray(nums: [Int], limit: Int) -> [Int] {\n        let n = nums.count\n        let arr = nums.enumerated().sorted { $0.element != $1.element ? $0.element < $1.element : $0.offset < $1.offset }\n        var ans = [Int](repeating: 0, count: n)\n        var i = 0\n        while i < n {\n            var j = i + 1\n            while j < n && arr[j].element - arr[j - 1].element <= limit {\n                j += 1\n            }\n            let indices = (i..<j).map { arr[$0].offset }.sorted()\n            for k in i..<j {\n                ans[indices[k - i]] = arr[k].element\n            }\n            i = j\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def lexicographically_smallest_array(nums, limit) do\n    pairs = nums |> Enum.with_index() |> Enum.sort()\n\n    pairs\n    |> groups(limit)\n    |> Enum.flat_map(fn group ->\n      idx = group |> Enum.map(&elem(&1, 1)) |> Enum.sort()\n      vals = Enum.map(group, &elem(&1, 0))\n      Enum.zip(idx, vals)\n    end)\n    |> Enum.sort()\n    |> Enum.map(&elem(&1, 1))\n  end\n\n  defp groups([], _limit), do: []\n\n  defp groups([{v, i} | rest], limit) do\n    {group, rest} = collect(rest, v, limit, [{v, i}])\n    [group | groups(rest, limit)]\n  end\n\n  defp collect([{v, _} = pair | rest], prev, limit, acc) when v - prev <= limit do\n    collect(rest, v, limit, [pair | acc])\n  end\n\n  defp collect(rest, _prev, _limit, acc), do: {Enum.reverse(acc), rest}\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([lexicographically_smallest_array/2]).\n\nlexicographically_smallest_array(Nums, Limit) ->\n    Pairs = lists:sort(lists:zip(Nums, lists:seq(0, length(Nums) - 1))),\n    Assigned =\n        lists:flatmap(\n            fun(Group) ->\n                Idx = lists:sort([I || {_, I} <- Group]),\n                Vals = [V || {V, _} <- Group],\n                lists:zip(Idx, Vals)\n            end,\n            groups(Pairs, Limit)\n        ),\n    [V || {_, V} <- lists:sort(Assigned)].\n\ngroups([], _Limit) ->\n    [];\ngroups([{V, I} | Rest], Limit) ->\n    {Group, Rest1} = collect(Rest, V, Limit, [{V, I}]),\n    [Group | groups(Rest1, Limit)].\n\ncollect([{V, _} = Pair | Rest], Prev, Limit, Acc) when V - Prev =< Limit ->\n    collect(Rest, V, Limit, [Pair | Acc]);\ncollect(Rest, _Prev, _Limit, Acc) ->\n    {lists:reverse(Acc), Rest}.\n"
   }
  },
  "tags": [

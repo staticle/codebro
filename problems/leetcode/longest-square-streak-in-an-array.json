@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func longestSquareStreak(nums: [Int]) -> Int {\n        let s = Set(nums)\n        var ans = -1\n        for x in nums {\n            var cur = Int64(x)\n            var t = 0\n            while s.contains(Int(truncating: NSNumber(value: cur))) {\n                cur = cur * cur\n                t += 1\n                if cur > 100000 { break }\n            }\n            if t > 1 {\n                ans = max(ans, t)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_square_streak(nums) do\n    s = MapSet.new(nums)\n\n    Enum.reduce(nums, -1, fn x, ans ->\n      t = streak(x, s, 0)\n      if t > 1, do: max(ans, t), else: ans\n    end)\n  end\n\n  defp streak(x, s, t) do\n    if MapSet.member?(s, x), do: streak(x * x, s, t + 1), else: t\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_square_streak/1]).\n\nlongest_square_streak(Nums) ->\n    S = maps:from_list([{X, true} || X <- Nums]),\n    lists:foldl(\n        fun(X, Ans) ->\n            T = streak(X, S, 0),\n            case T > 1 of\n                true -> max(Ans, T);\n                false -> Ans\n            end\n        end,\n        -1,\n        Nums\n    ).\n\nstreak(X, S, T) ->\n    case maps:is_key(X, S) of\n        true -> streak(X * X, S, T + 1);\n        false -> T\n    end.\n"
   }
  },
  "tags": [

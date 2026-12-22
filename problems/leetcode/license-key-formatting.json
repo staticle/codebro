@@ -1673,6 +1673,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun licenseKeyFormatting(s: String, k: Int): String {\n        val n = s.length\n        var dashCount = 0\n        for (c in s) {\n            if (c == '-') dashCount++\n        }\n        var cnt = (n - dashCount) % k\n        if (cnt == 0) {\n            cnt = k\n        }\n        val ans = StringBuilder()\n        for (i in 0 until n) {\n            val c = s[i]\n            if (c == '-') continue\n            ans.append(c.uppercaseChar())\n            cnt--\n            if (cnt == 0) {\n                cnt = k\n                if (i != n - 1) {\n                    ans.append('-')\n                }\n            }\n        }\n        if (ans.isNotEmpty() && ans[ans.length - 1] == '-') {\n            ans.deleteAt(ans.length - 1)\n        }\n        return ans.toString()\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def license_key_formatting(s, k) do\n    t = s |> String.replace(\"-\", \"\") |> String.upcase()\n\n    if t == \"\" do\n      \"\"\n    else\n      # Group from the right by reversing, chunking, joining and reversing back.\n      t\n      |> String.reverse()\n      |> String.codepoints()\n      |> Enum.chunk_every(k)\n      |> Enum.map(&Enum.join/1)\n      |> Enum.join(\"-\")\n      |> String.reverse()\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([license_key_formatting/2]).\n\nlicense_key_formatting(S, K) ->\n    T = [upcase(C) || C <- S, C =/= $-],\n    case T of\n        [] -> <<>>;\n        _ -> insert(lists:reverse(T), K, 0, [])\n    end.\n\nupcase(C) when C >= $a, C =< $z ->\n    C - 32;\nupcase(C) ->\n    C.\n\n%% Walks the reversed key prepending every character and inserts a dash\n%% after each K characters except at the very end. Prepending reverses the\n%% input again, so the accumulator is already the final string.\ninsert([], _K, _Count, Acc) ->\n    Acc;\ninsert([C | Rest], K, Count, Acc) ->\n    Acc1 = [C | Acc],\n    case (Count + 1) rem K of\n        0 when Rest =/= [] -> insert(Rest, K, 0, [$- | Acc1]);\n        0 -> insert(Rest, K, 0, Acc1);\n        Next -> insert(Rest, K, Next, Acc1)\n    end.\n"
   }
  },
  "tags": [

@@ -1470,6 +1470,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestPrefix(s: String) -> String {\n        let chars = Array(s)\n        let n = chars.count\n        if n <= 1 { return \"\" }\n        \n        // KMP failure function\n        var lps = [Int](repeating: 0, count: n)\n        var len = 0\n        var i = 1\n        while i < n {\n            if chars[i] == chars[len] {\n                len += 1\n                lps[i] = len\n                i += 1\n            } else {\n                if len != 0 {\n                    len = lps[len - 1]\n                } else {\n                    lps[i] = 0\n                    i += 1\n                }\n            }\n        }\n        \n        let k = lps[n - 1]\n        if k == 0 { return \"\" }\n        return String(chars[0..<k])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_prefix(s) do\n    len = prefix_value(s, byte_size(s) - 1, %{0 => 0})\n    binary_part(s, 0, len)\n  end\n\n  defp prefix_value(_s, last, _pi) when last < 1, do: 0\n\n  defp prefix_value(s, last, pi) do\n    {k, _pi} =\n      Enum.reduce(1..last, {0, pi}, fn i, {k, acc} ->\n        k = fallback(s, i, k, acc)\n        k = if :binary.at(s, i) == :binary.at(s, k), do: k + 1, else: k\n        {k, Map.put(acc, i, k)}\n      end)\n\n    k\n  end\n\n  defp fallback(s, i, k, pi) when k > 0 do\n    if :binary.at(s, i) == :binary.at(s, k) do\n      k\n    else\n      fallback(s, i, Map.fetch!(pi, k - 1), pi)\n    end\n  end\n\n  defp fallback(_s, _i, 0, _pi), do: 0\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_prefix/1]).\n\nlongest_prefix(S) ->\n    B = list_to_binary(S),\n    Len = prefix_value(B, byte_size(B)),\n    case Len of\n        0 -> <<>>;\n        _ -> binary_to_list(binary:part(B, 0, Len))\n    end.\n\nprefix_value(_B, N) when N =< 1 ->\n    0;\nprefix_value(B, N) ->\n    {K, _Pi} =\n        lists:foldl(\n            fun(I, {K0, P0}) ->\n                K1 = fallback(B, I, K0, P0),\n                K2 = case binary:at(B, I) =:= binary:at(B, K1) of\n                         true -> K1 + 1;\n                         false -> K1\n                     end,\n                {K2, maps:put(I, K2, P0)}\n            end,\n            {0, #{0 => 0}},\n            lists:seq(1, N - 1)\n        ),\n    K.\n\nfallback(_B, _I, 0, _Pi) ->\n    0;\nfallback(B, I, K, Pi) ->\n    case binary:at(B, I) =:= binary:at(B, K) of\n        true -> K;\n        false -> fallback(B, I, maps:get(K - 1, Pi), Pi)\n    end.\n"
   }
  },
  "tags": [

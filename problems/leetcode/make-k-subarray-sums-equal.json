@@ -1675,6 +1675,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun makeSubKSumEqual(arr: List<Int>, k: Int): Int {\n        val n = arr.size\n        val g = gcd(n, k)\n        var ans = 0\n        for (i in 0 until g) {\n            val t = ArrayList<Int>()\n            var j = i\n            while (j < n) {\n                t.add(arr[j])\n                j += g\n            }\n            t.sort()\n            val mid = t[t.size / 2]\n            for (x in t) {\n                ans += kotlin.math.abs(x - mid)\n            }\n        }\n        return ans\n    }\n\n    private fun gcd(a: Int, b: Int): Int {\n        if (b == 0) return a else gcd(b, a % b)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def make_sub_k_sum_equal(arr, k) do\n    n = length(arr)\n    g = Integer.gcd(n, k)\n    t = List.to_tuple(arr)\n\n    Enum.reduce(0..(g - 1), 0, fn i, ans ->\n      sorted = Enum.sort(for j <- i..(n - 1)//g, do: elem(t, j))\n      mid = Enum.at(sorted, div(length(sorted), 2))\n      ans + Enum.reduce(sorted, 0, fn x, s -> s + abs(x - mid) end)\n    end)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([make_sub_k_sum_equal/2]).\n\nmake_sub_k_sum_equal(Arr, K) ->\n    N = length(Arr),\n    G = gcd2(N, K),\n    T = list_to_tuple(Arr),\n    lists:foldl(\n        fun(I, Ans) ->\n            Sorted = lists:sort([element(J + 1, T) || J <- lists:seq(I, N - 1, G)]),\n            Mid = lists:nth(length(Sorted) div 2 + 1, Sorted),\n            Ans + lists:sum([abs(X - Mid) || X <- Sorted])\n        end,\n        0,\n        lists:seq(0, G - 1)\n    ).\n\ngcd2(A, 0) ->\n    A;\ngcd2(A, B) ->\n    gcd2(B, A rem B).\n"
   }
  },
  "tags": [

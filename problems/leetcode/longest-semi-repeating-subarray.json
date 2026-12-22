@@ -1672,6 +1672,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun longestSubarray(nums: List<Int>, k: Int): Int {\n        val cnt = HashMap<Int, Int>()\n        var ans = 0\n        var cur = 0\n        var l = 0\n        for (r in nums.indices) {\n            val x = nums[r]\n            val newCount = (cnt.getOrElse(x) { 0 }) + 1\n            cnt[x] = newCount\n            if (newCount == 2) cur++\n            while (cur > k) {\n                val lx = nums[l]\n                val c = cnt[lx]!! - 1\n                cnt[lx] = c\n                if (c == 1) cur--\n                l++\n            }\n            ans = maxOf(ans, r - l + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_subarray(nums, k) do\n    t = List.to_tuple(nums)\n    n = tuple_size(t)\n    loop(t, n, k, %{}, 0, 0, 0, 0)\n  end\n\n  defp loop(_t, n, _k, _cnt, _cur, _l, ans, r) when r == n, do: ans\n\n  defp loop(t, n, k, cnt, cur, l, ans, r) do\n    x = elem(t, r)\n    c = Map.get(cnt, x, 0) + 1\n    cnt = Map.put(cnt, x, c)\n    cur = if c == 2, do: cur + 1, else: cur\n    {cnt, cur, l} = shrink(t, k, cnt, cur, l)\n    loop(t, n, k, cnt, cur, l, max(ans, r - l + 1), r + 1)\n  end\n\n  defp shrink(_t, k, cnt, cur, l) when cur <= k, do: {cnt, cur, l}\n\n  defp shrink(t, k, cnt, cur, l) do\n    y = elem(t, l)\n    c = Map.get(cnt, y) - 1\n    cnt = Map.put(cnt, y, c)\n    cur = if c == 1, do: cur - 1, else: cur\n    shrink(t, k, cnt, cur, l + 1)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_subarray/2]).\n\nlongest_subarray(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    loop(T, N, K, #{}, 0, 0, 0, 0).\n\nloop(_T, N, _K, _Cnt, _Cur, _L, Ans, R) when R =:= N ->\n    Ans;\nloop(T, N, K, Cnt, Cur0, L0, Ans0, R) ->\n    X = element(R + 1, T),\n    C = maps:get(X, Cnt, 0) + 1,\n    Cnt1 = maps:put(X, C, Cnt),\n    Cur1 = case C =:= 2 of\n               true -> Cur0 + 1;\n               false -> Cur0\n           end,\n    {Cnt2, Cur2, L} = shrink(T, K, Cnt1, Cur1, L0),\n    Ans = max(Ans0, R - L + 1),\n    loop(T, N, K, Cnt2, Cur2, L, Ans, R + 1).\n\nshrink(_T, K, Cnt, Cur, L) when Cur =< K ->\n    {Cnt, Cur, L};\nshrink(T, K, Cnt, Cur, L) ->\n    Y = element(L + 1, T),\n    C = maps:get(Y, Cnt) - 1,\n    Cnt1 = maps:put(Y, C, Cnt),\n    Cur1 = case C =:= 1 of\n               true -> Cur - 1;\n               false -> Cur\n           end,\n    shrink(T, K, Cnt1, Cur1, L + 1).\n"
   }
  },
  "tags": [

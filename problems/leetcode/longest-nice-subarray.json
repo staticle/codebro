@@ -1477,6 +1477,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestNiceSubarray(nums: [Int]) -> Int {\n        var ans = 0\n        var mask = 0\n        var l = 0\n        for (r, x) in nums.enumerated() {\n            while (mask & x) != 0 {\n                mask ^= nums[l]\n                l += 1\n            }\n            mask |= x\n            ans = max(ans, r - l + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def longest_nice_subarray(nums) do\n    {ans, _last, _left} =\n      nums\n      |> Enum.with_index()\n      |> Enum.reduce({0, :erlang.make_tuple(30, -1), 0}, fn {x, i}, {ans, last, left} ->\n        left = bit_left(x, 0, last, left)\n        ans = max(ans, i - left + 1)\n        {ans, mark_bits(x, 0, i, last), left}\n      end)\n\n    ans\n  end\n\n  defp bit_left(0, _b, _last, left), do: left\n\n  defp bit_left(x, b, last, left) do\n    left = if (x &&& 1) == 1, do: max(left, elem(last, b) + 1), else: left\n    bit_left(x >>> 1, b + 1, last, left)\n  end\n\n  defp mark_bits(0, _b, _i, last), do: last\n\n  defp mark_bits(x, b, i, last) do\n    last = if (x &&& 1) == 1, do: put_elem(last, b, i), else: last\n    mark_bits(x >>> 1, b + 1, i, last)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_nice_subarray/1]).\n\nlongest_nice_subarray(Nums) ->\n    {_I, _Left, _Last, Ans} =\n        lists:foldl(\n          fun(X, {I, Left, Last, Ans}) ->\n              Left1 = bit_left(X, 0, Last, Left),\n              Ans1 = max(Ans, I - Left1 + 1),\n              {I + 1, Left1, mark_bits(X, 0, I, Last), Ans1}\n          end, {0, 0, erlang:make_tuple(30, -1), 0}, Nums),\n    Ans.\n\nbit_left(0, _B, _Last, Left) ->\n    Left;\nbit_left(X, B, Last, Left) ->\n    Left1 =\n        case X band 1 of\n            1 -> max(Left, element(B + 1, Last) + 1);\n            _ -> Left\n        end,\n    bit_left(X bsr 1, B + 1, Last, Left1).\n\nmark_bits(0, _B, _I, Last) ->\n    Last;\nmark_bits(X, B, I, Last) ->\n    Last1 =\n        case X band 1 of\n            1 -> setelement(B + 1, Last, I);\n            _ -> Last\n        end,\n    mark_bits(X bsr 1, B + 1, I, Last1).\n"
   }
  },
  "tags": [

@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestBeautifulSubstring(word: String) -> Int {\n        let chars = Array(word)\n        let n = chars.count\n        var arr: [(Character, Int)] = []\n        var i = 0\n        while i < n {\n            var j = i\n            while j < n && chars[j] == chars[i] {\n                j += 1\n            }\n            arr.append((chars[i], j - i))\n            i = j\n        }\n        var ans = 0\n        if arr.count >= 5 {\n            for i in 0...(arr.count - 5) {\n                let a = arr[i], b = arr[i+1], c = arr[i+2], d = arr[i+3], e = arr[i+4]\n                if a.0 == \"a\" && b.0 == \"e\" && c.0 == \"i\" && d.0 == \"o\" && e.0 == \"u\" {\n                    ans = max(ans, a.1 + b.1 + c.1 + d.1 + e.1)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_beautiful_substring(word) do\n    word\n    |> runs([])\n    |> scan(0)\n  end\n\n  defp runs(<<>>, acc), do: Enum.reverse(acc)\n\n  defp runs(<<c, rest::binary>>, acc) do\n    {n, rest} = count(c, rest, 1)\n    runs(rest, [{c, n} | acc])\n  end\n\n  defp count(c, <<c, rest::binary>>, n), do: count(c, rest, n + 1)\n  defp count(_c, rest, n), do: {n, rest}\n\n  defp scan([{?a, a}, {?e, e}, {?i, i}, {?o, o}, {?u, u} | rest], best) do\n    scan([{?e, e}, {?i, i}, {?o, o}, {?u, u} | rest], max(best, a + e + i + o + u))\n  end\n\n  defp scan([_ | rest], best), do: scan(rest, best)\n  defp scan([], best), do: best\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_beautiful_substring/1]).\n\nlongest_beautiful_substring(Word) ->\n    scan(runs(Word, []), 0).\n\nruns([], Acc) ->\n    lists:reverse(Acc);\nruns([C | Rest], Acc) ->\n    {N, Rest2} = count(C, Rest, 1),\n    runs(Rest2, [{C, N} | Acc]).\n\ncount(_C, [], N) ->\n    {N, []};\ncount(C, [C | Rest], N) ->\n    count(C, Rest, N + 1);\ncount(_C, Rest, N) ->\n    {N, Rest}.\n\nscan([{$a, A}, {$e, E}, {$i, I}, {$o, O}, {$u, U} | Rest], Best) ->\n    Sum = A + E + I + O + U,\n    scan([{$e, E}, {$i, I}, {$o, O}, {$u, U} | Rest], if Sum > Best -> Sum; true -> Best end);\nscan([_ | Rest], Best) ->\n    scan(Rest, Best);\nscan([], Best) ->\n    Best.\n"
   }
  },
  "tags": [

@@ -1467,6 +1467,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findLUSlength(strs: [String]) -> Int {\n        func check(_ s: String, _ t: String) -> Bool {\n            let sArr = Array(s)\n            let tArr = Array(t)\n            var i = 0, j = 0\n            while i < sArr.count && j < tArr.count {\n                if sArr[i] == tArr[j] {\n                    i += 1\n                }\n                j += 1\n            }\n            return i == sArr.count\n        }\n\n        var ans = -1\n        let n = strs.count\n        for i in 0..<n {\n            var isUncommon = true\n            for j in 0..<n {\n                if i != j && check(strs[i], strs[j]) {\n                    isUncommon = false\n                    break\n                }\n            }\n            if isUncommon {\n                ans = max(ans, strs[i].count)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_lu_slength(strs) do\n    indexed = Enum.with_index(strs)\n\n    Enum.reduce(indexed, -1, fn {s, i}, ans ->\n      if Enum.any?(indexed, fn {t, j} -> i != j and subseq?(s, t) end) do\n        ans\n      else\n        max(ans, String.length(s))\n      end\n    end)\n  end\n\n  defp subseq?(<<>>, _t), do: true\n  defp subseq?(_s, <<>>), do: false\n\n  defp subseq?(<<c, s::binary>>, <<d, t::binary>>) do\n    if c == d, do: subseq?(s, t), else: subseq?(<<c, s::binary>>, t)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_lu_slength/1]).\n\nfind_lu_slength(Strs) ->\n    Indexed = lists:zip(Strs, lists:seq(0, length(Strs) - 1)),\n    lists:foldl(\n        fun({S, I}, Ans) ->\n            case lists:any(fun({T, J}) -> I =/= J andalso subseq(S, T) end, Indexed) of\n                true -> Ans;\n                false -> max(Ans, length(S))\n            end\n        end,\n        -1,\n        Indexed\n    ).\n\nsubseq([], _T) -> true;\nsubseq(_S, []) -> false;\nsubseq([C | S], [C | T]) -> subseq(S, T);\nsubseq([_ | S], [_ | T]) -> subseq(S, T).\n"
   }
  },
  "tags": [

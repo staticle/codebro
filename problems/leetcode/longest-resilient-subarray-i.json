@@ -1672,6 +1672,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func resilientSubarray(nums: [Int], k: Int) -> Int {\n        var ans = 0, cnt = 0\n        for i in 0..<nums.count {\n            let x = nums[i] % k\n            if i > 0 && nums[i - 1] % k == x {\n                cnt += 1\n            } else {\n                cnt = 1\n            }\n            if x * (cnt - 1) % k == 0 {\n                ans = max(ans, cnt)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def resilient_subarray(nums, k) do\n    scan(nums, k, nil, 0, 0)\n  end\n\n  defp scan([], _k, _prev, _cnt, ans), do: ans\n\n  defp scan([x | rest], k, prev, cnt, ans) do\n    r = rem(x, k)\n    cnt = if r == prev, do: cnt + 1, else: 1\n    ans = if rem(r * (cnt - 1), k) == 0, do: max(ans, cnt), else: ans\n    scan(rest, k, r, cnt, ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([resilient_subarray/2]).\n\nresilient_subarray(Nums, K) ->\n    scan(Nums, K, none, 0, 0).\n\nscan([], _K, _Prev, _Cnt, Ans) ->\n    Ans;\nscan([X | Rest], K, Prev, Cnt0, Ans0) ->\n    R = X rem K,\n    Cnt = case R =:= Prev of\n              true -> Cnt0 + 1;\n              false -> 1\n          end,\n    Ans = case (R * (Cnt - 1)) rem K of\n              0 -> max(Ans0, Cnt);\n              _ -> Ans0\n          end,\n    scan(Rest, K, R, Cnt, Ans).\n"
   }
  },
  "tags": [],

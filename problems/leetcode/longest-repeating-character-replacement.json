@@ -1690,6 +1690,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func characterReplacement(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        var cnt = [Int](repeating: 0, count: 26)\n        var l = 0\n        var mx = 0\n        let n = chars.count\n        for r in 0..<n {\n            let idx = Int(chars[r].asciiValue! - 65)\n            cnt[idx] += 1\n            mx = max(mx, cnt[idx])\n            if r - l + 1 - mx > k {\n                cnt[Int(chars[l].asciiValue! - 65)] -= 1\n                l += 1\n            }\n        }\n        return n - l\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def character_replacement(s, k) do\n    slide(s, 0, 0, 0, %{}, k, byte_size(s))\n  end\n\n  defp slide(_s, l, r, _mx, _counts, _k, n) when r == n, do: n - l\n\n  defp slide(s, l, r, mx, counts, k, n) do\n    c = :binary.at(s, r)\n    counts = Map.update(counts, c, 1, &(&1 + 1))\n    mx = max(mx, Map.fetch!(counts, c))\n\n    if r - l + 1 - mx > k do\n      left_char = :binary.at(s, l)\n      counts = Map.update!(counts, left_char, &(&1 - 1))\n      slide(s, l + 1, r + 1, mx, counts, k, n)\n    else\n      slide(s, l, r + 1, mx, counts, k, n)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([character_replacement/2]).\n\ncharacter_replacement(S, K) ->\n    slide(list_to_tuple(S), 0, 0, 0, #{}, K, length(S)).\n\nslide(_Chars, L, R, _Mx, _Counts, _K, N) when R =:= N ->\n    N - L;\nslide(Chars, L, R, Mx, Counts, K, N) ->\n    C = element(R + 1, Chars),\n    Count = maps:get(C, Counts, 0) + 1,\n    Counts1 = maps:put(C, Count, Counts),\n    Mx1 = max(Mx, Count),\n    case R - L + 1 - Mx1 > K of\n        true ->\n            LeftChar = element(L + 1, Chars),\n            LeftCount = maps:get(LeftChar, Counts1),\n            Counts2 = maps:put(LeftChar, LeftCount - 1, Counts1),\n            slide(Chars, L + 1, R + 1, Mx1, Counts2, K, N);\n        false ->\n            slide(Chars, L, R + 1, Mx1, Counts1, K, N)\n    end.\n"
   }
  },
  "tags": [

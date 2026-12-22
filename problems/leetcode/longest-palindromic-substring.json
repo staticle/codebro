@@ -1504,6 +1504,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestPalindrome(s: String) -> String {\n        let chars = Array(s)\n        let n = chars.count\n        var f = Array(repeating: Array(repeating: true, count: n), count: n)\n        var k = 0, mx = 1\n        for i in stride(from: n - 2, through: 0, by: -1) {\n            for j in (i + 1)..<n {\n                f[i][j] = false\n                if chars[i] == chars[j] {\n                    f[i][j] = f[i + 1][j - 1]\n                    if f[i][j] && mx < j - i + 1 {\n                        k = i\n                        mx = j - i + 1\n                    }\n                }\n            }\n        }\n        return String(chars[k..<(k + mx)])\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_palindrome(s) do\n    chars = s |> :binary.bin_to_list() |> List.to_tuple()\n    n = tuple_size(chars)\n\n    {k, mx} =\n      Enum.reduce((n - 1)..0//-1, {0, 1}, fn center, {k, mx} ->\n        {k, mx} = longest_at(chars, n, center, center, k, mx)\n        longest_at(chars, n, center, center + 1, k, mx)\n      end)\n\n    binary_part(s, k, mx)\n  end\n\n  defp longest_at(_chars, n, l, r, k, mx) when l < 0 or r >= n, do: {k, mx}\n\n  defp longest_at(chars, n, l, r, k, mx) do\n    if elem(chars, l) == elem(chars, r) do\n      length = r - l + 1\n      {k, mx} = if length > mx, do: {l, length}, else: {k, mx}\n      longest_at(chars, n, l - 1, r + 1, k, mx)\n    else\n      {k, mx}\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_palindrome/1]).\n\nlongest_palindrome(S) ->\n    Chars = list_to_tuple(S),\n    N = tuple_size(Chars),\n    {K, Mx} = lists:foldl(\n        fun(Center, {K0, Mx0}) ->\n            {K1, Mx1} = longest_at(Chars, N, Center, Center, K0, Mx0),\n            longest_at(Chars, N, Center, Center + 1, K1, Mx1)\n        end,\n        {0, 1},\n        lists:seq(N - 1, 0, -1)),\n    lists:sublist(S, K + 1, Mx).\n\nlongest_at(_Chars, N, L, R, K, Mx) when L < 0; R >= N ->\n    {K, Mx};\nlongest_at(Chars, N, L, R, K, Mx) ->\n    case element(L + 1, Chars) =:= element(R + 1, Chars) of\n        true ->\n            Length = R - L + 1,\n            {K1, Mx1} =\n                case Length > Mx of\n                    true -> {L, Length};\n                    false -> {K, Mx}\n                end,\n            longest_at(Chars, N, L - 1, R + 1, K1, Mx1);\n        false ->\n            {K, Mx}\n    end.\n"
   }
  },
  "tags": [

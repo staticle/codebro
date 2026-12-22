@@ -1471,6 +1471,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func makeArrayPositive(nums: [Int]) -> Int {\n        var ans = 0\n        var preMx: Int64 = 0\n        var s: Int64 = 0\n        var l = -1\n        for r in 0..<nums.count {\n            let x = Int64(nums[r])\n            s += x\n            if r - l > 2 && s <= preMx {\n                ans += 1\n                l = r\n                preMx = 0\n                s = 0\n            } else if r - l >= 2 {\n                preMx = Swift.max(preMx, s - x - Int64(nums[r - 1]))\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def make_array_positive(nums) do\n    {ans, _l, _pre_mx, _s, _prev} = loop(nums, 0, {0, -1, 0, 0, 0})\n    ans\n  end\n\n  defp loop([], _r, {ans, _l, _pre_mx, _s, _prev}), do: {ans, 0, 0, 0, 0}\n\n  defp loop([x | rest], r, {ans, l, pre_mx, s, prev}) do\n    s = s + x\n\n    cond do\n      r - l > 2 and s <= pre_mx ->\n        loop(rest, r + 1, {ans + 1, r, 0, 0, x})\n\n      true ->\n        pre_mx = if r - l >= 2, do: max(pre_mx, s - x - prev), else: pre_mx\n        loop(rest, r + 1, {ans, l, pre_mx, s, x})\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([make_array_positive/1]).\n\nmake_array_positive(Nums) ->\n    {Ans, _L, _PreMx, _S, _Prev} = loop(Nums, 0, {0, -1, 0, 0, 0}),\n    Ans.\n\nloop([], _R, {Ans, _L, _PreMx, _S, _Prev}) ->\n    {Ans, 0, 0, 0, 0};\nloop([X | Rest], R, {Ans, L, PreMx, S0, Prev}) ->\n    S = S0 + X,\n    case R - L > 2 andalso S =< PreMx of\n        true ->\n            loop(Rest, R + 1, {Ans + 1, R, 0, 0, X});\n        false ->\n            PreMx1 =\n                case R - L >= 2 of\n                    true -> max(PreMx, S - X - Prev);\n                    false -> PreMx\n                end,\n            loop(Rest, R + 1, {Ans, L, PreMx1, S, X})\n    end.\n"
   }
  },
  "tags": [

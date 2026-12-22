@@ -1462,6 +1462,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxValue(grid: List<List<Int>>): Int {\n        val m = grid.size\n        val n = grid[0].size\n        val f = Array(m + 1) { IntArray(n + 1) }\n        for (i in 1..m) {\n            for (j in 1..n) {\n                f[i][j] = maxOf(f[i - 1][j], f[i][j - 1]) + grid[i - 1][j - 1]\n            }\n        }\n        return f[m][n]\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_value(grid) do\n    n = length(hd(grid))\n\n    row =\n      Enum.reduce(grid, :erlang.make_tuple(n + 1, 0), fn values, prev ->\n        fill(values, prev, :erlang.make_tuple(n + 1, 0), 1, 0)\n      end)\n\n    elem(row, n)\n  end\n\n  # Walks one board row left to right. `prev` is the finished row above,\n  # `cur` the row being built and `left` its previous cell value.\n  defp fill([], _prev, cur, _j, _left), do: cur\n\n  defp fill([v | rest], prev, cur, j, left) do\n    val = max(elem(prev, j), left) + v\n    fill(rest, prev, put_elem(cur, j, val), j + 1, val)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_value/1]).\n\nmax_value([First | _] = Grid) ->\n    N = length(First),\n    Row = lists:foldl(\n        fun(Values, Prev) ->\n            fill(Values, Prev, erlang:make_tuple(N + 1, 0), 1, 0)\n        end,\n        erlang:make_tuple(N + 1, 0),\n        Grid),\n    element(N + 1, Row).\n\n%% Walks one board row left to right. Prev is the finished row above,\n%% Cur the row being built and Left its previous cell value.\nfill([], _Prev, Cur, _J, _Left) ->\n    Cur;\nfill([V | Rest], Prev, Cur, J, Left) ->\n    Val = max(element(J + 1, Prev), Left) + V,\n    fill(Rest, Prev, setelement(J + 1, Cur, Val), J + 1, Val).\n"
   }
  },
  "tags": [

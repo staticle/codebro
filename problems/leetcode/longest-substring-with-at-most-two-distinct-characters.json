@@ -1473,6 +1473,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func lengthOfLongestSubstringTwoDistinct(_ s: String) -> Int {\n        let chars = Array(s)\n        var cnt: [Character: Int] = [:]\n        var ans = 0\n        var j = 0\n\n        for i in 0..<chars.count {\n            let c = chars[i]\n            cnt[c, default: 0] += 1\n\n            while cnt.count > 2 && j <= i {\n                let t = chars[j]\n                j += 1\n                if let current = cnt[t] {\n                    if current <= 1 {\n                        cnt.removeValue(forKey: t)\n                    } else {\n                        cnt[t] = current - 1\n                    }\n                }\n            }\n\n            let currentLen = i - j + 1\n            if currentLen > ans {\n                ans = currentLen\n            }\n        }\n\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def length_of_longest_substring_two_distinct(s) do\n    scan(s, 0, %{}, 0, 0)\n  end\n\n  defp scan(<<>>, _i, _last, _j, ans), do: ans\n\n  defp scan(<<c, rest::binary>>, i, last, j, ans) do\n    {last, j} =\n      if Map.has_key?(last, c) or map_size(last) < 2 do\n        {last, j}\n      else\n        {k, v} = Enum.min_by(last, fn {_k, pos} -> pos end)\n        {Map.delete(last, k), v + 1}\n      end\n\n    scan(rest, i + 1, Map.put(last, c, i), j, max(ans, i - j + 1))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([length_of_longest_substring_two_distinct/1]).\n\nlength_of_longest_substring_two_distinct(S) ->\n    T = list_to_tuple(S),\n    scan(T, 0, tuple_size(T), #{}, 0, 0).\n\nscan(_T, I, N, _Last, _J, Ans) when I >= N ->\n    Ans;\nscan(T, I, N, Last, J, Ans) ->\n    C = element(I + 1, T),\n    {Last1, J1} =\n        case maps:is_key(C, Last) of\n            true ->\n                {Last, J};\n            false ->\n                case maps:size(Last) < 2 of\n                    true ->\n                        {Last, J};\n                    false ->\n                        {K, V} = min_entry(Last),\n                        {maps:remove(K, Last), V + 1}\n                end\n        end,\n    scan(T, I + 1, N, maps:put(C, I, Last1), J1, max(Ans, I - J1 + 1)).\n\nmin_entry(M) ->\n    maps:fold(\n        fun(K, V, none) ->\n                {K, V};\n           (K, V, {_BK, BV}) when V < BV ->\n                {K, V};\n           (_K, _V, Acc) ->\n                Acc\n        end,\n        none,\n        M\n    ).\n"
   }
  },
  "tags": [

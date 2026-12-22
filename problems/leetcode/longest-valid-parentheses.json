@@ -1497,6 +1497,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun longestValidParentheses(s: String): Int {\n        val n = s.length\n        val f = IntArray(n + 1)\n        var ans = 0\n        for (i in 2..n) {\n            if (s[i - 1] == ')') {\n                if (s[i - 2] == '(') {\n                    f[i] = f[i - 2] + 2\n                } else {\n                    val j = i - f[i - 1] - 1\n                    if (j > 0 && s[j - 1] == '(') {\n                        f[i] = f[i - 1] + 2 + f[j - 1]\n                    }\n                }\n                if (f[i] > ans) ans = f[i]\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_valid_parentheses(s) do\n    go(s, 0, [-1], 0)\n  end\n\n  defp go(<<>>, _i, _stk, ans), do: ans\n\n  defp go(<<\"(\", rest::binary>>, i, stk, ans) do\n    go(rest, i + 1, [i | stk], ans)\n  end\n\n  defp go(<<\")\", rest::binary>>, i, [_ | tail], ans) do\n    case tail do\n      [] -> go(rest, i + 1, [i], ans)\n      [top | _] -> go(rest, i + 1, tail, max(ans, i - top))\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_valid_parentheses/1]).\n\nlongest_valid_parentheses(S) ->\n    go(S, 0, [-1], 0).\n\ngo([], _I, _Stk, Ans) ->\n    Ans;\ngo([$( | Rest], I, Stk, Ans) ->\n    go(Rest, I + 1, [I | Stk], Ans);\ngo([$) | Rest], I, [_ | Tail], Ans) ->\n    case Tail of\n        [] -> go(Rest, I + 1, [I], Ans);\n        [Top | _] -> go(Rest, I + 1, Tail, max(Ans, I - Top))\n    end.\n"
   }
  },
  "tags": [

@@ -1488,6 +1488,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestStrChain(words: [String]) -> Int {\n        let sorted = words.sorted { $0.count < $1.count }\n        let n = sorted.count\n        var f = [Int](repeating: 1, count: n)\n        for i in 0..<n {\n            for j in 0..<i {\n                if check(a: sorted[j], b: sorted[i]) {\n                    f[i] = max(f[i], f[j] + 1)\n                }\n            }\n        }\n        return f.max() ?? 0\n    }\n\n    private func check(a: String, b: String) -> Bool {\n        if a.count + 1 != b.count {\n            return false\n        }\n        let aArr = Array(a)\n        let bArr = Array(b)\n        var i = 0\n        for c in bArr {\n            if i < aArr.count && aArr[i] == c {\n                i += 1\n            }\n        }\n        return i == aArr.count\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_str_chain(words) do\n    {_best, ans} =\n      words\n      |> Enum.sort_by(&byte_size/1)\n      |> Enum.reduce({%{}, 0}, fn w, {best_map, ans} ->\n        len = byte_size(w)\n        best = 1 + max_pred(best_map, w, len, 0, 0)\n        best_map = Map.update(best_map, w, best, &max(&1, best))\n        {best_map, max(ans, best)}\n      end)\n\n    ans\n  end\n\n  defp max_pred(_best_map, _w, len, i, acc) when i >= len, do: acc\n\n  defp max_pred(best_map, w, len, i, acc) do\n    pred = binary_part(w, 0, i) <> binary_part(w, i + 1, len - i - 1)\n    max_pred(best_map, w, len, i + 1, max(acc, Map.get(best_map, pred, 0)))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_str_chain/1]).\n\nlongest_str_chain(Words) ->\n    Sorted = lists:sort(fun(A, B) -> length(A) =< length(B) end, Words),\n    {_BestMap, Ans} =\n        lists:foldl(\n            fun(W, {BestMap, Ans0}) ->\n                Len = length(W),\n                Best = 1 + max_pred(BestMap, W, Len, 0, 0),\n                BestMap1 = maps:put(W, max(Best, maps:get(W, BestMap, 0)), BestMap),\n                {BestMap1, max(Ans0, Best)}\n            end,\n            {#{}, 0},\n            Sorted\n        ),\n    Ans.\n\nmax_pred(_BestMap, _W, Len, I, Acc) when I >= Len ->\n    Acc;\nmax_pred(BestMap, W, Len, I, Acc) ->\n    Pred = lists:sublist(W, I) ++ lists:nthtail(I + 1, W),\n    max_pred(BestMap, W, Len, I + 1, max(Acc, maps:get(Pred, BestMap, 0))).\n"
   }
  },
  "tags": [

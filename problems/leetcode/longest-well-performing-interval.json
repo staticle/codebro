@@ -1467,6 +1467,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestWPI(hours: [Int]) -> Int {\n        var ans = 0\n        var s = 0\n        var pos = [Int: Int]()\n        for (i, x) in hours.enumerated() {\n            s += x > 8 ? 1 : -1\n            if s > 0 {\n                ans = i + 1\n            } else if let p = pos[s - 1] {\n                ans = max(ans, i - p)\n            }\n            if pos[s] == nil {\n                pos[s] = i\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_wpi(hours) do\n    go(hours, 0, 0, %{}, 0)\n  end\n\n  defp go([], _i, _s, _pos, ans), do: ans\n\n  defp go([h | rest], i, s, pos, ans) do\n    s = s + if h > 8, do: 1, else: -1\n\n    ans =\n      if s > 0 do\n        max(ans, i + 1)\n      else\n        case Map.fetch(pos, s - 1) do\n          {:ok, j} -> max(ans, i - j)\n          :error -> ans\n        end\n      end\n\n    pos = if Map.has_key?(pos, s), do: pos, else: Map.put(pos, s, i)\n    go(rest, i + 1, s, pos, ans)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_wpi/1]).\n\nlongest_wpi(Hours) ->\n    go(Hours, 0, 0, #{}, 0).\n\ngo([], _I, _S, _Pos, Ans) ->\n    Ans;\ngo([H | Rest], I, S, Pos, Ans) ->\n    S1 = S + (case H > 8 of true -> 1; false -> -1 end),\n    Ans1 =\n        case S1 > 0 of\n            true ->\n                max(Ans, I + 1);\n            false ->\n                case maps:find(S1 - 1, Pos) of\n                    {ok, J} -> max(Ans, I - J);\n                    error -> Ans\n                end\n        end,\n    Pos1 =\n        case maps:is_key(S1, Pos) of\n            true -> Pos;\n            false -> maps:put(S1, I, Pos)\n        end,\n    go(Rest, I + 1, S1, Pos1, Ans1).\n"
   }
  },
  "tags": [

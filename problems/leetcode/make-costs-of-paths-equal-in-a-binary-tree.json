@@ -920,6 +920,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minIncrements(n: Int, cost: [Int]) -> Int {\n        var cost = cost\n        var ans = 0\n        var i = n >> 1\n        while i > 0 {\n            let l = i << 1\n            let r = i << 1 | 1\n            ans += Swift.abs(cost[l - 1] - cost[r - 1])\n            cost[i - 1] += Swift.max(cost[l - 1], cost[r - 1])\n            i -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def min_increments(n, _cost) when n <= 1, do: 0\n\n  def min_increments(n, cost) do\n    {_max, ans} = solve(1, n, List.to_tuple(cost))\n    ans\n  end\n\n  defp solve(i, n, cost) when 2 * i > n do\n    {elem(cost, i - 1), 0}\n  end\n\n  defp solve(i, n, cost) do\n    {l, al} = solve(2 * i, n, cost)\n    {r, ar} = solve(2 * i + 1, n, cost)\n    {max(l, r) + elem(cost, i - 1), al + ar + abs(l - r)}\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([min_increments/2]).\n\nmin_increments(N, _Cost) when N =< 1 ->\n    0;\nmin_increments(N, Cost) ->\n    {_Max, Ans} = solve(1, N, list_to_tuple(Cost)),\n    Ans.\n\nsolve(I, N, Cost) when 2 * I > N ->\n    {element(I, Cost), 0};\nsolve(I, N, Cost) ->\n    {L, AL} = solve(2 * I, N, Cost),\n    {R, AR} = solve(2 * I + 1, N, Cost),\n    {max(L, R) + element(I, Cost), AL + AR + abs(L - R)}.\n"
   }
  },
  "tags": [

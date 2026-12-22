@@ -1469,6 +1469,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun longestSubsequence(nums: List<Int>): Int {\n        val n = nums.size\n        var xor = 0\n        var cnt0 = 0\n        for (x in nums) {\n            xor = xor xor x\n            if (x == 0) cnt0++\n        }\n        if (xor != 0) return n\n        if (cnt0 == n) return 0 else n - 1\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  import Bitwise\n\n  def longest_subsequence(nums) do\n    {xor, zeros} =\n      Enum.reduce(nums, {0, 0}, fn x, {acc, z} ->\n        {acc ^^^ x, if(x == 0, do: z + 1, else: z)}\n      end)\n\n    n = length(nums)\n\n    cond do\n      xor != 0 -> n\n      zeros == n -> 0\n      true -> n - 1\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_subsequence/1]).\n\nlongest_subsequence(Nums) ->\n    {Xor, Zeros} = lists:foldl(\n        fun(X, {Acc, Z}) ->\n            Z2 = case X of\n                0 -> Z + 1;\n                _ -> Z\n            end,\n            {Acc bxor X, Z2}\n        end,\n        {0, 0},\n        Nums\n    ),\n    N = length(Nums),\n    if\n        Xor =/= 0 -> N;\n        Zeros =:= N -> 0;\n        true -> N - 1\n    end.\n"
   }
  },
  "tags": [

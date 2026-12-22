@@ -1669,6 +1669,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findLongestWord(s: String, dictionary: List<String>): String {\n        fun check(s: String, t: String): Boolean {\n            val m = s.length\n            val n = t.length\n            var i = 0\n            var j = 0\n            while (i < m && j < n) {\n                if (s[i] == t[j]) {\n                    i++\n                }\n                j++\n            }\n            return i == m\n        }\n\n        var ans = \"\"\n        for (t in dictionary) {\n            if (check(t, s) && (ans.length < t.length || (ans.length == t.length && ans > t))) {\n                ans = t\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def find_longest_word(s, dictionary) do\n    Enum.reduce(dictionary, \"\", fn t, ans ->\n      if subsequence?(t, s) and\n           (byte_size(ans) < byte_size(t) or\n              (byte_size(ans) == byte_size(t) and ans > t)) do\n        t\n      else\n        ans\n      end\n    end)\n  end\n\n  defp subsequence?(<<>>, _s), do: true\n  defp subsequence?(_t, <<>>), do: false\n  defp subsequence?(<<c, tr::binary>>, <<c, sr::binary>>), do: subsequence?(tr, sr)\n  defp subsequence?(t, <<_, sr::binary>>), do: subsequence?(t, sr)\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([find_longest_word/2]).\n\nfind_longest_word(S, Dictionary) ->\n    Ans = lists:foldl(fun(T, A) -> consider(T, S, A) end, [], Dictionary),\n    case Ans of\n        [] -> <<>>;\n        _ -> Ans\n    end.\n\nconsider(T, S, Ans) ->\n    case subsequence(T, S) andalso (length(Ans) < length(T) orelse (length(Ans) =:= length(T) andalso Ans > T)) of\n        true -> T;\n        false -> Ans\n    end.\n\nsubsequence([], _S) -> true;\nsubsequence(_T, []) -> false;\nsubsequence([C | Tr], [C | Sr]) -> subsequence(Tr, Sr);\nsubsequence(T, [_ | Sr]) -> subsequence(T, Sr).\n"
   }
  },
  "tags": [

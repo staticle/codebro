@@ -1685,6 +1685,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func lengthOfLongestSubstringKDistinct(s: String, k: Int) -> Int {\n        let cs = Array(s)\n        var cnt = [Character: Int]()\n        var l = 0\n        for i in 0..<cs.count {\n            cnt[cs[i], default: 0] += 1\n            if cnt.count > k {\n                cnt[cs[l]]! -= 1\n                if cnt[cs[l]] == 0 {\n                    cnt.removeValue(forKey: cs[l])\n                }\n                l += 1\n            }\n        }\n        return cs.count - l\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def length_of_longest_substring_k_distinct(s, k) do\n    chars = :binary.bin_to_list(s)\n    at = List.to_tuple(chars)\n\n    {_, left} =\n      Enum.reduce(chars, {%{}, 0}, fn c, {cnt, l} ->\n        cnt = Map.update(cnt, c, 1, &(&1 + 1))\n\n        if map_size(cnt) > k do\n          d = elem(at, l)\n          cnt = Map.update!(cnt, d, &(&1 - 1))\n          cnt = if Map.get(cnt, d) == 0, do: Map.delete(cnt, d), else: cnt\n          {cnt, l + 1}\n        else\n          {cnt, l}\n        end\n      end)\n\n    length(chars) - left\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([length_of_longest_substring_k_distinct/2]).\n\nlength_of_longest_substring_k_distinct(S, K) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    {_, Left} = lists:foldl(\n        fun(I, {Cnt, L}) ->\n            C = element(I + 1, T),\n            Cnt2 = maps:update_with(C, fun(V) -> V + 1 end, 1, Cnt),\n            case map_size(Cnt2) > K of\n                true ->\n                    D = element(L + 1, T),\n                    V = maps:get(D, Cnt2) - 1,\n                    Cnt3 = case V of\n                        0 -> maps:remove(D, Cnt2);\n                        _ -> maps:put(D, V, Cnt2)\n                    end,\n                    {Cnt3, L + 1};\n                false ->\n                    {Cnt2, L}\n            end\n        end,\n        {#{}, 0},\n        lists:seq(0, N - 1)\n    ),\n    N - Left.\n"
   }
  },
  "tags": [

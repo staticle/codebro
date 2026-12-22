@@ -1474,6 +1474,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxTurbulenceSize(arr: [Int]) -> Int {\n        var ans = 1, f = 1, g = 1\n        for i in 1..<arr.count {\n            let ff = arr[i - 1] < arr[i] ? g + 1 : 1\n            let gg = arr[i - 1] > arr[i] ? f + 1 : 1\n            f = ff\n            g = gg\n            ans = max(ans, max(f, g))\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_turbulence_size([]), do: 0\n  def max_turbulence_size([x | rest]), do: scan(rest, x, 0, 1, 1)\n\n  defp scan([], _prev, _sgn, _run, ans), do: ans\n\n  defp scan([x | rest], prev, sgn, run, ans) do\n    s = sign(prev, x)\n\n    run =\n      cond do\n        s == 0 -> 1\n        s == sgn -> 2\n        true -> run + 1\n      end\n\n    scan(rest, x, s, run, max(ans, run))\n  end\n\n  defp sign(a, b) when a < b, do: 1\n  defp sign(a, b) when a > b, do: -1\n  defp sign(_, _), do: 0\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_turbulence_size/1]).\n\nmax_turbulence_size([]) ->\n    0;\nmax_turbulence_size([X | Rest]) ->\n    scan(Rest, X, 0, 1, 1).\n\nscan([], _Prev, _Sgn, _Run, Ans) ->\n    Ans;\nscan([X | Rest], Prev, Sgn, Run, Ans) ->\n    S = sign(Prev, X),\n    Run1 =\n        if\n            S =:= 0 -> 1;\n            S =:= Sgn -> 2;\n            true -> Run + 1\n        end,\n    scan(Rest, X, S, Run1, max(Ans, Run1)).\n\nsign(A, B) when A < B -> 1;\nsign(A, B) when A > B -> -1;\nsign(_, _) -> 0.\n"
   }
  },
  "tags": [

@@ -1476,6 +1476,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestMountain(arr: [Int]) -> Int {\n        let n = arr.count\n        var f = [Int](repeating: 1, count: n)\n        var g = [Int](repeating: 1, count: n)\n        for i in 1..<n {\n            if arr[i] > arr[i - 1] {\n                f[i] = f[i - 1] + 1\n            }\n        }\n        var ans = 0\n        var i = n - 2\n        while i >= 0 {\n            if arr[i] > arr[i + 1] {\n                g[i] = g[i + 1] + 1\n                if f[i] > 1 {\n                    ans = max(ans, f[i] + g[i] - 1)\n                }\n            }\n            i -= 1\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def longest_mountain(arr) do\n    {_, _, _, best} = climb(arr, nil, 0, 0, 0)\n    best\n  end\n\n  defp climb([], _prev, _up, _down, best), do: {nil, nil, nil, best}\n\n  defp climb([x | rest], nil, _up, _down, best), do: climb(rest, x, 0, 0, best)\n\n  defp climb([x | rest], prev, up, down, best) do\n    cond do\n      x > prev ->\n        climb(rest, x, if(down > 0, do: 1, else: up + 1), 0, best)\n\n      x < prev and up > 0 ->\n        d = down + 1\n        climb(rest, x, up, d, max(best, up + d + 1))\n\n      true ->\n        climb(rest, x, 0, 0, best)\n    end\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([longest_mountain/1]).\n\nlongest_mountain(Arr) ->\n    {_, _, _, Best} = climb(Arr, none, 0, 0, 0),\n    Best.\n\nclimb([], _Prev, _Up, _Down, Best) ->\n    {none, 0, 0, Best};\nclimb([X | Rest], none, _Up, _Down, Best) ->\n    climb(Rest, X, 0, 0, Best);\nclimb([X | Rest], Prev, Up, Down, Best) when X > Prev ->\n    Up1 =\n        case Down > 0 of\n            true -> 1;\n            false -> Up + 1\n        end,\n    climb(Rest, X, Up1, 0, Best);\nclimb([X | Rest], Prev, Up, Down, Best) when X < Prev, Up > 0 ->\n    D = Down + 1,\n    climb(Rest, X, Up, D, max(Best, Up + D + 1));\nclimb([X | Rest], _Prev, _Up, _Down, Best) ->\n    climb(Rest, X, 0, 0, Best).\n"
   }
  },
  "tags": [
