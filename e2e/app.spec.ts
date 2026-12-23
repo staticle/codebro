@@ -335,3 +335,52 @@ test('marks a rejected breakpoint instead of leaving it armed', async ({ workerC
 
   await page.close();
 });
+
+/**
+ * The same regression for Rust, whose adapter rejects a breakpoint on a
+ * declaration with "No statement at or after line N": the Miri run must still
+ * reach `terminated` instead of stalling in `running`.
+ */
+test('marks a rejected Rust breakpoint and terminates', async ({ workerContext }) => {
+  test.setTimeout(20 * 60_000);
+  const page = await workerContext.newPage();
+  page.on('pageerror', (error) => console.log(`[app pageerror] ${error.message}`));
+
+  const rustCode = [
+    'impl Solution {',
+    '    pub fn twoSum(nums: Vec<i32>, target: i32) {',
+    '        // write code below',
+    '',
+    '        // write code above',
+    '    }',
+    '}',
+    '',
+  ].join('\n');
+  await seed(page, 'rust', rustCode);
+  await page.goto('/problems/two-sum');
+  await page.getByRole('button', { name: 'Open debugger' }).click();
+
+  // The solution sits below the long Rust driver: scroll to the end first.
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await waitForDriver(page, '__codebro_case(');
+  await clickGutter(page, 'pub fn twoSum(');
+  const line = await dockLine(page);
+
+  await page.getByRole('button', { name: 'Connect' }).click();
+
+  const gutterDot = page.locator('.cm-breakpoint-dot-rejected');
+  await expect(gutterDot).toHaveCount(1, { timeout: 10 * 60_000 });
+  await expect(gutterDot).toHaveAttribute('title', /No statement at or after line/);
+  const rowDot = page
+    .getByText(`Line ${line}`, { exact: true })
+    .locator('..')
+    .locator('div')
+    .first();
+  await expect(rowDot).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  // The rejected breakpoint does not keep the Miri run from finishing.
+  await expect(page.getByText('terminated', { exact: true })).toBeVisible({ timeout: 10 * 60_000 });
+
+  await page.close();
+});

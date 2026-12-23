@@ -66,6 +66,8 @@ class DartDebugBackend implements DebugBackend {
   private libraryUri = '';
   /** Breakpoints requested before the runtime existed, replayed after launch. */
   private pending: { file: string; breakpoints: Breakpoint[] } | null = null;
+  /** Launches in this worker; the DDC embedder cannot redefine a library. */
+  private runs = 0;
 
   /* ------------------------------- lifecycle ------------------------------ */
 
@@ -74,7 +76,11 @@ class DartDebugBackend implements DebugBackend {
     this.file = args.file || this.file;
 
     const compiler = await loadCompiler();
-    const program = await compiler.compile(args.code);
+    this.runs += 1;
+    // Each launch compiles under a fresh file name: the module registers a
+    // library named after it, and a second run in the reused worker would be
+    // refused as an already-defined library.
+    const program = await compiler.compile(args.code, { file: `main_${this.runs}.dart` });
     const main = program.modules.find((module) => module.name === 'main') ?? program.modules[0];
     if (!main) throw new Error('The Dart compiler produced no modules.');
     const instrumented = instrumentDartModule(main.code, main.map);

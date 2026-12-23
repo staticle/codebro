@@ -30,7 +30,12 @@ export interface DartProgram {
 }
 
 export interface DartCompiler {
-  compile(code: string): Promise<DartProgram>;
+  /**
+   * Compiles one program. `file` names it inside the compiler workspace: a
+   * debug session that runs twice in the same worker needs a fresh name, since
+   * the DDC embedder refuses to define an already-defined library.
+   */
+  compile(code: string, options?: { file?: string }): Promise<DartProgram>;
 }
 
 interface DartWasmModule {
@@ -151,12 +156,26 @@ function installDocumentShim(): void {
   globals.window = globalThis;
 }
 
+let embedderPromise: Promise<DartEmbedder> | null = null;
+
 /**
  * Evaluates the DDC module loader and the Dart SDK, then returns the embedder
  * they register on the global scope. The SDK expects a browser realm, so the
  * document shim is installed first.
+ *
+ * Created once per worker: the SDK defines its libraries on the embedder and
+ * refuses to define them again, and a debug session reuses its worker for the
+ * next run.
  */
-export async function loadEmbedder(): Promise<DartEmbedder> {
+export function loadEmbedder(): Promise<DartEmbedder> {
+  embedderPromise ??= createEmbedder().catch((error: unknown) => {
+    embedderPromise = null;
+    throw error;
+  });
+  return embedderPromise;
+}
+
+async function createEmbedder(): Promise<DartEmbedder> {
   try {
     installDocumentShim();
     evaluateScript(await fetchText(`${DART_ASSET_BASE}ddc_module_loader.js`));
