@@ -34,10 +34,12 @@ export default defineConfig({
   },
   webServer: {
     command: PREVIEW
-      ? `npx vite preview --port ${PORT} --strictPort`
-      : `npx vite --port ${PORT} --strictPort`,
+      ? `npx vite preview --host 127.0.0.1 --port ${PORT} --strictPort`
+      : `npx vite --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}/e2e/harness/index.html`,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    // A cold dependency optimizer on a 2-core CI runner takes well over the
+    // old 180s; a local start is seconds.
+    timeout: 300_000,
   },
 });
