@@ -38,7 +38,7 @@ export interface DapVariable {
   evaluateName?: string;
 }
 
-interface DapThread {
+export interface DapThread {
   id: number;
   name: string;
 }
@@ -49,6 +49,13 @@ export interface DapBreakpoint {
   message?: string;
   source?: DapSource;
   line?: number;
+}
+
+export interface DapRequest {
+  seq: number;
+  type: 'request';
+  command: string;
+  arguments?: Record<string, unknown>;
 }
 
 export interface DapResponse {

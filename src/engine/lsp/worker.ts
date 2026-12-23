@@ -14,6 +14,7 @@
  * worker's heap is not held while the guest boots.
  */
 import { LspClient } from './client';
+import { PYRIGHT_WORKER } from './python/pyright';
 import { JsonRpcTransport, type ByteChannel } from './transport';
 
 interface WorkerLanguageServerOptions {
@@ -55,11 +56,114 @@ const TS_WORKER: WorkerServerModule = {
   create: () => new Worker(new URL('./ts-worker.ts', import.meta.url), { type: 'module' }),
 };
 
+/** The Dart analysis server from the dart-wasm worker.wasm (no guest). */
+const DART_WORKER: WorkerServerModule = {
+  id: 'dart-worker',
+  create: () => new Worker(new URL('./dart-worker.ts', import.meta.url), { type: 'module' }),
+};
+
 /** The fast Python analyzer; the hybrid client starts pylsp only for extras. */
 export const PYTHON_WORKER: WorkerServerModule = {
   id: 'python-worker',
   create: () => new Worker(new URL('./python-worker.ts', import.meta.url), { type: 'module' }),
 };
+
+/** The PHP analyzer on the shipped php-wasm; the guest phpactor stays the fallback. */
+export const PHP_WORKER: WorkerServerModule = {
+  id: 'php-worker',
+  create: () => new Worker(new URL('./php-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The Kotlin diagnostics server: the K2 compiler image in a Web Worker. */
+const KOTLIN_WORKER: WorkerServerModule = {
+  id: 'kotlin-worker',
+  create: () => new Worker(new URL('./kotlin-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The Scala 3 compiler wasm; diagnostics only, no guest server exists. */
+const SCALA_WORKER: WorkerServerModule = {
+  id: 'scala-worker',
+  create: () => new Worker(new URL('./scala-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** javac (TeaVM WasmGC) in a worker; diagnostics only, the guest stays the fallback. */
+const JAVA_WORKER: WorkerServerModule = {
+  id: 'java-worker',
+  create: () => new Worker(new URL('./java-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The wasm Swift frontend: diagnostics only, no guest. */
+const SWIFT_WORKER: WorkerServerModule = {
+  id: 'swift-worker',
+  create: () => new Worker(new URL('./swift-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The C# analyzer: Roslyn from the .NET wasm runtime, no guest. */
+const CSHARP_WORKER: WorkerServerModule = {
+  id: 'csharp-worker',
+  create: () => new Worker(new URL('./csharp-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The Rust analyzer: a rust-analyzer subset compiled to wasm32-wasip1. */
+const RUST_WORKER: WorkerServerModule = {
+  id: 'rust-worker',
+  create: () => new Worker(new URL('./rust-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** Sorbet's wasm LSP build; the in-guest Solargraph spec stays the fallback. */
+const RUBY_WORKER: WorkerServerModule = {
+  id: 'ruby-worker',
+  create: () => new Worker(new URL('./ruby-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** Racket's analysis loop on the Racket CS wasm runtime the runner ships. */
+const RACKET_WORKER: WorkerServerModule = {
+  id: 'racket-worker',
+  create: () => new Worker(new URL('./racket-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The wasm clangd shared by C and C++. */
+const CLANGD_WORKER: WorkerServerModule = {
+  id: 'clangd-worker',
+  create: () => new Worker(new URL('./clangd-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The Go front end (go/parser + go/types) compiled to wasm. */
+const GO_WORKER: WorkerServerModule = {
+  id: 'go-worker',
+  create: () => new Worker(new URL('./go-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** The BEAM (AtomVM) server: Elixir and Erlang, partial LSP. */
+const BEAM_WORKER: WorkerServerModule = {
+  id: 'beam-worker',
+  create: () => new Worker(new URL('./beam-worker.ts', import.meta.url), { type: 'module' }),
+};
+
+/** Worker servers that are not the default TypeScript language service. */
+const WORKER_SERVERS: Record<string, WorkerServerModule> = {
+  c: CLANGD_WORKER,
+  cpp: CLANGD_WORKER,
+  csharp: CSHARP_WORKER,
+  dart: DART_WORKER,
+  elixir: BEAM_WORKER,
+  erlang: BEAM_WORKER,
+  go: GO_WORKER,
+  java: JAVA_WORKER,
+  kotlin: KOTLIN_WORKER,
+  php: PHP_WORKER,
+  python: PYRIGHT_WORKER,
+  racket: RACKET_WORKER,
+  ruby: RUBY_WORKER,
+  rust: RUST_WORKER,
+  scala: SCALA_WORKER,
+  swift: SWIFT_WORKER,
+};
+
+/** The worker server a language runs on, or undefined for the default one. */
+export function workerFor(languageId: string): WorkerServerModule | undefined {
+  return WORKER_SERVERS[languageId];
+}
 
 interface PooledWorker {
   readonly worker: Worker;

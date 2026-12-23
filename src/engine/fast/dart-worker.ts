@@ -6,43 +6,19 @@
  * browser realm but console-mode Dart needs no real DOM.
  */
 import { programDocument } from '../driver-source';
-import { runtimeLoadError, wasmAsset } from './assets';
 import { escapeRegExp } from '../driver';
 import { buildDartHarness, nodeSource, type DartInvocation } from './dart-harness';
+import { evaluateScript, loadCompiler, loadEmbedder } from './dart-runtime';
+import type { DartCompiledModule, DartCompiler, DartProgram } from './dart-runtime';
 import { formatConsoleArg, formatError } from './harness';
 import type { CaseOutcome, MainToWorker, WorkerScope, WorkerToMain } from './protocol';
 
 const scope = globalThis as unknown as WorkerScope;
 const post = (message: WorkerToMain) => scope.postMessage(message);
 
-const DART_WASM_BASE = `${wasmAsset('dart', 'dist')}/`;
-const DART_ASSET_BASE = `${DART_WASM_BASE}dart/`;
-
 const CASE_MARKER = '__CODEBRO_CASE__';
 const RESULT_MARKER = '__CODEBRO_RESULT__';
 const DONE_MARKER = '__CODEBRO_DONE__';
-
-interface DartCompiledModule {
-  name: string;
-  code: string;
-}
-
-interface DartProgram {
-  libraryUri: string;
-  modules: DartCompiledModule[];
-}
-
-interface DartCompiler {
-  compile(code: string): Promise<DartProgram>;
-}
-
-interface DartWasmModule {
-  createCompiler(options: { engine: 'dart'; baseUrl: string }): Promise<DartCompiler>;
-}
-
-interface DartEmbedder {
-  runMain(libraryUri: string, options?: Record<string, unknown>): unknown;
-}
 
 interface DartCasePayload {
   caseId: string;
@@ -59,94 +35,10 @@ interface ActiveCase {
   stderr: string[];
 }
 
-let compilerPromise: Promise<DartCompiler> | null = null;
 let activeCase: ActiveCase | null = null;
 let resolveRun: (() => void) | null = null;
 
-/* ---------------------------------- Loading ---------------------------------- */
-
-function runtimeLoadHint(error: unknown): string {
-  return runtimeLoadError('Dart', DART_WASM_BASE, error);
-}
-
-function importCompiler(): Promise<DartCompiler> {
-  const moduleUrl = `${DART_WASM_BASE}dart-wasm.mjs`;
-  return import(/* @vite-ignore */ moduleUrl).then((module: DartWasmModule) =>
-    module.createCompiler({ engine: 'dart', baseUrl: DART_WASM_BASE }),
-  );
-}
-
-function loadCompiler(): Promise<DartCompiler> {
-  compilerPromise ??= importCompiler().catch((error: unknown) => {
-    compilerPromise = null;
-    throw new Error(runtimeLoadHint(error));
-  });
-  return compilerPromise;
-}
-
-async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Could not download ${url} (HTTP ${response.status}).`);
-  return response.text();
-}
-
-async function fetchGzipText(url: string): Promise<string> {
-  const response = await fetch(url);
-  if (!response.ok || !response.body) {
-    throw new Error(`Could not download ${url} (HTTP ${response.status}).`);
-  }
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
-}
-
-/** Runs a classic script (the DDC loader and SDK are not ES modules). */
-function evaluateScript(code: string): void {
-  (0, eval)(code);
-}
-
-interface DocumentShim {
-  baseURI: string;
-  currentScript: { src: string };
-  head: { appendChild(node: unknown): void };
-  body: Record<string, unknown>;
-  getElementsByTagName(name: string): unknown[];
-  createElement(name: string): { remove(): void };
-}
-
-/**
- * The Dart SDK only reaches for the DOM when dart:html is used, but the DDC
- * module loader reads `document.currentScript` and `document.head` while it
- * initializes. A shim with those fields is enough for console programs.
- */
-function installDocumentShim(): void {
-  const globals = globalThis as unknown as { document?: DocumentShim; window?: unknown };
-  if (globals.document) return;
-  globals.document = {
-    baseURI: DART_WASM_BASE,
-    currentScript: { src: `${DART_ASSET_BASE}ddc_module_loader.js` },
-    head: { appendChild() {} },
-    body: {},
-    getElementsByTagName: () => [],
-    createElement: () => ({ remove() {} }),
-  };
-  globals.window = globalThis;
-}
-
-async function loadEmbedder(): Promise<DartEmbedder> {
-  try {
-    installDocumentShim();
-    evaluateScript(await fetchText(`${DART_ASSET_BASE}ddc_module_loader.js`));
-    evaluateScript(await fetchGzipText(`${DART_ASSET_BASE}dart_sdk.js.gz`));
-  } catch (error) {
-    throw new Error(runtimeLoadHint(error));
-  }
-  const embedder = (globalThis as unknown as { dartDevEmbedder?: DartEmbedder }).dartDevEmbedder;
-  if (!embedder) throw new Error('The Dart runtime did not register its embedder.');
-  return embedder;
-}
-
 /* -------------------------------- Compilation -------------------------------- */
-
 
 /**
  * Picks how to call the function from the DDC output: a top-level function,

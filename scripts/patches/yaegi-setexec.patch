@@ -1,0 +1,15 @@
+--- a/interp/cfg.go
++++ b/interp/cfg.go
+@@ -2983,7 +2983,11 @@
+ 				set(n.fnext)
+ 			}
+ 		}
+-		n.gen(n)
++		if n.gen != nil {
++			// A CFG node without a generator has no runtime behavior;
++			// generating it would call a nil function (setExec panics there).
++			n.gen(n)
++		}
+ 	}
+ 
+ 	set(n)

@@ -127,6 +127,7 @@ LSP can never silently be absent at runtime.
 | Dart | Dart analysis server | `codebro-dart-sdk` (the SDK the debugger already needs) |
 | Elixir | Next LS | `elixir` (mix), `codebro-next-ls` (vendored self-contained binary) |
 | Erlang | erlang_ls | `erlang-base`, `erlang-edoc` (the escript loads it), `codebro-erlang-ls` (vendored escript) |
+| Racket | analysis loop (Web Worker) | none (no guest server) |
 
 clangd runs with `--background-index=false --pch-storage=memory`: the guest is
 an emulated CPU, so indexing the whole root file system for one open buffer is
@@ -273,18 +274,23 @@ library sources. The escript loads the edoc application at startup; Debian
 splits it out of `erlang-base` into `erlang-edoc`, so the spec lists it
 explicitly (without it the server exits 127 before the handshake).
 
+Racket has no in-guest server: the bundle shipped for the runner and debugger
+has no `racket-langserver`, and module compilation on the wasm runtime is
+pathological (a two-line module did not compile in 900 s). `racket-worker.ts`
+therefore hosts codebro's own analysis loop (`racket-lsp.rkt`) on that same
+runtime: each form is read and expanded top-level (never as a module), which
+yields real read and macro-expansion errors with source locations, plus a
+conservative `#%top` unbound-identifier pass (skipped when the buffer requires a
+module or defines a macro, where it could not be sure). The same loop answers
+completion from `namespace-mapped-symbols` and document definitions, hover
+(document definitions, or the module a name is bound in through
+`identifier-binding`) and definition (document definitions).
+
 ## Languages without a server
 
-Three editor entries ship no language server, because none can be installed in
+Two editor entries ship no language server, because none can be installed in
 the offline guest at a reasonable size:
 
-- **Racket**: `racket-langserver` needs DrRacket's tool libraries
-  (`drracket-tool-lib`, `syntax-color-lib`, `racket-index`, `scribble-lib`) and
-  catalog packages (`fixw`, `mcfly`, `overeasy`, `html-parsing`,
-  `pretty-expressive`). Debian's `racket` is the core distribution only, and
-  upstream publishes no aarch64 Linux build, so the full distribution would
-  have to be compiled in the guest or vendored package by package. Racket keeps
-  its debugger; only the LSP is absent.
 - **C#**: Debian ships no .NET SDK, and OmniSharp's mono build needs `msbuild`,
   which `mono-devel` does not provide. The self-contained OmniSharp needs the
   .NET SDK.

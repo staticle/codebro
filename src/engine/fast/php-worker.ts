@@ -5,99 +5,24 @@
  * this worker turns into case outcomes.
  */
 import { programDocument } from '../driver-source';
-import { runtimeLoadError, wasmAsset } from './assets';
+import { runtimeLoadError } from './assets';
 import { formatError } from './harness';
 import { buildPhpHarness, normalizePhpSource, type PhpCaseRecord } from './php-harness';
+import {
+  createLineBuffer,
+  loadPhpRuntime,
+  outputText,
+  PHP_WASM_MODULE,
+  type LineBuffer,
+  type PhpRuntime,
+} from './php-runtime';
 import type { CaseOutcome, MainToWorker, WorkerScope, WorkerToMain } from './protocol';
 
 const scope = globalThis as unknown as WorkerScope;
 const post = (message: WorkerToMain) => scope.postMessage(message);
 
-const PHP_WASM_MODULE = wasmAsset('php', 'PhpWeb.mjs');
-const PHP_VERSION = '8.4';
-
 const CASE_MARKER = '__CODEBRO_CASE__';
 const RESULT_MARKER = '__CODEBRO_RESULT__';
-
-interface PhpOutputEvent {
-  detail?: unknown;
-}
-
-interface PhpRuntime {
-  run(code: string): Promise<unknown>;
-  onoutput: ((event: PhpOutputEvent) => void) | null;
-  onerror: ((event: PhpOutputEvent) => void) | null;
-}
-
-interface PhpWebModule {
-  PhpWeb: new (args: { version: string; autoTransaction?: boolean }) => PhpRuntime;
-}
-
-let runtimePromise: Promise<PhpRuntime> | null = null;
-
-/**
- * php-wasm's web build assumes a DOM even inside a worker (the package's
- * dedicated worker build is not published on npm), so provide the globals its
- * Emscripten startup touches. The SDL/canvas paths that use them are never hit
- * by the embed SAPI used here.
- */
-function installDomStubs(): void {
-  const target = globalThis as unknown as Record<string, unknown>;
-  target.window ??= globalThis;
-  target.document ??= {
-    addEventListener() {},
-    removeEventListener() {},
-    querySelector: () => null,
-    createElement: () => ({}),
-  };
-}
-
-function loadRuntime(): Promise<PhpRuntime> {
-  if (!runtimePromise) {
-    const load = (async () => {
-      installDomStubs();
-      const module = (await import(/* @vite-ignore */ PHP_WASM_MODULE)) as PhpWebModule;
-      return new module.PhpWeb({ version: PHP_VERSION, autoTransaction: false });
-    })();
-    runtimePromise = load;
-    load.catch(() => {
-      if (runtimePromise === load) runtimePromise = null;
-    });
-  }
-  return runtimePromise;
-}
-
-/** Splits arbitrary output chunks into complete lines. */
-interface LineBuffer {
-  push(text: string): void;
-  flush(): void;
-}
-
-function createLineBuffer(onLine: (line: string) => void): LineBuffer {
-  let pending = '';
-  return {
-    push(text) {
-      const lines = (pending + text).split('\n');
-      pending = lines.pop() ?? '';
-      lines.forEach(onLine);
-    },
-    flush() {
-      if (pending) onLine(pending);
-      pending = '';
-    },
-  };
-}
-
-/** php-wasm reports output as an array of text chunks in the event detail. */
-function outputText(event: PhpOutputEvent): string {
-  const detail = event.detail;
-  if (Array.isArray(detail)) return detail.map(String).join('');
-  return detail === undefined || detail === null ? '' : String(detail);
-}
-
-function stripCarriageReturn(line: string): string {
-  return line.endsWith('\r') ? line.slice(0, -1) : line;
-}
 
 /* ------------------------------- Per-run state ------------------------------- */
 
@@ -151,8 +76,7 @@ function startCase(caseId: string): void {
   post({ type: 'caseStart', caseId });
 }
 
-function handleStdoutLine(rawLine: string): void {
-  const line = stripCarriageReturn(rawLine);
+function handleStdoutLine(line: string): void {
   if (line.startsWith(CASE_MARKER)) {
     startCase(line.slice(CASE_MARKER.length).trim());
     return;
@@ -167,8 +91,7 @@ function handleStdoutLine(rawLine: string): void {
   post({ type: 'log', method: 'log', text: line, caseId: activeCaseId ?? undefined });
 }
 
-function handleStderrLine(rawLine: string): void {
-  const line = stripCarriageReturn(rawLine);
+function handleStderrLine(line: string): void {
   plainOutput.push(line);
   post({ type: 'log', method: 'error', text: line, caseId: activeCaseId ?? undefined });
 }
@@ -201,7 +124,7 @@ async function handleRun(message: MainToWorker): Promise<void> {
 
   let runtime: PhpRuntime;
   try {
-    runtime = await loadRuntime();
+    runtime = await loadPhpRuntime();
   } catch (error) {
     post({ type: 'compileError', message: runtimeLoadError('PHP (php-wasm)', PHP_WASM_MODULE, error) });
     post({ type: 'done', runId: message.runId });

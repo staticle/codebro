@@ -59,16 +59,16 @@ function directoryPath(path: string): string {
  */
 const verifiedServers = new Set<string>();
 
-async function requireServer(guest: VmGuest, spec: LspServerSpec): Promise<void> {
-  if (verifiedServers.has(spec.command)) return;
-  const check = await guest.vm.exec('sh', ['-c', `command -v ${JSON.stringify(spec.command)}`]);
+async function requireServer(guest: VmGuest, spec: LspServerSpec, command: string): Promise<void> {
+  if (verifiedServers.has(command)) return;
+  const check = await guest.vm.exec('sh', ['-c', `command -v ${JSON.stringify(command)}`]);
   if (check.exitCode === 0) {
-    verifiedServers.add(spec.command);
+    verifiedServers.add(command);
     return;
   }
   const packages = spec.packages.length ? spec.packages.join(' ') : 'its packages';
   throw new Error(
-    `${spec.command} is not in the VM image. Fetch ${packages} into the apt mirror ` +
+    `${command} is not in the VM image. Fetch ${packages} into the apt mirror ` +
       `(\`npm run fetch:apt -- ${packages}\`) and rebuild the image with \`npm run build:vm\`.`,
   );
 }
@@ -82,13 +82,17 @@ export async function startVmLanguageServer(
   options: VmLanguageServerOptions,
 ): Promise<LspClient> {
   const spec = LSP_SERVERS[options.language];
-  if (!spec) throw new Error(`No in-VM language server is configured for ${options.language}.`);
+  // A worker-only language has no in-guest server to fall back to.
+  if (!spec?.command) {
+    throw new Error(`No in-VM language server is configured for ${options.language}.`);
+  }
+  const command = spec.command;
   const file = options.file ?? spec.file ?? sourceFile(options.language);
   const log = (line: string): void => options.onLog?.(line);
 
-  log(`[lsp] using ${spec.command}`);
+  log(`[lsp] using ${command}`);
   const guest = await getGuest();
-  await requireServer(guest, spec);
+  await requireServer(guest, spec, command);
   // The source and every prepare file are written by guest commands, so the
   // guest's 9p attribute cache cannot hand the server a stale copy; there is
   // no mount-cache wait before the spawn.
@@ -97,7 +101,7 @@ export async function startVmLanguageServer(
 
   const root = spec.root ?? directoryPath(file);
   const args = typeof spec.args === 'function' ? spec.args(file) : spec.args;
-  const proc = await guest.vm.spawn(spec.command, args, {
+  const proc = await guest.vm.spawn(command, args, {
     pty: false,
     cwd: '/work',
     env: spec.env,

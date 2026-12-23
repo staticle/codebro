@@ -23,8 +23,11 @@ export interface GuestCommand {
 export interface LspServerSpec {
   /** Debian packages the VM image must contain for the server and its runtime. */
   packages: string[];
-  /** Program started in the guest; it speaks LSP on stdin/stdout. */
-  command: string;
+  /**
+   * Program started in the guest; it speaks LSP on stdin/stdout. Absent for a
+   * worker-only language, which has no in-guest server to fall back to.
+   */
+  command?: string;
   /** Arguments for the server; a function receives the source path in /work. */
   args: string[] | ((file: string) => string[]);
   /**
@@ -100,6 +103,7 @@ const clangd: Pick<LspServerSpec, 'packages' | 'command' | 'args'> = {
 
 const c: LspServerSpec = {
   ...clangd,
+  runtime: 'worker',
   languageId: 'c',
   prepare: (file) => compileFlags(file, 'c17'),
 };
@@ -108,6 +112,7 @@ const cpp: LspServerSpec = {
   // g++ provides the libstdc++ headers clangd needs to parse the C++ starters.
   ...clangd,
   packages: [...clangd.packages, 'g++'],
+  runtime: 'worker',
   languageId: 'cpp',
   prepare: (file) => compileFlags(file, 'c++17'),
 };
@@ -119,6 +124,9 @@ const cpp: LspServerSpec = {
  * guest's HOME is writable, so the server needs no cache or config scaffolding.
  */
 const python: LspServerSpec = {
+  // Pyright runs in a Web Worker (engine/lsp/pyright-worker.ts); pylsp in the
+  // guest is the fallback when the worker cannot start.
+  runtime: 'worker',
   packages: ['python3-pylsp', 'python3-pyflakes'],
   command: 'pylsp',
   args: [],
@@ -134,6 +142,9 @@ const python: LspServerSpec = {
  * persistent data disk and is therefore warm across sessions.
  */
 const go: LspServerSpec = {
+  // The Go front end runs in a Web Worker (engine/lsp/go-worker.ts);
+  // gopls in the guest is the fallback when the worker cannot start.
+  runtime: 'worker',
   packages: ['gopls', 'golang-go'],
   command: 'gopls',
   args: [],
@@ -155,6 +166,9 @@ const go: LspServerSpec = {
  * rust-analyzer makes from waiting on a download in the offline guest.
  */
 const rust: LspServerSpec = {
+  // The rust-analyzer subset runs in a Web Worker (engine/lsp/rust-worker.ts);
+  // rust-analyzer in the guest is the fallback when the worker cannot start.
+  runtime: 'worker',
   packages: ['rust-analyzer', 'rustc'],
   command: 'rust-analyzer',
   args: [],
@@ -275,6 +289,9 @@ const javascript: LspServerSpec = {
  * its index and logs in the guest home on the persistent data disk.
  */
 const php: LspServerSpec = {
+  // The php-parser analyzer runs in a Web Worker on the shipped php-wasm
+  // (engine/lsp/php-worker.ts); phpactor in the guest is the fallback.
+  runtime: 'worker',
   packages: ['php-cli', 'php-mbstring', 'php-xml', 'codebro-phpactor'],
   command: '/opt/phpactor/bin/phpactor',
   args: ['language-server'],
@@ -295,6 +312,9 @@ const php: LspServerSpec = {
  * rubocop's style cops, and require_not_found reports broken requires.
  */
 const ruby: LspServerSpec = {
+  // Sorbet's wasm build runs in a Web Worker (engine/lsp/ruby-worker.ts);
+  // Solargraph in the guest stays the fallback.
+  runtime: 'worker',
   packages: [
     'ruby',
     'rubocop',
@@ -329,6 +349,9 @@ const ruby: LspServerSpec = {
  * it builds lives on the persistent data disk under the guest home.
  */
 const swift: LspServerSpec = {
+  // The wasm frontend answers diagnostics in a worker (engine/lsp/swift-worker.ts);
+  // sourcekit-lsp in the guest stays the fallback for the full feature set.
+  runtime: 'worker',
   packages: ['swiftlang'],
   command: '/usr/bin/sourcekit-lsp',
   args: [],
@@ -353,6 +376,9 @@ const swift: LspServerSpec = {
  * enough for diagnostics and completion of the standard library.
  */
 const dart: LspServerSpec = {
+  // The Dart SDK analysis server is inside the dart-wasm worker the fast Dart
+  // runner already ships (engine/lsp/dart-worker.ts); no guest is needed.
+  runtime: 'worker',
   packages: ['codebro-dart-sdk'],
   command: '/opt/dart-sdk/bin/dartvm',
   args: ['/opt/dart-sdk/bin/snapshots/analysis_server.dart.snapshot', '--lsp'],
@@ -369,6 +395,9 @@ const dart: LspServerSpec = {
  * heap is capped because the guest has ~2 GB of RAM.
  */
 const java: LspServerSpec = {
+  // javac runs in a worker from the fast engine's wasm toolchain
+  // (engine/lsp/java-worker.ts); the guest server stays the fallback.
+  runtime: 'worker',
   packages: ['openjdk-21-jdk-headless', 'codebro-java-ls'],
   command: '/opt/java-language-server/bin/java-language-server',
   args: [],
@@ -385,6 +414,9 @@ const java: LspServerSpec = {
  * analyzed against the standard library. Java 21 runs it.
  */
 const kotlin: LspServerSpec = {
+  // The K2 compiler image runs in a Web Worker (engine/lsp/kotlin-worker.ts);
+  // kotlin-language-server in the guest is the full-parity fallback.
+  runtime: 'worker',
   packages: ['openjdk-21-jdk-headless', 'codebro-kotlin-lsp'],
   command: '/opt/kotlin-language-server/bin/kotlin-language-server',
   args: [],
@@ -408,6 +440,7 @@ const kotlin: LspServerSpec = {
  * have a project to attach to. The guest's Elixir 1.18 supplies `mix`.
  */
 const elixir: LspServerSpec = {
+  runtime: 'worker',
   packages: ['codebro-next-ls', 'elixir'],
   command: '/opt/next-ls/bin/next-ls',
   // Next LS defaults to its TUI/TCP mode; --stdio is the LSP transport.
@@ -456,11 +489,52 @@ const elixir: LspServerSpec = {
  * standard library sources for definitions and hover.
  */
 const erlang: LspServerSpec = {
+  runtime: 'worker',
   packages: ['erlang-base', 'erlang-edoc', 'codebro-erlang-ls'],
   command: '/opt/erlang-ls/bin/erlang_ls',
   args: [],
   languageId: 'erlang',
   prepare: (file) => writeFile(`${guestDir(file)}/erlang_ls.config`, 'otp_path: /usr/lib/erlang\n'),
+};
+
+/**
+ * Scala has no in-guest language server: Metals needs a JVM, a BSP build
+ * server and a network download of the toolchain. Diagnostics come from the
+ * Scala 3 compiler wasm in a Web Worker (`engine/lsp/scala-worker.ts`), so the
+ * spec is worker-only and has no command to fall back to.
+ */
+const scala: LspServerSpec = {
+  runtime: 'worker',
+  packages: [],
+  args: [],
+  languageId: 'scala',
+};
+
+/**
+ * C# runs entirely in a Web Worker (engine/lsp/csharp-worker.ts): Roslyn from
+ * the .NET wasm runtime the C# runner already uses. There is no in-guest
+ * server (Debian ships no .NET SDK), so the spec is worker-only.
+ */
+const csharp: LspServerSpec = {
+  runtime: 'worker',
+  packages: [],
+  args: [],
+  languageId: 'csharp',
+};
+
+/**
+ * Racket runs in a Web Worker (engine/lsp/racket-worker.ts) on the Racket CS
+ * wasm runtime the runner already ships. The bundle has no racket-langserver
+ * and module compilation on it is pathological, so the worker hosts a
+ * top-level analysis loop: read and expansion errors, a conservative unbound
+ * pass, namespace completions and document definitions. There is no in-guest
+ * server to fall back to.
+ */
+const racket: LspServerSpec = {
+  runtime: 'worker',
+  packages: [],
+  args: [],
+  languageId: 'racket',
 };
 
 export const LSP_SERVERS: Partial<Record<LanguageId, LspServerSpec>> = {
@@ -481,4 +555,7 @@ export const LSP_SERVERS: Partial<Record<LanguageId, LspServerSpec>> = {
   dart,
   elixir,
   erlang,
+  scala,
+  csharp,
+  racket,
 };

@@ -24,7 +24,7 @@ export interface CaseOutcome {
 export interface MainToWorker {
   type: 'run';
   runId: number;
-  language: 'javascript' | 'typescript' | 'python' | 'ruby' | 'php' | 'dart' | 'swift' | 'scala' | 'c' | 'cpp' | 'kotlin' | 'rust' | 'go' | 'elixir' | 'java' | 'csharp' | 'erlang';
+  language: 'javascript' | 'typescript' | 'python' | 'ruby' | 'php' | 'dart' | 'swift' | 'scala' | 'c' | 'cpp' | 'kotlin' | 'rust' | 'go' | 'elixir' | 'java' | 'csharp' | 'erlang' | 'racket';
   /** User source. TypeScript has already been transpiled by the main thread. */
   code: string;
   functionName: string;

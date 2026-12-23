@@ -75,6 +75,11 @@ const ERLANG_STARTUP_TIMEOUT_MS = 120_000;
 /** Erlang runs interpret the BEAM and compile modules, so they get more than the default. */
 const ERLANG_TIMEOUT_MS = 30_000;
 
+/** Extra budget for the first Racket run, which loads the Racket CS wasm bundle. */
+const RACKET_STARTUP_TIMEOUT_MS = 120_000;
+/** One Racket process evaluates every case, so the budget covers the batch. */
+const RACKET_RUN_TIMEOUT_MS = 60_000;
+
 interface RunHelpers {
   onLog?: (line: string) => void;
 }
@@ -714,6 +719,21 @@ const erlangRunner = createPooledRunner({
   startupTimeoutMs: ERLANG_STARTUP_TIMEOUT_MS,
 });
 
+/* --------------------------------------- Racket --------------------------------------- */
+
+function createRacketWorker(): Worker {
+  return new Worker(new URL('./racket-worker.ts', import.meta.url), { type: 'module' });
+}
+
+const racketRunner = createPooledRunner({
+  language: 'racket',
+  supports: (language) => language === 'racket',
+  create: createRacketWorker,
+  maxParallel: 2,
+  timeoutMs: RACKET_RUN_TIMEOUT_MS,
+  startupTimeoutMs: RACKET_STARTUP_TIMEOUT_MS,
+});
+
 export const FAST_RUNNERS: LanguageRunner[] = [
   javascriptRunner,
   pythonRunner,
@@ -731,4 +751,5 @@ export const FAST_RUNNERS: LanguageRunner[] = [
   javaRunner,
   csharpRunner,
   erlangRunner,
+  racketRunner,
 ];

@@ -13,9 +13,9 @@ export function fastSupports(language: LanguageId): boolean {
 }
 
 /**
- * Fast in-browser engine: worker-isolated JavaScript, TypeScript and Python.
- * Every other language gets an honest per-case error pointing at the VM engine.
- * `run` never throws.
+ * Fast in-browser engine: every shipped language runs in a Web Worker through
+ * its runner in `FAST_RUNNERS`. A language without a runner gets an honest
+ * per-case error pointing at the VM engine. `run` never throws.
  */
 export const fastEngine: CodeEngine = {
   id: 'fast',

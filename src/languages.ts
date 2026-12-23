@@ -10,7 +10,7 @@ export const LANGUAGES: LanguageDef[] = [
   { id: 'erlang', label: 'Erlang', runtime: 'fast', ext: 'erl' },
   { id: 'python3', label: 'Python3', runtime: 'fast', ext: 'py' },
   { id: 'swift', label: 'Swift', runtime: 'fast', ext: 'swift' },
-  { id: 'racket', label: 'Racket', runtime: 'vm', ext: 'rkt' },
+  { id: 'racket', label: 'Racket', runtime: 'fast', ext: 'rkt' },
   { id: 'python', label: 'Python', runtime: 'fast', ext: 'py' },
   { id: 'rust', label: 'Rust', runtime: 'fast', ext: 'rs' },
   { id: 'javascript', label: 'JavaScript', runtime: 'fast', ext: 'js' },

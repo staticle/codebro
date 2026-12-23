@@ -12,7 +12,7 @@ import type { LanguageClient } from './client';
 import { fileUri, sourceFile } from './paths';
 import { startPythonLanguageServer } from './python';
 import type { VmLanguageServerOptions } from './vm';
-import { releaseWorkerServers, startWorkerLanguageServer } from './worker';
+import { releaseWorkerServers, startWorkerLanguageServer, workerFor } from './worker';
 
 /** Starts the server the registry chooses for `language` and opens the document. */
 export async function startLanguageServer(
@@ -27,6 +27,7 @@ export async function startLanguageServer(
         code: options.code,
         documentUri: fileUri(file),
         rootUri: 'file:///work',
+        worker: workerFor(spec.languageId),
         timeoutMs: options.timeoutMs,
         onLog: options.onLog,
         onClose: options.onClose,
@@ -35,6 +36,9 @@ export async function startLanguageServer(
       options.onLog?.(
         `[lsp] the worker server failed, using the guest: ${errorMessage(error)}`,
       );
+      // A worker-only language has no in-guest server: report the real failure
+      // instead of trying to boot a guest that has nothing to run.
+      if (!spec.command) throw error;
     }
   }
   // Python: the worker analyzer answers immediately; pylsp starts lazily for

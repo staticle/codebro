@@ -247,7 +247,7 @@ test('pauses on a Go gutter breakpoint', async ({ workerContext }) => {
   await page.getByRole('button', { name: 'Connect' }).click();
   await expect(page.getByText('paused', { exact: true })).toBeVisible({ timeout: 10 * 60_000 });
   await expect(
-    page.getByRole('button', { name: new RegExp(`^main\\.twoSum /work/two-sum\\.go:${line}$`) }),
+    page.getByRole('button', { name: new RegExp(`^twoSum /work/two-sum\\.go:${line}$`) }),
   ).toBeVisible();
 
   await page.close();

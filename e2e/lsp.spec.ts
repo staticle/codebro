@@ -33,15 +33,19 @@ function hoverOnCompute(language: LanguageId): { line: number; character: number
   return { line, character: text.indexOf('compute') + 3 };
 }
 
+/**
+ * Guest-hosted servers, plus the worker-hosted ones that answer hover.
+ * Java, Kotlin and Swift run diagnostics-only workers now; their dedicated
+ * specs (`lsp-wasm-*.spec.ts`) cover them, so they are not listed here: a
+ * valid snippet yields no diagnostics and they have no hover to answer with.
+ */
 const LANGUAGES: LanguageId[] = [
   'javascript',
   'typescript',
-  'swift',
   'dart',
-  'java',
-  'kotlin',
   'elixir',
   'erlang',
+  'racket',
 ];
 
 /**

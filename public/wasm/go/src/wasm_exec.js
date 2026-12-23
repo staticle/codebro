@@ -13,15 +13,6 @@
 
 	if (!globalThis.fs) {
 		let outputBuf = "";
-		let stdinBuf = "";
-		let stdinPos = 0;
-		
-		// Function to set stdin data
-		globalThis.setStdin = (data) => {
-			stdinBuf = data;
-			stdinPos = 0;
-		};
-		
 		globalThis.fs = {
 			constants: { O_WRONLY: -1, O_RDWR: -1, O_CREAT: -1, O_TRUNC: -1, O_APPEND: -1, O_EXCL: -1, O_DIRECTORY: -1 }, // unused
 			writeSync(fd, buf) {
@@ -41,32 +32,6 @@
 				const n = this.writeSync(fd, buf);
 				callback(null, n);
 			},
-			readSync(fd, buffer, offset, length, position) {
-				if (fd === 0) { // stdin
-					if (stdinPos >= stdinBuf.length) {
-						return 0; // EOF
-					}
-					const available = stdinBuf.length - stdinPos;
-					const toRead = Math.min(length, available);
-					const data = encoder.encode(stdinBuf.substring(stdinPos, stdinPos + toRead));
-					buffer.set(data, offset);
-					stdinPos += toRead;
-					return toRead;
-				}
-				throw enosys();
-			},
-			read(fd, buffer, offset, length, position, callback) {
-				if (fd === 0) { // stdin
-					try {
-						const bytesRead = this.readSync(fd, buffer, offset, length, position);
-						callback(null, bytesRead);
-					} catch (err) {
-						callback(err);
-					}
-					return;
-				}
-				callback(enosys());
-			},
 			chmod(path, mode, callback) { callback(enosys()); },
 			chown(path, uid, gid, callback) { callback(enosys()); },
 			close(fd, callback) { callback(enosys()); },
@@ -80,6 +45,7 @@
 			lstat(path, callback) { callback(enosys()); },
 			mkdir(path, perm, callback) { callback(enosys()); },
 			open(path, flags, mode, callback) { callback(enosys()); },
+			read(fd, buffer, offset, length, position, callback) { callback(enosys()); },
 			readdir(path, callback) { callback(enosys()); },
 			readlink(path, callback) { callback(enosys()); },
 			rename(from, to, callback) { callback(enosys()); },
@@ -287,21 +253,6 @@
 						const p = getInt64(sp + 16);
 						const n = this.mem.getInt32(sp + 24, true);
 						fs.writeSync(fd, new Uint8Array(this._inst.exports.mem.buffer, p, n));
-					},
-
-					// func wasmRead(fd uintptr, p unsafe.Pointer, n int32) int32
-					"runtime.wasmRead": (sp) => {
-						sp >>>= 0;
-						const fd = getInt64(sp + 8);
-						const p = getInt64(sp + 16);
-						const n = this.mem.getInt32(sp + 24, true);
-						if (fd === 0) { // stdin
-							const buffer = new Uint8Array(this._inst.exports.mem.buffer, p, n);
-							const bytesRead = fs.readSync(fd, buffer, 0, n, null);
-							this.mem.setInt32(sp + 32, bytesRead, true);
-						} else {
-							this.mem.setInt32(sp + 32, -1, true); // Error for non-stdin
-						}
 					},
 
 					// func resetMemoryDataView()
