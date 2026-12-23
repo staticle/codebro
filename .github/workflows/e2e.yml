@@ -1,0 +1,133 @@
+name: E2E
+
+# The full Playwright suite, one parallel job per language. The wasm runtimes
+# are gitignored, so every job fetches them (cached by the assets manifest)
+# before running its language's debugger and language-server specs. Shared
+# specs (app shell, editor, knowledge base, generic LSP) run in one extra job.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache wasm runtimes
+        uses: actions/cache@v4
+        with:
+          path: public/wasm
+          key: wasm-${{ hashFiles('scripts/wasm-assets.json') }}
+      - run: npm run fetch:wasm
+      - run: npx playwright install --with-deps chromium
+      - name: App, editor, knowledge base and generic LSP specs
+        run: >
+          npx playwright test
+          e2e/app.spec.ts e2e/editor.spec.ts e2e/home.spec.ts e2e/learn.spec.ts
+          e2e/problems.spec.ts e2e/lsp.spec.ts e2e/lsp-ui.spec.ts
+          --grep-invert '@serial' --workers=1
+      - name: Worker startup budgets (@serial)
+        run: npx playwright test e2e/lsp-ui.spec.ts --grep '@serial' --workers=1
+      - name: Engine-wide run-all checks
+        run: npx playwright test e2e/run-all.spec.ts --grep-invert 'every fixture template compiles' --workers=1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results-shared
+          path: test-results
+          retention-days: 7
+
+  language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      # One language failing must not cancel the other jobs: the matrix is the
+      # audit, and every row's verdict is useful.
+      fail-fast: false
+      matrix:
+        include:
+          - language: c
+            specs: e2e/dap-wasm-c.spec.ts
+          - language: cpp
+            specs: e2e/dap-wasm-cpp.spec.ts e2e/dap-wasm-c-cpp-full.spec.ts e2e/lsp-wasm-cpp.spec.ts
+          - language: csharp
+            specs: e2e/dap-wasm-csharp.spec.ts e2e/lsp-wasm-csharp.spec.ts
+          - language: dart
+            specs: e2e/dap-wasm-dart.spec.ts e2e/lsp-wasm-dart.spec.ts
+          - language: elixir
+            specs: e2e/dap-wasm-beam.spec.ts e2e/lsp-wasm-beam.spec.ts
+          - language: erlang
+            specs: ''
+          - language: go
+            specs: e2e/dap-wasm-go.spec.ts e2e/lsp-wasm-go.spec.ts
+          - language: java
+            specs: e2e/dap-wasm-java.spec.ts e2e/lsp-wasm-java.spec.ts
+          - language: javascript
+            specs: e2e/dap-wasm-javascript.spec.ts
+          - language: kotlin
+            specs: e2e/dap-wasm-kotlin.spec.ts e2e/lsp-wasm-kotlin.spec.ts
+          - language: php
+            specs: e2e/dap-wasm-php.spec.ts e2e/lsp-wasm-php.spec.ts
+          - language: python
+            specs: e2e/dap-wasm-python.spec.ts e2e/lsp-wasm-python.spec.ts
+          - language: python3
+            specs: ''
+          - language: racket
+            specs: e2e/dap-wasm-racket.spec.ts e2e/lsp-wasm-racket.spec.ts
+          - language: ruby
+            specs: e2e/dap-wasm-ruby.spec.ts e2e/lsp-wasm-ruby.spec.ts
+          - language: rust
+            specs: e2e/dap-wasm-rust.spec.ts e2e/lsp-wasm-rust.spec.ts
+          - language: scala
+            specs: e2e/dap-wasm-scala.spec.ts e2e/lsp-wasm-scala.spec.ts
+          - language: swift
+            specs: e2e/dap-wasm-swift.spec.ts e2e/lsp-wasm-swift.spec.ts
+          - language: typescript
+            specs: e2e/dap-wasm-typescript.spec.ts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache wasm runtimes
+        uses: actions/cache@v4
+        with:
+          path: public/wasm
+          key: wasm-${{ hashFiles('scripts/wasm-assets.json') }}
+      - run: npm run fetch:wasm
+      - run: npx playwright install --with-deps chromium
+      - name: ${{ matrix.language }} debugger and language server
+        env:
+          CODEBRO_RUN_LANGS: ${{ matrix.language }}
+        run: >
+          npx playwright test ${{ matrix.specs }} e2e/dap-wasm-lifecycle.spec.ts
+          --workers=1
+      - name: ${{ matrix.language }} template compile coverage
+        env:
+          CODEBRO_RUN_LANGS: ${{ matrix.language }}
+        run: >
+          npx playwright test e2e/run-all.spec.ts
+          --grep 'every fixture template compiles' --workers=1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results-${{ matrix.language }}
+          path: test-results
+          retention-days: 7
