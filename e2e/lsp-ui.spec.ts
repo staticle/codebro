@@ -246,6 +246,11 @@ test('shows a parser syntax error before the server is ready', async ({ workerCo
   const page = await workerContext.newPage();
   try {
     await seed(page, 'go', GO_SYNTAX_ERROR);
+    // This test is about the parser's diagnostics while the server is still
+    // starting; a worker that attaches mid-hover replaces them and closes the
+    // tooltip. Block the worker so the "server not ready" state is stable
+    // instead of a race. The glob covers the dev module and the built chunk.
+    await page.route('**/*go-worker*', (route) => route.abort());
     const started = Date.now();
     await page.goto('/problems/two-sum');
     const underline = page.locator('.cm-lintRange-error').first();
@@ -355,10 +360,15 @@ test('answers an explicit completion from the worker', async ({ workerContext })
     const line = page.locator('.cm-line').filter({ hasText: 'return total' }).first();
     await line.click();
     await page.keyboard.press('End');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('pri');
+    // One input transaction: several rapid key events can outrun React's
+    // store commit, and the editor's layout sync then remaps the selection
+    // mid-word. insertText keeps the edit atomic.
+    await page.keyboard.insertText(' + pri');
+    // The edit landed on the clicked line, not somewhere the sync moved it.
+    await expect(page.locator('.cm-line').filter({ hasText: 'return total + pri' })).toBeVisible();
     await expect(page.locator('.cm-tooltip-autocomplete')).toBeVisible({ timeout: 10_000 });
     // Ctrl+Space asks explicitly and the worker answers.
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Control+Space');
     await expect(page.locator('.cm-tooltip-autocomplete')).toBeVisible({ timeout: 10_000 });
   } finally {

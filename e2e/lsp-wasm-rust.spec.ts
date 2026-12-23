@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { test, expect, openHarness } from './fixtures';
 
@@ -11,6 +12,19 @@ import { test, expect, openHarness } from './fixtures';
  * valid one, and hover/completion/definition on a small struct. It also pins
  * that the worker path never boots the guest: no /vm/ request, no boot stage.
  */
+
+/**
+ * The analyzer wasm is built locally by `scripts/rust-lsp-build.mjs` and is
+ * gitignored (there is no published artifact), so CI and fresh checkouts do not
+ * have it. Without it the worker can never publish and every probe waits out
+ * its timeout.
+ */
+const RUST_LSP_WASM = 'public/wasm/rust-lsp/rust-lsp.wasm';
+
+test.skip(
+  !existsSync(RUST_LSP_WASM),
+  'the Rust language server wasm is missing (run node scripts/rust-lsp-build.mjs)',
+);
 
 interface ProbePosition {
   line: number;
