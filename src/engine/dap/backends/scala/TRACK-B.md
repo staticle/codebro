@@ -1,26 +1,20 @@
-# Track B: GenBCode in the Scala.js-hosted compiler - spike result
+# Track B: GenBCode in the Scala.js-hosted compiler - status
 
-Goal: make the shipped Scala compiler wasm emit JVM classfiles so TeaVM can
-consume them in-page. Outcome: **wired in and compiled up to nine real
-JVM-vs-Scala.js incompatibilities; not yet linkable without porting the
-classfile output layer.** This is a blocker report, not a finished feature.
+Goal: make the shipped Scala compiler wasm emit JVM classfiles so a wasm
+backend can consume them in-page. Outcome: **GenBCode is wired in and the
+compiler compiles cleanly, but it cannot be linked**: ASM (the JVM backend's
+bytecode library) has no Scala.js IR. This is a blocker report, not a finished
+feature.
 
 ## Baseline
 
 Workspace `/var/tmp/scala3-on-wasm`, a copy of the scala3-on-wasm checkout
-(commit `8fdbb99d31`) with sbt 1.11.5 on JDK 21:
+(commit `8fdbb99d31`) with sbt 1.11.5 on JDK 21.
 
-```
-sbt "scala3-compiler-sjs/compile"
-[success] Total time: 455 s
-```
+Before this round GenBCode was merely added to the phase list and `src-jvm` to
+the source dirs, and the build failed with nine errors in the file-output layer.
 
-The Scala.js compiler project compiles `compiler/src` + `compiler/src-sjs`.
-The JVM backend lives in `compiler/src-jvm` and is not part of it, so GenBCode
-never reaches the linked wasm (the Scala.js linker also dead-code-eliminates
-it, which is why the shipped `main.wasm` has no GenBCode strings).
-
-## Changes tried
+## Changes in the workspace
 
 1. `compiler/src-sjs/dotty/tools/dotc/PlatformBackendPhases.scala`:
 
@@ -31,67 +25,81 @@ it, which is why the shipped `main.wasm` has no GenBCode strings).
         )
    ```
 
-2. `project/Build.scala`, `scala3-compiler-sjs` settings: add
-   `compiler/src-jvm` to `unmanagedSourceDirectories`, with an
-   `excludeFilter` that drops the files `compiler/src-sjs` already provides
-   (browser `dotty.tools.io`, classpath, config, sbt extractors,
-   `PlatformBackendPhases`, ...), drops the `src-sjs` `BackendUtils` stub so
-   the full JVM implementation is used instead, and drops the unrelated
-   `fromtasty/Debug.scala` and `scripting/*Driver.scala`.
+2. `project/Build.scala`, `scala3-compiler-sjs` settings: `compiler/src-jvm`
+   is on the source path, with an `excludeFilter` that drops the files
+   `compiler/src-sjs` already provides (browser `dotty.tools.io`, classpath,
+   config, sbt extractors, `PlatformBackendPhases`, ...), the `src-sjs`
+   `BackendUtils` stub (the full JVM implementation is used), and the JVM
+   `IncrementalCallback`/`ProgressCallback` Java interfaces (src-sjs has
+   JS-safe Scala versions).
 
-## Errors
+3. The classfile output layer was ported to the browser's virtual filesystem:
+   - `compiler/src-sjs/dotty/tools/backend/jvm/ClassfileWriters.scala`: the
+     directory writer creates directories and files through
+     `AbstractFile.subdirectoryNamed`/`fileNamed` and writes with
+     `bufferedOutput`; the jar writer uses `AbstractFile.output`; no
+     `java.nio.file.Path`, `FileChannel` or `FileOutputStream`.
+   - `compiler/src-sjs/dotty/tools/backend/jvm/CodeGen.scala`: a copy of the
+     JVM file whose `interfaces.AbstractFile.jfile` is `Optional.empty` (the
+     browser has no `java.io.File`; the virtual path is reported through
+     `path`). The incremental callback is read from `ctx.incCallback` instead
+     of the inline `withIncCallback`, so this source stays typed against the
+     JS-side callback rather than an inlined JVM signature.
+   - `compiler/src-sjs/dotty/tools/dotc/classpath/CtSymClassPath.scala`: an
+     abstract stub. The browser classpath never contains `ct.sym`; the type
+     exists only so the shared frontend-access type test compiles (and is
+     always false).
 
-With `src-jvm` added and the stub `BackendUtils` excluded:
-
-| File | Errors | Cause |
-|---|---:|---|
-| `backend/jvm/ClassfileWriters.scala` | 5 | The Scala.js `dotty.tools.io` types are not the JVM ones: `JPath` is not `java.nio.file.Path`, `AbstractFile.file` returns the virtual `JFile` (not `java.io.File`), and `AbstractFile.getFile` has no `java.nio.file.Path` overload. `FileOutputStream(file.file)` has no matching constructor. |
-| `backend/jvm/CodeGen.java` (`CodeGen.scala`) | 3 | `GeneratedClassHandler` callbacks take `java.nio.file.Path` and `java.io.File` (`clsFile.jpath`, `absfile.file`), which the virtual filesystem does not produce. |
-| `backend/jvm/PostProcessorFrontendAccess.scala` | 1 | `CtSymClassPath` exists only in the JVM classpath implementation. |
-
-Representative errors:
+## Results
 
 ```
-ClassfileWriters.scala:82: value toPlainFile is not a member of java.nio.file.Path
-ClassfileWriters.scala:138: value toPath is not a member of (JFile | Null) & File
-ClassfileWriters.scala:157: none of the overloaded alternatives of FileOutputStream
-                           match arguments ((file.file: => JFile | Null))
-ClassfileWriters.scala:262: none of the overloaded getFile alternatives match
-                           ((path: java.nio.file.Path))
-CodeGen.scala:141: Found: dotty.tools.io.JPath | Null  Required: java.nio.file.Path
-CodeGen.scala:158: Found: dotty.tools.io.JFile | Null  Required: java.io.File
-PostProcessorFrontendAccess.scala:189: Not found: type CtSymClassPath
+sbt "scala3-compiler-sjs/clean" "scala3-compiler-sjs/compile"
+[success] ... Total time: ~2 min (647 Scala sources + Java sources)
 ```
 
-Earlier errors that were already resolved by adding the real JVM
-`BackendUtils` (84 errors total) were member lookups on the `src-sjs` stub
-(`emitVars`, `traitSuperAccessorName`, `LambdaMetaFactoryCall`, ...): the stub
-only carries `classfileVersionMap` for settings validation.
+Linking fails:
 
-## Analysis
+```
+sbt "scala3-compiler-sjs/fullLinkJS"
+[error] Referring to non-existent class scala.tools.asm.tree.MethodNode
+[error] Referring to non-existent class scala.tools.asm.tree.InsnList
+[error] Referring to non-existent class scala.tools.asm.Label
+[error] Referring to non-existent class scala.tools.asm.Handle
+[error] Referring to non-existent class scala.tools.asm.tree.MethodInsnNode
+[error] Referring to non-existent class dotty.tools.backend.jvm.MethodNode1
+[error] Not showing 2176 more linking errors
+[error] There were linking errors
+```
 
-The JVM backend's compiler side (ASM code generation, BTypes, post-processing)
-is pure Scala and compiles under Scala.js once its sources are in the build.
-What does not port is the *file-output* layer: `ClassfileWriters` and
-`CodeGen`'s class-callback adapters are written against `java.io.File` /
-`java.nio.file.Path`, while the browser compiler uses a virtual filesystem
-whose `JPath`/`JFile` are distinct types. `CtSymClassPath` is JDK-only and
-only appears in a `isInstanceOf` branch.
+Why: `scala-asm` is a JVM artifact with no `.sjsir`, and no Scala.js build of
+it is published (`org.scala-lang.modules:scala-asm` has no `_sjs` variant on
+Maven Central). ASM and the backend's `ClassNode1`/`MethodNode1`/`LabelNode1`
+helper classes are Java sources, which this build compiles with `javac` into
+JVM `.class` files only - the Scala.js linker cannot consume those.
+
+## What still blocks the full path
+
+- **Linking GenBCode**: ASM must be ported to Scala.js, or GenBCode's ASM
+  surface reimplemented in Scala. That is a separate project; without it no
+  classfile can be produced by the in-page compiler.
+- **Exposing classfiles**: `host/toolchain.js` in the shipped toolchain now
+  returns `.class` files from `compile()` alongside `.sjsir` (the local copy
+  was patched and `CHECKSUMS.json` updated), but nothing emits classfiles yet,
+  so this is unverified plumbing, not a working feature.
+- **In-page wasm generation**: not feasible with what ships today. The
+  debugger half is proven only for TeaVM 0.12.3 classic WASI output (MVP wasm
+  + embedded DWARF v5), which the LLDB + WAMR stack can debug. In-page there
+  is no TeaVM WASI backend: `public/wasm/java/debug/compiler.wasm` contains
+  only the Wasm-GC backend (`org.teavm.backend.wasm.WasmGCTarget`; no WASI
+  target or libc imports). The other in-page wasm emitter, the Scala.js wasm
+  backend used by the toolchain, writes a `sourceMappingURL` custom section,
+  not DWARF, and its output is a WasmGC module with JS imports, which
+  WAMR/LLDB cannot run. TeaVM 0.12.3 itself is a JVM application with no wasm
+  build in the tree.
 
 ## Recommendation
 
-Port the output layer instead of the whole JVM IO stack:
-
-1. Replace `ClassfileWriters`' directory/jar writers with a writer over the
-   browser compiler's virtual `AbstractFile` (the toolchain already hands the
-   compiler a virtual workspace), and route `GeneratedClassHandler` callbacks
-   to in-memory `(className, bytes)` pairs rather than `java.nio.file.Path`.
-2. Stub the `CtSymClassPath` branch (the browser compiler has no JDK ct.sym).
-3. Expose the collected `.class` bytes from `scala-toolchain-wasm`'s
-   `LinkerSession`/`host/toolchain.js` (today only `.sjsir` is returned).
-4. Then feed those classfiles to the pinned TeaVM 0.12.3 WASI pipeline and
-   re-validate with the debugger e2e.
-
-Until then, in-page Scala debugging stays limited to the prebuilt TeaVM
-module proven by `e2e/dap-wasm-scala.spec.ts`, and the in-guest JVM/JDI
-adapter remains the fallback.
+In-page Scala debugging of real user source is blocked on a Scala.js ASM port
+(link) and then a classfile-to-debug-wasm pipeline. Until both exist, the
+prebuilt-module proof stands and the in-guest JVM/JDI adapter remains Scala's
+debugger.
