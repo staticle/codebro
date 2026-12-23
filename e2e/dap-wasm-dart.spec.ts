@@ -1,4 +1,4 @@
-import { test, expect, openHarness } from './fixtures';
+import { test, expect, openHarness, recordWorkers } from './fixtures';
 import { debugCase, findVariable, lineOf } from './languages';
 
 /**
@@ -50,20 +50,10 @@ interface SessionReport {
 test('debugs Dart in a wasm worker without booting the guest', async ({ workerPage: page }) => {
   test.setTimeout(10 * 60_000);
 
+  await openHarness(page);
   // Every Worker the page creates is recorded: the debug adapter is the only
   // one, and an unkernel guest would show up as another.
-  await page.addInitScript(() => {
-    const OriginalWorker = window.Worker;
-    const record = window as unknown as { __workerUrls?: string[] };
-    record.__workerUrls = [];
-    window.Worker = new Proxy(OriginalWorker, {
-      construct(target, args) {
-        record.__workerUrls?.push(String(args[0]));
-        return Reflect.construct(target, args);
-      },
-    }) as typeof Worker;
-  });
-  await openHarness(page);
+  await recordWorkers(page);
 
   // The registry routes `dart` to the worker backend; without the entry the
   // client would have no debugger to start.
@@ -159,7 +149,7 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
         await client.setBreakpoints(options.file, []);
         await client.continue();
         const terminated = await waitFor('terminated');
-        const record = window as unknown as { __workerUrls?: string[] };
+        const record = window as unknown as { __codebroWorkers?: { urls: string[] } };
         return {
           paused: summarize(paused),
           evaluated,
@@ -167,7 +157,7 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
           returned: summarize(returned),
           entered: summarize(entered),
           terminated: summarize(terminated),
-          workerUrls: [...(record.__workerUrls ?? [])],
+          workerUrls: [...(record.__codebroWorkers?.urls ?? [])],
         };
       } finally {
         await client.disconnect().catch(() => undefined);

@@ -25,6 +25,14 @@ const SOURCE = `public class Main {
         int a = args.length + 2;
         int b = a + 3;
         int sum = a + b;
+        // The generated driver's helpers use these classlib members, so a
+        // compiler that cannot resolve them fails every problem workspace.
+        Throwable thrown = new RuntimeException("boom");
+        java.util.Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        counts.put("a", 1);
+        for (java.util.Map.Entry<String, Integer> entry : counts.entrySet()) {
+            System.out.println(thrown.getClass().getName() + entry.getKey() + thrown.getMessage());
+        }
         System.out.println("sum=" + sum);
         int helperResult = helper(a);
         System.out.println("helper=" + helperResult);

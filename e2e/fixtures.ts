@@ -57,4 +57,89 @@ export async function openHarness(page: Page): Promise<void> {
   });
 }
 
+/** What the in-page Worker recorder logs. */
+export interface WorkerLog {
+  /** Every Worker URL created since the log was reset. */
+  urls: string[];
+  /** Every DAP event the recorded workers emitted. */
+  dapEvents: { event: string; body?: unknown }[];
+}
+
+/** The recorder's fields on the page window. */
+interface RecorderWindow {
+  __codebroWorkers?: WorkerLog;
+  __codebroWorkerRecorder?: boolean;
+  __codebroWorkerHoldInit?: boolean;
+}
+
+/**
+ * Installs the Worker recorder once per document and resets its log.
+ *
+ * The specs of a worker share one page, so an init script cannot record
+ * reliably: it only runs on navigation, and every spec that registers one
+ * stacks another proxy on the same document (a Worker then counts twice).
+ * The recorder is guarded by a marker on the document instead, and each call
+ * starts a fresh log for the current test.
+ *
+ * `holdInit` delays a worker's first `init` message by a tick, so a shell
+ * that queues requests handles an `initialize` posted right after
+ * construction first (Ruby's deterministic-startup workaround).
+ */
+export async function recordWorkers(page: Page, { holdInit = false } = {}): Promise<void> {
+  await page.evaluate((holdInit) => {
+    const scope = window as unknown as RecorderWindow;
+    scope.__codebroWorkers = { urls: [], dapEvents: [] };
+    scope.__codebroWorkerHoldInit = holdInit;
+    if (scope.__codebroWorkerRecorder) return;
+    scope.__codebroWorkerRecorder = true;
+    const OriginalWorker = window.Worker;
+    window.Worker = new Proxy(OriginalWorker, {
+      construct(target, args) {
+        scope.__codebroWorkers?.urls.push(String(args[0]));
+        const worker = Reflect.construct(target, args) as Worker;
+        worker.addEventListener('message', (event: MessageEvent) => {
+          const data = event.data as {
+            type?: string;
+            message?: { type?: string; event?: string; body?: unknown };
+          };
+          if (data?.type === 'dap' && data.message?.type === 'event') {
+            scope.__codebroWorkers?.dapEvents.push({
+              event: data.message.event ?? '',
+              body: data.message.body,
+            });
+          }
+        });
+        // The transfer-list overload, which the DOM typings only expose
+        // behind an options object on Worker itself.
+        const originalPost = worker.postMessage as (
+          message: unknown,
+          transfer?: Transferable[],
+        ) => void;
+        let heldInit: { message: unknown; options?: Transferable[] } | null = null;
+        worker.postMessage = function (
+          this: Worker,
+          message: unknown,
+          options?: Transferable[],
+        ): void {
+          if (
+            scope.__codebroWorkerHoldInit &&
+            !heldInit &&
+            (message as { type?: string } | null)?.type === 'init'
+          ) {
+            heldInit = { message, options };
+            setTimeout(() => {
+              const held = heldInit;
+              heldInit = null;
+              if (held) originalPost.call(worker, held.message, held.options ?? []);
+            }, 0);
+            return;
+          }
+          originalPost.call(worker, message, options ?? []);
+        } as typeof worker.postMessage;
+        return worker;
+      },
+    }) as typeof Worker;
+  }, holdInit);
+}
+
 export { expect } from '@playwright/test';

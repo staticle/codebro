@@ -1,4 +1,4 @@
-import { test, expect, openHarness } from './fixtures';
+import { test, expect, openHarness, recordWorkers } from './fixtures';
 import { debugCase, findVariable, lineOf } from './languages';
 
 /**
@@ -48,20 +48,10 @@ interface SessionReport {
 test('debugs Swift in a wasm worker without booting the guest', async ({ workerPage: page }) => {
   test.setTimeout(10 * 60_000);
 
+  await openHarness(page);
   // Every Worker the page creates is recorded: the debug adapter is the only
   // one, and an unkernel guest would show up as another.
-  await page.addInitScript(() => {
-    const OriginalWorker = window.Worker;
-    const record = window as unknown as { __workerUrls?: string[] };
-    record.__workerUrls = [];
-    window.Worker = new Proxy(OriginalWorker, {
-      construct(target, args) {
-        record.__workerUrls?.push(String(args[0]));
-        return Reflect.construct(target, args);
-      },
-    }) as typeof Worker;
-  });
-  await openHarness(page);
+  await recordWorkers(page);
   const entry = debugCase('swift');
   const breakpoint = lineOf(entry.code, entry.breakpointMarker);
   const nextLine = lineOf(entry.code, entry.nextMarker ?? entry.breakpointMarker);
@@ -190,7 +180,8 @@ test('debugs Swift in a wasm worker without booting the guest', async ({ workerP
       .getEntriesByType('resource')
       .map((resource) => resource.name)
       .filter((name) => new URL(name).pathname.startsWith('/vm/')),
-    workers: (window as unknown as { __workerUrls?: string[] }).__workerUrls ?? [],
+    workers:
+      (window as unknown as { __codebroWorkers?: { urls: string[] } }).__codebroWorkers?.urls ?? [],
   }));
   expect(guest.timeline).toEqual([]);
   expect(guest.vmResources).toEqual([]);

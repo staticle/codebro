@@ -33,20 +33,23 @@ test('disconnecting while connecting terminates the adapter worker', async ({ wo
     };
 
     // Track every Worker the client spawns and whether it is terminated.
+    // A Proxy, not a subclass: another spec may already have wrapped
+    // window.Worker, and extending a wrapped constructor loses the override.
     const created: { terminated: boolean }[] = [];
     const Original = window.Worker;
-    class TrackingWorker extends Original {
-      private readonly record = { terminated: false };
-      constructor(url: string | URL, init?: WorkerOptions) {
-        super(url, init);
-        created.push(this.record);
-      }
-      override terminate(): void {
-        this.record.terminated = true;
-        super.terminate();
-      }
-    }
-    (window as unknown as { Worker: typeof Worker }).Worker = TrackingWorker;
+    window.Worker = new Proxy(Original, {
+      construct(target, args) {
+        const record = { terminated: false };
+        const worker = Reflect.construct(target, args) as Worker;
+        const terminate = worker.terminate.bind(worker);
+        worker.terminate = () => {
+          record.terminated = true;
+          terminate();
+        };
+        created.push(record);
+        return worker;
+      },
+    }) as typeof Worker;
     try {
       const client = await module.createDebugClient({
         baseUrl: '',

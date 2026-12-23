@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, recordWorkers } from './fixtures';
 
 /**
  * The PHP wasm debug backend, end to end and with no unkernel guest.
@@ -55,41 +55,16 @@ echo "result=$result sum=$sum\\n";
 test('debugs PHP in a wasm worker without an unkernel guest', async ({ workerPage }) => {
   test.setTimeout(10 * 60_000);
 
-  // Every Worker the page creates is recorded: the debug adapter is the only
-  // one, and an unkernel guest would show up as another. The worker's DAP
-  // events are tapped as well, so the stop reasons the client does not keep in
-  // its state can be asserted.
-  await workerPage.addInitScript(() => {
-    const OriginalWorker = window.Worker;
-    const record = window as unknown as {
-      __workerUrls?: string[];
-      __dapEvents?: { event: string; body?: unknown }[];
-    };
-    record.__workerUrls = [];
-    record.__dapEvents = [];
-    window.Worker = new Proxy(OriginalWorker, {
-      construct(target, args) {
-        record.__workerUrls?.push(String(args[0]));
-        const worker = Reflect.construct(target, args) as Worker;
-        const events = record.__dapEvents;
-        worker.addEventListener('message', (event: MessageEvent) => {
-          const data = event.data as {
-            type?: string;
-            message?: { type?: string; event?: string; body?: unknown };
-          };
-          if (data?.type === 'dap' && data.message?.type === 'event') {
-            events?.push({ event: data.message.event ?? '', body: data.message.body });
-          }
-        });
-        return worker;
-      },
-    }) as typeof Worker;
-  });
-
   await workerPage.goto('/e2e/harness/index.html');
   await workerPage.waitForFunction(() => Boolean((window as unknown as { e2e?: unknown }).e2e), undefined, {
     timeout: 60_000,
   });
+
+  // Every Worker the page creates is recorded: the debug adapter is the only
+  // one, and an unkernel guest would show up as another. The worker's DAP
+  // events are tapped as well, so the stop reasons the client does not keep in
+  // its state can be asserted.
+  await recordWorkers(workerPage);
 
   const vmRequests: string[] = [];
   workerPage.on('request', (request) => {
@@ -168,20 +143,22 @@ test('debugs PHP in a wasm worker without an unkernel guest', async ({ workerPag
       await client.disconnect();
 
       const record = window as unknown as {
-        __workerUrls?: string[];
-        __dapEvents?: { event: string; body?: { reason?: string } }[];
+        __codebroWorkers?: {
+          urls: string[];
+          dapEvents: { event: string; body?: { reason?: string } }[];
+        };
       };
       return {
         paused,
         evaluated,
         stepped,
         pausedByRequest,
-        stoppedReasons: (record.__dapEvents ?? [])
+        stoppedReasons: (record.__codebroWorkers?.dapEvents ?? [])
           .filter((entry) => entry.event === 'stopped')
           .map((entry) => entry.body?.reason ?? ''),
         terminated,
         console: history.flatMap((state) => state.console).join('\n'),
-        workerUrls: [...(record.__workerUrls ?? [])],
+        workerUrls: [...(record.__codebroWorkers?.urls ?? [])],
       };
     },
     { source: SOURCE, file: FILE, breakpointLine: BREAKPOINT_LINE },

@@ -45,7 +45,10 @@ interface JavaCompiler {
 }
 
 interface JavaCompilerModule {
-  createCompiler(): Promise<JavaCompiler>;
+  createCompiler(options?: {
+    javacClasslibUrl?: string;
+    runtimeClasslibUrl?: string;
+  }): Promise<JavaCompiler>;
 }
 
 /** The source file name the in-browser Java compiler always compiles user code as. */
@@ -58,7 +61,14 @@ function loadCompiler(): Promise<JavaCompiler> {
   compilerPromise ??= (async () => {
     const url = wasmAssetUrl('java', 'debug', 'teavm-javac.js');
     const module = (await import(/* @vite-ignore */ url)) as JavaCompilerModule;
-    return module.createCompiler();
+    // Compile against the classlib of the runtime that executes the module
+    // (dist/teavm), not the one bundled with the debug compiler: the bundled
+    // copy is an older TeaVM build that is missing members the generated
+    // driver uses (Map.Entry, Throwable.getMessage, Object.getClass).
+    return module.createCompiler({
+      javacClasslibUrl: wasmAssetUrl('java', 'dist', 'teavm', 'compile-classlib-teavm.bin'),
+      runtimeClasslibUrl: wasmAssetUrl('java', 'dist', 'teavm', 'runtime-classlib-teavm.bin'),
+    });
   })();
   return compilerPromise;
 }
@@ -68,9 +78,12 @@ export async function compileJava(source: string): Promise<Uint8Array<ArrayBuffe
   const compiler = await loadCompiler();
   const diagnostics: string[] = [];
   const registration = compiler.onDiagnostic((diagnostic) => {
-    if (diagnostic.severity === 'ERROR' || diagnostic.severity === 'WARNING') {
+    // javac reports 'error' / 'warning' (lowercase); accept either spelling so
+    // a runtime that capitalizes them does not hide the message.
+    const severity = (diagnostic.severity ?? '').toLowerCase();
+    if (severity === 'error' || severity === 'warning') {
       const line = diagnostic.lineNumber != null ? ` (line ${diagnostic.lineNumber + 1})` : '';
-      diagnostics.push(`${diagnostic.severity}: ${diagnostic.message ?? ''}${line}`);
+      diagnostics.push(`${severity}: ${diagnostic.message ?? ''}${line}`);
     }
   });
 
