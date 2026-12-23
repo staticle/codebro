@@ -65,15 +65,27 @@ async function gunzip(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Fetches, decompresses and compiles one toolchain wasm module (once). */
+/**
+ * Fetches one toolchain wasm module and compiles it while it inflates: the
+ * gzip stream is piped straight into `WebAssembly.compileStreaming`, so
+ * decompression and compilation overlap instead of running back to back.
+ */
+async function compileModule(name: string): Promise<WebAssembly.Module> {
+  const url = `${TOOLCHAIN}${name}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
+  if (!response.body) throw new Error(`The response for ${url} has no body`);
+  const wasm = response.body.pipeThrough(new DecompressionStream('gzip'));
+  return WebAssembly.compileStreaming(
+    new Response(wasm as BodyInit, { headers: { 'Content-Type': 'application/wasm' } }),
+  );
+}
+
+/** Fetches and compiles one toolchain wasm module (once). */
 function loadModule(name: string): Promise<WebAssembly.Module> {
   let pending = modules.get(name);
   if (!pending) {
-    pending = (async () => {
-      const compressed = await fetchAsset(name);
-      const bytes = await gunzip(compressed);
-      return WebAssembly.compile(bufferSource(bytes));
-    })().catch((error: unknown) => {
+    pending = compileModule(name).catch((error: unknown) => {
       modules.delete(name);
       throw error;
     });
@@ -205,11 +217,15 @@ function formatDiagnostics(stderr: string): string {
  * wasm module carrying DWARF. Throws with the frontend's diagnostics on error.
  */
 export async function compileSwiftProgram(source: string): Promise<Uint8Array> {
-  const [frontend, linker, sysroot] = await Promise.all([
+  const [frontend, sysroot] = await Promise.all([
     loadModule('swift-frontend.wasm.gz'),
-    loadModule('wasm-ld.wasm.gz'),
     loadSysroot(),
   ]);
+  // The linker is only needed once the frontend has finished, so its
+  // fetch/decompress/compile overlaps the frontend run instead of competing
+  // with the toolchain load above.
+  const linker = loadModule('wasm-ld.wasm.gz');
+  void linker.catch(() => undefined);
   const root = directory(
     new Map<string, FsNode>([
       ['sysroot', sysroot],
@@ -225,7 +241,7 @@ export async function compileSwiftProgram(source: string): Promise<Uint8Array> {
   if (compiled.exitCode !== 0) {
     throw new Error(formatDiagnostics(compiled.stderr) || `Swift compilation failed (exit ${compiled.exitCode}).`);
   }
-  const linked = await runTool(linker, linkArgs(), root);
+  const linked = await runTool(await linker, linkArgs(), root);
   if (linked.exitCode !== 0) {
     throw new Error(formatDiagnostics(linked.stderr) || `Swift linking failed (exit ${linked.exitCode}).`);
   }

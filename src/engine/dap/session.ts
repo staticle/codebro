@@ -112,6 +112,12 @@ export abstract class DapSessionClient extends DebugSessionEmitter implements Ex
 
   /* ------------------------------- lifecycle ------------------------------ */
 
+  /**
+   * Starts loading the runtime before `connect`. Transports that can start
+   * their adapter early override it; the rest have nothing to warm.
+   */
+  prewarm(): void {}
+
   async connect(): Promise<void> {
     if (this.connectPromise) return this.connectPromise;
     // A live session owns the transport. Connecting again would spawn a second

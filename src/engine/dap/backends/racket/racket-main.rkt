@@ -1,4 +1,4 @@
-#lang racket
+#lang racket/base
 ;;; Command loop for the wasm-hosted Racket debugger.
 ;;;
 ;;; The runtime boots as `racket -u /work/main.rkt`: this module reads one form

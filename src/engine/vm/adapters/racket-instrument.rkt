@@ -1,4 +1,4 @@
-#lang racket
+#lang racket/base
 ;;; Instruments a Racket program for codebro's debugger.
 ;;;
 ;;; Reads the source with `read-syntax` (so every form keeps its original line
@@ -9,8 +9,6 @@
 ;;; internal definitions precede expressions in a body.
 ;;;
 ;;; Usage: racket racket-instrument.rkt <source.rkt> <instrumented.rkt>
-
-(require racket/list)
 
 (struct define-info (kind name args body line) #:transparent)
 
@@ -92,7 +90,7 @@
 
 (define (instrument-body forms)
   (define names (internal-define-names forms))
-  (define steps (append* (map instrument-body-form forms)))
+  (define steps (apply append (map instrument-body-form forms)))
   (if (null? names)
       steps
       (list `(let ,(for/list ([name names]) `(,name #f))
@@ -163,7 +161,7 @@
   (define target (vector-ref args 1))
   (define forms (read-all-syntax source))
   (define body (module-body forms))
-  (define transformed (append* (map instrument-top body)))
+  (define transformed (apply append (map instrument-top body)))
   (call-with-output-file target
     (lambda (out)
       (displayln "#lang racket" out)

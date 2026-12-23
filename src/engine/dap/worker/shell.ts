@@ -56,6 +56,14 @@ export class AdapterShell implements BackendHost {
       void this.backend?.disconnect();
       return;
     }
+    if (message.type === 'prewarm') {
+      // In the same queue as requests so it never races a launch; the backend
+      // is loaded by the time any message is accepted (see `startAdapter`).
+      this.queue = this.queue
+        .then(() => this.backend?.prewarm?.(message.code))
+        .catch((error: unknown) => this.log(`prewarm failed: ${errorText(error)}`));
+      return;
+    }
     if (message.type !== 'dap') return;
     const request = message.message;
     this.queue = this.queue

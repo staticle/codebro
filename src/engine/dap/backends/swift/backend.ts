@@ -48,9 +48,11 @@ import {
 } from './dwarf';
 import {
   instrumentModule,
+  parseSections,
   type InstrumentedModule,
   type InstrumentedProbe,
   type ProbeRequest,
+  type RawSection,
 } from './instrument';
 import { bufferSource } from './leb';
 import { compileSwiftProgram } from './runtime';
@@ -84,10 +86,9 @@ interface StepState {
   depth: number;
 }
 
-/** Reads a named custom section of a compiled wasm module. */
-function customSection(module: WebAssembly.Module, name: string): Uint8Array {
-  const sections = WebAssembly.Module.customSections(module, name);
-  return sections.length ? new Uint8Array(sections[0]) : new Uint8Array(0);
+/** Reads a named custom section of a wasm module's bytes. */
+function customSection(sections: RawSection[], name: string): Uint8Array {
+  return sections.find((section) => section.id === 0 && section.name === name)?.content ?? new Uint8Array(0);
 }
 
 class SwiftDebugBackend implements DebugBackend {
@@ -135,15 +136,15 @@ class SwiftDebugBackend implements DebugBackend {
     this.breakpointsByFile.clear();
 
     const program = await compileSwiftProgram(args.code);
-    const module = await WebAssembly.compile(bufferSource(program));
-    const lineTable = parseLineTable(customSection(module, '.debug_line'));
+    const sections = parseSections(program);
+    const lineTable = parseLineTable(customSection(sections, '.debug_line'));
     const dwarf = buildDwarfProgram(
       parseDebugInfo(
-        customSection(module, '.debug_info'),
-        customSection(module, '.debug_abbrev'),
-        customSection(module, '.debug_str'),
+        customSection(sections, '.debug_info'),
+        customSection(sections, '.debug_abbrev'),
+        customSection(sections, '.debug_str'),
       ),
-      customSection(module, '.debug_ranges'),
+      customSection(sections, '.debug_ranges'),
     );
     this.lineTable = lineTable;
     this.dwarf = dwarf;

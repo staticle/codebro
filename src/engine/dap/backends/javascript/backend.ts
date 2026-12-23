@@ -72,17 +72,27 @@ class JavaScriptDebugBackend implements DebugBackend {
   };
 
   private readonly transpiler: Transpiler;
+  private readonly warm: ((code?: string) => Promise<void> | void) | undefined;
   private host: BackendHost | null = null;
   private runtime: ProbeRuntime | null = null;
   private run: (() => unknown) | null = null;
   private file = '/work/solution.js';
 
-  constructor(languages: LanguageId[], transpiler: Transpiler) {
+  constructor(
+    languages: LanguageId[],
+    transpiler: Transpiler,
+    warm?: (code?: string) => Promise<void> | void,
+  ) {
     this.languages = languages;
     this.transpiler = transpiler;
+    this.warm = warm;
   }
 
   /* ------------------------------- lifecycle ------------------------------ */
+
+  prewarm(code?: string): Promise<void> | void {
+    return this.warm?.(code);
+  }
 
   async launch(args: LaunchArguments, host: BackendHost): Promise<void> {
     this.host = host;
@@ -197,6 +207,7 @@ export function create(): DebugBackend {
 export function createWithTranspiler(
   languages: LanguageId[],
   transpiler: Transpiler,
+  warm?: (code?: string) => Promise<void> | void,
 ): DebugBackend {
-  return new JavaScriptDebugBackend(languages, transpiler);
+  return new JavaScriptDebugBackend(languages, transpiler, warm);
 }

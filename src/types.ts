@@ -209,6 +209,12 @@ export interface DebugClientConfig {
 }
 
 export interface DebugClient {
+  /**
+   * Starts loading the backend's runtime before `connect`, so the work
+   * overlaps with the user reading the dock. Best effort: transports without
+   * a separable startup do nothing.
+   */
+  prewarm(): void;
   connect(): Promise<void>;
   disconnect(): Promise<void>;
   setBreakpoints(file: string, breakpoints: Breakpoint[]): Promise<void>;

@@ -22,6 +22,7 @@ interface AdapterInit {
 export type AdapterInbound =
   | AdapterInit
   | { type: 'dap'; message: DapRequest }
+  | { type: 'prewarm'; code?: string }
   | { type: 'dispose' };
 
 /** Adapter worker -> main thread. */

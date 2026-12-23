@@ -7,7 +7,6 @@
  * travel through a SharedArrayBuffer mailbox that the stopping hook serves.
  */
 import type { Breakpoint } from '../../types';
-import { entryName } from '../driver';
 import type { DapClientOptions } from './client';
 import { DapSessionClient, toMessage } from './session';
 import { createMailbox, MailboxWriter } from './worker/control';
@@ -21,6 +20,8 @@ export class WorkerDebugClient extends DapSessionClient {
   protected readonly logPrefix = 'debug';
 
   private worker: Worker | null = null;
+  /** Set when the worker's transport failed, so a retry starts a fresh one. */
+  private workerBroken = false;
   private mailbox: MailboxWriter | null = null;
   /** Serializes mailbox writes: the payload area holds one request. */
   private mailboxChain: Promise<void> = Promise.resolve();
@@ -33,6 +34,54 @@ export class WorkerDebugClient extends DapSessionClient {
 
   /* ------------------------------- lifecycle ------------------------------ */
 
+  /**
+   * Starts the adapter worker and hands it the mailbox. Idempotent: a worker
+   * that prewarm already started is reused by `connect`, and one whose
+   * transport failed is replaced.
+   */
+  private ensureWorker(): Worker {
+    if (this.worker && !this.workerBroken) return this.worker;
+    this.worker?.terminate();
+    this.worker = null;
+    this.workerBroken = false;
+    const { control, data } = createMailbox();
+    this.mailbox = new MailboxWriter(new Int32Array(control), new Uint8Array(data));
+    const worker = new Worker(new URL('./worker/entry.ts', import.meta.url), { type: 'module' });
+    this.worker = worker;
+    worker.onmessage = (event: MessageEvent<AdapterOutbound>) => this.handleWorkerMessage(event.data);
+    worker.onerror = (event) => {
+      this.workerBroken = true;
+      this.failTransport(event.message || 'The wasm debugger worker failed');
+    };
+    worker.onmessageerror = () => {
+      this.workerBroken = true;
+      this.failTransport('The wasm debugger worker sent an unreadable message');
+    };
+    worker.postMessage({
+      type: 'init',
+      language: this.options.language,
+      control,
+      data,
+    } satisfies AdapterInbound);
+    return worker;
+  }
+
+  /**
+   * Starts loading this language's runtime while the dock is open but not yet
+   * connected. The adapter keeps the result, so `connect` only waits for what
+   * is left. Failures stay quiet until `connect` reports them.
+   */
+  prewarm(): void {
+    try {
+      this.ensureWorker().postMessage({
+        type: 'prewarm',
+        code: this.source(),
+      } satisfies AdapterInbound);
+    } catch {
+      // connect() owns the error state; a prewarm is never fatal on its own.
+    }
+  }
+
   protected async doConnect(): Promise<void> {
     this.intentionalClose = false;
     this.ready = false;
@@ -40,21 +89,7 @@ export class WorkerDebugClient extends DapSessionClient {
 
     let worker: Worker | null = null;
     try {
-      const { control, data } = createMailbox();
-      this.mailbox = new MailboxWriter(new Int32Array(control), new Uint8Array(data));
-      worker = new Worker(new URL('./worker/entry.ts', import.meta.url), { type: 'module' });
-      this.worker = worker;
-      worker.onmessage = (event: MessageEvent<AdapterOutbound>) => this.handleWorkerMessage(event.data);
-      worker.onerror = (event) =>
-        this.failTransport(event.message || 'The wasm debugger worker failed');
-      worker.onmessageerror = () =>
-        this.failTransport('The wasm debugger worker sent an unreadable message');
-      worker.postMessage({
-        type: 'init',
-        language: this.options.language,
-        control,
-        data,
-      } satisfies AdapterInbound);
+      worker = this.ensureWorker();
 
       await this.handshake(this.launchArguments(), `${this.options.language}-wasm`);
       if (this.intentionalClose) return;
@@ -187,17 +222,10 @@ export class WorkerDebugClient extends DapSessionClient {
       source: this.file(),
       code: this.source(),
       stopOnEntry: false,
-      ...(problem
-        ? {
-            problem: {
-              id: problem.id,
-              slug: problem.slug,
-              title: problem.title,
-              functionName: entryName(this.options.language, problem.functionName),
-              params: problem.params.map((param) => param.name),
-            },
-          }
-        : {}),
+      // The whole problem, not a summary: a backend that runs the entry point
+      // needs the typed params and the first case's arguments, and the launch
+      // arguments are typed as a `Problem` for exactly that reason.
+      ...(problem ? { problem } : {}),
     };
   }
 

@@ -43,7 +43,7 @@ import {
   type MdbgValue,
 } from './mdbg';
 import { loadDebugRuntime, type DebugRuntime } from './runtime';
-import { compileWrapperSource, runWrapperSource } from './wrapper';
+import { compileWrapperSource, runWrapperSource, warmupWrapperSource } from './wrapper';
 
 export const languages: LanguageId[] = ['csharp'];
 
@@ -138,6 +138,19 @@ class CSharpDebugBackend implements DebugBackend {
   private readonly typeIdsByName = new Map<string, number[]>();
 
   /* ------------------------------- lifecycle ------------------------------ */
+
+  /**
+   * Boots the runtime and warms the compiler while the dock is open. The first
+   * compile in a fresh runtime pays for Roslyn's lazy initialization, which is
+   * most of a cold connect; the warmup program mirrors the compile wrapper but
+   * uses its own type names and never loads what it compiles, so the session's
+   * type lookups stay unambiguous.
+   */
+  async prewarm(): Promise<void> {
+    if (this.runtime) return;
+    await this.attachRuntime();
+    await this.runCode(warmupWrapperSource());
+  }
 
   async launch(args: LaunchArguments, host: BackendHost): Promise<void> {
     this.host = host;

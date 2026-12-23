@@ -29,7 +29,7 @@ import {
 
 /* --------------------------------- sections -------------------------------- */
 
-interface RawSection {
+export interface RawSection {
   id: number;
   /** Set for custom sections (payload after the name is `content`). */
   name?: string;
@@ -44,7 +44,7 @@ const SECTION_CODE = 10;
 const SECTION_GLOBAL = 6;
 const SECTION_TYPE = 1;
 
-function parseSections(bytes: Uint8Array): RawSection[] {
+export function parseSections(bytes: Uint8Array): RawSection[] {
   if (bytes[0] !== 0x00 || bytes[1] !== 0x61 || bytes[2] !== 0x73 || bytes[3] !== 0x6d) {
     throw new Error('Not a wasm module');
   }
@@ -179,12 +179,9 @@ function skipPrefixed(bytes: Uint8Array, pos: number): number {
 
 /**
  * Decodes one instruction at `pos` and returns where the next one starts.
- * Function-index immediates are reported so the caller can remap them.
+ * Function-index immediates are read separately by `functionIndexAt`.
  */
-function nextInstruction(
-  bytes: Uint8Array,
-  pos: number,
-): { next: number; funcRef?: FunctionIndexRef } {
+function skipInstruction(bytes: Uint8Array, pos: number): number {
   const opcode = bytes[pos];
   let cursor = pos + 1;
   switch (immediateOf(opcode)) {
@@ -208,13 +205,9 @@ function nextInstruction(
       break;
     }
     case 'call':
-    case 'ref-func': {
-      const target = readUleb(bytes, cursor);
-      return {
-        next: cursor + target.length,
-        funcRef: { position: cursor, length: target.length, value: target.value },
-      };
-    }
+    case 'ref-func':
+      cursor += readUleb(bytes, cursor).length;
+      break;
     case 'call_indirect':
       cursor += readUleb(bytes, cursor).length;
       cursor += readUleb(bytes, cursor).length;
@@ -250,7 +243,15 @@ function nextInstruction(
       cursor = skipPrefixed(bytes, cursor);
       break;
   }
-  return { next: cursor };
+  return cursor;
+}
+
+/** The function index immediate of a call/ref.func at `pos`, if any. */
+function functionIndexAt(bytes: Uint8Array, pos: number): FunctionIndexRef | null {
+  const opcode = bytes[pos];
+  if (opcode !== 0x10 && opcode !== 0xd2) return null;
+  const target = readUleb(bytes, pos + 1);
+  return { position: pos + 1, length: target.length, value: target.value };
 }
 
 /* -------------------------------- address map -------------------------------- */
@@ -260,6 +261,30 @@ interface Edit {
   original: number;
   oldLength: number;
   newLength: number;
+}
+
+/** Length of the ULEB128 encoding of `value`. */
+function ulebLength(value: number): number {
+  let length = 1;
+  let rest = value >>> 0;
+  while (rest >= 0x80) {
+    rest >>>= 7;
+    length += 1;
+  }
+  return length;
+}
+
+/** Writes `value` as ULEB128 at `offset`; returns the number of bytes written. */
+function writeUleb(out: Uint8Array, offset: number, value: number): number {
+  let rest = value >>> 0;
+  let pos = offset;
+  do {
+    let byte = rest & 0x7f;
+    rest >>>= 7;
+    if (rest !== 0) byte |= 0x80;
+    out[pos++] = byte;
+  } while (rest !== 0);
+  return pos - offset;
 }
 
 /**
@@ -624,17 +649,17 @@ function scanExpression(
   const chunks: Uint8Array[] = [];
   let pos = start;
   for (;;) {
-    const instruction = nextInstruction(bytes, pos);
-    if (instruction.funcRef) {
-      const ref = instruction.funcRef;
+    const ref = functionIndexAt(bytes, pos);
+    const next = skipInstruction(bytes, pos);
+    if (ref) {
       chunks.push(bytes.subarray(pos, ref.position));
       chunks.push(encodeUleb(remap(ref.value)));
-      chunks.push(bytes.subarray(ref.position + ref.length, instruction.next));
+      chunks.push(bytes.subarray(ref.position + ref.length, next));
     } else {
-      chunks.push(bytes.subarray(pos, instruction.next));
+      chunks.push(bytes.subarray(pos, next));
     }
     const opcode = bytes[pos];
-    pos = instruction.next;
+    pos = next;
     if (opcode === 0x0b) break;
   }
   return { bytes: concat(chunks), end: pos };
@@ -692,9 +717,11 @@ function remapFunctionNames(payload: Uint8Array, remap: (index: number) => numbe
   for (let index = 0; index < count.value; index++) {
     const target = readUleb(payload, inner);
     inner += target.length;
-    const name = readWasmName(payload, inner);
-    inner += name.length;
-    parts.push(encodeUleb(remap(target.value)), encodeWasmName(name.value));
+    const nameStart = inner;
+    const size = readUleb(payload, inner);
+    inner += size.length + size.value;
+    // The name bytes are copied verbatim: only the function index changes.
+    parts.push(encodeUleb(remap(target.value)), payload.subarray(nameStart, inner));
   }
   parts.push(payload.subarray(inner));
   return concat(parts);
@@ -715,9 +742,10 @@ function remapLocalNames(payload: Uint8Array, remap: (index: number) => number):
     for (let name = 0; name < names.value; name++) {
       const local = readUleb(payload, inner);
       inner += local.length;
-      const text = readWasmName(payload, inner);
-      inner += text.length;
-      entries.push(encodeUleb(local.value), encodeWasmName(text.value));
+      const nameStart = inner;
+      const size = readUleb(payload, inner);
+      inner += size.length + size.value;
+      entries.push(encodeUleb(local.value), payload.subarray(nameStart, inner));
     }
     parts.push(encodeUleb(names.value), ...entries);
   }
@@ -733,56 +761,80 @@ function rebuildCode(
   addressMap: AddressMap,
   remap: (index: number) => number,
 ): Uint8Array {
+  const context: BodyContext = {
+    content,
+    probesByAddress,
+    hookIndex,
+    addressMap,
+    remaining: new Set(probesByAddress.keys()),
+    remap,
+  };
   const count = readUleb(content, 0);
   let pos = count.length;
   const bodies: Uint8Array[] = [encodeUleb(count.value)];
-  const remaining = new Set(probesByAddress.keys());
   for (let body = 0; body < count.value; body++) {
     const size = readUleb(content, pos);
     const bodyStart = pos + size.length;
     const bodyEnd = bodyStart + size.value;
-    const rebuilt = rebuildBody(
-      content,
-      bodyStart,
-      bodyEnd,
-      probesByAddress,
-      hookIndex,
-      addressMap,
-      remaining,
-      remap,
-    );
+    const rebuilt = rebuildBody(context, bodyStart, bodyEnd);
     bodies.push(encodeUleb(rebuilt.length), rebuilt);
     pos = bodyEnd;
   }
-  if (remaining.size) {
+  if (context.remaining.size) {
     throw new Error(
-      `Probe addresses outside every function body: ${[...remaining].map((address) => `0x${address.toString(16)}`).join(', ')}`,
+      `Probe addresses outside every function body: ${[...context.remaining].map((address) => `0x${address.toString(16)}`).join(', ')}`,
     );
   }
   return concat(bodies);
 }
 
-function rebuildBody(
-  content: Uint8Array,
-  start: number,
-  end: number,
-  probesByAddress: Map<number, InstrumentedProbe>,
-  hookIndex: number,
-  addressMap: AddressMap,
-  remaining: Set<number>,
-  remap: (index: number) => number,
-): Uint8Array {
-  const chunks: Uint8Array[] = [];
+/** Shared state of the code-section rewrite. */
+interface BodyContext {
+  content: Uint8Array;
+  probesByAddress: Map<number, InstrumentedProbe>;
+  hookIndex: number;
+  addressMap: AddressMap;
+  remaining: Set<number>;
+  remap: (index: number) => number;
+}
+
+/** One replacement in a function body. */
+interface BodyEdit {
+  position: number;
+  oldLength: number;
+  bytes: Uint8Array;
+}
+
+/** The planned rewrite of one function body. */
+interface BodyPlan {
+  edits: BodyEdit[];
+  /** Same-length index re-encodings, spliced into the copied spans. */
+  patchPositions: number[];
+  patchLengths: number[];
+  patchValues: number[];
+  size: number;
+}
+
+/** Rebuilds one function body: plan the edits, then write them in one pass. */
+function rebuildBody(context: BodyContext, start: number, end: number): Uint8Array {
+  return writeBody(context.content, start, end, planBody(context, start, end));
+}
+
+/**
+ * Scans one body and plans its rewrites: a probe at every statement address,
+ * and a remap of every call/ref.func index (the hook import shifts all
+ * defined functions by one). Same-length index re-encodings are kept apart
+ * from the edits because they do not move anything after them.
+ */
+function planBody(context: BodyContext, start: number, end: number): BodyPlan {
+  const { content, probesByAddress, hookIndex, addressMap, remaining, remap } = context;
   // Local declarations stay byte-for-byte; instructions start after them.
   const locals = readUleb(content, start);
-  let pos = start + locals.length;
-  let declarationsEnd = pos;
+  let declarationsEnd = start + locals.length;
   for (let group = 0; group < locals.value; group++) {
     const groupCount = readUleb(content, declarationsEnd);
-    declarationsEnd += groupCount.length;
-    declarationsEnd += 1;
+    declarationsEnd += groupCount.length + 1;
   }
-  chunks.push(content.subarray(start, declarationsEnd));
 
   // A probe on the function's first line can land inside the locals
   // declaration, which must stay first in the body: place it after it.
@@ -791,35 +843,81 @@ function rebuildBody(
     if (address >= start && address < declarationsEnd) prologueProbes.push(probe);
   }
   prologueProbes.sort((left, right) => left.address - right.address);
+
+  const plan: BodyPlan = {
+    edits: [],
+    patchPositions: [],
+    patchLengths: [],
+    patchValues: [],
+    size: end - start,
+  };
   for (const probe of prologueProbes) {
     const patch = probeBytes(probe, hookIndex);
-    chunks.push(patch);
+    plan.edits.push({ position: declarationsEnd, oldLength: 0, bytes: patch });
     addressMap.add({ original: declarationsEnd, oldLength: 0, newLength: patch.length });
+    plan.size += patch.length;
     remaining.delete(probe.address);
   }
-
-  pos = declarationsEnd;
-
-  while (pos < end) {
-    const probe = probesByAddress.get(pos);
+  for (let scan = declarationsEnd; scan < end; ) {
+    const probe = probesByAddress.get(scan);
     if (probe) {
       const patch = probeBytes(probe, hookIndex);
-      chunks.push(patch);
-      addressMap.add({ original: pos, oldLength: 0, newLength: patch.length });
-      remaining.delete(pos);
+      plan.edits.push({ position: scan, oldLength: 0, bytes: patch });
+      addressMap.add({ original: scan, oldLength: 0, newLength: patch.length });
+      plan.size += patch.length;
+      remaining.delete(scan);
     }
-    const instruction = nextInstruction(content, pos);
-    if (instruction.funcRef) {
-      const ref = instruction.funcRef;
-      const encoded = encodeUleb(remap(ref.value));
-      chunks.push(content.subarray(pos, ref.position), encoded);
-      pos = ref.position + ref.length;
-      addressMap.add({ original: ref.position, oldLength: ref.length, newLength: encoded.length });
-      continue;
+    const ref = functionIndexAt(content, scan);
+    if (ref) {
+      const target = remap(ref.value);
+      if (ulebLength(target) === ref.length) {
+        plan.patchPositions.push(ref.position);
+        plan.patchLengths.push(ref.length);
+        plan.patchValues.push(target);
+      } else {
+        const encoded = encodeUleb(target);
+        plan.edits.push({ position: ref.position, oldLength: ref.length, bytes: encoded });
+        addressMap.add({ original: ref.position, oldLength: ref.length, newLength: encoded.length });
+        plan.size += encoded.length - ref.length;
+      }
     }
-    chunks.push(content.subarray(pos, instruction.next));
-    pos = instruction.next;
+    scan = skipInstruction(content, scan);
   }
-  if (pos !== end) throw new Error(`Malformed wasm function body at ${start.toString(16)}`);
-  return concat(chunks);
+  return plan;
+}
+
+/** Writes a planned body into one exact-size buffer. */
+function writeBody(content: Uint8Array, start: number, end: number, plan: BodyPlan): Uint8Array {
+  const out = new Uint8Array(plan.size);
+  let read = start;
+  let write = 0;
+  let patch = 0;
+  /** Copies [from, to), splicing in the same-length patches inside it. */
+  const copySpan = (from: number, to: number): void => {
+    while (patch < plan.patchPositions.length && plan.patchPositions[patch] < to) {
+      const position = plan.patchPositions[patch];
+      if (position >= from) {
+        out.set(content.subarray(from, position), write);
+        write += position - from;
+        from = position;
+        write += writeUleb(out, write, plan.patchValues[patch]);
+        from += plan.patchLengths[patch];
+      }
+      patch += 1;
+    }
+    out.set(content.subarray(from, to), write);
+    write += to - from;
+  };
+  for (const edit of plan.edits) {
+    if (edit.position > read) {
+      copySpan(read, edit.position);
+      read = edit.position;
+    }
+    out.set(edit.bytes, write);
+    write += edit.bytes.length;
+    read += edit.oldLength;
+  }
+  copySpan(read, end);
+  if (write !== plan.size) throw new Error(`Malformed wasm function body at ${start.toString(16)}`);
+  return out;
 }

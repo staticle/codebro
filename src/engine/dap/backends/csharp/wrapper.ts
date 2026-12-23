@@ -228,6 +228,37 @@ public class Solution
 }
 
 /**
+ * Program that warms the compile path without loading anything: it compiles a
+ * throwaway document with the same Roslyn machinery the compile wrapper uses
+ * and discards the result. Its classes are renamed so they cannot collide with
+ * the session's `__CodebroDebugState` or with document type names.
+ */
+export function warmupWrapperSource(): string {
+  const state = STATE.replaceAll('__CodebroDebugState', '__CodebroWarmupState');
+  return `${USINGS}
+
+${state}
+
+public class __CodebroWarmupSolution
+{
+    public static void Main()
+    {
+        try
+        {
+            byte[] pe;
+            byte[] pdb;
+            __CodebroWarmupState.__CodebroCompile("public class __CodebroWarmupDocument { public static int Warm = 1; }", "/__codebro_warmup.cs", true, false, out pe, out pdb);
+        }
+        catch (Exception)
+        {
+            // Prewarm is best effort; a session compiles its own document.
+        }
+    }
+}
+`;
+}
+
+/**
  * Program that invokes the loaded document's entry point. It is a second
  * `RunCode` call so the backend can set MDBG breakpoints after the PDB is
  * loaded but before any user code runs.

@@ -47,6 +47,8 @@ interface SessionOptions {
   source: string;
   breakpointLine: number;
   stepLine: number;
+  /** Send the breakpoint before `launch`, like the dock's pre-connect flow. */
+  breakpointsBeforeLaunch?: boolean;
   /** Problem metadata, when the session comes from a problem workspace. */
   problem?: unknown;
 }
@@ -104,7 +106,14 @@ async function runSession(
   await page.goto('/e2e/harness/index.html');
 
   const report = await page.evaluate(
-    async ({ language, source, file, breakpointLine, problem }): Promise<SessionReport> => {
+    async ({
+      language,
+      source,
+      file,
+      breakpointLine,
+      problem,
+      breakpointsBeforeLaunch,
+    }): Promise<SessionReport> => {
       const controlModulePath = '/src/engine/dap/worker/control.ts';
       const { createMailbox, MailboxWriter } = (await import(controlModulePath)) as {
         createMailbox(): { control: SharedArrayBuffer; data: SharedArrayBuffer };
@@ -211,6 +220,15 @@ async function runSession(
         pathFormat: 'path',
       });
       await waitEvent('initialized');
+      const setLineBreakpoint = () =>
+        send('setBreakpoints', {
+          source: { path: file },
+          breakpoints: [{ line: breakpointLine }],
+        });
+      // The dock sets breakpoints before connecting, so the adapter must keep
+      // them across the launch that boots the runtime; the default order here
+      // covers the other path (breakpoints after the session is up).
+      if (breakpointsBeforeLaunch) await setLineBreakpoint();
       await send('launch', {
         language,
         file,
@@ -218,10 +236,7 @@ async function runSession(
         stopOnEntry: false,
         ...(problem ? { problem } : {}),
       });
-      await send('setBreakpoints', {
-        source: { path: file },
-        breakpoints: [{ line: breakpointLine }],
-      });
+      if (!breakpointsBeforeLaunch) await setLineBreakpoint();
       const firstStop = waitEvent('stopped');
       await send('configurationDone');
       const stopped = await firstStop;
@@ -268,6 +283,7 @@ async function runSession(
       file: options.file,
       breakpointLine: options.breakpointLine,
       problem: options.problem,
+      breakpointsBeforeLaunch: options.breakpointsBeforeLaunch ?? false,
     },
   );
 
@@ -289,9 +305,9 @@ async function runSession(
   return report;
 }
 
-test('debugs Elixir on AtomVM in a wasm worker without an unkernel guest', async ({ page }) => {
-  test.setTimeout(10 * 60_000);
-  await runSession(page, {
+/** Plain-script sessions, run in both breakpoint orderings below. */
+const SESSIONS: SessionOptions[] = [
+  {
     language: 'elixir',
     file: '/work/solution.ex',
     source: `defmodule Solution do
@@ -308,12 +324,8 @@ Solution.compute(4)
 `,
     breakpointLine: 5, // b = a + 1
     stepLine: 6, // c = helper(b)
-  });
-});
-
-test('debugs Erlang on AtomVM in a wasm worker without an unkernel guest', async ({ page }) => {
-  test.setTimeout(10 * 60_000);
-  await runSession(page, {
+  },
+  {
     language: 'erlang',
     file: '/work/solution.erl',
     source: `-module(solution).
@@ -329,8 +341,25 @@ main() ->
 `,
     breakpointLine: 5, // B = A + 1,
     stepLine: 6, // C = B * 2,
+  },
+];
+
+for (const session of SESSIONS) {
+  test(`debugs ${session.language} on AtomVM in a wasm worker without an unkernel guest`, async ({
+    page,
+  }) => {
+    test.setTimeout(10 * 60_000);
+    await runSession(page, session);
   });
-});
+
+  // Regression: the dock sets breakpoints before it connects. The adapter
+  // must keep them across the launch that boots AtomVM instead of dropping
+  // requests that arrive before the runtime exists.
+  test(`debugs ${session.language} with a breakpoint set before launch`, async ({ page }) => {
+    test.setTimeout(10 * 60_000);
+    await runSession(page, { ...session, breakpointsBeforeLaunch: true });
+  });
+}
 
 test('debugs an Elixir problem entry point on AtomVM', async ({ page }) => {
   test.setTimeout(10 * 60_000);
@@ -359,4 +388,95 @@ end
     breakpointLine: 3, // b = a + 1
     stepLine: 4, // c = b * 2
   });
+});
+
+/**
+ * Regression for the dock's real client path with a problem workspace.
+ *
+ * `WorkerDebugClient` used to send the backend only a summary of the problem
+ * (no test cases, params as bare names), while the launch arguments are typed
+ * as a full `Problem`. BEAM's launch reads the test cases to discover the
+ * entry point's arity and the first case's arguments, so it crashed with
+ * "Cannot read properties of undefined (reading 'map')" and the session ended
+ * without ever hitting the line breakpoint.
+ */
+test('debugs Elixir from a problem workspace with a pre-connect breakpoint', async ({ page }) => {
+  test.setTimeout(10 * 60_000);
+  await page.route('**/e2e/harness/main.ts', (route) =>
+    route.fulfill({ body: '', contentType: 'text/javascript' }),
+  );
+  await page.goto('/e2e/harness/index.html');
+  const report = await page.evaluate(
+    async (options): Promise<{ status: string; line?: number; error?: string }> => {
+      interface State {
+        status: string;
+        frames: { line: number; name: string }[];
+        error?: string;
+      }
+      const modulePath = '/src/engine/dap/index.ts';
+      const module = (await import(modulePath)) as {
+        createDebugClient(config: Record<string, unknown>): Promise<{
+          subscribe(listener: (state: State) => void): () => void;
+          setBreakpoints(
+            file: string,
+            breakpoints: { file: string; line: number }[],
+          ): Promise<void>;
+          connect(): Promise<void>;
+          disconnect(): Promise<void>;
+        }>;
+      };
+      const client = await module.createDebugClient({
+        baseUrl: '',
+        language: 'elixir',
+        getSource: () => options.source,
+        file: options.file,
+        problem: options.problem,
+      });
+      const history: State[] = [];
+      client.subscribe((state) => history.push(state));
+      try {
+        // The dock's order: the gutter breakpoint is set before Connect.
+        await client.setBreakpoints(options.file, [{ file: options.file, line: options.breakpoint }]);
+        await client.connect();
+        const deadline = performance.now() + 180_000;
+        for (;;) {
+          const paused = history.find((state) => state.status === 'paused');
+          if (paused) return { status: 'paused', line: paused.frames[0]?.line };
+          const failed = history.find((state) => state.status === 'error');
+          if (failed) return { status: 'error', error: failed.error };
+          if (performance.now() > deadline) {
+            return { status: 'timeout', error: history[history.length - 1]?.error };
+          }
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+      } finally {
+        await client.disconnect().catch(() => undefined);
+      }
+    },
+    {
+      file: '/work/demo.ex',
+      source: `defmodule Solution do
+  def compute(a) do
+    b = a + 1
+    c = b * 2
+    c + 10
+  end
+end
+`,
+      breakpoint: 3,
+      problem: {
+        id: 1,
+        slug: 'demo',
+        title: 'Demo',
+        difficulty: 'easy',
+        description: '',
+        examples: [],
+        functionName: 'compute',
+        params: [{ name: 'a', type: 'int' }],
+        testCases: [{ id: '1', args: { a: '4' }, expected: '20' }],
+      },
+    },
+  );
+  expect(report.status, JSON.stringify(report)).toBe('paused');
+  expect(report.line, JSON.stringify(report)).toBe(3);
 });

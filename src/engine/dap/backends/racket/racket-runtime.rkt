@@ -1,4 +1,4 @@
-#lang racket
+#lang racket/base
 ;;; Runtime support for Racket programs debugged by codebro's wasm backend.
 ;;;
 ;;; racket-instrument.rkt rewrites the program so every form goes through
@@ -53,7 +53,7 @@
 (define (value->string value)
   (cond
     [(string? value) value]
-    [else (~a value)]))
+    [else (format "~a" value)]))
 
 (define (frame->jsexpr record current-line top?)
   (hasheq 'name (symbol->string (frame-name record))

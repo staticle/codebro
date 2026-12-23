@@ -240,6 +240,9 @@ function useDebugConnection(options: DebugSessionOptions): {
       setClient(session);
       setState(session.state());
       unsubscribe = session.subscribe(setState);
+      // Load the runtime now, while the user is still reading the dock: the
+      // connect below then only pays for the program's own compile.
+      session.prewarm();
     })();
     return () => {
       disposed = true;

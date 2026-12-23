@@ -67,6 +67,16 @@ function loadCompiler(): Promise<KotlinCompiler> {
   return compilerPromise;
 }
 
+/**
+ * Starts loading the K2 compiler image and compiles `source` ahead of a
+ * launch. The debug dock calls it when it opens, so the multi-second image
+ * startup overlaps with the user reading the dock instead of landing inside
+ * `connect`. `kotlinTranspiler` reuses the result when the source is unchanged.
+ */
+export function prewarmKotlinCompiler(source?: string): Promise<void> {
+  return kotlinTranspiler(source || 'fun main() {}').then(() => undefined);
+}
+
 /* ------------------------------- compilation ------------------------------- */
 
 /** Kotlin line of the first compiler error, or null when it cannot be parsed. */
@@ -278,7 +288,20 @@ function createKotlinMapper(js: string, markers: readonly KotlinMarker[]): Sourc
   };
 }
 
+/**
+ * Last transpiled source and its mapper. The dock prewarms with the exact
+ * source a launch will carry, so the launch reuses the finished result instead
+ * of compiling twice; an edited source simply replaces the entry.
+ */
+let lastTranspile: { source: string; mapper: Promise<SourceMapper> } | null = null;
+
 export const kotlinTranspiler = async (source: string): Promise<SourceMapper> => {
-  const { js, markers } = await compileKotlin(source);
-  return createKotlinMapper(js, markers);
+  if (lastTranspile?.source === source) return lastTranspile.mapper;
+  const mapper = compileKotlin(source).then(({ js, markers }) => createKotlinMapper(js, markers));
+  const entry = { source, mapper };
+  lastTranspile = entry;
+  mapper.catch(() => {
+    if (lastTranspile === entry) lastTranspile = null;
+  });
+  return mapper;
 };

@@ -9,8 +9,8 @@
  */
 import type { DebugBackend } from '../../worker/backend';
 import { createWithTranspiler } from '../javascript/backend';
-import { kotlinTranspiler } from './transpile';
+import { kotlinTranspiler, prewarmKotlinCompiler } from './transpile';
 
 export function create(): DebugBackend {
-  return createWithTranspiler(['kotlin'], kotlinTranspiler);
+  return createWithTranspiler(['kotlin'], kotlinTranspiler, prewarmKotlinCompiler);
 }

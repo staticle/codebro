@@ -51,6 +51,16 @@ receives the expression plus the frame's parameter/local types (from
 and the backend invokes it with `VM_INVOKE_METHOD` using the raw argument bytes
 `FRAME_GET_VALUES` returned. The result is the invoked method's return value.
 
+## Startup
+
+`launch` boots the shared .NET/Blazor runtime and then compiles the document.
+The first compile in a fresh runtime dominates connect: Roslyn's lazy
+initialization runs under the Mono interpreter, so the warm cost is a fraction
+of it. `prewarm` (sent by the dock when it opens, through the worker) boots the
+runtime and runs a throwaway compile up front; `connect` then only compiles the
+document. The warmup program uses `__CodebroWarmup*` type names and never loads
+what it compiles, so a session's type lookups stay unambiguous.
+
 ## MDBG surface used
 
 | Set / command | Use |

@@ -63,6 +63,12 @@ export interface DebugBackend {
   readonly languages: readonly LanguageId[];
   /** Capabilities answered to `initialize`. */
   readonly capabilities?: DapCapabilities;
+  /**
+   * Loads the runtime ahead of a launch, while the user is still in the dock.
+   * `code` is the source a launch would carry, when the caller knows it.
+   * Optional and best effort: a failure is reported by `launch` instead.
+   */
+  prewarm?(code?: string): Promise<void> | void;
   /** Loads the runtime and compiles the program; user code must not run yet. */
   launch(args: LaunchArguments, host: BackendHost): Promise<void>;
   /** Applies breakpoints (also served while stopped). */

@@ -179,6 +179,8 @@ export class WasiShim {
   private readonly options: WasiOptions;
   private readonly handles = new Map<number, Handle>();
   private readonly preopens = new Map<number, string>();
+  private readonly textDecoder = new TextDecoder();
+  private readonly textEncoder = new TextEncoder();
   private nextFd: number;
   private memory: WebAssembly.Memory | null = null;
 
@@ -322,11 +324,11 @@ export class WasiShim {
   }
 
   private string(ptr: number, length: number): string {
-    return new TextDecoder().decode(this.bytes.subarray(ptr, ptr + length));
+    return this.textDecoder.decode(this.bytes.subarray(ptr, ptr + length));
   }
 
   private writeString(ptr: number, text: string): number {
-    const encoded = new TextEncoder().encode(text);
+    const encoded = this.textEncoder.encode(text);
     this.bytes.set(encoded, ptr);
     return encoded.length;
   }
