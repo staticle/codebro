@@ -1,9 +1,8 @@
 /**
  * Shared DAP session state machine for the debug clients in this folder.
  *
- * A transport (the debugium WebSocket bridge, or a subprocess inside the
- * unkernel guest) only sends request frames and drives the connection
- * lifecycle. Everything else - matching responses, waiting for events,
+ * A transport (the debugium WebSocket bridge, or a wasm debug worker) only
+ * sends request frames and drives the connection lifecycle. Everything else - matching responses, waiting for events,
  * breakpoints, stopped-state inspection and console buffering - lives here so
  * the two clients cannot drift apart.
  */

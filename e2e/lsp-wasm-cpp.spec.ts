@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openHarness } from './fixtures';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 
 /**
  * The C/C++ language server in a Web Worker: the prebuilt wasm clangd, with no
@@ -11,15 +10,7 @@ import { LSP_SERVERS } from '../src/engine/vm/lsp';
  * diagnostics for erroneous C and C++ buffers, an empty publish for a valid
  * one, and hover/completion/definition on a small function. It also pins that
  * the worker path never boots the guest: no /vm/ request, no boot stage.
- *
- * Until the shared registry selects the worker for C/C++ (LSP_SERVERS'
- * `runtime: 'worker'` plus the clangd worker in worker.ts), the test is
- * skipped: without that wiring startLanguageServer would boot the guest,
- * which this test is specifically about avoiding.
  */
-
-const workerHosted =
-  LSP_SERVERS.c?.runtime === 'worker' && LSP_SERVERS.cpp?.runtime === 'worker';
 
 /** An undeclared identifier in C: clangd reports it at the return statement. */
 const INVALID_C = [
@@ -131,7 +122,6 @@ async function expectNoGuest(page: Page, vmRequests: string[]): Promise<void> {
 
 test.describe('C/C++ worker language server', () => {
   test('publishes a located error for an invalid C buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The clangd worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);
@@ -151,7 +141,6 @@ test.describe('C/C++ worker language server', () => {
   });
 
   test('publishes an empty list for a valid C buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The clangd worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);
@@ -166,7 +155,6 @@ test.describe('C/C++ worker language server', () => {
   });
 
   test('publishes a type error for an invalid C++ buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The clangd worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);
@@ -185,7 +173,6 @@ test.describe('C/C++ worker language server', () => {
   });
 
   test('answers hover, completion and definition', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The clangd worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);

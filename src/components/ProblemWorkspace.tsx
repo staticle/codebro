@@ -2,7 +2,6 @@ import { Box, CircularProgress } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { PROBLEM_SUMMARIES, starterFor } from '../data/problems';
-import { installVmPreload } from '../engine/vm/preload';
 import { useOpenProblem, useOpenProblemset } from '../navigation';
 import { PROBLEMSET_PATH } from '../paths';
 import { useAppStore } from '../state/store';
@@ -278,11 +277,8 @@ export function ProblemWorkspace({
   const navigate = useNavigate();
   const summary = PROBLEM_SUMMARIES.find((problem) => problem.slug === slug);
 
-  // Warm the guest once the user starts working here, so the first run,
-  // debug session or language server request finds it ready. Leaving the
-  // page before that cancels the warm-up.
-  useEffect(() => installVmPreload(), []);
-
+  // The editor mounts a language server when the user starts working here;
+  // leaving the page disposes it.
   useEffect(() => {
     if (!summary) void navigate({ href: PROBLEMSET_PATH, replace: true });
   }, [summary, navigate]);

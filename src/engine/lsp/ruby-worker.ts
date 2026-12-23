@@ -1,17 +1,14 @@
 /**
- * The Ruby language server, running in a Web Worker: Sorbet's wasm build with
- * no unkernel guest.
+ * The Ruby language server, running in a Web Worker: Sorbet's wasm build.
  *
  * The worker speaks the same JSON-RPC messages and Content-Length framing as
- * the in-guest servers, so the page reuses JsonRpcTransport and LspClient
+ * every other server, so the page reuses JsonRpcTransport and LspClient
  * unchanged. Sorbet's wasm LSP entry point is a plain C callback ABI
  * (`lsp(respond, message)`), so this worker is the bridge: it loads the pinned
  * artifact, prepends the `# typed: true` sigil Sorbet needs for semantic
  * answers, maps positions both ways around that extra line, and forwards
  * Sorbet's pushed diagnostics and server-initiated requests.
- *
- * The in-guest Solargraph server stays as the fallback in `start.ts`, so a
- * browser where the worker cannot start still gets a Ruby language server.
+
  */
 import type { JsonRpcMessage, RequestMessage, ResponseMessage } from './protocol';
 import {

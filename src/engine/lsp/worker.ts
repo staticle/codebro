@@ -1,23 +1,21 @@
 /**
- * A language server that runs in a Web Worker instead of the unkernel guest.
+ * A language server that runs in a Web Worker.
  *
- * The worker speaks the same JSON-RPC framing as an in-guest server, so it
- * plugs into the same JsonRpcTransport and LspClient; only the byte channel
- * changes, from the guest process's stdio to postMessage. That is what makes
- * the worker path fast: native browser speed, no VM boot, no guest RAM and no
- * distro image reads.
+ * The worker speaks the same JSON-RPC framing as any LSP server, so it plugs
+ * into the same JsonRpcTransport and LspClient; only the byte channel changes,
+ * from a process's stdio to postMessage. That is what makes the worker path
+ * fast: native browser speed, no VM boot and no distro image reads.
  *
  * Workers are pooled. JavaScript and TypeScript share one worker module and
  * its parsed lib files, so switching between them does not pay the module load
- * again; an idle worker is terminated after a short grace period and the pool
- * is released outright when the panel moves to an in-guest server, so the
- * worker's heap is not held while the guest boots.
+ * again; an idle worker is terminated after a short grace period.
  */
+import type { LanguageId } from '../../types';
 import { LspClient } from './client';
 import { PYRIGHT_WORKER } from './python/pyright';
 import { JsonRpcTransport, type ByteChannel } from './transport';
 
-interface WorkerLanguageServerOptions {
+export interface WorkerLanguageServerOptions {
   /** LSP language id for didOpen, e.g. 'typescript' or 'javascript'. */
   languageId: string;
   /** The document's text; it is sent in didOpen. */
@@ -35,7 +33,7 @@ interface WorkerLanguageServerOptions {
 }
 
 /** A worker entry point, pooled by `id`. */
-interface WorkerServerModule {
+export interface WorkerServerModule {
   /** Stable pool key; workers with the same id are interchangeable. */
   id: string;
   /**
@@ -56,19 +54,13 @@ const TS_WORKER: WorkerServerModule = {
   create: () => new Worker(new URL('./ts-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The Dart analysis server from the dart-wasm worker.wasm (no guest). */
+/** The Dart analysis server from the dart-wasm worker.wasm. */
 const DART_WORKER: WorkerServerModule = {
   id: 'dart-worker',
   create: () => new Worker(new URL('./dart-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The fast Python analyzer; the hybrid client starts pylsp only for extras. */
-export const PYTHON_WORKER: WorkerServerModule = {
-  id: 'python-worker',
-  create: () => new Worker(new URL('./python-worker.ts', import.meta.url), { type: 'module' }),
-};
-
-/** The PHP analyzer on the shipped php-wasm; the guest phpactor stays the fallback. */
+/** The PHP analyzer on the shipped php-wasm. */
 export const PHP_WORKER: WorkerServerModule = {
   id: 'php-worker',
   create: () => new Worker(new URL('./php-worker.ts', import.meta.url), { type: 'module' }),
@@ -80,25 +72,25 @@ const KOTLIN_WORKER: WorkerServerModule = {
   create: () => new Worker(new URL('./kotlin-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The Scala 3 compiler wasm; diagnostics only, no guest server exists. */
+/** The Scala 3 compiler wasm; diagnostics only. */
 const SCALA_WORKER: WorkerServerModule = {
   id: 'scala-worker',
   create: () => new Worker(new URL('./scala-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** javac (TeaVM WasmGC) in a worker; diagnostics only, the guest stays the fallback. */
+/** javac (TeaVM WasmGC) in a worker; diagnostics only. */
 const JAVA_WORKER: WorkerServerModule = {
   id: 'java-worker',
   create: () => new Worker(new URL('./java-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The wasm Swift frontend: diagnostics only, no guest. */
+/** The wasm Swift frontend: diagnostics only. */
 const SWIFT_WORKER: WorkerServerModule = {
   id: 'swift-worker',
   create: () => new Worker(new URL('./swift-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The C# analyzer: Roslyn from the .NET wasm runtime, no guest. */
+/** The C# analyzer: Roslyn from the .NET wasm runtime. */
 const CSHARP_WORKER: WorkerServerModule = {
   id: 'csharp-worker',
   create: () => new Worker(new URL('./csharp-worker.ts', import.meta.url), { type: 'module' }),
@@ -110,7 +102,7 @@ const RUST_WORKER: WorkerServerModule = {
   create: () => new Worker(new URL('./rust-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** Sorbet's wasm LSP build; the in-guest Solargraph spec stays the fallback. */
+/** Sorbet's wasm LSP build. */
 const RUBY_WORKER: WorkerServerModule = {
   id: 'ruby-worker',
   create: () => new Worker(new URL('./ruby-worker.ts', import.meta.url), { type: 'module' }),
@@ -141,7 +133,7 @@ const BEAM_WORKER: WorkerServerModule = {
 };
 
 /** Worker servers that are not the default TypeScript language service. */
-const WORKER_SERVERS: Record<string, WorkerServerModule> = {
+export const WORKER_SERVERS: Partial<Record<LanguageId, WorkerServerModule>> = {
   c: CLANGD_WORKER,
   cpp: CLANGD_WORKER,
   csharp: CSHARP_WORKER,
@@ -150,19 +142,37 @@ const WORKER_SERVERS: Record<string, WorkerServerModule> = {
   erlang: BEAM_WORKER,
   go: GO_WORKER,
   java: JAVA_WORKER,
+  javascript: TS_WORKER,
   kotlin: KOTLIN_WORKER,
   php: PHP_WORKER,
   python: PYRIGHT_WORKER,
+  // Both editor entries are CPython; the same server serves each.
+  python3: PYRIGHT_WORKER,
   racket: RACKET_WORKER,
   ruby: RUBY_WORKER,
   rust: RUST_WORKER,
   scala: SCALA_WORKER,
   swift: SWIFT_WORKER,
+  typescript: TS_WORKER,
 };
 
-/** The worker server a language runs on, or undefined for the default one. */
-export function workerFor(languageId: string): WorkerServerModule | undefined {
-  return WORKER_SERVERS[languageId];
+/** LSP language id for didOpen when it differs from the editor language. */
+const LANGUAGE_IDS: Partial<Record<LanguageId, string>> = { python3: 'python' };
+
+/** Documents a server expects somewhere other than /work/solution.<ext>. */
+const DOCUMENT_FILES: Partial<Record<LanguageId, string>> = {
+  java: '/work/Main.java',
+  elixir: '/work/lib/solution.ex',
+};
+
+/** The LSP language id of a language's didOpen notification. */
+export function languageIdFor(language: LanguageId): string {
+  return LANGUAGE_IDS[language] ?? language;
+}
+
+/** The document path a server expects, when it is not the default one. */
+export function documentFileFor(language: LanguageId): string | undefined {
+  return DOCUMENT_FILES[language];
 }
 
 interface PooledWorker {

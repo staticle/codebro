@@ -2,8 +2,8 @@
 
 In-browser Java debugging on the TeaVM Wasm-GC runtime (`@live-codes/java-wasm`),
 hosted in the same worker as the program. The user's source is compiled in that
-worker by the wasm-hosted Java compiler, so no unkernel guest, host JVM or
-precompiled fixture is involved.
+worker by the wasm-hosted Java compiler, so no host JVM or precompiled fixture
+is involved.
 
 What it supports:
 
@@ -64,10 +64,9 @@ patch, runs `:compiler:createDist`, backs up the previous artifacts and
 unpacks the new distribution. `e2e/dap-wasm-java.spec.ts` is skipped when the
 directory is missing.
 
-## Shared-file integration (not applied here)
+## Shared-file integration
 
-`src/engine/dap/worker/registry.ts` needs one entry so the app routes Java
-debug sessions to this backend instead of the in-guest JDI adapter:
+`src/engine/dap/worker/registry.ts` routes Java debug sessions to this backend:
 
 ```diff
  const BACKENDS: Partial<Record<LanguageId, () => Promise<BackendModule>>> = {

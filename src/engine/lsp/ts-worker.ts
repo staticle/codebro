@@ -1,13 +1,11 @@
 /**
- * The TypeScript/JavaScript language server, running in a Web Worker with no
- * unkernel guest: the TypeScript compiler's language service over an in-memory
- * file system.
+ * The TypeScript/JavaScript language server, running in a Web Worker: the
+ * TypeScript compiler's language service over an in-memory file system.
  *
  * The worker speaks the same JSON-RPC messages and Content-Length framing as
- * the in-guest servers, so the page reuses JsonRpcTransport and LspClient
+ * every other server, so the page reuses JsonRpcTransport and LspClient
  * unchanged. What changes is the cost: this runs at native browser speed and
- * needs no VM boot, guest RAM or distro image. The in-guest tsgo server stays
- * as the fallback for a browser where the worker cannot start.
+ * needs no VM boot or distro image reads.
  *
  * The compiler and every lib.*.d.ts are bundled at build time, so the server
  * works offline and needs no fetch step; the worker chunk loads only when the

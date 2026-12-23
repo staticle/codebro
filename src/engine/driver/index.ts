@@ -2,7 +2,7 @@
  * Driver SDK: the shared type schema, stdin codec, value conversion and
  * per-language source templates behind every language's hidden driver.
  */
-export { formatCaseInput, parseCaseArgs, vmArgText } from './cases';
+export { formatCaseInput, parseCaseArgs } from './cases';
 export { renderLiteral } from './literals';
 export { entryName, entryPointFor } from './signatures';
 export { functionTemplate } from './templates';

@@ -1,12 +1,11 @@
 /**
  * The Java language server that runs in a Web Worker: javac from the shipped
- * TeaVM WasmGC toolchain, published as LSP diagnostics. No unkernel guest, no
- * JVM download, no licence.
+ * TeaVM WasmGC toolchain, published as LSP diagnostics. No JVM download, no
+ * licence.
  *
- * Only diagnostics are implemented, and only they are advertised. The
- * in-guest java-language-server stays the fallback (`start.ts` uses it when
- * this worker cannot start) and the source of completion/hover/definition
- * until the compiler facade grows those (M2).
+ * Only diagnostics are implemented, and only they are advertised.
+ * Completion, hover and definition wait for the compiler facade to grow them
+ * (M2).
  *
  * One compile is a full javac run and it is synchronous, so changes are
  * debounced and a request whose document moved on while the compiler was

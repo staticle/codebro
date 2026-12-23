@@ -1,14 +1,13 @@
 import { test, expect, openHarness } from './fixtures';
 import { debugCase, lineOf } from './languages';
 import type { LanguageId } from '../src/types';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 
 /**
- * Starts the in-VM language server the editor integrates for each language and
+ * Starts the language server the editor integrates for each language and
  * asserts it answers: a hover over a symbol, completion labels, or diagnostics
- * for the open buffer. The servers run inside the same unkernel guest as the
- * debuggers, through the same registry the app uses, so a missing package, a
- * broken launcher or a failed handshake fails here instead of in the editor.
+ * for the open buffer. Every server runs in a Web Worker, through the same
+ * registry the app uses, so a broken launcher or a failed handshake fails here
+ * instead of in the editor.
  */
 
 interface LspCase {
@@ -34,19 +33,14 @@ function hoverOnCompute(language: LanguageId): { line: number; character: number
 }
 
 /**
- * Guest-hosted servers, plus the worker-hosted ones that answer hover.
+ * Worker-hosted servers that answer hover.
  * Java, Kotlin and Swift run diagnostics-only workers now; their dedicated
  * specs (`lsp-wasm-*.spec.ts`) cover them, so they are not listed here: a
  * valid snippet yields no diagnostics and they have no hover to answer with.
+ * Elixir and Erlang run the partial BEAM analyzer, which covers diagnostics
+ * and completion in `lsp-wasm-beam.spec.ts` but has no hover.
  */
-const LANGUAGES: LanguageId[] = [
-  'javascript',
-  'typescript',
-  'dart',
-  'elixir',
-  'erlang',
-  'racket',
-];
+const LANGUAGES: LanguageId[] = ['javascript', 'typescript', 'dart', 'racket'];
 
 /**
  * Dart's analysis server publishes only when the diagnostics list changes, so
@@ -69,18 +63,6 @@ const cases: LspCase[] =
 
 test.beforeAll(async ({ workerPage }) => {
   await openHarness(workerPage);
-  const support = (await workerPage.evaluate(() => window.e2e.support())) as { ok: boolean };
-  expect(support.ok).toBe(true);
-  // A worker-hosted server needs no guest; booting one would hide that.
-  const needsGuest = cases.some((entry) => LSP_SERVERS[entry.language]?.runtime !== 'worker');
-  if (needsGuest) {
-    await workerPage.evaluate(() => window.e2e.boot());
-    // The image normally ships every server; a package the image predates is
-    // installed from the local mirror instead of failing the run.
-    for (const entry of cases) {
-      await workerPage.evaluate((language) => window.e2e.ensureLsp(language), entry.language);
-    }
-  }
 });
 
 for (const entry of cases) {

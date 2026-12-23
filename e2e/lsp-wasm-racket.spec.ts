@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 import { test, expect, openHarness } from './fixtures';
 
 /**
@@ -57,7 +56,6 @@ interface ProbeResult {
 }
 
 /** The worker must be registered for the language, or there is nothing to drive. */
-const workerHosted = LSP_SERVERS.racket?.runtime === 'worker';
 
 test.beforeAll(async ({ workerPage }) => {
   await openHarness(workerPage);
@@ -97,7 +95,6 @@ async function expectNoGuest(
 
 test.describe('Racket worker language server', () => {
   test('publishes a located unbound-identifier diagnostic', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -119,7 +116,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('publishes a located read error for an unclosed form', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -139,7 +135,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('publishes no diagnostics for a valid buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -159,7 +154,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('answers completion and hover', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -184,7 +178,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('answers definition for a document-defined function', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -223,7 +216,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('analyzes a buffer larger than one text chunk', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {
@@ -244,7 +236,6 @@ test.describe('Racket worker language server', () => {
   });
 
   test('reanalyzes after a debounced change', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Racket worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     const vmRequests: string[] = [];
     page.on('request', (request) => {

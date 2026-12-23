@@ -4,7 +4,7 @@
  * The compiler is the TeaVM Wasm-GC build of the patched `teavm-javac` fork
  * (`public/wasm/java/debug`, produced by
  * `scripts/build-java-debug-compiler.sh`). It runs in the same worker as the
- * program it compiles, so no unkernel guest and no host JVM are involved.
+ * program it compiles, so no host JVM is involved.
  *
  * The fork's Wasm-GC backend emits statement-boundary `teavmDebug.hit(id)`
  * calls for the user's source files when the compilation options carry

@@ -3,9 +3,8 @@
  *
  * Racket has no DAP server, so this backend reuses codebro's source
  * instrumentation: racket-instrument.rkt rewrites the program with hit points
- * and racket-runtime.rkt reports them. The guest adapter carried those reports
- * over a loopback TCP socket; wasm has no TCP, so the runtime here talks over
- * its own stdin/stdout rings instead. The program runs on Racket's pthread
+ * and racket-runtime.rkt reports them. The runtime talks over its own
+ * stdin/stdout rings. The program runs on Racket's pthread
  * while this worker's main thread serves the DAP stop hook, so a hit can block
  * until the page resumes it.
  */
@@ -29,7 +28,7 @@ import type {
 import { spawnRacket, type RacketMessage, type RacketRuntime } from './runtime';
 import MAIN_SOURCE from './racket-main.rkt?raw';
 import RUNTIME_SOURCE from './racket-runtime.rkt?raw';
-import INSTRUMENTER_SOURCE from '../../../vm/adapters/racket-instrument.rkt?raw';
+import INSTRUMENTER_SOURCE from './racket-instrument.rkt?raw';
 
 const THREAD_ID = 1;
 
@@ -162,7 +161,7 @@ class RacketDebugBackend implements DebugBackend {
     );
   }
 
-  /** The stepping rules the in-guest adapter uses, on frame depth + line. */
+  /** The stepping rules, on frame depth + line. */
   private shouldPause(depth: number, line: number): boolean {
     const lines = this.breakpointsByFile.get(this.file);
     if (lines?.some((breakpoint) => breakpoint.line === line)) return true;

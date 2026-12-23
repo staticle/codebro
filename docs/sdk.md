@@ -16,7 +16,7 @@ language.
 | `literals.ts` | Renders a typed value as a source literal in each of the 19 languages. |
 | `signatures.ts` | Spells the schema in each language (`int[]` vs `List<Int>` vs `[Int]`) and builds the entry point (`entryPointFor`): the method/function name plus its typed arguments. |
 | `templates.ts` | The per-language starter template, generated from a `DriverSpec`. |
-| `cases.ts` | Case-level glue: `parseCaseArgs`, `formatCaseInput`, `vmArgText`. |
+| `cases.ts` | Case-level glue: `parseCaseArgs`, `formatCaseInput`. |
 | `index.ts` | The SDK's public surface. |
 
 ## Data flow
@@ -29,8 +29,6 @@ language.
 3. The fast engine (`src/engine/fast/`) embeds the typed values into the target
    language with `renderLiteral`, appends the language harness and runs it in a
    browser worker.
-4. The VM engine (`src/engine/vm/`) writes `vmArgText` values to `cases.json` in
-   the guest; the guest-side driver reads that file and calls the solution.
 
 ## Type schema
 

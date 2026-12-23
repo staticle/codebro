@@ -1,11 +1,11 @@
 /**
- * The Swift language server that runs in a Web Worker with no unkernel guest.
+ * The Swift language server that runs in a Web Worker.
  *
  * It is the shipped wasm Swift frontend (`swift-frontend.wasm`) as a
  * diagnostics-only LSP: every change is parsed immediately for syntax errors
  * and type-checked after a debounce for semantic ones. No sourcekitd exists
  * for wasm, so completion, hover and definition are not implemented and not
- * advertised; the in-guest sourcekit-lsp stays the fallback in `start.ts`.
+ * advertised.
  *
  * The frontend runs synchronously inside this worker, so at most one run is in
  * flight (`pump`), the latest document wins, and a result for a version that

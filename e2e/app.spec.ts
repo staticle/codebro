@@ -3,10 +3,10 @@ import { test, expect } from './fixtures';
 import { seedProblems } from './problems';
 
 /**
- * The debugger dock end to end: the real app boots the guest, opens the dock,
- * sets a breakpoint through the UI, connects, pauses, steps and evaluates.
- * The per-language suite (`debug.spec.ts`) covers every adapter; this proves
- * the UI wiring around the same client.
+ * The debugger dock end to end: the real app opens the dock, sets a
+ * breakpoint through the UI, connects, pauses, steps and evaluates. The
+ * per-language wasm suite (`dap-wasm-*.spec.ts`) covers every adapter; this
+ * proves the UI wiring around the same client.
  */
 
 const PYTHON = [

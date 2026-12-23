@@ -1,7 +1,7 @@
 # Go language server (worker)
 
-The Go LSP runs in a Web Worker with no unkernel guest: a small Go program
-using the toolchain's own front end, compiled to wasm.
+The Go LSP runs in a Web Worker: a small Go program using the toolchain's own
+front end, compiled to wasm.
 
 - `runtime/` - the Go server (`go/parser` + `go/types`), a regular stdio LSP
   server. `stream_js.go` replaces stdio with a JS bridge in wasm; on a host the

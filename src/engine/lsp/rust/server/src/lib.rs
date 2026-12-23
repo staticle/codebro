@@ -8,13 +8,12 @@
 //! where a blocking stdin read would deadlock the worker's event loop.
 //!
 //! The analysis is `Analysis::from_single_file` - rust-analyzer's own public
-//! single-file entry point: no cargo, no sysroot, no process spawning. The
-//! guest's rust-analyzer has no Rust standard-library sources either, so this
-//! is close to the in-guest server's effective surface for one buffer.
+//! single-file entry point: no cargo, no sysroot, no process spawning, and no
+//! Rust standard-library sources.
 //!
 //! Strings cross the boundary as UTF-8. LSP positions are UTF-16 based, so the
 //! `LineIndex` here converts between LSP positions and rust-analyzer's byte
-//! `TextRange`s, exactly as the editor and the in-guest server agree.
+//! `TextRange`s, exactly as the editor expects.
 
 use std::sync::Mutex;
 

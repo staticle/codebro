@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openHarness } from './fixtures';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 
 /**
  * The Kotlin worker language server, end to end: the K2 compiler image codebro
@@ -14,11 +13,6 @@ import { LSP_SERVERS } from '../src/engine/vm/lsp';
  * completion, hover and definition must answer empty/null - the spec checks
  * that too, because advertising more than is implemented is the failure mode a
  * diagnostics-only server has.
- *
- * Until the shared registry selects the worker for Kotlin (LSP_SERVERS'
- * `runtime: 'worker'` plus the worker module in start.ts), the test is skipped:
- * without that wiring startLanguageServer would boot the guest, which this
- * test is specifically about avoiding.
  */
 
 interface LspDiagnostic {
@@ -131,11 +125,9 @@ function positionOf(code: string, needle: string): ProbePosition {
   return { line, character: index - (before.lastIndexOf('\n') + 1) };
 }
 
-const workerHosted = LSP_SERVERS.kotlin?.runtime === 'worker';
 
 test.describe('Kotlin worker language server', () => {
   test('publishes located K2 diagnostics for an invalid buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Kotlin worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 
@@ -174,7 +166,6 @@ test.describe('Kotlin worker language server', () => {
   });
 
   test('drops a stale compile instead of publishing it', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Kotlin worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 
@@ -253,7 +244,6 @@ test.describe('Kotlin worker language server', () => {
   });
 
   test('publishes an empty list for a valid buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Kotlin worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 

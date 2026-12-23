@@ -11,8 +11,7 @@ import { lineStarts, offsetMapper, positionAt } from '../src/engine/lsp/php/posi
  * (through the harness): real parser errors with positions for a broken
  * buffer, an empty publish for a valid one, and completion/hover for names in
  * the buffer. No /vm/ asset may be requested and the boot timeline must stay
- * empty - the guest phpactor server is only a fallback and is exercised by
- * `lsp.spec.ts`.
+ * empty.
  */
 
 /**
@@ -76,8 +75,8 @@ const vmRequests: string[] = [];
 
 test.beforeAll(async ({ workerContext, workerPage }) => {
   workerContext.on('request', (request) => {
-    // The guest's assets are served from /vm/; the page's own modules live
-    // under /src/engine/vm/, which a plain substring match would confuse.
+    // The guest's assets are served from /vm/; a plain substring match must
+    // not count the page's own module paths.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await openHarness(workerPage);

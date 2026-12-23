@@ -4,18 +4,13 @@ import { errorCaseResult, formatError } from './harness';
 import { FAST_RUNNERS } from './runner';
 
 function unsupportedMessage(language: LanguageId): string {
-  return `${languageLabel(language)} is not supported by the fast in-browser engine. It runs in the VM engine instead.`;
-}
-
-/** Whether a language has a worker-based runtime in this engine. */
-export function fastSupports(language: LanguageId): boolean {
-  return FAST_RUNNERS.some((runner) => runner.supports(language));
+  return `${languageLabel(language)} has no in-browser runtime.`;
 }
 
 /**
  * Fast in-browser engine: every shipped language runs in a Web Worker through
  * its runner in `FAST_RUNNERS`. A language without a runner gets an honest
- * per-case error pointing at the VM engine. `run` never throws.
+ * per-case error. `run` never throws.
  */
 export const fastEngine: CodeEngine = {
   id: 'fast',

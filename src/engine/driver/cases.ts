@@ -1,7 +1,6 @@
 /**
- * Case-level helpers shared by the fast and VM engines: raw argument text (or
- * raw stdin) becomes typed arguments, and typed arguments become the text the
- * guest-side harnesses read.
+ * Case-level helpers: raw argument text (or raw stdin) becomes typed
+ * arguments, and typed arguments become the text the harnesses read.
  */
 import type { Problem, TestCase } from '../../types';
 import { parseStdinArgs } from './stdin';
@@ -58,7 +57,3 @@ export function caseValue(type: ValueType, value: unknown): unknown {
   return value === undefined ? null : value;
 }
 
-/** Text stored for one argument in the guest's cases.json. */
-export function vmArgText(type: ValueType, value: unknown): string {
-  return JSON.stringify(caseValue(type, value));
-}

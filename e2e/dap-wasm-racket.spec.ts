@@ -77,7 +77,7 @@ test('debugs Racket in a wasm worker without an unkernel guest', async ({ page }
 
   const vmRequests: string[] = [];
   page.on('request', (request) => {
-    // Public guest assets only: sources under src/engine/vm are ordinary modules.
+    // Guest assets only: they are served from /vm/, module paths are not.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await page.goto('/e2e/harness/index.html');

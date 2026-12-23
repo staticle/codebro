@@ -12,7 +12,7 @@
  *
  * A php-wasm rebuild with Xdebug would replace the probes with a real
  * DBGp<->DAP bridge; until then this keeps breakpoints, stepping, frames,
- * locals and evaluation working without any unkernel guest.
+ * locals and evaluation working in the worker.
  */
 import type { Breakpoint, LanguageId } from '../../../../types';
 import { normalizePhpSource } from '../../../fast/php-harness';

@@ -233,7 +233,7 @@ test('debugs TypeScript in a wasm worker without booting the guest', async ({
   await openHarness(page);
 
   // The registry routes `typescript` to the worker backend; without this the
-  // client would fall back to the in-guest adapter and boot the VM.
+  // client would have no debugger to start.
   const routed = await page.evaluate(async () => {
     const specifier = '/src/engine/dap/worker/registry.ts';
     const registry = (await import(/* @vite-ignore */ specifier)) as {

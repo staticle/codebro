@@ -4,7 +4,7 @@
 to the same .NET/Blazor WebAssembly runtime the fast runner uses
 (`@live-codes/blazor-wasm`, pinned in `scripts/wasm-assets.json`). It drives the
 Mono soft debugger agent that is already compiled into the shipped
-`dotnet.native.*.wasm`; there is no unkernel guest, no CDP and no debug proxy.
+`dotnet.native.*.wasm`; there is no CDP and no debug proxy.
 
 ## Architecture
 

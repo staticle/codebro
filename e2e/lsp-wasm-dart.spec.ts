@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openHarness } from './fixtures';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 
 /**
  * The Dart worker language server, end to end: the Dart SDK's analysis server
@@ -15,11 +14,6 @@ import { LSP_SERVERS } from '../src/engine/vm/lsp';
  * while the editor document is `file:///work/solution.dart`; the diagnostics
  * assertions double as proof that the worker's URI bridge maps back, because
  * the server publishes nothing for documents outside its workspace.
- *
- * Until the shared registry selects the worker for Dart (LSP_SERVERS'
- * `runtime: 'worker'` plus the Dart worker module in worker.ts), the test is
- * skipped: without that wiring startLanguageServer would boot the guest,
- * which this test is specifically about avoiding.
  */
 
 interface ProbePosition {
@@ -220,13 +214,11 @@ const OPTIONS: ProbeOptions = {
   definition: positionOf(VALID, 'print'),
 };
 
-const workerHosted = LSP_SERVERS.dart?.runtime === 'worker';
 
 test.describe('Dart worker language server', () => {
   test('publishes located analysis-server diagnostics, then clears them', async ({
     workerPage: page,
   }) => {
-    test.skip(!workerHosted, 'The Dart worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 
@@ -263,7 +255,6 @@ test.describe('Dart worker language server', () => {
   });
 
   test('answers hover, completion with resolve, and definition', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Dart worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 

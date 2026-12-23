@@ -24,7 +24,7 @@ export interface RacketCaseRecord {
 export const RACKET_CASE_MARKER = '__CODEBRO_CASE__';
 export const RACKET_RESULT_MARKER = '__CODEBRO_RESULT__';
 
-interface RacketHarnessInput {
+export interface RacketHarnessInput {
   functionName: string;
   cases: HarnessCase[];
 }
@@ -40,13 +40,14 @@ function racketString(value: string): string {
 }
 
 /**
- * Builds the form the runtime's command loop evaluates: a fresh namespace with
- * the full `racket` language, then the user program plus the driver.
+ * Builds the program the runtime's command loop evaluates: the user's code
+ * plus a driver that converts each case's JSON arguments, calls the entry
+ * point and reports a JSON record per case.
  */
-export function buildRacketForm({ functionName, cases }: RacketHarnessInput, code: string): string {
+export function racketProgram({ functionName, cases }: RacketHarnessInput, code: string): string {
   const entry = entryName('racket', functionName);
   const payload = racketString(JSON.stringify(cases));
-  const program = `${stripLanguageLine(code)}
+  return `${stripLanguageLine(code)}
 
 (require json)
 
@@ -103,6 +104,14 @@ export function buildRacketForm({ functionName, cases }: RacketHarnessInput, cod
 (define __codebro-cases (__codebro-argument (string->jsexpr ${payload})))
 (for ([__codebro-case __codebro-cases]) (__codebro-run __codebro-case))
 `;
+}
+
+/**
+ * Builds the form the runtime's command loop evaluates: a fresh namespace with
+ * the full `racket` language, then the user program plus the driver.
+ */
+export function buildRacketForm(input: RacketHarnessInput, code: string): string {
+  const program = racketProgram(input, code);
   return `(let ([__codebro-namespace (make-base-namespace)])
   (parameterize ([current-namespace __codebro-namespace])
     (namespace-require 'racket)

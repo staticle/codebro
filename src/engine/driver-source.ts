@@ -203,8 +203,11 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
       arities: [problem.params.length],
     }),
   erlang: async () => (await import('./fast/erlang-harness')).ERLANG_HARNESS_SOURCE,
-  racket: async ({ code, problem }) =>
-    `${code}\n${(await import('./vm/commands')).racketHarness(problem)}`,
+  racket: async ({ code, problem, cases }) =>
+    (await import('./fast/racket-harness')).racketProgram(
+      { functionName: problem.functionName, cases },
+      code,
+    ),
 };
 
 /**

@@ -11,8 +11,7 @@ import { test, expect, openHarness } from './fixtures';
  * harness), and checks both sides of the worker path: real go/types errors
  * with positions for an erroneous buffer, an empty publish for a valid one
  * that imports the standard library, and no guest boot at all - no /vm/ asset
- * is requested and the boot timeline stays empty. The in-guest gopls remains
- * the fallback in `start.ts` and is exercised by `lsp.spec.ts`.
+ * is requested and the boot timeline stays empty.
  */
 
 /** Two real go/types errors: a type mismatch (line 5) and an unknown symbol (line 6). */
@@ -63,7 +62,7 @@ const vmRequests: string[] = [];
 test.beforeAll(async ({ workerContext, workerPage }) => {
   workerContext.on('request', (request) => {
     // Match the guest's asset root, not dev-server module paths that happen
-    // to contain a `vm` directory (src/engine/vm/...).
+    // to contain a `vm` segment.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await openHarness(workerPage);

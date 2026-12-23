@@ -10,8 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { driverSpecFor } from '../src/engine/driver/types';
-import { entryName } from '../src/engine/driver';
-import { parseCaseArgs, vmArgText } from '../src/engine/driver/cases';
+import { parseCaseArgs } from '../src/engine/driver/cases';
 import { functionTemplate } from '../src/engine/driver/templates';
 import { programDocument } from '../src/engine/driver-source';
 import { buildCHarness } from '../src/engine/fast/c-harness';
@@ -33,7 +32,7 @@ import { buildRubyHarness } from '../src/engine/fast/ruby-harness';
 import { buildRustHarness } from '../src/engine/fast/rust-harness';
 import { buildScalaHarness } from '../src/engine/fast/scala-harness';
 import { buildSwiftHarness } from '../src/engine/fast/swift-harness';
-import { prepareSource } from '../src/engine/vm/commands';
+import { racketProgram } from '../src/engine/fast/racket-harness';
 import type { LanguageId, Problem, TestCase } from '../src/types';
 
 /** One parsed case handed to a harness builder. */
@@ -111,7 +110,8 @@ const BUILDERS: Record<LanguageId, (ctx: BuildContext) => string> = {
   elixir: ({ code }) => code,
   // The AtomVM harness is evaluated, not compiled; the module is what must parse.
   erlang: ({ code }) => normalizeErlangSource(code),
-  racket: ({ problem, code }) => prepareSource('racket', code, { problem, cases: problem.testCases }),
+  racket: ({ code, functionName, cases }) =>
+    `#lang racket\n${racketProgram({ functionName, cases }, code)}`,
   swift: ({ code, functionName, cases }) => buildSwiftHarness({ code, functionName, cases }),
 };
 
@@ -224,27 +224,6 @@ import('./out.js').catch((error) => {
 `;
 }
 
-/** Cases file for the Racket harness, in the guest's format. */
-function racketCases(problem: Problem, cases: HarnessCase[]): string {
-  const spec = driverSpecFor(problem);
-  const entries = cases.map((testCase) => ({
-    id: testCase.caseId,
-    args: Object.fromEntries(
-      spec.params.map((param, index) => [param.name, vmArgText(param.type, testCase.args[index])]),
-    ),
-  }));
-  return `${JSON.stringify(
-    {
-      function: entryName('racket', spec.functionName),
-      params: spec.params.map((param) => param.name),
-      returns: spec.returns,
-      cases: entries,
-    },
-    null,
-    2,
-  )}\n`;
-}
-
 /** The worker's setup script plus one script per case, as one Elixir file. */
 function elixirRunner(problem: Problem, code: string, cases: HarnessCase[]): string {
   const arities = [...new Set(cases.map((testCase) => testCase.args.length))];
@@ -309,7 +288,6 @@ export function writeProgram(
   if (language === 'ruby') writeFileSync(path.join(dir, 'run.rb'), rubyRun());
   if (language === 'kotlin') writeFileSync(path.join(dir, 'run.mjs'), kotlinRun());
   if (language === 'elixir') writeFileSync(path.join(dir, 'run.exs'), elixirRunner(problem, program, cases));
-  if (language === 'racket') writeFileSync(path.join(dir, 'cases.json'), racketCases(problem, cases));
   if (language === 'csharp') {
     writeFileSync(
       path.join(dir, 'Main.csproj'),

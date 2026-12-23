@@ -68,7 +68,7 @@ async function runSession(
   options: SessionOptions,
 ): Promise<SessionReport> {
   // The harness page is only used as an origin for module imports; its entry
-  // script pulls in the unkernel VM modules, so it is emptied out. This test
+  // script is emptied out so the page starts no extra workers. This test
   // never boots a guest.
   await page.route('**/e2e/harness/main.ts', (route) =>
     route.fulfill({ body: '', contentType: 'text/javascript' }),

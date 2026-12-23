@@ -1,5 +1,5 @@
 /**
- * The Dart language server, running in a Web Worker with no unkernel guest:
+ * The Dart language server, running in a Web Worker:
  * the Dart SDK's analysis server is already compiled into the dart-wasm
  * `worker.wasm` that the fast Dart runner ships, so the same assets answer
  * diagnostics, hover, completion and definition at native browser speed.

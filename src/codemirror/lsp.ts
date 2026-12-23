@@ -139,7 +139,7 @@ export function clearServerDiagnostics(): StateEffect<readonly CmDiagnostic[]> {
 
 /**
  * Syntax errors from the editor's own parser. They appear as soon as the
- * document is parsed (~250ms after a keystroke), long before an in-guest
+ * document is parsed (~250ms after a keystroke), long before a language
  * server is online.
  */
 function syntaxDiagnostics(state: EditorState): CmDiagnostic[] {
@@ -368,8 +368,8 @@ function toCompletion(client: LanguageClient, item: CompletionItem): Completion 
 
 /** A completion source registered through `languageData`, so the editor's own autocompletion keeps working. */
 function completionSource(client: LanguageClient) {
-  // A newer keystroke makes the previous request stale; cancel it so an
-  // in-guest server stops working on a list nobody will see.
+  // A newer keystroke makes the previous request stale; cancel it so a
+  // server stops working on a list nobody will see.
   let pending: AbortController | null = null;
   return async (context: CompletionContext): Promise<CompletionResult | null> => {
     if (!inUserText(context.state, context.pos)) return null;

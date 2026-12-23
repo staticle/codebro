@@ -3,7 +3,7 @@
  *
  * clangd runs as an Emscripten module whose MEMFS is the only file system it
  * sees. The document and the C/C++ sysroot are mounted there before clangd
- * starts, the same way the in-guest server reads them from /work and /usr.
+ * starts, mounted at the paths a server reads them from (/work and /usr).
  */
 import { extractTar } from '../../dap/backends/swift/tar';
 import type { FsNode } from '../../dap/backends/swift/wasi';

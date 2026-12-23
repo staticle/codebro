@@ -1,5 +1,5 @@
 /**
- * The Rust language server, running in a Web Worker with no unkernel guest.
+ * The Rust language server, running in a Web Worker.
  *
  * It is a rust-analyzer subset built from the published `ra_ap_*` crates and
  * compiled to wasm32-wasip1 (`rust/server`), driven through the reactor host in
@@ -8,9 +8,7 @@
  * `handleDocumentNotification` / `handleWorkerRequest` plumbing unchanged.
  *
  * The analysis covers one in-memory buffer: no cargo, no sysroot, no process
- * spawning. That matches the in-guest rust-analyzer's effective surface, since
- * the guest image has no Rust standard-library sources either. The in-guest
- * server stays the fallback when the worker cannot start.
+ * spawning.
  */
 import {
   DiagnosticSeverity,

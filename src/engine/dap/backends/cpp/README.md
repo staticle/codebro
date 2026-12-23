@@ -1,7 +1,7 @@
 # C/C++ wasm debug backend
 
-Real in-browser C and C++ debugging without the unkernel guest: codebro's
-clang-wasm toolchain compiles the program with DWARF, and the wasm-idle LLDB +
+Real in-browser C and C++ debugging: codebro's clang-wasm toolchain compiles
+the program with DWARF, and the wasm-idle LLDB +
 WAMR wasm debug runtime executes it under LLDB's control, all inside the debug
 adapter Web Worker. One backend serves both languages - the runtime is
 language-agnostic - and `create(language)` only decides whether clang compiles

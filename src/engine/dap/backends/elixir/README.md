@@ -1,13 +1,12 @@
 # BEAM (AtomVM) wasm debug backend
 
 Elixir and Erlang debuggers that run entirely in the browser: the adapter, the
-AtomVM emulator and the Elixir bundle live in one Web Worker, with no unkernel
-guest.
+AtomVM emulator and the Elixir bundle live in one Web Worker.
 
 ## Why AtomVM has to be instrumented
 
 AtomVM has no dynamic code loading and no compiler application, so OTP's `int`
-meta-interpreter (the in-guest debugger) cannot run on it. What AtomVM does
+meta-interpreter cannot run on it. What AtomVM does
 have is the BEAM `Line` chunk, CP-based stack frames, and X/Y registers. This
 backend therefore drives a locally rebuilt AtomVM whose line opcodes call into
 JavaScript, and reads the stopped process through exported C functions.

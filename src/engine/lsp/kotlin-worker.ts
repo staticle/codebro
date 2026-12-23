@@ -1,19 +1,18 @@
 /**
- * The Kotlin language server, running in a Web Worker with no unkernel guest.
+ * The Kotlin language server, running in a Web Worker.
  *
  * Diagnostics-only milestone: the K2 compiler image codebro already ships for
  * the fast runner is the analyzer. It reports real compiler diagnostics with
  * located ranges; the image has no Analysis API, so completion, hover and
  * definition have no in-browser provider. `initialize` therefore advertises
- * only document synchronization and those requests answer null. The in-guest
- * kotlin-language-server stays the full-parity fallback.
+ * only document synchronization and those requests answer null.
  *
  * A compile is synchronous inside the compiler worker and cannot be aborted,
  * so changes are debounced and compiles are single-flight: only the latest
  * document is compiled, and a request that is stale before its compile starts
  * (or its result stale after it finishes) is dropped instead of published.
  */
-import { errorMessage } from '../vm/util';
+import { errorMessage } from '../util';
 import {
   DiagnosticSeverity,
   type Diagnostic,

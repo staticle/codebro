@@ -41,6 +41,8 @@ interface SessionReport {
   paused: DebugState;
   evaluated: string;
   stepped: DebugState;
+  returned: DebugState;
+  entered: DebugState;
   terminated: DebugState;
   workerUrls: string[];
 }
@@ -64,7 +66,7 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
   await openHarness(page);
 
   // The registry routes `dart` to the worker backend; without the entry the
-  // client would fall back to the in-guest adapter and boot the VM.
+  // client would have no debugger to start.
   const routed = await page.evaluate(async () => {
     const specifier = '/src/engine/dap/worker/registry.ts';
     const registry = (await import(/* @vite-ignore */ specifier)) as {
@@ -93,6 +95,8 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
         connect(): Promise<void>;
         evaluate(expression: string): Promise<string>;
         stepOver(): Promise<void>;
+        stepIn(): Promise<void>;
+        stepOut(): Promise<void>;
         continue(): Promise<void>;
         disconnect(): Promise<void>;
       }
@@ -146,6 +150,12 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
         const evaluated = await client.evaluate('a + b');
         await client.stepOver();
         const stepped = await waitFor('paused');
+        // Stepping out of compute returns to its caller in main.
+        await client.stepOut();
+        const returned = await waitFor('paused');
+        // The next statement calls compute again; stepping in enters it.
+        await client.stepIn();
+        const entered = await waitFor('paused');
         await client.setBreakpoints(options.file, []);
         await client.continue();
         const terminated = await waitFor('terminated');
@@ -154,6 +164,8 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
           paused: summarize(paused),
           evaluated,
           stepped: summarize(stepped),
+          returned: summarize(returned),
+          entered: summarize(entered),
           terminated: summarize(terminated),
           workerUrls: [...(record.__workerUrls ?? [])],
         };
@@ -191,6 +203,11 @@ test('debugs Dart in a wasm worker without booting the guest', async ({ workerPa
     expect(variable, `missing local '${local.name}' after the step\n${describe(report.stepped)}`).toBeDefined();
     expect(variable?.value, `local '${local.name}' has the wrong value after the step`).toContain(local.value);
   }
+
+  // Step out returns to the caller frame.
+  expect(report.returned.frames[0]?.name, describe(report.returned)).toBe('main');
+  // Step in enters the callee instead of stopping in the caller again.
+  expect(report.entered.frames[0]?.name, describe(report.entered)).toBe('compute');
 
   // Continue to termination, keeping the program's output.
   expect(report.terminated.status, describe(report.terminated)).toBe('terminated');

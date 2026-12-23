@@ -1,7 +1,7 @@
 /**
  * The shipped Swift wasm frontend, driven for one command at a time.
  *
- * The editor's LSP worker has no unkernel guest and no sourcekitd: the wasm
+ * The editor's LSP worker has no sourcekitd: the wasm
  * Swift toolchain the fast runner already fetches (`public/wasm/swift/`,
  * see `scripts/wasm-assets.json`) is the compiler itself, and its `-parse`
  * and `-typecheck` modes print exactly the diagnostics the editor shows.

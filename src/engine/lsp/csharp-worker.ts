@@ -1,5 +1,5 @@
 /**
- * The C# language server, running in a Web Worker with no unkernel guest:
+ * The C# language server, running in a Web Worker:
  * the Roslyn compiler API from the .NET wasm runtime the C# runner already
  * uses, behind the fixed analyzer wrapper in `./csharp/`.
  *

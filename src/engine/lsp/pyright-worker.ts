@@ -1,6 +1,6 @@
 /**
  * The Python language server, hosted in a Web Worker: pyright (the browser
- * build) with typeshed mounted, no unkernel guest.
+ * build) with typeshed mounted.
  *
  * The page side is the same LspClient and formatted JSON-RPC transport as
  * every other server. Pyright's browser build is different in two ways: it is
@@ -21,7 +21,7 @@
  * `npm run fetch:wasm -- pyright` (scripts/wasm-assets.json).
  */
 import { wasmAssetUrl } from '../fast/assets';
-import { concatBytes, headerEndOffset } from '../vm/util';
+import { concatBytes, headerEndOffset } from '../util';
 import type { JsonRpcMessage, RequestMessage } from './protocol';
 import { loadTypeshed } from './python/typeshed';
 

@@ -11,7 +11,7 @@ import type {
   RequestMessage,
   ResponseMessage,
 } from './protocol';
-import { concatBytes, headerEndOffset } from '../vm/util';
+import { concatBytes, headerEndOffset } from '../util';
 
 /** Where framed messages go; `close` tears the underlying stream down. */
 export interface ByteChannel {
@@ -26,7 +26,7 @@ interface TransportHandlers {
   onNotification?(method: string, params: unknown): void;
   /** Human-readable log lines from the transport itself. */
   onLog?(line: string): void;
-  /** The connection ended: server exit, guest exit or client dispose. */
+  /** The connection ended: server exit or client dispose. */
   onClose?(reason: Error): void;
 }
 
@@ -66,9 +66,9 @@ export class JsonRpcTransport {
   }
 
   /**
-   * The client registers its handlers after the transport exists (the VM
-   * spawns the process first); messages that arrived before that were only
-   * server notifications, which is exactly what an LSP server sends first.
+   * The client registers its handlers after the transport exists; messages
+   * that arrived before that were only server notifications, which is exactly
+   * what an LSP server sends first.
    */
   setHandlers(handlers: TransportHandlers): void {
     this.handlers = handlers;

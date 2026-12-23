@@ -8,8 +8,7 @@ interface BackendModule {
 
 /**
  * Each entry is a dynamic import so a debug session parses only its own
- * language's runtime glue. Adding a language here also routes it away from the
- * in-guest adapter, so an entry must only exist once its backend works.
+ * language's runtime glue. An entry must only exist once its backend works.
  */
 const BACKENDS: Partial<Record<LanguageId, () => Promise<BackendModule>>> = {
   c: () => import('../backends/cpp/backend'),

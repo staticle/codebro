@@ -1,14 +1,14 @@
 /**
- * The Go language server, running in a Web Worker with no unkernel guest.
+ * The Go language server, running in a Web Worker.
  *
  * The server itself is a small Go program (go/parser + go/types, see the
  * `go/runtime` directory) compiled to wasm. This worker is the bridge: it
  * feeds the page's LSP messages into the Go program and forwards what Go
- * writes back, framed exactly like the in-guest gopls it replaces.
+ * writes back, framed as LSP requires.
  * Diagnostics are the implemented feature; the worker advertises nothing it
  * cannot answer.
  */
-import { concatBytes, headerEndOffset } from '../vm/util';
+import { concatBytes, headerEndOffset } from '../util';
 import { startGoLsp, type GoLspBridge } from './go/wasm';
 import { handleDocumentNotification, handleWorkerRequest, workerTransport } from './worker-server';
 
@@ -108,7 +108,7 @@ function onGoOutput(data: Uint8Array): void {
   drain();
 }
 
-/** Fails every waiter so the page falls back to the in-guest gopls. */
+/** Fails every pending request and future startup. */
 function fail(error: Error): void {
   startupError = error;
   for (const request of pending.values()) request.reject(error);

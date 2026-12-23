@@ -9,9 +9,7 @@ import { parseSwiftDiagnostics } from '../src/engine/lsp/swift/diagnostics';
  * The browser tests drive the same `startLanguageServer` the editor uses
  * (through the harness): real frontend errors with positions for an erroneous
  * buffer, an empty publish for a valid one, and no guest boot at all - no
- * /vm/ asset is requested and the boot timeline stays empty. The in-guest
- * sourcekit-lsp remains the fallback in `start.ts` and is exercised by
- * `lsp.spec.ts`.
+ * /vm/ asset is requested and the boot timeline stays empty.
  *
  * Neither buffer uses Foundation: the shipped sysroot is the `core` profile
  * and has no Foundation module, so `import Foundation` would report "no such

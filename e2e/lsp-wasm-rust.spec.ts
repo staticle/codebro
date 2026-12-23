@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openHarness } from './fixtures';
-import { LSP_SERVERS } from '../src/engine/vm/lsp';
 
 /**
  * The Rust language server in a Web Worker: a rust-analyzer subset built from
@@ -11,11 +10,6 @@ import { LSP_SERVERS } from '../src/engine/vm/lsp';
  * mismatch with an exact range for an erroneous buffer, an empty publish for a
  * valid one, and hover/completion/definition on a small struct. It also pins
  * that the worker path never boots the guest: no /vm/ request, no boot stage.
- *
- * Until the shared registry selects the worker for Rust (LSP_SERVERS'
- * `runtime: 'worker'` plus the Rust worker in start.ts), the test is skipped:
- * without that wiring startLanguageServer would boot the guest, which this
- * test is specifically about avoiding.
  */
 
 interface ProbePosition {
@@ -160,7 +154,6 @@ function positionOf(code: string, needle: string, delta = 0): ProbePosition {
   return { line, character: index + delta - (before.lastIndexOf('\n') + 1) };
 }
 
-const workerHosted = LSP_SERVERS.rust?.runtime === 'worker';
 
 /** A type mismatch: `"str"` is not an i32. */
 const INVALID = [
@@ -210,7 +203,6 @@ test.describe('Rust worker language server', () => {
   test('publishes a located type mismatch for an invalid buffer', async ({
     workerPage: page,
   }) => {
-    test.skip(!workerHosted, 'The Rust worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);
@@ -238,7 +230,6 @@ test.describe('Rust worker language server', () => {
   test('re-analyzes and re-publishes after a full-document change', async ({
     workerPage: page,
   }) => {
-    test.skip(!workerHosted, 'The Rust worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 
@@ -256,7 +247,6 @@ test.describe('Rust worker language server', () => {
   });
 
   test('publishes an empty list for a valid buffer', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Rust worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
     const vmRequests = trackVmRequests(page);
@@ -274,7 +264,6 @@ test.describe('Rust worker language server', () => {
   });
 
   test('answers hover, field completion and definition', async ({ workerPage: page }) => {
-    test.skip(!workerHosted, 'The Rust worker is not wired into LSP_SERVERS yet');
     test.setTimeout(10 * 60_000);
     await openHarness(page);
 

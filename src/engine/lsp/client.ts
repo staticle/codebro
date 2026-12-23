@@ -1,7 +1,7 @@
 /**
  * A small LSP client: the initialize handshake, full document sync,
  * diagnostics, completion and hover. It sits on a `JsonRpcTransport` and is
- * independent of where the server runs (the in-guest transport is in `vm.ts`).
+ * independent of where the server runs.
  */
 import type {
   CompletionItem,
@@ -26,17 +26,15 @@ export interface EditableRange {
 }
 
 /**
- * What the editor needs from a language server. `LspClient` implements it for
- * a single transport; the Python client implements it over a worker analyzer
- * plus a lazily started guest server.
+ * What the editor needs from a language server. `LspClient` implements it over
+ * one `JsonRpcTransport`.
  */
 export interface LanguageClient {
   documentUri(): string;
   didChange(code: string, editable?: EditableRange): void;
   /**
    * `explicit` is true for a user-invoked completion (Ctrl+Space), false for
-   * one the editor started while typing. A hybrid server uses it to decide
-   * whether booting a guest is worth it.
+   * one the editor started while typing.
    */
   completion(
     position: Position,
@@ -66,7 +64,7 @@ interface LspClientOptions {
   initializationOptions?: unknown;
   /** Log lines from the server (stderr, window/logMessage) and the transport. */
   onLog?(line: string): void;
-  /** Called when the connection ends: server exit, guest exit or dispose. */
+  /** Called when the connection ends: server exit or dispose. */
   onClose?(reason: Error): void;
   /**
    * Leave the transport's channel open on dispose. A pooled worker outlives
@@ -75,12 +73,6 @@ interface LspClientOptions {
   detach?: boolean;
   /** Called after the transport is torn down, e.g. to release a pooled worker. */
   onDispose?(): void;
-  /**
-   * Coalesce didChange notifications by this many milliseconds. An in-guest
-   * server runs on an emulated CPU, so full-document sync on every keystroke
-   * is expensive; 0 sends immediately.
-   */
-  changeDelayMs?: number;
 }
 
 const CLIENT_INFO = { name: 'codebro', version: '0.1.0' } as const;
@@ -118,7 +110,6 @@ export class LspClient implements LanguageClient {
   private readonly onLog?: (line: string) => void;
   private readonly detach: boolean;
   private readonly onDispose?: () => void;
-  private readonly changeDelayMs: number;
   private readonly diagnosticsListeners = new Set<(params: PublishDiagnosticsParams) => void>();
   private readonly diagnosticsByUri = new Map<string, PublishDiagnosticsParams>();
   private capabilities: ServerCapabilities = {};
@@ -126,8 +117,6 @@ export class LspClient implements LanguageClient {
   private version = 0;
   private opened = false;
   private disposed = false;
-  private pendingChange: string | null = null;
-  private changeTimer: ReturnType<typeof setTimeout> | null = null;
   /** The latest writable span, sent beside the document for analyzers that need it. */
   private editable?: EditableRange;
 
@@ -140,7 +129,6 @@ export class LspClient implements LanguageClient {
     this.onLog = options.onLog;
     this.detach = options.detach ?? false;
     this.onDispose = options.onDispose;
-    this.changeDelayMs = options.changeDelayMs ?? 0;
     this.transport.setHandlers({
       onRequest: (method, params) => this.handleServerRequest(method, params),
       onNotification: (method, params) => this.handleNotification(method, params),
@@ -191,32 +179,11 @@ export class LspClient implements LanguageClient {
     });
   }
 
-  /**
-   * Sends the whole document (full sync) with a new version. With a change
-   * delay, keystrokes coalesce; feature requests flush the pending text first.
-   */
+  /** Sends the whole document (full sync) with a new version. */
   didChange(code: string, editable?: EditableRange): void {
     if (this.disposed) return;
     if (editable) this.editable = editable;
-    if (this.changeDelayMs <= 0) {
-      this.sendChange(code);
-      return;
-    }
-    this.pendingChange = code;
-    if (this.changeTimer === null) {
-      this.changeTimer = setTimeout(() => this.flushChange(), this.changeDelayMs);
-    }
-  }
-
-  /** Sends any coalesced document change immediately. */
-  private flushChange(): void {
-    if (this.changeTimer !== null) {
-      clearTimeout(this.changeTimer);
-      this.changeTimer = null;
-    }
-    const code = this.pendingChange;
-    this.pendingChange = null;
-    if (code !== null) this.sendChange(code);
+    this.sendChange(code);
   }
 
   private sendChange(code: string): void {
@@ -232,18 +199,9 @@ export class LspClient implements LanguageClient {
     });
   }
 
-  private cancelPendingChange(): void {
-    if (this.changeTimer !== null) {
-      clearTimeout(this.changeTimer);
-      this.changeTimer = null;
-    }
-    this.pendingChange = null;
-  }
-
   didClose(): void {
     if (this.disposed || !this.opened) return;
     this.opened = false;
-    this.cancelPendingChange();
     this.transport.notify('textDocument/didClose', { textDocument: { uri: this.uri } });
   }
 
@@ -252,7 +210,6 @@ export class LspClient implements LanguageClient {
     signal?: AbortSignal,
   ): Promise<CompletionItem[]> {
     if (this.disposed) return [];
-    this.flushChange();
     const result = await this.transport.request<CompletionList | CompletionItem[] | null>(
       'textDocument/completion',
       {
@@ -288,7 +245,6 @@ export class LspClient implements LanguageClient {
     signal?: AbortSignal,
   ): Promise<Hover | null> {
     if (this.disposed) return null;
-    this.flushChange();
     return this.transport.request<Hover | null>(
       'textDocument/hover',
       {
@@ -309,7 +265,6 @@ export class LspClient implements LanguageClient {
     signal?: AbortSignal,
   ): Promise<Location[]> {
     if (this.disposed) return [];
-    this.flushChange();
     const result = await this.transport.request<DefinitionResponse>(
       'textDocument/definition',
       {
@@ -353,7 +308,6 @@ export class LspClient implements LanguageClient {
   /** Graceful shutdown: didClose, shutdown request, exit notification, transport. */
   async dispose(): Promise<void> {
     if (this.disposed) return;
-    this.cancelPendingChange();
     this.didClose();
     this.disposed = true;
     if (!this.detach) {

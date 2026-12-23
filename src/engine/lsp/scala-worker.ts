@@ -1,7 +1,7 @@
 /**
  * The Scala language server that runs in a Web Worker: the Scala 3 compiler
  * already shipped as wasm in this repo, published as LSP diagnostics. No
- * unkernel guest, no JVM, no Metals.
+ * JVM, no Metals.
  *
  * The compiler is loaded lazily on the first document and a full compile is
  * what produces diagnostics: `ScalaToolchain.compile` runs the compiler

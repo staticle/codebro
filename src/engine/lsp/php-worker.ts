@@ -1,5 +1,5 @@
 /**
- * The PHP language server that runs in a Web Worker with no unkernel guest.
+ * The PHP language server that runs in a Web Worker.
  *
  * It parses the buffer with nikic/php-parser inside the already-vendored
  * php-wasm runtime (the same build the fast PHP runner uses), so the editor
@@ -7,10 +7,7 @@
  * completion, hover and definition for names in the buffer. It speaks the
  * standard worker-server protocol, so the page reuses JsonRpcTransport and
  * LspClient unchanged.
- *
- * The full phpactor server still runs in the guest for what this cannot do
- * (builtin and project-wide symbol resolution); `start.ts` keeps it as the
- * fallback for when the worker cannot start.
+
  *
  * php-wasm runs one program at a time, so every analysis goes through one
  * promise chain (`enqueue`): diagnostics are debounced and coalesced (only the

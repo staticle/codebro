@@ -224,7 +224,7 @@ function useDebugConnection(options: DebugSessionOptions): {
       file,
       problem,
     };
-    // The debug client (and with it the VM engine) is imported on demand, so
+    // The debug client is imported on demand, so
     // the effect connects asynchronously and tears down whatever it got.
     let disposed = false;
     let session: DebugClient | undefined;

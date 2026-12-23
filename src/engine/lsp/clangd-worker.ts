@@ -1,12 +1,10 @@
 /**
- * The C/C++ language server, running in a Web Worker with no unkernel guest.
+ * The C/C++ language server, running in a Web Worker.
  *
  * It hosts the prebuilt wasm clangd (`clangd/runtime.ts`) and proxies LSP
  * between the editor's client and clangd's stdin/stdout. The document is
  * mounted in clangd's in-memory file system together with compile_flags.txt
- * and the clang-wasm sysroot, so a standalone buffer compiles exactly as it
- * does in the guest. The in-guest clangd stays the fallback in `start.ts`
- * when the worker cannot start.
+ * and the clang-wasm sysroot, so a standalone buffer compiles.
  *
  * The worker speaks the same JSON-RPC framing as every other server, so it
  * plugs into the shared `workerTransport` / `handleDocumentNotification` /

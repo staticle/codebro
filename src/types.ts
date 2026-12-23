@@ -24,9 +24,7 @@ export type LanguageId =
 export interface LanguageDef {
   id: LanguageId;
   label: string;
-  /** Which execution engine handles this language. */
-  runtime: 'fast' | 'vm';
-  /** File extension used when the code is materialized in a VM or debugger. */
+  /** File extension used when the code is materialized in a worker or debugger. */
   ext: string;
 }
 
@@ -202,9 +200,9 @@ export interface DebugClientConfig {
   baseUrl: string;
   sessionId?: string;
   language: LanguageId;
-  /** Fetch-like transport into the VM; defaults to window.fetch. */
+  /** Fetch-like transport for the bridge; defaults to window.fetch. */
   fetchImpl?: typeof fetch;
-  /** WebSocket factory into the VM; defaults to window.WebSocket. */
+  /** WebSocket factory for the bridge; defaults to window.WebSocket. */
   wsFactory?: (url: string) => WebSocketLike;
 }
 

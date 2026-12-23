@@ -29,7 +29,7 @@ export interface DapClientOptions extends DebugClientConfig {
   getSource?: () => string;
   /** Direct source text fallback when no getter is provided. */
   code?: string;
-  /** Path of the file inside the guest, used for breakpoints and launch args. */
+  /** Path of the file the debugger sees, used for breakpoints and launch args. */
   file?: string;
   /** Active problem, used for launch metadata. */
   problem?: Problem;

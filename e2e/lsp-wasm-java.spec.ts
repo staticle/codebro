@@ -9,8 +9,7 @@ import { test, expect, openHarness } from './fixtures';
  * harness), and checks both sides of the worker path: real javac errors with
  * positions for an erroneous buffer, an empty publish for a valid one, and no
  * guest boot at all - no /vm/ asset is requested and the boot timeline stays
- * empty. The in-guest java-language-server remains the fallback in
- * `start.ts` and is exercised by `lsp.spec.ts`.
+ * empty.
  */
 
 /** Two real javac errors: a type mismatch (line 2) and an unknown symbol (line 3). */
@@ -59,8 +58,7 @@ const vmRequests: string[] = [];
 
 test.beforeAll(async ({ workerContext, workerPage }) => {
   workerContext.on('request', (request) => {
-    // Guest assets live under /vm/; src/engine/vm/ modules are just the
-    // kernel bundle the harness imports, not a boot.
+    // Guest assets live under /vm/; the page's modules do not.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await openHarness(workerPage);

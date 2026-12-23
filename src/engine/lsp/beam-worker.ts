@@ -1,6 +1,6 @@
 /**
- * The BEAM language server: Elixir and Erlang analysis in a Web Worker, with
- * no unkernel guest. It is a partial LSP on the shipped AtomVM bundle.
+ * The BEAM language server: Elixir and Erlang analysis in a Web Worker. It is
+ * a partial LSP on the shipped AtomVM bundle.
  *
  * Advertised (and all that is proved):
  * - diagnostics: syntax for both languages; Elixir compile errors for

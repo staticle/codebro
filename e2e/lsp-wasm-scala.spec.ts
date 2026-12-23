@@ -48,8 +48,7 @@ const vmRequests: string[] = [];
 
 test.beforeAll(async ({ workerContext, workerPage }) => {
   workerContext.on('request', (request) => {
-    // Guest assets are served from /vm/; source modules under
-    // /src/engine/vm/ are not guest assets.
+    // Guest assets are served from /vm/; source modules are not.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await openHarness(workerPage);

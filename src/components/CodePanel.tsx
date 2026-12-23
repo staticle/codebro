@@ -54,7 +54,7 @@ import { signatureLocks } from '../codemirror/signature-lock';
 import { driverSpecFor } from '../engine/driver';
 import { editorDocument, type DriverSections } from '../engine/driver-source';
 import type { LanguageClient } from '../engine/lsp/client';
-import { LSP_SERVERS } from '../engine/vm/lsp';
+import { WORKER_SERVERS } from '../engine/lsp/worker';
 import { LANGUAGES } from '../languages';
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
@@ -73,7 +73,7 @@ interface CodePanelProps {
   onCursorChange(pos: { line: number; col: number }): void;
 }
 
-/** Connection state of the in-VM language server, shown in the footer. */
+/** Connection state of the language server, shown in the footer. */
 type LspStatus = 'idle' | 'connecting' | 'ready' | 'error';
 
 const MONO = '"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace';
@@ -518,7 +518,7 @@ async function runServer(start: StartServer, context: ServerContext): Promise<'c
   }
   context.clientRef.current = client;
   // The server opened the text it was started with; send the writable span
-  // (and any edits made during a slow VM boot) so its analysis has both.
+  // (and any edits made during a slow worker start) so its analysis has both.
   client.didChange(context.currentDocument(), editableRangeOf(context.editorRef.current));
   context.setStatus('ready');
   context.setError(undefined);
@@ -577,13 +577,12 @@ async function superviseServer(
 }
 
 /**
- * Starts the language server registered for `language` in the VM and attaches
- * its CodeMirror extension through the compartment. The server is supervised
- * for the life of the panel: a start that fails because the guest is still
- * booting (or lost its data-disk lock to another tab) is retried, and a server
- * that exits while in use is started again, so the editor begins responding as
- * soon as the VM is online instead of staying dead until the language changes.
- * Only languages with a server in `LSP_SERVERS` boot the guest.
+ * Starts the language server registered for `language` in a Web Worker and
+ * attaches its CodeMirror extension through the compartment. The server is
+ * supervised for the life of the panel: a start that fails is retried with
+ * backoff, and a server that exits while in use is started again, so the
+ * editor recovers instead of staying dead until the language changes.
+ * Languages without a server in `WORKER_SERVERS` start nothing.
  */
 function useLanguageServer(
   language: LanguageId,
@@ -612,11 +611,11 @@ function useLanguageServer(
 
   useEffect(() => {
     if (!armed) return;
-    if (!LSP_SERVERS[language]) {
+    if (!WORKER_SERVERS[language]) {
       setStatus('idle');
       setError(undefined);
-      // A language without a server still leaves the worker-hosted languages
-      // behind; free their pooled workers instead of holding the heap.
+      // A language without a server still leaves the pooled worker behind;
+      // free it instead of holding the heap.
       void import('../engine/lsp/worker').then((module) => module.releaseWorkerServers());
       return;
     }

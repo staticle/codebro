@@ -12,13 +12,12 @@ import type {
   DapCapabilities,
   DapEvaluateBody,
   DapScope,
-  DapStackFrame,
   DapStackTraceBody,
   DapThread,
   DapVariable,
 } from '../protocol';
 
-/** What `launch` receives, mirroring the in-guest adapter's launch arguments. */
+/** What `launch` receives, mirroring the adapter's launch arguments. */
 export interface LaunchArguments {
   language: LanguageId;
   /** Workspace path of the file being debugged, e.g. `/work/solution.go`. */
@@ -86,4 +85,3 @@ export interface DebugBackend {
   evaluate(expression: string, frameId?: number): DapEvaluateBody;
 }
 
-export type { DapStackFrame };

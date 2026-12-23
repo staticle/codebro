@@ -1,13 +1,13 @@
 # Rust worker language server
 
 A rust-analyzer subset built from the published `ra_ap_*` crates and compiled
-to `wasm32-wasip1`, hosted in a Web Worker by `../rust-worker.ts` with no
-unkernel guest. `server/` is the Rust crate; `host.ts` loads and drives it.
+to `wasm32-wasip1`, hosted in a Web Worker by `../rust-worker.ts`.
+`server/` is the Rust crate; `host.ts` loads and drives it.
 
 ## What it is
 
 - `Analysis::from_single_file` - rust-analyzer's own single-file entry point:
-  no cargo, no sysroot, no process spawning. The guest's rust-analyzer has no
+  no cargo, no sysroot, no process spawning.
   Rust standard-library sources either, so this matches its effective surface
   for one buffer.
 - Semantic diagnostics, hover, completion and definition from `ra_ap_ide`.
@@ -34,9 +34,7 @@ sha256). The cargo target directory defaults to
 `~/.cache/codebro-rust-lsp-target` (a RA build is several GB);
 `RUST_LSP_TARGET_DIR` overrides it.
 
-## Wiring (shared files)
+## Wiring
 
-`src/engine/lsp/worker.ts` registers the worker in `WORKER_SERVERS`
-(the Rust worker server), and `src/engine/vm/lsp.ts` marks the Rust spec
-`runtime: 'worker'`. `start.ts` already selects the worker through
-`workerFor(spec.languageId)`; the in-guest rust-analyzer stays the fallback.
+`src/engine/lsp/worker.ts` registers the worker in `WORKER_SERVERS` as the Rust
+server, and `start.ts` starts it for the language.

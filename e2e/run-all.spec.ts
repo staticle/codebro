@@ -16,8 +16,7 @@ import type { EngineRunRequest, LanguageId, Problem } from '../src/types';
  * node shapes.
  *
  * The stub bodies do not solve the problems, so cases may fail; the assertion
- * is that every language compiles and reports one result per case. Racket runs
- * in the guest and is the slowest case, so it runs last.
+ * is that every language compiles and reports one result per case.
  */
 
 const PROBLEMS = (
@@ -41,8 +40,7 @@ function selected(language: LanguageId): boolean {
   return ONLY.length === 0 || ONLY.includes(language);
 }
 
-const FAST = LANGUAGES.filter((language) => language.runtime === 'fast' && selected(language.id));
-const VM = LANGUAGES.filter((language) => language.runtime === 'vm' && selected(language.id));
+const FAST = LANGUAGES.filter((language) => selected(language.id));
 
 /**
  * Problems a language's driver does not model. C follows LeetCode's convention,
@@ -82,13 +80,6 @@ async function compileAll(page: import('@playwright/test').Page, language: Langu
 for (const language of FAST) {
   test(`${language.id}: every fixture template compiles`, async ({ workerPage }) => {
     test.setTimeout(30 * 60_000);
-    await compileAll(workerPage, language.id);
-  });
-}
-
-for (const language of VM) {
-  test(`${language.id}: every fixture template compiles in the guest`, async ({ workerPage }) => {
-    test.setTimeout(45 * 60_000);
     await compileAll(workerPage, language.id);
   });
 }

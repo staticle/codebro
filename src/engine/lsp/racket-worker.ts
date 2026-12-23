@@ -1,7 +1,7 @@
 /**
  * The Racket language server, running in a Web Worker: codebro's own analysis
  * loop (`racket-lsp.rkt`) on the Racket CS wasm runtime the runner and the
- * debugger already ship, with no unkernel guest.
+ * debugger already ship.
  *
  * The runtime hosts a long-lived Racket process. This worker speaks the
  * editor's JSON-RPC framing on one side and a line protocol to that process on

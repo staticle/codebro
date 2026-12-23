@@ -1,8 +1,8 @@
 # Netlify configuration for the full-feature deployment.
 #
 # Unlike GitHub Pages, Netlify can send custom headers, which is what makes the
-# unkernel VM engine work: SharedArrayBuffer is only exposed to documents with
-# the COOP/COEP pair below.
+# wasm debug workers work: their SharedArrayBuffer mailboxes are only exposed
+# to cross-origin isolated documents (the COOP/COEP pair below).
 
 [build]
   command = "npm run build"
@@ -44,18 +44,3 @@
   for = "/media/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
-
-# The kernel and disk images are multi-GB and change only on a rebuild. Keep
-# them in the browser cache for a year: replacing an image means giving it a
-# new filename (or a ?v= query), since the old URL stays cached.
-[[headers]]
-  for = "/vm/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# distros.json is the mutable pointer to the image names, so it revalidates
-# instead of being cached for a year.
-[[headers]]
-  for = "/vm/distros.json"
-  [headers.values]
-    Cache-Control = "public, max-age=60, must-revalidate"

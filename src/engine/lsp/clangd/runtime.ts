@@ -10,7 +10,7 @@
  *
  * The sysroot and resource headers come from the clang-wasm toolchain the
  * C/C++ fast runner already uses (`public/wasm/clang/assets`), so clangd sees
- * exactly the headers the compiler and the in-guest server see.
+ * exactly the headers the compiler sees.
  */
 import { wasmAsset } from '../../fast/assets';
 import { extractTarToMemfs, inflate, type Memfs } from './memfs';
@@ -28,7 +28,7 @@ interface ClangdModule {
 
 type ClangdModuleFactory = (options: Record<string, unknown>) => Promise<ClangdModule>;
 
-/** The in-guest server's arguments, plus `--sync` for this single-thread build. */
+/** clangd's arguments, plus `--sync` for this single-thread build. */
 const CLANGD_ARGS = ['--sync', '--background-index=false', '--pch-storage=memory', '--log=error'];
 
 /**

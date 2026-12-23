@@ -231,7 +231,7 @@ const vmRequests: string[] = [];
 test.beforeAll(async ({ workerContext, workerPage }) => {
   workerContext.on('request', (request) => {
     // The guest's image, mirror and kernel live under /vm/; source modules
-    // like /src/engine/vm/util.ts are the page's own code, not guest assets.
+    // are the page's own code, not guest assets.
     if (new URL(request.url()).pathname.startsWith('/vm/')) vmRequests.push(request.url());
   });
   await openHarness(workerPage);
