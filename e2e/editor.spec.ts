@@ -130,8 +130,8 @@ function cursorReadout(page: Page) {
 }
 
 /** The computed background of the line containing `text`. */
-function lineBackground(page: Page, text: string): Promise<string> {
-  return lineWith(page, text).evaluate((line) => getComputedStyle(line).backgroundColor);
+function lineMark(page: Page, text: string): Promise<string> {
+  return lineWith(page, text).evaluate((line) => getComputedStyle(line).boxShadow);
 }
 
 test('backspace cannot join a locked line onto the editable text above it', async ({
@@ -242,8 +242,8 @@ test('locked lines keep their own background instead of the active-line one', as
     const driver = lineWith(page, 'object __CodebroHarness:');
     await driver.click();
     await expect(page.locator('.cm-activeLine')).toHaveCount(0);
-    const driverTint = await driver.evaluate(
-      (line) => getComputedStyle(line).backgroundColor,
+    const driverMark = await driver.evaluate(
+      (line) => getComputedStyle(line).boxShadow,
     );
 
     // The editable body still shows where the cursor is.
@@ -251,14 +251,14 @@ test('locked lines keep their own background instead of the active-line one', as
     await lineWith(page, '// your code here').click();
     await expect(page.locator('.cm-activeLine')).toHaveCount(1);
 
-    // The locked sections are tinted, but no longer bordered.
+    // The locked sections carry the inset bar, without a background tint.
     expect(await page.locator('.cm-locked').count()).toBeGreaterThan(0);
     await expect(page.locator('.cm-locked-first')).toHaveCount(0);
 
-    // One tint everywhere: the signature and the driver are the same shade.
-    const signatureTint = await lineBackground(page, 'object Solution {');
-    expect(signatureTint).not.toBe('rgba(0, 0, 0, 0)');
-    expect(driverTint).toBe(signatureTint);
+    // One bar everywhere: the signature and the driver are the same shade.
+    const signatureMark = await lineMark(page, 'object Solution {');
+    expect(signatureMark).not.toBe('none');
+    expect(driverMark).toBe(signatureMark);
   } finally {
     await page.close();
   }

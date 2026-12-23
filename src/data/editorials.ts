@@ -18,3 +18,8 @@ export async function loadEditorial(slug: string): Promise<string | undefined> {
   const loader = EDITORIALS[editorialPath(slug)];
   return loader ? loader() : undefined;
 }
+
+/** Whether a locally authored editorial exists for the slug, without loading it. */
+export function hasEditorial(slug: string): boolean {
+  return Boolean(EDITORIALS[editorialPath(slug)]);
+}

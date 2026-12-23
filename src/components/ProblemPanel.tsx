@@ -27,6 +27,8 @@ import { inlineCodeSx, Markdown, renderRich } from './markdown';
 import NotesPane from './NotesPane';
 import SolutionViewer from './SolutionViewer';
 import EditorialNotes from './EditorialNotes';
+import { hasEditorial } from '../data/editorials';
+import { proLessonForProblem } from '../data/learn';
 import { useReviewSession } from './use-review-session';
 
 /** The extra option a tab-driven navigation needs when it corrects the URL. */
@@ -69,6 +71,14 @@ const TAB_ITEMS = [
 ] as const;
 
 type TabItem = (typeof TAB_ITEMS)[number];
+
+/** The tabs a problem shows: Editorial only when a local editorial or a Pro lesson covers it. */
+function tabsFor(problem: Problem): readonly TabItem[] {
+  return TAB_ITEMS.filter(
+    ({ id }) =>
+      id !== 'editorial' || hasEditorial(problem.slug) || Boolean(proLessonForProblem(problem.slug)),
+  );
+}
 export type TabId = TabItem['id'];
 type EmptyTabId = Exclude<TabId, 'description' | 'review'>;
 
@@ -728,7 +738,7 @@ function TabContent({
 
 function ProblemPanel(props: ProblemPanelProps) {
   const { tab: requestedTab, onTabChange } = props;
-  const tabs = TAB_ITEMS;
+  const tabs = useMemo(() => tabsFor(props.problem), [props.problem]);
   // A hand-edited tab in the URL falls back to Description, and the URL is
   // corrected in place.
   const tab = tabs.find((item) => item.id === requestedTab)?.id ?? 'description';

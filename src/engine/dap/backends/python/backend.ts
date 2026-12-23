@@ -138,12 +138,32 @@ class PythonDebugBackend implements DebugBackend {
     if (!this.runtime) throw new Error('The Python runtime is not loaded');
     const result = this.callJson<RunInfo>('__codebro_run');
     this.frames = [];
+    this.flushPartialLines();
     if (!result.ok) {
       this.host?.output(result.error ?? 'The Python program failed', 'stderr');
       return;
     }
     if (result.exit && typeof result.code === 'number' && result.code !== 0) {
       this.host?.output(`Process exited with code ${result.code}`, 'stderr');
+    }
+  }
+
+  /**
+   * Emits the trailing output that never got a newline.
+   *
+   * Pyodide's batched stdout is line-oriented: it delivers text only when a
+   * newline arrives, and the program's exit does not flush what is left. A
+   * newline written after the run hands the pending line to the batched
+   * callback, which the shell forwards as the final output event.
+   */
+  private flushPartialLines(): void {
+    if (!this.runtime) return;
+    try {
+      this.runtime.runPython(
+        'import sys\nsys.stdout.write("\\n"); sys.stdout.flush()\nsys.stderr.write("\\n"); sys.stderr.flush()',
+      );
+    } catch {
+      // The runtime is already unusable; the run result carries its error.
     }
   }
 

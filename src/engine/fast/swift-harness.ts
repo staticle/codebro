@@ -43,16 +43,16 @@ function nodeSource(code: string): string {
  * `__CODEBRO_CASE__` marker before each case and a `__CODEBRO_RESULT__<json>`
  * line after it, and serializes the return value to JSON.
  *
- * Foundation is imported ahead of the user's code, as LeetCode's Swift
- * environment does, so a solution can use it without carrying its own import.
- * A duplicate `import Foundation` in user code stays legal.
+ * The shipped sysroot has no Foundation module, so the harness does not
+ * import it: a solution that needs it carries its own import and gets the
+ * toolchain's clear "no such module" error.
  */
 export function buildSwiftHarness({ code, functionName, cases }: SwiftHarnessInput): string {
   const entry = entryName('swift', functionName);
   const target = usesSolutionType(code) ? 'Solution().' : '';
   const params = signatureParams(code, entry);
   const lines = cases.map((testCase) => caseLines(testCase, callExpression(target, entry, params, testCase.args)));
-  return ['import Foundation', code, nodeSource(code), SWIFT_HELPERS, ...lines].join('\n');
+  return [code, nodeSource(code), SWIFT_HELPERS, ...lines].join('\n');
 }
 
 /** One parameter of the user's declaration: its call label and declared type. */

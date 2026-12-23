@@ -117,17 +117,17 @@ test('the Editorial tab only appears when a Pro lesson covers the problem', asyn
     readFileSync(new URL('./fixtures/two-sum.json', import.meta.url), 'utf8'),
   ) as Record<string, unknown>;
   // The fixture's slug has an imported Pro lesson; the same problem under a
-  // slug without one is the "no editorial" case.
+  // slug with no editorial file and no lesson is the "no editorial" case.
   await seedProblems(page, [
     fixture,
-    { ...fixture, id: 90002, slug: 'reverse-integer', title: 'Reverse Integer' },
+    { ...fixture, id: 90002, slug: 'no-editorial-fixture', title: 'No Editorial Fixture' },
   ]);
 
   await page.goto('/problems/two-sum');
   await expect(page.getByRole('tab', { name: 'Editorial' })).toBeVisible();
 
   // Without a lesson the tab is gone instead of opening an empty editorial.
-  await page.goto('/problems/reverse-integer');
+  await page.goto('/problems/no-editorial-fixture');
   await expect(page.getByRole('tab', { name: 'Description' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Solutions' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Editorial' })).toHaveCount(0);

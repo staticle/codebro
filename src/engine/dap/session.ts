@@ -558,6 +558,10 @@ export abstract class DapSessionClient extends DebugSessionEmitter implements Ex
     // Register the waiter before `initialize`: a fast adapter may emit
     // `initialized` as soon as it answers.
     const initialized = this.waitForEvent('initialized');
+    // The waiter rejects on disconnect or timeout. When the request below
+    // fails first the handshake is abandoned, so keep that rejection from
+    // surfacing as an unhandled error; awaiting it later still throws.
+    initialized.catch(() => undefined);
     const capabilities = await this.request<DapCapabilities>('initialize', {
       clientID: 'codebro',
       clientName: 'codebro debug dock',

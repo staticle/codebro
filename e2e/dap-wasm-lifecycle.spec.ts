@@ -1,0 +1,115 @@
+import { test, expect, openHarness } from './fixtures';
+import { debugCase } from './languages';
+
+/**
+ * DAP client lifecycle regressions that the per-language suite does not hit,
+ * ported from the retired guest suite:
+ *
+ * - a session that is stopped while it is still starting must wind down and
+ *   terminate its adapter worker instead of orphaning it;
+ * - output that never got a trailing newline must still reach the console.
+ */
+
+interface State {
+  status: string;
+  console: string[];
+  error?: string;
+}
+
+test('disconnecting while connecting terminates the adapter worker', async ({ workerPage: page }) => {
+  test.setTimeout(10 * 60_000);
+  await openHarness(page);
+  const entry = debugCase('go');
+
+  const report = await page.evaluate(async (options): Promise<{ status: string; workers: number; terminated: number }> => {
+    interface Client {
+      subscribe(listener: (state: State) => void): () => void;
+      connect(): Promise<void>;
+      disconnect(): Promise<void>;
+    }
+    const modulePath = '/src/engine/dap/index.ts';
+    const module = (await import(modulePath)) as {
+      createDebugClient(config: Record<string, unknown>): Promise<Client>;
+    };
+
+    // Track every Worker the client spawns and whether it is terminated.
+    const created: { terminated: boolean }[] = [];
+    const Original = window.Worker;
+    class TrackingWorker extends Original {
+      private readonly record = { terminated: false };
+      constructor(url: string | URL, init?: WorkerOptions) {
+        super(url, init);
+        created.push(this.record);
+      }
+      override terminate(): void {
+        this.record.terminated = true;
+        super.terminate();
+      }
+    }
+    (window as unknown as { Worker: typeof Worker }).Worker = TrackingWorker;
+    try {
+      const client = await module.createDebugClient({
+        baseUrl: '',
+        language: options.language,
+        getSource: () => options.code,
+        file: options.file,
+      });
+      let latest: State = { status: 'idle', console: [] };
+      client.subscribe((state) => {
+        latest = state;
+      });
+      const connecting = client.connect();
+      // Let the adapter spawn and the handshake start, then stop the session.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await client.disconnect();
+      await connecting;
+      return { status: latest.status, workers: created.length, terminated: created.filter((w) => w.terminated).length };
+    } finally {
+      (window as unknown as { Worker: typeof Worker }).Worker = Original;
+    }
+  }, { language: 'go', code: entry.code, file: entry.file });
+
+  expect(report.status).toBe('terminated');
+  expect(report.workers).toBeGreaterThan(0);
+  expect(report.terminated).toBe(report.workers);
+});
+
+test('keeps output that never got a trailing newline', async ({ workerPage: page }) => {
+  test.setTimeout(5 * 60_000);
+  await openHarness(page);
+
+  const consoleLines = await page.evaluate(async (): Promise<string[]> => {
+    interface Client {
+      subscribe(listener: (state: State) => void): () => void;
+      connect(): Promise<void>;
+      disconnect(): Promise<void>;
+    }
+    const modulePath = '/src/engine/dap/index.ts';
+    const module = (await import(modulePath)) as {
+      createDebugClient(config: Record<string, unknown>): Promise<Client>;
+    };
+    const client = await module.createDebugClient({
+      baseUrl: '',
+      language: 'python',
+      getSource: () => 'print("tail-no-newline", end="")\n',
+      file: '/work/e2e-tail.py',
+    });
+    let latest: State = { status: 'idle', console: [] };
+    const terminated = new Promise<void>((resolve, reject) => {
+      client.subscribe((state) => {
+        latest = state;
+        if (state.status === 'terminated') resolve();
+        if (state.status === 'error') reject(new Error(state.error ?? 'debugger failed'));
+      });
+    });
+    try {
+      await client.connect();
+      await terminated;
+      return latest.console;
+    } finally {
+      await client.disconnect().catch(() => undefined);
+    }
+  });
+
+  expect(consoleLines.join('\n')).toContain('tail-no-newline');
+});
