@@ -77,6 +77,64 @@ test('disconnecting while connecting terminates the adapter worker', async ({ wo
   expect(report.terminated).toBe(report.workers);
 });
 
+/**
+ * Regression: the adapter worker is reused after a terminated session, but
+ * the shell only announced `terminated` once per worker, so a second run in
+ * the same dock session stayed `running` forever after its program finished.
+ */
+test('a second run in the same session terminates again', async ({ workerPage: page }) => {
+  test.setTimeout(10 * 60_000);
+  await openHarness(page);
+
+  const statuses = await page.evaluate(async (): Promise<string[]> => {
+    interface Client {
+      subscribe(listener: (state: State) => void): () => void;
+      connect(): Promise<void>;
+      disconnect(): Promise<void>;
+    }
+    const modulePath = '/src/engine/dap/index.ts';
+    const module = (await import(modulePath)) as {
+      createDebugClient(config: Record<string, unknown>): Promise<Client>;
+    };
+    const client = await module.createDebugClient({
+      baseUrl: '',
+      language: 'python',
+      getSource: () => 'value = 1\nprint(value)\n',
+      file: '/work/e2e-twice.py',
+    });
+    const seen: string[] = [];
+    client.subscribe((state) => {
+      if (seen[seen.length - 1] !== state.status) seen.push(state.status);
+    });
+    const terminated = (): Promise<void> =>
+      new Promise((resolve, reject) => {
+        const unsubscribe = client.subscribe((state) => {
+          if (state.status === 'terminated') {
+            unsubscribe();
+            resolve();
+          } else if (state.status === 'error') {
+            unsubscribe();
+            reject(new Error(state.error ?? 'debugger failed'));
+          }
+        });
+      });
+    try {
+      const firstRun = terminated();
+      await client.connect();
+      await firstRun;
+      // Same client and worker: this run must announce its own termination.
+      const secondRun = terminated();
+      await client.connect();
+      await secondRun;
+    } finally {
+      await client.disconnect().catch(() => undefined);
+    }
+    return seen;
+  });
+
+  expect(statuses.filter((status) => status === 'terminated')).toHaveLength(2);
+});
+
 test('keeps output that never got a trailing newline', async ({ workerPage: page }) => {
   test.setTimeout(5 * 60_000);
   await openHarness(page);

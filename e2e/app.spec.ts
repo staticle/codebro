@@ -252,3 +252,55 @@ test('pauses on a Go gutter breakpoint', async ({ workerContext }) => {
 
   await page.close();
 });
+
+/**
+ * A breakpoint the adapter rejects - a method declaration has no executable
+ * statement - must not keep looking armed. The gutter dot and the dock row go
+ * hollow and carry the adapter's reason, and the program still runs to the end
+ * (`terminated`) instead of stalling in `running`.
+ */
+test('marks a rejected breakpoint instead of leaving it armed', async ({ workerContext }) => {
+  test.setTimeout(20 * 60_000);
+  const page = await workerContext.newPage();
+  page.on('pageerror', (error) => console.log(`[app pageerror] ${error.message}`));
+
+  const javaCode = [
+    'class Solution {',
+    '    public int[] twoSum(int[] nums, int target) {',
+    '        int first = nums[0] + target;',
+    '        int second = first + 1;',
+    '        return new int[]{first, second};',
+    '    }',
+    '}',
+    '',
+  ].join('\n');
+  await seed(page, 'java', javaCode);
+  await page.goto('/problems/two-sum');
+  await page.getByRole('button', { name: 'Open debugger' }).click();
+
+  // The solution sits below the long Java driver: scroll to the end first.
+  await page.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await waitForDriver(page, 'static <K, V> Map<K, V> __cbMap(');
+  await clickGutter(page, 'public int[] twoSum(int[] nums, int target) {');
+  const line = await dockLine(page);
+
+  await page.getByRole('button', { name: 'Connect' }).click();
+
+  const gutterDot = page.locator('.cm-breakpoint-dot-rejected');
+  await expect(gutterDot).toHaveCount(1, { timeout: 10 * 60_000 });
+  await expect(gutterDot).toHaveAttribute('title', /No executable Java statement/);
+  const rowDot = page
+    .getByText(`Line ${line}`, { exact: true })
+    .locator('..')
+    .locator('div')
+    .first();
+  await expect(rowDot).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await rowDot.hover();
+  await expect(page.getByRole('tooltip')).toContainText('No executable Java statement');
+
+  // The rejected breakpoint does not keep the program from finishing.
+  await expect(page.getByText('terminated', { exact: true })).toBeVisible({ timeout: 10 * 60_000 });
+
+  await page.close();
+});

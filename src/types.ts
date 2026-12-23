@@ -178,12 +178,22 @@ export interface DebugStackFrame {
 
 export type DebugStatus = 'idle' | 'connecting' | 'running' | 'paused' | 'terminated' | 'error';
 
+/** What the adapter answered for one requested breakpoint. */
+export interface DebugBreakpointState {
+  line: number;
+  verified: boolean;
+  /** Why the adapter rejected it, e.g. the line has no executable code. */
+  message?: string;
+}
+
 export interface DebugSessionState {
   status: DebugStatus;
   threadId?: number;
   frames: DebugStackFrame[];
   variables: DebugVariable[];
   console: string[];
+  /** The adapter's verdicts for the last requested breakpoints. */
+  breakpoints: DebugBreakpointState[];
   error?: string;
 }
 

@@ -6,7 +6,11 @@
  * breakpoints, stopped-state inspection and console buffering - lives here so
  * the two clients cannot drift apart.
  */
-import type { Breakpoint, DebugStackFrame, DebugVariable } from '../../types';
+import type {
+  Breakpoint,
+  DebugStackFrame,
+  DebugVariable,
+} from '../../types';
 import type { DapClientOptions, ExpandableDebugClient } from './client';
 import { DebugSessionEmitter } from './emitter';
 import {
@@ -147,6 +151,7 @@ export abstract class DapSessionClient extends DebugSessionEmitter implements Ex
       threadId: undefined,
       frames: [],
       variables: [],
+      breakpoints: [],
       error: undefined,
     });
   }
@@ -540,7 +545,22 @@ export abstract class DapSessionClient extends DebugSessionEmitter implements Ex
       })),
       lines: breakpoints.map((breakpoint) => breakpoint.line),
     });
-    for (const breakpoint of body?.breakpoints ?? []) {
+    const answered = body?.breakpoints;
+    if (answered) {
+      // The dock and the editor gutter show which requested breakpoints the
+      // adapter actually accepted, so a silent rejection does not look active.
+      this.patch({
+        breakpoints: breakpoints.map((breakpoint, index) => {
+          const result = answered[index];
+          return {
+            line: result?.line ?? breakpoint.line,
+            verified: result?.verified ?? false,
+            ...(result?.message ? { message: result.message } : {}),
+          };
+        }),
+      });
+    }
+    for (const breakpoint of answered ?? []) {
       if (!breakpoint.verified && breakpoint.message) {
         this.appendConsole([
           `${this.logPrefix} breakpoint ${breakpoint.line ?? '?'} rejected: ${breakpoint.message}`,

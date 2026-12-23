@@ -37,12 +37,15 @@ interface AppState {
   debugOpen: boolean;
   activeCaseId: string;
   breakpoints: Record<string, number[]>;
+  /** Why a breakpoint was rejected, per language and line; session-only. */
+  breakpointErrors: Record<string, Record<number, string>>;
   pausedLine: number | null;
   /** CodeLingo's hearts, XP, streak and completed lessons. */
   codelingo: CodeLingoProgress;
 
   setLanguage(language: LanguageId): void;
   toggleBreakpoint(language: LanguageId, line: number): void;
+  setBreakpointErrors(language: LanguageId, errors: Record<number, string>): void;
   setPausedLine(line: number | null): void;
   setCode(code: string): void;
   /** Replaces the active problem's buffer for one language and switches to it. */
@@ -273,6 +276,7 @@ export const useAppStore = create<AppState>()(
       debugOpen: false,
       activeCaseId: 'case-1',
       breakpoints: {},
+      breakpointErrors: {},
       pausedLine: null,
       codelingo: defaultCodeLingoProgress(),
 
@@ -286,6 +290,10 @@ export const useAppStore = create<AppState>()(
             : [...current, line].sort((left, right) => left - right);
           return { breakpoints: { ...state.breakpoints, [language]: next } };
         }),
+      setBreakpointErrors: (language, errors) =>
+        set((state) => ({
+          breakpointErrors: { ...state.breakpointErrors, [language]: errors },
+        })),
       setCode: (code) =>
         set((state) => {
           const problemId = resolvedProblemId(state);

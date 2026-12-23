@@ -48,6 +48,7 @@ import { useDriverPreview } from './use-driver-preview';
 import { colors } from '../theme';
 import type {
   Breakpoint,
+  DebugBreakpointState,
   DebugClient,
   DebugSessionState,
   DebugStackFrame,
@@ -72,6 +73,7 @@ const EMPTY_STATE: DebugSessionState = {
   frames: [],
   variables: [],
   console: [],
+  breakpoints: [],
 };
 
 const configuredBridge = import.meta.env.VITE_DEBUG_BRIDGE_URL as string | undefined;
@@ -497,6 +499,32 @@ function useActiveFrame(
   return { activeFrameId, variables, loading, select };
 }
 
+/**
+ * Mirrors the session's editor markers into the store: the paused line and the
+ * rejected breakpoints. The gutter lives outside the dock, so the store is how
+ * it hears about them.
+ */
+function useDebugMarkers(language: LanguageId, state: DebugSessionState): void {
+  const setPausedLine = useAppStore((store) => store.setPausedLine);
+  const setBreakpointErrors = useAppStore((store) => store.setBreakpointErrors);
+
+  useEffect(() => {
+    const frame = state.status === 'paused' ? state.frames[0] : undefined;
+    setPausedLine(frame?.line ?? null);
+  }, [state.status, state.frames, setPausedLine]);
+  useEffect(() => () => setPausedLine(null), [setPausedLine]);
+
+  // The adapter's latest verdicts replace the previous ones; a removed
+  // breakpoint is gone from the next response, so its entry disappears too.
+  useEffect(() => {
+    const errors: Record<number, string> = {};
+    for (const breakpoint of state.breakpoints) {
+      if (!breakpoint.verified && breakpoint.message) errors[breakpoint.line] = breakpoint.message;
+    }
+    setBreakpointErrors(language, errors);
+  }, [state.breakpoints, language, setBreakpointErrors]);
+}
+
 function useDebugShortcuts(open: boolean, status: DebugStatus, run: RunAction): void {
   useEffect(() => {
     if (!open) return;
@@ -812,20 +840,30 @@ function StackPanel(props: {
   );
 }
 
-function BreakpointRow({ line, onRemove }: { line: number; onRemove(): void }) {
+function BreakpointRow(props: {
+  line: number;
+  verified: boolean;
+  message?: string;
+  onRemove(): void;
+}) {
+  const dot = (
+    <Box
+      sx={{
+        width: 8,
+        height: 8,
+        borderRadius: '50%',
+        // A rejected breakpoint is hollow, never the solid dot of an armed one.
+        backgroundColor: props.verified ? colors.hard : 'transparent',
+        boxShadow: props.verified ? 'none' : `inset 0 0 0 1px ${colors.hard}`,
+        flex: '0 0 auto',
+      }}
+    />
+  );
   return (
     <Box sx={panelRowSx}>
-      <Box
-        sx={{
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          backgroundColor: colors.hard,
-          flex: '0 0 auto',
-        }}
-      />
-      <Typography sx={{ fontSize: 12, flex: 1 }}>Line {line}</Typography>
-      <IconButton size="small" onClick={onRemove} sx={{ p: 0.25 }}>
+      {props.message ? <Tooltip title={props.message}>{dot}</Tooltip> : dot}
+      <Typography sx={{ fontSize: 12, flex: 1 }}>Line {props.line}</Typography>
+      <IconButton size="small" onClick={props.onRemove} sx={{ p: 0.25 }}>
         <Delete sx={{ fontSize: 13 }} />
       </IconButton>
     </Box>
@@ -834,8 +872,10 @@ function BreakpointRow({ line, onRemove }: { line: number; onRemove(): void }) {
 
 function BreakpointsPanel(props: {
   list: BreakpointList;
+  results: DebugBreakpointState[];
 }) {
   const { list } = props;
+  const resultByLine = new Map(props.results.map((result) => [result.line, result]));
   return (
     <Section title="Breakpoints">
       <InlineInput
@@ -846,13 +886,18 @@ function BreakpointsPanel(props: {
         inputMode="numeric"
       />
       {list.breakpoints.length === 0 && <EmptyHint text="No breakpoints" />}
-      {list.breakpoints.map((breakpoint) => (
-        <BreakpointRow
-          key={breakpoint.line}
-          line={breakpoint.line}
-          onRemove={() => list.remove(breakpoint.line)}
-        />
-      ))}
+      {list.breakpoints.map((breakpoint) => {
+        const result = resultByLine.get(breakpoint.line);
+        return (
+          <BreakpointRow
+            key={breakpoint.line}
+            line={breakpoint.line}
+            verified={result?.verified ?? true}
+            message={result?.verified === false ? result.message : undefined}
+            onRemove={() => list.remove(breakpoint.line)}
+          />
+        );
+      })}
     </Section>
   );
 }
@@ -1084,6 +1129,8 @@ function TransportButtons(props: {
 
 function DebugToolbar(props: {
   status: DebugStatus;
+  /** The debug client exists; before that a command would be dropped. */
+  ready: boolean;
   onConnect(): void;
   onContinue(): void;
   onStepOver(): void;
@@ -1115,6 +1162,7 @@ function DebugToolbar(props: {
           color="success"
           startIcon={<PowerSettingsNew sx={{ fontSize: 14 }} />}
           onClick={props.onConnect}
+          disabled={!props.ready}
           sx={{ ml: 0.5, height: 24, fontSize: 11.5 }}
         >
           Connect
@@ -1175,7 +1223,7 @@ function DebugBody(props: {
         file={props.file}
         onSelect={props.selection.select}
       />
-      <BreakpointsPanel list={props.breakpoints} />
+      <BreakpointsPanel list={props.breakpoints} results={props.state.breakpoints} />
       <WatchPanel list={props.watches} />
       <ConsolePanel state={props.consoleState} lines={lines} />
     </Box>
@@ -1199,12 +1247,7 @@ function DebugDock({ open, problem, language, code, onClose }: DebugDockProps) {
   useDebugShortcuts(open, session.state.status, session.run);
   useEffect(() => setErrorDismissed(false), [session.error]);
 
-  const setPausedLine = useAppStore((state) => state.setPausedLine);
-  useEffect(() => {
-    const frame = session.state.status === 'paused' ? session.state.frames[0] : undefined;
-    setPausedLine(frame?.line ?? null);
-  }, [session.state.status, session.state.frames, setPausedLine]);
-  useEffect(() => () => setPausedLine(null), [setPausedLine]);
+  useDebugMarkers(language, session.state);
 
   if (!open) return null;
 
@@ -1220,6 +1263,7 @@ function DebugDock({ open, problem, language, code, onClose }: DebugDockProps) {
     <Box sx={dockSx}>
       <DebugToolbar
         status={session.state.status}
+        ready={session.client !== null}
         onConnect={() => void session.run((client) => client.connect())}
         onContinue={() => void session.run((client) => client.continue())}
         onStepOver={() => void session.run((client) => client.stepOver())}

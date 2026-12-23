@@ -17,8 +17,14 @@ import {
   type DecorationSet,
 } from '@codemirror/view';
 
+/** One stored breakpoint: its line, and why the adapter rejected it if it did. */
+export interface BreakpointMarkerState {
+  line: number;
+  message?: string;
+}
+
 /** Replaces every breakpoint marker in the gutter. */
-const setBreakpoints = StateEffect.define<readonly number[]>();
+const setBreakpoints = StateEffect.define<readonly BreakpointMarkerState[]>();
 
 /** Moves the execution-line marker (`null` hides it). */
 const setExecutionLine = StateEffect.define<number | null>();
@@ -26,28 +32,39 @@ const setExecutionLine = StateEffect.define<number | null>();
 class BreakpointMarker extends GutterMarker {
   readonly elementClass = 'cm-breakpoint-marker';
 
+  constructor(private readonly message?: string) {
+    super();
+  }
+
   toDOM(): Node {
     const dot = document.createElement('span');
-    dot.className = 'cm-breakpoint-dot';
+    dot.className = this.message
+      ? 'cm-breakpoint-dot cm-breakpoint-dot-rejected'
+      : 'cm-breakpoint-dot';
+    if (this.message) dot.title = this.message;
     dot.setAttribute('aria-hidden', 'true');
     return dot;
   }
 
   eq(other: GutterMarker): boolean {
-    return other instanceof BreakpointMarker;
+    return other instanceof BreakpointMarker && other.message === this.message;
   }
 }
 
-const breakpointMarker = new BreakpointMarker();
-
-function markersForLines(state: EditorState, lines: readonly number[]): RangeSet<GutterMarker> {
-  const sorted = [...new Set(lines)]
-    .filter((line) => Number.isInteger(line) && line >= 1 && line <= state.doc.lines)
-    .sort((left, right) => left - right);
+function markersForLines(
+  state: EditorState,
+  entries: readonly BreakpointMarkerState[],
+): RangeSet<GutterMarker> {
+  // One marker per line; a rejection reason wins over a bare dot.
+  const messages = new Map<number, string | undefined>();
+  for (const entry of entries) {
+    if (!Number.isInteger(entry.line) || entry.line < 1 || entry.line > state.doc.lines) continue;
+    if (entry.message || !messages.has(entry.line)) messages.set(entry.line, entry.message);
+  }
   const builder = new RangeSetBuilder<GutterMarker>();
-  for (const line of sorted) {
+  for (const line of [...messages.keys()].sort((left, right) => left - right)) {
     const position = state.doc.line(line).from;
-    builder.add(position, position, breakpointMarker);
+    builder.add(position, position, new BreakpointMarker(messages.get(line)));
   }
   return builder.finish();
 }
@@ -121,7 +138,7 @@ export function breakpointGutter(onToggle: (line: number) => void): Extension {
       gutter({
         class: 'cm-breakpoint-gutter',
         markers: (view) => view.state.field(breakpointField),
-        initialSpacer: () => breakpointMarker,
+        initialSpacer: () => new BreakpointMarker(),
         domEventHandlers: {
           mousedown(view: EditorView, line: BlockInfo, event: Event): boolean {
             if (event instanceof MouseEvent && event.button !== 0) return false;
@@ -152,13 +169,21 @@ export function breakpointGutter(onToggle: (line: number) => void): Extension {
         backgroundColor: '#ff5c78',
         boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.3)',
       },
+      // The adapter rejected the breakpoint: hollow, with the reason in the tooltip.
+      '.cm-breakpoint-dot-rejected': {
+        backgroundColor: 'transparent',
+        boxShadow: 'inset 0 0 0 1px #ff5c78',
+      },
     }),
   ];
 }
 
 /** Dispatches a `setBreakpoints` effect into an editor view. */
-export function setBreakpointLines(view: EditorView, lines: readonly number[]): void {
-  view.dispatch({ effects: setBreakpoints.of(lines) });
+export function setBreakpointLines(
+  view: EditorView,
+  entries: readonly BreakpointMarkerState[],
+): void {
+  view.dispatch({ effects: setBreakpoints.of(entries) });
 }
 
 const executionLineDecoration = Decoration.line({ class: 'cm-execution-line' });

@@ -164,7 +164,11 @@ for (const language of ['c', 'cpp'] as const) {
         /** Subscribes and exposes an ordered wait for the next matching state. */
         const track = (client: Session) => {
           const history: State[] = [];
-          client.subscribe((state) => history.push(state));
+          // Snapshots can be published without a status change (breakpoint
+          // verdicts, for one): keep only transitions so each entry is an event.
+          client.subscribe((state) => {
+            if (history[history.length - 1]?.status !== state.status) history.push(state);
+          });
           let cursor = 0;
           return async (status: string, timeoutMs = 300_000): Promise<State> => {
             const deadline = performance.now() + timeoutMs;

@@ -212,6 +212,9 @@ export class AdapterShell implements BackendHost {
   }
 
   private async runProgram(): Promise<void> {
+    // The worker is reused after a terminated session, so each run emits its
+    // own `terminated`; the flag only deduplicates within one run.
+    this.terminatedSent = false;
     try {
       await this.backend?.start();
     } catch (error) {

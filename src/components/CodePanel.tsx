@@ -33,6 +33,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { shallow } from 'zustand/shallow';
 import {
   breakpointGutter,
   executionLine,
@@ -78,6 +79,7 @@ type LspStatus = 'idle' | 'connecting' | 'ready' | 'error';
 
 const MONO = '"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace';
 const EMPTY_LINES: readonly number[] = [];
+const EMPTY_BREAKPOINT_ERRORS: Record<number, string> = {};
 
 /** One editor document: the program and the spans that stay read-only. */
 interface EditorLayout {
@@ -147,10 +149,14 @@ function editorLineOf(state: EditorState, line: number): number | null {
 }
 
 /** Marks the stored breakpoints at their editor lines. */
-function showBreakpoints(view: EditorView, lines: readonly number[]): void {
+function showBreakpoints(
+  view: EditorView,
+  lines: readonly number[],
+  errors: Record<number, string>,
+): void {
   const mapped = lines.flatMap((line) => {
     const editorLine = editorLineOf(view.state, line);
-    return editorLine === null ? [] : [editorLine];
+    return editorLine === null ? [] : [{ line: editorLine, message: errors[line] }];
   });
   setBreakpointLines(view, mapped);
 }
@@ -161,6 +167,14 @@ function breakpointsFor(
   language: LanguageId,
 ): readonly number[] {
   return breakpoints[language] ?? EMPTY_LINES;
+}
+
+/** Rejection reasons for a language, sharing one empty object for stability. */
+function breakpointErrorsFor(
+  errors: Record<string, Record<number, string>>,
+  language: LanguageId,
+): Record<number, string> {
+  return errors[language] ?? EMPTY_BREAKPOINT_ERRORS;
 }
 
 /** Sends the buffer to the server when one is connected. */
@@ -182,6 +196,7 @@ function syncGeneratedText(
   next: EditorLayout,
   layout: LockLayout,
   breakpoints: readonly number[],
+  breakpointErrors: Record<number, string>,
 ): void {
   const current = view.state.doc.toString();
   const changes: { from: number; to: number; insert: string }[] = [];
@@ -210,7 +225,7 @@ function syncGeneratedText(
     view.dispatch({ effects: EditorView.scrollIntoView(anchor, { y: 'center' }) });
   }
   // The prefix may have gained or lost lines, so the dots move with it.
-  showBreakpoints(view, breakpoints);
+  showBreakpoints(view, breakpoints, breakpointErrors);
 }
 
 /**
@@ -222,6 +237,7 @@ function replaceDocument(
   next: EditorLayout,
   code: string,
   breakpoints: readonly number[],
+  breakpointErrors: Record<number, string>,
 ): void {
   const anchor = next.layout.userFrom + writableOffset(code);
   view.dispatch({
@@ -230,7 +246,7 @@ function replaceDocument(
     selection: { anchor },
     effects: EditorView.scrollIntoView(anchor, { y: 'center' }),
   });
-  showBreakpoints(view, breakpoints);
+  showBreakpoints(view, breakpoints, breakpointErrors);
 }
 
 const ROOT_SX = {
@@ -327,17 +343,30 @@ function useCodeEditor(
   ) => void,
   onCursorChange: (pos: { line: number; col: number }) => void,
   breakpoints: readonly number[],
+  breakpointErrors: Record<number, string>,
   onToggleBreakpoint: (line: number) => void,
   pausedLine: number | null,
   extraExtensions: Extension[],
 ): RefObject<EditorView | null> {
   const editorRef = useRef<EditorView | null>(null);
   const syncingRef = useRef(false);
-  const callbacksRef = useRef({ onChange, onCursorChange, onToggleBreakpoint, breakpoints });
+  const callbacksRef = useRef({
+    onChange,
+    onCursorChange,
+    onToggleBreakpoint,
+    breakpoints,
+    breakpointErrors,
+  });
   const codeRef = useRef(code);
   const sections = useDriverPreview(language, problem, code);
   const sectionsRef = useRef(sections);
-  callbacksRef.current = { onChange, onCursorChange, onToggleBreakpoint, breakpoints };
+  callbacksRef.current = {
+    onChange,
+    onCursorChange,
+    onToggleBreakpoint,
+    breakpoints,
+    breakpointErrors,
+  };
   codeRef.current = code;
   sectionsRef.current = sections;
 
@@ -381,7 +410,11 @@ function useCodeEditor(
         effects: EditorView.scrollIntoView(anchor, { y: 'center' }),
       });
     }
-    showBreakpoints(view, callbacksRef.current.breakpoints);
+    showBreakpoints(
+      view,
+      callbacksRef.current.breakpoints,
+      callbacksRef.current.breakpointErrors,
+    );
     const head = view.state.selection.main.head;
     const line = view.state.doc.lineAt(head);
     callbacksRef.current.onCursorChange({ line: line.number, col: head - line.from + 1 });
@@ -404,9 +437,21 @@ function useCodeEditor(
     syncingRef.current = true;
     try {
       if (layout && currentCode === code) {
-        syncGeneratedText(view, next, layout, callbacksRef.current.breakpoints);
+        syncGeneratedText(
+          view,
+          next,
+          layout,
+          callbacksRef.current.breakpoints,
+          callbacksRef.current.breakpointErrors,
+        );
       } else {
-        replaceDocument(view, next, code, callbacksRef.current.breakpoints);
+        replaceDocument(
+          view,
+          next,
+          code,
+          callbacksRef.current.breakpoints,
+          callbacksRef.current.breakpointErrors,
+        );
       }
     } finally {
       syncingRef.current = false;
@@ -415,8 +460,8 @@ function useCodeEditor(
 
   useEffect(() => {
     const view = editorRef.current;
-    if (view) showBreakpoints(view, breakpoints);
-  }, [breakpoints]);
+    if (view) showBreakpoints(view, breakpoints, breakpointErrors);
+  }, [breakpoints, breakpointErrors]);
 
   useEffect(() => {
     const view = editorRef.current;
@@ -890,7 +935,13 @@ function CodePanel(props: CodePanelProps) {
   const codeRef = useRef(props.code);
   codeRef.current = props.code;
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(rootRef);
-  const breakpoints = useAppStore((state) => breakpointsFor(state.breakpoints, props.language));
+  const { breakpoints, breakpointErrors } = useAppStore(
+    (state) => ({
+      breakpoints: breakpointsFor(state.breakpoints, props.language),
+      breakpointErrors: breakpointErrorsFor(state.breakpointErrors, props.language),
+    }),
+    shallow,
+  );
   const toggleBreakpoint = useAppStore((state) => state.toggleBreakpoint);
   const pausedLine = useAppStore((state) => state.pausedLine);
   const bookmarked = useAppStore((state) => state.bookmarks.includes(props.problem.id));
@@ -909,6 +960,7 @@ function CodePanel(props: CodePanelProps) {
     },
     props.onCursorChange,
     breakpoints,
+    breakpointErrors,
     (line) => toggleBreakpoint(props.language, line),
     pausedLine,
     [lspCompartment.of([])],

@@ -13,6 +13,7 @@ export abstract class DebugSessionEmitter {
     frames: [],
     variables: [],
     console: [],
+    breakpoints: [],
   };
 
   state(): DebugSessionState {
