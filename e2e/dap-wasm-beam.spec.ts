@@ -237,6 +237,19 @@ async function runSession(
         ...(problem ? { problem } : {}),
       });
       if (!breakpointsBeforeLaunch) await setLineBreakpoint();
+      // A line past the end of the document can never be hit: the adapter
+      // rejects it with a reason instead of reporting it armed.
+      const rejected = await send('setBreakpoints', {
+        source: { path: file },
+        breakpoints: [{ line: source.split('\n').length + 50 }],
+      });
+      const verdict = (
+        rejected.body as { breakpoints?: { verified: boolean; message?: string }[] } | undefined
+      )?.breakpoints?.[0];
+      if (verdict?.verified !== false || !/outside the program/.test(verdict?.message ?? '')) {
+        throw new Error(`out-of-range breakpoint was not rejected: ${JSON.stringify(verdict)}`);
+      }
+      await setLineBreakpoint();
       const firstStop = waitEvent('stopped');
       await send('configurationDone');
       const stopped = await firstStop;

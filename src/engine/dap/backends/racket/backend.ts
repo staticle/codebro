@@ -25,6 +25,7 @@ import type {
   LaunchArguments,
   ResumeCommand,
 } from '../../worker/backend';
+import { verifySourceLine } from '../source-lines';
 import { spawnRacket, type RacketMessage, type RacketRuntime } from './runtime';
 import MAIN_SOURCE from './racket-main.rkt?raw';
 import RUNTIME_SOURCE from './racket-runtime.rkt?raw';
@@ -62,6 +63,8 @@ class RacketDebugBackend implements DebugBackend {
   private host: BackendHost | null = null;
   private runtime: RacketRuntime | null = null;
   private file = '/work/solution.rkt';
+  /** Launched source text; empty until launch. */
+  private code = '';
   private step: StepState | null = null;
   private readonly breakpointsByFile = new Map<string, Breakpoint[]>();
 
@@ -76,6 +79,7 @@ class RacketDebugBackend implements DebugBackend {
     const launch = args as LaunchArguments & { source?: string; program?: string };
     this.file = launch.file || launch.source || launch.program || this.file;
     const code = args.code ?? '';
+    this.code = code;
     this.runtime = await spawnRacket({
       argv: ['-u', MAIN_PATH],
       files: {
@@ -200,8 +204,7 @@ class RacketDebugBackend implements DebugBackend {
       breakpoints.map((breakpoint) => ({ ...breakpoint, file })),
     );
     return breakpoints.map((breakpoint) => ({
-      verified: true,
-      line: breakpoint.line,
+      ...verifySourceLine(this.code, breakpoint.line),
       source: { path: file },
     }));
   }

@@ -157,6 +157,9 @@ test('debugs Ruby in a wasm worker without an unkernel guest', async ({ page }) 
       await client.setBreakpoints(file, [{ file, line: breakpointLine }]);
       await client.connect();
       const paused = await waitFor('paused');
+      // A line past the end of the document can never be hit: the adapter
+      // rejects it and the reason reaches the console.
+      await client.setBreakpoints(file, [{ file, line: source.split('\n').length + 50 }]);
       const evaluatedA = await client.evaluate('a');
       const evaluatedB = await client.evaluate('b * 2');
       await client.stepOver();
@@ -204,6 +207,7 @@ test('debugs Ruby in a wasm worker without an unkernel guest', async ({ page }) 
 
   expect(report.terminated.status).toBe('terminated');
   expect(report.console).toContain('20');
+  expect(report.console).toContain('outside the program');
 
   expect(report.guestBooted).toBe(false);
   expect(report.workerUrls).toHaveLength(1);

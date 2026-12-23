@@ -25,6 +25,7 @@ import type {
   DapVariable,
 } from '../../protocol';
 import type { BackendHost, DebugBackend, LaunchArguments, ResumeCommand } from '../../worker/backend';
+import { rejectOtherFile, verifySourceLine } from '../source-lines';
 import { formatExternalTerm } from './external-term';
 import { callBeam, loadBeamRuntime, setBeamOutputSink, type BeamRuntime } from './runtime';
 import {
@@ -220,12 +221,9 @@ export class BeamDebugBackend implements DebugBackend {
 
   setBreakpoints(file: string, breakpoints: Breakpoint[]): DapBreakpoint[] {
     this.breakpointsByFile.set(file, breakpoints);
-    const supported = file === this.file;
-    return breakpoints.map((breakpoint) => ({
-      verified: supported,
-      line: breakpoint.line,
-      ...(supported ? {} : { message: `Breakpoints are only supported in ${this.file}` }),
-    }));
+    const rejected = rejectOtherFile(file, this.file, breakpoints);
+    if (rejected) return rejected;
+    return breakpoints.map((breakpoint) => verifySourceLine(this.code, breakpoint.line));
   }
 
   private breakpointLines(): Set<number> {

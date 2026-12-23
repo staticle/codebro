@@ -17,6 +17,7 @@
  */
 import type { Breakpoint, LanguageId } from '../../../../types';
 import { runtimeLoadError, wasmAsset } from '../../../fast/assets';
+import { rejectOtherFile, verifySourceLine } from '../source-lines';
 import type {
   DapBreakpoint,
   DapCapabilities,
@@ -250,12 +251,9 @@ class RubyDebugBackend implements DebugBackend {
       file,
       breakpoints.map((breakpoint) => ({ ...breakpoint, file })),
     );
-    const supported = file === this.file;
-    return breakpoints.map((breakpoint) => ({
-      verified: supported,
-      line: breakpoint.line,
-      ...(supported ? {} : { message: `Breakpoints are only supported in ${this.file}` }),
-    }));
+    const rejected = rejectOtherFile(file, this.file, breakpoints);
+    if (rejected) return rejected;
+    return breakpoints.map((breakpoint) => verifySourceLine(this.code, breakpoint.line));
   }
 
   async start(): Promise<void> {

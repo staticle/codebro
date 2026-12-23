@@ -550,10 +550,12 @@ export abstract class DapSessionClient extends DebugSessionEmitter implements Ex
       // The dock and the editor gutter show which requested breakpoints the
       // adapter actually accepted, so a silent rejection does not look active.
       this.patch({
+        // Keyed by the requested line: the dock row and the gutter marker are
+        // the requested breakpoint, and an adapter may resolve it elsewhere.
         breakpoints: breakpoints.map((breakpoint, index) => {
           const result = answered[index];
           return {
-            line: result?.line ?? breakpoint.line,
+            line: breakpoint.line,
             verified: result?.verified ?? false,
             ...(result?.message ? { message: result.message } : {}),
           };
