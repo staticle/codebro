@@ -185,6 +185,37 @@ test('debugs Python through the app UI', async ({ workerContext }) => {
 });
 
 /**
+ * While a session owns the document the editor is read-only: the debugger runs
+ * exactly what the editor shows, so a mid-session edit would desync
+ * breakpoints, the execution line and the language server. Stopping unlocks.
+ */
+test('locks the editor while a debug session runs', async ({ workerContext }) => {
+  test.setTimeout(20 * 60_000);
+  const page = await workerContext.newPage();
+  page.on('pageerror', (error) => console.log(`[app pageerror] ${error.message}`));
+
+  await seed(page, 'python', PYTHON);
+  await page.goto('/problems/two-sum');
+  await page.getByRole('button', { name: 'Open debugger' }).click();
+
+  const content = page.locator('.cm-content');
+  await expect(content).toHaveAttribute('contenteditable', 'true');
+
+  await waitForDriver(page, '__codebro_run');
+  await clickGutter(page, 'total = a * b + 3');
+  await page.getByRole('button', { name: 'Connect' }).click();
+  await expect(page.getByText('paused', { exact: true })).toBeVisible({ timeout: 10 * 60_000 });
+
+  await expect(content).toHaveAttribute('contenteditable', 'false');
+
+  await page.locator('button:has(svg[data-testid="StopIcon"])').click();
+  await expect(page.getByText('terminated', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(content).toHaveAttribute('contenteditable', 'true');
+
+  await page.close();
+});
+
+/**
  * A breakpoint inside the generated driver: the debugger runs the document the
  * editor shows, driver included, so a dot on a driver line pauses there.
  */

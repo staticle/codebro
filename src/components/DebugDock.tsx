@@ -322,6 +322,7 @@ function useBreakpoints(
   client: DebugClient | null,
   file: string,
   language: LanguageId,
+  status: DebugStatus,
   onError: (message: string) => void,
 ): BreakpointList {
   const lines = useAppStore((state) => state.breakpoints[language] ?? EMPTY_LINES);
@@ -336,6 +337,15 @@ function useBreakpoints(
     if (!client) return;
     void client.setBreakpoints(file, breakpoints).catch((error: unknown) => onError(errorMessage(error)));
   }, [client, file, breakpoints, onError]);
+
+  // While the program runs, the worker is blocked inside the runtime and a
+  // breakpoint edit queues behind it. At the next stop the mailbox is served,
+  // so re-send there: the edit applies before the user resumes.
+  const paused = status === 'paused';
+  useEffect(() => {
+    if (!client || !paused) return;
+    void client.setBreakpoints(file, breakpoints).catch((error: unknown) => onError(errorMessage(error)));
+  }, [client, file, breakpoints, onError, paused]);
 
   const add = useCallback(() => {
     const line = Number.parseInt(lineInput, 10);
@@ -507,6 +517,16 @@ function useActiveFrame(
 function useDebugMarkers(language: LanguageId, state: DebugSessionState): void {
   const setPausedLine = useAppStore((store) => store.setPausedLine);
   const setBreakpointErrors = useAppStore((store) => store.setBreakpointErrors);
+  const setDebugActive = useAppStore((store) => store.setDebugActive);
+
+  // The editor locks while the session owns the document: it debugs exactly
+  // what the editor shows, so an edit mid-session would desync breakpoints,
+  // the execution line and the language server.
+  useEffect(() => {
+    const active = state.status === 'connecting' || state.status === 'running' || state.status === 'paused';
+    setDebugActive(active);
+  }, [state.status, setDebugActive]);
+  useEffect(() => () => setDebugActive(false), [setDebugActive]);
 
   useEffect(() => {
     const frame = state.status === 'paused' ? state.frames[0] : undefined;
@@ -1238,6 +1258,7 @@ function DebugDock({ open, problem, language, code, onClose }: DebugDockProps) {
     session.client,
     session.file,
     language,
+    session.state.status,
     session.reportError,
   );
   const watches = useWatches(session.client, session.state.status, session.state.frames);

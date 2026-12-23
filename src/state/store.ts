@@ -35,6 +35,8 @@ interface AppState {
   running: boolean;
   consoleLines: ConsoleLine[];
   debugOpen: boolean;
+  /** True while a debug session is connected; the editor locks meanwhile. */
+  debugActive: boolean;
   activeCaseId: string;
   breakpoints: Record<string, number[]>;
   /** Why a breakpoint was rejected, per language and line; session-only. */
@@ -46,6 +48,7 @@ interface AppState {
   setLanguage(language: LanguageId): void;
   toggleBreakpoint(language: LanguageId, line: number): void;
   setBreakpointErrors(language: LanguageId, errors: Record<number, string>): void;
+  setDebugActive(active: boolean): void;
   setPausedLine(line: number | null): void;
   setCode(code: string): void;
   /** Replaces the active problem's buffer for one language and switches to it. */
@@ -274,6 +277,7 @@ export const useAppStore = create<AppState>()(
       running: false,
       consoleLines: [],
       debugOpen: false,
+      debugActive: false,
       activeCaseId: 'case-1',
       breakpoints: {},
       breakpointErrors: {},
@@ -294,6 +298,7 @@ export const useAppStore = create<AppState>()(
         set((state) => ({
           breakpointErrors: { ...state.breakpointErrors, [language]: errors },
         })),
+      setDebugActive: (active) => set({ debugActive: active }),
       setCode: (code) =>
         set((state) => {
           const problemId = resolvedProblemId(state);

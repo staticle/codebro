@@ -41,6 +41,7 @@ import {
   setExecutionLineAt,
 } from '../codemirror/breakpoints';
 import { createEditor } from '../codemirror/editor';
+import { debugLock, setDebugLocked } from '../codemirror/debug-lock';
 import {
   driverLock,
   lockLayoutField,
@@ -346,6 +347,7 @@ function useCodeEditor(
   breakpointErrors: Record<number, string>,
   onToggleBreakpoint: (line: number) => void,
   pausedLine: number | null,
+  debugActive: boolean,
   extraExtensions: Extension[],
 ): RefObject<EditorView | null> {
   const editorRef = useRef<EditorView | null>(null);
@@ -383,6 +385,7 @@ function useCodeEditor(
         // included: the debugger runs the same document the editor shows.
         breakpointGutter((line) => callbacksRef.current.onToggleBreakpoint(line)),
         executionLine(null),
+        debugLock(),
         syntaxLinting(),
         ...extraExtensions,
       ],
@@ -465,8 +468,11 @@ function useCodeEditor(
 
   useEffect(() => {
     const view = editorRef.current;
-    if (view) setExecutionLineAt(view, pausedLine === null ? null : editorLineOf(view.state, pausedLine));
-  }, [pausedLine]);
+    if (!view) return;
+    setExecutionLineAt(view, pausedLine === null ? null : editorLineOf(view.state, pausedLine));
+    // The session owns the document: lock the text, keep the gutter live.
+    view.dispatch({ effects: setDebugLocked.of(debugActive) });
+  }, [pausedLine, debugActive]);
 
   return editorRef;
 }
@@ -935,10 +941,11 @@ function CodePanel(props: CodePanelProps) {
   const codeRef = useRef(props.code);
   codeRef.current = props.code;
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(rootRef);
-  const { breakpoints, breakpointErrors } = useAppStore(
+  const { breakpoints, breakpointErrors, debugActive } = useAppStore(
     (state) => ({
       breakpoints: breakpointsFor(state.breakpoints, props.language),
       breakpointErrors: breakpointErrorsFor(state.breakpointErrors, props.language),
+      debugActive: state.debugActive,
     }),
     shallow,
   );
@@ -963,6 +970,7 @@ function CodePanel(props: CodePanelProps) {
     breakpointErrors,
     (line) => toggleBreakpoint(props.language, line),
     pausedLine,
+    debugActive,
     [lspCompartment.of([])],
   );
   const currentDocument = useCallback(
