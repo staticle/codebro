@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { PROBLEM_SUMMARIES, starterFor } from '../data/problems';
 import {
   applyCodeLingoAnswer,
@@ -42,6 +42,8 @@ interface AppState {
   /** Why a breakpoint was rejected, per language and line; session-only. */
   breakpointErrors: Record<string, Record<number, string>>;
   pausedLine: number | null;
+  /** Editor caret readout, session-only: only the footer subscribes to it. */
+  cursor: { line: number; col: number };
   /** CodeLingo's hearts, XP, streak and completed lessons. */
   codelingo: CodeLingoProgress;
 
@@ -50,6 +52,7 @@ interface AppState {
   setBreakpointErrors(language: LanguageId, errors: Record<number, string>): void;
   setDebugActive(active: boolean): void;
   setPausedLine(line: number | null): void;
+  setCursor(cursor: { line: number; col: number }): void;
   setCode(code: string): void;
   /** Replaces the active problem's buffer for one language and switches to it. */
   setLanguageCode(language: LanguageId, code: string): void;
@@ -191,19 +194,21 @@ function resolvedProblemId(state: { activeProblemId: number }): number {
 }
 
 /**
- * localStorage writes are synchronous, and the persisted slice carries every
- * language's buffer, so writing on each keystroke blocks the editor. Coalesce
- * writes and flush when the page is hidden; a read sees the pending value, so
- * a reload racing the timer still gets the latest text.
+ * localStorage saves are synchronous in both steps that matter here - the
+ * JSON serialization of the whole persisted slice, which carries every
+ * language's buffer, and the write - so saving on each keystroke blocks the
+ * editor. Coalesce the save: each change schedules one stringify-and-write
+ * shortly after the last, and the page-hide listeners flush it. A read sees
+ * the pending value, so a reload racing the timer still gets the latest text.
  */
-function deferredLocalStorage(delay = 250): StateStorage {
+function deferredStorage(delay = 250): PersistStorage<PersistedState> {
   // The prerender step evaluates this module in Node, where there is no
   // window, document or localStorage: hand back a storage that never persists.
   if (typeof window === 'undefined' || typeof document === 'undefined') {
     return { getItem: () => null, setItem: () => undefined, removeItem: () => undefined };
   }
   let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: { name: string; value: string } | null = null;
+  let pending: { name: string; value: StorageValue<PersistedState> } | null = null;
   const flush = (): void => {
     if (timer !== null) {
       clearTimeout(timer);
@@ -213,7 +218,7 @@ function deferredLocalStorage(delay = 250): StateStorage {
     const entry = pending;
     pending = null;
     try {
-      localStorage.setItem(entry.name, entry.value);
+      localStorage.setItem(entry.name, JSON.stringify(entry.value));
     } catch {
       // Quota or blocked storage: the in-memory store keeps working.
     }
@@ -227,14 +232,18 @@ function deferredLocalStorage(delay = 250): StateStorage {
     getItem: (name) => {
       if (pending?.name === name) return pending.value;
       try {
-        return localStorage.getItem(name);
+        const stored = localStorage.getItem(name);
+        return stored === null ? null : JSON.parse(stored);
       } catch {
         return null;
       }
     },
     setItem: (name, value) => {
       pending = { name, value };
-      if (timer === null) timer = setTimeout(flush, delay);
+      // A true debounce: every change restarts the window, so a burst of
+      // keystrokes writes once after the last instead of mid-typing.
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(flush, delay);
     },
     removeItem: (name) => {
       if (pending?.name === name) pending = null;
@@ -247,7 +256,7 @@ function deferredLocalStorage(delay = 250): StateStorage {
   };
 }
 
-const storage = createJSONStorage<PersistedState>(() => deferredLocalStorage());
+const storage = deferredStorage();
 
 /**
  * Applies the persisted slice once after mount. The document ships with
@@ -282,10 +291,12 @@ export const useAppStore = create<AppState>()(
       breakpoints: {},
       breakpointErrors: {},
       pausedLine: null,
+      cursor: { line: 1, col: 1 },
       codelingo: defaultCodeLingoProgress(),
 
       setLanguage: (language) => set({ language }),
       setPausedLine: (pausedLine) => set({ pausedLine }),
+      setCursor: (cursor) => set({ cursor }),
       toggleBreakpoint: (language, line) =>
         set((state) => {
           const current = state.breakpoints[language] ?? [];

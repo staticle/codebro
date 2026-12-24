@@ -45,6 +45,7 @@ import { programText } from '../engine/driver-source';
 import { LANGUAGE_BY_ID } from '../languages';
 import { useAppStore } from '../state/store';
 import { useDriverPreview } from './use-driver-preview';
+import { useProblemCode } from './use-workspace-state';
 import { colors } from '../theme';
 import type {
   Breakpoint,
@@ -62,7 +63,6 @@ interface DebugDockProps {
   open: boolean;
   problem: Problem;
   language: LanguageId;
-  code: string;
   onClose(): void;
 }
 
@@ -1252,7 +1252,10 @@ function DebugBody(props: {
 
 /* ---------------------------------- dock ----------------------------------- */
 
-function DebugDock({ open, problem, language, code, onClose }: DebugDockProps) {
+function DebugDock({ open, problem, language, onClose }: DebugDockProps) {
+  // The debug program is the editor buffer: subscribe narrowly so typing while
+  // the dock is closed re-renders only this component.
+  const code = useProblemCode(problem, language);
   const session = useDebugSession({ open, problem, language, code });
   const breakpoints = useBreakpoints(
     session.client,

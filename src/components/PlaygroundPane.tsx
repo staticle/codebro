@@ -4,7 +4,6 @@
  */
 import { useEffect, useState } from 'react';
 import { Panel, PanelGroup } from 'react-resizable-panels';
-import { starterFor } from '../data/problems';
 import { useAppStore } from '../state/store';
 import type { Problem, TestCase } from '../types';
 import CodePanel from './CodePanel';
@@ -17,7 +16,6 @@ import { useWorkspaceState } from './use-workspace-state';
 export default function PlaygroundPane({ problem }: { problem: Problem }) {
   const {
     language,
-    codeByProblem,
     results,
     running,
     consoleLines,
@@ -29,10 +27,8 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
     toggleDebug,
   } = useWorkspaceState();
   const selectProblem = useAppStore((state) => state.selectProblem);
-  const [cursor, setCursor] = useState({ line: 1, col: 1 });
   const [caseOverrides, setCaseOverrides] = useState<Record<number, TestCase[]>>({});
 
-  const code = codeByProblem[problem.id]?.[language] ?? starterFor(problem, language);
   const cases = caseOverrides[problem.id] ?? problem.testCases;
   const { runCase, addCase, updateCase, resetCode } = useWorkspaceActions(
     problem,
@@ -51,13 +47,10 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
         <CodePanel
           language={language}
           problem={problem}
-          code={code}
-          cursor={cursor}
           running={running}
           onChange={setCode}
           onLanguageChange={setLanguage}
           onReset={resetCode}
-          onCursorChange={setCursor}
         />
       </Panel>
       <ResizeHandle axis="y" />
@@ -74,7 +67,6 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
               open={debugOpen}
               problem={problem}
               language={language}
-              code={code}
               onClose={() => toggleDebug(false)}
             />
           }

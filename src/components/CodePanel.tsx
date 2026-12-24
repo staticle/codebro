@@ -66,17 +66,15 @@ import { colors } from '../theme';
 import type { LanguageId, Problem } from '../types';
 import { EditorSettingsDialog } from './EditorSettingsDialog';
 import { useDriverPreview } from './use-driver-preview';
+import { storedCodeFor } from './use-workspace-state';
 
 interface CodePanelProps {
   language: LanguageId;
   problem: Problem;
-  code: string;
-  cursor: { line: number; col: number };
   running: boolean;
   onChange(code: string): void;
   onLanguageChange(language: LanguageId): void;
   onReset(): void;
-  onCursorChange(pos: { line: number; col: number }): void;
 }
 
 /** Connection state of the language server, shown in the footer. */
@@ -373,6 +371,7 @@ function useCodeEditor(
   language: LanguageId,
   problem: Problem,
   code: string,
+  gen: number,
   onChange: (
     code: string,
     source: 'user' | 'external',
@@ -397,6 +396,7 @@ function useCodeEditor(
     breakpointErrors,
   });
   const codeRef = useRef(code);
+  const appliedGenRef = useRef(gen);
   const sections = useDriverPreview(language, problem, code);
   const sectionsRef = useRef(sections);
   callbacksRef.current = {
@@ -470,14 +470,22 @@ function useCodeEditor(
   useEffect(() => {
     const view = editorRef.current;
     if (!view) return;
-    const next = editorLayout(language, problem, code, sections);
+    // A new generation is a buffer written from outside the editor (reset, a
+    // copied solution, hydration, another problem or language). Otherwise this
+    // run is the driver preview arriving, and the editor's own text - the
+    // uncontrolled document the user is typing into - stays the source of
+    // truth, so a slow preview can never replace keystrokes in flight.
+    const external = gen !== appliedGenRef.current;
+    appliedGenRef.current = gen;
+    const currentCode = userTextOf(view.state);
+    const targetCode = external ? code : currentCode;
+    const next = editorLayout(language, problem, targetCode, sections);
     const current = view.state.doc.toString();
     if (current === next.doc) return;
     const layout = view.state.field(lockLayoutField, false);
-    const currentCode = userTextOf(view.state);
     syncingRef.current = true;
     try {
-      if (layout && currentCode === code) {
+      if (layout && currentCode === targetCode) {
         syncGeneratedText(
           view,
           next,
@@ -489,7 +497,7 @@ function useCodeEditor(
         replaceDocument(
           view,
           next,
-          code,
+          targetCode,
           callbacksRef.current.breakpoints,
           callbacksRef.current.breakpointErrors,
         );
@@ -497,7 +505,7 @@ function useCodeEditor(
     } finally {
       syncingRef.current = false;
     }
-  }, [code, sections, language, problem]);
+  }, [code, gen, sections, language, problem]);
 
   useEffect(() => {
     const view = editorRef.current;
@@ -902,15 +910,16 @@ function EditorRegion({ hostRef }: { hostRef: RefObject<HTMLDivElement | null> }
 
 function CodeFooter({
   running,
-  cursor,
   lspStatus,
   lspError,
 }: {
   running: boolean;
-  cursor: { line: number; col: number };
   lspStatus: LspStatus;
   lspError?: string;
 }) {
+  // The caret readout is the only consumer of the cursor slice, so a caret
+  // move re-renders this footer and nothing else.
+  const cursor = useAppStore((state) => state.cursor);
   return (
     <Box
       sx={{
@@ -975,33 +984,108 @@ function LspIndicator({ status, error }: { status: LspStatus; error?: string }) 
   return error ? <Tooltip title={error}>{indicator}</Tooltip> : indicator;
 }
 
+/** The editor buffer as React sees it: the text the editor was created with
+ * and every write from outside the editor since. */
+interface EditorBuffer {
+  /** The problem and language the buffer belongs to. */
+  key: string;
+  /** The buffer text the editor must show. */
+  code: string;
+  /** Bumped on every external write, so a same-text reset still applies. */
+  gen: number;
+}
+
+/**
+ * The uncontrolled editor's view of its buffer.
+ *
+ * The editor owns its document: typing goes straight to the store through
+ * `onChange` and never re-renders the panel. React only tracks writes from
+ * outside the editor - a reset, a copied solution, hydration, or another
+ * problem or language - through a store subscription that ignores the echo of
+ * the editor's own typing. `gen` bumps on each of those writes, which is how
+ * the editor tells an external write apart from its driver preview arriving.
+ */
+function useEditorBuffer(problem: Problem, language: LanguageId) {
+  const key = `${problem.id}:${language}`;
+  const emittedRef = useRef<{ key: string; code: string } | null>(null);
+  const seenRef = useRef<{ key: string; code: string } | null>(null);
+  const [buffer, setBuffer] = useState<EditorBuffer>(() => ({
+    key,
+    code: storedCodeFor(problem, language),
+    gen: 0,
+  }));
+  let current = buffer;
+  if (buffer.key !== key) {
+    // A new problem or language is a new buffer: read it during render so the
+    // editor never commits a frame showing the previous buffer's text.
+    const code = storedCodeFor(problem, language);
+    current = { key, code, gen: buffer.gen + 1 };
+    seenRef.current = { key, code };
+    setBuffer(current);
+  }
+  if (seenRef.current === null) seenRef.current = { key: current.key, code: current.code };
+  useEffect(() => {
+    const sync = (): void => {
+      const next = storedCodeFor(problem, language);
+      const seen = seenRef.current;
+      if (seen && seen.key === key && seen.code === next) return;
+      seenRef.current = { key, code: next };
+      // Typing echoes back through the store; only a write from outside the
+      // editor replaces the document.
+      if (emittedRef.current?.key === key && emittedRef.current.code === next) return;
+      setBuffer((prev) => ({ key, code: next, gen: prev.gen + 1 }));
+    };
+    const unsubscribe = useAppStore.subscribe(sync);
+    // Catch a write between this render and the subscription (hydration).
+    sync();
+    return unsubscribe;
+  }, [key, problem, language]);
+  const recordEcho = useCallback(
+    (code: string) => {
+      emittedRef.current = { key, code };
+    },
+    [key],
+  );
+  return { code: current.code, gen: current.gen, recordEcho };
+}
+
 function CodePanel(props: CodePanelProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const lspCompartment = useMemo(() => new Compartment(), []);
   const lspClientRef = useRef<LanguageClient | null>(null);
-  const codeRef = useRef(props.code);
-  codeRef.current = props.code;
+  // CodeMirror owns the document (an uncontrolled editor): typing writes the
+  // buffer to the store directly and never re-renders this component. `code`
+  // and `gen` only move on writes from outside the editor.
+  const { code, gen, recordEcho } = useEditorBuffer(props.problem, props.language);
+  // Actions are stable references, so reading the store once avoids a
+  // subscription just to forward the setter.
+  const setCursor = useAppStore.getState().setCursor;
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(rootRef);
   const { breakpoints, breakpointErrors, debugActive, toggleBreakpoint, pausedLine } = useDebugState(
     props.language,
   );
   const bookmarked = useAppStore((state) => state.bookmarks.includes(props.problem.id));
-  const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+  const toggleBookmark = useAppStore.getState().toggleBookmark;
   const settingsCompartment = useMemo(() => new Compartment(), []);
 
   const editorRef = useCodeEditor(
     hostRef,
     props.language,
     props.problem,
-    props.code,
+    code,
+    gen,
     (code, source, doc, editable) => {
-      if (source === 'user') props.onChange(code);
+      if (source === 'user') {
+        // The store echo of this write is not an external change.
+        recordEcho(code);
+        props.onChange(code);
+      }
       // The server sees the whole program, driver included, exactly as the
       // editor shows it, so its positions need no translation.
       notifyChange(lspClientRef.current, doc, editable);
     },
-    props.onCursorChange,
+    setCursor,
     breakpoints,
     breakpointErrors,
     (line) => toggleBreakpoint(props.language, line),
@@ -1029,8 +1113,11 @@ function CodePanel(props: CodePanelProps) {
    * through the store so the editor's external-change path applies it.
    */
   const formatCode = useCallback(() => {
-    const formatted = formatUserCode(props.language, codeRef.current);
-    if (formatted !== codeRef.current) props.onChange(formatted);
+    const view = editorRef.current;
+    if (!view) return;
+    const current = userTextOf(view.state);
+    const formatted = formatUserCode(props.language, current);
+    if (formatted !== current) props.onChange(formatted);
   }, [props.language, props.onChange]);
 
   return (
@@ -1049,7 +1136,6 @@ function CodePanel(props: CodePanelProps) {
       <EditorRegion hostRef={hostRef} />
       <CodeFooter
         running={props.running}
-        cursor={props.cursor}
         lspStatus={lsp.status}
         lspError={lsp.error}
       />

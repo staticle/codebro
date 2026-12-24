@@ -5,16 +5,16 @@ import type { TestCase } from '../types';
 import type { MobileTab } from './MobileWorkspace';
 
 /**
- * Local workspace-shell state: the open drawer/dock, the cursor readout, the
- * per-problem test-case overrides and the mobile tab. Kept together so the
- * shell only wires the results into the layout.
+ * Local workspace-shell state: the open drawer/dock, the per-problem
+ * test-case overrides and the mobile tab. Kept together so the shell only
+ * wires the results into the layout. The editor's cursor readout lives in the
+ * store so a caret move re-renders only the footer.
  */
 export function useLayoutState(
   toggleDebug: (open?: boolean) => void,
   openProblem: (id: number) => void,
 ) {
   const [listOpen, setListOpen] = useState(false);
-  const [cursor, setCursor] = useState({ line: 1, col: 1 });
   const [caseOverrides, setCaseOverrides] = useState<Record<number, TestCase[]>>({});
   const [mobileTab, setMobileTab] = useState<MobileTab>('problem');
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -34,11 +34,9 @@ export function useLayoutState(
 
   return {
     listOpen,
-    cursor,
     caseOverrides,
     mobileTab,
     isMobile,
-    setCursor,
     setCaseOverrides,
     setMobileTab,
     toggleProblemList,

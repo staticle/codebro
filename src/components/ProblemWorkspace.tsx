@@ -1,7 +1,7 @@
 import { Box, CircularProgress } from '@mui/material';
 import { useLoaderData, useNavigate, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { PROBLEM_SUMMARIES, starterFor } from '../data/problems';
+import { PROBLEM_SUMMARIES } from '../data/problems';
 import { useOpenProblem, useOpenProblemset } from '../navigation';
 import { PROBLEMSET_PATH } from '../paths';
 import { useAppStore } from '../state/store';
@@ -74,7 +74,6 @@ function LoadedWorkspace({
 }) {
   const {
     language,
-    codeByProblem,
     solved,
     results,
     running,
@@ -92,7 +91,6 @@ function LoadedWorkspace({
     else openProblemset();
   }, [backTo, navigate, openProblemset]);
 
-  const code = codeByProblem[problem.id]?.[language] ?? starterFor(problem, language);
   const cases = layout.caseOverrides[problem.id] ?? problem.testCases;
   const isSolved = solved.includes(problem.id);
 
@@ -146,13 +144,10 @@ function LoadedWorkspace({
     <CodePanel
       language={language}
       problem={problem}
-      code={code}
-      cursor={layout.cursor}
       running={running}
       onChange={setCode}
       onLanguageChange={setLanguage}
       onReset={resetCode}
-      onCursorChange={layout.setCursor}
     />
   );
   const testPanel = (
@@ -169,7 +164,6 @@ function LoadedWorkspace({
           open={debugOpen}
           problem={problem}
           language={language}
-          code={code}
           onClose={layout.closeDebug}
         />
       }
