@@ -10,6 +10,8 @@
  * asked again before the lesson can finish. All of it lands in the persisted
  * app store, so a reload resumes the lesson where it stopped.
  */
+// The lesson's mono font: like the editor, only this chunk needs it.
+import '@fontsource/cascadia-code/400.css';
 import BoltIcon from '@mui/icons-material/Bolt';
 import CancelIcon from '@mui/icons-material/Cancel';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';

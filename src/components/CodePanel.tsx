@@ -1,3 +1,6 @@
+// The editor's code font: only the editor chunks need it, so its @font-face
+// rules stay out of the home page's stylesheet.
+import '@fontsource/cascadia-code/400.css';
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
