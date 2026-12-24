@@ -21,10 +21,19 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { PROBLEM_SUMMARIES } from '../data/problems';
 import { dailyProblem } from '../learn/daily';
 import { todayKey } from '../learn/day';
+import { useIsomorphicLayoutEffect } from '../hooks';
 import { PROBLEM_GROUPS } from '../groups';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
@@ -32,11 +41,14 @@ import { cardShadow, colors } from '../theme';
 import type { Difficulty, ProblemSummary } from '../types';
 import ActivityCalendarCard from './ActivityCalendarCard';
 import CompanyIcon from './CompanyIcon';
-import EmptyWorkspace from './EmptyWorkspace';
 import TopBar from './TopBar';
 import { TopicTags } from './TopicTags';
 import { pillSx } from './pill';
 import VirtualList from './VirtualList';
+
+// The no-problems shell drags in the workspace's state hooks; it only renders
+// on a build with no ingested problems, so it stays out of this page's chunk.
+const EmptyWorkspace = lazy(() => import('./EmptyWorkspace'));
 import {
   CompanyFilter,
   EMPTY_FILTERS,
@@ -699,14 +711,28 @@ function TrendingCompanies({
 
 /** Today's problem, with its solved state. */
 function DailyProblemCard({ onOpen }: { onOpen(id: number): void }) {
+  // The daily problem is picked by today's date, so a prerendered snapshot
+  // (built on an earlier day) can never hydrate cleanly — the same reason the
+  // activity card gates its body. Render the shell first and fill it in a
+  // layout effect, before the browser paints, so nothing shifts.
+  const [mounted, setMounted] = useState(false);
+  useIsomorphicLayoutEffect(() => setMounted(true), []);
+  return (
+    <Box sx={CARD_SX}>
+      <Typography sx={{ fontSize: 14, fontWeight: 700 }}>Daily problem</Typography>
+      {mounted && <DailyProblemBody onOpen={onOpen} />}
+    </Box>
+  );
+}
+
+function DailyProblemBody({ onOpen }: { onOpen(id: number): void }) {
   const activity = useAppStore((state) => state.activity);
   const today = todayKey();
   const daily = dailyProblem(today, PROBLEM_SUMMARIES);
   if (!daily) return null;
   const solved = (activity[today] ?? []).includes(daily.id);
   return (
-    <Box sx={CARD_SX}>
-      <Typography sx={{ fontSize: 14, fontWeight: 700 }}>Daily problem</Typography>
+    <>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1 }}>
         <Typography
           sx={{
@@ -734,7 +760,7 @@ function DailyProblemCard({ onOpen }: { onOpen(id: number): void }) {
       >
         {solved ? 'Review' : 'Solve'}
       </Button>
-    </Box>
+    </>
   );
 }
 
@@ -753,7 +779,12 @@ export default function ProblemsPage() {
 
   // A build with no ingested problems shows the shell's empty state instead of
   // an empty list page.
-  if (PROBLEM_SUMMARIES.length === 0) return <EmptyWorkspace />;
+  if (PROBLEM_SUMMARIES.length === 0)
+    return (
+      <Suspense fallback={null}>
+        <EmptyWorkspace />
+      </Suspense>
+    );
 
   const update = (patch: Partial<ProblemFilters>) =>
     setFilters((current) => ({ ...current, ...patch }));

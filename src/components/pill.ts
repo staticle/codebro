@@ -19,11 +19,13 @@ export function pillSx(active: boolean) {
     fontSize: 13,
     fontWeight: 600,
     whiteSpace: 'nowrap',
-    color: active ? colors.bg : colors.textSecondary,
+    // onAccent, not bg: the active pill's text must clear 4.5:1 on `strong`
+    // in both palettes (bg on strong is 4.3:1 in light).
+    color: active ? colors.onAccent : colors.textSecondary,
     backgroundColor: active ? colors.strong : colors.panelAlt,
     transition: 'background-color 120ms',
     '&:hover': {
-      color: active ? colors.bg : colors.text,
+      color: active ? colors.onAccent : colors.text,
       backgroundColor: active ? colors.strong : colors.hover,
     },
   } as const;

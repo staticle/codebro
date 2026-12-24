@@ -2,7 +2,7 @@
  * The problemset's activity card: a MUI calendar with solved days marked, the
  * current/best streak and the problems solved on the selected day.
  */
-import { Box, Typography } from '@mui/material';
+import { Box, Typography, useMediaQuery } from '@mui/material';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateCalendar } from '@mui/x-date-pickers/DateCalendar';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -14,7 +14,7 @@ import { useIsomorphicLayoutEffect } from '../hooks';
 import { bestStreak, currentStreak, solvedOn } from '../learn/daily';
 import { todayKey } from '../learn/day';
 import { useAppStore } from '../state/store';
-import { colors } from '../theme';
+import { colors, theme } from '../theme';
 
 /** A day cell with a dot when something was solved that day. */
 function ActivityDay(props: PickersDayProps<Dayjs> & { solvedDays?: Set<string> }) {
@@ -49,6 +49,9 @@ export default function ActivityCalendarCard() {
   // effect, before the browser paints, so nothing shifts.
   const [mounted, setMounted] = useState(false);
   useIsomorphicLayoutEffect(() => setMounted(true), []);
+  // The card's column is hidden below lg, and the calendar is the heaviest
+  // thing the home page renders: it only mounts where the card is visible.
+  const visible = useMediaQuery(theme.breakpoints.up('lg'));
   return (
     <Box
       sx={{
@@ -59,7 +62,7 @@ export default function ActivityCalendarCard() {
       }}
     >
       <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Activity</Typography>
-      {mounted && <ActivityCalendarCardBody />}
+      {mounted && visible && <ActivityCalendarCardBody />}
     </Box>
   );
 }

@@ -14,7 +14,8 @@ const SHELL_SX = {
 export default function App() {
   usePersistedState();
   return (
-    <Box sx={SHELL_SX}>
+    // The shell is the document's single main landmark (one per page).
+    <Box component="main" sx={SHELL_SX}>
       <Outlet />
     </Box>
   );
