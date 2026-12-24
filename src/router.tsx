@@ -6,7 +6,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import App from './App';
-import { trackForSlug } from './data/codelingo';
+import { isTrackSlug } from './data/codelingo/track-slugs';
 import { loadProblem } from './data/problems';
 import { PROBLEMSET_PATH } from './paths';
 import { colors } from './theme';
@@ -175,7 +175,7 @@ function CodeLingoLessonRoute() {
 /** `/learning/courses/<param>`: a track slug opens the track path, else a lesson. */
 function CodeLingoParamRoute() {
   const { lessonId } = learnCodeLingoLessonRoute.useParams();
-  if (trackForSlug(lessonId)) return <CodeLingoTrackPage slug={lessonId} />;
+  if (isTrackSlug(lessonId)) return <CodeLingoTrackPage slug={lessonId} />;
   return <CodeLingoLessonRoute />;
 }
 
