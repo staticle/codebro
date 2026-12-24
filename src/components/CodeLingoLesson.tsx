@@ -27,8 +27,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
-import { useCallback, useEffect, useReducer, useState, type Dispatch } from 'react';
-import { codeLingoLesson, codeLingoReviewLesson, REVIEW_LESSON_ID } from '../data/codelingo';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type Dispatch } from 'react';
+import { CODELINGO_TRACKS, codeLingoLesson, codeLingoReviewLesson, REVIEW_LESSON_ID } from '../data/codelingo';
 import {
   CODELINGO_XP_PER_CHALLENGE,
   conceptForChallenge,
@@ -40,32 +40,36 @@ import {
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
 import { Confetti, CODELINGO, CodeLingoMascot, threeD } from './codelingo-ui';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Markdown } from './markdown';
+import ReadOnlyCode from './ReadOnlyCode';
 
 type AnswerStatus = 'none' | 'correct' | 'wrong';
 
 const MONO_FONT = '"Cascadia Code", "JetBrains Mono", "Fira Code", monospace';
 
-/** A fenced-looking code block for a challenge's snippet. */
-function CodeBlock({ code }: { code: string }) {
-  return (
-    <Box
-      component="pre"
-      sx={{
-        m: 0,
-        p: 1.75,
-        borderRadius: 1,
-        backgroundColor: colors.editor,
-        border: `1px solid ${colors.border}`,
-        overflowX: 'auto',
-        fontSize: 12.5,
-        fontFamily: MONO_FONT,
-        lineHeight: 1.6,
-      }}
-    >
-      <code>{code}</code>
-    </Box>
-  );
+/**
+ * The snippet language of the lesson being rendered: a language track's
+ * playground, or TypeScript for the roadmap tracks. The review runner swaps
+ * in a per-challenge resolver, since a review mixes tracks.
+ */
+function snippetLanguageFor(lessonId: string): string {
+  for (const track of CODELINGO_TRACKS) {
+    if (track.units.some((unit) => unit.lessons.some((lesson) => lesson.id === lessonId))) {
+      return track.languageId ?? 'typescript';
+    }
+  }
+  return 'typescript';
+}
+
+type SnippetLanguage = (challengeId?: string) => string;
+
+const SnippetLanguageContext = createContext<SnippetLanguage>(() => 'typescript');
+
+/** A code block for a concept, challenge or reminder: syntax-highlighted. */
+function CodeBlock({ code, challengeId }: { code: string; challengeId?: string }) {
+  const language = useContext(SnippetLanguageContext)(challengeId);
+  return <ReadOnlyCode code={code} language={language} lineNumbers={false} maxHeight={320} />;
 }
 
 /** The mascot's speech bubble for `assist` challenges. */
@@ -79,7 +83,7 @@ function QuestionBubble({ question }: { question: string }) {
           flex: 1,
           minWidth: 0,
           border: `2px solid ${colors.border}`,
-          borderRadius: 2,
+          borderRadius: '8px',
           px: 2,
           py: 1.25,
           fontSize: { xs: 14, md: 15.5 },
@@ -155,7 +159,6 @@ function OptionCard({
         textAlign: 'left',
         p: { xs: 1.5, md: 2 },
         minHeight: 56,
-        borderRadius: 1,
         border: `2px solid ${border}`,
         borderBottomWidth: 4,
         backgroundColor: background,
@@ -184,7 +187,7 @@ function OptionCard({
         sx={{
           width: 26,
           height: 26,
-          borderRadius: 1,
+          borderRadius: '8px',
           border: '2px solid currentColor',
           display: 'grid',
           placeItems: 'center',
@@ -204,7 +207,7 @@ function ResultCard({ variant, value }: { variant: 'xp' | 'hearts'; value: numbe
   const xp = variant === 'xp';
   const accent = xp ? CODELINGO.gold : CODELINGO.red;
   return (
-    <Box sx={{ flex: 1, borderRadius: 2, border: `2px solid ${accent}`, overflow: 'hidden' }}>
+    <Box sx={{ flex: 1, borderRadius: '8px', border: `2px solid ${accent}`, overflow: 'hidden' }}>
       <Box
         sx={{
           py: 0.6,
@@ -418,7 +421,7 @@ function ChallengeBody({
             {challenge.question}
           </Typography>
         )}
-        {challenge.code && <CodeBlock code={challenge.code} />}
+        {challenge.code && <CodeBlock code={challenge.code} challengeId={challenge.id} />}
         <Box
           sx={{
             display: 'grid',
@@ -444,9 +447,9 @@ function ChallengeBody({
           <Box
             sx={{
               p: 1.5,
-              borderRadius: 2,
+              borderRadius: '8px',
               backgroundColor: status === 'correct' ? CODELINGO.greenTint : CODELINGO.redTint,
-              border: `1px solid ${status === 'correct' ? CODELINGO.green : CODELINGO.red}44`,
+              border: `1px solid color-mix(in srgb, ${status === 'correct' ? CODELINGO.green : CODELINGO.red} 30%, transparent)`,
             }}
           >
             <Typography
@@ -464,7 +467,7 @@ function ChallengeBody({
               flexDirection: 'column',
               gap: 1,
               p: 2,
-              borderRadius: 2,
+              borderRadius: '8px',
               border: `2px solid ${CODELINGO.blue}`,
               backgroundColor: CODELINGO.blueTint,
             }}
@@ -641,18 +644,15 @@ function ExitDialog({
   onEnd(): void;
 }) {
   return (
-    <Dialog open={open} onClose={onClose}>
-      <DialogTitle sx={{ fontWeight: 800 }}>Wait, don&apos;t go!</DialogTitle>
-      <DialogContent sx={{ fontSize: 13, color: colors.textSecondary }}>
-        You&apos;re about to leave the lesson. Your progress so far is saved.
-      </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose}>Keep learning</Button>
-        <Button color="error" variant="contained" disableElevation onClick={onEnd}>
-          End session
-        </Button>
-      </DialogActions>
-    </Dialog>
+    <ConfirmDialog
+      open={open}
+      onClose={onClose}
+      onConfirm={onEnd}
+      title="Wait, don't go!"
+      body="You're about to leave the lesson. Your progress so far is saved."
+      cancelLabel="Keep learning"
+      confirmLabel="End session"
+    />
   );
 }
 
@@ -1095,10 +1095,22 @@ function LessonRunner({ lesson, review = false }: { lesson: CodeLingoLesson; rev
   const refill = useAppStore((state) => state.refillCodeLingoHearts);
   const [exitOpen, setExitOpen] = useState(false);
   const [heartsOpen, setHeartsOpen] = useHeartsBlocker(review, progress.hearts);
+  // The review mixes tracks, so it resolves each challenge's language from
+  // the lesson the miss came from; every other run speaks one language.
+  const missed = useAppStore((state) => state.codelingo.missedChallenges);
+  const snippetLanguage = useMemo<SnippetLanguage>(() => {
+    if (!review) return () => snippetLanguageFor(lesson.id);
+    const byChallenge = new Map<string, string>();
+    for (const [lessonId, ids] of Object.entries(missed)) {
+      const language = snippetLanguageFor(lessonId);
+      for (const id of ids) byChallenge.set(id, language);
+    }
+    return (challengeId) => (challengeId && byChallenge.get(challengeId)) || snippetLanguageFor(lesson.id);
+  }, [review, lesson.id, missed]);
 
   const total = lesson.challenges.length;
   const doneCount = barCount(practice, quiz.solved, doneIds, total);
-  const backToPath = useCallback(() => void navigate({ href: '/learn/codelingo' }), [navigate]);
+  const backToPath = useCallback(() => void navigate({ href: '/learning/courses' }), [navigate]);
   const keyboardActive = !exitOpen && !heartsOpen && !quiz.finished;
 
   useLessonKeys(
@@ -1112,20 +1124,22 @@ function LessonRunner({ lesson, review = false }: { lesson: CodeLingoLesson; rev
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <LessonBody
-        lesson={lesson}
-        quiz={quiz}
-        concept={concept}
-        challenge={challenge}
-        reminder={reminder}
-        hearts={progress.hearts}
-        total={total}
-        doneCount={doneCount}
-        onExit={() => setExitOpen(true)}
-        onSelect={(option) => dispatch({ type: 'select', option })}
-        onPrimary={onPrimary}
-        onContinue={backToPath}
-      />
+      <SnippetLanguageContext.Provider value={snippetLanguage}>
+        <LessonBody
+          lesson={lesson}
+          quiz={quiz}
+          concept={concept}
+          challenge={challenge}
+          reminder={reminder}
+          hearts={progress.hearts}
+          total={total}
+          doneCount={doneCount}
+          onExit={() => setExitOpen(true)}
+          onSelect={(option) => dispatch({ type: 'select', option })}
+          onPrimary={onPrimary}
+          onContinue={backToPath}
+        />
+      </SnippetLanguageContext.Provider>
 
       <ExitDialog open={exitOpen} onClose={() => setExitOpen(false)} onEnd={backToPath} />
       <HeartsDialog
@@ -1179,12 +1193,12 @@ function LessonNotFound() {
       title="Lesson not found"
       detail="The curriculum may have changed since this link was made."
       action="Back to CodeLingo"
-      onAction={() => void navigate({ href: '/learn/codelingo' })}
+      onAction={() => void navigate({ href: '/learning/courses' })}
     />
   );
 }
 
-/** The `/learn/codelingo/<lessonId>` page. */
+/** The `/learning/courses/<lessonId>` page. */
 export function CodeLingoLessonPage({ lessonId }: { lessonId: string }) {
   const lesson = codeLingoLesson(lessonId);
   if (lesson) return <LessonRunner lesson={lesson} />;
@@ -1200,7 +1214,7 @@ function ReviewEmpty() {
       title="Nothing to review"
       detail="Wrong answers from any lesson show up here until you get them right."
       action="Back to CodeLingo"
-      onAction={() => void navigate({ href: '/learn/codelingo' })}
+      onAction={() => void navigate({ href: '/learning/courses' })}
     />
   );
 }

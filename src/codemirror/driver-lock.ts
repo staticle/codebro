@@ -6,7 +6,8 @@ import {
   type Extension,
   type Text,
 } from '@codemirror/state';
-import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
+import { foldState } from '@codemirror/language';
+import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 
 /**
  * Partial read-only editing.
@@ -20,7 +21,7 @@ import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
  */
 
 /** What a locked span belongs to (only the styling differs). */
-type LockKind = 'imports' | 'signature' | 'driver';
+export type LockKind = 'imports' | 'signature' | 'driver';
 
 /** One half-open locked span in the document. */
 export interface LockedRange {
@@ -87,7 +88,7 @@ export function lockedKindAt(state: EditorState, pos: number): LockKind | null {
   return layout?.ranges.find((range) => pos >= range.from && pos < range.to)?.kind ?? null;
 }
 
-/** Every locked line shares one tint: read-only is read-only. */
+/** Every locked line carries the same marker: read-only is read-only. */
 const lockedLine = Decoration.line({ class: 'cm-locked' });
 
 /** Line decorations for every locked span. */
@@ -170,13 +171,256 @@ const lockEdits = EditorState.transactionFilter.of((transaction) => {
   return allowed ? transaction : [];
 });
 
+/** One gutter child mapped to the line block it sits on, for gap painting. */
+interface GutterChild {
+  child: HTMLElement;
+  top: number;
+  bottom: number;
+  locked: boolean;
+  index: number;
+}
+
+/** Bottom of the contiguous locked run starting at each line block. */
+function lockedRunBottoms(blocks: readonly { from: number; bottom: number }[], lockedFrom: (from: number) => boolean): number[] {
+  const bottoms = new Array<number>(blocks.length).fill(0);
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    if (!lockedFrom(blocks[i].from)) continue;
+    bottoms[i] = Math.max(blocks[i].bottom, bottoms[i + 1] ?? 0);
+  }
+  return bottoms;
+}
+
+/** Top of the contiguous locked run ending at each line block. */
+function lockedRunTops(blocks: readonly { from: number; top: number }[], lockedFrom: (from: number) => boolean): number[] {
+  const tops = new Array<number>(blocks.length);
+  for (let i = 0; i < blocks.length; i++) {
+    const runHead = !lockedFrom(blocks[i].from) || i === 0 || !lockedFrom(blocks[i - 1].from);
+    tops[i] = runHead ? blocks[i].top : Math.min(blocks[i].top, tops[i - 1]);
+  }
+  return tops;
+}
+
+/**
+ * The gap painted for one tinted gutter child: the locked band below it, down
+ * to the next tinted child, and - at the run's head, where locked lines above
+ * the first tinted child have no child to paint downwards from - the band
+ * reaching up to the run's top.
+ */
+function lockedGaps(
+  row: GutterChild,
+  position: number,
+  kids: GutterChild[],
+  runBottoms: number[],
+  runTops: number[],
+): { gap: number; gapUp: number } {
+  if (!row.locked || row.index < 0) return { gap: 0, gapUp: 0 };
+  const next = kids[position + 1];
+  const nextTop = next && next.index >= 0 ? next.top : Infinity;
+  const gap = Math.max(0, Math.min(runBottoms[row.index + 1] ?? 0, nextTop) - row.bottom);
+  const prev = kids[position - 1];
+  const head = !prev || !prev.locked;
+  const gapUp = head ? Math.max(0, row.top - runTops[row.index]) : 0;
+  return { gap, gapUp };
+}
+
+/** What one measure pass collected: per-child markers and per-gutter bands. */
+interface LockPaint {
+  rows: Array<[HTMLElement, boolean, number, number]>;
+  bands: Array<[HTMLElement, string]>;
+}
+
+/**
+ * The gradient for a gutter's locked runs that have no child at all (a
+ * closing delimiter under an expanded fold, say): nothing exists to stretch a
+ * pseudo-element from, so the gutter's own background carries the bands. Runs
+ * with any child keep the pseudo-element gaps, so the two never overlap.
+ */
+function lockedBands(
+  blocks: readonly { from: number; top: number; bottom: number }[],
+  lockedFrom: (from: number) => boolean,
+  covered: ReadonlySet<number>,
+  gutterTop: number,
+): string | null {
+  const stops: string[] = [];
+  let cursor = 0;
+  let head = 0;
+  while (head < blocks.length) {
+    if (!lockedFrom(blocks[head].from)) {
+      head++;
+      continue;
+    }
+    let end = head;
+    while (end + 1 < blocks.length && lockedFrom(blocks[end + 1].from)) end++;
+    let hasChild = false;
+    for (let i = head; i <= end; i++) {
+      if (covered.has(i)) hasChild = true;
+    }
+    if (!hasChild) {
+      const top = blocks[head].top - gutterTop;
+      const bottom = blocks[end].bottom - gutterTop;
+      stops.push(`transparent ${cursor}px ${top}px`, `var(--cb-locked) ${top}px ${bottom}px`);
+      cursor = bottom;
+    }
+    head = end + 1;
+  }
+  return stops.length > 0
+    ? `linear-gradient(to bottom, ${stops.join(', ')}, transparent ${cursor}px)`
+    : null;
+}
+
+/**
+ * Line-class decorations only reach the content lines, so this mirrors the
+ * marker onto the gutter's line numbers: the locked range then reads as one
+ * tinted band across the whole editor. Gutter children track the viewport
+ * line blocks one-to-one, same alignment the relative-number plugin uses.
+ */
+const gutterLockMarker = ViewPlugin.fromClass(
+  class {
+    constructor(view: EditorView) {
+      // The gutter DOM syncs after plugin updates, so mirroring straight from
+      // the update hook would tint the previous viewport's children. A measure
+      // request runs after the draw, when the DOM matches the state.
+      view.requestMeasure(this.measure(view));
+    }
+    update(update: ViewUpdate) {
+      // Typing inside a line changes neither the locked layout nor any gutter
+      // geometry, and re-measuring forces a full layout over every gutter
+      // child - so only the events that move what the paint reads re-arm it:
+      // a new layout, a moved viewport, a changed document height (line
+      // count, wrapping) or a fold marker appearing or vanishing.
+      const layoutChanged =
+        update.startState.field(lockLayoutField, false) !==
+        update.state.field(lockLayoutField, false);
+      const foldsChanged =
+        update.startState.field(foldState, false) !== update.state.field(foldState, false);
+      if (
+        layoutChanged ||
+        update.geometryChanged ||
+        update.viewportChanged ||
+        foldsChanged
+      ) {
+        update.view.requestMeasure(this.measure(update.view));
+      }
+    }
+    /**
+     * Gutters do not carry one child per line: the number gutter keeps a
+     * hidden spacer first and the fold gutter only renders marked lines, so
+     * each child is mapped to its line block by vertical position (the same
+     * math gutter clicks use). Layout reads happen in the measure's read
+     * phase - reading the layout during a write is forbidden - and the write
+     * phase only applies the marker.
+     */
+    measure(view: EditorView) {
+      return {
+        read: (): LockPaint => {
+          const layout = view.state.field(lockLayoutField, false);
+          const docTop = view.documentTop;
+          const blocks = view.viewportLineBlocks;
+          const blockIndex = new Map(blocks.map((block, index) => [block.from, index]));
+          // Same predicate the line decorations use: a line is locked when its
+          // start falls inside a span. An overlap test would miss blank lines
+          // at a span's start, where the line is a single point (from === to).
+          const lockedFrom = (from: number): boolean =>
+            layout ? layout.ranges.some((range) => from >= range.from && from < range.to) : false;
+          const rows: Array<[HTMLElement, boolean, number, number]> = [];
+          const bands: Array<[HTMLElement, string]> = [];
+          const runBottoms = lockedRunBottoms(blocks, lockedFrom);
+          const runTops = lockedRunTops(blocks, lockedFrom);
+          for (const element of view.dom.querySelectorAll('.cm-gutter')) {
+            const gutter = element as HTMLElement;
+            // Sparse gutters (fold markers) own only marked lines; the locked
+            // band between them would show through. Each tinted child paints
+            // the locked gap below it down to the next child or the run's end.
+            const kids: GutterChild[] = [...gutter.children].map((el) => {
+              const child = el as HTMLElement;
+              const rect = child.getBoundingClientRect();
+              if (!rect.height) return { child, bottom: 0, top: 0, locked: false, index: -1 };
+              const block = view.lineBlockAtHeight((rect.top + rect.bottom) / 2 - docTop);
+              return {
+                child,
+                top: rect.top - docTop,
+                bottom: rect.bottom - docTop,
+                locked: lockedFrom(block.from),
+                index: blockIndex.get(block.from) ?? -1,
+              };
+            });
+            kids.forEach((row, position) => {
+              const { gap, gapUp } = lockedGaps(row, position, kids, runBottoms, runTops);
+              rows.push([row.child, row.locked, gap, gapUp]);
+            });
+            // A locked run the gutter has no child for has nothing to stretch:
+            // the gutter's own background carries those bands (see lockedBands).
+            const covered = new Set(kids.filter((kid) => kid.index >= 0).map((kid) => kid.index));
+            const gutterTop = gutter.getBoundingClientRect().top - docTop;
+            const band = lockedBands(blocks, lockedFrom, covered, gutterTop);
+            if (band) bands.push([gutter, band]);
+          }
+          return { rows, bands };
+        },
+        write: ({ rows, bands }: LockPaint) => {
+          for (const [child, locked, gap, gapUp] of rows) {
+            child.classList.toggle('cm-locked', locked);
+            // A box-shadow cannot stretch, so the gap bands are pseudo-elements
+            // sized by these variables (see lockTheme).
+            child.style.setProperty('--cb-gap', locked && gap > 0 ? `${gap}px` : '0px');
+            child.style.setProperty('--cb-gap-up', locked && gapUp > 0 ? `${gapUp}px` : '0px');
+          }
+          for (const element of view.dom.querySelectorAll('.cm-gutter')) {
+            (element as HTMLElement).style.removeProperty('--cb-lock-bands');
+          }
+          for (const [gutter, gradient] of bands) gutter.style.setProperty('--cb-lock-bands', gradient);
+        },
+      };
+    }
+  },
+);
+
 const lockTheme = EditorView.theme({
   '.cm-locked': {
-    // No background tint: the syntax palette is tuned for the editor surface,
-    // and a tinted background pushes several token colors below AA contrast.
-    // An inset bar marks the locked lines instead.
-    boxShadow: 'inset 2px 0 0 rgba(255, 226, 130, 0.55)',
-    color: '#e8dca8',
+    // A fade of yellow marks the read-only ranges: strong enough to spot at a
+    // glance, faint enough that token colors keep their contrast in both
+    // modes. Text color stays untouched so the syntax palette wins.
+    backgroundColor: 'var(--cb-locked)',
+  },
+  // A locked line never takes the active-line tint, gutter number included:
+  // the yellow lock tint is the stronger signal (two classes beat the base
+  // theme's single-class rule regardless of registration order).
+  '.cm-locked.cm-activeLineGutter': {
+    backgroundColor: 'var(--cb-locked)',
+  },
+  // Sparse gutters own only marked lines; the locked band between them is
+  // painted by the previous child's stretched pseudo-element, its height
+  // computed per child in the measure's write phase.
+  '.cm-gutter .cm-gutterElement': {
+    position: 'relative',
+  },
+  '.cm-gutter .cm-gutterElement::after': {
+    content: '""',
+    position: 'absolute',
+    top: '100%',
+    left: 0,
+    right: 0,
+    height: 'var(--cb-gap, 0px)',
+    backgroundColor: 'var(--cb-locked)',
+    pointerEvents: 'none',
+  },
+  // The run's head: locked lines above the first tinted child get the band
+  // from the next child upwards.
+  '.cm-gutter .cm-gutterElement::before': {
+    content: '""',
+    position: 'absolute',
+    bottom: '100%',
+    left: 0,
+    right: 0,
+    height: 'var(--cb-gap-up, 0px)',
+    backgroundColor: 'var(--cb-locked)',
+    pointerEvents: 'none',
+  },
+  // Locked runs a sparse gutter has no child for are painted on the gutter's
+  // own background: gradient stops sized per gutter in the measure's write
+  // phase, so the band needs no child to stretch from.
+  '.cm-gutter': {
+    backgroundImage: 'var(--cb-lock-bands, none)',
   },
 });
 
@@ -186,6 +430,7 @@ export function driverLock(): Extension {
     lockLayoutField,
     lockEdits,
     EditorView.decorations.compute([lockLayoutField], (state) => lockedLines(state, state.doc)),
+    gutterLockMarker,
     lockTheme,
   ];
 }

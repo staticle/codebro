@@ -5,7 +5,7 @@ import { languageExtensions } from '../codemirror/languages';
 import { colors } from '../theme';
 import type { LanguageId } from '../types';
 
-interface SolutionViewerProps {
+export interface SolutionViewerProps {
   language: LanguageId;
   code: string;
 }
@@ -21,6 +21,7 @@ export default function SolutionViewer({ language, code }: SolutionViewerProps) 
       doc: code,
       extensions: languageExtensions(language),
       readOnly: true,
+      gutters: false,
     });
     return () => view.destroy();
   }, [language, code]);
@@ -32,7 +33,7 @@ export default function SolutionViewer({ language, code }: SolutionViewerProps) 
         height: '100%',
         minHeight: 0,
         overflow: 'hidden',
-        borderRadius: 1,
+        borderRadius: '8px',
         border: `1px solid ${colors.border}`,
       }}
     />

@@ -3,7 +3,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
 import { colors } from '../theme';
 
-interface SplitLayoutProps {
+export interface SplitLayoutProps {
   left: ReactNode;
   rightTop: ReactNode;
   rightBottom: ReactNode;
@@ -59,14 +59,14 @@ export function ResizeHandle({ axis }: { axis: 'x' | 'y' }) {
       <Box
         sx={{
           ...DIVIDER_SX[axis],
-          backgroundColor: active ? colors.orange : colors.border,
+          backgroundColor: active ? colors.accent : colors.border,
           transition: 'background-color 120ms ease',
         }}
       />
       <Box
         sx={{
           ...GRIP_SX[axis],
-          backgroundColor: active ? colors.orange : colors.textMuted,
+          backgroundColor: active ? colors.accent : colors.textMuted,
           transition: 'background-color 120ms ease',
         }}
       />

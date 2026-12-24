@@ -2,8 +2,8 @@
  * The knowledge base: a hub with today's reviews and progress, the Pro sheet
  * imported from 191_Codes and the Ultra sheet over the whole corpus.
  *
- * Every selection is a URL: `/learn/pro/<slug>` opens a lesson and
- * `/learn/ultra/<slug>` opens a corpus problem. A Pro lesson is a resizable
+ * Every selection is a URL: `/learning/lessons/<slug>` opens a lesson and
+ * `/learning/library/<slug>` opens a corpus problem. A Pro lesson is a resizable
  * split: the cleaned lesson on the left (problem first, solution behind a
  * reveal) and a tabbed pane on the right with the playground and notes.
  */
@@ -44,10 +44,10 @@ import { dueLabel, isDue } from '../learn/srs';
 import type { ReviewState } from '../learn/types';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
-import { colors } from '../theme';
+import { colors, cardShadow } from '../theme';
 import type { Problem, ProblemSummary } from '../types';
 import ActivityCalendarCard from './ActivityCalendarCard';
-import { CodeLingoPath } from './CodeLingo';
+import { CodeLingoCoursesPage } from './CodeLingo';
 import LessonReviewBar from './LessonReviewBar';
 import { Markdown } from './markdown';
 import NotesPane from './NotesPane';
@@ -55,51 +55,58 @@ import PlaygroundPane from './PlaygroundPane';
 import { ProblemSearchField, difficultyColor } from './problem-filters';
 import ReadOnlyCode from './ReadOnlyCode';
 import ReviewQueueCard from './ReviewQueueCard';
-import SearchBar from './SearchBar';
 import { ResizeHandle } from './SplitLayout';
 import TopBar from './TopBar';
+import { TopicTags } from './TopicTags';
+import AppFooter from './AppFooter';
 import { useCorpusProblem } from './use-corpus-problem';
 import VirtualList from './VirtualList';
+import coursesArt from '../assets/learn/courses.png';
+import lessonsArt from '../assets/learn/lessons.png';
+import libraryArt from '../assets/learn/library.png';
 
 type LearnTab = 'today' | 'codelingo' | 'pro' | 'ultra';
 
 /** The URL of each hub tab. */
 const TAB_HREF: Record<LearnTab, string> = {
-  today: '/learn',
-  codelingo: '/learn/codelingo',
-  pro: '/learn/pro',
-  ultra: '/learn/ultra',
+  today: '/learning',
+  codelingo: '/learning/courses',
+  pro: '/learning/lessons',
+  ultra: '/learning/library',
 };
 
 const CARD_SX = {
   p: 2,
-  borderRadius: 2,
+  borderRadius: '8px',
   backgroundColor: colors.panel,
-  border: `1px solid ${colors.border}`,
+  boxShadow: cardShadow,
 } as const;
 
 /* --------------------------------- shell --------------------------------- */
 
-/** The shared hub chrome: top bar and the URL-backed sheet tabs. */
+
+
+
+
+/** The shared hub chrome: top bar with the section tabs and this sheet's tabs. */
 function LearnShell({ tab, children }: { tab: LearnTab; children: ReactNode }) {
   const navigate = useNavigate();
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <TopBar active="learn" />
-      <Tabs
-        value={tab}
-        onChange={(_event, value: LearnTab) => void navigate({ href: TAB_HREF[value] })}
-        sx={{ minHeight: 38, flexShrink: 0, borderBottom: `1px solid ${colors.border}` }}
-      >
-        <Tab value="today" label="Today" sx={{ minHeight: 38, fontSize: 12.5 }} />
-        <Tab value="codelingo" label="CodeLingo" sx={{ minHeight: 38, fontSize: 12.5 }} />
-        <Tab value="pro" label={`Pro · ${PRO_INDEX.length}`} sx={{ minHeight: 38, fontSize: 12.5 }} />
-        <Tab
-          value="ultra"
-          label={`Ultra · ${PROBLEM_SUMMARIES.length}`}
-          sx={{ minHeight: 38, fontSize: 12.5 }}
-        />
-      </Tabs>
+      <TopBar
+        active="learn"
+        tabs={
+          <Tabs
+            value={tab}
+            onChange={(_event, value: LearnTab) => void navigate({ href: TAB_HREF[value] })}
+            sx={{ minHeight: 48, flex: 1 }}
+          >
+            <Tab value="today" label="Overview" sx={{ minHeight: 48 }} />
+            <Tab value="codelingo" label="Courses" sx={{ minHeight: 48 }} />
+            <Tab value="pro" label={`Lessons · ${PRO_INDEX.length}`} sx={{ minHeight: 48 }} />
+          </Tabs>
+        }
+      />
       <Box
         sx={{
           flex: 1,
@@ -108,6 +115,7 @@ function LearnShell({ tab, children }: { tab: LearnTab; children: ReactNode }) {
         }}
       >
         {children}
+        {tab === 'today' && <AppFooter />}
       </Box>
     </Box>
   );
@@ -191,12 +199,127 @@ function ReadinessCard() {
               backgroundColor: colors.border,
               '& .MuiLinearProgress-bar': {
                 backgroundColor:
-                  label === 'Retention' ? colors.green : label === 'Consistency' ? colors.orange : colors.blue,
+                  label === 'Retention' ? colors.green : label === 'Consistency' ? colors.accent : colors.blue,
               },
             }}
           />
         </Box>
       ))}
+    </Box>
+  );
+}
+
+/** The hub's course cards, one per learning sheet. */
+const COURSE_CARDS: {
+  href: string;
+  chip: string;
+  title: string;
+  description: string;
+  action: string;
+  image: string;
+}[] = [
+  {
+    href: '/learning/courses',
+    chip: 'Course',
+    title: 'Courses',
+    description:
+      'Guided roadmaps through data structures, engineering patterns and each playground language, with hands-on challenges.',
+    action: 'Start a course',
+    image: coursesArt,
+  },
+  {
+    href: '/learning/lessons',
+    chip: 'Lessons',
+    title: 'Lessons',
+    description:
+      'Topic write-ups for interview problems - dynamic programming, trees, graphs and more, grouped by subject.',
+    action: 'Browse lessons',
+    image: lessonsArt,
+  },
+  {
+    href: '/learning/library',
+    chip: 'Problems',
+    title: 'Problem library',
+    description:
+      'The whole problem set as a study browser: search every problem and open it straight in the workspace.',
+    action: 'Explore problems',
+    image: libraryArt,
+  },
+];
+
+/** One web.dev-style course card: illustration panel, chip, title, action. */
+function CourseCard({
+  href,
+  chip,
+  title,
+  description,
+  action,
+  image,
+}: (typeof COURSE_CARDS)[number]) {
+  const navigate = useNavigate();
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
+        borderRadius: '12px',
+        backgroundColor: colors.panel,
+        boxShadow: cardShadow,
+        transition: 'box-shadow 180ms ease, transform 180ms ease',
+        '&:hover': {
+          boxShadow: '0 2px 6px rgba(0,0,0,.2), 0 2px 4px rgba(0,0,0,.14), 0 4px 2px -2px rgba(0,0,0,.12)',
+          transform: 'translateY(-2px)',
+        },
+      }}
+    >
+      <Box
+        sx={{
+          height: 160,
+          backgroundColor: '#e8f0fe',
+          borderBottom: `1px solid ${colors.borderSubtle}`,
+          overflow: 'hidden',
+        }}
+      >
+        <Box
+          component="img"
+          src={image}
+          alt={`${title} illustration`}
+          loading="lazy"
+          sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      </Box>
+      <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, flex: 1 }}>
+        <Chip
+          label={chip}
+          size="small"
+          sx={{
+            height: 20,
+            fontSize: 11,
+            borderRadius: '4px',
+            backgroundColor: colors.panelAlt,
+            border: `1px solid ${colors.border}`,
+            '& .MuiChip-label': { px: 1 },
+          }}
+        />
+        <Typography sx={{ fontSize: 20, fontWeight: 400 }}>{title}</Typography>
+        <Typography sx={{ fontSize: 13.5, color: colors.textSecondary, flex: 1 }}>
+          {description}
+        </Typography>
+        <Button
+          variant="outlined"
+          onClick={() => void navigate({ href })}
+          sx={{
+            borderRadius: '999px',
+            px: 2.75,
+            textTransform: 'none',
+            fontSize: 13.5,
+            fontWeight: 500,
+          }}
+        >
+          {action}
+        </Button>
+      </Box>
     </Box>
   );
 }
@@ -208,23 +331,123 @@ function LearnHub() {
   const today = todayKey();
   const due = Object.values(reviews).filter((review) => isDue(review, today)).length;
   return (
-    <Box sx={{ display: 'flex', gap: 2, p: 2, alignItems: 'flex-start', flexWrap: { xs: 'wrap', lg: 'nowrap' } }}>
-      <Box sx={{ flex: 1, minWidth: 300, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-          <StatCard label="DUE TODAY" value={String(due)} hint="reviews waiting" />
-          <StatCard
-            label="STREAK"
-            value={`${currentStreak(activity, today)}d`}
-            hint={`best ${bestStreak(activity)} days`}
-          />
-          <StatCard label="SOLVED" value={String(solved.length)} hint={`of ${PROBLEM_SUMMARIES.length}`} />
-          <StatCard label="PRO LESSONS" value={String(PRO_INDEX.length)} hint="imported write-ups" />
+    <Box>
+      <Box
+        sx={{
+          position: 'relative',
+          overflow: 'hidden',
+          px: { xs: 2, sm: 4 },
+          pt: { xs: 4, sm: 5 },
+          pb: 8,
+          color: '#ffffff',
+          background: 'linear-gradient(135deg, #01579b 0%, #1976d2 60%, #039be5 100%)',
+        }}
+      >
+        <Box
+          aria-hidden
+          sx={{
+            position: 'absolute',
+            right: { xs: -40, md: 24 },
+            top: '50%',
+            transform: 'translateY(-50%)',
+            width: { xs: 220, md: 420 },
+            height: { xs: 160, md: 260 },
+            pointerEvents: 'none',
+            opacity: 0.95,
+          }}
+        >
+          <svg viewBox="0 0 420 260" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="320" cy="130" r="110" fill="#ffffff" fillOpacity="0.07" />
+            <circle cx="320" cy="130" r="72" fill="#ffffff" fillOpacity="0.07" />
+            <rect x="30" y="40" width="120" height="80" rx="8" fill="#ffffff" fillOpacity="0.1" />
+            <rect x="46" y="56" width="56" height="6" rx="3" fill="#ffffff" fillOpacity="0.55" />
+            <rect x="46" y="70" width="88" height="4" rx="2" fill="#ffffff" fillOpacity="0.28" />
+            <rect x="46" y="82" width="72" height="4" rx="2" fill="#ffffff" fillOpacity="0.28" />
+            <rect x="46" y="94" width="40" height="4" rx="2" fill="#8bd5a0" fillOpacity="0.8" />
+            <rect x="170" y="110" width="120" height="86" rx="8" fill="#ffffff" fillOpacity="0.12" />
+            <circle cx="200" cy="142" r="14" fill="#fbbc05" fillOpacity="0.9" />
+            <path d="M196 142l3 3 6-7" stroke="#01579b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="222" y="132" width="52" height="5" rx="2.5" fill="#ffffff" fillOpacity="0.7" />
+            <rect x="222" y="146" width="40" height="4" rx="2" fill="#ffffff" fillOpacity="0.3" />
+            <rect x="222" y="158" width="48" height="4" rx="2" fill="#ffffff" fillOpacity="0.3" />
+            <circle cx="92" cy="188" r="28" fill="#34a853" fillOpacity="0.22" />
+            <path d="M82 188l7 7 13-15" stroke="#8bd5a0" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M290 52l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3z" fill="#fbbc05" fillOpacity="0.85" />
+            <circle cx="370" cy="210" r="18" fill="#ea4335" fillOpacity="0.25" />
+            <text x="362" y="216" fontSize="18" fill="#f28b82" fontFamily="Roboto, sans-serif">&lt;/&gt;</text>
+          </svg>
         </Box>
-        <ReviewQueueCard />
+        <Box sx={{ position: 'relative', maxWidth: 700 }}>
+          <Typography
+            sx={{ fontSize: 12, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85, mb: 1 }}
+          >
+            codebro learning
+          </Typography>
+          <Typography sx={{ fontSize: { xs: 32, sm: 44 }, fontWeight: 400, lineHeight: 1.15 }}>
+            Learn to solve problems
+          </Typography>
+          <Typography sx={{ fontSize: 16, opacity: 0.9, mt: 1.5, maxWidth: 620, lineHeight: 1.6 }}>
+            Courses, topic lessons and the whole problem set in one place - pick a track, review
+            what is due and keep the streak alive.
+          </Typography>
+        </Box>
       </Box>
-      <Box sx={{ width: { xs: '100%', lg: 340 }, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <ActivityCalendarCard />
-        <ReadinessCard />
+      <Box
+        sx={{
+          position: 'relative',
+          mt: '-40px',
+          px: { xs: 2, sm: 4 },
+          pb: 3,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 2,
+        }}
+      >
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+            gap: 2,
+          }}
+        >
+          {COURSE_CARDS.map((card) => (
+            <CourseCard key={card.href} {...card} />
+          ))}
+        </Box>
+        <Box
+          sx={{
+            display: 'flex',
+            gap: 2,
+            alignItems: 'flex-start',
+            flexWrap: { xs: 'wrap', lg: 'nowrap' },
+          }}
+        >
+          <Box sx={{ flex: 1, minWidth: 300, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
+              <StatCard label="DUE TODAY" value={String(due)} hint="reviews waiting" />
+              <StatCard
+                label="STREAK"
+                value={`${currentStreak(activity, today)}d`}
+                hint={`best ${bestStreak(activity)} days`}
+              />
+              <StatCard label="SOLVED" value={String(solved.length)} hint={`of ${PROBLEM_SUMMARIES.length}`} />
+              <StatCard label="PRO LESSONS" value={String(PRO_INDEX.length)} hint="imported write-ups" />
+            </Box>
+            <ReviewQueueCard />
+          </Box>
+          <Box
+            sx={{
+              width: { xs: '100%', lg: 340 },
+              flexShrink: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+            }}
+          >
+            <ActivityCalendarCard />
+            <ReadinessCard />
+          </Box>
+        </Box>
       </Box>
     </Box>
   );
@@ -276,12 +499,38 @@ function ProRow({
           {lesson.images ? ` · ${lesson.images} images` : ''}
           {lesson.problemSlug ? ' · linked problem' : ''}
           {' · '}
-          <Box component="span" sx={{ color: review && isDue(review, today) ? colors.orange : undefined }}>
+          <Box component="span" sx={{ color: review && isDue(review, today) ? colors.accent : undefined }}>
             {review ? dueLabel(review, today) : 'New'}
           </Box>
         </Typography>
       </Box>
       {lesson.problemSlug && <LinkIcon sx={{ fontSize: 14, color: colors.green }} />}
+    </Box>
+  );
+}
+
+/** The page chrome shared by the lesson and problem-library browsers. */
+function BrowserPage({
+  title,
+  subtitle,
+  toolbar,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  toolbar: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <Box sx={{ px: { xs: 2, sm: 3 }, pt: 3, pb: 1.5 }}>
+        <Typography sx={{ fontSize: 24, fontWeight: 400, color: colors.text }}>{title}</Typography>
+        <Typography sx={{ fontSize: 14, color: colors.textSecondary, mt: 0.5 }}>{subtitle}</Typography>
+      </Box>
+      <Box sx={{ display: 'flex', gap: 1, px: { xs: 2, sm: 3 }, pb: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
+        {toolbar}
+      </Box>
+      {children}
     </Box>
   );
 }
@@ -300,58 +549,50 @@ function ProBrowser() {
   }, [topic, query]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <Box sx={{ display: 'flex', gap: 1, px: 2, py: 1.25, alignItems: 'center', flexWrap: 'wrap' }}>
-        <Box sx={{ width: { xs: '100%', sm: 280 } }}>
-          <ProblemSearchField value={query} onChange={setQuery} />
-        </Box>
-        <Box sx={{ display: 'flex', gap: 0.5, overflowX: 'auto', flex: 1, minWidth: 0 }}>
-          <Chip label="All topics" size="small" onClick={() => setTopic(null)} sx={topicChipSx(topic === null)} />
-          {topics.map((entry) => (
-            <Chip
-              key={entry.slug}
-              label={`${entry.label} (${entry.count})`}
-              size="small"
-              onClick={() => setTopic(topic === entry.slug ? null : entry.slug)}
-              sx={topicChipSx(topic === entry.slug)}
+    <BrowserPage
+      title="Lessons"
+      subtitle="Topic write-ups for interview problems, grouped by subject."
+      toolbar={
+        <>
+          <Box sx={{ width: { xs: '100%', sm: 280 }, flexShrink: 0 }}>
+            <ProblemSearchField value={query} onChange={setQuery} />
+          </Box>
+          <TopicTags
+            topics={topics.map((entry) => [entry.label, entry.count])}
+            active={topics.find((entry) => entry.slug === topic)?.label ?? null}
+            onSelect={(label) =>
+              setTopic(label === null ? null : (topics.find((entry) => entry.label === label)?.slug ?? null))
+            }
+            allLabel="All topics"
+            sx={{ px: 0, pb: 0, flex: 1, minWidth: 0 }}
+          />
+        </>
+      }
+    >
+      <Box sx={{ flex: 1, minHeight: 0, px: { xs: 2, sm: 3 }, pb: 2 }}>
+        <Box sx={{ height: '100%', overflowY: 'auto', borderRadius: '8px', backgroundColor: colors.panel, boxShadow: cardShadow }}>
+          {lessons.map((lesson) => (
+            <ProRow
+              key={lesson.id}
+              lesson={lesson}
+              review={reviews[lesson.id]}
+              onOpen={() =>
+                void navigate({ to: '/learning/lessons/$slug', params: { slug: proRouteSlug(lesson) } })
+              }
             />
           ))}
+          {lessons.length === 0 && (
+            <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
+              No lessons match.
+            </Typography>
+          )}
         </Box>
       </Box>
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
-        {lessons.map((lesson) => (
-          <ProRow
-            key={lesson.id}
-            lesson={lesson}
-            review={reviews[lesson.id]}
-            onOpen={() =>
-              void navigate({ to: '/learn/pro/$slug', params: { slug: proRouteSlug(lesson) } })
-            }
-          />
-        ))}
-        {lessons.length === 0 && (
-          <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
-            No lessons match.
-          </Typography>
-        )}
-      </Box>
-    </Box>
+    </BrowserPage>
   );
 }
 
-/** The chip styling shared by topic filters. */
-function topicChipSx(selected: boolean) {
-  return {
-    height: 24,
-    fontSize: 11.5,
-    fontWeight: 600,
-    flexShrink: 0,
-    color: selected ? colors.bg : colors.textSecondary,
-    backgroundColor: selected ? colors.orange : 'transparent',
-    border: `1px solid ${selected ? colors.orange : colors.border}`,
-    '&:hover': { backgroundColor: selected ? colors.orange : colors.hover },
-  } as const;
-}
+
 
 /* ----------------------------- ultra sheet ------------------------------- */
 
@@ -413,32 +654,42 @@ function UltraBrowser() {
   }, [query]);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <SearchBar value={query} onChange={setQuery}>
-        <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>{filtered.length} problems</Typography>
-      </SearchBar>
-      <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <VirtualList
-          items={filtered}
-          rowHeight={42}
-          rowKey={(problem) => problem.id}
-          renderRow={(problem) => (
-            <UltraRow
-              problem={problem}
-              solved={solvedSet.has(problem.id)}
-              onOpen={() =>
-                void navigate({ to: '/learn/ultra/$slug', params: { slug: problem.slug } })
-              }
-            />
-          )}
-          empty={
-            <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
-              No problems match.
-            </Typography>
-          }
-        />
+    <BrowserPage
+      title="Problem library"
+      subtitle="Browse the full problem set and open any problem in the workspace."
+      toolbar={
+        <>
+          <Box sx={{ width: { xs: '100%', sm: 320 } }}>
+            <ProblemSearchField value={query} onChange={setQuery} />
+          </Box>
+          <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>{filtered.length} problems</Typography>
+        </>
+      }
+    >
+      <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', px: { xs: 2, sm: 3 }, pb: 2 }}>
+        <Box sx={{ flex: 1, minHeight: 0, borderRadius: '8px', backgroundColor: colors.panel, boxShadow: cardShadow, overflow: 'hidden' }}>
+          <VirtualList
+            items={filtered}
+            rowHeight={42}
+            rowKey={(problem) => problem.id}
+            renderRow={(problem) => (
+              <UltraRow
+                problem={problem}
+                solved={solvedSet.has(problem.id)}
+                onOpen={() =>
+                  void navigate({ to: '/learning/library/$slug', params: { slug: problem.slug } })
+                }
+              />
+            )}
+            empty={
+              <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
+                No problems match.
+              </Typography>
+            }
+          />
+        </Box>
       </Box>
-    </Box>
+    </BrowserPage>
   );
 }
 
@@ -576,7 +827,7 @@ function LessonBody({
                 disableElevation
                 startIcon={<VisibilityIcon sx={{ fontSize: '16px !important' }} />}
                 onClick={onReveal}
-                sx={{ height: 28, fontSize: 11.5, backgroundColor: colors.orange, color: colors.bg }}
+                sx={{ height: 28, fontSize: 11.5, backgroundColor: colors.accent, color: colors.onAccent }}
               >
                 Reveal solution
               </Button>
@@ -595,7 +846,7 @@ function LessonBody({
   );
 }
 
-/** One Pro lesson at `/learn/pro/<slug>`. */
+/** One Pro lesson at `/learning/lessons/<slug>`. */
 export function ProLesson({ slug }: { slug: string }) {
   const navigate = useNavigate();
   const summary = proLessonByRouteSlug(slug);
@@ -605,7 +856,7 @@ export function ProLesson({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!summary) {
-      void navigate({ href: '/learn/pro', replace: true });
+      void navigate({ href: '/learning/lessons', replace: true });
       return undefined;
     }
     setLesson(undefined);
@@ -634,10 +885,10 @@ export function ProLesson({ slug }: { slug: string }) {
           <Button
             size="small"
             startIcon={<ArrowBackIcon sx={{ fontSize: '16px !important' }} />}
-            onClick={() => void navigate({ href: '/learn/pro' })}
+            onClick={() => void navigate({ href: '/learning/lessons' })}
             sx={{ height: 28, px: 1.25, fontSize: 12, color: colors.textSecondary }}
           >
-            Pro lessons
+            Lessons
           </Button>
         }
       />
@@ -698,7 +949,7 @@ export function ProBrowserPage() {
 export function CodeLingoPage() {
   return (
     <LearnShell tab="codelingo">
-      <CodeLingoPath />
+      <CodeLingoCoursesPage />
     </LearnShell>
   );
 }

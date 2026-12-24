@@ -27,7 +27,7 @@ import {
 } from '../codemirror/markdown-commands';
 import { colors } from '../theme';
 
-interface MarkdownToolbarProps {
+export interface MarkdownToolbarProps {
   run(command: MarkdownCommand): void;
   /** True while the rendered preview replaces the source. */
   preview: boolean;
@@ -87,7 +87,6 @@ function ToolbarButton({
           onClick={() => run(item.command)}
           sx={{
             color: colors.textSecondary,
-            borderRadius: 1,
             '&:hover': { color: colors.text, backgroundColor: colors.hover },
           }}
         >
@@ -135,8 +134,7 @@ export default function MarkdownToolbar({ run, preview, onTogglePreview }: Markd
           aria-pressed={preview}
           onClick={onTogglePreview}
           sx={{
-            color: preview ? colors.orange : colors.textSecondary,
-            borderRadius: 1,
+            color: preview ? colors.accent : colors.textSecondary,
             '&:hover': { color: colors.text, backgroundColor: colors.hover },
           }}
         >

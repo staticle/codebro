@@ -48,12 +48,12 @@ const ROW_SX = {
   px: 2,
   cursor: 'pointer',
   borderBottom: `1px solid ${colors.borderSubtle}`,
-  '&:focus-visible': { outline: `1px solid ${colors.orange}`, outlineOffset: -1 },
+  '&:focus-visible': { outline: `1px solid ${colors.accent}`, outlineOffset: -1 },
 } as const;
 
 const ROW_STATE_SX = {
   active: {
-    borderLeft: `2px solid ${colors.orange}`,
+    borderLeft: `2px solid ${colors.accent}`,
     backgroundColor: colors.selected,
     '&:hover': { backgroundColor: colors.selected },
   },
@@ -125,7 +125,6 @@ function DrawerHeader({
 const TOOL_ICON_SX = {
   width: 30,
   height: 30,
-  borderRadius: 1,
   '&:hover': { color: colors.text, backgroundColor: colors.hover },
 } as const;
 
@@ -137,8 +136,8 @@ function FilterButton({ active, onClick }: { active: boolean; onClick(anchor: HT
         aria-label="Filter by difficulty"
         sx={{
           ...TOOL_ICON_SX,
-          color: active ? colors.orange : colors.textSecondary,
-          backgroundColor: active ? 'rgba(255, 161, 22, 0.12)' : 'transparent',
+          color: active ? colors.accent : colors.textSecondary,
+          backgroundColor: active ? 'rgba(2, 119, 189, 0.08)' : 'transparent',
         }}
       >
         <FilterListIcon sx={{ fontSize: 18 }} />
@@ -155,8 +154,8 @@ function GroupButton({ active, onClick }: { active: boolean; onClick(anchor: HTM
         aria-label="Filter by problem set"
         sx={{
           ...TOOL_ICON_SX,
-          color: active ? colors.orange : colors.textSecondary,
-          backgroundColor: active ? 'rgba(255, 161, 22, 0.12)' : 'transparent',
+          color: active ? colors.accent : colors.textSecondary,
+          backgroundColor: active ? 'rgba(2, 119, 189, 0.08)' : 'transparent',
         }}
       >
         <LayersOutlinedIcon sx={{ fontSize: 18 }} />
@@ -171,7 +170,7 @@ function ShuffleButton({ active, onClick }: { active: boolean; onClick(): void }
       <IconButton
         onClick={onClick}
         aria-label="Shuffle problems"
-        sx={{ ...TOOL_ICON_SX, color: active ? colors.orange : colors.textSecondary }}
+        sx={{ ...TOOL_ICON_SX, color: active ? colors.accent : colors.textSecondary }}
       >
         <ShuffleIcon sx={{ fontSize: 17 }} />
       </IconButton>
@@ -358,7 +357,7 @@ function DifficultyMenu({
           sx={{
             gap: 1,
             fontSize: 12.5,
-            '&.Mui-selected': { backgroundColor: 'rgba(255, 161, 22, 0.12)', color: colors.orange },
+            '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
           }}
         >
           {option !== 'All' && (
@@ -408,7 +407,7 @@ function GroupMenu({
         onClick={() => onSelect('All')}
         sx={{
           fontSize: 12.5,
-          '&.Mui-selected': { backgroundColor: 'rgba(255, 161, 22, 0.12)', color: colors.orange },
+          '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
         }}
       >
         All sets
@@ -420,7 +419,7 @@ function GroupMenu({
           onClick={() => onSelect(entry.id)}
           sx={{
             fontSize: 12.5,
-            '&.Mui-selected': { backgroundColor: 'rgba(255, 161, 22, 0.12)', color: colors.orange },
+            '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
           }}
         >
           {entry.label}

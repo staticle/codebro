@@ -87,7 +87,7 @@ function ActivityCalendarCardBody() {
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mt: 0.5 }}>
-        <Typography sx={{ fontSize: 24, fontWeight: 700, color: colors.orange }}>
+        <Typography sx={{ fontSize: 24, fontWeight: 700, color: colors.accent }}>
           {streak}
         </Typography>
         <Typography sx={{ fontSize: 12, color: colors.textMuted }}>

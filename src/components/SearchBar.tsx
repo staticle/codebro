@@ -13,7 +13,7 @@ export default function SearchBar({
   children?: ReactNode;
 }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 2, py: 1.25 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
       <Box sx={{ width: { xs: '100%', sm: 320 } }}>
         <ProblemSearchField value={value} onChange={onChange} />
       </Box>

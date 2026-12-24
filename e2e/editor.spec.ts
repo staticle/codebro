@@ -131,7 +131,7 @@ function cursorReadout(page: Page) {
 
 /** The computed background of the line containing `text`. */
 function lineMark(page: Page, text: string): Promise<string> {
-  return lineWith(page, text).evaluate((line) => getComputedStyle(line).boxShadow);
+  return lineWith(page, text).evaluate((line) => getComputedStyle(line).backgroundColor);
 }
 
 test('backspace cannot join a locked line onto the editable text above it', async ({
@@ -229,6 +229,48 @@ test('the PHP open tag is read-only', async ({ workerContext }) => {
   }
 });
 
+test('a blank line at the start of a locked span tints its gutter too', async ({
+  workerContext,
+}) => {
+  const page = await workerContext.newPage();
+  try {
+    // PHP keeps the harness below the solution, so the separator line right
+    // after the closing brace is the first line of the trailing span. It is
+    // blank, and the gutter mirror must lock it exactly like the content.
+    await seed(page, PHP, 'php');
+    await page.goto('/problems/two-sum');
+    await page.locator('.cm-content').click();
+    await page.keyboard.press('Control+End');
+    await expect(lineWith(page, '$__codebro_cases = json_decode')).toBeVisible({
+      timeout: 30_000,
+    });
+    const blank = lineWith(page, '}').locator('xpath=following-sibling::*[1]');
+    await expect(blank).toHaveClass(/cm-locked/);
+    // The dense gutters carry a child per line; the sparse fold gutter does
+    // not, so only the dense ones are checked for the mirrored tint.
+    const gutterRows = await blank.evaluate((line) => {
+      const editor = line.closest('.cm-editor');
+      const rect = line.getBoundingClientRect();
+      if (!editor || !rect.height) return null;
+      const mid = (rect.top + rect.bottom) / 2;
+      return [...editor.querySelectorAll('.cm-gutter')]
+        .filter((gutter) => !gutter.classList.contains('cm-foldGutter'))
+        .map((gutter) => {
+          const child = [...gutter.children].find((el) => {
+            const cr = el.getBoundingClientRect();
+            return cr.height && cr.top <= mid && mid <= cr.bottom;
+          });
+          return child?.classList.contains('cm-locked') ?? false;
+        });
+    });
+    expect(gutterRows).not.toBeNull();
+    expect(gutterRows?.length).toBeGreaterThan(0);
+    expect(gutterRows?.every((locked) => locked)).toBe(true);
+  } finally {
+    await page.close();
+  }
+});
+
 test('locked lines keep their own background instead of the active-line one', async ({
   workerContext,
 }) => {
@@ -242,23 +284,148 @@ test('locked lines keep their own background instead of the active-line one', as
     const driver = lineWith(page, 'object __CodebroHarness:');
     await driver.click();
     await expect(page.locator('.cm-activeLine')).toHaveCount(0);
-    const driverMark = await driver.evaluate(
-      (line) => getComputedStyle(line).boxShadow,
-    );
+    const driverMark = await driver.evaluate((line) => getComputedStyle(line).backgroundColor);
 
     // The editable body still shows where the cursor is.
     await page.keyboard.press('Control+End');
     await lineWith(page, '// your code here').click();
     await expect(page.locator('.cm-activeLine')).toHaveCount(1);
 
-    // The locked sections carry the inset bar, without a background tint.
+    // The locked sections carry the fade-yellow read-only tint.
     expect(await page.locator('.cm-locked').count()).toBeGreaterThan(0);
-    await expect(page.locator('.cm-locked-first')).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        page.locator('.cm-locked').first().evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .not.toBe('rgba(0, 0, 0, 0)');
 
-    // One bar everywhere: the signature and the driver are the same shade.
+    // One tint everywhere: the signature and the driver share the lock shade.
     const signatureMark = await lineMark(page, 'object Solution {');
-    expect(signatureMark).not.toBe('none');
+    expect(signatureMark).not.toBe('rgba(0, 0, 0, 0)');
     expect(driverMark).toBe(signatureMark);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the read-only tint mirrors onto every gutter line for line', async ({ workerContext }) => {
+  const page = await workerContext.newPage();
+  try {
+    await openEditor(page);
+    // The gutters do not carry one child per line - the number gutter keeps a
+    // hidden spacer first and the fold gutter only renders marked lines - so
+    // alignment is checked by vertical position against the content lines.
+    const scroller = page.locator('.cm-scroller').first();
+    for (const frac of [0, 0.5, 1]) {
+      await scroller.evaluate((el, f) => el.scrollTo({ top: el.scrollHeight * f }), frac);
+      await page.waitForTimeout(300);
+      const mismatch = await page.evaluate(() => {
+        const editor = document.querySelector('.cm-editor');
+        if (!editor) return -1;
+        const truth = [...editor.querySelectorAll('.cm-content > .cm-line')].map((line) => {
+          const rect = line.getBoundingClientRect();
+          return { top: rect.top, bottom: rect.bottom, locked: line.classList.contains('cm-locked') };
+        });
+        const lockedAt = (y: number): boolean | undefined =>
+          truth.find((t) => y >= t.top && y <= t.bottom)?.locked;
+        let bad = 0;
+        for (const gutter of editor.querySelectorAll('.cm-gutter')) {
+          for (const child of gutter.children) {
+            const rect = child.getBoundingClientRect();
+            if (!rect.height) continue;
+            if (child.classList.contains('cm-locked') !== lockedAt((rect.top + rect.bottom) / 2)) bad++;
+          }
+        }
+        return bad;
+      });
+      expect(mismatch, `gutter tint misaligned at scroll ${frac}`).toBe(0);
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('a locked run without fold chevrons tints the fold gutter', async ({ workerContext }) => {
+  const page = await workerContext.newPage();
+  try {
+    await openEditor(page);
+    const scroller = page.locator('.cm-scroller').first();
+    await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await page.waitForTimeout(300);
+    // The closing delimiters lock a run the sparse fold gutter has no child
+    // for: the band is painted on the gutter's own background as gradient
+    // stops, so the stops decide what a line sees.
+    const rows = await page.evaluate(() => {
+      const editor = document.querySelector('.cm-editor');
+      const fold = editor?.querySelector('.cm-foldGutter');
+      if (!editor || !fold) return null;
+      const foldRect = fold.getBoundingClientRect();
+      const stops = [...getComputedStyle(fold).backgroundImage.matchAll(/(rgba?\([^)]*\))\s+([-\d.]+)px/g)]
+        .map((match) => ({ color: match[1], pos: parseFloat(match[2]) }));
+      const tintedAt = (y: number): boolean => {
+        for (let i = 0; i + 1 < stops.length; i++) {
+          if (stops[i].pos <= y && y < stops[i + 1].pos) return !/^rgba\(0, 0, 0, 0\)$/.test(stops[i].color);
+        }
+        return false;
+      };
+      return [...editor.querySelectorAll('.cm-content > .cm-line')]
+        .map((line) => {
+          const rect = line.getBoundingClientRect();
+          const mid = rect.top + rect.height / 2;
+          return {
+            text: line.textContent ?? '',
+            locked: line.classList.contains('cm-locked'),
+            visible: rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight,
+            tinted: tintedAt(mid - foldRect.top),
+            hasChild: [...fold.children].some((child) => {
+              const cr = child.getBoundingClientRect();
+              return cr.height && cr.top <= mid && mid <= cr.bottom;
+            }),
+          };
+        })
+        .filter((row) => row.visible);
+    });
+    expect(rows).not.toBeNull();
+    const closers = rows!.filter((row) => row.text.trim() === '}');
+    expect(closers.length).toBe(2);
+    for (const closer of closers) {
+      expect(closer.locked).toBe(true);
+      expect(closer.hasChild).toBe(false);
+      expect(closer.tinted, `closing brace "${closer.text}" untinted`).toBe(true);
+    }
+    // The editable body between the signature and the closers stays white,
+    // and a locked run that does have chevrons keeps its child's tint only -
+    // a gradient band under it would double the fade.
+    for (const row of rows!) {
+      if (row.text.includes('your code here') || row.text.includes('Array(0, 0)')) {
+        expect(row.locked).toBe(false);
+        expect(row.tinted).toBe(false);
+      }
+      if (row.text.startsWith('object Solution')) {
+        expect(row.hasChild).toBe(true);
+        expect(row.tinted).toBe(false);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+test('the fold gutter collapses a section on click', async ({ workerContext }) => {
+  const page = await workerContext.newPage();
+  try {
+    await openEditor(page);
+    const scroller = page.locator('.cm-scroller').first();
+    await scroller.evaluate((el) => el.scrollTo(0, 0));
+    // The first gutter child is the hidden spacer; the first visible chevron
+    // sits on the solution's opening line.
+    const chevron = page.locator('.cm-foldGutter .cm-gutterElement:visible svg').first();
+    await expect(chevron).toBeVisible();
+    const before = await scroller.evaluate((el) => el.scrollHeight);
+    await chevron.click();
+    await expect
+      .poll(async () => scroller.evaluate((el) => el.scrollHeight))
+      .toBeLessThan(before);
   } finally {
     await page.close();
   }

@@ -1,95 +1,51 @@
 #!/usr/bin/env node
-// Rewrites the built site into the prerendered problemset home:
+// Rewrites the built site into statically generated pages — no SSR at runtime,
+// the output is plain files a static host serves:
 //
-//   - the problemset markup (rows included) ships in the document, so the page
-//     paints before any JavaScript runs;
-//   - emotion's critical styles and the app CSS are inlined, removing the two
-//     render-blocking requests;
-//   - routing stays with the app router: after its initial load it hydrates
-//     this markup when it sits on `/problemset/` and renders fresh otherwise
-//     (see src/main.tsx);
-//   - the same document is written to dist/problemset/index.html.
+//   - the problemset home and every `/problems/<slug>/description` page ship
+//     their markup in the document, so a visit (or a click on a problem row,
+//     which is a plain document link) paints before any JavaScript runs;
+//   - the home keeps emotion's critical styles and the app CSS inlined,
+//     removing the two render-blocking requests; problem pages link the built
+//     CSS file instead of repeating it thousands of times, and inline only
+//     their own critical emotion styles;
+//   - every document records the route it was rendered for in
+//     `data-prerender`; src/main.tsx hydrates exactly that document on exactly
+//     that route and renders fresh over fallback documents;
+//   - routing otherwise stays with the app router (in-app navigation is
+//     client-side; the route loaders fetch the same data on both sides).
 //
-// The document is assembled from the source index.html template plus the built
-// entry/CSS asset names, so running the script repeatedly is safe. Run after
-// `vite build` (the `build` script chains it).
+// The problem pages render in batches, each in a fresh child process: the SSR
+// module graph keeps every problem chunk it loads, so one process rendering
+// all ~3600 pages runs out of heap. The parent renders the home once, then
+// forks one child per batch. The documents are assembled from the source
+// index.html template plus the built entry/CSS asset names, so running the
+// script repeatedly is safe. Run after `vite build` (the `build` script chains
+// it).
 import { createServer } from 'vite';
+import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = resolve(root, 'dist');
+const scriptPath = fileURLToPath(import.meta.url);
 
 function fail(message) {
   console.error(`[prerender] ${message}`);
   process.exit(1);
 }
 
-const server = await createServer({
-  root,
-  logLevel: 'error',
-  server: { middlewareMode: true },
-  // The dep scanner picks up every HTML entry (including the public wasm
-  // fixtures) and races the shutdown; the SSR pipeline does not need it.
-  optimizeDeps: { noDiscovery: true },
-  // Hydration needs the prerender to render the tree the browser's client
-  // branch produces (Matches adds a Suspense boundary only when the router
-  // does not look server-side). The isServer constant is neutralized via the
-  // alias below; vite must transform the router packages itself — externalized
-  // modules resolve through Node and bypass the alias.
-  ssr: {
-    noExternal: ['@tanstack/router-core', '@tanstack/react-router', '@tanstack/react-store'],
-  },
-  resolve: {
-    alias: [
-      {
-        // The package has no exports map: Node resolves `@mui/icons-material/X`
-        // to the root CJS file, whose default-export interop hands SSR a
-        // namespace object instead of the component. Point at the ESM tree.
-        find: /^@mui\/icons-material\/(.+)$/,
-        replacement: resolve(root, 'node_modules/@mui/icons-material/esm/$1'),
-      },
-      {
-        find: /^@tanstack\/router-core\/isServer$/,
-        replacement: resolve(root, 'scripts/is-server-stub.mjs'),
-      },
-    ],
-  },
-});
+/** Pages per child process; each pays the SSR pipeline's cold start. */
+const BATCH_SIZE = 300;
 
-// The router's client branch reads `window?.origin`; an empty stand-in keeps
-// the constructor off the server path without pulling in a DOM.
-globalThis.window ??= {};
+const slugs = readdirSync(resolve(root, 'src/data/problems'))
+  .filter((name) => name.endsWith('.json'))
+  .map((name) => name.slice(0, -'.json'.length));
+if (slugs.length === 0) fail('src/data/problems has no problem files to prerender.');
 
-const consoleErrors = [];
-const realConsoleError = console.error;
-console.error = (...args) => {
-  consoleErrors.push(args.map(String).join(' '));
-};
-
-let result;
-try {
-  const mod = await server.ssrLoadModule('/src/prerender.tsx');
-  result = await mod.prerender('/problemset/');
-} finally {
-  console.error = realConsoleError;
-  await server.close();
-}
-
-// A React warning during the render means the markup diverges from what the
-// client renders; shipping it would break hydration. Fail the build instead.
-const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));
-if (reactWarnings.length > 0) {
-  fail(`render produced React warnings:\n${reactWarnings.join('\n')}`);
-}
-if (!result.html.includes('codebro') || !result.html.includes('/problems/')) {
-  fail(
-    `prerendered markup is missing the problemset content. ` +
-      `(${result.html.length} chars) captured console.error: ${consoleErrors.join(' | ').slice(0, 500)}\n` +
-      `markup head: ${result.html.slice(0, 300)}`,
-  );
-}
+const batchArg = process.argv.find((argument) => argument.startsWith('--batch='));
 
 // The built entry script and the app CSS, taken from the build output.
 const built = readFileSync(resolve(distDir, 'index.html'), 'utf8');
@@ -101,20 +57,151 @@ if (!cssFile) fail('dist/assets has no index-*.css bundle.');
 const appCss = readFileSync(resolve(assetsDir, cssFile), 'utf8');
 
 // Assemble from the source template: head metadata and the built entry stay,
-// the stylesheet link becomes inline CSS, and #root carries the markup.
-let doc = readFileSync(resolve(root, 'index.html'), 'utf8');
-doc = doc.replace('<script type="module" src="/src/main.tsx"></script>', entryTag[0]);
-doc = doc.replace('</head>', `    <style>\n${appCss}\n</style>\n    ${result.styleTags}\n  </head>`);
+// #root carries the markup plus the route the document was rendered for.
+const template = readFileSync(resolve(root, 'index.html'), 'utf8');
+if (!template.includes('<div id="root"></div>')) fail('the source index.html has no empty #root div.');
 
-const rootDiv = doc.match(/<div id="root"><\/div>/);
-if (!rootDiv) fail('the source index.html has no empty #root div.');
-doc = doc.replace(rootDiv[0], `<div id="root">${result.html}</div>`);
+function assemble({ marker, html, styleTags, inlineCss }) {
+  let doc = template.replace('<script type="module" src="/src/main.tsx"></script>', entryTag[0]);
+  const head = inlineCss
+    ? `    <style>\n${appCss}\n</style>\n    ${styleTags}\n  </head>`
+    : `    <link rel="stylesheet" href="/assets/${cssFile}">\n    ${styleTags}\n  </head>`;
+  doc = doc.replace('</head>', head);
+  return doc.replace('<div id="root"></div>', `<div id="root" data-prerender="${marker}">${html}</div>`);
+}
 
-writeFileSync(resolve(distDir, 'index.html'), doc);
-mkdirSync(resolve(distDir, 'problemset'), { recursive: true });
-writeFileSync(resolve(distDir, 'problemset', 'index.html'), doc);
-console.log(
-  `[prerender] wrote dist/index.html and dist/problemset/index.html ` +
-    `(${(result.html.length / 1024).toFixed(1)} KiB markup, ` +
-    `${(result.styleTags.length / 1024).toFixed(1)} KiB critical CSS)`,
-);
+if (batchArg) {
+  const [from, to] = batchArg.slice('--batch='.length).split('/').map(Number);
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to <= from || to > slugs.length) {
+    fail(`invalid batch range: ${batchArg}`);
+  }
+  await renderBatch(from, to);
+} else {
+  await renderHome();
+  const batches = Math.ceil(slugs.length / BATCH_SIZE);
+  for (let batch = 0; batch < batches; batch += 1) {
+    const from = batch * BATCH_SIZE;
+    const to = Math.min(from + BATCH_SIZE, slugs.length);
+    const child = spawnSync(process.execPath, [scriptPath, `--batch=${from}/${to}`], {
+      stdio: 'inherit',
+    });
+    if (child.status !== 0) fail(`problem page batch ${from}-${to - 1} failed.`);
+  }
+  console.log(`[prerender] wrote ${slugs.length} problem pages`);
+}
+
+/** The SSR pipeline both modes render through. */
+async function createRenderServer() {
+  const server = await createServer({
+    root,
+    logLevel: 'error',
+    server: { middlewareMode: true },
+    // The dep scanner picks up every HTML entry (including the public wasm
+    // fixtures) and races the shutdown; the SSR pipeline does not need it.
+    optimizeDeps: { noDiscovery: true },
+    // Hydration needs the prerender to render the tree the browser's client
+    // branch produces (Matches adds a Suspense boundary only when the router
+    // does not look server-side). The isServer constant is neutralized via the
+    // alias below; vite must transform the router packages itself —
+    // externalized modules resolve through Node and bypass the alias.
+    ssr: {
+      noExternal: ['@tanstack/router-core', '@tanstack/react-router', '@tanstack/react-store'],
+    },
+    resolve: {
+      alias: [
+        {
+          // The package has no exports map: Node resolves `@mui/icons-material/X`
+          // to the root CJS file, whose default-export interop hands SSR a
+          // namespace object instead of the component. Point at the ESM tree.
+          find: /^@mui\/icons-material\/(.+)$/,
+          replacement: resolve(root, 'node_modules/@mui/icons-material/esm/$1'),
+        },
+        {
+          find: /^@tanstack\/router-core\/isServer$/,
+          replacement: resolve(root, 'scripts/is-server-stub.mjs'),
+        },
+      ],
+    },
+  });
+  // The router's client branch reads `window?.origin`; an empty stand-in keeps
+  // the constructor off the server path without pulling in a DOM.
+  globalThis.window ??= {};
+  return server;
+}
+
+async function renderHome() {
+  const consoleErrors = [];
+  const realConsoleError = console.error;
+  console.error = (...args) => {
+    consoleErrors.push(args.map(String).join(' '));
+  };
+  const server = await createRenderServer();
+  try {
+    const mod = await server.ssrLoadModule('/src/prerender.tsx');
+    const home = await mod.prerender('/problemset/');
+    // A React warning during the render means the markup diverges from what
+    // the client renders; shipping it would break hydration.
+    const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));
+    if (reactWarnings.length > 0) fail(`problemset render produced React warnings:\n${reactWarnings.join('\n')}`);
+    if (!home.html.includes('codebro') || !home.html.includes('/problems/')) {
+      fail(
+        `prerendered markup is missing the problemset content. ` +
+          `(${home.html.length} chars) captured console.error: ${consoleErrors.join(' | ').slice(0, 500)}\n` +
+          `markup head: ${home.html.slice(0, 300)}`,
+      );
+    }
+    const homeDoc = assemble({ marker: '/problemset', ...home, inlineCss: true });
+    writeFileSync(resolve(distDir, 'index.html'), homeDoc);
+    mkdirSync(resolve(distDir, 'problemset'), { recursive: true });
+    writeFileSync(resolve(distDir, 'problemset', 'index.html'), homeDoc);
+    console.log(
+      `[prerender] wrote dist/index.html and dist/problemset/index.html ` +
+        `(${(home.html.length / 1024).toFixed(1)} KiB markup, ` +
+        `${(home.styleTags.length / 1024).toFixed(1)} KiB critical CSS)`,
+    );
+  } finally {
+    console.error = realConsoleError;
+    await server.close();
+  }
+}
+
+async function renderBatch(from, to) {
+  const slice = slugs.slice(from, to);
+  const consoleErrors = [];
+  const realConsoleError = console.error;
+  console.error = (...args) => {
+    // Warnings are per-render noise across thousands of pages; keep the head.
+    if (consoleErrors.length < 200) consoleErrors.push(args.map(String).join(' '));
+  };
+  const server = await createRenderServer();
+  try {
+    const mod = await server.ssrLoadModule('/src/prerender.tsx');
+    const started = Date.now();
+    for (const [index, slug] of slice.entries()) {
+      const path = `/problems/${slug}/description`;
+      const page = await mod.prerender(path);
+      // A page that only rendered the workspace placeholder means its loader
+      // data never arrived; shipping it would hide the statement the static
+      // page exists to carry.
+      if (page.html.length < 5 * 1024) {
+        fail(`problem page ${slug} rendered only a placeholder (${page.html.length} chars).`);
+      }
+      if (slug === 'add-two-numbers' && !page.html.includes('Add Two Numbers')) {
+        fail(`problem page ${slug} is missing its statement title.`);
+      }
+      const doc = assemble({ marker: path, ...page, inlineCss: false });
+      mkdirSync(resolve(distDir, 'problems', slug, 'description'), { recursive: true });
+      writeFileSync(resolve(distDir, 'problems', slug, 'description', 'index.html'), doc);
+      if ((index + 1) % 100 === 0) {
+        console.log(`[prerender] batch ${from}+${index + 1}/${slice.length} (${Date.now() - started}ms)`);
+      }
+    }
+    const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));
+    if (reactWarnings.length > 0) {
+      fail(`problem pages ${from}-${to - 1} produced React warnings:\n${reactWarnings.join('\n')}`);
+    }
+  } finally {
+    console.error = realConsoleError;
+    await server.close();
+  }
+}

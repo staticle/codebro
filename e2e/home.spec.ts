@@ -44,7 +44,7 @@ test('a problem has its own URL and the history follows it', async ({ page }) =>
 
   // A row is a real link to the problem's URL.
   const row = page.getByRole('link', { name: /^1\. Two Sum/ }).first();
-  await expect(row).toHaveAttribute('href', '/problems/two-sum');
+  await expect(row).toHaveAttribute('href', '/problems/two-sum/description');
   await row.click();
   await expect(page).toHaveURL('/problems/two-sum/description');
   await expect(page.getByRole('heading', { name: /Two Sum/ })).toBeVisible();

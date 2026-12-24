@@ -65,7 +65,6 @@ export default function BookmarksPage() {
               textAlign: 'left',
               gap: 1.5,
               p: 1,
-              borderRadius: 1,
             }}
           >
             <Box sx={{ minWidth: 0 }}>
@@ -108,7 +107,7 @@ export default function BookmarksPage() {
               size="small"
               aria-label="Remove bookmark"
               onClick={() => toggleBookmark(problem.id)}
-              sx={{ color: colors.orange }}
+              sx={{ color: colors.accent }}
             >
               <BookmarkIcon sx={{ fontSize: 17 }} />
             </IconButton>

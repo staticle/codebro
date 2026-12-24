@@ -40,7 +40,7 @@ export default function ReviewQueueCard({ limit = 6 }: { limit?: number }) {
           <Button
             size="small"
             onClick={() => open(due[0].key)}
-            sx={{ height: 24, px: 1, fontSize: 11, color: colors.orange }}
+            sx={{ height: 24, px: 1, fontSize: 11, color: colors.accent }}
           >
             Start review
           </Button>
@@ -59,7 +59,7 @@ export default function ReviewQueueCard({ limit = 6 }: { limit?: number }) {
             sx={{
               mt: 1.25,
               p: 1.25,
-              borderRadius: 1,
+              borderRadius: '8px',
               backgroundColor: colors.panelAlt,
               border: `1px solid ${colors.borderSubtle}`,
             }}
@@ -75,7 +75,7 @@ export default function ReviewQueueCard({ limit = 6 }: { limit?: number }) {
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    '&:hover': { color: colors.orange },
+                    '&:hover': { color: colors.accent },
                   }}
                 >
                   {item.title}

@@ -114,7 +114,7 @@ function matchImage(text: string, index: number): MarkdownToken | null {
         src={src}
         alt={alt}
         loading="lazy"
-        sx={{ display: 'block', maxWidth: '100%', height: 'auto', my: 1, borderRadius: 1 }}
+        sx={{ display: 'block', maxWidth: '100%', height: 'auto', my: 1, borderRadius: '8px' }}
       />
     ),
     next: end + 1,
@@ -278,7 +278,7 @@ function DefaultCode({ code, language }: { code: string; language: string }) {
         mb: 1.25,
         p: 1.25,
         overflowX: 'auto',
-        borderRadius: 1,
+        borderRadius: '8px',
         fontSize: 12,
         lineHeight: 1.6,
         color: colors.text,
@@ -292,7 +292,7 @@ function DefaultCode({ code, language }: { code: string; language: string }) {
   );
 }
 
-interface MarkdownProps {
+export interface MarkdownProps {
   text: string;
   /** Custom renderer for fenced code blocks (lessons, notes). */
   renderCode?(code: string, language: string): ReactNode;

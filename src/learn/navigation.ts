@@ -16,19 +16,28 @@ export function describeItem(key: string): { title: string; subtitle: string } {
   return { title: lesson?.title ?? key, subtitle: lesson?.topic ?? 'Pro lesson' };
 }
 
-/** Returns an opener that navigates to the problem or lesson behind a key. */
-export function useOpenItem(): (key: string) => void {
+/**
+ * Returns an opener that navigates to the problem or lesson behind a key.
+ * Problems open on their default tab unless `tab` names one, e.g. `notes`.
+ */
+export function useOpenItem(): (key: string, tab?: string) => void {
   const openProblem = useOpenProblem();
   const navigate = useNavigate();
   return useCallback(
-    (key: string) => {
+    (key: string, tab?: string) => {
       if (key.startsWith('problem:')) {
-        openProblem(Number(key.slice('problem:'.length)));
+        const id = Number(key.slice('problem:'.length));
+        if (!tab) {
+          openProblem(id);
+          return;
+        }
+        const problem = PROBLEM_SUMMARIES.find((entry) => entry.id === id);
+        if (problem) void navigate({ to: '/problems/$slug/$tab', params: { slug: problem.slug, tab } });
         return;
       }
       const lesson = PRO_INDEX.find((entry) => entry.id === key);
       if (lesson) {
-        void navigate({ to: '/learn/pro/$slug', params: { slug: proRouteSlug(lesson) } });
+        void navigate({ to: '/learning/lessons/$slug', params: { slug: proRouteSlug(lesson) } });
       }
     },
     [openProblem, navigate],

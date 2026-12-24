@@ -7,7 +7,7 @@ import { colors } from '../theme';
 /** Grade colors: a lapse is red, a shaky recall orange, a solid one green. */
 const GRADE_COLORS: Record<ReviewGrade, string> = {
   again: colors.hard,
-  hard: colors.orange,
+  hard: colors.accent,
   good: colors.green,
   easy: colors.blue,
 };
@@ -33,7 +33,6 @@ export default function GradeButtons({
             height: 27,
             px: 0.5,
             fontSize: 11,
-            borderRadius: 1,
             color: colors.textSecondary,
             backgroundColor: colors.hover,
             '&:hover': {

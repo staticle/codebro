@@ -2,8 +2,7 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CodeIcon from '@mui/icons-material/Code';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+
 import FilterListIcon from '@mui/icons-material/FilterList';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
@@ -22,7 +21,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { Link } from '@tanstack/react-router';
 import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { PROBLEM_SUMMARIES } from '../data/problems';
 import { dailyProblem } from '../learn/daily';
@@ -30,12 +28,14 @@ import { todayKey } from '../learn/day';
 import { PROBLEM_GROUPS } from '../groups';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
-import { colors } from '../theme';
+import { cardShadow, colors } from '../theme';
 import type { Difficulty, ProblemSummary } from '../types';
 import ActivityCalendarCard from './ActivityCalendarCard';
 import CompanyIcon from './CompanyIcon';
 import EmptyWorkspace from './EmptyWorkspace';
 import TopBar from './TopBar';
+import { TopicTags } from './TopicTags';
+import { pillSx } from './pill';
 import VirtualList from './VirtualList';
 import {
   CompanyFilter,
@@ -50,8 +50,7 @@ import {
 /** One row of the problemset list. */
 const ROW_HEIGHT = 48;
 
-/** Topic links shown before the row has to scroll. */
-const TOP_TOPICS = 8;
+
 
 /** Companies in the sidebar card. */
 const TRENDING_COMPANIES = 8;
@@ -153,28 +152,7 @@ function Pill({
       component="button"
       type="button"
       onClick={onClick}
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.75,
-        height: 36,
-        px: 2,
-        flexShrink: 0,
-        border: 0,
-        borderRadius: '999px',
-        cursor: 'pointer',
-        fontFamily: 'inherit',
-        fontSize: 13,
-        fontWeight: 600,
-        whiteSpace: 'nowrap',
-        color: active ? colors.bg : colors.textSecondary,
-        backgroundColor: active ? colors.strong : colors.panelAlt,
-        transition: 'background-color 120ms',
-        '&:hover': {
-          color: active ? colors.bg : colors.text,
-          backgroundColor: active ? colors.strong : colors.hover,
-        },
-      }}
+      sx={pillSx(active)}
     >
       <Icon sx={{ fontSize: 17 }} />
       {label}
@@ -223,99 +201,7 @@ function CategoryPills({
   );
 }
 
-function TopicTags({
-  topics,
-  active,
-  onSelect,
-}: {
-  topics: [string, number][];
-  active: string | null;
-  onSelect(topic: string | null): void;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? topics : topics.slice(0, TOP_TOPICS);
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, px: 3, pb: 1.5, flexShrink: 0 }}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'baseline',
-          gap: 2.5,
-          rowGap: 1,
-          flex: 1,
-          minWidth: 0,
-          overflow: 'hidden',
-          flexWrap: expanded ? 'wrap' : 'nowrap',
-        }}
-      >
-        {shown.map(([topic, count]) => (
-          <Box
-            key={topic}
-            component="button"
-            type="button"
-            onClick={() => onSelect(active === topic ? null : topic)}
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'baseline',
-              gap: 0.75,
-              p: 0,
-              border: 0,
-              background: 'none',
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              '&:hover .topic-label': { color: colors.text },
-            }}
-          >
-            <Box
-              component="span"
-              className="topic-label"
-              sx={{
-                fontSize: 13.5,
-                fontWeight: 500,
-                color: active === topic ? colors.orange : colors.textSecondary,
-              }}
-            >
-              {topic}
-            </Box>
-            <Box component="span" sx={{ fontSize: 11.5, color: colors.textMuted }}>
-              {count}
-            </Box>
-          </Box>
-        ))}
-      </Box>
-      {topics.length > TOP_TOPICS && (
-        <Box
-          component="button"
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.25,
-            flexShrink: 0,
-            p: 0,
-            border: 0,
-            background: 'none',
-            cursor: 'pointer',
-            fontFamily: 'inherit',
-            fontSize: 12.5,
-            color: colors.textMuted,
-            '&:hover': { color: colors.text },
-          }}
-        >
-          {expanded ? 'Collapse' : 'Expand'}
-          {expanded ? (
-            <ExpandLessIcon sx={{ fontSize: 16 }} />
-          ) : (
-            <ExpandMoreIcon sx={{ fontSize: 16 }} />
-          )}
-        </Box>
-      )}
-    </Box>
-  );
-}
+
 
 function CircleButton({
   label,
@@ -337,7 +223,7 @@ function CircleButton({
           width: 36,
           height: 36,
           flexShrink: 0,
-          color: active ? colors.orange : colors.textSecondary,
+          color: active ? colors.accent : colors.textSecondary,
           backgroundColor: colors.panelAlt,
           '&:hover': { color: colors.text, backgroundColor: colors.hover },
         }}
@@ -474,7 +360,7 @@ function FilterPopover({
               fontFamily: 'inherit',
               fontSize: 12,
               color: colors.textMuted,
-              '&:hover': { color: colors.orange },
+              '&:hover': { color: colors.accent },
             }}
           >
             Reset
@@ -569,25 +455,19 @@ function ProblemsToolbar({
   );
 }
 
-function ProblemRow({
-  problem,
-  solved,
-  striped,
-}: {
-  problem: ProblemSummary;
-  solved: boolean;
-  striped: boolean;
-}) {
+function ProblemRow({ problem, solved }: { problem: ProblemSummary; solved: boolean }) {
   return (
-    <Link
-      to="/problems/$slug"
-      params={{ slug: problem.slug }}
+    // A plain document link: the click loads the page the build prerendered
+    // (scripts/prerender.mjs), so the statement paints before any JavaScript.
+    // No trailing slash: static hosts resolve the directory to its index, and
+    // the URL stays the router's canonical form.
+    <a
+      href={`/problems/${problem.slug}/description`}
       style={{
         display: 'block',
         textDecoration: 'none',
         color: 'inherit',
-        borderRadius: 1,
-        outlineColor: colors.orange,
+        outlineColor: colors.accent,
         outlineOffset: -1,
       }}
     >
@@ -598,8 +478,8 @@ function ProblemRow({
           alignItems: 'center',
           gap: 1.5,
           px: 2.5,
-          borderRadius: 1,
-          backgroundColor: striped ? colors.panel : 'transparent',
+          borderBottom: `1px solid ${colors.borderSubtle}`,
+          backgroundColor: colors.panel,
           '&:hover': { backgroundColor: colors.hover },
         }}
       >
@@ -633,7 +513,7 @@ function ProblemRow({
           {problem.premium && <LockOutlinedIcon sx={{ fontSize: 14, color: colors.textMuted }} />}
         </Box>
       </Box>
-    </Link>
+    </a>
   );
 }
 
@@ -732,7 +612,7 @@ function TrendingCompanyRow({
         py: 0.75,
         px: 0.5,
         mx: -0.5,
-        borderRadius: 1,
+        borderRadius: '8px',
         cursor: 'pointer',
         backgroundColor: active ? colors.selected : 'transparent',
         '&:hover': { backgroundColor: colors.hover },
@@ -791,7 +671,7 @@ function TrendingCompanies({
           alignItems: 'center',
           gap: 0.5,
           fontSize: 11.5,
-          color: colors.orange,
+          color: colors.accent,
         }}
       >
         <TrendingUpIcon sx={{ fontSize: 14 }} />
@@ -850,7 +730,7 @@ function DailyProblemCard({ onOpen }: { onOpen(id: number): void }) {
       <Button
         size="small"
         onClick={() => onOpen(daily.id)}
-        sx={{ mt: 1, height: 26, px: 1.25, fontSize: 11.5, color: colors.orange }}
+        sx={{ mt: 1, height: 26, px: 1.25, fontSize: 11.5, color: colors.accent }}
       >
         {solved ? 'Review' : 'Solve'}
       </Button>
@@ -900,17 +780,26 @@ export default function ProblemsPage() {
             shown={filtered.length}
             stats={stats}
           />
-          <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', px: 3, pb: 2 }}>
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              mx: 3,
+              mb: 2,
+              overflow: 'hidden',
+              borderRadius: '8px',
+              backgroundColor: colors.panel,
+              boxShadow: cardShadow,
+            }}
+          >
             <VirtualList
               items={filtered}
               rowHeight={ROW_HEIGHT}
               rowKey={(problem) => problem.id}
-              renderRow={(problem, index) => (
-                <ProblemRow
-                  problem={problem}
-                  solved={solvedSet.has(problem.id)}
-                  striped={index % 2 === 0}
-                />
+              renderRow={(problem) => (
+                <ProblemRow problem={problem} solved={solvedSet.has(problem.id)} />
               )}
               empty={
                 <Box

@@ -12,13 +12,13 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
   await expect(page.getByText("Today's reviews")).toBeVisible();
   await expect(page.getByText('Readiness', { exact: true })).toBeVisible();
 
-  await page.getByRole('tab', { name: /Pro/ }).click();
+  await page.getByRole('tab', { name: /Lessons/ }).click();
   await page.getByPlaceholder('Search questions').fill('Pascal');
   await page.getByRole('button', { name: /Pascal/ }).first().click();
 
   // The selection is the URL, so the lesson survives a reload or a share.
-  await expect(page).toHaveURL(/\/learn\/pro\/pascals-triangle$/);
-  await expect(page.getByRole('button', { name: 'Pro lessons' })).toBeVisible();
+  await expect(page).toHaveURL(/\/learning\/lessons\/pascals-triangle$/);
+  await expect(page.getByRole('button', { name: 'Lessons' })).toBeVisible();
   // Read-only CodeMirror blocks render the lesson's code.
   await expect(page.locator('.cm-editor').first()).toBeVisible();
 
@@ -66,22 +66,20 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
   await expect(page.getByText('Spaced repetition note')).toBeVisible();
 });
 
-test('the Ultra sheet opens a problem into the workspace', async ({ page }) => {
+test('the library sheet opens a problem into the workspace', async ({ page }) => {
   await seedProblems(page);
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Learning' }).click();
-  await page.getByRole('tab', { name: /Ultra/ }).click();
+  await page.goto('/learning/library');
   await page.getByPlaceholder('Search questions').fill('Two Sum');
   await page.getByText(/Two Sum/).first().click();
-  await expect(page).toHaveURL(/\/learn\/ultra\/two-sum$/);
+  await expect(page).toHaveURL(/\/learning\/library\/two-sum$/);
   await expect(page.getByRole('button', { name: 'Back to problems' })).toBeVisible();
-  // The workspace's home button returns to the Ultra sheet, not the problemset.
+  // The workspace's home button returns to the library sheet, not the problemset.
   await page.getByRole('button', { name: 'Back to problems' }).click();
-  await expect(page).toHaveURL(/\/learn\/ultra$/);
+  await expect(page).toHaveURL(/\/learning\/library$/);
 });
 
 test('a lesson URL deep-links and the solution is revealed on demand', async ({ page }) => {
-  await page.goto('/learn/pro/set-matrix-zeroes');
+  await page.goto('/learning/lessons/set-matrix-zeroes');
   await expect(page.getByText('Set Matrix Zeroes').first()).toBeVisible();
   await expect(page.getByText('Worked solution')).toHaveCount(0);
 
@@ -116,13 +114,22 @@ test('the workspace Review tab schedules a problem', async ({ page }) => {
 test('bookmarks live in the header section and can be removed', async ({ page }) => {
   await seedProblems(page);
   await page.goto('/');
-  await page.getByRole('link', { name: /^1\. Two Sum/ }).first().click();
+  // The browser profile persists between runs: a bookmark leaked by an
+  // earlier run would collide with this one, so start from a clean slate.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  // The fixture and the real corpus both contain a "Two Sum", and the fixture
+  // owns the `two-sum` slug, so open the fixture row by its display id.
+  await page.getByRole('link', { name: /^90001\. Two Sum/ }).first().click();
   await page.getByRole('button', { name: 'Bookmark', exact: true }).click();
   await page.getByRole('button', { name: 'Back to problems' }).click();
 
   await page.getByRole('button', { name: 'Bookmarks', exact: true }).click();
   await expect(page).toHaveURL(/\/bookmarks$/);
-  await expect(page.getByText(/Two Sum/)).toBeVisible();
+  // Wait for the bookmarks page to mount: the problemset stays mounted while
+  // the lazy page chunk loads, and its rows would match a loose text query.
+  await expect(page.getByText('Problems you saved for later.')).toBeVisible();
+  await expect(page.getByText('90001. Two Sum')).toBeVisible();
 
   await page.getByRole('button', { name: 'Remove bookmark' }).click();
   await expect(page.getByText('No bookmarks yet.')).toBeVisible();
@@ -144,7 +151,7 @@ test('a per-problem note appears on the notes page', async ({ page }) => {
 });
 
 test('CodeLingo runs a DSA lesson and keeps the progress', async ({ page }) => {
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   // Start from a clean CodeLingo slice so hearts, XP and completion are known.
   await page.evaluate(() => {
     const raw = localStorage.getItem('codebro-state');
@@ -154,13 +161,13 @@ test('CodeLingo runs a DSA lesson and keeps the progress', async ({ page }) => {
     localStorage.setItem('codebro-state', JSON.stringify(stored));
   });
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'CodeLingo' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Courses' })).toBeVisible();
   await expect(page.getByText('Data Structures & Algorithms')).toBeVisible();
   await expect(page.getByText('Daily quest')).toBeVisible();
 
   await page.getByRole('button', { name: 'DSA Roadmap track' }).click();
   await page.getByRole('button', { name: /Start lesson/ }).first().click();
-  await expect(page).toHaveURL(/\/learn\/codelingo\/big-o-basics$/);
+  await expect(page).toHaveURL(/\/learning\/courses\/big-o-basics$/);
 
   // The lesson is lazy-loaded: wait for it to mount before using its shortcuts.
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
@@ -177,7 +184,7 @@ test('CodeLingo runs a DSA lesson and keeps the progress', async ({ page }) => {
   await expect(page.getByTestId('codelingo-hearts')).toHaveText('4');
 
   // The path and the daily quest resume from the persisted store.
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses/dsa');
   await expect(page.getByText('10 / 30 XP')).toBeVisible();
   await expect(page.getByRole('button', { name: /Start lesson: Big-O basics/ })).toBeVisible();
   await page.reload();
@@ -185,7 +192,7 @@ test('CodeLingo runs a DSA lesson and keeps the progress', async ({ page }) => {
 });
 
 test('CodeLingo brings a missed exercise back at the end of the lesson', async ({ page }) => {
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   // Start from a clean CodeLingo slice so the queue is the whole lesson.
   await page.evaluate(() => {
     const raw = localStorage.getItem('codebro-state');
@@ -195,6 +202,7 @@ test('CodeLingo brings a missed exercise back at the end of the lesson', async (
     localStorage.setItem('codebro-state', JSON.stringify(stored));
   });
   await page.reload();
+  await page.goto('/learning/courses/dsa');
 
   await page.getByRole('button', { name: /Start lesson/ }).first().click();
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
@@ -228,14 +236,14 @@ test('CodeLingo brings a missed exercise back at the end of the lesson', async (
 });
 
 test('CodeLingo switches to a language track and plays its first lesson', async ({ page }) => {
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   await page.getByRole('button', { name: 'Python3 track' }).click();
   await expect(
     page.getByText('Python3 roadmap: fundamentals to machine coding'),
   ).toBeVisible();
 
   await page.getByRole('button', { name: /Start lesson/ }).first().click();
-  await expect(page).toHaveURL(/\/learn\/codelingo\/python3-/);
+  await expect(page).toHaveURL(/\/learning\/courses\/python3-/);
 
   // A language lesson interleaves its guide with its exercises: a short group
   // of concept cards, one per screen, then the exercise they set up.
@@ -267,14 +275,14 @@ test('CodeLingo switches to a language track and plays its first lesson', async 
 });
 
 test('CodeLingo plays a lesson from the Engineering track', async ({ page }) => {
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   await page.getByRole('button', { name: 'Engineering Roadmap track' }).click();
   await expect(
     page.getByText('Design patterns, systems & distributed algorithms'),
   ).toBeVisible();
 
   await page.getByRole('button', { name: /Start lesson/ }).first().click();
-  await expect(page).toHaveURL(/\/learn\/codelingo\/patterns-creational$/);
+  await expect(page).toHaveURL(/\/learning\/courses\/patterns-creational$/);
 
   // The lesson is lazy-loaded: wait for it to mount before using its shortcuts.
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
@@ -285,7 +293,7 @@ test('CodeLingo plays a lesson from the Engineering track', async ({ page }) => 
 });
 
 test('CodeLingo reviews the challenges answered wrong', async ({ page }) => {
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   // Start from a clean CodeLingo slice so the mistake list is empty.
   await page.evaluate(() => {
     const raw = localStorage.getItem('codebro-state');
@@ -295,6 +303,7 @@ test('CodeLingo reviews the challenges answered wrong', async ({ page }) => {
     localStorage.setItem('codebro-state', JSON.stringify(stored));
   });
   await page.reload();
+  await page.goto('/learning/courses/dsa');
 
   // Miss the first DSA challenge: option 1 is wrong, option 3 is O(n).
   await page.getByRole('button', { name: /Start lesson/ }).first().click();
@@ -304,10 +313,10 @@ test('CodeLingo reviews the challenges answered wrong', async ({ page }) => {
   await expect(page.getByText('Not quite.')).toBeVisible();
 
   // The path offers the review, which opens the synthetic review lesson.
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   await expect(page.getByText('Mistake review')).toBeVisible();
   await page.getByRole('button', { name: 'Review mistakes' }).click();
-  await expect(page).toHaveURL(/\/learn\/codelingo\/mistake-review$/);
+  await expect(page).toHaveURL(/\/learning\/courses\/mistake-review$/);
 
   // Answer it right: the review is practice, so it clears the mistake.
   await expect(page.getByRole('button', { name: 'Check' })).toBeVisible();
@@ -316,6 +325,6 @@ test('CodeLingo reviews the challenges answered wrong', async ({ page }) => {
   await expect(page.getByText('Nicely done!')).toBeVisible();
 
   // With nothing missed, the review card is gone from the path.
-  await page.goto('/learn/codelingo');
+  await page.goto('/learning/courses');
   await expect(page.getByText('Mistake review')).toHaveCount(0);
 });

@@ -106,3 +106,13 @@ export function codeLingoReviewLesson(
   );
   return challenges.length ? { id: REVIEW_LESSON_ID, title: 'Mistake review', challenges } : undefined;
 }
+
+/** The URL slug naming a track: the bare id (`cpp` for `lang-cpp`). */
+export function trackSlug(trackId: string): string {
+  return trackId.replace(/^lang-/, '');
+}
+
+/** The track a slug names, or undefined when no track uses it. */
+export function trackForSlug(slug: string): CodeLingoTrack | undefined {
+  return CODELINGO_TRACKS.find((track) => trackSlug(track.id) === slug);
+}

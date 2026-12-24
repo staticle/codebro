@@ -1,21 +1,14 @@
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import HistoryIcon from '@mui/icons-material/History';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
-import ThumbDownOffAltIcon from '@mui/icons-material/ThumbDownOffAlt';
-import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
-import { Box, Button, ButtonBase, Chip, Snackbar, Tooltip, Typography } from '@mui/material';
+import { Box, Button, ButtonBase, Chip, Tooltip, Typography } from '@mui/material';
 import { memo, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { groupLabel } from '../groups';
 import { dueLabel } from '../learn/srs';
@@ -54,7 +47,7 @@ const tagChipSx = {
   height: 22,
   fontSize: 11.5,
   fontWeight: 500,
-  borderRadius: 1,
+  borderRadius: '8px',
   color: colors.textSecondary,
   backgroundColor: colors.panelAlt,
   border: `1px solid ${colors.borderSubtle}`,
@@ -70,7 +63,7 @@ const TAB_ITEMS = [
   { id: 'notes', label: 'Notes', Icon: StickyNote2OutlinedIcon },
 ] as const;
 
-type TabItem = (typeof TAB_ITEMS)[number];
+export type TabItem = (typeof TAB_ITEMS)[number];
 
 /** The tabs a problem shows: Editorial only when a local editorial or a Pro lesson covers it. */
 function tabsFor(problem: Problem): readonly TabItem[] {
@@ -116,11 +109,6 @@ function hintFor(problem: Problem): string {
   return `Trace Example 1 first: for input ${example.input}, the expected output is ${example.output}. Check your pointers and edge cases against it.`;
 }
 
-function compact(value: number): string {
-  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}K`;
-  return String(value);
-}
-
 function ProblemTabs({
   tabs,
   tab,
@@ -162,9 +150,9 @@ function ProblemTabs({
             fontSize: 12.5,
             fontWeight: 500,
             color: tab === id ? colors.text : colors.textMuted,
-            borderBottom: `2px solid ${tab === id ? colors.orange : 'transparent'}`,
+            borderBottom: `2px solid ${tab === id ? colors.accent : 'transparent'}`,
             transition: 'color 120ms',
-            '&:hover': { color: colors.text, backgroundColor: 'rgba(255, 255, 255, 0.03)' },
+            '&:hover': { color: colors.text, backgroundColor: colors.hover },
             '& svg': { fontSize: 15 },
           }}
         >
@@ -236,7 +224,6 @@ function solutionsFor(problem: Problem): [LanguageId, string][] {
 const solutionChipSx = {
   height: 24,
   fontSize: 11.5,
-  borderRadius: 1,
   color: colors.textSecondary,
   backgroundColor: colors.panelAlt,
   border: `1px solid ${colors.borderSubtle}`,
@@ -304,9 +291,9 @@ function SolutionsTab({
               id === current
                 ? {
                     ...solutionChipSx,
-                    color: colors.orange,
-                    backgroundColor: 'rgba(255, 161, 22, 0.12)',
-                    borderColor: 'rgba(255, 161, 22, 0.35)',
+                    color: colors.accent,
+                    backgroundColor: 'rgba(2, 119, 189, 0.08)',
+                    borderColor: 'rgba(2, 119, 189, 0.35)',
                   }
                 : solutionChipSx
             }
@@ -334,9 +321,9 @@ function SolutionsTab({
           sx={{
             textTransform: 'none',
             fontSize: 12.5,
-            backgroundColor: colors.orange,
+            backgroundColor: colors.accent,
             color: colors.onAccent,
-            '&:hover': { backgroundColor: colors.orange, filter: 'brightness(1.1)' },
+            '&:hover': { backgroundColor: colors.accent, filter: 'brightness(1.1)' },
           }}
         >
           Run
@@ -386,7 +373,6 @@ function ProblemHeading({ problem, solved }: { problem: Problem; solved: boolean
           size="small"
           sx={{
             height: 24,
-            borderRadius: 1,
             fontSize: 11.5,
             fontWeight: 600,
             color: difficulty,
@@ -401,7 +387,6 @@ function ProblemHeading({ problem, solved }: { problem: Problem; solved: boolean
             size="small"
             sx={{
               height: 24,
-              borderRadius: 1,
               fontSize: 11.5,
               fontWeight: 500,
               color: colors.textSecondary,
@@ -472,7 +457,7 @@ function HintBox({ problem }: { problem: Problem }) {
         alignItems: 'flex-start',
         gap: 1,
         p: 1.25,
-        borderRadius: 1,
+        borderRadius: '8px',
         fontSize: 12.5,
         lineHeight: 1.6,
         color: colors.textSecondary,
@@ -564,108 +549,6 @@ function DescriptionBody({ problem, solved }: { problem: Problem; solved: boolea
   );
 }
 
-function FooterAction({
-  title,
-  icon,
-  label,
-  active = false,
-  onClick,
-}: {
-  title: string;
-  icon: ReactNode;
-  label?: string;
-  active?: boolean;
-  onClick?(): void;
-}) {
-  return (
-    <Tooltip title={title}>
-      <ButtonBase
-        onClick={onClick}
-        // No parentheses: axe strips parenthesized text before checking that
-        // the visible label is part of the accessible name (WCAG 2.5.3).
-        aria-label={label ? `${title}, ${label}` : title}
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 0.5,
-          px: 0.75,
-          height: 26,
-          flexShrink: 0,
-          borderRadius: 1,
-          color: active ? colors.orange : colors.textMuted,
-          fontSize: 11.5,
-          '&:hover': { color: colors.text, backgroundColor: colors.hover },
-          '& svg': { fontSize: 15 },
-        }}
-      >
-        {icon}
-        {label && <span>{label}</span>}
-      </ButtonBase>
-    </Tooltip>
-  );
-}
-
-function OnlineLabel({ count }: { count: number }) {
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, pr: 0.5, flexShrink: 0 }}>
-      <Box sx={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: colors.green }} />
-      <Typography sx={{ fontSize: 11.5, color: colors.textSecondary }}>{count} Online</Typography>
-    </Box>
-  );
-}
-
-function EngagementFooter({ problem }: { problem: Problem }) {
-  const [starred, setStarred] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const likes = 3200 + problem.id * 731;
-  const dislikes = 130 + problem.id * 37;
-  const comments = 280 + problem.id * 53;
-  const online = 320 + problem.id * 29;
-
-  const share = () => {
-    const pending = navigator.clipboard?.writeText(window.location.href);
-    if (pending) void pending.then(() => setCopied(true)).catch(() => setCopied(true));
-    else setCopied(true);
-  };
-
-  return (
-    <Box
-      sx={{
-        height: 36,
-        flexShrink: 0,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.25,
-        px: 1,
-        borderTop: `1px solid ${colors.border}`,
-        overflowX: 'auto',
-        '&::-webkit-scrollbar': { height: 0 },
-      }}
-    >
-      <FooterAction title="Like" icon={<ThumbUpOffAltIcon />} label={compact(likes)} />
-      <FooterAction title="Dislike" icon={<ThumbDownOffAltIcon />} label={compact(dislikes)} />
-      <FooterAction title="Comments" icon={<ChatBubbleOutlineIcon />} label={compact(comments)} />
-      <FooterAction
-        title={starred ? 'Unstar problem' : 'Star problem'}
-        icon={starred ? <StarIcon /> : <StarBorderIcon />}
-        active={starred}
-        onClick={() => setStarred((value) => !value)}
-      />
-      <FooterAction title="Share" icon={<ShareOutlinedIcon />} onClick={share} />
-      <FooterAction title="Help" icon={<HelpOutlineIcon />} />
-      <Box sx={{ flex: 1 }} />
-      <OnlineLabel count={online} />
-      <Snackbar
-        open={copied}
-        autoHideDuration={1600}
-        onClose={() => setCopied(false)}
-        message="Link copied to clipboard"
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      />
-    </Box>
-  );
-}
-
 /** A problem's SM-2 schedule: add it, grade it, and see when it comes back. */
 function ProblemReviewPanel({ problem }: { problem: Problem }) {
   const { reviews, grade, today } = useReviewSession();
@@ -703,12 +586,7 @@ function TabContent({
   onRunSolution,
 }: ProblemPanelProps & { tab: TabId }) {
   if (tab === 'description') {
-    return (
-      <>
-        <DescriptionBody key={`description-${problem.id}`} problem={problem} solved={solved} />
-        <EngagementFooter key={`footer-${problem.id}`} problem={problem} />
-      </>
-    );
+    return <DescriptionBody key={`description-${problem.id}`} problem={problem} solved={solved} />;
   }
   if (tab === 'solutions') {
     return (

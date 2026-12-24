@@ -41,7 +41,7 @@ const NAV_SX = {
     gap: 0.25,
     color: colors.textMuted,
   },
-  '& .MuiBottomNavigationAction-root.Mui-selected': { color: colors.orange },
+  '& .MuiBottomNavigationAction-root.Mui-selected': { color: colors.accent },
   '& .MuiBottomNavigationAction-label': { fontSize: 10.5 },
   '& .MuiSvgIcon-root': { fontSize: 21 },
 } as const;

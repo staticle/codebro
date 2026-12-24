@@ -123,7 +123,7 @@ function lineNumberClicks(onToggle: (line: number) => void): Extension {
  * 1-based line number; markers are replaced with `setBreakpoints` effects.
  *
  * The line-number gutter toggles too: a number is part of the line, and
- * requiring a hit on the 16px dot column made breakpoints needlessly hard to
+ * requiring a hit on the 12px dot column made breakpoints needlessly hard to
  * set. Clicks on the breakpoint gutter itself are left to its own handler so
  * they are not toggled twice.
  *
@@ -138,6 +138,9 @@ export function breakpointGutter(onToggle: (line: number) => void): Extension {
       gutter({
         class: 'cm-breakpoint-gutter',
         markers: (view) => view.state.field(breakpointField),
+        // One element per viewport line, not just marked ones: the read-only
+        // tint mirrors onto this gutter line for line, gaps included.
+        renderEmptyElements: true,
         initialSpacer: () => new BreakpointMarker(),
         domEventHandlers: {
           mousedown(view: EditorView, line: BlockInfo, event: Event): boolean {
@@ -152,7 +155,7 @@ export function breakpointGutter(onToggle: (line: number) => void): Extension {
     EditorView.baseTheme({
       '.cm-breakpoint-gutter .cm-gutterElement': {
         cursor: 'pointer',
-        width: '16px',
+        width: '12px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -167,7 +170,6 @@ export function breakpointGutter(onToggle: (line: number) => void): Extension {
         height: '8px',
         borderRadius: '50%',
         backgroundColor: '#ff5c78',
-        boxShadow: '0 0 0 1px rgba(0, 0, 0, 0.3)',
       },
       // The adapter rejected the breakpoint: hollow, with the reason in the tooltip.
       '.cm-breakpoint-dot-rejected': {
@@ -218,8 +220,8 @@ export function executionLine(line: number | null): Extension {
       '.cm-execution-line': {
         position: 'relative',
         paddingLeft: '14px',
-        backgroundColor: 'rgba(255, 161, 22, 0.12)',
-        borderLeft: '2px solid #ffa116',
+        backgroundColor: 'rgba(2, 119, 189, 0.08)',
+        borderLeft: '2px solid var(--cb-accent)',
       },
       '.cm-execution-line::before': {
         content: '"▶"',
@@ -227,7 +229,7 @@ export function executionLine(line: number | null): Extension {
         left: '2px',
         top: '50%',
         transform: 'translateY(-50%)',
-        color: '#ffa116',
+        color: 'var(--cb-accent)',
         fontSize: '8px',
       },
     }),

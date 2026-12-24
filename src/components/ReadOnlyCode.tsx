@@ -6,7 +6,7 @@ import { languageExtensions } from '../codemirror/languages';
 import { colors } from '../theme';
 import type { LanguageId } from '../types';
 
-interface ReadOnlyCodeProps {
+export interface ReadOnlyCodeProps {
   code: string;
   /** Codebro language id, or `text` for untagged snippets. */
   language?: string;
@@ -36,7 +36,7 @@ export default function ReadOnlyCode({
       sx={{
         mb: 1.25,
         border: `1px solid ${colors.border}`,
-        borderRadius: 1,
+        borderRadius: '8px',
         overflow: 'hidden',
         backgroundColor: colors.editor,
         '& .cm-editor': { height: 'auto', maxHeight, fontSize: 12.5 },

@@ -602,7 +602,7 @@ function DebugButton(props: {
           size="small"
           onClick={props.onClick}
           disabled={props.disabled}
-          sx={{ color: props.color, borderRadius: 1, p: 0.5 }}
+          sx={{ color: props.color, p: 0.5 }}
         >
           {props.children}
         </IconButton>
@@ -926,7 +926,7 @@ function WatchRow(props: { expression: string; value?: string; onRemove(): void 
   return (
     <Box sx={panelRowSx}>
       <Typography
-        sx={{ fontSize: 11.5, color: colors.orange, fontFamily: MONO_FONT, flex: '0 1 auto' }}
+        sx={{ fontSize: 11.5, color: colors.accent, fontFamily: MONO_FONT, flex: '0 1 auto' }}
       >
         {props.expression}
       </Typography>
@@ -1002,7 +1002,7 @@ function InlineInput(props: {
 
 function consoleLineColor(line: string): string {
   if (line.startsWith('<')) return colors.hard;
-  if (line.startsWith('>')) return colors.orange;
+  if (line.startsWith('>')) return colors.accent;
   return colors.textSecondary;
 }
 
@@ -1050,7 +1050,7 @@ function ConsolePrompt(props: {
 }) {
   return (
     <Box sx={promptSx}>
-      <Typography sx={{ color: colors.orange, fontFamily: MONO_FONT, fontSize: 12, mr: 0.5 }}>
+      <Typography sx={{ color: colors.accent, fontFamily: MONO_FONT, fontSize: 12, mr: 0.5 }}>
         &gt;
       </Typography>
       <InputBase

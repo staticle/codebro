@@ -8,6 +8,7 @@ import FullscreenExitIcon from '@mui/icons-material/FullscreenExit';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import RestartAltIcon from '@mui/icons-material/RestartAlt';
+import SettingsIcon from '@mui/icons-material/Settings';
 import {
   Box,
   Chip,
@@ -42,6 +43,7 @@ import {
 } from '../codemirror/breakpoints';
 import { createEditor } from '../codemirror/editor';
 import { debugLock, setDebugLocked } from '../codemirror/debug-lock';
+import { editorSettingsExtension } from '../codemirror/editor-settings';
 import {
   driverLock,
   lockLayoutField,
@@ -50,7 +52,7 @@ import {
   type LockLayout,
   type LockedRange,
 } from '../codemirror/driver-lock';
-import { languageExtensions } from '../codemirror/languages';
+import { languageExtensions, usesAnchoredFoldGutter } from '../codemirror/languages';
 import { clearServerDiagnostics, lspExtension, syntaxLinting } from '../codemirror/lsp';
 import { signatureLocks } from '../codemirror/signature-lock';
 import { driverSpecFor } from '../engine/driver';
@@ -58,9 +60,11 @@ import { editorDocument, type DriverSections } from '../engine/driver-source';
 import type { LanguageClient } from '../engine/lsp/client';
 import { WORKER_SERVERS } from '../engine/lsp/worker';
 import { LANGUAGES } from '../languages';
+import { useEditorSettings } from '../state/editor-settings';
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
 import type { LanguageId, Problem } from '../types';
+import { EditorSettingsDialog } from './EditorSettingsDialog';
 import { useDriverPreview } from './use-driver-preview';
 
 interface CodePanelProps {
@@ -266,11 +270,10 @@ const SELECT_SX = {
   fontSize: 12.5,
   color: colors.text,
   backgroundColor: colors.panelAlt,
-  borderRadius: 1,
   '& .MuiSelect-select': { py: 0.5, px: 1.25, display: 'flex', alignItems: 'center' },
   '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
   '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: colors.textMuted },
-  '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.orange, borderWidth: 1 },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.accent, borderWidth: 1 },
   '& .MuiSelect-icon': { color: colors.textSecondary, fontSize: 18, right: 6 },
 } as const;
 
@@ -290,14 +293,49 @@ const LANGUAGE_MENU_PAPER_SX = {
 
 const LANGUAGE_ITEM_SX = {
   minHeight: 30,
-  borderRadius: 1,
   justifyContent: 'center',
   fontSize: 12.5,
   color: colors.textSecondary,
   '&:hover': { backgroundColor: colors.hover, color: colors.text },
-  '&.Mui-selected': { backgroundColor: 'rgba(255, 161, 22, 0.12)', color: colors.orange },
-  '&.Mui-selected:hover': { backgroundColor: 'rgba(255, 161, 22, 0.2)' },
+  '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
+  '&.Mui-selected:hover': { backgroundColor: 'rgba(2, 119, 189, 0.16)' },
 } as const;
+
+/** The debugger's view of the store for one language: markers, pauses and toggles. */
+function useDebugState(language: LanguageId) {
+  const { breakpoints, breakpointErrors, debugActive } = useAppStore(
+    (state) => ({
+      breakpoints: breakpointsFor(state.breakpoints, language),
+      breakpointErrors: breakpointErrorsFor(state.breakpointErrors, language),
+      debugActive: state.debugActive,
+    }),
+    shallow,
+  );
+  const toggleBreakpoint = useAppStore((state) => state.toggleBreakpoint);
+  const pausedLine = useAppStore((state) => state.pausedLine);
+  return { breakpoints, breakpointErrors, debugActive, toggleBreakpoint, pausedLine };
+}
+
+/**
+ * Editor settings wiring: the gear opens the dialog and every persisted
+ * preference reconfigures the compartment the editor seeded from.
+ */
+function useEditorSettingsSync(
+  editorRef: RefObject<EditorView | null>,
+  settingsCompartment: Compartment,
+): { openSettings(): void; dialog: ReactNode } {
+  const settings = useEditorSettings();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    editorRef.current?.dispatch({
+      effects: settingsCompartment.reconfigure(editorSettingsExtension(settings)),
+    });
+  }, [settings, settingsCompartment, editorRef]);
+  return {
+    openSettings: () => setOpen(true),
+    dialog: <EditorSettingsDialog open={open} onClose={() => setOpen(false)} />,
+  };
+}
 
 function ToolButton({
   title,
@@ -319,8 +357,7 @@ function ToolButton({
         sx={{
           width: 26,
           height: 26,
-          borderRadius: 1,
-          color: active ? colors.orange : colors.textSecondary,
+          color: active ? colors.accent : colors.textSecondary,
           '& svg': { fontSize: 16 },
           '&:hover': { color: colors.text, backgroundColor: colors.hover },
         }}
@@ -378,6 +415,7 @@ function useCodeEditor(
     const initial = editorLayout(language, problem, codeRef.current, sectionsRef.current);
     const view = createEditor(host, {
       doc: initial.doc,
+      foldGutter: !usesAnchoredFoldGutter(language),
       extensions: [
         ...languageExtensions(language),
         driverLock(),
@@ -722,7 +760,7 @@ const CodePanelHeader = memo(function CodePanelHeader({
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <CodeIcon sx={{ fontSize: 16, color: colors.orange }} />
+        <CodeIcon sx={{ fontSize: 16, color: colors.accent }} />
         <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Code</Typography>
       </Box>
       <ToolButton
@@ -790,16 +828,20 @@ interface CodeToolbarProps {
   onFormat(): void;
   onReset(): void;
   onExpand(): void;
+  onOpenSettings(): void;
 }
 
 type ToolbarActionsProps = Pick<
   CodeToolbarProps,
-  'bookmarked' | 'onToggleBookmark' | 'onFormat' | 'onReset' | 'onExpand'
+  'bookmarked' | 'onToggleBookmark' | 'onFormat' | 'onReset' | 'onExpand' | 'onOpenSettings'
 >;
 
 function ToolbarActions(props: ToolbarActionsProps) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25, flexShrink: 0 }}>
+      <ToolButton title="Editor settings" onClick={props.onOpenSettings}>
+        <SettingsIcon />
+      </ToolButton>
       <ToolButton title="Format code" onClick={props.onFormat}>
         <FormatAlignLeftIcon />
       </ToolButton>
@@ -893,7 +935,7 @@ function CodeFooter({
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           {running ? (
-            <CircularProgress size={10} sx={{ color: colors.orange }} />
+            <CircularProgress size={10} sx={{ color: colors.accent }} />
           ) : (
             <CloudDoneOutlinedIcon sx={{ fontSize: 14, color: colors.green }} />
           )}
@@ -941,18 +983,12 @@ function CodePanel(props: CodePanelProps) {
   const codeRef = useRef(props.code);
   codeRef.current = props.code;
   const { isFullscreen, toggle: toggleFullscreen } = useFullscreen(rootRef);
-  const { breakpoints, breakpointErrors, debugActive } = useAppStore(
-    (state) => ({
-      breakpoints: breakpointsFor(state.breakpoints, props.language),
-      breakpointErrors: breakpointErrorsFor(state.breakpointErrors, props.language),
-      debugActive: state.debugActive,
-    }),
-    shallow,
+  const { breakpoints, breakpointErrors, debugActive, toggleBreakpoint, pausedLine } = useDebugState(
+    props.language,
   );
-  const toggleBreakpoint = useAppStore((state) => state.toggleBreakpoint);
-  const pausedLine = useAppStore((state) => state.pausedLine);
   const bookmarked = useAppStore((state) => state.bookmarks.includes(props.problem.id));
   const toggleBookmark = useAppStore((state) => state.toggleBookmark);
+  const settingsCompartment = useMemo(() => new Compartment(), []);
 
   const editorRef = useCodeEditor(
     hostRef,
@@ -971,8 +1007,11 @@ function CodePanel(props: CodePanelProps) {
     (line) => toggleBreakpoint(props.language, line),
     pausedLine,
     debugActive,
-    [lspCompartment.of([])],
+    // The settings compartment is seeded once from the persisted state; the
+    // effect below reconfigures it whenever a preference changes.
+    [lspCompartment.of([]), settingsCompartment.of(editorSettingsExtension(useEditorSettings.getState()))],
   );
+  const settingsSync = useEditorSettingsSync(editorRef, settingsCompartment);
   const currentDocument = useCallback(
     () => editorRef.current?.state.doc.toString() ?? '',
     [editorRef],
@@ -1005,6 +1044,7 @@ function CodePanel(props: CodePanelProps) {
         onFormat={formatCode}
         onReset={props.onReset}
         onExpand={toggleFullscreen}
+        onOpenSettings={settingsSync.openSettings}
       />
       <EditorRegion hostRef={hostRef} />
       <CodeFooter
@@ -1013,6 +1053,7 @@ function CodePanel(props: CodePanelProps) {
         lspStatus={lsp.status}
         lspError={lsp.error}
       />
+      {settingsSync.dialog}
     </Box>
   );
 }

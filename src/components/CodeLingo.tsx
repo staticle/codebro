@@ -5,6 +5,7 @@
  * Everything is derived from the static curriculum (`../data/codelingo`) and
  * the persisted CodeLingo slice of the app store, so the page needs no server.
  */
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import BoltIcon from '@mui/icons-material/Bolt';
 import CheckIcon from '@mui/icons-material/Check';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
@@ -23,7 +24,7 @@ import {
 } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { CODELINGO_TRACKS, REVIEW_LESSON_ID } from '../data/codelingo';
+import { CODELINGO_TRACKS, REVIEW_LESSON_ID, trackForSlug, trackSlug } from '../data/codelingo';
 import {
   activeLesson,
   CODELINGO_DAILY_GOAL,
@@ -31,20 +32,22 @@ import {
   lessonPercentage,
   missedChallengeCount,
   type CodeLingoLesson,
+  type CodeLingoProgress,
   type CodeLingoTrack,
   type CodeLingoUnit,
 } from '../learn/codelingo';
 import { todayKey } from '../learn/day';
 import { useAppStore } from '../state/store';
-import { colors } from '../theme';
+import { colors, cardShadow } from '../theme';
 import { bounce, CODELINGO, CodeLingoMascot, threeD, trackAccent } from './codelingo-ui';
 import { LANGUAGE_LOGO } from './language-logos';
 
 const CARD_SX: SxProps<Theme> = {
-  p: 1.75,
-  borderRadius: 2,
+  p: 2,
+  borderRadius: '8px',
   backgroundColor: colors.panel,
   border: `1px solid ${colors.border}`,
+  boxShadow: cardShadow,
 };
 
 /** The path's snake offset in pixels for a lesson index. */
@@ -237,11 +240,13 @@ function UnitBanner({
         display: 'flex',
         alignItems: 'center',
         gap: 2,
-        p: 2,
-        borderRadius: 2,
+        p: 2.25,
+        borderRadius: '12px',
         color: colors.text,
-        background: `linear-gradient(180deg, ${accent}26, ${accent}14)`,
-        border: `1px solid ${accent}55`,
+        // The accent is a CSS variable, so tints mix from it instead of
+        // appending hex alpha suffixes.
+        background: `linear-gradient(180deg, color-mix(in srgb, ${accent} 12%, transparent), color-mix(in srgb, ${accent} 4%, transparent))`,
+        border: `1px solid color-mix(in srgb, ${accent} 30%, transparent)`,
       }}
     >
       <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -259,12 +264,13 @@ function UnitBanner({
         <Button
           onClick={onContinue}
           sx={{
-            ...threeD(accent, 'rgba(0, 0, 0, 0.45)'),
+            ...threeD(accent, `color-mix(in srgb, ${accent} 60%, transparent)`),
             flexShrink: 0,
-            px: 2,
-            height: 34,
+            px: 2.5,
+            height: 36,
             fontSize: 12,
-            fontWeight: 800,
+            fontWeight: 700,
+            borderRadius: '999px',
           }}
         >
           Continue
@@ -299,32 +305,21 @@ function Stat({
   );
 }
 
-/** A track's mark: the language logo on a light chip, or the mascot for DSA. */
-function TrackLogo({ track }: { track: CodeLingoTrack }) {
-  const logo = track.languageId ? LANGUAGE_LOGO[track.languageId] : undefined;
-  return (
-    <Box
-      sx={{
-        width: 24,
-        height: 24,
-        borderRadius: '50%',
-        backgroundColor: colors.text,
-        border: `1px solid ${colors.border}`,
-        display: 'grid',
-        placeItems: 'center',
-        flexShrink: 0,
-      }}
-    >
-      {logo ? (
-        <Box component="img" src={logo} alt="" sx={{ width: 15, height: 15, display: 'block' }} />
-      ) : (
-        <CodeLingoMascot size={18} />
-      )}
-    </Box>
-  );
-}
+/** Generated course-card art per track, keyed by bare file name. */
+const TRACK_ART = Object.fromEntries(
+  Object.entries(
+    import.meta.glob('../assets/codelingo/*.{png,jpg,jpeg,webp}', {
+      eager: true,
+      import: 'default',
+    }),
+  ).map(([file, url]) => [file.replace(/^.*\//, '').replace(/\.[^.]+$/, ''), url as string]),
+) as Record<string, string>;
 
-/** The course switcher: the DSA roadmap and every language track, wrapped. */
+// Language tracks are keyed `lang-<id>`; the art files use the bare id.
+const artFor = (trackId: string) =>
+  TRACK_ART[trackId] ?? TRACK_ART[trackId.replace(/^lang-/, '')];
+
+/** The course switcher: one card per track, like the Learn page's course cards. */
 function TrackPicker({
   tracks,
   selectedId,
@@ -337,44 +332,102 @@ function TrackPicker({
   onSelect(trackId: string): void;
 }) {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
+        gap: 1.5,
+        mb: 2.5,
+      }}
+    >
       {tracks.map((track) => {
         const lessons = track.units.flatMap((unit) => unit.lessons);
         const done = lessons.filter((lesson) => completed.has(lesson.id)).length;
         const selected = track.id === selectedId;
+        const art = artFor(track.id);
+        const logo = track.languageId ? LANGUAGE_LOGO[track.languageId] : undefined;
         return (
-          <Button
+          <Box
             key={track.id}
+            component="button"
+            type="button"
             aria-label={`${track.title} track`}
             aria-pressed={selected}
             onClick={() => onSelect(track.id)}
             sx={{
               display: 'flex',
-              alignItems: 'center',
-              gap: 0.75,
-              height: 38,
-              px: 1.1,
-              borderRadius: 1,
-              border: `2px solid ${selected ? CODELINGO.blue : colors.border}`,
-              backgroundColor: selected ? CODELINGO.blueTint : colors.panel,
-              color: selected ? CODELINGO.blue : colors.text,
-              textTransform: 'none',
-              fontWeight: 700,
-              fontSize: 12,
+              flexDirection: 'column',
+              overflow: 'hidden',
+              textAlign: 'left',
+              p: 0,
+              cursor: 'pointer',
+              borderRadius: '12px',
+              border: `2px solid ${selected ? CODELINGO.blue : 'transparent'}`,
+              backgroundColor: colors.panel,
+              boxShadow: cardShadow,
+              transition: 'box-shadow 180ms ease, transform 180ms ease',
               '&:hover': {
-                backgroundColor: selected ? 'rgba(107, 163, 250, 0.18)' : colors.panelAlt,
+                transform: 'translateY(-2px)',
+                boxShadow:
+                  '0 2px 6px rgba(0,0,0,.2), 0 2px 4px rgba(0,0,0,.14), 0 4px 2px -2px rgba(0,0,0,.12)',
               },
             }}
           >
-            <TrackLogo track={track} />
-            {track.title}
             <Box
-              component="span"
-              sx={{ fontSize: 10, fontWeight: 600, color: colors.textMuted }}
+              sx={{
+                height: 96,
+                backgroundColor: '#e8f0fe',
+                borderBottom: `1px solid ${colors.borderSubtle}`,
+                display: 'grid',
+                placeItems: 'center',
+                overflow: 'hidden',
+              }}
             >
-              {done}/{lessons.length}
+              {art ? (
+                <Box
+                  component="img"
+                  src={art}
+                  alt=""
+                  loading="lazy"
+                  sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              ) : logo ? (
+                <Box
+                  component="img"
+                  src={logo}
+                  alt=""
+                  sx={{ width: 40, height: 40, display: 'block' }}
+                />
+              ) : (
+                <CodeLingoMascot size={44} />
+              )}
             </Box>
-          </Button>
+            <Box sx={{ px: 1.25, py: 1, display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+              <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: colors.text }}>
+                {track.title}
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <LinearProgress
+                    variant="determinate"
+                    value={lessons.length ? (done / lessons.length) * 100 : 0}
+                    sx={{
+                      height: 6,
+                      borderRadius: '999px',
+                      backgroundColor: colors.border,
+                      '& .MuiLinearProgress-bar': {
+                        borderRadius: '999px',
+                        backgroundColor: selected ? CODELINGO.blue : CODELINGO.green,
+                      },
+                    }}
+                  />
+                </Box>
+                <Typography sx={{ fontSize: 10.5, fontWeight: 600, color: colors.textMuted }}>
+                  {done}/{lessons.length}
+                </Typography>
+              </Box>
+            </Box>
+          </Box>
         );
       })}
     </Box>
@@ -382,21 +435,12 @@ function TrackPicker({
 }
 
 /** The right column: streak/XP/hearts, the daily quest and the mascot card. */
-function StatsColumn({
-  streak,
-  xp,
-  hearts,
-  todayXp,
-  missed,
-  onReview,
-}: {
-  streak: number;
-  xp: number;
-  hearts: number;
-  todayXp: number;
-  missed: number;
-  onReview(): void;
-}) {
+function StatsColumn({ progress }: { progress: CodeLingoProgress }) {
+  const navigate = useNavigate();
+  const today = todayKey();
+  const streak = codeLingoStreak(progress, today);
+  const todayXp = progress.dailyXp[today] ?? 0;
+  const missed = missedChallengeCount(progress);
   return (
     <Box
       sx={{
@@ -412,8 +456,8 @@ function StatsColumn({
     >
       <Box sx={{ ...CARD_SX, display: 'flex', justifyContent: 'space-between', gap: 1 }}>
         <Stat icon={<LocalFireDepartmentIcon />} value={String(streak)} label="day streak" color={CODELINGO.gold} />
-        <Stat icon={<BoltIcon />} value={String(xp)} label="total XP" color={CODELINGO.gold} />
-        <Stat icon={<FavoriteIcon />} value={String(hearts)} label="hearts" color={CODELINGO.red} />
+        <Stat icon={<BoltIcon />} value={String(progress.xp)} label="total XP" color={CODELINGO.gold} />
+        <Stat icon={<FavoriteIcon />} value={String(progress.hearts)} label="hearts" color={CODELINGO.red} />
       </Box>
 
       <Box sx={CARD_SX}>
@@ -446,7 +490,7 @@ function StatsColumn({
             retried.
           </Typography>
           <Button
-            onClick={onReview}
+            onClick={() => void navigate({ href: `/learning/courses/${REVIEW_LESSON_ID}` })}
             aria-label="Review mistakes"
             sx={{
               ...threeD(CODELINGO.blue, CODELINGO.blueDark),
@@ -470,7 +514,7 @@ function StatsColumn({
           backgroundColor: colors.panelAlt,
         }}
       >
-        <CodeLingoMascot size={52} />
+        <CodeLingoMascot size={60} />
         <Box>
           <Typography sx={{ fontSize: 13, fontWeight: 700 }}>Five minutes a day</Typography>
           <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>
@@ -482,85 +526,159 @@ function StatsColumn({
   );
 }
 
-/** The CodeLingo tab: the course path plus the learner's stats. */
-export function CodeLingoPath() {
+/** The blue hero band shared by the courses overview and a track page. */
+function CodeLingoHero({ track, heading }: { track: CodeLingoTrack; heading?: string }) {
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        overflow: 'hidden',
+        px: { xs: 2, sm: 4 },
+        py: { xs: 3, sm: 3.5 },
+        color: '#ffffff',
+        background: 'linear-gradient(135deg, #01579b 0%, #1976d2 60%, #039be5 100%)',
+      }}
+    >
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          right: { xs: -20, md: 40 },
+          top: '50%',
+          transform: 'translateY(-50%)',
+          opacity: 0.18,
+          pointerEvents: 'none',
+        }}
+      >
+        <svg viewBox="0 0 260 160" width="260" height="160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="80" r="70" fill="#fff" />
+          <circle cx="70" cy="50" r="34" fill="#fff" />
+          <circle cx="120" cy="120" r="24" fill="#fff" />
+          <path d="M40 130 L80 90 L120 105 L170 55 L220 70" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="80" cy="90" r="7" fill="#fbbc05" />
+          <circle cx="120" cy="105" r="7" fill="#fbbc05" />
+          <circle cx="170" cy="55" r="7" fill="#fbbc05" />
+          <circle cx="220" cy="70" r="9" fill="#8bd5a0" />
+        </svg>
+      </Box>
+      <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 2, maxWidth: 1040, mx: 'auto' }}>
+        <CodeLingoMascot size={110} />
+        <Box>
+          <Typography sx={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85 }}>
+            Courses
+          </Typography>
+          <Typography sx={{ fontSize: { xs: 26, sm: 34 }, fontWeight: 400, lineHeight: 1.15 }}>
+            {heading ?? 'CodeLingo'}
+          </Typography>
+          <Typography sx={{ fontSize: 14, opacity: 0.9, mt: 0.5, maxWidth: 620 }}>
+            {track.description}
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
+
+const PAGE_ROW_SX: SxProps<Theme> = {
+  display: 'flex',
+  gap: 3,
+  px: { xs: 2, sm: 3 },
+  py: 2.5,
+  alignItems: 'flex-start',
+  flexWrap: { xs: 'wrap', lg: 'nowrap' },
+  maxWidth: 1040,
+  mx: 'auto',
+};
+
+const MAIN_COLUMN_SX: SxProps<Theme> = { flex: 1, minWidth: 300, order: { xs: 2, lg: 1 } };
+
+/** The courses overview: track cards plus stats; unit paths live at /learn/courses/<slug>. */
+export function CodeLingoCoursesPage() {
   const navigate = useNavigate();
   const progress = useAppStore((state) => state.codelingo);
   const selectTrack = useAppStore((state) => state.selectCodeLingoTrack);
   const track =
     CODELINGO_TRACKS.find((entry) => entry.id === progress.activeTrack) ?? CODELINGO_TRACKS[0];
-  const current = activeLesson(track.units, progress);
-  const completed = new Set(progress.completedLessons);
-  const today = todayKey();
-
-  const open = (lesson: CodeLingoLesson): void => {
-    void navigate({ href: `/learn/codelingo/${lesson.id}` });
-  };
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        gap: 3,
-        p: 2,
-        alignItems: 'flex-start',
-        flexWrap: { xs: 'wrap', lg: 'nowrap' },
-        maxWidth: 1040,
-        mx: 'auto',
-      }}
-    >
-      <Box sx={{ flex: 1, minWidth: 300, order: { xs: 2, lg: 1 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-          <CodeLingoMascot size={44} />
-          <Box>
-            <Typography sx={{ fontSize: 22, fontWeight: 800, lineHeight: 1.1 }}>CodeLingo</Typography>
-            <Typography sx={{ fontSize: 12, color: colors.textMuted }}>
-              {track.description}
-            </Typography>
-          </Box>
+    <Box>
+      <CodeLingoHero track={track} />
+      <Box sx={PAGE_ROW_SX}>
+        <Box sx={MAIN_COLUMN_SX}>
+          <TrackPicker
+            tracks={CODELINGO_TRACKS}
+            selectedId={track.id}
+            completed={new Set(progress.completedLessons)}
+            onSelect={(id) => {
+              selectTrack(id);
+              void navigate({ href: `/learning/courses/${trackSlug(id)}` });
+            }}
+          />
         </Box>
-
-        <TrackPicker
-          tracks={CODELINGO_TRACKS}
-          selectedId={track.id}
-          completed={completed}
-          onSelect={selectTrack}
-        />
-
-        {track.units.map((unit, unitIndex) => (
-          <Box key={unit.id} sx={{ mb: 4 }}>
-            <UnitBanner
-              unit={unit}
-              order={unitIndex + 1}
-              current={unit.lessons.some((lesson) => lesson.id === current?.id)}
-              onContinue={() => current && open(current)}
-            />
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
-              {unit.lessons.map((lesson, index) => (
-                <LessonNode
-                  key={lesson.id}
-                  lesson={lesson}
-                  index={index}
-                  last={index === unit.lessons.length - 1}
-                  completed={completed.has(lesson.id)}
-                  current={lesson.id === current?.id}
-                  percentage={lessonPercentage(progress, lesson)}
-                  onOpen={open}
-                />
-              ))}
-            </Box>
-          </Box>
-        ))}
+        <StatsColumn progress={progress} />
       </Box>
+    </Box>
+  );
+}
 
-      <StatsColumn
-        streak={codeLingoStreak(progress)}
-        xp={progress.xp}
-        hearts={progress.hearts}
-        todayXp={progress.dailyXp[today] ?? 0}
-        missed={missedChallengeCount(progress)}
-        onReview={() => void navigate({ href: `/learn/codelingo/${REVIEW_LESSON_ID}` })}
-      />
+/** One track's unit path plus the learner's stats, at /learning/courses/<slug>. */
+export function CodeLingoTrackPage({ slug }: { slug: string }) {
+  const navigate = useNavigate();
+  const progress = useAppStore((state) => state.codelingo);
+  const track = trackForSlug(slug);
+  const current = track ? activeLesson(track.units, progress) : undefined;
+  const completed = new Set(progress.completedLessons);
+
+  const open = (lesson: CodeLingoLesson): void => {
+    void navigate({ href: `/learning/courses/${lesson.id}` });
+  };
+
+  if (!track) return <CodeLingoCoursesPage />;
+
+  // The app shell clips overflow, so this page owns its scrolling like the
+  // lesson page does.
+  return (
+    <Box sx={{ height: '100%', overflowY: 'auto' }}>
+      <CodeLingoHero track={track} heading={track.title} />
+      <Box sx={{ maxWidth: 1040, mx: 'auto', px: { xs: 2, sm: 3 }, pt: 2 }}>
+        <Button
+          size="small"
+          startIcon={<ArrowBackIcon />}
+          onClick={() => void navigate({ href: '/learning/courses' })}
+          sx={{ color: colors.textSecondary, px: 1 }}
+        >
+          All courses
+        </Button>
+      </Box>
+      <Box sx={PAGE_ROW_SX}>
+        <Box sx={MAIN_COLUMN_SX}>
+          {track.units.map((unit, unitIndex) => (
+            <Box key={unit.id} sx={{ mb: 4 }}>
+              <UnitBanner
+                unit={unit}
+                order={unitIndex + 1}
+                current={unit.lessons.some((lesson) => lesson.id === current?.id)}
+                onContinue={() => current && open(current)}
+              />
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 1 }}>
+                {unit.lessons.map((lesson, index) => (
+                  <LessonNode
+                    key={lesson.id}
+                    lesson={lesson}
+                    index={index}
+                    last={index === unit.lessons.length - 1}
+                    completed={completed.has(lesson.id)}
+                    current={lesson.id === current?.id}
+                    percentage={lessonPercentage(progress, lesson)}
+                    onOpen={open}
+                  />
+                ))}
+              </Box>
+            </Box>
+          ))}
+        </Box>
+        <StatsColumn progress={progress} />
+      </Box>
     </Box>
   );
 }

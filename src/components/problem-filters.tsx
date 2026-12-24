@@ -113,7 +113,7 @@ function fieldSx(filled: boolean, fontSize: number) {
     '& .MuiOutlinedInput-root': {
       height: filled ? 36 : 32,
       fontSize: filled ? fontSize : 12.5,
-      borderRadius: 1,
+      borderRadius: '8px',
       backgroundColor: filled ? colors.panelAlt : colors.panel,
       '& fieldset': {
         borderColor: filled ? 'transparent' : colors.border,
@@ -121,7 +121,7 @@ function fieldSx(filled: boolean, fontSize: number) {
       },
       '&:hover fieldset': { borderColor: filled ? 'transparent' : colors.textMuted },
       '&.Mui-focused fieldset': {
-        borderColor: filled ? 'transparent' : colors.orange,
+        borderColor: filled ? 'transparent' : colors.accent,
         borderWidth: filled ? 0 : 1,
       },
     },
@@ -182,7 +182,7 @@ export function CompanyFilter({
       onChange={(_event, company) => onChange(company)}
       renderOption={(props, company) => (
         <Box component="li" {...props} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <CompanyIcon company={company} size={18} />
+          <CompanyIcon company={company} size={22} />
           {company}
         </Box>
       )}

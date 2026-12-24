@@ -1,12 +1,12 @@
 import { Box, CircularProgress } from '@mui/material';
-import { useNavigate } from '@tanstack/react-router';
+import { useLoaderData, useNavigate, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
 import { PROBLEM_SUMMARIES, starterFor } from '../data/problems';
 import { useOpenProblem, useOpenProblemset } from '../navigation';
 import { PROBLEMSET_PATH } from '../paths';
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
-import type { Problem, ProblemSummary } from '../types';
+import type { Problem } from '../types';
 import CodePanel from './CodePanel';
 import DebugDock from './DebugDock';
 import Header from './Header';
@@ -15,7 +15,7 @@ import ProblemListDrawer from './ProblemListDrawer';
 import ProblemPanel from './ProblemPanel';
 import SplitLayout from './SplitLayout';
 import TestPanel from './TestPanel';
-import { useCorpusProblem } from './use-corpus-problem';
+import { useProblemCases } from './use-corpus-problem';
 import { useLayoutState } from './use-layout-state';
 import { useWorkspaceActions } from './use-workspace-actions';
 import { useWorkspaceState } from './use-workspace-state';
@@ -49,7 +49,7 @@ function Workspace(props: WorkspaceProps) {
 function WorkspaceLoading() {
   return (
     <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <CircularProgress size={26} sx={{ color: colors.orange }} />
+      <CircularProgress size={26} sx={{ color: colors.accent }} />
     </Box>
   );
 }
@@ -226,12 +226,12 @@ function LoadedWorkspace({
  * by.
  */
 function LoadedProblemWorkspace({
-  summary,
+  problem,
   backTo,
   tab,
   solutionLanguage,
 }: {
-  summary: ProblemSummary;
+  problem: Problem;
   backTo?: string;
   tab?: string;
   solutionLanguage?: string;
@@ -240,16 +240,15 @@ function LoadedProblemWorkspace({
   const selectProblem = useAppStore((state) => state.selectProblem);
   const openProblem = useOpenProblem();
   const layout = useLayoutState(toggleDebug, openProblem);
-  const { problem, casesLoading } = useCorpusProblem(summary.slug);
+  const { problem: withCases, casesLoading } = useProblemCases(problem);
 
   useEffect(() => {
-    selectProblem(summary.id);
-  }, [summary.id, selectProblem]);
+    selectProblem(problem.id);
+  }, [problem.id, selectProblem]);
 
-  if (!problem) return <WorkspaceLoading />;
   return (
     <LoadedWorkspace
-      problem={problem}
+      problem={withCases}
       layout={layout}
       backTo={backTo}
       tab={tab}
@@ -260,36 +259,65 @@ function LoadedProblemWorkspace({
 }
 
 /**
- * The route component for `/problems/$slug`. An unknown slug lands on the
- * problemset page instead of a blank workspace.
+ * The route component for `/problems/$slug`. The shell arrives from the route
+ * loader (see router.tsx), so the static prerender of the page already carries
+ * the statement. An unknown slug lands on the problemset page instead of a
+ * blank workspace.
  */
 export function ProblemWorkspace({
-  slug,
+  problem,
   backTo,
   tab,
   solutionLanguage,
 }: {
-  slug: string;
+  problem: Problem | undefined;
   backTo?: string;
   tab?: string;
   solutionLanguage?: string;
 }) {
   const navigate = useNavigate();
-  const summary = PROBLEM_SUMMARIES.find((problem) => problem.slug === slug);
 
-  // The editor mounts a language server when the user starts working here;
-  // leaving the page disposes it.
   useEffect(() => {
-    if (!summary) void navigate({ href: PROBLEMSET_PATH, replace: true });
-  }, [summary, navigate]);
+    if (!problem) void navigate({ href: PROBLEMSET_PATH, replace: true });
+  }, [problem, navigate]);
 
-  if (!summary) return <WorkspaceLoading />;
+  if (!problem) return <WorkspaceLoading />;
   return (
     <LoadedProblemWorkspace
-      summary={summary}
+      problem={problem}
       backTo={backTo}
       tab={tab}
       solutionLanguage={solutionLanguage}
     />
   );
+}
+
+/**
+ * The route-level components for the problem URLs. Both are lazy route
+ * components (router.tsx), which is what the build-time prerender can render
+ * completely: `router.load()` awaits route-level lazy components, and
+ * renderToString cannot suspend a nested one. The shell arrives from the route
+ * loader, so the static page carries the statement.
+ */
+export function ProblemWorkspaceRoute() {
+  const { tab, language } = useParams({ strict: false }) as {
+    tab?: string;
+    language?: string;
+  };
+  // The route id, not the route tree: importing router.tsx here would close
+  // an import cycle through the lazy component edge.
+  const problem = useLoaderData({ from: '/problems/$slug' }) as Problem | undefined;
+  return (
+    <ProblemWorkspace
+      problem={problem}
+      tab={tab ?? (language ? 'solutions' : 'description')}
+      solutionLanguage={language}
+    />
+  );
+}
+
+/** The Ultra sheet opens the same workspace, but keeps the learning URL. */
+export function UltraProblemWorkspaceRoute() {
+  const problem = useLoaderData({ from: '/learning/library/$slug' }) as Problem | undefined;
+  return <ProblemWorkspace problem={problem} backTo="/learning/library" />;
 }

@@ -1,9 +1,10 @@
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { bracketMatching, foldGutter, indentOnInput } from '@codemirror/language';
+import { bracketMatching, foldGutter, indentOnInput, syntaxHighlighting } from '@codemirror/language';
+
 import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import { foldMarker } from './fold-chevron';
 import { EditorState, Prec, type Extension, type Range } from '@codemirror/state';
-import { oneDark } from '@codemirror/theme-one-dark';
 import {
   crosshairCursor,
   Decoration,
@@ -19,41 +20,55 @@ import {
   type DecorationSet,
   type ViewUpdate,
 } from '@codemirror/view';
+import { EDITOR_FONTS } from '../state/editor-settings';
 import { colors } from '../theme';
 import { lockedKindAt, lockLayoutField } from './driver-lock';
-import { lspPopover } from './lsp-popover';
+import { lspPopover, tokenHighlightStyle, tokenPalette } from './lsp-popover';
 
-/** Compact dark theme that matches the app chrome. */
+/** Compact theme that matches the app chrome; surfaces follow `data-theme`. */
 const codebroTheme: Extension = [
-  oneDark,
-  // Highest precedence: oneDark registers its own theme rules too, and
-  // without this its gutter colors win the cascade over ours.
+  // Class-based tokens colored by `tokenPalette` from the mode-aware
+  // `--cb-tok-*` variables: Light+ in light mode, Dark+ in dark, no reload.
+  syntaxHighlighting(tokenHighlightStyle),
+  tokenPalette,
+  // Highest precedence: other theme rules register their own colors too, and
+  // without this their gutter colors win the cascade over ours. Type sizes and
+  // family stay out of this block so the editor settings, which register
+  // after the base theme, can override them.
   Prec.highest(
     EditorView.theme(
       {
-        '&': { backgroundColor: '#1e1e1e', color: '#d4d4d4', height: '100%', fontSize: '13px' },
-        '.cm-scroller': {
-          fontFamily:
-            '"Cascadia Code", "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace',
-          lineHeight: '1.6',
-        },
+        '&': { backgroundColor: colors.editor, color: colors.text, height: '100%' },
+        '.cm-scroller': { lineHeight: '1.6' },
         '.cm-content': { padding: '8px 0' },
         '.cm-gutters': {
-          backgroundColor: '#1e1e1e',
-          // 5.4:1 on the editor surface: line numbers are still readable text.
+          backgroundColor: colors.editor,
+          // 4.6:1 on white: line numbers are still readable text.
           color: colors.textMuted,
-          border: 'none',
-          paddingLeft: '6px',
         },
-        '.cm-activeLineGutter': { backgroundColor: 'transparent', color: '#c9d1d9' },
-        '.cm-activeLine': { backgroundColor: 'rgba(255,255,255,0.03)' },
-        '.cm-cursor': { borderLeftColor: '#d4d4d4' },
+        // CM's baseTheme pins a 1px right border on `.cm-gutters-before`
+        // (three classes); the compound selector here outranks it so the
+        // gutter meets the code without a divider line.
+        '.cm-gutters.cm-gutters-before': { borderRightWidth: 0 },
+        // The number column keeps its inset on the child so the locked tint,
+        // which paints the children, covers the whole column edge to edge.
+        '.cm-lineNumbers .cm-gutterElement': { paddingLeft: '2px', minWidth: '16px' },
+        '.cm-fold-chevron': { display: 'flex', alignItems: 'center', height: '100%', color: 'var(--cb-text-muted)' },
+        // Same tint as the content line, so the number column reads as one band.
+        '.cm-activeLineGutter': { backgroundColor: colors.hover, color: colors.text },
+        '.cm-activeLine': { backgroundColor: colors.hover },
+        '.cm-cursor': { borderLeftColor: colors.text },
         '&.cm-focused': { outline: 'none' },
-        '.cm-selectionBackground, ::selection': { backgroundColor: '#264f78 !important' },
+        // Google blue 100 keeps the selected code readable under the selection.
+        '.cm-selectionBackground, ::selection': { backgroundColor: 'var(--cb-selection) !important' },
       },
-      { dark: true },
+      { dark: false },
     ),
   ),
+  EditorView.theme({
+    '&': { fontSize: '13px' },
+    '.cm-scroller': { fontFamily: EDITOR_FONTS.default },
+  }),
 ];
 
 const activeLine = Decoration.line({ class: 'cm-activeLine' });
@@ -97,7 +112,7 @@ const highlightEditableLine = ViewPlugin.fromClass(
   { decorations: (plugin) => plugin.decorations },
 );
 
-interface EditorOptions {
+export interface EditorOptions {
   doc: string;
   extensions?: Extension[];
   /**
@@ -114,13 +129,16 @@ interface EditorOptions {
   readOnly?: boolean;
   /** Show the line-number and fold gutters (default true). */
   gutters?: boolean;
+  /** Show the fold gutter; off when the language brings an anchored one. */
+  foldGutter?: boolean;
   /** Highlight the line holding the cursor (default true). */
   highlightActiveLine?: boolean;
 }
 
 export function createEditor(parent: HTMLElement, opts: EditorOptions): EditorView {
   const extensions: Extension[] = [
-    ...(opts.gutters === false ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter()]),
+    ...(opts.gutters === false ? [] : [lineNumbers(), highlightActiveLineGutter()]),
+    ...(opts.gutters === false || opts.foldGutter === false ? [] : [foldGutter({ markerDOM: foldMarker })]),
     highlightSpecialChars(),
     history(),
     drawSelection(),

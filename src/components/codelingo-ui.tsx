@@ -11,19 +11,19 @@
 import { Box, keyframes, type SxProps, type Theme } from '@mui/material';
 import { colors } from '../theme';
 
-/** CodeLingo's accents, all from the app palette. */
+/** CodeLingo's accents, all from the app palette (mode-aware variables). */
 export const CODELINGO = {
   green: colors.green,
-  greenDark: '#1f8c44',
-  greenTint: 'rgba(44, 187, 93, 0.12)',
+  greenDark: colors.greenDark,
+  greenTint: colors.greenTint,
   blue: colors.blue,
-  blueDark: '#3f74c9',
-  blueTint: 'rgba(107, 163, 250, 0.12)',
+  blueDark: colors.blueDark,
+  blueTint: colors.blueTint,
   red: colors.hard,
-  redDark: '#c93d58',
-  redTint: 'rgba(255, 92, 120, 0.12)',
+  redDark: colors.redDark,
+  redTint: colors.redTint,
   gold: colors.medium,
-  goldDark: '#c99a12',
+  goldDark: colors.goldDark,
   purple: colors.purple,
   locked: colors.border,
   lockedDark: colors.panelAlt,
@@ -44,7 +44,7 @@ const TRACK_ACCENTS: Record<string, string> = {
   '#ff4b4b': colors.hard,
   '#ff6d4d': colors.coral,
   '#ff86d0': colors.pink,
-  '#ff9600': colors.orange,
+  '#ff9600': colors.accent,
   '#ffc800': colors.medium,
 };
 
@@ -76,8 +76,25 @@ export function threeD(color: string, shadow: string): SxProps<Theme> {
   };
 }
 
-/** A simple owl drawn inline: no image asset, works offline. */
+/** The generated mascot render when present; the inline SVG stays the fallback. */
+const MASCOT_SRC = Object.values(
+  import.meta.glob('../assets/mascot.*', { eager: true, import: 'default' }),
+)[0] as string | undefined;
+
 export function CodeLingoMascot({ size = 56 }: { size?: number }) {
+  if (MASCOT_SRC) {
+    return (
+      <Box
+        component="img"
+        src={MASCOT_SRC}
+        alt=""
+        aria-hidden
+        width={size}
+        height={size}
+        sx={{ flexShrink: 0, display: 'block' }}
+      />
+    );
+  }
   return (
     <Box
       component="svg"
@@ -87,18 +104,20 @@ export function CodeLingoMascot({ size = 56 }: { size?: number }) {
       aria-hidden
       sx={{ flexShrink: 0, display: 'block' }}
     >
-      <ellipse cx="32" cy="46" rx="21" ry="16" fill={CODELINGO.green} />
-      <circle cx="32" cy="27" r="19" fill={CODELINGO.green} />
-      <path d="M13 30 L4 40 L15 42 Z" fill={CODELINGO.greenDark} />
-      <path d="M51 30 L60 40 L49 42 Z" fill={CODELINGO.greenDark} />
-      <circle cx="24" cy="25" r="8" fill={colors.strong} />
-      <circle cx="40" cy="25" r="8" fill={colors.strong} />
-      <circle cx="25" cy="26" r="3.6" fill={colors.bg} />
-      <circle cx="39" cy="26" r="3.6" fill={colors.bg} />
-      <path d="M32 31 L38 36 L32 41 L26 36 Z" fill={CODELINGO.gold} />
+      {/* SVG presentation attributes cannot carry var(), so fills ride on style. */}
+      <ellipse cx="32" cy="46" rx="21" ry="16" style={{ fill: CODELINGO.blue }} />
+      <circle cx="32" cy="27" r="19" style={{ fill: CODELINGO.blue }} />
+      <path d="M13 30 L4 40 L15 42 Z" style={{ fill: CODELINGO.blueDark }} />
+      <path d="M51 30 L60 40 L49 42 Z" style={{ fill: CODELINGO.blueDark }} />
+      {/* Eyes stay fixed: white sclera and near-black pupils read on both blues. */}
+      <circle cx="24" cy="25" r="8" style={{ fill: '#ffffff' }} />
+      <circle cx="40" cy="25" r="8" style={{ fill: '#ffffff' }} />
+      <circle cx="25" cy="26" r="3.6" style={{ fill: '#202124' }} />
+      <circle cx="39" cy="26" r="3.6" style={{ fill: '#202124' }} />
+      <path d="M32 31 L38 36 L32 41 L26 36 Z" style={{ fill: CODELINGO.gold }} />
       <path
         d="M26 45 Q32 50 38 45"
-        stroke={CODELINGO.greenDark}
+        style={{ stroke: CODELINGO.blueDark }}
         strokeWidth="2"
         fill="none"
         strokeLinecap="round"

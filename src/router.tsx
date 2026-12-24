@@ -4,9 +4,10 @@ import {
   createRouter,
   lazyRouteComponent,
   redirect,
-  useParams,
 } from '@tanstack/react-router';
 import App from './App';
+import { trackForSlug } from './data/codelingo';
+import { loadProblem } from './data/problems';
 import { PROBLEMSET_PATH } from './paths';
 import { colors } from './theme';
 
@@ -16,9 +17,13 @@ import { colors } from './theme';
  * when a problem is opened.
  */
 const ProblemsPage = lazyRouteComponent(() => import('./components/ProblemsPage'));
-const ProblemWorkspace = lazyRouteComponent(
+const ProblemWorkspaceRoute = lazyRouteComponent(
   () => import('./components/ProblemWorkspace'),
-  'ProblemWorkspace',
+  'ProblemWorkspaceRoute',
+);
+const UltraProblemWorkspaceRoute = lazyRouteComponent(
+  () => import('./components/ProblemWorkspace'),
+  'UltraProblemWorkspaceRoute',
 );
 const LearnHubPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LearnHubPage');
 const ProBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'ProBrowserPage');
@@ -28,6 +33,10 @@ const CodeLingoPage = lazyRouteComponent(() => import('./components/LearnPage'),
 const CodeLingoLesson = lazyRouteComponent(
   () => import('./components/CodeLingoLesson'),
   'CodeLingoLessonPage',
+);
+const CodeLingoTrackPage = lazyRouteComponent(
+  () => import('./components/CodeLingo'),
+  'CodeLingoTrackPage',
 );
 const NotesPage = lazyRouteComponent(() => import('./components/NotesPage'));
 const BookmarksPage = lazyRouteComponent(() => import('./components/BookmarksPage'));
@@ -52,9 +61,16 @@ const problemsetRoute = createRoute({
   component: ProblemsPage,
 });
 
+/**
+ * The problem shell loads in the route loader, not in an effect: the loader
+ * is awaited by `router.load()` on both the server and the client, so the
+ * build-time prerender can render the statement into static HTML and the
+ * browser hydrates it without a loading frame (see scripts/prerender.mjs).
+ */
 const problemRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/problems/$slug',
+  loader: ({ params }) => loadProblem(params.slug),
 });
 
 /** A problem URL always names its panel tab, so `/problems/<slug>` redirects. */
@@ -73,55 +89,56 @@ const problemIndexRoute = createRoute({
 const problemTabRoute = createRoute({
   getParentRoute: () => problemRoute,
   path: '$tab',
-  component: ProblemPage,
+  component: ProblemWorkspaceRoute,
 });
 
 const problemSolutionRoute = createRoute({
   getParentRoute: () => problemRoute,
   path: 'solutions/$language',
-  component: ProblemPage,
+  component: ProblemWorkspaceRoute,
 });
 
 const learnRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn',
+  path: '/learning',
   component: LearnHubPage,
 });
 
 const learnProRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/pro',
+  path: '/learning/lessons',
   component: ProBrowserPage,
 });
 
 const learnCodeLingoRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/codelingo',
+  path: '/learning/courses',
   component: CodeLingoPage,
 });
 
 const learnCodeLingoLessonRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/codelingo/$lessonId',
-  component: CodeLingoLessonRoute,
+  path: '/learning/courses/$lessonId',
+  component: CodeLingoParamRoute,
 });
 
 const learnProLessonRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/pro/$slug',
+  path: '/learning/lessons/$slug',
   component: ProLessonRoute,
 });
 
 const learnUltraRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/ultra',
+  path: '/learning/library',
   component: UltraBrowserPage,
 });
 
 const learnUltraProblemRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/learn/ultra/$slug',
-  component: UltraProblemRoute,
+  path: '/learning/library/$slug',
+  loader: ({ params }) => loadProblem(params.slug),
+  component: UltraProblemWorkspaceRoute,
 });
 
 const notesRoute = createRoute({
@@ -143,30 +160,6 @@ const catchAllRoute = createRoute({
   beforeLoad: toProblemset,
 });
 
-/**
- * The workspace for every `/problems/<slug>/...` URL. Both the tab route and
- * the solutions-language route render this same component, so canonicalizing
- * `/solutions` to `/solutions/<language>` does not remount the editor.
- *
- * A stale or hand-edited slug is checked in the lazy workspace module (which
- * already carries the problem index) instead of pulling the index into the
- * entry chunk just to validate the URL.
- */
-function ProblemPage() {
-  const { slug, tab, language } = useParams({ strict: false }) as {
-    slug: string;
-    tab?: string;
-    language?: string;
-  };
-  return (
-    <ProblemWorkspace
-      slug={slug}
-      tab={tab ?? (language ? 'solutions' : 'description')}
-      solutionLanguage={language}
-    />
-  );
-}
-
 /** One Pro lesson, addressed by its URL slug. */
 function ProLessonRoute() {
   const { slug } = learnProLessonRoute.useParams();
@@ -179,10 +172,11 @@ function CodeLingoLessonRoute() {
   return <CodeLingoLesson lessonId={lessonId} />;
 }
 
-/** The Ultra sheet opens the same workspace, but keeps the learning URL. */
-function UltraProblemRoute() {
-  const { slug } = learnUltraProblemRoute.useParams();
-  return <ProblemWorkspace slug={slug} backTo="/learn/ultra" />;
+/** `/learning/courses/<param>`: a track slug opens the track path, else a lesson. */
+function CodeLingoParamRoute() {
+  const { lessonId } = learnCodeLingoLessonRoute.useParams();
+  if (trackForSlug(lessonId)) return <CodeLingoTrackPage slug={lessonId} />;
+  return <CodeLingoLessonRoute />;
 }
 
 const routeTree = rootRoute.addChildren([

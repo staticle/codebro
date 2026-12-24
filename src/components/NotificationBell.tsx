@@ -82,8 +82,7 @@ export default function NotificationBell() {
           sx={{
             width: 32,
             height: 32,
-            borderRadius: 1,
-            color: unread.length ? colors.orange : colors.textSecondary,
+            color: unread.length ? colors.accent : colors.textSecondary,
             '&:hover': { color: colors.text, backgroundColor: colors.hover },
           }}
         >
@@ -134,9 +133,9 @@ export default function NotificationBell() {
             sx={{
               p: 1,
               mb: 0.75,
-              borderRadius: 1,
-              backgroundColor: seen.includes(notice.id) ? 'transparent' : 'rgba(255, 161, 22, 0.08)',
-              border: `1px solid ${seen.includes(notice.id) ? colors.borderSubtle : 'rgba(255, 161, 22, 0.3)'}`,
+              borderRadius: '8px',
+              backgroundColor: seen.includes(notice.id) ? 'transparent' : 'rgba(2, 119, 189, 0.06)',
+              border: `1px solid ${seen.includes(notice.id) ? colors.borderSubtle : 'rgba(2, 119, 189, 0.3)'}`,
             }}
           >
             <Typography sx={{ fontSize: 12.5, fontWeight: 600 }}>{notice.title}</Typography>

@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import { COMPANY_ICONS } from '../data/company-icons.generated';
 import { colors } from '../theme';
 
-interface CompanyIconProps {
+export interface CompanyIconProps {
   company: string;
   size?: number;
 }
@@ -34,7 +34,7 @@ export default function CompanyIcon({ company, size = 20 }: CompanyIconProps) {
       src={src}
       alt=""
       loading="lazy"
-      sx={{ ...sx, objectFit: 'contain', backgroundColor: colors.strong }}
+      sx={{ ...sx, objectFit: 'contain' }}
     />
   );
 }

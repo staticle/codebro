@@ -81,18 +81,16 @@ const ARG_INPUT_SX = {
   height: 30,
   fontFamily: MONO,
   fontSize: 12,
-  borderRadius: 1,
   backgroundColor: colors.editor,
   '& input': { py: 0.5, px: 1 },
   '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
   '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: colors.textMuted },
-  '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.orange, borderWidth: 1 },
+  '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.accent, borderWidth: 1 },
 } as const;
 
 const RUN_BUTTON_SX = {
   height: 26,
   px: 1.75,
-  borderRadius: 1,
   fontSize: 12,
   backgroundColor: colors.panelAlt,
   color: colors.text,
@@ -155,8 +153,8 @@ function PanelTab({
         fontSize: 12.5,
         fontWeight: 500,
         color: active ? colors.text : colors.textMuted,
-        borderBottom: `2px solid ${active ? colors.orange : 'transparent'}`,
-        '&:hover': { color: colors.text, backgroundColor: 'rgba(255, 255, 255, 0.03)' },
+        borderBottom: `2px solid ${active ? colors.accent : 'transparent'}`,
+        '&:hover': { color: colors.text, backgroundColor: colors.hover },
         '& svg': { fontSize: 15 },
       }}
     >
@@ -221,7 +219,7 @@ function CaseResultRow({ result, index }: { result: CaseResult; index: number })
     <Box
       sx={{
         p: 1.25,
-        borderRadius: 1,
+        borderRadius: '8px',
         backgroundColor: colors.panelAlt,
         border: `1px solid ${colors.borderSubtle}`,
         borderLeft: `3px solid ${meta.color}`,
@@ -284,7 +282,7 @@ function ConsoleBlock({ lines }: { lines: ConsoleLine[] }) {
           maxHeight: 160,
           overflow: 'auto',
           p: 1,
-          borderRadius: 1,
+          borderRadius: '8px',
           backgroundColor: colors.bg,
           border: `1px solid ${colors.borderSubtle}`,
         }}
@@ -324,7 +322,7 @@ function ResultBanner({ results }: { results: RunResult }) {
         gap: 1,
         px: 1.5,
         py: 1,
-        borderRadius: 1,
+        borderRadius: '8px',
         backgroundColor: `${meta.color}1a`,
         border: `1px solid ${meta.color}55`,
       }}
@@ -346,14 +344,14 @@ function CompileErrorBox({ error }: { error: string }) {
     <Box
       sx={{
         p: 1.25,
-        borderRadius: 1,
+        borderRadius: '8px',
         fontFamily: MONO,
         fontSize: 11.5,
         lineHeight: 1.6,
         whiteSpace: 'pre-wrap',
         color: colors.hard,
-        backgroundColor: `${colors.hard}14`,
-        border: `1px solid ${colors.hard}44`,
+        backgroundColor: 'color-mix(in srgb, var(--cb-hard) 8%, transparent)',
+        border: '1px solid color-mix(in srgb, var(--cb-hard) 30%, transparent)',
       }}
     >
       {error}
@@ -420,7 +418,6 @@ function CaseChip({
         flexShrink: 0,
         height: 26,
         px: 1,
-        borderRadius: 1,
         fontFamily: MONO,
         fontSize: 11.5,
         color: active ? colors.text : colors.textMuted,
@@ -677,7 +674,6 @@ function TestPanelFooter() {
           gap: 0.5,
           height: 24,
           px: 0.75,
-          borderRadius: 1,
           fontSize: 11.5,
           color: colors.textMuted,
           '&:hover': { color: colors.text, backgroundColor: colors.hover },

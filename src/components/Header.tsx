@@ -13,6 +13,7 @@ import { languageLabel } from '../languages';
 import { colors } from '../theme';
 import type { LanguageId, Problem } from '../types';
 import NotificationBell from './NotificationBell';
+import { ThemeModeToggle } from './TopBar';
 
 interface HeaderProps {
   /** Absent when the app has no problem loaded. */
@@ -51,9 +52,8 @@ function HeaderIconButton({ title, children, onClick, active = false, disabled =
           sx={{
             width: 30,
             height: 30,
-            borderRadius: 1,
-            color: active ? colors.orange : colors.textSecondary,
-            backgroundColor: active ? 'rgba(255, 161, 22, 0.12)' : 'transparent',
+            color: active ? colors.accent : colors.textSecondary,
+            backgroundColor: active ? 'rgba(2, 119, 189, 0.08)' : 'transparent',
             '& svg': { fontSize: 19 },
             '&:hover': { color: colors.text, backgroundColor: colors.hover },
             '&.Mui-disabled': { color: colors.textMuted },
@@ -82,12 +82,11 @@ function HeaderLeft(props: HeaderLeftProps) {
           sx={{
             width: 34,
             height: 30,
-            borderRadius: 1,
             mx: { xs: 0.25, sm: 0.25 },
             '&:hover': { backgroundColor: colors.hover },
           }}
         >
-          <CodeIcon sx={{ color: colors.orange, fontSize: 25 }} />
+          <CodeIcon sx={{ color: colors.accent, fontSize: 25 }} />
         </IconButton>
       </Tooltip>
       <Button
@@ -99,7 +98,6 @@ function HeaderLeft(props: HeaderLeftProps) {
         sx={{
           height: 30,
           px: 1,
-          borderRadius: 1,
           color: colors.textSecondary,
           fontWeight: 500,
           '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } },
@@ -160,15 +158,14 @@ function HeaderCenter(props: HeaderCenterProps) {
         sx={{
           height: 28,
           px: 2.25,
-          borderRadius: 1,
           fontSize: 12.5,
           fontWeight: 600,
-          backgroundColor: colors.green,
+          backgroundColor: colors.accent,
           color: colors.onAccent,
-          '&:hover': { backgroundColor: colors.green, filter: 'brightness(1.08)' },
+          '&:hover': { backgroundColor: colors.accent, filter: 'brightness(1.08)' },
           '&.Mui-disabled': {
-            backgroundColor: 'rgba(44, 187, 93, 0.45)',
-            color: 'rgba(26, 26, 26, 0.65)',
+            backgroundColor: 'color-mix(in srgb, var(--cb-accent) 45%, transparent)',
+            color: 'var(--cb-on-accent)',
           },
         }}
       >
@@ -195,6 +192,11 @@ function Header(props: HeaderProps) {
       sx={{
         height: 48,
         flexShrink: 0,
+        // Sticky like the global top bar: whichever container scrolls, the
+        // run/submit controls stay on screen.
+        position: 'sticky',
+        top: 0,
+        zIndex: 1100,
         display: 'flex',
         alignItems: 'center',
         gap: 0.5,
@@ -205,6 +207,7 @@ function Header(props: HeaderProps) {
     >
       <HeaderLeft {...props} />
       <HeaderCenter {...props} />
+      <ThemeModeToggle />
       <NotificationBell />
     </Box>
   );
