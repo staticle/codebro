@@ -17,7 +17,9 @@ test('the problemset page filters and opens a problem', async ({ page }) => {
   const count = page.getByText(/^\d+ problems$/);
   const all = Number((await count.textContent())?.split(' ')[0]);
 
-  await page.getByText('Array', { exact: true }).first().click();
+  // The topic pill is a button whose name is the topic plus its count, so
+  // the topic prefix is the locator.
+  await page.getByRole('button', { name: /^Array/ }).first().click();
   const byTopic = Number((await count.textContent())?.split(' ')[0]);
   expect(byTopic).toBeLessThan(all);
 
