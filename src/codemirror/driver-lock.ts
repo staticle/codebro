@@ -286,8 +286,9 @@ const gutterLockMarker = ViewPlugin.fromClass(
       // Typing inside a line changes neither the locked layout nor any gutter
       // geometry, and re-measuring forces a full layout over every gutter
       // child - so only the events that move what the paint reads re-arm it:
-      // a new layout, a moved viewport, a changed document height (line
-      // count, wrapping) or a fold marker appearing or vanishing.
+      // a new layout, a moved viewport, a changed document height (lines
+      // added, removed or re-wrapped) or a fold marker appearing or vanishing.
+      // `geometryChanged` would not do: it folds in every document change.
       const layoutChanged =
         update.startState.field(lockLayoutField, false) !==
         update.state.field(lockLayoutField, false);
@@ -295,7 +296,7 @@ const gutterLockMarker = ViewPlugin.fromClass(
         update.startState.field(foldState, false) !== update.state.field(foldState, false);
       if (
         layoutChanged ||
-        update.geometryChanged ||
+        update.heightChanged ||
         update.viewportChanged ||
         foldsChanged
       ) {
