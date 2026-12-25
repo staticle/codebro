@@ -38,16 +38,22 @@ import {
 } from '../learn/codelingo';
 import { todayKey } from '../learn/day';
 import { useAppStore } from '../state/store';
-import { colors, cardShadow } from '../theme';
+import { colors } from '../theme';
 import { bounce, CODELINGO, CodeLingoMascot, threeD, trackAccent } from './codelingo-ui';
 import { LANGUAGE_LOGO } from './language-logos';
 
+// Borderless card elevation: a faint blue breath by default; the clickable
+// track cards bloom into CARD_GLOW_STRONG on hover. The accent is a CSS
+// variable, so tints mix from it.
+const CARD_GLOW = '0 2px 8px -4px color-mix(in srgb, var(--cb-blue) 40%, transparent)';
+const CARD_GLOW_STRONG =
+  '0 10px 32px -12px color-mix(in srgb, var(--cb-blue) 58%, transparent), 0 4px 12px -6px color-mix(in srgb, var(--cb-blue) 34%, transparent)';
+
 const CARD_SX: SxProps<Theme> = {
-  p: 2,
+  p: 2.5,
   borderRadius: '8px',
   backgroundColor: colors.panel,
-  border: `1px solid ${colors.border}`,
-  boxShadow: cardShadow,
+  boxShadow: CARD_GLOW,
 };
 
 /** The path's snake offset in pixels for a lesson index. */
@@ -362,14 +368,13 @@ function TrackPicker({
               p: 0,
               cursor: 'pointer',
               borderRadius: '12px',
-              border: `2px solid ${selected ? CODELINGO.blue : 'transparent'}`,
+              border: 'none',
               backgroundColor: colors.panel,
-              boxShadow: cardShadow,
+              boxShadow: CARD_GLOW,
               transition: 'box-shadow 180ms ease, transform 180ms ease',
               '&:hover': {
                 transform: 'translateY(-2px)',
-                boxShadow:
-                  '0 2px 6px rgba(0,0,0,.2), 0 2px 4px rgba(0,0,0,.14), 0 4px 2px -2px rgba(0,0,0,.12)',
+                boxShadow: CARD_GLOW_STRONG,
               },
             }}
           >
@@ -402,7 +407,7 @@ function TrackPicker({
                 <CodeLingoMascot size={44} />
               )}
             </Box>
-            <Box sx={{ px: 1.25, py: 1, display: 'flex', flexDirection: 'column', gap: 0.25 }}>
+            <Box sx={{ px: 1.5, py: 1.25, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
               <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: colors.text }}>
                 {track.title}
               </Typography>
