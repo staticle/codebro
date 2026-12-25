@@ -52,12 +52,12 @@ const EmptyWorkspace = lazy(() => import('./EmptyWorkspace'));
 import {
   CompanyFilter,
   EMPTY_FILTERS,
-  ProblemSearchField,
   companyNames,
   difficultyColor,
   useFilteredProblems,
   type ProblemFilters,
 } from './problem-filters';
+import SearchBar from './SearchBar';
 
 /** One row of the problemset list. */
 const ROW_HEIGHT = 48;
@@ -382,13 +382,12 @@ function ProblemsToolbar({
         flexShrink: 0,
       }}
     >
-      <Box sx={{ width: { xs: '100%', sm: 300 }, flexShrink: 0 }}>
-        <ProblemSearchField
-          filled
-          value={filters.query}
-          onChange={(query) => onChange({ query })}
-        />
-      </Box>
+      <SearchBar
+        width={{ xs: '100%', sm: 300 }}
+        value={filters.query}
+        onChange={(query) => onChange({ query })}
+        placeholder="Search problems"
+      />
       <CircleButton
         label="Shuffle problems"
         active={filters.shuffleSeed > 0}
@@ -633,14 +632,13 @@ function TrendingCompanies({
   return (
     <Box sx={CARD_SX}>
       <Typography sx={{ fontSize: 14, fontWeight: 700 }}>Trending Companies</Typography>
-      <Box sx={{ mt: 1.5 }}>
-        <ProblemSearchField
-          filled
-          value={query}
-          onChange={setQuery}
-          placeholder="Search for a company..."
-        />
-      </Box>
+      <SearchBar
+        width="100%"
+        sx={{ mt: 1.5 }}
+        value={query}
+        onChange={setQuery}
+        placeholder="Search for a company..."
+      />
       <Typography
         sx={{
           mt: 1.25,

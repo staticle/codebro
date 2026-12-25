@@ -131,14 +131,11 @@ function fieldSx(filled: boolean, fontSize: number) {
 export function ProblemSearchField({
   value,
   onChange,
-  placeholder = 'Search questions',
-  filled = false,
+  placeholder = 'Search problems',
 }: {
   value: string;
   onChange(value: string): void;
   placeholder?: string;
-  /** The problemset's borderless, filled field; the drawer keeps the outlined one. */
-  filled?: boolean;
 }) {
   return (
     <TextField
@@ -147,6 +144,7 @@ export function ProblemSearchField({
       placeholder={placeholder}
       value={value}
       onChange={(event) => onChange(event.target.value)}
+      autoComplete="off"
       InputProps={{
         startAdornment: (
           <InputAdornment position="start">
@@ -154,7 +152,7 @@ export function ProblemSearchField({
           </InputAdornment>
         ),
       }}
-      sx={fieldSx(filled, 13.5)}
+      sx={fieldSx(false, 13.5)}
     />
   );
 }

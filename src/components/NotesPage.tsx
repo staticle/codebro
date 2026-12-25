@@ -60,7 +60,6 @@ export default function NotesPage() {
       count={entries.length}
       noun="note"
       emptyTitle="No notes yet."
-      emptyHint="Write notes in a problem's Notes tab, or in a Pro lesson."
       noMatchTitle="No notes match."
     >
       {entries.map((entry) => {

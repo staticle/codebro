@@ -57,7 +57,8 @@ import MobileWorkspace from './MobileWorkspace';
 import NotesPane from './NotesPane';
 import { PaneTabs, type PaneTab } from './PaneTabs';
 import PlaygroundPane from './PlaygroundPane';
-import { ProblemSearchField, difficultyColor } from './problem-filters';
+import { difficultyColor } from './problem-filters';
+import SearchBar from './SearchBar';
 import ReadOnlyCode from './ReadOnlyCode';
 import ReviewQueueCard from './ReviewQueueCard';
 import { ResizeHandle } from './SplitLayout';
@@ -559,18 +560,22 @@ function ProBrowser() {
       subtitle="Topic write-ups for interview problems, grouped by subject."
       toolbar={
         <>
-          <Box sx={{ width: { xs: '100%', sm: 280 }, flexShrink: 0 }}>
-            <ProblemSearchField value={query} onChange={setQuery} />
-          </Box>
-          <TopicTags
-            topics={topics.map((entry) => [entry.label, entry.count])}
-            active={topics.find((entry) => entry.slug === topic)?.label ?? null}
-            onSelect={(label) =>
-              setTopic(label === null ? null : (topics.find((entry) => entry.label === label)?.slug ?? null))
-            }
-            allLabel="All topics"
-            sx={{ px: 0, pb: 0, flex: 1, minWidth: 0 }}
-          />
+          <SearchBar
+            width={{ xs: '100%', sm: 280 }}
+            value={query}
+            onChange={setQuery}
+            placeholder="Search lessons"
+          >
+            <TopicTags
+              topics={topics.map((entry) => [entry.label, entry.count])}
+              active={topics.find((entry) => entry.slug === topic)?.label ?? null}
+              onSelect={(label) =>
+                setTopic(label === null ? null : (topics.find((entry) => entry.label === label)?.slug ?? null))
+              }
+              allLabel="All topics"
+              sx={{ px: 0, pb: 0, flex: 1, minWidth: 0 }}
+            />
+          </SearchBar>
         </>
       }
     >
@@ -664,10 +669,9 @@ function UltraBrowser() {
       subtitle="Browse the full problem set and open any problem in the workspace."
       toolbar={
         <>
-          <Box sx={{ width: { xs: '100%', sm: 320 } }}>
-            <ProblemSearchField value={query} onChange={setQuery} />
-          </Box>
-          <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>{filtered.length} problems</Typography>
+          <SearchBar value={query} onChange={setQuery} placeholder="Search problems">
+            <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>{filtered.length} problems</Typography>
+          </SearchBar>
         </>
       }
     >

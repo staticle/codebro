@@ -12,13 +12,13 @@ import VirtualList from './VirtualList';
 import {
   CompanyFilter,
   EMPTY_FILTERS,
-  ProblemSearchField,
   companyNames,
   difficultyColor,
   useFilteredProblems,
   type DifficultyFilter,
   type ProblemFilters,
 } from './problem-filters';
+import SearchBar from './SearchBar';
 
 interface ProblemListDrawerProps {
   open: boolean;
@@ -214,12 +214,17 @@ function DrawerToolbar({
         borderBottom: `1px solid ${colors.borderSubtle}`,
       }}
     >
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <ProblemSearchField value={query} onChange={onQueryChange} />
+      <SearchBar
+        width="100%"
+        sx={{ flex: 1, minWidth: 0, gap: 1 }}
+        value={query}
+        onChange={onQueryChange}
+        placeholder="Search problems"
+      >
         <GroupButton active={groupActive} onClick={onOpenGroup} />
         <FilterButton active={filterActive} onClick={onOpenFilter} />
         <ShuffleButton active={shuffleActive} onClick={onShuffle} />
-      </Box>
+      </SearchBar>
       {companies.length > 0 && (
         <CompanyFilter value={company} onChange={onCompanyChange} companies={companies} />
       )}
