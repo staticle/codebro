@@ -7,6 +7,7 @@ import LastPageIcon from '@mui/icons-material/LastPage';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious';
 import UndoIcon from '@mui/icons-material/Undo';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import { SPEEDS, type DsaAction, type DsaPlayerState } from '../../dsa/player';
 import { colors } from '../../theme';
 
@@ -71,6 +72,13 @@ export function PlayerControls({
         <span>
           <IconButton size="small" aria-label="Undo last operation" disabled={atStart} onClick={() => dispatch({ type: 'undo' })}>
             <UndoIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </span>
+      </Tooltip>
+      <Tooltip title="Reset to the beginning (r)">
+        <span>
+          <IconButton size="small" aria-label="Reset to the beginning" disabled={atStart} onClick={() => dispatch({ type: 'reset' })}>
+            <RestartAltIcon sx={{ fontSize: 18 }} />
           </IconButton>
         </span>
       </Tooltip>

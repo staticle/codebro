@@ -25,6 +25,7 @@ export type DsaAction =
   | { type: 'back' }
   | { type: 'end' }
   | { type: 'rewind' }
+  | { type: 'reset' }
   | { type: 'speed'; speed: number }
   | { type: 'advance' };
 
@@ -97,6 +98,9 @@ export function dsaReducer(state: DsaPlayerState, action: DsaAction): DsaPlayerS
       return { ...state, index: state.timeline.length - 1, playing: false };
     case 'rewind':
       return { ...state, index: opStartIndex(state.timeline, state.index), playing: false };
+    // UBC's per-page Reset: jump back to the very first step and stop.
+    case 'reset':
+      return { ...state, index: 0, playing: false };
     case 'speed':
       return { ...state, speed: action.speed };
     case 'advance':
@@ -123,7 +127,7 @@ export function useDsaPlayer(initial: DsaStep) {
   return [state, dispatch] as const;
 }
 
-/** Space plays/pauses, arrows step, `u`/Backspace undoes the last operation. */
+/** Space plays/pauses, arrows step, `u`/Backspace undoes, `r` resets to the start. */
 export function useDsaKeyboard(dispatch: (action: DsaAction) => void) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -143,6 +147,9 @@ export function useDsaKeyboard(dispatch: (action: DsaAction) => void) {
       } else if (event.key === 'u' || event.key === 'Backspace') {
         event.preventDefault();
         dispatch({ type: 'undo' });
+      } else if (event.key === 'r') {
+        event.preventDefault();
+        dispatch({ type: 'reset' });
       }
     };
     window.addEventListener('keydown', onKey);

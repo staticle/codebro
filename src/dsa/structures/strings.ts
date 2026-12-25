@@ -75,9 +75,33 @@ export const boyerMoore: DsaSpec = {
 const KMP_TEXT = ['A', 'B', 'A', 'C', 'A', 'B', 'A', 'B'];
 const KMP_PAT = ['A', 'B', 'A', 'B'];
 
-function failRow(values: number[], x: number, y: number): DsaObject[] {
+function failRow(values: Array<number | string>, x: number, y: number): DsaObject[] {
   return values.map((value, index) => rect(`f${index}`, x + index * 40, y, 34, 34, { label: String(value) }));
 }
+
+/** Animate the prefix-function build: one step per pattern position. */
+const kmpBuildSteps: DsaStep[] = (() => {
+  const base = () => [...charRow('t', KMP_TEXT, 120, 110), ...charRow('p', KMP_PAT, 120, 250)];
+  const t = track(base());
+  t.say('Build π for ABAB: π[i] is the longest proper prefix of pat[0..i] that is also a suffix.');
+  t.replaceAll([...base(), ...failRow(['·', '·', '·', '·'], 120, 360)]);
+  t.say('π[0] = 0 — a single character has no proper prefix-suffix.');
+  t.replaceAll([...base(), ...failRow([0, '·', '·', '·'], 120, 360)]);
+  t.mark('p1', { highlight: 'accent' });
+  t.mark('p0', { highlight: 'gold' });
+  t.say('i = 1, k = π[0] = 0: B ≠ A and k cannot fall back further — π[1] = 0.');
+  t.replaceAll([...base(), ...failRow([0, 0, '·', '·'], 120, 360)]);
+  t.mark('p2', { highlight: 'accent' });
+  t.mark('p0', { highlight: 'gold' });
+  t.say('i = 2, k = 0: A = A — the prefix extends, k grows to 1 and π[2] = 1.');
+  t.replaceAll([...base(), ...failRow([0, 0, 1, '·'], 120, 360)]);
+  t.mark('p3', { highlight: 'accent' });
+  t.mark('p1', { highlight: 'gold' });
+  t.say('i = 3, k = π[2] = 1: B = B — k grows to 2 and π[3] = 2.');
+  t.replaceAll([...base(), ...failRow([0, 0, 1, 2], 120, 360)]);
+  t.say('π = 0 0 1 2 in O(m). Search reuses this table so the text pointer never retreats.');
+  return t.steps;
+})();
 
 const kmpSteps: DsaStep[] = (() => {
   const t = track([...charRow('t', KMP_TEXT, 120, 110), ...charRow('p', KMP_PAT, 120, 250)]);
@@ -104,7 +128,25 @@ export const kmp: DsaSpec = {
     ['search', 'O(n + m)'],
   ],
   operations: [
+    {
+      id: 'build',
+      label: 'Build π',
+      code: 'for i: k = π[i-1]; while (k && pat[i] ≠ pat[k]) k = π[k-1]; π[i] = k + (pat[i] == pat[k]);',
+      demo: () => kmpBuildSteps,
+    },
     { id: 'search', label: 'Search ABAB', code: 'j = π[j-1] on mismatch; i never decreases.', demo: () => kmpSteps },
+    {
+      id: 'reset',
+      label: 'Reset',
+      code: 'π row and highlights cleared.',
+      demo: () => {
+        const scene = () => [...charRow('t', KMP_TEXT, 120, 110), ...charRow('p', KMP_PAT, 120, 250)];
+        const t = track(scene());
+        t.replaceAll(scene());
+        t.say('Reset — text, pattern and the π row back at their starting positions.');
+        return t.steps;
+      },
+    },
   ],
   quiz: [
     {
