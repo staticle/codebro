@@ -1,0 +1,39 @@
+# Splay tree
+
+A **splay tree** is a binary search tree that restructures itself on every
+access: after a search, insert or delete, rotations lift the touched node to
+the root. Recently used keys therefore sit near the top, giving excellent
+cache-local behaviour without any balancing factors.
+
+## Operations
+
+- **insert** — an ordinary BST insert; the splay happens on the following
+  access.
+- **splay** — rotate the accessed node up in two phases: first at its parent
+  (zig-zig/zig-zag), then at the root (zig), preserving in-order order. The
+  demo splays 10 to the root of 30(20(10), 40).
+
+```text
+insert 30, 20, 40, 10      splay(10): rotate at 20     splay: zig at 30
+        30                        30                        10
+       /  \                      / \                      /  \
+      20    40                 10   40                   30    —
+     /                            \                     /  \
+    10                            20                   20    40
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| search | O(log n) amortised |
+| insert | O(log n) amortised |
+| splay | O(log n) amortised |
+
+A single splay can touch O(n) nodes, but the amortised cost over any sequence
+of operations is O(log n) — accesses to the same key keep paying less.
+
+## Applications
+
+Caches and self-adjusting data structures (the self-organizing move-to-front
+idea generalised to trees), and schemes that exploit locality of reference.

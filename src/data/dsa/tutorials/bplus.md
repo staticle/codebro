@@ -1,0 +1,38 @@
+# B+ tree
+
+A **B+ tree** is a B-tree variant where internal nodes hold separator keys
+only and every value lives in the leaves. The leaves are linked into a chain,
+so every search walks the same depth and range scans become a pointer walk
+instead of repeated tree descents.
+
+## Operations
+
+- **insert** — descend to the target leaf and insert there; on overflow the
+  leaf splits and its middle key is *copied up* (not moved) as a separator in
+  the parent.
+- **search** — compare against separators to pick a child, then read the
+  answer from the leaf; the leaf chain serves range queries.
+
+```text
+insert 10, 20         insert 30 → split         insert 50 → split
+   [10 20] leaf          [20] separator          [20 40] separator
+                        /    \                   /     |     \
+                     [10]──>[30]              [10]──>[30]──>[50]
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| insert | O(log n) |
+| search | O(log n) |
+| range scan | O(log n + k) |
+
+A range scan costs one descent plus k sequential leaf hops, versus k separate
+descents in a plain B-tree.
+
+## Applications
+
+Database and key-value store indexes that serve range queries (InnoDB
+secondary indexes, RocksDB, many file systems) — the chained leaves are the
+point.

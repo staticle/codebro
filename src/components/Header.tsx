@@ -1,10 +1,11 @@
-import BugReportIcon from '@mui/icons-material/BugReport';
+import BugReportOutlinedIcon from '@mui/icons-material/BugReportOutlined';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import CodeIcon from '@mui/icons-material/Code';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import PlayArrowOutlinedIcon from '@mui/icons-material/PlayArrowOutlined';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
 import { Box, Button, IconButton, Tooltip } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
@@ -36,11 +37,13 @@ interface HeaderIconButtonProps {
   children: ReactNode;
   onClick?(): void;
   active?: boolean;
+  /** Danger-toned icon (the debugger), instead of the accent/neutral pairing. */
+  danger?: boolean;
   disabled?: boolean;
   sx?: SxProps<Theme>;
 }
 
-function HeaderIconButton({ title, children, onClick, active = false, disabled = false, sx }: HeaderIconButtonProps) {
+function HeaderIconButton({ title, children, onClick, active = false, danger = false, disabled = false, sx }: HeaderIconButtonProps) {
   return (
     <Tooltip title={title}>
       <Box component="span" sx={sx}>
@@ -50,11 +53,16 @@ function HeaderIconButton({ title, children, onClick, active = false, disabled =
           disabled={disabled}
           aria-label={title}
           sx={{
-            width: 30,
-            height: 30,
-            color: active ? colors.accent : colors.textSecondary,
-            backgroundColor: active ? 'rgba(2, 119, 189, 0.08)' : 'transparent',
-            '& svg': { fontSize: 19 },
+            width: 32,
+            height: 32,
+            color: danger ? colors.hard : active ? colors.accent : colors.textSecondary,
+            backgroundColor:
+              danger && active
+                ? `color-mix(in srgb, ${colors.hard} 10%, transparent)`
+                : active
+                  ? 'rgba(2, 119, 189, 0.08)'
+                  : 'transparent',
+            '& svg': { fontSize: 22 },
             '&:hover': { color: colors.text, backgroundColor: colors.hover },
             '&.Mui-disabled': { color: colors.textMuted },
           }}
@@ -144,11 +152,21 @@ function HeaderCenter(props: HeaderCenterProps) {
       }}
     >
       <HeaderIconButton
+        title={props.debugOpen ? 'Close debugger' : 'Open debugger'}
+        onClick={props.onToggleDebug}
+        active={props.debugOpen}
+        danger
+        disabled={!hasProblem}
+        sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+      >
+        <BugReportOutlinedIcon />
+      </HeaderIconButton>
+      <HeaderIconButton
         title={`Run ${languageLabel(props.language)} code`}
         onClick={props.onRun}
         disabled={!hasProblem || props.running}
       >
-        <PlayArrowIcon />
+        <PlayArrowOutlinedIcon />
       </HeaderIconButton>
       <Button
         variant="contained"
@@ -156,11 +174,13 @@ function HeaderCenter(props: HeaderCenterProps) {
         disableElevation
         onClick={props.onSubmit}
         disabled={!hasProblem || props.running}
+        startIcon={<CloudUploadOutlinedIcon sx={{ fontSize: 17 }} />}
         sx={{
           height: 28,
           px: 2.25,
           fontSize: 12.5,
           fontWeight: 600,
+          textTransform: 'none',
           backgroundColor: colors.accent,
           color: colors.onAccent,
           '&:hover': { backgroundColor: colors.accent, filter: 'brightness(1.08)' },
@@ -172,15 +192,6 @@ function HeaderCenter(props: HeaderCenterProps) {
       >
         Submit
       </Button>
-      <HeaderIconButton
-        title={props.debugOpen ? 'Close debugger' : 'Open debugger'}
-        onClick={props.onToggleDebug}
-        active={props.debugOpen}
-        disabled={!hasProblem}
-        sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
-      >
-        <BugReportIcon />
-      </HeaderIconButton>
     </Box>
   );
 }

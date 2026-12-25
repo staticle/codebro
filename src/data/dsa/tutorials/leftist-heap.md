@@ -1,0 +1,32 @@
+# Leftist heap
+
+A **leftist heap** is a mergeable heap: every node stores a *rank* — the length
+of its right spine — and the **leftist property** requires `rank(left) ≥
+rank(right)`. That single rule keeps the right spine short, so merges walk only
+`O(log n)` nodes.
+
+## Operations
+
+- **merge** — recursively merge the two right spines; the larger root wins and
+  the loser's tree hangs off the right. If the leftist property breaks, swap
+  the children.
+- **insert / delete-min** — both are a merge with a singleton.
+
+```text
+merge(9(4,6), 7(3,8)):
+  9 wins the root; 7 slides down the right spine
+  rank(7) = 2 > rank(4) = 1 → swap: 9(left 7, right 4)
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| merge | O(log n) |
+| insert | O(log n) |
+| delete-min | O(log n) |
+
+## Applications
+
+Mergeable priority queues — for example merging schedulers or network flow
+algorithms — where several heaps must be combined often.

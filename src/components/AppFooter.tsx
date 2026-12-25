@@ -3,10 +3,14 @@
  * a "back to the top" affordance and a wordmark row.
  */
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import { Box, Button, Typography } from '@mui/material';
+import CodeIcon from '@mui/icons-material/Code';
+import GitHubIcon from '@mui/icons-material/GitHub';
+import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import { Box, Button, IconButton, Typography } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { PROBLEMSET_PATH } from '../paths';
+import { bounce } from './codelingo-ui';
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
@@ -28,6 +32,12 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   },
 ];
 
+/** The footer's social icon buttons: white glyphs with a subtle hover wash. */
+const SOCIAL_SX = {
+  color: 'rgba(255, 255, 255, 0.85)',
+  '&:hover': { color: '#ffffff', backgroundColor: 'rgba(255, 255, 255, 0.12)' },
+} as const;
+
 /** Scrolls every scrollable ancestor of the footer back to the top. */
 function backToTop(element: HTMLElement | null) {
   for (let node = element?.parentElement; node; node = node.parentElement) {
@@ -44,7 +54,11 @@ export default function AppFooter() {
         <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Button
             onClick={() => backToTop(ref.current)}
-            endIcon={<ArrowUpwardIcon sx={{ fontSize: 14 }} />}
+            endIcon={
+              <ArrowUpwardIcon
+                sx={{ fontSize: 14, animation: `${bounce} 1.6s ease-in-out infinite` }}
+              />
+            }
             sx={{
               color: '#ffffff',
               fontSize: 12,
@@ -86,24 +100,54 @@ export default function AppFooter() {
             </Box>
           ))}
         </Box>
+        {/* Wordmark row: brand lockup left, social icons centred, tagline right. */}
         <Box
           sx={{
             borderTop: '1px solid rgba(255, 255, 255, 0.2)',
             py: 1.5,
-            display: 'flex',
+            display: { xs: 'flex', sm: 'grid' },
+            gridTemplateColumns: { sm: '1fr auto 1fr' },
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 2,
           }}
         >
-          <Typography sx={{ fontSize: 18, fontWeight: 500 }}>codebro</Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, justifySelf: { sm: 'start' } }}>
+            <CodeIcon aria-hidden sx={{ fontSize: 22, color: '#ffffff' }} />
+            <Typography sx={{ fontSize: 18, fontWeight: 500 }}>codebro</Typography>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, justifySelf: { sm: 'center' } }}>
+            <IconButton
+              component="a"
+              href="https://github.com/staticle/codebro"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub repository"
+              size="small"
+              sx={SOCIAL_SX}
+            >
+              <GitHubIcon fontSize="small" />
+            </IconButton>
+            <IconButton
+              component="a"
+              href="https://www.linkedin.com/in/sanjampreet-singh-2024a5194"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn profile"
+              size="small"
+              sx={SOCIAL_SX}
+            >
+              <LinkedInIcon fontSize="small" />
+            </IconButton>
+          </Box>
           <Typography
             sx={{
               fontSize: 11,
               color: 'rgba(255, 255, 255, 0.7)',
+              justifySelf: { sm: 'end' },
             }}
           >
-            practice · learn · debug
+            learn · practice · master
           </Typography>
         </Box>
       </Box>

@@ -217,7 +217,6 @@ function ResultCard({ variant, value }: { variant: 'xp' | 'hearts'; value: numbe
           fontSize: 10,
           fontWeight: 800,
           letterSpacing: 1,
-          textTransform: 'uppercase',
           color: colors.onAccent,
           backgroundColor: accent,
         }}
@@ -324,7 +323,6 @@ function GuideBody({
               fontSize: 10,
               fontWeight: 800,
               letterSpacing: 1,
-              textTransform: 'uppercase',
             }}
           >
             Lesson guide
@@ -376,7 +374,6 @@ function GuideFooter({ exercise, onContinue }: { exercise: boolean; onContinue()
           fontSize: 13,
           fontWeight: 800,
           letterSpacing: 0.6,
-          textTransform: 'uppercase',
         }}
       >
         {exercise ? 'Try it' : 'Next concept'}
@@ -479,7 +476,6 @@ function ChallengeBody({
                 fontSize: 10.5,
                 fontWeight: 800,
                 letterSpacing: 1,
-                textTransform: 'uppercase',
                 color: CODELINGO.blue,
               }}
             >
@@ -558,7 +554,6 @@ function LessonFooter({
           fontSize: 13,
           fontWeight: 800,
           letterSpacing: 0.6,
-          textTransform: 'uppercase',
         }}
       >
         {status === 'none' ? 'Check' : status === 'correct' ? 'Next' : 'Continue'}
@@ -625,7 +620,6 @@ function CompletionView({
             fontSize: 13,
             fontWeight: 800,
             letterSpacing: 0.6,
-            textTransform: 'uppercase',
           }}
         >
           Continue

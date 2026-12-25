@@ -96,7 +96,6 @@ function StartBubble() {
         fontWeight: 800,
         fontSize: 11,
         letterSpacing: 0.8,
-        textTransform: 'uppercase',
         whiteSpace: 'nowrap',
         animation: `${bounce} 1.2s ease-in-out infinite`,
         '&::after': {
@@ -569,7 +568,7 @@ function CodeLingoHero({ track, heading }: { track: CodeLingoTrack; heading?: st
       <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 2, maxWidth: 1040, mx: 'auto' }}>
         <CodeLingoMascot size={110} />
         <Box>
-          <Typography sx={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85 }}>
+          <Typography sx={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.12em', opacity: 0.85 }}>
             Courses
           </Typography>
           <Typography sx={{ fontSize: { xs: 26, sm: 34 }, fontWeight: 400, lineHeight: 1.15 }}>

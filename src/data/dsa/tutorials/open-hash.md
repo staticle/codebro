@@ -1,0 +1,30 @@
+# Open hashing
+
+**Open hashing** (separate chaining) resolves collisions by keeping a chain of
+entries in each bucket: a key hashes to a bucket, and every key that lands there
+is appended to that bucket's chain. The table never fills up completely, so the
+only cost driver is the chain length.
+
+## Operations
+
+- **insert** — hash the key to a bucket and append it to the bucket chain.
+- **search** — hash the target, then walk the chain comparing keys in order.
+
+```text
+insert 12   bucket 12 % 7 = 5: [12]
+insert 19   bucket 19 % 7 = 5: [12, 19]
+search 19   bucket 5 → 12 no → 19 yes
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| insert | O(1 + α) average, O(n) worst |
+| search | O(1 + α) average, O(n) worst |
+
+## Applications
+
+Symbol tables where keys arrive in unknown order — language interpreter
+environments, deduplication caches and any map that must tolerate load factor
+above one.

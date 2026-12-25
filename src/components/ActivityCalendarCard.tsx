@@ -107,7 +107,11 @@ function ActivityCalendarCardBody() {
           slots={{ day: ActivityDay }}
           slotProps={{ day: { solvedDays } as never }}
           sx={{
-            width: '100%',
+            // Left-aligned and sized to the day cells: a full-width calendar
+            // would spread the week rows across the whole card, and the
+            // picker's auto margins would centre the compact one.
+            width: 'fit-content',
+            margin: 0,
             height: 'auto',
             mt: 1,
             '& .MuiDayCalendar-weekDayLabel': { fontSize: 11, color: colors.textMuted },

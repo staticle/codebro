@@ -1,0 +1,25 @@
+# Queue (array)
+
+A **queue** is first-in-first-out (FIFO): elements leave in the order they arrived.
+The front is dequeued, the tail is enqueued.
+
+## Operations
+
+- **enqueue** — append at the tail.
+- **dequeue** — remove and return the front.
+- **peek** — read the front without removing it.
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| enqueue | O(1) amortised |
+| dequeue | O(1) |
+| peek | O(1) |
+
+A naive array queue shifts every element on dequeue, which is O(n); ring buffers
+and linked queues keep it O(1).
+
+## Applications
+
+Job scheduling, breadth-first search and printer spoolers are queues.

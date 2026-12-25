@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { LanguageId } from '../types';
 import type { ChangeOptions, TabId } from './ProblemPanel';
 
-interface WorkspaceTabsInput {
+export interface WorkspaceTabsInput {
   problemId: number;
   slug: string;
   /** The tab from the URL, when this workspace is on a routed problem page. */
@@ -15,7 +15,7 @@ interface WorkspaceTabsInput {
 /**
  * The problem panel's tab and solution language. On `/problems/<slug>/<tab>`
  * the URL owns both; views that reuse the workspace without those segments
- * (the Ultra sheet) keep the same state locally.
+ * keep the same state locally.
  */
 export function useWorkspaceTabs({ problemId, slug, tab, solutionLanguage }: WorkspaceTabsInput) {
   const navigate = useNavigate();

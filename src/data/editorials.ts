@@ -1,7 +1,7 @@
 /**
  * Locally authored editorials: one markdown file per problem slug under
  * `./editorials/`, loaded on demand like the problem chunks. The Editorial tab
- * prefers one of these over an imported Pro lesson.
+ * prefers one of these over an imported lesson.
  */
 const EDITORIALS = import.meta.glob<string>('./editorials/*.md', {
   query: '?raw',

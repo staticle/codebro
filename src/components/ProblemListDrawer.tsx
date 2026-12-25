@@ -1,21 +1,32 @@
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CloseIcon from '@mui/icons-material/Close';
 import FilterListIcon from '@mui/icons-material/FilterList';
-import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
-import { Box, Drawer, IconButton, Menu, MenuItem, Tooltip, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Drawer,
+  IconButton,
+  MenuItem,
+  Popover,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 import { memo, useMemo, useState, type KeyboardEvent } from 'react';
 import { PROBLEM_GROUPS } from '../groups';
 import { colors } from '../theme';
-import type { Difficulty, ProblemGroup, ProblemSummary } from '../types';
+import type { Difficulty, ProblemSummary } from '../types';
 import VirtualList from './VirtualList';
 import {
-  CompanyFilter,
+  CompanyField,
   EMPTY_FILTERS,
+  FilterSelect,
   companyNames,
   difficultyColor,
+  DifficultySelect,
+  topicCounts,
+  useCurrentRouteFilters,
   useFilteredProblems,
-  type DifficultyFilter,
   type ProblemFilters,
 } from './problem-filters';
 import SearchBar from './SearchBar';
@@ -28,8 +39,6 @@ interface ProblemListDrawerProps {
   onSelect(id: number): void;
   onClose(): void;
 }
-
-const FILTERS: DifficultyFilter[] = ['All', 'Easy', 'Medium', 'Hard'];
 
 const PAPER_SX = {
   width: { xs: '100vw', sm: '50vw' },
@@ -130,10 +139,10 @@ const TOOL_ICON_SX = {
 
 function FilterButton({ active, onClick }: { active: boolean; onClick(anchor: HTMLElement): void }) {
   return (
-    <Tooltip title="Filter by difficulty">
+    <Tooltip title="Filter problems">
       <IconButton
         onClick={(event) => onClick(event.currentTarget)}
-        aria-label="Filter by difficulty"
+        aria-label="Filter problems"
         sx={{
           ...TOOL_ICON_SX,
           color: active ? colors.accent : colors.textSecondary,
@@ -141,24 +150,6 @@ function FilterButton({ active, onClick }: { active: boolean; onClick(anchor: HT
         }}
       >
         <FilterListIcon sx={{ fontSize: 18 }} />
-      </IconButton>
-    </Tooltip>
-  );
-}
-
-function GroupButton({ active, onClick }: { active: boolean; onClick(anchor: HTMLElement): void }) {
-  return (
-    <Tooltip title="Filter by problem set">
-      <IconButton
-        onClick={(event) => onClick(event.currentTarget)}
-        aria-label="Filter by problem set"
-        sx={{
-          ...TOOL_ICON_SX,
-          color: active ? colors.accent : colors.textSecondary,
-          backgroundColor: active ? 'rgba(2, 119, 189, 0.08)' : 'transparent',
-        }}
-      >
-        <LayersOutlinedIcon sx={{ fontSize: 18 }} />
       </IconButton>
     </Tooltip>
   );
@@ -181,25 +172,17 @@ function ShuffleButton({ active, onClick }: { active: boolean; onClick(): void }
 function DrawerToolbar({
   query,
   onQueryChange,
-  groupActive,
-  onOpenGroup,
-  filterActive,
+  changed,
   onOpenFilter,
-  company,
-  companies,
-  onCompanyChange,
+  onClearAll,
   shuffleActive,
   onShuffle,
 }: {
   query: string;
   onQueryChange(value: string): void;
-  groupActive: boolean;
-  onOpenGroup(anchor: HTMLElement): void;
-  filterActive: boolean;
+  changed: boolean;
   onOpenFilter(anchor: HTMLElement): void;
-  company: string | null;
-  companies: string[];
-  onCompanyChange(company: string | null): void;
+  onClearAll(): void;
   shuffleActive: boolean;
   onShuffle(): void;
 }) {
@@ -221,13 +204,24 @@ function DrawerToolbar({
         onChange={onQueryChange}
         placeholder="Search problems"
       >
-        <GroupButton active={groupActive} onClick={onOpenGroup} />
-        <FilterButton active={filterActive} onClick={onOpenFilter} />
+        <FilterButton active={changed} onClick={onOpenFilter} />
         <ShuffleButton active={shuffleActive} onClick={onShuffle} />
+        {changed && (
+          <Button
+            size="small"
+            onClick={onClearAll}
+            sx={{
+              height: 30,
+              px: 1,
+              fontSize: 12,
+              color: colors.textMuted,
+              '&:hover': { color: colors.accent, backgroundColor: colors.hover },
+            }}
+          >
+            Clear all filters
+          </Button>
+        )}
       </SearchBar>
-      {companies.length > 0 && (
-        <CompanyFilter value={company} onChange={onCompanyChange} companies={companies} />
-      )}
     </Box>
   );
 }
@@ -329,123 +323,138 @@ function DrawerList({
   );
 }
 
-function DifficultyMenu({
+/** The drawer's filters in one compact popover, mirroring the problemset's. */
+function DrawerFiltersPopover({
   anchorEl,
-  filter,
-  onSelect,
+  filters,
+  onChange,
+  companies,
+  topics,
   onClose,
 }: {
   anchorEl: HTMLElement | null;
-  filter: DifficultyFilter;
-  onSelect(option: DifficultyFilter): void;
+  filters: ProblemFilters;
+  onChange(patch: Partial<ProblemFilters>): void;
+  companies: string[];
+  topics: string[];
   onClose(): void;
 }) {
+  const changed =
+    filters.difficulty !== 'All' ||
+    filters.topic !== null ||
+    filters.group !== 'All' ||
+    filters.company !== null;
   return (
-    <Menu
+    <Popover
       anchorEl={anchorEl}
       open={Boolean(anchorEl)}
       onClose={onClose}
-      PaperProps={{
-        sx: {
-          mt: 0.5,
-          minWidth: 140,
-          backgroundColor: colors.panelAlt,
-          border: `1px solid ${colors.border}`,
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+      slotProps={{
+        paper: {
+          sx: {
+            mt: 0.5,
+            p: 1.5,
+            width: 240,
+            borderRadius: 2,
+            backgroundColor: colors.panelAlt,
+            border: `1px solid ${colors.border}`,
+          },
         },
       }}
     >
-      {FILTERS.map((option) => (
-        <MenuItem
-          key={option}
-          selected={filter === option}
-          onClick={() => onSelect(option)}
-          sx={{
-            gap: 1,
-            fontSize: 12.5,
-            '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
-          }}
-        >
-          {option !== 'All' && (
-            <Box
-              sx={{
-                width: 6,
-                height: 6,
-                borderRadius: '50%',
-                backgroundColor: difficultyColor(option),
-              }}
-            />
-          )}
-          {option}
-        </MenuItem>
-      ))}
-    </Menu>
-  );
-}
-
-function GroupMenu({
-  anchorEl,
-  group,
-  onSelect,
-  onClose,
-}: {
-  anchorEl: HTMLElement | null;
-  group: ProblemGroup | 'All';
-  onSelect(group: ProblemGroup | 'All'): void;
-  onClose(): void;
-}) {
-  return (
-    <Menu
-      anchorEl={anchorEl}
-      open={Boolean(anchorEl)}
-      onClose={onClose}
-      PaperProps={{
-        sx: {
-          mt: 0.5,
-          minWidth: 170,
-          backgroundColor: colors.panelAlt,
-          border: `1px solid ${colors.border}`,
-        },
-      }}
-    >
-      <MenuItem
-        selected={group === 'All'}
-        onClick={() => onSelect('All')}
-        sx={{
-          fontSize: 12.5,
-          '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
-        }}
-      >
-        All sets
-      </MenuItem>
-      {PROBLEM_GROUPS.map((entry) => (
-        <MenuItem
-          key={entry.id}
-          selected={group === entry.id}
-          onClick={() => onSelect(entry.id)}
-          sx={{
-            fontSize: 12.5,
-            '&.Mui-selected': { backgroundColor: 'rgba(2, 119, 189, 0.08)', color: colors.accent },
-          }}
-        >
-          {entry.label}
-        </MenuItem>
-      ))}
-    </Menu>
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+        <DifficultySelect
+          value={filters.difficulty}
+          onChange={(difficulty) => onChange({ difficulty })}
+        />
+        <Box>
+          <Typography sx={{ fontSize: 11, color: colors.textMuted, mb: 0.5 }}>Topic</Typography>
+          <FilterSelect
+            value={filters.topic ?? 'All'}
+            onChange={(topic) => onChange({ topic: topic === 'All' ? null : topic })}
+          >
+            <MenuItem value="All">All</MenuItem>
+            {topics.map((topic) => (
+              <MenuItem key={topic} value={topic}>
+                {topic}
+              </MenuItem>
+            ))}
+          </FilterSelect>
+        </Box>
+        <Box>
+          <Typography sx={{ fontSize: 11, color: colors.textMuted, mb: 0.5 }}>
+            Problem set
+          </Typography>
+          <FilterSelect
+            value={filters.group}
+            onChange={(group) => onChange({ group: group as ProblemFilters['group'] })}
+          >
+            <MenuItem value="All">All sets</MenuItem>
+            {PROBLEM_GROUPS.map((group) => (
+              <MenuItem key={group.id} value={group.id}>
+                {group.label}
+              </MenuItem>
+            ))}
+          </FilterSelect>
+        </Box>
+        {companies.length > 0 && (
+          <CompanyField
+            value={filters.company}
+            onChange={(company) => onChange({ company })}
+            companies={companies}
+          />
+        )}
+        {changed && (
+          <Typography
+            component="button"
+            type="button"
+            onClick={() => {
+              onChange({ ...EMPTY_FILTERS });
+              onClose();
+            }}
+            sx={{
+              alignSelf: 'flex-start',
+              p: 0,
+              border: 0,
+              background: 'none',
+              cursor: 'pointer',
+              fontFamily: 'inherit',
+              fontSize: 12,
+              color: colors.textMuted,
+              '&:hover': { color: colors.accent },
+            }}
+          >
+            Reset
+          </Typography>
+        )}
+      </Box>
+    </Popover>
   );
 }
 
 function ProblemListDrawer(props: ProblemListDrawerProps) {
-  const [filters, setFilters] = useState<ProblemFilters>(EMPTY_FILTERS);
+  // The drawer's filters ride on the problem URL, so a reload or a shared
+  // link restores the list view exactly.
+  const { filters, update } = useCurrentRouteFilters();
+  const changed =
+    filters.query.length > 0 ||
+    filters.difficulty !== 'All' ||
+    filters.topic !== null ||
+    filters.group !== 'All' ||
+    filters.company !== null ||
+    filters.shuffleSeed > 0;
   const [filterAnchor, setFilterAnchor] = useState<HTMLElement | null>(null);
-  const [groupAnchor, setGroupAnchor] = useState<HTMLElement | null>(null);
   const companies = useMemo(() => companyNames(props.problems), [props.problems]);
+  const topics = useMemo(
+    () => topicCounts(props.problems).map(([topic]) => topic),
+    [props.problems],
+  );
   const filtered = useFilteredProblems(props.problems, filters);
-  const update = (patch: Partial<ProblemFilters>) =>
-    setFilters((current) => ({ ...current, ...patch }));
   const solvedCount = props.problems.filter((problem) => props.solved.includes(problem.id)).length;
   const close = () => {
     setFilterAnchor(null);
-    setGroupAnchor(null);
     props.onClose();
   };
 
@@ -473,13 +482,9 @@ function ProblemListDrawer(props: ProblemListDrawerProps) {
           <DrawerToolbar
             query={filters.query}
             onQueryChange={(query) => update({ query })}
-            groupActive={filters.group !== 'All'}
-            onOpenGroup={setGroupAnchor}
-            filterActive={filters.difficulty !== 'All'}
+            changed={changed}
             onOpenFilter={setFilterAnchor}
-            company={filters.company}
-            companies={companies}
-            onCompanyChange={(company) => update({ company })}
+            onClearAll={() => update({ ...EMPTY_FILTERS })}
             shuffleActive={filters.shuffleSeed > 0}
             onShuffle={() => update({ shuffleSeed: filters.shuffleSeed + 1 })}
           />
@@ -491,23 +496,13 @@ function ProblemListDrawer(props: ProblemListDrawerProps) {
           />
         </>
       )}
-      <DifficultyMenu
+      <DrawerFiltersPopover
         anchorEl={filterAnchor}
-        filter={filters.difficulty}
-        onSelect={(option) => {
-          update({ difficulty: option });
-          setFilterAnchor(null);
-        }}
+        filters={filters}
+        onChange={update}
+        companies={companies}
+        topics={topics}
         onClose={() => setFilterAnchor(null)}
-      />
-      <GroupMenu
-        anchorEl={groupAnchor}
-        group={filters.group}
-        onSelect={(option) => {
-          update({ group: option });
-          setGroupAnchor(null);
-        }}
-        onClose={() => setGroupAnchor(null)}
       />
     </Drawer>
   );

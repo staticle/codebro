@@ -683,7 +683,7 @@ test('the app opens the problemset page, then the first ingested problem', async
     await page.addInitScript(() => localStorage.clear());
     await page.goto('/');
     // A first visit lands on the problemset page, not directly in the editor.
-    await expect(page).toHaveURL('/problemset/');
+    await expect(page).toHaveURL('/problemset');
     await expect(page.getByText('Trending Companies', { exact: true })).toBeVisible();
     await page.getByRole('link', { name: /^1\. Two Sum/ }).first().click();
     await expect(page).toHaveURL('/problems/two-sum/description');

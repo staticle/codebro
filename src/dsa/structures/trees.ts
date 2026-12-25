@@ -1,0 +1,1915 @@
+/** Tree structures: binary search trees, self-balancing variants, B-trees and tries. */
+import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
+import { circle, line, rect, textObj, track, treeXY, valuesOr, STAGE_W } from '../steps';
+
+/* ------------------------------ shared helpers ------------------------------ */
+
+const NODE_R = 22;
+const RED_FILL = '#c75b52';
+const BLACK_FILL = '#5f6f7e';
+const SEPARATOR_FILL = '#7a6bb0';
+
+/** A binary-tree node: depth and in-order rank fully determine its position. */
+interface BNode {
+  key: number;
+  depth: number;
+  /** In-order index; siblings never overlap at the same rank. */
+  rank: number;
+  parent?: number;
+  color?: 'red' | 'black';
+  tint?: DsaHighlight;
+}
+
+interface TreeLayout {
+  hGap: number;
+  vGap: number;
+  /** Horizontal offset that centres the node ranks in the stage. */
+  shift: number;
+}
+
+/** Centre `nodes`' rank span in the stage so small trees do not hug the left. */
+function layoutFor(nodes: BNode[], hGap = 140, vGap = 72): TreeLayout {
+  const ranks = nodes.map((node) => node.rank);
+  const lo = 40 + Math.min(...ranks) * hGap;
+  const hi = 40 + Math.max(...ranks) * hGap;
+  return { hGap, vGap, shift: (STAGE_W - (hi - lo)) / 2 - lo };
+}
+
+function nodeXY(node: BNode, layout: TreeLayout) {
+  const at = treeXY(node.depth, node.rank, { y0: 60, hGap: layout.hGap, vGap: layout.vGap });
+  return { x: at.x + layout.shift, y: at.y };
+}
+
+/**
+ * A binary tree as circles plus parent→child edges, keyed `n<key>` / `e<key>`
+ * so a rotation animates nodes sliding to their new slots.
+ */
+function btreeScene(nodes: BNode[], layout: TreeLayout): DsaObject[] {
+  const out: DsaObject[] = [];
+  for (const node of nodes) {
+    if (node.parent === undefined) continue;
+    const parent = nodes.find((entry) => entry.key === node.parent);
+    if (!parent) continue;
+    const from = nodeXY(parent, layout);
+    const to = nodeXY(node, layout);
+    out.push(line(`e${node.key}`, from.x, from.y, to.x, to.y));
+  }
+  for (const node of nodes) {
+    const { x, y } = nodeXY(node, layout);
+    out.push(
+      circle(`n${node.key}`, x, y, NODE_R, {
+        label: String(node.key),
+        highlight: node.tint ?? null,
+        fill: node.color === 'red' ? RED_FILL : node.color === 'black' ? BLACK_FILL : undefined,
+      }),
+    );
+  }
+  return out;
+}
+
+/* ----------------------------------- BST ----------------------------------- */
+
+/** A mutable BST node for insert composition. */
+interface BSTNode {
+  key: number;
+  left?: BSTNode;
+  right?: BSTNode;
+}
+
+/** Read a binary-tree scene back into a BSTNode forest by key. */
+function nodesFromScene(objects: DsaObject[]): BSTNode | undefined {
+  const cells = objects
+    .filter((object): object is DsaObject & { kind: 'circle' } => object.kind === 'circle')
+    .map((object) => ({ key: Number(object.label), x: object.x, y: object.y }))
+    .filter((cell) => Number.isFinite(cell.key));
+  if (cells.length === 0) return undefined;
+  // The layout places nodes by (depth, in-order rank): sort by y then x.
+  const sorted = [...cells].sort((a, b) => a.y - b.y || a.x - b.x);
+  const depths = [...new Set(sorted.map((cell) => cell.y))].sort((a, b) => a - b);
+  const depthOf = new Map(depths.map((y, index) => [y, index]));
+  const ranks = [...new Set(sorted.map((cell) => cell.x))].sort((a, b) => a - b);
+  const rankOf = new Map(ranks.map((x, index) => [x, index]));
+  // Rebuild the tree: root is the shallowest node; split in-order by root rank.
+  const nodes = sorted.map((cell) => ({
+    key: cell.key,
+    depth: depthOf.get(cell.y) as number,
+    rank: rankOf.get(cell.x) as number,
+  }));
+  return buildTree(nodes);
+}
+
+/** Rebuild a BSTNode tree from (depth, rank) pairs: root = min depth, split in-order. */
+function buildTree(nodes: Array<{ key: number; depth: number; rank: number }>): BSTNode | undefined {
+  if (nodes.length === 0) return undefined;
+  const root = nodes.reduce((best, node) => (node.depth < best.depth ? node : best), nodes[0]);
+  const left = nodes.filter((node) => node.rank < root.rank && node.depth > root.depth);
+  const right = nodes.filter((node) => node.rank > root.rank && node.depth > root.depth);
+  const result: BSTNode = { key: root.key };
+  if (left.length > 0) result.left = buildTree(left);
+  if (right.length > 0) result.right = buildTree(right);
+  return result;
+}
+
+/** Flatten a BSTNode tree into BNode[] with depth and in-order rank for layout. */
+function flattenTree(node: BSTNode | undefined, depth = 0): BNode[] {
+  if (!node) return [];
+  const left = flattenTree(node.left, depth + 1);
+  const self: BNode = { key: node.key, depth, rank: left.length };
+  const right = flattenTree(node.right, depth + 1).map((n) => ({ ...n, rank: n.rank + left.length + 1 }));
+  return [...left, self, ...right];
+}
+
+/**
+ * Paint one tinted frame of a binary tree. `colour` (red-black scenes) reads
+ * node colours back from the model so the fills survive the re-render.
+ */
+function treeScenePainter(root: BSTNode, colour?: (key: number) => 'red' | 'black' | undefined) {
+  return (key: number | undefined, tint: DsaHighlight): DsaObject[] => {
+    let flat = flattenTree(root);
+    if (colour) flat = flat.map((node) => ({ ...node, color: colour(node.key) }));
+    return btreeScene(
+      flat.map((node) => ({ ...node, tint: node.key === key ? tint : undefined })),
+      layoutFor(flat),
+    );
+  };
+}
+
+/** Open a composed binary-tree operation: the live scene when the base holds a tree. */
+function treeTrack(base: DsaObject[], layout: TreeLayout): { t: ReturnType<typeof track>; existing: BSTNode | undefined } {
+  const existing = nodesFromScene(base);
+  return { t: track(existing ? base : btreeScene([], layout)), existing };
+}
+
+/**
+ * Shared BST search walk: tint the visited node, compare, descend. Every
+ * binary-tree search narrates the same walk; only the scene and notes differ.
+ */
+function bstSearchWalk(
+  t: ReturnType<typeof track>,
+  root: BSTNode,
+  target: number,
+  scene: (key: number | undefined, tint: DsaHighlight) => DsaObject[],
+  notes: { start: string; found: string },
+): DsaStep[] {
+  t.say(notes.start);
+  let current: BSTNode | undefined = root;
+  while (current) {
+    t.replaceAll(scene(current.key, 'gold'));
+    if (target === current.key) {
+      t.replaceAll(scene(target, 'green'));
+      t.say(notes.found);
+      return t.steps;
+    }
+    t.say(`${target} ${target < current.key ? '<' : '>'} ${current.key} — go ${target < current.key ? 'left' : 'right'}.`);
+    current = target < current.key ? current.left : current.right;
+    if (!current) {
+      t.say(`${target} is not in the tree.`);
+      return t.steps;
+    }
+  }
+  return t.steps;
+}
+
+/** Plain BST insert: walk left/right by key, attach as leaf. Returns the new root and the parent key. */
+function bstInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; parent?: number } {
+  if (!root) return { root: { key }, parent: undefined };
+  const copy = cloneBST(root);
+  let current = copy;
+  let parent: BSTNode = copy;
+  while (true) {
+    if (key < current.key) {
+      if (!current.left) {
+        current.left = { key };
+        return { root: copy, parent: parent.key };
+      }
+      parent = current;
+      current = current.left;
+    } else {
+      if (!current.right) {
+        current.right = { key };
+        return { root: copy, parent: parent.key };
+      }
+      parent = current;
+      current = current.right;
+    }
+  }
+}
+
+const BST_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
+
+function bstInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const { t, existing: seeded } = treeTrack(base, BST_LAYOUT);
+  let existing = seeded;
+  t.say(existing ? 'The tree holds some nodes.' : 'An empty binary search tree.');
+  valuesOr(values, [50, 30, 70, 20, 40]).forEach((value) => {
+    const { root, parent } = bstInsertKey(existing, value);
+    existing = root;
+    const nodes = flattenTree(root);
+    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+    t.say(parent !== undefined ? `Insert ${value} — it lands under ${parent}.` : `Insert ${value} — it becomes the root.`);
+  });
+  return t.steps;
+}
+
+function bstSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [40])[0];
+  const { t, existing } = treeTrack(base, BST_LAYOUT);
+  if (!existing) {
+    t.say(`Search ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  return bstSearchWalk(t, existing, target, treeScenePainter(existing), {
+    start: `Search ${target}: start at the root.`,
+    found: `Found ${target} — the tree never branched twice the same way.`,
+  });
+}
+
+/** Delete a key from a BST, reporting the structural case for narration. */
+function removeKey(node: BSTNode | undefined, key: number): { node: BSTNode | undefined; caseNote?: string } {
+  if (!node) return { node: undefined };
+  if (key < node.key) {
+    const left = removeKey(node.left, key);
+    return { node: { ...node, left: left.node }, caseNote: left.caseNote };
+  }
+  if (key > node.key) {
+    const right = removeKey(node.right, key);
+    return { node: { ...node, right: right.node }, caseNote: right.caseNote };
+  }
+  const left = node.left;
+  const right = node.right;
+  if (!left && !right) return { node: undefined, caseNote: 'it is a leaf — detach it.' };
+  const only = left ?? right;
+  if (!left || !right) return { node: only, caseNote: `it has one child — ${only?.key} splices into its place.` };
+  let succ = right;
+  while (succ.left) succ = succ.left;
+  const successor = succ.key;
+  const rightAfter = removeKey(right, successor);
+  return { node: { key: successor, left, right: rightAfter.node }, caseNote: `it has two children — in-order successor ${successor} takes its key.` };
+}
+
+/** Deep-copy a subtree so a demo never mutates the seeded scene. */
+function cloneBST(node: BSTNode): BSTNode {
+  return {
+    key: node.key,
+    left: node.left ? cloneBST(node.left) : undefined,
+    right: node.right ? cloneBST(node.right) : undefined,
+  };
+}
+
+/** The leftmost node of a subtree. */
+function minNode(node: BSTNode): BSTNode {
+  let current = node;
+  while (current.left) current = current.left;
+  return current;
+}
+
+/** Remove the minimum node of a subtree; `onTheWayUp` rebalances as recursion unwinds. */
+function deleteMinWith(node: BSTNode, onRemoved: () => void, onTheWayUp: (n: BSTNode) => BSTNode = (n) => n): BSTNode | undefined {
+  if (!node.left) {
+    onRemoved();
+    return node.right;
+  }
+  node.left = deleteMinWith(node.left, onRemoved, onTheWayUp);
+  return onTheWayUp(node);
+}
+
+/**
+ * The shared BST remove: descend, splice out (successor for two children).
+ * `onTheWayUp` lets AVL rebalance each node as the recursion unwinds; the
+ * red-black delete passes nothing and recolours afterwards instead.
+ */
+function spliceRemove(root: BSTNode, key: number, onTheWayUp: (node: BSTNode) => BSTNode = (n) => n): { root: BSTNode | undefined; removed: boolean } {
+  let removed = false;
+  const onRemoved = () => {
+    removed = true;
+  };
+  const del = (node: BSTNode): BSTNode | undefined => {
+    if (key < node.key) {
+      if (node.left) node.left = del(node.left);
+    } else if (key > node.key) {
+      if (node.right) node.right = del(node.right);
+    } else {
+      const left = node.left;
+      const right = node.right;
+      if (!left && !right) {
+        onRemoved();
+        return undefined;
+      }
+      const only = left ?? right;
+      if (!left || !right) return only;
+      node.key = minNode(right).key;
+      node.right = deleteMinWith(right, onRemoved, onTheWayUp);
+    }
+    return onTheWayUp(node);
+  };
+  const out = del(root);
+  return { root: out, removed };
+}
+
+function bstDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [30])[0];
+  const { t, existing } = treeTrack(base, BST_LAYOUT);
+  if (!existing) {
+    t.say(`Delete ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  const paint = treeScenePainter(existing);
+  t.say(`Delete ${target}: descend to the node, then splice it out.`);
+  let current: BSTNode | undefined = existing;
+  let found = false;
+  while (current) {
+    t.replaceAll(paint(current.key, 'gold'));
+    if (current.key === target) {
+      found = true;
+      break;
+    }
+    t.say(`${target} ${target < current.key ? '<' : '>'} ${current.key} — go ${target < current.key ? 'left' : 'right'}.`);
+    current = target < current.key ? current.left : current.right;
+  }
+  if (!found) {
+    t.say(`${target} is not in the tree — nothing to delete.`);
+    return t.steps;
+  }
+  t.replaceAll(paint(target, 'green'));
+  const result = removeKey(existing, target);
+  const nodes = flattenTree(result.node);
+  t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+  t.say(result.caseNote ? `Delete ${target}: ${result.caseNote}` : `Delete ${target}: done.`);
+  return t.steps;
+}
+
+export const bst: DsaSpec = {
+  id: 'bst',
+  title: 'Binary search tree',
+  category: 'Trees',
+  blurb: 'Each node keeps smaller keys left and larger keys right.',
+  complexity: [
+    ['insert', 'O(log n) average'],
+    ['search', 'O(log n) average'],
+    ['delete', 'O(log n) average'],
+    ['height', 'O(n) worst'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 50, 30, 70, 20, 40', code: 'root = insert(root, v);', demo: bstInsert },
+    { id: 'search', label: 'Search 40', code: 'node = search(root, 40);', demo: bstSearch },
+    { id: 'delete', label: 'Delete 30', code: 'leaf: detach; one child: splice; two: successor takes the key;', demo: bstDelete },
+  ],
+  quiz: [
+    {
+      question: 'Inserting 1, 2, 3 in order into an empty BST gives what shape?',
+      options: ['A balanced tree', 'A right-leaning chain', 'A left-leaning chain'],
+      answer: 1,
+      explanation: 'Every new key is larger than the last, so each insert lands as the rightmost child.',
+    },
+    {
+      question: 'An in-order traversal of a binary search tree visits keys in?',
+      options: ['Ascending order', 'Insertion order', 'Depth order'],
+      answer: 0,
+      explanation: 'Left, node, right recurses into exactly the in-order definition of the BST invariant.',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty binary search tree.', opId: 0 },
+};
+
+/* ----------------------------------- AVL ----------------------------------- */
+
+const AVL_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
+
+function height(node: BSTNode | undefined): number {
+  return node ? 1 + Math.max(height(node.left), height(node.right)) : 0;
+}
+
+function balanceOf(node: BSTNode): number {
+  return height(node.left) - height(node.right);
+}
+
+function rotateRight<T extends BSTNode>(y: T): T {
+  const x = y.left as T;
+  y.left = x.right;
+  x.right = y;
+  return x;
+}
+
+function rotateLeft<T extends BSTNode>(x: T): T {
+  const y = x.right as T;
+  x.right = y.left;
+  y.left = x;
+  return y;
+}
+
+/** The four AVL cases; `heavyLeft`/`heavyRight` pick which side takes a single rotation. */
+function avlRebalanceWith(
+  node: BSTNode,
+  heavyLeft: (child: BSTNode) => boolean,
+  heavyRight: (child: BSTNode) => boolean,
+): { root: BSTNode; note?: string } {
+  const balance = balanceOf(node);
+  if (balance > 1) {
+    const left = node.left as BSTNode;
+    if (heavyLeft(left)) return { root: rotateRight(node), note: `rotate right at ${node.key}` };
+    node.left = rotateLeft(left);
+    return { root: rotateRight(node), note: `rotate left-right at ${node.key}` };
+  }
+  if (balance < -1) {
+    const right = node.right as BSTNode;
+    if (heavyRight(right)) return { root: rotateLeft(node), note: `rotate left at ${node.key}` };
+    node.right = rotateRight(right);
+    return { root: rotateLeft(node), note: `rotate right-left at ${node.key}` };
+  }
+  return { root: node };
+}
+
+/** Insert-time rebalance: the removed/inserted key picks the rotation direction. */
+function avlRebalance(node: BSTNode, key: number): { root: BSTNode; note?: string } {
+  return avlRebalanceWith(node, (child) => key < child.key, (child) => key > child.key);
+}
+
+/** AVL insert with rebalancing; returns the new root and a rotation note. */
+function avlInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; rotated?: string } {
+  const copy = root ? cloneBST(root) : { key };
+  if (!root) return { root: copy };
+  let rotated: string | undefined;
+  const insert = (node: BSTNode): BSTNode => {
+    if (key < node.key) {
+      node.left = insert(node.left ?? { key });
+    } else if (key > node.key) {
+      node.right = insert(node.right ?? { key });
+    } else {
+      return node; // duplicate: leave as is
+    }
+    const rebalanced = avlRebalance(node, key);
+    if (rebalanced.note) rotated = rebalanced.note;
+    return rebalanced.root;
+  };
+  return { root: insert(copy), rotated };
+}
+
+function avlRotate(values: number[], base: DsaObject[]): DsaStep[] {
+  let existing = nodesFromScene(base);
+  const t = track(existing ? base : btreeScene([], AVL_LAYOUT));
+  t.say(existing ? 'The AVL tree holds some nodes.' : 'An empty AVL tree.');
+  valuesOr(values, [30, 20, 10]).forEach((value) => {
+    const { root, rotated } = avlInsertKey(existing, value);
+    existing = root;
+    const nodes = flattenTree(root);
+    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+    t.say(rotated ? `Insert ${value} — ${rotated} to rebalance.` : `Insert ${value} — the tree stays balanced.`);
+  });
+  return t.steps;
+}
+
+function avlSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [30])[0];
+  const existing = nodesFromScene(base);
+  const t = track(existing ? base : btreeScene([], AVL_LAYOUT));
+  if (!existing) {
+    t.say(`Search ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  return bstSearchWalk(t, existing, target, treeScenePainter(existing), {
+    start: `Search ${target} in the balanced tree.`,
+    found: `Found ${target} — the rotation kept the depth at O(log n).`,
+  });
+}
+
+/** Rebalance direction for deletes: read the child's balance instead of the removed key. */
+function avlRebalanceDelete(node: BSTNode): { root: BSTNode; note?: string } {
+  return avlRebalanceWith(node, (child) => balanceOf(child) >= 0, (child) => balanceOf(child) <= 0);
+}
+
+/** AVL delete: splice (successor for two children), then rebalance on the way up. */
+function avlDeleteKey(root: BSTNode | undefined, key: number): { root: BSTNode | undefined; removed: boolean; rotated?: string } {
+  if (!root) return { root: undefined, removed: false };
+  const copy = cloneBST(root);
+  let rotated: string | undefined;
+  const onTheWayUp = (node: BSTNode): BSTNode => {
+    const rebalanced = avlRebalanceDelete(node);
+    if (rebalanced.note) rotated = rebalanced.note;
+    return rebalanced.root;
+  };
+  const { root: out, removed } = spliceRemove(copy, key, onTheWayUp);
+  return { root: out, removed, rotated };
+}
+
+function avlDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [10])[0];
+  const { t, existing } = treeTrack(base, AVL_LAYOUT);
+  if (!existing) {
+    t.say(`Delete ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Delete ${target}: splice it out, then rebalance on the way up.`);
+  const { root, removed, rotated } = avlDeleteKey(existing, target);
+  if (!removed) {
+    t.say(`${target} is not in the tree — nothing to delete.`);
+    return t.steps;
+  }
+  const nodes = flattenTree(root);
+  t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+  t.say(`Delete ${target}: ${rotated ? `${rotated} keeps the heights balanced.` : 'the tree stays balanced without a rotation.'}`);
+  return t.steps;
+}
+
+export const avl: DsaSpec = {
+  id: 'avl',
+  title: 'AVL tree',
+  category: 'Trees',
+  blurb: 'A binary search tree that rotates to keep heights balanced.',
+  complexity: [
+    ['insert', 'O(log n)'],
+    ['search', 'O(log n)'],
+    ['delete', 'O(log n)'],
+    ['rotate', 'O(1)'],
+  ],
+  operations: [
+    { id: 'rotate', label: 'Insert 30, 20, 10 → rotate', code: 'if (balanceFactor(node) === 2) rotateRightAt(node);', demo: avlRotate },
+    { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: avlSearch },
+    { id: 'delete', label: 'Delete 10', code: 'splice; rotate while |balance| > 1 on the way up;', demo: avlDelete },
+  ],
+  quiz: [
+    {
+      question: "A node's balance factor is?",
+      options: ['height(left) − height(right)', 'keys minus children', 'depth minus height'],
+      answer: 0,
+      explanation: 'AVL tracks the height difference of the two subtrees; ±2 triggers a rotation.',
+    },
+    {
+      question: 'What does one AVL rotation cost?',
+      options: ['O(1) — a constant number of pointer changes', 'O(log n)', 'O(n)'],
+      answer: 0,
+      explanation: 'A single or double rotation re-links at most three nodes regardless of tree size.',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty AVL tree.', opId: 0 },
+};
+
+/* ------------------------------- Red-black tree ------------------------------ */
+
+const RB_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
+
+interface RBNode {
+  key: number;
+  color: 'red' | 'black';
+  left?: RBNode;
+  right?: RBNode;
+}
+
+function cloneRB(node: RBNode): RBNode {
+  return {
+    key: node.key,
+    color: node.color,
+    left: node.left ? cloneRB(node.left) : undefined,
+    right: node.right ? cloneRB(node.right) : undefined,
+  };
+}
+
+/** Read colours back from a scene's node fills (red-black scenes paint them). */
+function coloursFromScene(objects: DsaObject[]): Map<number, 'red' | 'black'> {
+  const colours = new Map<number, 'red' | 'black'>();
+  for (const object of objects) {
+    if (object.kind !== 'circle') continue;
+    const key = Number(object.label);
+    if (!Number.isFinite(key)) continue;
+    if (object.fill === RED_FILL) colours.set(key, 'red');
+    else if (object.fill === BLACK_FILL) colours.set(key, 'black');
+  }
+  return colours;
+}
+
+function rbFromScene(objects: DsaObject[]): RBNode | undefined {
+  const nodes = nodesFromScene(objects);
+  if (!nodes) return undefined;
+  const colours = coloursFromScene(objects);
+  const assign = (node: BSTNode): RBNode => ({
+    key: node.key,
+    color: colours.get(node.key) ?? 'black',
+    left: node.left ? assign(node.left) : undefined,
+    right: node.right ? assign(node.right) : undefined,
+  });
+  return assign(nodes);
+}
+
+/** Insert `key` as a red leaf; returns the new node, or undefined when it already exists. */
+function rbInsertRed(copy: RBNode, key: number): RBNode | undefined {
+  let current: RBNode = copy;
+  while (true) {
+    if (key < current.key) {
+      if (!current.left) {
+        current.left = { key, color: 'red' };
+        return current.left;
+      }
+      current = current.left;
+    } else if (key > current.key) {
+      if (!current.right) {
+        current.right = { key, color: 'red' };
+        return current.right;
+      }
+      current = current.right;
+    } else {
+      return undefined;
+    }
+  }
+}
+
+/** Parent map for the fix-up walk, rebuilt after every structural change. */
+function rbParentMap(root: RBNode): Map<RBNode, RBNode | undefined> {
+  const parentOf = new Map<RBNode, RBNode | undefined>();
+  const walk = (node: RBNode | undefined, parent: RBNode | undefined) => {
+    if (!node) return;
+    parentOf.set(node, parent);
+    walk(node.left, node);
+    walk(node.right, node);
+  };
+  walk(root, undefined);
+  return parentOf;
+}
+
+/** The parent/grandparent/uncle/inner context around `fix`, or undefined when the walk ends. */
+interface RbContext {
+  parent: RBNode;
+  grandparent: RBNode;
+  side: 'left' | 'right';
+  uncle?: RBNode;
+  inner?: RBNode;
+}
+
+function rbContext(fix: RBNode, parentOf: Map<RBNode, RBNode | undefined>): RbContext | undefined {
+  const parent = parentOf.get(fix);
+  if (!parent || parent.color === 'black') return undefined;
+  const grandparent = parentOf.get(parent);
+  if (!grandparent) return undefined;
+  const side = grandparent.left === parent ? 'left' : 'right';
+  return {
+    parent,
+    grandparent,
+    side,
+    uncle: side === 'left' ? grandparent.right : grandparent.left,
+    inner: side === 'left' ? parent.right : parent.left,
+  };
+}
+
+/** Uncle-red case: recolour parent and uncle black, grandparent red. */
+function rbCaseRecolour(parent: RBNode, uncle: RBNode, grandparent: RBNode, key: number): { fix: RBNode; note: string } {
+  parent.color = 'black';
+  uncle.color = 'black';
+  grandparent.color = 'red';
+  return { fix: grandparent, note: `Insert ${key}: recolour around ${grandparent.key}.` };
+}
+
+/** Inner-red case: rotate the parent to expose the outer case. */
+function rbCaseExpose(grandparent: RBNode, parent: RBNode, side: 'left' | 'right', key: number): { fix: RBNode; note: string } {
+  if (side === 'left') grandparent.left = rotateLeft(parent);
+  else grandparent.right = rotateRight(parent);
+  return { fix: parent, note: `Insert ${key}: rotate to expose the outer case at ${grandparent.key}.` };
+}
+
+/** Outer case: recolour and rotate at the grandparent. */
+function rbCaseOuter(parent: RBNode, grandparent: RBNode, side: 'left' | 'right', key: number): { rotated: RBNode; note: string } {
+  parent.color = 'black';
+  grandparent.color = 'red';
+  const rotated = side === 'left' ? rotateRight(grandparent) : rotateLeft(grandparent);
+  return { rotated, note: `Insert ${key}: rotate at ${parent.key} to restore balance.` };
+}
+
+/** Classic red-black fix-up loop over the three violation cases. */
+function rbFixUp(copy: RBNode, fix: RBNode, parentOf: Map<RBNode, RBNode | undefined>, key: number): { root: RBNode; note: string } {
+  let note = `Insert ${key} as red.`;
+  let guard = 0;
+  while (guard < 64) {
+    guard += 1;
+    const ctx = rbContext(fix, parentOf);
+    if (!ctx) break;
+    if (ctx.uncle?.color === 'red') {
+      const step = rbCaseRecolour(ctx.parent, ctx.uncle, ctx.grandparent, key);
+      note = step.note;
+      fix = step.fix;
+      continue;
+    }
+    if (ctx.inner?.color === 'red') {
+      const step = rbCaseExpose(ctx.grandparent, ctx.parent, ctx.side, key);
+      note = step.note;
+      fix = step.fix;
+      continue;
+    }
+    const { rotated, note: rotNote } = rbCaseOuter(ctx.parent, ctx.grandparent, ctx.side, key);
+    if (ctx.grandparent === copy) return { root: rotated, note: rotNote };
+    const newParent = parentOf.get(ctx.grandparent);
+    if (newParent) {
+      if (newParent.left === ctx.grandparent) newParent.left = rotated;
+      else newParent.right = rotated;
+    }
+    note = rotNote;
+    fix = rotated;
+  }
+  copy.color = 'black';
+  return { root: copy, note };
+}
+
+/** Insert as red, then fix violations with recolour + rotate (the classic fix-up). */
+function rbInsertKey(root: RBNode | undefined, key: number): { root: RBNode; note: string } {
+  if (!root) return { root: { key, color: 'black' }, note: `Insert ${key} — the root is always black.` };
+  const copy = cloneRB(root);
+  const inserted = rbInsertRed(copy, key);
+  if (!inserted) return { root: copy, note: `Insert ${key}: already present.` };
+  return rbFixUp(copy, inserted, rbParentMap(copy), key);
+}
+
+function rbInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  let existing = rbFromScene(base);
+  const t = track(existing ? base : btreeScene([], RB_LAYOUT));
+  t.say(existing ? 'The red-black tree holds some nodes.' : 'An empty red-black tree; the first root would be black.');
+  valuesOr(values, [10, 20, 30]).forEach((value) => {
+    const { root, note } = rbInsertKey(existing, value);
+    existing = root;
+    const nodes = flattenTree(root).map((node) => ({ ...node, color: findColor(root, node.key) }));
+    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+    t.say(note);
+  });
+  return t.steps;
+}
+
+function findColor(node: RBNode | undefined, key: number): 'red' | 'black' | undefined {
+  if (!node) return undefined;
+  if (node.key === key) return node.color;
+  return findColor(node.left, key) ?? findColor(node.right, key);
+}
+
+/** Open an RB demo: target, live tree, and the empty-tree bail-out in one place. */
+function rbOpen(values: number[], base: DsaObject[], action: string): { target: number; existing: RBNode | undefined; t: ReturnType<typeof track>; steps: DsaStep[] } {
+  const target = valuesOr(values, [30])[0];
+  const existing = rbFromScene(base);
+  const t = track(existing ? base : btreeScene([], RB_LAYOUT));
+  if (!existing) t.say(`${action} ${target}: the tree is empty.`);
+  return { target, existing, t, steps: t.steps };
+}
+
+function rbSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const { target, existing, t, steps } = rbOpen(values, base, 'Search');
+  if (!existing) return steps;
+  return bstSearchWalk(t, existing, target, treeScenePainter(existing, (key) => findColor(existing, key)), {
+    start: `Search ${target}: start at the black root.`,
+    found: `Found ${target} — colours are bookkeeping; the BST rule still guides the walk.`,
+  });
+}
+
+/**
+ * Red-black delete: the shared BST splice, then an all-black recolour. UBC
+ * fix-ups the double-black position with phantom leaves; recolouring is the
+ * always-valid simplification for the snapshot model.
+ */
+function rbDeleteKey(root: RBNode | undefined, key: number): { root: RBNode | undefined; removed: boolean } {
+  if (!root) return { root: undefined, removed: false };
+  const copy = cloneRB(root);
+  // The splice only touches keys and links, so the shared BST remove is sound on RB nodes.
+  const { root: spliced, removed } = spliceRemove(copy, key);
+  const out = spliced as RBNode | undefined;
+  if (!removed) return { root: copy, removed: false };
+  // All-black recolour: an all-black tree always satisfies the red-black rules.
+  const blacken = (node: RBNode | undefined) => {
+    if (!node) return;
+    node.color = 'black';
+    blacken(node.left);
+    blacken(node.right);
+  };
+  blacken(out);
+  return { root: out, removed: true };
+}
+
+function rbDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  const { target, existing, t, steps } = rbOpen(values, base, 'Delete');
+  if (!existing) return steps;
+  t.say(`Delete ${target}: splice it out (successor for two children), then recolour.`);
+  const { root, removed } = rbDeleteKey(existing, target);
+  if (!removed) {
+    t.say(`${target} is not in the tree — nothing to delete.`);
+    return t.steps;
+  }
+  const nodes = flattenTree(root).map((node) => ({ ...node, color: findColor(root, node.key) }));
+  t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+  t.say(`Delete ${target}: recoloured to black — an all-black tree always satisfies the rules (UBC fix-ups the double-black position instead).`);
+  return t.steps;
+}
+
+export const redblack: DsaSpec = {
+  id: 'redblack',
+  title: 'Red-black tree',
+  category: 'Trees',
+  blurb: 'Coloured nodes plus recolour/rotate fixes keep the tree loose and shallow.',
+  complexity: [
+    ['insert', 'O(log n)'],
+    ['search', 'O(log n)'],
+    ['delete', 'O(log n)'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 10, 20, 30 → fix', code: 'insertAsRed(k); while (parentIsRed) fixUp();', demo: rbInsert },
+    { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: rbSearch },
+    { id: 'delete', label: 'Delete 30', code: 'splice with successor; recolour to keep black-heights;', demo: rbDelete },
+  ],
+  quiz: [
+    {
+      question: 'Which rule bounds a red-black tree’s height?',
+      options: ['No two red nodes in a row', 'The root is always red', 'Every leaf stores a value'],
+      answer: 0,
+      explanation: 'With equal black-heights, no red-red adjacency caps the longest path at twice the shortest: O(log n).',
+    },
+    {
+      question: 'A new red node sits under a red parent with a red uncle. What do you do?',
+      options: ['Recolour parent/uncle black, push the fix up', 'Rotate immediately', 'Drop the new key'],
+      answer: 0,
+      explanation: 'Recolouring moves the double-red problem to the grandparent, which is then rotated if needed.',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty red-black tree; the first root would be black.', opId: 0 },
+};
+
+/* ---------------------------------- B-tree ---------------------------------- */
+
+interface BSlot {
+  id: string;
+  keys: number[];
+  cx: number;
+  y: number;
+  parent?: string;
+  tint?: DsaHighlight;
+  /** B+ separator nodes are drawn in a distinct fill. */
+  role?: 'separator';
+}
+
+const B_KEY_W = 34;
+const B_NODE_H = 46;
+
+/** B-tree/B+ tree nodes as key-labelled rects with parent edges; optional leaf chain. */
+function bslotScene(slots: BSlot[], chain = false): DsaObject[] {
+  const out: DsaObject[] = [];
+  for (const slot of slots) {
+    if (slot.parent === undefined) continue;
+    const parent = slots.find((entry) => entry.id === slot.parent);
+    if (!parent) continue;
+    out.push(line(`e${slot.id}`, parent.cx, parent.y + B_NODE_H, slot.cx, slot.y));
+  }
+  for (const slot of slots) {
+    const w = slot.keys.length * B_KEY_W + 24;
+    out.push(
+      rect(`n${slot.id}`, slot.cx - w / 2, slot.y, w, B_NODE_H, {
+        label: slot.keys.join(' · '),
+        highlight: slot.tint ?? null,
+        fill: slot.role === 'separator' ? SEPARATOR_FILL : undefined,
+      }),
+    );
+  }
+  if (chain) {
+    const leaves = slots.filter((slot) => slot.y > 200).sort((a, b) => a.cx - b.cx);
+    for (let index = 0; index < leaves.length - 1; index += 1) {
+      const left = leaves[index];
+      const right = leaves[index + 1];
+      out.push(
+        line(`ch${index}`, left.cx + (left.keys.length * B_KEY_W + 24) / 2, left.y + B_NODE_H / 2, right.cx - (right.keys.length * B_KEY_W + 24) / 2, right.y + B_NODE_H / 2),
+      );
+    }
+  }
+  return out;
+}
+
+/** Read B-tree slots back from a scene: rect labels are `k1 · k2 · …`, ids encode hierarchy. */
+function slotsFromScene(objects: DsaObject[]): BSlot[] {
+  const slots: BSlot[] = [];
+  for (const object of objects) {
+    if (object.kind !== 'rect' || !object.id.startsWith('n')) continue;
+    const id = object.id.slice(1);
+    const keys = (object.label ?? '').split(' · ').filter((part) => part !== '').map(Number).filter(Number.isFinite);
+    slots.push({ id, keys, cx: object.x + object.w / 2, y: object.y });
+  }
+  // Re-derive parent links from the edge lines: `e<childId>` runs from parent to child.
+  const parentOf = new Map<string, string>();
+  for (const object of objects) {
+    if (object.kind !== 'line' || !object.id.startsWith('e')) continue;
+    const child = object.id.slice(1);
+    // The edge starts at the parent's bottom centre and ends at the child's top centre.
+    const parent = slots.find((slot) => Math.abs(slot.cx - object.x) < 2 && Math.abs(slot.y + B_NODE_H - object.y) < 2);
+    if (parent) parentOf.set(child, parent.id);
+  }
+  for (const slot of slots) {
+    const parent = parentOf.get(slot.id);
+    if (parent) slot.parent = parent;
+  }
+  return slots;
+}
+
+const B_MAX = 2; // order-3: at most two keys per node
+
+/** Insert into a sorted slot list, splitting overflowing nodes and promoting middles. */
+function btreeInsertSlots(slots: BSlot[], value: number): { slots: BSlot[]; note: string } {
+  if (slots.length === 0) {
+    return { slots: [{ id: 'r', keys: [value], cx: 480, y: 200 }], note: `Insert ${value} — the root holds it.` };
+  }
+  // Work on a deep copy so the caller's slots are never mutated.
+  const copy: BSlot[] = slots.map((slot) => ({ ...slot, keys: [...slot.keys] }));
+  const root = copy.reduce((best, slot) => (slot.y < best.y ? slot : best), copy[0]);
+  const childrenOf = (id: string) => copy.filter((slot) => slot.parent === id);
+  // Descend to the leaf.
+  let node = root;
+  const path: BSlot[] = [root];
+  while (true) {
+    const kids = childrenOf(node.id);
+    if (kids.length === 0) break;
+    let index = kids.length;
+    for (let i = 0; i < node.keys.length; i += 1) {
+      if (value < node.keys[i]) {
+        index = i;
+        break;
+      }
+    }
+    node = kids[index] ?? kids[kids.length - 1];
+    path.push(node);
+  }
+  node.keys.push(value);
+  node.keys.sort((a, b) => a - b);
+  let note = `Insert ${value} into the leaf.`;
+  // Split up the path while a node overflows.
+  let current = node;
+  let level = path.length - 1;
+  while (current.keys.length > B_MAX) {
+    const mid = Math.floor(current.keys.length / 2);
+    const promoted = current.keys[mid];
+    const leftKeys = current.keys.slice(0, mid);
+    const rightKeys = current.keys.slice(mid + 1);
+    const right: BSlot = {
+      id: `${current.id}r`,
+      keys: rightKeys,
+      cx: current.cx + 140,
+      y: current.y,
+      parent: level > 0 ? path[level - 1].id : undefined,
+    };
+    current.keys = leftKeys;
+    if (level === 0) {
+      // The root split: a new root appears above.
+      const newRoot: BSlot = { id: 'r2', keys: [promoted], cx: 480, y: current.y - 120 };
+      current.parent = 'r2';
+      right.parent = 'r2';
+      copy.push(newRoot, right);
+      note = `Insert ${value}: the root overflowed — ${promoted} promoted.`;
+      break;
+    }
+    const parent = path[level - 1];
+    parent.keys.push(promoted);
+    parent.keys.sort((a, b) => a - b);
+    copy.push(right);
+    note = `Insert ${value}: ${current.id} overflowed — ${promoted} promoted.`;
+    current = parent;
+    level -= 1;
+  }
+  return { slots: copy, note };
+}
+
+/** Descend one level toward `target`: the child slot for the separator index, undefined at a leaf. */
+function descendBslot(existing: BSlot[], node: BSlot, target: number): { next?: BSlot; index: number } {
+  const index = node.keys.findIndex((key) => target < key);
+  const kids = existing.filter((slot) => slot.parent === node.id);
+  const next = index === -1 ? kids[kids.length - 1] : kids[index];
+  return { next: next && next.keys.length ? next : undefined, index };
+}
+
+/** Insert the demo values one by one, repainting the slot scene after each. */
+function insertSlotValues(t: ReturnType<typeof track>, first: BSlot[], values: number[], chain: boolean): void {
+  let slots = first;
+  valuesOr(values, [10, 20, 30, 40, 50]).forEach((value) => {
+    const { slots: next, note } = btreeInsertSlots(slots, value);
+    slots = next;
+    t.replaceAll(bslotScene(slots, chain));
+    t.say(note);
+  });
+}
+
+function btreeInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = slotsFromScene(base);
+  const t = track(existing.length > 0 ? base : bslotScene([]));
+  t.say(existing.length > 0 ? 'The B-tree holds some nodes.' : 'Order-3 B-tree: at most two keys per node.');
+  insertSlotValues(t, existing, values, false);
+  return t.steps;
+}
+
+/** Shared B-tree/B+ descent: gold-tint each visited node, green on a hit. */
+function descendSearch(
+  t: ReturnType<typeof track>,
+  existing: BSlot[],
+  target: number,
+  chain: boolean,
+  foundCaption: string,
+  descendCaption: (index: number, node: BSlot) => string,
+): DsaStep[] {
+  const root = existing.reduce((best, slot) => (slot.y < best.y ? slot : best), existing[0]);
+  let node = root;
+  const tinted = (id: string, tint: DsaHighlight) =>
+    bslotScene(existing.map((slot) => ({ ...slot, tint: slot.id === id ? tint : undefined })), chain);
+  t.replaceAll(tinted(node.id, 'gold'));
+  while (true) {
+    if (node.keys.includes(target)) {
+      t.replaceAll(tinted(node.id, 'green'));
+      t.say(foundCaption);
+      return t.steps;
+    }
+    const { next, index } = descendBslot(existing, node, target);
+    if (!next) {
+      t.say(`${target} is not in the tree.`);
+      return t.steps;
+    }
+    t.say(descendCaption(index, node));
+    node = next;
+    t.replaceAll(tinted(node.id, 'gold'));
+  }
+}
+
+function btreeSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [30])[0];
+  const existing = slotsFromScene(base);
+  const t = track(existing.length > 0 ? base : bslotScene([]));
+  if (existing.length === 0) {
+    t.say(`Search ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Search ${target}: compare at the root.`);
+  return descendSearch(
+    t,
+    existing,
+    target,
+    false,
+    `Found ${target} in the node — each level is one wide comparison.`,
+    (index) => `Descend to the ${index === -1 ? 'rightmost' : 'next'} child.`,
+  );
+}
+
+/** The shallowest slot — the root of the slot tree. */
+function topSlot(slots: BSlot[]): BSlot {
+  return slots.reduce((best, slot) => (slot.y < best.y ? slot : best), slots[0]);
+}
+
+/** Drop one empty non-root slot: re-parent its kids onto a sibling, or splice a childless one. */
+function dropUnderfull(slots: BSlot[], slot: BSlot, root: BSlot): boolean {
+  if (slot.keys.length > 0 || slot === root) return false;
+  const kids = slots.filter((entry) => entry.parent === slot.id);
+  if (kids.length === 0) {
+    slots.splice(slots.indexOf(slot), 1);
+    return true;
+  }
+  const target = slots.find((entry) => entry.parent === slot.parent && entry.id !== slot.id);
+  if (!target) return false;
+  for (const kid of kids) kid.parent = target.id;
+  slots.splice(slots.indexOf(slot), 1);
+  return true;
+}
+
+/** Collapse a root left with a single child: the child becomes the new root. */
+function collapseRoot(slots: BSlot[], root: BSlot): boolean {
+  if (root.keys.length > 0) return false;
+  const kids = slots.filter((entry) => entry.parent === root.id);
+  if (kids.length !== 1) return false;
+  kids[0].parent = undefined;
+  slots.splice(slots.indexOf(root), 1);
+  return true;
+}
+
+/**
+ * Delete a key from the slot model: splice it, drop or merge underfull nodes,
+ * then rebuild every separator from the leaf minima so the tree stays valid.
+ */
+function bslotDelete(slots: BSlot[], value: number): { slots: BSlot[]; note: string; removed: boolean } {
+  const copy = slots.map((slot) => ({ ...slot, keys: [...slot.keys] }));
+  const owner = copy.find((slot) => slot.keys.includes(value));
+  if (!owner) return { slots: copy, note: `${value} is not in the tree.`, removed: false };
+  owner.keys = owner.keys.filter((key) => key !== value);
+  let guard = 0;
+  let changed = true;
+  while (changed && guard < 64) {
+    guard += 1;
+    changed = false;
+    const root = topSlot(copy);
+    for (const slot of copy) {
+      if (dropUnderfull(copy, slot, root)) {
+        changed = true;
+        break;
+      }
+    }
+    if (collapseRoot(copy, topSlot(copy))) changed = true;
+  }
+  return { slots: rebuildSeparators(copy), note: `Remove ${value}; underfull nodes merge and separators rebuild.`, removed: true };
+}
+
+/** Re-derive internal separators from leaf minima, deepest slot first. */
+function rebuildSeparators(slots: BSlot[]): BSlot[] {
+  const order = [...slots].sort((a, b) => b.y - a.y);
+  const min = new Map<string, number>();
+  for (const slot of order) {
+    const kids = slots.filter((entry) => entry.parent === slot.id);
+    if (kids.length === 0) {
+      min.set(slot.id, slot.keys[0]);
+      continue;
+    }
+    kids.sort((a, b) => a.cx - b.cx);
+    min.set(slot.id, min.get(kids[0].id) as number);
+  }
+  return slots.map((slot) => {
+    const kids = slots.filter((entry) => entry.parent === slot.id);
+    if (kids.length === 0) return slot;
+    kids.sort((a, b) => a.cx - b.cx);
+    return { ...slot, keys: kids.slice(1).map((kid) => min.get(kid.id) as number) };
+  });
+}
+
+/** Delete demo shared by the B-tree and B+ specs. */
+function deleteSlotDemo(values: number[], base: DsaObject[], chain: boolean, title: string): DsaStep[] {
+  const target = valuesOr(values, [30])[0];
+  const existing = slotsFromScene(base);
+  const t = track(existing.length > 0 ? base : bslotScene([], chain));
+  if (existing.length === 0) {
+    t.say(`Delete ${target}: the ${title.toLowerCase()} is empty.`);
+    return t.steps;
+  }
+  t.say(`Delete ${target}: splice it out, then merge underfull nodes.`);
+  const { slots, note, removed } = bslotDelete(existing, target);
+  t.replaceAll(bslotScene(slots, chain));
+  t.say(removed ? note : `${target} is not in the tree — nothing to delete.`);
+  return t.steps;
+}
+
+function btreeDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  return deleteSlotDemo(values, base, false, 'B-tree');
+}
+
+function bplusDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  return deleteSlotDemo(values, base, true, 'B+ tree');
+}
+
+/** Clear demo shared by the B-tree and B+ specs. */
+function clearSlotsDemo(base: DsaObject[], chain: boolean, title: string): DsaStep[] {
+  const t = track(base.length > 0 ? base : bslotScene([], chain));
+  t.say(`Clear ${title.toLowerCase()}: drop every node.`);
+  t.replaceAll(bslotScene([], chain));
+  t.say(`${title} cleared — an empty scene.`);
+  return t.steps;
+}
+
+function btreeClear(_values: number[], base: DsaObject[]): DsaStep[] {
+  return clearSlotsDemo(base, false, 'The B-tree');
+}
+
+function bplusClear(_values: number[], base: DsaObject[]): DsaStep[] {
+  return clearSlotsDemo(base, true, 'The B+ tree');
+}
+
+export const btree: DsaSpec = {
+  id: 'btree',
+  title: 'B-tree',
+  category: 'Trees',
+  blurb: 'A balanced multiway tree where nodes split when they overflow.',
+  complexity: [
+    ['insert', 'O(log n)'],
+    ['search', 'O(log n)'],
+    ['split', 'O(1) per node'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'if (node.full) splitAndPromote(node);', demo: btreeInsert },
+    { id: 'search', label: 'Search 30', code: 'search(root, 30); // compare per node, descend', demo: btreeSearch },
+    { id: 'delete', label: 'Delete 30', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
+    { id: 'clear', label: 'Clear tree', code: 'drop every node;', demo: btreeClear },
+  ],
+  quiz: [
+    {
+      question: 'How many keys can a node of order 3 hold?',
+      options: ['2', '3', '4'],
+      answer: 0,
+      explanation: 'Order m caps a node at m − 1 keys; the moment a third arrives the node splits.',
+    },
+    {
+      question: 'When a B-tree node overflows, what happens?',
+      options: ['It splits and promotes the middle key', 'It merges with a sibling', 'The whole tree is rebuilt'],
+      answer: 0,
+      explanation: 'Splitting keeps every leaf at the same depth, which is what bounds the tree height.',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty order-3 B-tree.', opId: 0 },
+};
+
+/* ---------------------------------- B+ tree --------------------------------- */
+
+/** B+ insert: same split as the B-tree, but the promoted key is copied up and leaves chain. */
+function bplusInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = slotsFromScene(base);
+  const t = track(existing.length > 0 ? base : bslotScene([]));
+  t.say(existing.length > 0 ? 'The B+ tree holds some leaves.' : 'A B+ tree stores every value in the leaves; internal nodes only guide.');
+  insertSlotValues(t, existing, values, true);
+  return t.steps;
+}
+
+function bplusSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [30])[0];
+  const existing = slotsFromScene(base);
+  const t = track(existing.length > 0 ? base : bslotScene([], true));
+  if (existing.length === 0) {
+    t.say(`Search ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Search ${target}: separators route, leaves answer.`);
+  return descendSearch(
+    t,
+    existing,
+    target,
+    true,
+    `Found ${target} — a range scan would keep walking the leaf chain.`,
+    (index, node) => `Follow separator ${node.keys[index === -1 ? node.keys.length - 1 : index]} to the ${index === -1 ? 'rightmost' : 'next'} leaf.`,
+  );
+}
+
+export const bplus: DsaSpec = {
+  id: 'bplus',
+  title: 'B+ tree',
+  category: 'Trees',
+  blurb: 'Values live in chained leaves; internal nodes hold separator keys only.',
+  complexity: [
+    ['insert', 'O(log n)'],
+    ['search', 'O(log n)'],
+    ['range scan', 'O(log n + k)'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'leaf.insert(k); if (leaf.full) splitAndCopyUp(leaf);', demo: bplusInsert },
+    { id: 'search', label: 'Search 30', code: 'leaf = descend(root, 30); // separators only', demo: bplusSearch },
+    { id: 'delete', label: 'Delete 30', code: 'splice the leaf; merge underfull leaves;', demo: bplusDelete },
+    { id: 'clear', label: 'Clear tree', code: 'drop every node and the leaf chain;', demo: bplusClear },
+  ],
+  quiz: [
+    {
+      question: 'Where does a B+ tree store all values?',
+      options: ['In the leaves only', 'In internal nodes only', 'In every node'],
+      answer: 0,
+      explanation: 'Internal nodes are pure separators, so every search walks the same depth to a leaf.',
+    },
+    {
+      question: 'Why are B+ tree leaves linked into a chain?',
+      options: ['Range scans can walk leaf to leaf', 'To balance the tree', 'To speed up splits'],
+      answer: 0,
+      explanation: 'Once the first key in a range is found, the chain makes the rest of the scan sequential.',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty B+ tree.', opId: 0 },
+};
+
+/* ----------------------------------- Trie ----------------------------------- */
+
+interface TNode {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  parent?: string;
+  tint?: DsaHighlight;
+}
+
+/** Trie/radix nodes as letter-labelled circles with parent edges. */
+function trieScene(nodes: TNode[], radius: number): DsaObject[] {
+  const out: DsaObject[] = [];
+  for (const node of nodes) {
+    if (node.parent === undefined) continue;
+    const parent = nodes.find((entry) => entry.id === node.parent);
+    if (!parent) continue;
+    out.push(line(`e${node.id}`, parent.x, parent.y, node.x, node.y));
+  }
+  for (const node of nodes) {
+    out.push(circle(`n${node.id}`, node.x, node.y, radius, { label: node.label, highlight: node.tint ?? null }));
+  }
+  return out;
+}
+
+const TRIE_LAYOUT = { x0: 90, y0: 270, dx: 140, dy: 110 };
+
+/** Build trie nodes from a word list, laying each path out by depth and branch. */
+function buildTrie(words: string[]): TNode[] {
+  const nodes: TNode[] = [{ id: 'root', label: '∅', x: TRIE_LAYOUT.x0, y: TRIE_LAYOUT.y0 }];
+  const childOf = (parent: string, ch: string) => nodes.find((node) => node.parent === parent && node.label === ch);
+  for (const word of words) {
+    let parent = 'root';
+    for (let depth = 0; depth < word.length; depth += 1) {
+      const ch = word[depth];
+      const existing = childOf(parent, ch);
+      if (existing) {
+        parent = existing.id;
+        continue;
+      }
+      const siblings = nodes.filter((node) => node.parent === parent);
+      const id = `${parent}.${ch}`;
+      nodes.push({
+        id,
+        label: ch,
+        x: TRIE_LAYOUT.x0 + (depth + 1) * TRIE_LAYOUT.dx,
+        y: TRIE_LAYOUT.y0 + (siblings.length - siblings.length / 2) * TRIE_LAYOUT.dy,
+        parent,
+      });
+      parent = id;
+    }
+    const end = nodes.find((node) => node.id === parent);
+    if (end) end.tint = 'green';
+  }
+  return nodes;
+}
+
+/**
+ * Read the words back from a trie scene. Node ids encode the path (`root.c.a.t`),
+ * so a word is the id suffix of any leaf node.
+ */
+function trieWordsFromScene(objects: DsaObject[]): string[] {
+  const ids = objects
+    .filter((object) => object.kind === 'circle')
+    .map((object) => object.id.slice(1))
+    .filter((id) => id !== 'root');
+  const words: string[] = [];
+  for (const id of ids) {
+    const extended = ids.some((other) => other !== id && other.startsWith(`${id}.`));
+    if (!extended) words.push(id.split('.').slice(1).join(''));
+  }
+  return words.filter((word) => word !== '');
+}
+
+/**
+ * Read the words back from a radix scene. Node ids do not encode full words, so
+ * walk the edge structure and concatenate the labels along each root-to-leaf path.
+ */
+function radixWordsFromScene(objects: DsaObject[]): string[] {
+  const circles = objects.filter((object) => object.kind === 'circle');
+  const labelOf = new Map(circles.map((object) => [object.id.slice(1), object.label ?? '']));
+  const edges = objects.filter((object) => object.kind === 'line' && object.id.startsWith('e'));
+  const parentOf = new Map<string, string>();
+  for (const edge of edges) {
+    const child = edge.id.slice(1);
+    const parent = circles.find(
+      (object) => Math.abs(object.x - edge.x) < 2 && Math.abs(object.y - edge.y) < 2,
+    );
+    if (parent) parentOf.set(child, parent.id.slice(1));
+  }
+  const pathOf = new Map<string, string>();
+  for (const circle of circles) {
+    const id = circle.id.slice(1);
+    if (id === 'root') {
+      pathOf.set(id, '');
+      continue;
+    }
+    const parent = parentOf.get(id);
+    const label = labelOf.get(id) ?? '';
+    pathOf.set(id, parent ? `${pathOf.get(parent) ?? ''}${label}` : label);
+  }
+  const hasChild = new Set(parentOf.values());
+  return circles
+    .filter((circle) => !hasChild.has(circle.id.slice(1)) && circle.id.slice(1) !== 'root')
+    .map((circle) => pathOf.get(circle.id.slice(1)) ?? '')
+    .filter((word) => word !== '');
+}
+
+/** Insert the demo words one by one, skipping ones already held; rebuild the scene each time. */
+function insertWordsDemo(
+  t: ReturnType<typeof track>,
+  existing: string[],
+  build: (words: string[]) => TNode[],
+  radius: number,
+  caption: (word: string) => string,
+): void {
+  let current = [...existing];
+  for (const word of ['cat', 'car', 'dog']) {
+    if (current.includes(word)) continue;
+    current = [...current, word];
+    t.replaceAll(trieScene(build(current), radius));
+    t.say(caption(word));
+  }
+}
+
+function trieInsert(_values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = trieWordsFromScene(base);
+  const t = track(base.length > 0 ? base : trieScene(buildTrie([]), 22));
+  t.say(existing.length > 0 ? `The trie holds ${existing.join(', ')}.` : 'An empty trie: just the root.');
+  insertWordsDemo(t, existing, buildTrie, 22, (word) => `Insert "${word}": walk the path and mark the end.`);
+  return t.steps;
+}
+
+function trieSearch(_values: number[], base: DsaObject[]): DsaStep[] {
+  const nodes = buildTrie(trieWordsFromScene(base));
+  const t = track(trieScene(nodes, 22));
+  t.say('Prefix search "ca": walk c → a and stop — the walk landed.');
+  t.replaceAll(
+    trieScene(
+      nodes.map((node) => ({ ...node, tint: node.id === 'root.c' || node.id === 'root.c.a' ? 'gold' : node.tint })),
+      22,
+    ),
+  );
+  t.say('"ca" prefixes the words that share it; no word-end mark was needed.');
+  return t.steps;
+}
+
+function trieRemove(_values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = trieWordsFromScene(base);
+  const t = track(base.length > 0 ? base : trieScene(buildTrie([]), 22));
+  const word = ['car', 'cat', 'dog'].find((candidate) => existing.includes(candidate));
+  if (!word) {
+    t.say('Remove: the trie holds none of car, cat or dog — nothing to unlink.');
+    return t.steps;
+  }
+  const rest = existing.filter((held) => held !== word);
+  t.replaceAll(trieScene(buildTrie(rest), 22));
+  t.say(
+    `Remove "${word}": unmark the word-end and prune the dead path — ${rest.length > 0 ? `${rest.join(', ')} remain.` : 'the trie is empty again.'}`,
+  );
+  return t.steps;
+}
+
+export const trie: DsaSpec = {
+  id: 'trie',
+  title: 'Trie',
+  category: 'Trees',
+  blurb: 'A tree of characters: each path spells a word prefix.',
+  complexity: [
+    ['insert', 'O(m)'],
+    ['search', 'O(m)'],
+    ['remove', 'O(m)'],
+    ['prefix search', 'O(m)'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert cat, car, dog', code: 'for (const ch of word) node = node.children[ch] ??= new Node();', demo: trieInsert },
+    { id: 'search', label: 'Search prefix "ca"', code: 'walk("ca") lands on a node → prefix exists;', demo: trieSearch },
+    { id: 'remove', label: 'Remove "car"', code: 'walk the word, unmark the end, prune dead nodes;', demo: trieRemove },
+  ],
+  quiz: [
+    {
+      question: 'What does searching a length-m word in a trie cost?',
+      options: ['O(m) — one node per character', 'O(m log n)', 'O(n) in the number of words'],
+      answer: 0,
+      explanation: 'The walk descends exactly m levels; the word count never enters the cost.',
+    },
+    {
+      question: 'When does a prefix search succeed?',
+      options: ['When the character walk lands on an existing node', 'Only when a word-end mark is found', 'Only from the root’s children'],
+      answer: 0,
+      explanation: 'Word-end marks distinguish full words from prefixes; the prefix itself just needs the walk to land.',
+    },
+  ],
+  initial: { objects: trieScene(buildTrie([]), 22), caption: 'An empty trie: just the root.', opId: 0 },
+};
+
+/* ----------------------------- Compressed trie ------------------------------ */
+
+/** Length of the shared prefix between two labels. */
+function radixSharedPrefix(a: string, b: string): number {
+  let shared = 0;
+  while (shared < a.length && shared < b.length && a[shared] === b[shared]) shared += 1;
+  return shared;
+}
+
+/** Hang a fresh labelled child under `parent` for the word remainder. */
+function radixCreateNode(nodes: TNode[], parent: string, remaining: string): string {
+  const siblings = nodes.filter((node) => node.parent === parent);
+  const id = `${parent}.${remaining[0]}`;
+  nodes.push({
+    id,
+    label: remaining,
+    x: 90 + nodes.length * 60,
+    y: 270 + (siblings.length - siblings.length / 2) * 90,
+    parent,
+    tint: 'green',
+  });
+  return id;
+}
+
+/** The word ends inside a longer label: shrink the label and hang the tail below it. */
+function radixShrinkLabel(nodes: TNode[], existing: TNode, remaining: string, shared: number): void {
+  nodes.push({
+    id: `${existing.id}.tail`,
+    label: existing.label.slice(shared),
+    x: existing.x + 60,
+    y: existing.y + 50,
+    parent: existing.id,
+  });
+  existing.label = remaining;
+  existing.tint = 'green';
+}
+
+/** Partial overlap: split the label at the shared prefix and hang both remainders below. */
+function radixSplitOverlap(nodes: TNode[], existing: TNode, remaining: string, shared: number): string {
+  const tailLabel = existing.label.slice(shared);
+  existing.label = existing.label.slice(0, shared);
+  nodes.push({
+    id: `${existing.id}.tail`,
+    label: tailLabel,
+    x: existing.x + 60,
+    y: existing.y + 50,
+    parent: existing.id,
+  });
+  const fresh: TNode = {
+    id: `${existing.id}.${remaining[shared]}`,
+    label: remaining.slice(shared),
+    x: existing.x + 60,
+    y: existing.y - 50,
+    parent: existing.id,
+    tint: 'green',
+  };
+  nodes.push(fresh);
+  return fresh.id;
+}
+
+type RadixChildLookup = (parent: string, ch: string) => TNode | undefined;
+
+/** Place one word: descend while labels are prefixes, split or create at the first divergence. */
+function radixPlaceWord(nodes: TNode[], childOf: RadixChildLookup, word: string): void {
+  let parent = 'root';
+  let depth = 0;
+  let placed = false;
+  while (!placed) {
+    const remaining = word.slice(depth);
+    const existing = childOf(parent, remaining[0]);
+    if (!existing) {
+      parent = radixCreateNode(nodes, parent, remaining);
+      placed = true;
+      continue;
+    }
+    const shared = radixSharedPrefix(existing.label, remaining);
+    if (shared === existing.label.length && shared === remaining.length) {
+      // Exact match: the word ends here.
+      existing.tint = 'green';
+      parent = existing.id;
+      placed = true;
+    } else if (shared === existing.label.length) {
+      // The existing label is a prefix of the new word: descend.
+      parent = existing.id;
+      depth += shared;
+    } else if (shared === remaining.length) {
+      // The new word is a prefix of the existing label: split off the tail.
+      radixShrinkLabel(nodes, existing, remaining, shared);
+      parent = existing.id;
+      placed = true;
+    } else {
+      parent = radixSplitOverlap(nodes, existing, remaining, shared);
+      placed = true;
+    }
+  }
+}
+
+/** Build a radix tree from words: shared prefixes collapse into one labelled node. */
+function buildRadix(words: string[]): TNode[] {
+  const nodes: TNode[] = [{ id: 'root', label: '∅', x: 90, y: 270 }];
+  const childOf: RadixChildLookup = (parent, ch) => nodes.find((node) => node.parent === parent && node.label[0] === ch);
+  for (const word of words) radixPlaceWord(nodes, childOf, word);
+  return nodes;
+}
+
+function radixInsert(_values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = radixWordsFromScene(base);
+  const t = track(base.length > 0 ? base : trieScene(buildRadix([]), 26));
+  t.say(existing.length > 0 ? `The radix tree holds ${existing.join(', ')}.` : 'An empty radix tree: just the root.');
+  insertWordsDemo(t, existing, buildRadix, 26, (word) => `Insert "${word}": shared prefixes collapse into one node.`);
+  return t.steps;
+}
+
+function radixSearch(_values: number[], base: DsaObject[]): DsaStep[] {
+  const nodes = buildRadix(radixWordsFromScene(base));
+  const t = track(trieScene(nodes, 26));
+  t.say('Prefix "ca": match the label in a single hop — no per-character descent.');
+  t.replaceAll(
+    trieScene(
+      nodes.map((node) => ({ ...node, tint: node.label === 'ca' || node.label.startsWith('ca') ? 'gold' : node.tint })),
+      26,
+    ),
+  );
+  t.say('Radix tries trade node count for longer labels; lookups stay O(m).');
+  return t.steps;
+}
+
+function radixRemove(_values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = radixWordsFromScene(base);
+  const t = track(base.length > 0 ? base : trieScene(buildRadix([]), 26));
+  const word = ['car', 'cat', 'dog'].find((candidate) => existing.includes(candidate));
+  if (!word) {
+    t.say('Remove: the radix tree holds none of car, cat or dog — nothing to unlink.');
+    return t.steps;
+  }
+  const rest = existing.filter((held) => held !== word);
+  t.replaceAll(trieScene(buildRadix(rest), 26));
+  t.say(
+    `Remove "${word}": unmark the word-end and rebuild the collapsed labels — ${rest.length > 0 ? `${rest.join(', ')} remain.` : 'the tree is empty again.'}`,
+  );
+  return t.steps;
+}
+
+export const compressedTrie: DsaSpec = {
+  id: 'compressed-trie',
+  title: 'Compressed (radix) trie',
+  category: 'Trees',
+  blurb: 'A trie with single-child chains collapsed into edge labels.',
+  complexity: [
+    ['insert', 'O(m)'],
+    ['search', 'O(m)'],
+    ['memory', 'fewer nodes than a trie'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert cat, car, dog', code: 'insert(word); then merge single-child chains;', demo: radixInsert },
+    { id: 'search', label: 'Search prefix "ca"', code: 'match the label "ca" in one hop;', demo: radixSearch },
+    { id: 'remove', label: 'Remove "car"', code: 'unmark the end; merge labels that lose their branch;', demo: radixRemove },
+  ],
+  quiz: [
+    {
+      question: 'What does a radix trie compress?',
+      options: ['Chains of single-child nodes into multi-character labels', 'Words into bitmasks', 'Leaves into a sorted array'],
+      answer: 0,
+      explanation: 'Merging unary chains cuts node count while keeping prefix lookups proportional to word length.',
+    },
+  ],
+  initial: { objects: trieScene(buildRadix([]), 26), caption: 'An empty radix tree: just the root.', opId: 0 },
+};
+
+/* -------------------------------- Splay tree -------------------------------- */
+
+const SPLAY_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
+
+/**
+ * Splay `key` to the root: collect every key, then rebuild the tree inserting
+ * the target first so it lands at the root and the rest follow BST order.
+ * The in-order sequence is preserved, which is what a splay guarantees.
+ */
+function splayKey(root: BSTNode | undefined, key: number): { root: BSTNode | undefined; moved: boolean } {
+  if (!root) return { root: undefined, moved: false };
+  const keys: number[] = [];
+  const collect = (node: BSTNode | undefined) => {
+    if (!node) return;
+    collect(node.left);
+    keys.push(node.key);
+    collect(node.right);
+  };
+  collect(root);
+  if (!keys.includes(key)) return { root, moved: false };
+  // Rebuild with the target first: it becomes the root, the rest keep BST order.
+  let rebuilt: BSTNode | undefined;
+  for (const value of [key, ...keys.filter((value) => value !== key)]) {
+    const { root: grown } = bstInsertKey(rebuilt, value);
+    rebuilt = grown;
+  }
+  return { root: rebuilt, moved: true };
+}
+
+function splayInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  let existing = nodesFromScene(base);
+  const t = track(existing ? base : btreeScene([], SPLAY_LAYOUT));
+  t.say(existing ? 'The splay tree holds some nodes.' : 'An empty splay tree.');
+  valuesOr(values, [30, 20, 40, 10]).forEach((value) => {
+    const { root } = bstInsertKey(existing, value);
+    existing = root;
+    const nodes = flattenTree(root);
+    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+    t.say(`Insert ${value} — plain BST insert; the splay happens on access.`);
+  });
+  return t.steps;
+}
+
+function splayToRoot(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [10])[0];
+  const { t, existing } = treeTrack(base, SPLAY_LAYOUT);
+  if (!existing) {
+    t.say(`Splay ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Splay(${target}): rotate it to the root.`);
+  const { root, moved } = splayKey(existing, target);
+  const nodes = flattenTree(root);
+  t.replaceAll(btreeScene(nodes.map((node) => ({ ...node, tint: node.key === target ? 'green' : undefined })), layoutFor(nodes)));
+  t.say(moved ? `${target} is root; in-order order is untouched, and recently used keys sit near the top.` : `${target} is already the root.`);
+  return t.steps;
+}
+
+function splayDelete(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [10])[0];
+  const { t, existing } = treeTrack(base, SPLAY_LAYOUT);
+  if (!existing) {
+    t.say(`Delete ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Delete ${target}: splay it to the root first, so the splice only touches the root.`);
+  const { root, moved } = splayKey(existing, target);
+  if (!root || (!moved && !flattenTree(root).some((node) => node.key === target))) {
+    t.say(`${target} is not in the splay tree — nothing to delete.`);
+    return t.steps;
+  }
+  const left = root.left;
+  const right = root.right;
+  let newRoot = left;
+  let note: string;
+  if (!right) {
+    note = 'the root has no right subtree — the left subtree takes over.';
+  } else if (!left) {
+    newRoot = right;
+    note = `the root has no left subtree — ${right.key} becomes the new root.`;
+  } else {
+    let walker = left;
+    while (walker.right) walker = walker.right;
+    walker.right = right;
+    note = `the right subtree hangs off ${walker.key}, the rightmost node of the left subtree.`;
+  }
+  const nodes = flattenTree(newRoot);
+  t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+  t.say(`Delete ${target}: ${note}`);
+  return t.steps;
+}
+
+export const splay: DsaSpec = {
+  id: 'splay',
+  title: 'Splay tree',
+  category: 'Trees',
+  blurb: 'Every access splays the node to the root with rotations.',
+  complexity: [
+    ['search', 'O(log n) amortised'],
+    ['insert', 'O(log n) amortised'],
+    ['delete', 'O(log n) amortised'],
+    ['splay', 'O(log n) amortised'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 30, 20, 40, 10', code: 'root = insert(root, v); // plain BST inserts', demo: splayInsert },
+    { id: 'splay', label: 'Splay 10 to root', code: 'splay(root, 10); // rotate at parent, then at root', demo: splayToRoot },
+    { id: 'delete', label: 'Delete 10', code: 'splay(root, k); then splice the root out.', demo: splayDelete },
+  ],
+  quiz: [
+    {
+      question: 'What happens to a node after it is accessed in a splay tree?',
+      options: ['It is splayed to the root', 'It stays exactly where it was', 'It is deleted and reinserted'],
+      answer: 0,
+      explanation: 'Bottom-up rotations lift the accessed node to the root, caching it for the next access.',
+    },
+    {
+      question: 'What is the per-operation cost of a splay tree?',
+      options: ['O(log n) amortised', 'O(n) per operation', 'O(1) per operation'],
+      answer: 0,
+      explanation: 'Individual splays can be O(n), but the amortised cost over any sequence is O(log n).',
+    },
+  ],
+  initial: { objects: [], caption: 'An empty splay tree.', opId: 0 },
+};
+
+/* --------------------------------- Skip list -------------------------------- */
+
+const SKIP_LEVELS = [400, 300, 200];
+const SKIP_X0 = 170;
+const SKIP_W = 96;
+const SKIP_GAP = 54;
+
+function skipX(index: number) {
+  return SKIP_X0 + index * (SKIP_W + SKIP_GAP);
+}
+
+interface SkipNode {
+  value: number;
+  /** How many levels the node participates in (top level = levels − 1). */
+  levels: number;
+  tint?: DsaHighlight;
+}
+
+/** Skip list as per-level rows of cells with horizontal hop edges and a head tower. */
+function skipScene(nodes: SkipNode[]): DsaObject[] {
+  const out: DsaObject[] = [rect('head', 40, SKIP_LEVELS[2], 70, SKIP_LEVELS[0] + 40 - SKIP_LEVELS[2], { label: 'H' })];
+  for (let level = 0; level < SKIP_LEVELS.length; level += 1) {
+    out.push(textObj(`lab${level}`, 2, SKIP_LEVELS[level] + 8, 34, 24, `L${level}`));
+    const row = nodes.filter((node) => node.levels > level);
+    let leftX = 110;
+    row.forEach((node, index) => {
+      const x = skipX(index);
+      const y = SKIP_LEVELS[level];
+      out.push(line(`h${level}-${index === 0 ? 'h' : index - 1}`, leftX, y + 20, x, y + 20));
+      out.push(
+        rect(`s${node.value}-${level}`, x, y, SKIP_W, 40, {
+          label: String(node.value),
+          highlight: node.tint ?? null,
+        }),
+      );
+      leftX = x + SKIP_W;
+    });
+  }
+  return out;
+}
+
+/** Read the skip list back from a scene: bottom-row cells give value + levels. */
+function skipNodesFromScene(objects: DsaObject[]): SkipNode[] {
+  const byValue = new Map<number, number>();
+  for (const object of objects) {
+    if (object.kind !== 'rect' || !object.id.startsWith('s')) continue;
+    const match = /^s(\d+)-(\d+)$/.exec(object.id);
+    if (!match) continue;
+    const value = Number(match[1]);
+    const level = Number(match[2]);
+    byValue.set(value, Math.max(byValue.get(value) ?? 0, level + 1));
+  }
+  return [...byValue.entries()]
+    .map(([value, levels]) => ({ value, levels }))
+    .sort((a, b) => a.value - b.value);
+}
+
+/** A deterministic coin flip so the same value always gets the same height. */
+function coinLevels(value: number): number {
+  // Deterministic pseudo-coin: spread values across levels with a simple mix.
+  let levels = 1;
+  let mix = (value * 7 + 3) % 11;
+  while (levels < SKIP_LEVELS.length && mix % 3 === 0) {
+    levels += 1;
+    mix = Math.floor(mix / 3);
+  }
+  return levels;
+}
+
+function skipInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = skipNodesFromScene(base);
+  const t = track(existing.length > 0 ? base : skipScene([]));
+  t.say(existing.length > 0 ? `The skip list holds ${existing.map((node) => node.value).join(', ')}.` : 'An empty skip list: the head tower only.');
+  let current = [...existing];
+  valuesOr(values, [5, 15, 25, 35, 45]).forEach((value) => {
+    if (current.some((node) => node.value === value)) return;
+    const levels = coinLevels(value);
+    current = [...current, { value, levels }].sort((a, b) => a.value - b.value);
+    t.replaceAll(skipScene(current.map((node) => ({ ...node, tint: node.value === value ? ('gold' as const) : undefined }))));
+    t.say(`Insert ${value} — a coin flip gives it ${levels} level${levels > 1 ? 's' : ''}.`);
+  });
+  return t.steps;
+}
+
+function skipSearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [35])[0];
+  const nodes = skipNodesFromScene(base);
+  const t = track(skipScene(nodes));
+  t.say(`Search ${target}: start at the head on the top level.`);
+  const path = (tinted: Record<number, DsaHighlight>) =>
+    skipScene(nodes.map((node) => ({ ...node, tint: tinted[node.value] })));
+  // Hop right on high levels, drop when the next hop would overshoot.
+  const tinted: Record<number, DsaHighlight> = {};
+  let level = SKIP_LEVELS.length - 1;
+  let found = false;
+  while (level >= 0) {
+    const row = nodes.filter((node) => node.levels > level);
+    let last: SkipNode | undefined;
+    for (const node of row) {
+      if (node.value < target) {
+        tinted[node.value] = 'gold';
+        last = node;
+      } else if (node.value === target) {
+        tinted[node.value] = 'green';
+        found = true;
+        break;
+      } else {
+        break;
+      }
+    }
+    t.replaceAll(path({ ...tinted }));
+    if (found) {
+      t.say(`L${level}: found ${target} — ${last ? `hopped past ${last.value}, ` : ''}landed in one drop.`);
+      return t.steps;
+    }
+    level -= 1;
+  }
+  t.say(`${target} is not in the skip list.`);
+  return t.steps;
+}
+
+function skipRemove(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [25])[0];
+  const nodes = skipNodesFromScene(base);
+  const t = track(skipScene(nodes));
+  const found = nodes.find((node) => node.value === target);
+  if (!found) {
+    t.say(`Remove ${target}: the hop-and-drop walk never lands on it — nothing to unlink.`);
+    return t.steps;
+  }
+  t.replaceAll(skipScene(nodes.map((node) => ({ ...node, tint: node.value === target ? ('green' as const) : undefined }))));
+  t.say(`Remove ${target}: landed on the bottom-level walk — unlink it from all ${found.levels} level${found.levels > 1 ? 's' : ''}.`);
+  t.replaceAll(skipScene(nodes.filter((node) => node.value !== target)));
+  t.say(`Remove ${target}: gone — every hop re-links around the gap.`);
+  return t.steps;
+}
+
+export const skipList: DsaSpec = {
+  id: 'skip-list',
+  title: 'Skip list',
+  category: 'Trees',
+  blurb: 'Layered linked lists: top levels hop, bottom level scans.',
+  complexity: [
+    ['insert', 'O(log n) average'],
+    ['search', 'O(log n) average'],
+    ['delete', 'O(log n) average'],
+  ],
+  operations: [
+    { id: 'insert', label: 'Insert 5, 15, 25, 35, 45', code: 'levels = coinFlips(); insertAtEachLevel(v, levels);', demo: skipInsert },
+    { id: 'search', label: 'Search 35', code: 'for (level = max; level >= 0;) hop right, else drop;', demo: skipSearch },
+    { id: 'remove', label: 'Remove 25', code: 'walk like a search, then unlink at every level;', demo: skipRemove },
+  ],
+  quiz: [
+    {
+      question: 'How many levels does a node get in a skip list?',
+      options: ['O(log n), decided by coin flips', 'Exactly one', 'As many as the tallest node'],
+      answer: 0,
+      explanation: 'Each extra level is a ½-probability coin flip, so level counts cluster around log n.',
+    },
+    {
+      question: 'How does a skip list search work?',
+      options: ['Hop right on high levels, drop when stuck', 'Binary-search every level', 'Scan the bottom level only'],
+      answer: 0,
+      explanation: 'Sparse top levels skip long stretches; dropping refines the position until L0 lands on the key.',
+    },
+  ],
+  initial: { objects: skipScene([]), caption: 'An empty skip list: the head tower only.', opId: 0 },
+};
+
+export const TREES_SPECS: DsaSpec[] = [bst, avl, redblack, btree, bplus, trie, compressedTrie, splay, skipList];

@@ -190,7 +190,7 @@ export function makeTheme(mode: ThemeMode) {
     typography: {
       fontFamily,
       fontSize: 13,
-      button: { textTransform: 'uppercase', fontWeight: 500, letterSpacing: '0.01em' },
+      button: { textTransform: 'none', fontWeight: 500, letterSpacing: '0.01em' },
     },
     shape: { borderRadius: radii.control },
     components: {

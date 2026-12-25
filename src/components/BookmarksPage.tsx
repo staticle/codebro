@@ -1,20 +1,20 @@
 /** Every bookmarked problem, searchable, opened or removed in place. */
 import BookmarkIcon from '@mui/icons-material/Bookmark';
 import { Box, ButtonBase, IconButton, Tooltip, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { PROBLEM_SUMMARIES } from '../data/problems';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
 import type { ProblemSummary } from '../types';
-import { difficultyColor } from './problem-filters';
+import { difficultyColor, useListFilters } from './problem-filters';
 import SearchableListPage from './SearchableListPage';
 
 export default function BookmarksPage() {
   const bookmarks = useAppStore((state) => state.bookmarks);
   const toggleBookmark = useAppStore((state) => state.toggleBookmark);
   const open = useOpenProblem();
-  const [query, setQuery] = useState('');
+  const { query, update } = useListFilters();
 
   const entries = useMemo<ProblemSummary[]>(() => {
     const term = query.trim().toLowerCase();
@@ -34,11 +34,10 @@ export default function BookmarksPage() {
     <SearchableListPage
       section="bookmarks"
       query={query}
-      onQueryChange={setQuery}
+      onQueryChange={(query) => update({ query })}
       count={entries.length}
       noun="bookmark"
       emptyTitle="No bookmarks yet."
-      emptyHint="Bookmark a problem from the editor toolbar to pin it here."
       noMatchTitle="No bookmarks match."
     >
       {entries.map((problem) => (

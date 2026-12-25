@@ -7,6 +7,7 @@ import { describeItem, useOpenItem } from '../learn/navigation';
 import { useAppStore } from '../state/store';
 import { colors } from '../theme';
 import { ConfirmDialog } from './ConfirmDialog';
+import { useListFilters } from './problem-filters';
 import SearchableListPage from './SearchableListPage';
 
 interface NoteEntry {
@@ -36,7 +37,7 @@ export default function NotesPage() {
   const notes = useAppStore((state) => state.notes);
   const setNote = useAppStore((state) => state.setNote);
   const open = useOpenItem();
-  const [query, setQuery] = useState('');
+  const { query, update } = useListFilters();
   const [pendingDelete, setPendingDelete] = useState<NoteEntry | null>(null);
 
   const entries = useMemo<NoteEntry[]>(() => {
@@ -56,7 +57,7 @@ export default function NotesPage() {
     <SearchableListPage
       section="notes"
       query={query}
-      onQueryChange={setQuery}
+      onQueryChange={(query) => update({ query })}
       count={entries.length}
       noun="note"
       emptyTitle="No notes yet."

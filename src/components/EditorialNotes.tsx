@@ -1,12 +1,12 @@
 /**
  * The Editorial tab: a hand-written editorial when the problem has one,
- * otherwise the imported Pro lesson that covers it, otherwise a placeholder.
+ * otherwise the imported lesson that covers it, otherwise a placeholder.
  * Local editorials live in `src/data/editorials/<slug>.md`.
  */
 import { Box, Typography } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { loadEditorial } from '../data/editorials';
-import { loadProLesson, proLessonForProblem } from '../data/learn';
+import { loadLesson, lessonForProblem } from '../data/learn';
 import { colors } from '../theme';
 import { Markdown } from './markdown';
 import ReadOnlyCode from './ReadOnlyCode';
@@ -23,7 +23,7 @@ export default function EditorialNotes({ problemSlug }: { problemSlug: string })
 
   useEffect(() => {
     let active = true;
-    const summary = proLessonForProblem(problemSlug);
+    const summary = lessonForProblem(problemSlug);
     void (async () => {
       const local = await loadEditorial(problemSlug);
       if (!active) return;
@@ -31,7 +31,7 @@ export default function EditorialNotes({ problemSlug }: { problemSlug: string })
         setEditorial({ slug: problemSlug, markdown: local });
         return;
       }
-      const lesson = summary ? await loadProLesson(summary.id) : undefined;
+      const lesson = summary ? await loadLesson(summary.id) : undefined;
       if (!active) return;
       setEditorial({ slug: problemSlug, markdown: lesson?.markdown, title: lesson?.title });
     })();

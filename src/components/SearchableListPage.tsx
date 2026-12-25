@@ -25,7 +25,6 @@ export default function SearchableListPage({
   count,
   noun,
   emptyTitle,
-  emptyHint,
   noMatchTitle,
   children,
 }: {
@@ -37,7 +36,6 @@ export default function SearchableListPage({
   noun: string;
   /** Shown when the list is empty and nothing is being searched. */
   emptyTitle: string;
-  emptyHint?: string;
   /** Shown when a search filters everything out. */
   noMatchTitle: string;
   children: ReactNode;
@@ -91,11 +89,6 @@ export default function SearchableListPage({
               <Typography sx={{ fontSize: 12.5, fontWeight: 600, color: colors.accent }}>
                 {searching ? NO_MATCH_LINE : EMPTY_LINE}
               </Typography>
-              {!searching && emptyHint && (
-                <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>
-                  {emptyHint}
-                </Typography>
-              )}
             </Box>
           ) : (
             <Box sx={{ borderRadius: '8px', backgroundColor: colors.panel, boxShadow: cardShadow, overflow: 'hidden' }}>

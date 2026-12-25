@@ -30,7 +30,7 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
   const [caseOverrides, setCaseOverrides] = useState<Record<number, TestCase[]>>({});
 
   const cases = caseOverrides[problem.id] ?? problem.testCases;
-  const { runCase, addCase, updateCase, resetCode } = useWorkspaceActions(
+  const { addCase, updateCase, resetCode } = useWorkspaceActions(
     problem,
     cases,
     setCaseOverrides,
@@ -60,7 +60,6 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
           cases={cases}
           activeCaseId={activeCaseId}
           results={results}
-          running={running}
           consoleLines={consoleLines}
           debug={
             <DebugDock
@@ -75,7 +74,6 @@ export default function PlaygroundPane({ problem }: { problem: Problem }) {
           onSelectCase={setActiveCase}
           onAddCase={addCase}
           onUpdateCase={updateCase}
-          onRunCase={runCase}
         />
       </Panel>
     </PanelGroup>

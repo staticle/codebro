@@ -4,7 +4,7 @@ import type { Problem } from '../types';
 export const LESSON_PROBLEM_ID_BASE = 900000;
 
 /** One imported 191_Codes lesson in the eager index. */
-export interface ProLessonSummary {
+export interface LessonSummary {
   /** Stable lesson id: `pro:<topic>/<slug>`. */
   id: string;
   topic: string;
@@ -20,7 +20,7 @@ export interface ProLessonSummary {
 }
 
 /** The lazy chunk for one lesson. */
-export interface ProLesson extends ProLessonSummary {
+export interface Lesson extends LessonSummary {
   /** Cleaned markdown body: statement, examples, constraints and solution. */
   markdown: string;
   /** A runnable problem derived from the lesson when it does not map to the corpus. */

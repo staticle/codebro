@@ -130,6 +130,7 @@ export default defineConfig(({ mode }) => ({
         '**/playwright-report/**',
         '**/test-results*/**',
         '**/public/wasm/**',
+        '**/public/media/**',
         '**/docker/fixtures/**',
         '**/docker/results/**',
         '**/.fallow/**',

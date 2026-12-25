@@ -5,7 +5,6 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 
 import FilterListIcon from '@mui/icons-material/FilterList';
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
@@ -15,9 +14,7 @@ import {
   Button,
   CircularProgress,
   IconButton,
-  MenuItem,
   Popover,
-  TextField,
   Tooltip,
   Typography,
 } from '@mui/material';
@@ -34,7 +31,6 @@ import { PROBLEM_SUMMARIES } from '../data/problems';
 import { dailyProblem } from '../learn/daily';
 import { todayKey } from '../learn/day';
 import { useIsomorphicLayoutEffect } from '../hooks';
-import { PROBLEM_GROUPS } from '../groups';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
 import { cardShadow, colors } from '../theme';
@@ -50,11 +46,14 @@ import VirtualList from './VirtualList';
 // on a build with no ingested problems, so it stays out of this page's chunk.
 const EmptyWorkspace = lazy(() => import('./EmptyWorkspace'));
 import {
-  CompanyFilter,
+  CompanyField,
   EMPTY_FILTERS,
+  DifficultySelect,
   companyNames,
   difficultyColor,
+  topicCounts,
   useFilteredProblems,
+  useProblemsetFilters,
   type ProblemFilters,
 } from './problem-filters';
 import SearchBar from './SearchBar';
@@ -108,14 +107,6 @@ function progressStats(problems: ProblemSummary[], solved: Set<number>): Progres
   return { solved: solvedCount, total: problems.length, byDifficulty };
 }
 
-/** Tag counts across the corpus, most frequent first. */
-function topicCounts(problems: ProblemSummary[]): [string, number][] {
-  const counts = new Map<string, number>();
-  for (const problem of problems) {
-    for (const tag of problem.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
-  }
-  return [...counts.entries()].sort((left, right) => right[1] - left[1]);
-}
 
 /** Category counts across the corpus, most frequent first. */
 function categoryCounts(problems: ProblemSummary[]): [string, number][] {
@@ -159,12 +150,6 @@ function CategoryPills({
 }) {
   return (
     <PillRow sx={{ pt: 2.5 }}>
-      <FilterPill
-        label="All Topics"
-        icon={FormatListBulletedIcon}
-        active={active === null}
-        onClick={() => onSelect(null)}
-      />
       {categories.map(([category]) => (
         <FilterPill
           key={category}
@@ -211,40 +196,6 @@ function CircleButton({
   );
 }
 
-/** A filled, borderless select matching the problemset toolbar. */
-function FilterSelect({
-  value,
-  onChange,
-  children,
-}: {
-  value: string;
-  onChange(value: string): void;
-  children: ReactNode;
-}) {
-  return (
-    <TextField
-      select
-      size="small"
-      fullWidth
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      sx={{
-        '& .MuiOutlinedInput-root': {
-          height: 36,
-          fontSize: 13,
-          borderRadius: 2,
-          backgroundColor: colors.panelAlt,
-          '& fieldset': { borderColor: 'transparent', borderWidth: 0 },
-          '&:hover fieldset': { borderColor: 'transparent' },
-          '&.Mui-focused fieldset': { borderColor: 'transparent' },
-        },
-      }}
-    >
-      {children}
-    </TextField>
-  );
-}
-
 function FilterPopover({
   anchorEl,
   filters,
@@ -282,47 +233,15 @@ function FilterPopover({
     >
       <Typography sx={{ fontSize: 13, fontWeight: 700, mb: 1.5 }}>Filters</Typography>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        <Box>
-          <Typography sx={{ fontSize: 11, color: colors.textMuted, mb: 0.5 }}>
-            Difficulty
-          </Typography>
-          <FilterSelect
-            value={filters.difficulty}
-            onChange={(difficulty) =>
-              onChange({ difficulty: difficulty as ProblemFilters['difficulty'] })
-            }
-          >
-            <MenuItem value="All">All</MenuItem>
-            <MenuItem value="Easy">Easy</MenuItem>
-            <MenuItem value="Medium">Medium</MenuItem>
-            <MenuItem value="Hard">Hard</MenuItem>
-          </FilterSelect>
-        </Box>
-        <Box>
-          <Typography sx={{ fontSize: 11, color: colors.textMuted, mb: 0.5 }}>
-            Problem set
-          </Typography>
-          <FilterSelect
-            value={filters.group}
-            onChange={(group) => onChange({ group: group as ProblemFilters['group'] })}
-          >
-            <MenuItem value="All">All sets</MenuItem>
-            {PROBLEM_GROUPS.map((group) => (
-              <MenuItem key={group.id} value={group.id}>
-                {group.label}
-              </MenuItem>
-            ))}
-          </FilterSelect>
-        </Box>
-        <Box>
-          <Typography sx={{ fontSize: 11, color: colors.textMuted, mb: 0.5 }}>Company</Typography>
-          <CompanyFilter
-            filled
-            value={filters.company}
-            onChange={(company) => onChange({ company })}
-            companies={companies}
-          />
-        </Box>
+        <DifficultySelect
+          value={filters.difficulty}
+          onChange={(difficulty) => onChange({ difficulty })}
+        />
+        <CompanyField
+          value={filters.company}
+          onChange={(company) => onChange({ company })}
+          companies={companies}
+        />
         {changed && (
           <Typography
             component="button"
@@ -368,7 +287,9 @@ function ProblemsToolbar({
     filters.company !== null ||
     filters.topic !== null ||
     filters.category !== null ||
-    filters.query.length > 0;
+    filters.query.length > 0 ||
+    // A shuffled order is part of the view's state: clear-all resets it too.
+    filters.shuffleSeed > 0;
   const percent = stats.total ? (stats.solved / stats.total) * 100 : 0;
   return (
     <Box
@@ -402,6 +323,21 @@ function ProblemsToolbar({
       >
         <FilterListIcon sx={{ fontSize: 19 }} />
       </CircleButton>
+      {changed && (
+        <Button
+          size="small"
+          onClick={() => onChange({ ...EMPTY_FILTERS })}
+          sx={{
+            height: 36,
+            px: 1.25,
+            fontSize: 12.5,
+            color: colors.textMuted,
+            '&:hover': { color: colors.accent, backgroundColor: colors.panelAlt },
+          }}
+        >
+          Clear all filters
+        </Button>
+      )}
       <Box sx={{ flex: 1 }} />
       <Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 11.5, color: colors.textMuted }}>
         {shown} problems
@@ -485,9 +421,6 @@ function ProblemRow({ problem, solved }: { problem: ProblemSummary; solved: bool
         >
           {difficultyLabel(problem.difficulty)}
         </Typography>
-        <Box sx={{ width: 16, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-          {problem.premium && <LockOutlinedIcon sx={{ fontSize: 14, color: colors.textMuted }} />}
-        </Box>
       </Box>
     </a>
   );
@@ -730,7 +663,7 @@ function DailyProblemBody({ onOpen }: { onOpen(id: number): void }) {
 export default function ProblemsPage() {
   const solved = useAppStore((state) => state.solved);
   const open = useOpenProblem();
-  const [filters, setFilters] = useState<ProblemFilters>(EMPTY_FILTERS);
+  const { filters, update } = useProblemsetFilters();
 
   const solvedSet = useMemo(() => new Set(solved), [solved]);
   const stats = useMemo(() => progressStats(PROBLEM_SUMMARIES, solvedSet), [solvedSet]);
@@ -748,9 +681,6 @@ export default function ProblemsPage() {
         <EmptyWorkspace />
       </Suspense>
     );
-
-  const update = (patch: Partial<ProblemFilters>) =>
-    setFilters((current) => ({ ...current, ...patch }));
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>

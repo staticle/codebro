@@ -138,7 +138,7 @@ async function renderHome() {
   const server = await createRenderServer();
   try {
     const mod = await server.ssrLoadModule('/src/prerender.tsx');
-    const home = await mod.prerender('/problemset/');
+    const home = await mod.prerender('/problemset');
     // A React warning during the render means the markup diverges from what
     // the client renders; shipping it would break hydration.
     const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));

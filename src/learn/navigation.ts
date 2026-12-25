@@ -1,7 +1,7 @@
-/** Shared labels and navigation for problems and Pro lessons. */
+/** Shared labels and navigation for problems and lessons. */
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { PRO_INDEX, proRouteSlug } from '../data/learn';
+import { LESSON_INDEX, lessonRouteSlug } from '../data/learn';
 import { PROBLEM_SUMMARIES } from '../data/problems';
 import { useOpenProblem } from '../navigation';
 
@@ -12,8 +12,8 @@ export function describeItem(key: string): { title: string; subtitle: string } {
     const problem = PROBLEM_SUMMARIES.find((entry) => entry.id === id);
     return { title: problem?.title ?? `Problem ${id}`, subtitle: problem?.difficulty ?? 'Problem' };
   }
-  const lesson = PRO_INDEX.find((entry) => entry.id === key);
-  return { title: lesson?.title ?? key, subtitle: lesson?.topic ?? 'Pro lesson' };
+  const lesson = LESSON_INDEX.find((entry) => entry.id === key);
+  return { title: lesson?.title ?? key, subtitle: lesson?.topic ?? 'Lesson' };
 }
 
 /**
@@ -35,9 +35,9 @@ export function useOpenItem(): (key: string, tab?: string) => void {
         if (problem) void navigate({ to: '/problems/$slug/$tab', params: { slug: problem.slug, tab } });
         return;
       }
-      const lesson = PRO_INDEX.find((entry) => entry.id === key);
+      const lesson = LESSON_INDEX.find((entry) => entry.id === key);
       if (lesson) {
-        void navigate({ to: '/learning/lessons/$slug', params: { slug: proRouteSlug(lesson) } });
+        void navigate({ to: '/learning/lessons/$slug', params: { slug: lessonRouteSlug(lesson) } });
       }
     },
     [openProblem, navigate],

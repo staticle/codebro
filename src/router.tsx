@@ -9,6 +9,7 @@ import App from './App';
 import { isTrackSlug } from './data/codelingo/track-slugs';
 import { loadProblem } from './data/problems';
 import { PROBLEMSET_PATH } from './paths';
+import { parseListSearch, parseProblemFilters } from './components/problem-filters';
 import { colors } from './theme';
 
 /**
@@ -22,8 +23,8 @@ const ProblemWorkspaceRoute = lazyRouteComponent(
   'ProblemWorkspaceRoute',
 );
 const LearnHubPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LearnHubPage');
-const ProBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'ProBrowserPage');
-const ProLesson = lazyRouteComponent(() => import('./components/LearnPage'), 'ProLesson');
+const LessonBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LessonBrowserPage');
+const LessonPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LessonPage');
 const CodeLingoPage = lazyRouteComponent(() => import('./components/LearnPage'), 'CodeLingoPage');
 const CodeLingoLesson = lazyRouteComponent(
   () => import('./components/CodeLingoLesson'),
@@ -33,6 +34,8 @@ const CodeLingoTrackPage = lazyRouteComponent(
   () => import('./components/CodeLingo'),
   'CodeLingoTrackPage',
 );
+const DsaBrowserPage = lazyRouteComponent(() => import('./components/DsaPage'), 'DsaBrowserPage');
+const DsaWorkspacePage = lazyRouteComponent(() => import('./components/DsaPage'), 'DsaWorkspace');
 const NotesPage = lazyRouteComponent(() => import('./components/NotesPage'));
 const BookmarksPage = lazyRouteComponent(() => import('./components/BookmarksPage'));
 
@@ -54,6 +57,13 @@ const problemsetRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/problemset',
   component: ProblemsPage,
+  validateSearch: parseProblemFilters,
+  beforeLoad: ({ location }) => {
+    // Older links carry a trailing slash; land them on the canonical URL.
+    if (location.pathname.endsWith('/')) {
+      throw redirect({ href: `${PROBLEMSET_PATH}${location.searchStr ?? ''}`, replace: true });
+    }
+  },
 });
 
 /**
@@ -85,12 +95,15 @@ const problemTabRoute = createRoute({
   getParentRoute: () => problemRoute,
   path: '$tab',
   component: ProblemWorkspaceRoute,
+  // The workspace drawer's filters live on the problem URL.
+  validateSearch: parseProblemFilters,
 });
 
 const problemSolutionRoute = createRoute({
   getParentRoute: () => problemRoute,
   path: 'solutions/$language',
   component: ProblemWorkspaceRoute,
+  validateSearch: parseProblemFilters,
 });
 
 const learnRoute = createRoute({
@@ -99,10 +112,11 @@ const learnRoute = createRoute({
   component: LearnHubPage,
 });
 
-const learnProRoute = createRoute({
+const learnLessonsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/learning/lessons',
-  component: ProBrowserPage,
+  component: LessonBrowserPage,
+  validateSearch: parseListSearch,
 });
 
 const learnCodeLingoRoute = createRoute({
@@ -117,22 +131,37 @@ const learnCodeLingoLessonRoute = createRoute({
   component: CodeLingoParamRoute,
 });
 
-const learnProLessonRoute = createRoute({
+const learnLessonRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/learning/lessons/$slug',
-  component: ProLessonRoute,
+  component: LessonRoute,
+});
+
+const learnDsaRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/learning/dsa',
+  component: DsaBrowserPage,
+  validateSearch: parseListSearch,
+});
+
+const learnDsaStructureRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/learning/dsa/$structureId',
+  component: DsaStructureRoute,
 });
 
 const notesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/notes',
   component: NotesPage,
+  validateSearch: parseListSearch,
 });
 
 const bookmarksRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/bookmarks',
   component: BookmarksPage,
+  validateSearch: parseListSearch,
 });
 
 /** Any other path falls back to the problemset page. */
@@ -142,16 +171,22 @@ const catchAllRoute = createRoute({
   beforeLoad: toProblemset,
 });
 
-/** One Pro lesson, addressed by its URL slug. */
-function ProLessonRoute() {
-  const { slug } = learnProLessonRoute.useParams();
-  return <ProLesson slug={slug} />;
+/** One lesson, addressed by its URL slug. */
+function LessonRoute() {
+  const { slug } = learnLessonRoute.useParams();
+  return <LessonPage slug={slug} />;
 }
 
 /** One CodeLingo lesson, addressed by its flat lesson id. */
 function CodeLingoLessonRoute() {
   const { lessonId } = learnCodeLingoLessonRoute.useParams();
   return <CodeLingoLesson lessonId={lessonId} />;
+}
+
+/** One DSA structure, addressed by its catalogue id. */
+function DsaStructureRoute() {
+  const { structureId } = learnDsaStructureRoute.useParams();
+  return <DsaWorkspacePage structureId={structureId} />;
 }
 
 /** `/learning/courses/<param>`: a track slug opens the track path, else a lesson. */
@@ -168,8 +203,10 @@ const routeTree = rootRoute.addChildren([
   learnRoute,
   learnCodeLingoRoute,
   learnCodeLingoLessonRoute,
-  learnProRoute,
-  learnProLessonRoute,
+  learnLessonsRoute,
+  learnLessonRoute,
+  learnDsaRoute,
+  learnDsaStructureRoute,
   notesRoute,
   bookmarksRoute,
   catchAllRoute,
@@ -182,9 +219,8 @@ const routeTree = rootRoute.addChildren([
 export function createAppRouter(options: Parameters<typeof createRouter>[0] = {}) {
   return createRouter({
     routeTree,
-    // `/problemset/` keeps its trailing slash while problem URLs stay
-    // `/problems/<slug>`.
-    trailingSlash: 'preserve',
+    // No route keeps a trailing slash: `/problemset`, not `/problemset/`.
+    trailingSlash: 'never',
     defaultPendingComponent: PendingPage,
     ...options,
   });

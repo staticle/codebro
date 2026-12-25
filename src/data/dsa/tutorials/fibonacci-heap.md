@@ -1,0 +1,32 @@
+# Fibonacci heap
+
+A **Fibonacci heap** is a lazy forest of min-heap-ordered trees. Inserts only
+touch the root list, and all restructuring is deferred to extract-min, where
+equal-degree roots are consolidated. The amortised analysis pays for the lazy
+work in batches.
+
+## Operations
+
+- **insert** — link a singleton tree onto the root list; O(1), nothing percolates.
+- **extract-min** — remove the minimum root, promote its children to the root
+  list, then consolidate equal-degree roots.
+- **merge** — splice two root lists; O(1).
+
+```text
+insert 42, 7, 19   roots: 42  7  19        (three singletons)
+extract-min 7      roots: 42  19  (3, 9 promoted)
+new minimum: 3
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| insert | O(1) |
+| extract-min | O(log n) amortised |
+| merge | O(1) |
+
+## Applications
+
+Dijkstra and Prim algorithms on dense graphs, where the cheap insert and merge
+outweigh the larger constant factors.

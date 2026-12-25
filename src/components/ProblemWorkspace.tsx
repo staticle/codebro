@@ -116,9 +116,7 @@ function LoadedWorkspace({
     resetCode,
     addCase,
     updateCase,
-    runCase,
     useSolution,
-    runSolution,
   } = useWorkspaceActions(problem, cases, layout.setCaseOverrides);
 
   useEffect(() => {
@@ -142,7 +140,6 @@ function LoadedWorkspace({
       onTabChange={tabs.changeTab}
       onSolutionLanguageChange={tabs.changeSolutionLanguage}
       onUseSolution={useSolution}
-      onRunSolution={runSolution}
     />
   );
   const codePanel = (
@@ -162,7 +159,6 @@ function LoadedWorkspace({
       casesLoading={casesLoading}
       activeCaseId={activeCaseId}
       results={results}
-      running={running}
       consoleLines={consoleLines}
       debug={
         <DebugDock
@@ -177,7 +173,6 @@ function LoadedWorkspace({
       onSelectCase={setActiveCase}
       onAddCase={addCase}
       onUpdateCase={updateCase}
-      onRunCase={runCase}
     />
   );
 

@@ -1,0 +1,37 @@
+# Skip list
+
+A **skip list** is a sorted sequence of keys stacked in linked lists: the
+bottom list holds every key, and each higher list holds a random sample of the
+keys below. Search hops right along the top levels and drops down when the next
+key overshoots, skipping long stretches in O(log n) expected steps — with none
+of a balanced tree's rotations.
+
+## Operations
+
+- **insert** — flip a coin per level (each extra level has probability ½) to
+  give the node a random height, then splice it into every list it belongs to.
+- **search** — start at the head on the top level; hop right while the next
+  key is smaller than the target, then drop one level. Repeat until the bottom
+  level finds (or rules out) the key.
+
+```text
+L2   H → 5 ────────→ 25
+L1   H → 5 ────────→ 25 ────────→ 45
+L0   H → 5 → 15 → 25 → 35 → 45
+
+search 35: L2 5→25 (next null, drop) · L1 25→45 (45 > 35, drop) · L0 → 35 ✓
+```
+
+## Complexity
+
+| operation | cost |
+| --- | --- |
+| insert | O(log n) average |
+| search | O(log n) average |
+| delete | O(log n) average |
+
+## Applications
+
+Ordered maps and sets in concurrent systems (locks are per-list, so readers
+rarely contend) and as the index in Redis's sorted sets (via ziplist/skiplist
+hybrids) and LevelDB memtables.

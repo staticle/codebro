@@ -41,7 +41,8 @@ hook runs the audit as well. Engine and debugger changes also run `npm run test:
   store; `src/languages.ts` - language metadata and starter templates.
 - `src/router.tsx` - the TanStack Router tree: `/problemset/` is the home screen
   (a visit to `/` redirects there), `/problems/<slug>` opens one problem, and the
-  knowledge base is `/learn`, `/learn/pro/<slug>` and `/learn/ultra/<slug>`.
+  knowledge base is `/learning` (hub), `/learning/lessons/<slug>`, `/learning/courses/<slug>`
+  and the DSA visualisations at `/learning/dsa/<structureId>`.
 - `src/learn/` - knowledge-base domain logic: lesson section splitting, SM-2
   scheduling, streaks and the shared review navigation.
 

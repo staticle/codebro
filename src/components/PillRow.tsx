@@ -1,6 +1,6 @@
 /**
  * The one horizontally scrollable pill row: a relative wrapper, a
- * hidden-scrollbar scroll container and blue edge fades that appear while
+ * hidden-scrollbar scroll container and grey edge fades that appear while
  * pills hide past either edge. The category and topic filter rows both render
  * through it so they cannot drift apart.
  */
@@ -11,10 +11,13 @@ import { useEffect, useRef, useState } from 'react';
 import { colors } from '../theme';
 import { pillSx } from './pill';
 
-/** Width of the accent-tinted fade that marks scrollable edges. */
-const FADE_WIDTH = 44;
+/** Width of the background-colour fade that marks scrollable edges. */
+const FADE_WIDTH = 72;
 
 function edgeFade(side: 'left' | 'right'): SxProps<Theme> {
+  // The row sits directly on the page background, so the edge shade is that
+  // background dissolving to transparent: pills at a hidden edge fade into
+  // the page instead of sitting under a grey wash.
   return {
     position: 'absolute',
     top: 0,
@@ -23,7 +26,7 @@ function edgeFade(side: 'left' | 'right'): SxProps<Theme> {
     right: side === 'right' ? 0 : undefined,
     width: FADE_WIDTH,
     pointerEvents: 'none',
-    background: `radial-gradient(circle at ${side} center, color-mix(in srgb, ${colors.accent} 40%, transparent), transparent)`,
+    background: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, ${colors.bg} 25%, transparent)`,
   };
 }
 

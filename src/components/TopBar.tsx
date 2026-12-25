@@ -1,15 +1,14 @@
 /**
  * The shared top bar, in the Google Code-in archive's two-toolbar pattern: a
- * dark-blue primary toolbar with the brand and the page's own actions, then a
- * white secondary toolbar with the section tabs and, when a page has
- * sub-navigation, its own tab row below.
+ * dark-blue primary toolbar with the brand, the back button and the theme
+ * controls, then a white secondary toolbar with the section tabs.
  */
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import Brightness4Icon from '@mui/icons-material/Brightness4';
 import Brightness6Icon from '@mui/icons-material/Brightness6';
 import CodeIcon from '@mui/icons-material/Code';
 import { Box, Button, IconButton, Typography } from '@mui/material';
-import { useNavigate } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 import { PROBLEMSET_PATH } from '../paths';
 import { useThemeStore } from '../state/theme-store';
 import { colors } from '../theme';
@@ -45,17 +44,18 @@ export function ThemeModeToggle() {
   );
 }
 
-export default function TopBar({
-  active,
-  right,
-  tabs,
-}: {
-  active: AppSection;
-  right?: ReactNode;
-  /** Sub-navigation rendered on the secondary toolbar, after the section tabs. */
-  tabs?: ReactNode;
-}) {
+export default function TopBar({ active }: { active: AppSection }) {
   const navigate = useNavigate();
+  const router = useRouter();
+  // History back when the session has one; the section home otherwise, so a
+  // deep link can still leave the page it landed on.
+  const goBack = () => {
+    if (router.history.canGoBack()) {
+      router.history.back();
+      return;
+    }
+    void navigate({ href: SECTIONS.find((entry) => entry.id === active)?.href ?? PROBLEMSET_PATH, replace: true });
+  };
   return (
     // Sticky so the band and the tabs stay reachable on pages whose body
     // scrolls inside the shell.
@@ -76,8 +76,7 @@ export default function TopBar({
           codebro
         </Typography>
         <Box sx={{ flex: 1 }} />
-        {right}
-        {/* The bell and mode toggle draw from the light palette; on the blue band they turn white. */}
+        {/* The back button, bell and mode toggle draw from the light palette; on the blue band they turn white. */}
         <Box
           sx={{
             display: 'flex',
@@ -87,6 +86,9 @@ export default function TopBar({
             },
           }}
         >
+          <IconButton onClick={goBack} aria-label="Back" size="small" sx={{ mx: 0.25 }}>
+            <ArrowBackIcon />
+          </IconButton>
           <ThemeModeToggle />
           <NotificationBell />
         </Box>
@@ -95,9 +97,7 @@ export default function TopBar({
         sx={{
           minHeight: 48,
           display: 'flex',
-          // Page sub-navigation gets its own row below the section tabs.
-          flexDirection: tabs ? 'column' : 'row',
-          alignItems: tabs ? 'stretch' : 'center',
+          alignItems: 'center',
           px: { xs: 1, sm: 2.5 },
           backgroundColor: colors.panel,
           borderBottom: `1px solid ${colors.border}`,
@@ -130,7 +130,6 @@ export default function TopBar({
             );
           })}
         </Box>
-        {tabs && <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center' }}>{tabs}</Box>}
       </Box>
     </Box>
   );

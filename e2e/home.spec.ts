@@ -9,7 +9,7 @@ import { seedProblems } from './problems';
 test('the problemset page filters and opens a problem', async ({ page }) => {
   await seedProblems(page);
   await page.goto('/');
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
 
   await expect(page.getByText('Trending Companies', { exact: true })).toBeVisible();
   await expect(page.getByText('Progress', { exact: true })).toBeVisible();
@@ -36,13 +36,13 @@ test('the problemset page filters and opens a problem', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Back to problems' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back to problems' }).click();
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
   await expect(page.getByText('Trending Companies', { exact: true })).toBeVisible();
 });
 
 test('a problem has its own URL and the history follows it', async ({ page }) => {
   await seedProblems(page);
-  await page.goto('/problemset/');
+  await page.goto('/problemset');
 
   // A row is a real link to the problem's URL.
   const row = page.getByRole('link', { name: /^1\. Two Sum/ }).first();
@@ -53,7 +53,7 @@ test('a problem has its own URL and the history follows it', async ({ page }) =>
 
   // Back returns to the problemset, forward to the same problem.
   await page.goBack();
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
   await expect(page.getByText('Trending Companies', { exact: true })).toBeVisible();
   await page.goForward();
   await expect(page).toHaveURL('/problems/two-sum/description');
@@ -66,12 +66,12 @@ test('a problem has its own URL and the history follows it', async ({ page }) =>
 
   // A stale slug falls back to the problemset instead of a blank workspace.
   await page.goto('/problems/no-such-problem');
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
   await expect(page.getByText('Trending Companies', { exact: true })).toBeVisible();
 
   // So does any other path that is not a page.
   await page.goto('/not-a-page');
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
 });
 
 test('the panel tabs are part of the problem URL', async ({ page }) => {
@@ -107,18 +107,18 @@ test('the problemset page keeps progress visible on a phone', async ({ page }) =
   await page.setViewportSize({ width: 390, height: 844 });
   await seedProblems(page);
   await page.goto('/');
-  await expect(page).toHaveURL('/problemset/');
+  await expect(page).toHaveURL('/problemset');
 
   await expect(page.getByText(/^0\/\d+ Solved$/)).toBeVisible();
   await expect(page.getByText('Trending Companies', { exact: true })).toBeHidden();
   await expect(page.getByPlaceholder('Search questions')).toBeVisible();
 });
 
-test('the Editorial tab only appears when a Pro lesson covers the problem', async ({ page }) => {
+test('the Editorial tab only appears when a Lesson covers the problem', async ({ page }) => {
   const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/two-sum.json', import.meta.url), 'utf8'),
   ) as Record<string, unknown>;
-  // The fixture's slug has an imported Pro lesson; the same problem under a
+  // The fixture's slug has an imported Lesson; the same problem under a
   // slug with no editorial file and no lesson is the "no editorial" case.
   await seedProblems(page, [
     fixture,

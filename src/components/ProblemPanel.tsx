@@ -6,9 +6,8 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
-import { Box, Button, Chip, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Chip, Popover, Typography } from '@mui/material';
 import { memo, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { groupLabel } from '../groups';
 import { dueLabel } from '../learn/srs';
@@ -21,8 +20,10 @@ import NotesPane from './NotesPane';
 import { PaneTabs } from './PaneTabs';
 import SolutionViewer from './SolutionViewer';
 import EditorialNotes from './EditorialNotes';
+import { useProblemsetOpen } from './problem-filters';
 import { hasEditorial } from '../data/editorials';
-import { proLessonForProblem } from '../data/learn';
+import { lessonForProblem } from '../data/learn';
+import { summaryOf } from '../data/problem-summary';
 import { useReviewSession } from './use-review-session';
 
 /** The extra option a tab-driven navigation needs when it corrects the URL. */
@@ -41,7 +42,6 @@ interface ProblemPanelProps {
   onTabChange(tab: TabId, options?: ChangeOptions): void;
   onSolutionLanguageChange(language: LanguageId, options?: ChangeOptions): void;
   onUseSolution(language: LanguageId, code: string): void;
-  onRunSolution(language: LanguageId, code: string): void;
 }
 
 const tagChipSx = {
@@ -55,6 +55,13 @@ const tagChipSx = {
   '& .MuiChip-icon': { ml: 0.75, mr: -0.25, fontSize: 13, color: 'inherit' },
 } as const;
 
+/** A chip that opens the problemset with its filter pre-applied. */
+const linkChipSx = {
+  ...tagChipSx,
+  cursor: 'pointer',
+  '&:hover': { color: colors.accent, backgroundColor: colors.hover },
+} as const;
+
 const TAB_ITEMS = [
   { id: 'description', label: 'Description', Icon: DescriptionOutlinedIcon },
   { id: 'editorial', label: 'Editorial', Icon: ArticleOutlinedIcon },
@@ -66,11 +73,11 @@ const TAB_ITEMS = [
 
 export type TabItem = (typeof TAB_ITEMS)[number];
 
-/** The tabs a problem shows: Editorial only when a local editorial or a Pro lesson covers it. */
+/** The tabs a problem shows: Editorial only when a local editorial or a lesson covers it. */
 function tabsFor(problem: Problem): readonly TabItem[] {
   return TAB_ITEMS.filter(
     ({ id }) =>
-      id !== 'editorial' || hasEditorial(problem.slug) || Boolean(proLessonForProblem(problem.slug)),
+      id !== 'editorial' || hasEditorial(problem.slug) || Boolean(lessonForProblem(problem.slug)),
   );
 }
 export type TabId = TabItem['id'];
@@ -85,23 +92,6 @@ function difficultyColor(difficulty: Difficulty): string {
     case 'Hard':
       return colors.hard;
   }
-}
-
-function topicForType(type: string): string | undefined {
-  if (type.endsWith('[]')) return 'Array';
-  if (type === 'string') return 'String';
-  if (type === 'number') return 'Math';
-  return undefined;
-}
-
-function topicsFor(problem: Problem): string[] {
-  const topics = new Set<string>();
-  for (const param of problem.params) {
-    const topic = topicForType(param.type);
-    if (topic) topics.add(topic);
-  }
-  if (topics.size === 0) topics.add('Algorithms');
-  return Array.from(topics).slice(0, 3);
 }
 
 function hintFor(problem: Problem): string {
@@ -184,7 +174,6 @@ function SolutionsTab({
   onSolutionLanguageChange,
   solved,
   onUse,
-  onRun,
 }: {
   problem: Problem;
   language: LanguageId;
@@ -192,7 +181,6 @@ function SolutionsTab({
   onSolutionLanguageChange(language: LanguageId, options?: ChangeOptions): void;
   solved: boolean;
   onUse(language: LanguageId, code: string): void;
-  onRun(language: LanguageId, code: string): void;
 }) {
   const entries = useMemo(() => solutionsFor(problem), [problem]);
   // The URL wins when it names a published language; otherwise the editor's
@@ -259,21 +247,6 @@ function SolutionsTab({
           borderTop: `1px solid ${colors.border}`,
         }}
       >
-        <Button
-          size="small"
-          variant="contained"
-          startIcon={<PlayArrowIcon />}
-          onClick={() => onRun(current, code)}
-          sx={{
-            textTransform: 'none',
-            fontSize: 12.5,
-            backgroundColor: colors.accent,
-            color: colors.onAccent,
-            '&:hover': { backgroundColor: colors.accent, filter: 'brightness(1.1)' },
-          }}
-        >
-          Run
-        </Button>
         <Button
           size="small"
           variant="outlined"
@@ -355,11 +328,33 @@ function ProblemChips({
   hintOpen: boolean;
   onToggleHint(): void;
 }) {
-  const companies = problem.companies ?? [];
+  const openProblemset = useProblemsetOpen();
+  const { tags = [], category, companies = [] } = summaryOf(problem);
+  const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
+  const openCompany = (company: string) => {
+    setMoreAnchor(null);
+    openProblemset({ company });
+  };
   return (
     <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1.5 }}>
-      {topicsFor(problem).map((topic) => (
-        <Chip key={topic} label={topic} size="small" sx={tagChipSx} />
+      {category && (
+        <Chip
+          label={category}
+          size="small"
+          clickable
+          onClick={() => openProblemset({ category })}
+          sx={linkChipSx}
+        />
+      )}
+      {tags.map((tag) => (
+        <Chip
+          key={tag}
+          label={tag}
+          size="small"
+          clickable
+          onClick={() => openProblemset({ topic: tag })}
+          sx={linkChipSx}
+        />
       ))}
       {companies.slice(0, 4).map((company) => (
         <Chip
@@ -367,13 +362,57 @@ function ProblemChips({
           icon={<BusinessOutlinedIcon />}
           label={company}
           size="small"
-          sx={tagChipSx}
+          clickable
+          onClick={() => openCompany(company)}
+          sx={linkChipSx}
         />
       ))}
       {companies.length > 4 && (
-        <Tooltip title={companies.slice(4).join(', ')}>
-          <Chip label={`+${companies.length - 4}`} size="small" sx={tagChipSx} />
-        </Tooltip>
+        <>
+          <Chip
+            label={`+${companies.length - 4}`}
+            size="small"
+            clickable
+            onClick={(event) => setMoreAnchor(event.currentTarget)}
+            sx={linkChipSx}
+          />
+          {/* The overflow companies stay clickable chips instead of a text tooltip. */}
+          <Popover
+            anchorEl={moreAnchor}
+            open={Boolean(moreAnchor)}
+            onClose={() => setMoreAnchor(null)}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+            transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+            slotProps={{
+              paper: {
+                sx: {
+                  mt: 1,
+                  p: 1.5,
+                  maxWidth: 460,
+                  maxHeight: 320,
+                  overflowY: 'auto',
+                  borderRadius: 2,
+                  backgroundColor: colors.panelAlt,
+                  border: `1px solid ${colors.border}`,
+                },
+              },
+            }}
+          >
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+              {companies.slice(4).map((company) => (
+                <Chip
+                  key={company}
+                  icon={<BusinessOutlinedIcon />}
+                  label={company}
+                  size="small"
+                  clickable
+                  onClick={() => openCompany(company)}
+                  sx={linkChipSx}
+                />
+              ))}
+            </Box>
+          </Popover>
+        </>
       )}
       <Chip
         icon={<LightbulbOutlinedIcon />}
@@ -529,7 +568,6 @@ function TabContent({
   solutionLanguage,
   onSolutionLanguageChange,
   onUseSolution,
-  onRunSolution,
 }: ProblemPanelProps & { tab: TabId }) {
   if (tab === 'description') {
     return <DescriptionBody key={`description-${problem.id}`} problem={problem} solved={solved} />;
@@ -544,7 +582,6 @@ function TabContent({
         onSolutionLanguageChange={onSolutionLanguageChange}
         solved={solved}
         onUse={onUseSolution}
-        onRun={onRunSolution}
       />
     );
   }

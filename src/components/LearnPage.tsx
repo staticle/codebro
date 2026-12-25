@@ -2,11 +2,10 @@
  * The knowledge base: a hub with today's reviews and progress and the Pro
  * sheet imported from 191_Codes.
  *
- * Every selection is a URL: `/learning/lessons/<slug>` opens a lesson. A Pro lesson is a resizable
+ * Every selection is a URL: `/learning/lessons/<slug>` opens a lesson. A lesson is a resizable
  * split: the cleaned lesson on the left (problem first, solution behind a
  * reveal) and a tabbed pane on the right with the playground and notes.
  */
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CodeIcon from '@mui/icons-material/Code';
 import LinkIcon from '@mui/icons-material/Link';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
@@ -18,8 +17,6 @@ import {
   Button,
   Chip,
   LinearProgress,
-  Tab,
-  Tabs,
   Tooltip,
   Typography,
   useMediaQuery,
@@ -28,14 +25,14 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Panel, PanelGroup } from 'react-resizable-panels';
 import {
-  PRO_INDEX,
-  loadProLesson,
-  proLessonByRouteSlug,
-  proLessonsOf,
-  proRouteSlug,
-  proTopics,
-  type ProLesson,
-  type ProLessonSummary,
+  LESSON_INDEX,
+  loadLesson,
+  lessonByRouteSlug,
+  lessonsOf,
+  lessonRouteSlug,
+  lessonTopics,
+  type Lesson,
+  type LessonSummary,
 } from '../data/learn';
 import { PROBLEM_SUMMARIES } from '../data/problems';
 import { bestStreak, currentStreak } from '../learn/daily';
@@ -56,26 +53,21 @@ import MobileWorkspace from './MobileWorkspace';
 import NotesPane from './NotesPane';
 import { PaneTabs, type PaneTab } from './PaneTabs';
 import PlaygroundPane from './PlaygroundPane';
-import SearchBar from './SearchBar';
+import { useListFilters } from './problem-filters';
+import { BrowserList, EntryRow, HeroBand, HeroText, TopicSearchBar } from './BrowserPage';
 import ReadOnlyCode from './ReadOnlyCode';
 import ReviewQueueCard from './ReviewQueueCard';
 import { ResizeHandle } from './SplitLayout';
 import TopBar from './TopBar';
-import { TopicTags } from './TopicTags';
 import AppFooter from './AppFooter';
 import { useCorpusProblem } from './use-corpus-problem';
 import coursesArt from '../assets/learn/courses.png';
 import lessonsArt from '../assets/learn/lessons.png';
 import libraryArt from '../assets/learn/library.png';
+import dsaArt from '../assets/learn/dsa.png';
+import lessonsHeroArt from '../assets/learn/lessons-hero.png';
 
-type LearnTab = 'today' | 'codelingo' | 'pro';
-
-/** The URL of each hub tab. */
-const TAB_HREF: Record<LearnTab, string> = {
-  today: '/learning',
-  codelingo: '/learning/courses',
-  pro: '/learning/lessons',
-};
+export type LearnTab = 'today' | 'codelingo' | 'lessons' | 'dsa';
 
 const CARD_SX = {
   p: 2,
@@ -90,25 +82,11 @@ const CARD_SX = {
 
 
 
-/** The shared hub chrome: top bar with the section tabs and this sheet's tabs. */
-function LearnShell({ tab, children }: { tab: LearnTab; children: ReactNode }) {
-  const navigate = useNavigate();
+/** The shared hub chrome: top bar with the section tabs. */
+export function LearnShell({ tab, children }: { tab: LearnTab; children: ReactNode }) {
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <TopBar
-        active="learn"
-        tabs={
-          <Tabs
-            value={tab}
-            onChange={(_event, value: LearnTab) => void navigate({ href: TAB_HREF[value] })}
-            sx={{ minHeight: 48, flex: 1 }}
-          >
-            <Tab value="today" label="Overview" sx={{ minHeight: 48 }} />
-            <Tab value="codelingo" label="Courses" sx={{ minHeight: 48 }} />
-            <Tab value="pro" label={`Lessons · ${PRO_INDEX.length}`} sx={{ minHeight: 48 }} />
-          </Tabs>
-        }
-      />
+      <TopBar active="learn" />
       <Box
         sx={{
           flex: 1,
@@ -247,6 +225,15 @@ const COURSE_CARDS: {
     action: 'Explore problems',
     image: libraryArt,
   },
+  {
+    href: '/learning/dsa',
+    chip: 'DSA',
+    title: 'DSA visualisations',
+    description:
+      'Step through stacks, trees, heaps, graphs and sorting with an animation player, tutorials and quizzes.',
+    action: 'Open visualiser',
+    image: dsaArt,
+  },
 ];
 
 /** One web.dev-style course card: illustration panel, chip, title, action. */
@@ -334,30 +321,9 @@ function LearnHub() {
   const due = Object.values(reviews).filter((review) => isDue(review, today)).length;
   return (
     <Box>
-      <Box
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          px: { xs: 2, sm: 4 },
-          pt: { xs: 4, sm: 5 },
-          pb: 8,
-          color: '#ffffff',
-          background: 'linear-gradient(135deg, #01579b 0%, #1976d2 60%, #039be5 100%)',
-        }}
-      >
-        <Box
-          aria-hidden
-          sx={{
-            position: 'absolute',
-            right: { xs: -40, md: 24 },
-            top: '50%',
-            transform: 'translateY(-50%)',
-            width: { xs: 220, md: 420 },
-            height: { xs: 160, md: 260 },
-            pointerEvents: 'none',
-            opacity: 0.95,
-          }}
-        >
+      <HeroBand
+        pb={8}
+        art={
           <svg viewBox="0 0 420 260" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="320" cy="130" r="110" fill="#ffffff" fillOpacity="0.07" />
             <circle cx="320" cy="130" r="72" fill="#ffffff" fillOpacity="0.07" />
@@ -378,13 +344,9 @@ function LearnHub() {
             <circle cx="370" cy="210" r="18" fill="#ea4335" fillOpacity="0.25" />
             <text x="362" y="216" fontSize="18" fill="#f28b82" fontFamily="Roboto, sans-serif">&lt;/&gt;</text>
           </svg>
-        </Box>
+        }
+      >
         <Box sx={{ position: 'relative', maxWidth: 700 }}>
-          <Typography
-            sx={{ fontSize: 12, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', opacity: 0.85, mb: 1 }}
-          >
-            codebro learning
-          </Typography>
           <Typography sx={{ fontSize: { xs: 32, sm: 44 }, fontWeight: 400, lineHeight: 1.15 }}>
             Learn to solve problems
           </Typography>
@@ -393,22 +355,23 @@ function LearnHub() {
             what is due and keep the streak alive.
           </Typography>
         </Box>
-      </Box>
+      </HeroBand>
       <Box
         sx={{
           position: 'relative',
           mt: '-40px',
           px: { xs: 2, sm: 4 },
           pb: 3,
-          display: 'flex',
-          flexDirection: 'column',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', lg: 'minmax(0, 1fr) 400px' },
           gap: 2,
+          alignItems: 'start',
         }}
       >
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
             gap: 2,
           }}
         >
@@ -416,39 +379,20 @@ function LearnHub() {
             <CourseCard key={card.href} {...card} />
           ))}
         </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 2,
-            alignItems: 'flex-start',
-            flexWrap: { xs: 'wrap', lg: 'nowrap' },
-          }}
-        >
-          <Box sx={{ flex: 1, minWidth: 300, display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-              <StatCard label="DUE TODAY" value={String(due)} hint="reviews waiting" />
-              <StatCard
-                label="STREAK"
-                value={`${currentStreak(activity, today)}d`}
-                hint={`best ${bestStreak(activity)} days`}
-              />
-              <StatCard label="SOLVED" value={String(solved.length)} hint={`of ${PROBLEM_SUMMARIES.length}`} />
-              <StatCard label="PRO LESSONS" value={String(PRO_INDEX.length)} hint="imported write-ups" />
-            </Box>
-            <ReviewQueueCard />
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
+            <StatCard label="Due today" value={String(due)} hint="reviews waiting" />
+            <StatCard
+              label="Streak"
+              value={`${currentStreak(activity, today)}d`}
+              hint={`best ${bestStreak(activity)} days`}
+            />
+            <StatCard label="Problems solved" value={String(solved.length)} hint={`of ${PROBLEM_SUMMARIES.length}`} />
+            <StatCard label="Lessons" value={String(LESSON_INDEX.length)} hint="imported write-ups" />
           </Box>
-          <Box
-            sx={{
-              width: { xs: '100%', lg: 340 },
-              flexShrink: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 2,
-            }}
-          >
-            <ActivityCalendarCard />
-            <ReadinessCard />
-          </Box>
+          <ReviewQueueCard />
+          <ActivityCalendarCard />
+          <ReadinessCard />
         </Box>
       </Box>
     </Box>
@@ -457,46 +401,22 @@ function LearnHub() {
 
 /* ------------------------------ pro sheet -------------------------------- */
 
-function ProRow({
+function LessonRow({
   lesson,
   review,
   onOpen,
 }: {
-  lesson: ProLessonSummary;
+  lesson: LessonSummary;
   review?: ReviewState;
   onOpen(): void;
 }) {
   const today = todayKey();
   return (
-    <Box
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.25,
-        px: 2,
-        py: 1.1,
-        cursor: 'pointer',
-        borderBottom: `1px solid ${colors.borderSubtle}`,
-        '&:hover': { backgroundColor: colors.hover },
-      }}
-    >
-      <MenuBookIcon sx={{ fontSize: 16, color: colors.textMuted, flexShrink: 0 }} />
-      <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography
-          sx={{ fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-        >
-          {lesson.title}
-        </Typography>
-        <Typography sx={{ fontSize: 10.5, color: colors.textMuted }}>
+    <EntryRow
+      icon={<MenuBookIcon sx={{ fontSize: 16, color: colors.textMuted, flexShrink: 0 }} />}
+      title={lesson.title}
+      subtitle={
+        <>
           {lesson.topic}
           {lesson.images ? ` · ${lesson.images} images` : ''}
           {lesson.problemSlug ? ' · linked problem' : ''}
@@ -504,86 +424,57 @@ function ProRow({
           <Box component="span" sx={{ color: review && isDue(review, today) ? colors.accent : undefined }}>
             {review ? dueLabel(review, today) : 'New'}
           </Box>
-        </Typography>
-      </Box>
-      {lesson.problemSlug && <LinkIcon sx={{ fontSize: 14, color: colors.green }} />}
-    </Box>
+        </>
+      }
+      trailing={lesson.problemSlug ? <LinkIcon sx={{ fontSize: 14, color: colors.green }} /> : undefined}
+      onOpen={onOpen}
+    />
   );
 }
 
-/** The page chrome shared by the lesson and problem-library browsers. */
-function BrowserPage({
-  title,
-  subtitle,
-  toolbar,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  toolbar: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <Box sx={{ px: { xs: 2, sm: 3 }, pt: 3, pb: 1.5 }}>
-        <Typography sx={{ fontSize: 24, fontWeight: 400, color: colors.text }}>{title}</Typography>
-        <Typography sx={{ fontSize: 14, color: colors.textSecondary, mt: 0.5 }}>{subtitle}</Typography>
-      </Box>
-      <Box sx={{ display: 'flex', gap: 1, px: { xs: 2, sm: 3 }, pb: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
-        {toolbar}
-      </Box>
-      {children}
-    </Box>
-  );
-}
 
-function ProBrowser() {
+function LessonBrowser() {
   const navigate = useNavigate();
   const reviews = useAppStore((state) => state.reviews);
-  const topics = useMemo(() => proTopics(), []);
-  const [topic, setTopic] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
+  const topics = useMemo(() => lessonTopics(), []);
+  const { query, topic, update } = useListFilters();
   const lessons = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return (topic ? proLessonsOf(topic) : PRO_INDEX).filter(
+    return (topic ? lessonsOf(topic) : LESSON_INDEX).filter(
       (lesson) => !term || lesson.title.toLowerCase().includes(term) || lesson.topic.toLowerCase().includes(term),
     );
   }, [topic, query]);
 
   return (
-    <BrowserPage
-      title="Lessons"
-      subtitle="Topic write-ups for interview problems, grouped by subject."
-      toolbar={
-        <>
-          <SearchBar
-            width={{ xs: '100%', sm: 280 }}
-            value={query}
-            onChange={setQuery}
-            placeholder="Search lessons"
-          >
-            <TopicTags
-              topics={topics.map((entry) => [entry.label, entry.count])}
-              active={topics.find((entry) => entry.slug === topic)?.label ?? null}
-              onSelect={(label) =>
-                setTopic(label === null ? null : (topics.find((entry) => entry.label === label)?.slug ?? null))
-              }
-              allLabel="All topics"
-              sx={{ px: 0, pb: 0, flex: 1, minWidth: 0 }}
-            />
-          </SearchBar>
-        </>
-      }
-    >
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <HeroBand image={lessonsHeroArt}>
+        <HeroText
+          title="Lessons"
+          tagline={`Topic write-ups for interview problems, grouped by subject - ${LESSON_INDEX.length} lessons across arrays, trees, graphs and more.`}
+        />
+      </HeroBand>
+      <TopicSearchBar
+        query={query}
+        onQueryChange={(query) => update({ query })}
+        placeholder="Search lessons"
+        topics={topics.map((entry) => [entry.label, entry.count])}
+        active={topics.find((entry) => entry.slug === topic)?.label ?? null}
+        onTopicChange={(label) =>
+          update({
+            topic: label === null ? null : (topics.find((entry) => entry.label === label)?.slug ?? null),
+          })
+        }
+        allLabel="All topics"
+      />
       <Box sx={{ flex: 1, minHeight: 0, px: { xs: 2, sm: 3 }, pb: 2 }}>
-        <Box sx={{ height: '100%', overflowY: 'auto', borderRadius: '8px', backgroundColor: colors.panel, boxShadow: cardShadow }}>
+        <BrowserList>
           {lessons.map((lesson) => (
-            <ProRow
+            <LessonRow
               key={lesson.id}
               lesson={lesson}
               review={reviews[lesson.id]}
               onOpen={() =>
-                void navigate({ to: '/learning/lessons/$slug', params: { slug: proRouteSlug(lesson) } })
+                void navigate({ to: '/learning/lessons/$slug', params: { slug: lessonRouteSlug(lesson) } })
               }
             />
           ))}
@@ -592,9 +483,9 @@ function ProBrowser() {
               No lessons match.
             </Typography>
           )}
-        </Box>
+        </BrowserList>
       </Box>
-    </BrowserPage>
+    </Box>
   );
 }
 
@@ -642,8 +533,8 @@ function LessonPanel({
   onPractice,
   onOpen,
 }: {
-  lesson?: ProLesson;
-  summary?: ProLessonSummary;
+  lesson?: Lesson;
+  summary?: LessonSummary;
   corpusSummary?: ProblemSummary;
   noteKey: string;
   tab: LessonPaneTab;
@@ -683,8 +574,8 @@ function LessonIntro({
   corpusSummary,
   onOpen,
 }: {
-  lesson?: ProLesson;
-  summary?: ProLessonSummary;
+  lesson?: Lesson;
+  summary?: LessonSummary;
   corpusSummary?: ProblemSummary;
   onOpen(id: number): void;
 }) {
@@ -722,7 +613,7 @@ function LessonBody({
   onHide,
   onPractice,
 }: {
-  lesson: ProLesson;
+  lesson: Lesson;
   revealed: boolean;
   onReveal(): void;
   onHide(): void;
@@ -804,8 +695,8 @@ function LessonColumn({
   onPractice,
   onOpen,
 }: {
-  lesson?: ProLesson;
-  summary?: ProLessonSummary;
+  lesson?: Lesson;
+  summary?: LessonSummary;
   corpusSummary?: ProblemSummary;
   revealed: boolean;
   onReveal(): void;
@@ -834,11 +725,11 @@ function LessonColumn({
   );
 }
 
-/** One Pro lesson at `/learning/lessons/<slug>`. */
-export function ProLesson({ slug }: { slug: string }) {
+/** One lesson at `/learning/lessons/<slug>`. */
+export function LessonPage({ slug }: { slug: string }) {
   const navigate = useNavigate();
-  const summary = proLessonByRouteSlug(slug);
-  const [lesson, setLesson] = useState<ProLesson>();
+  const summary = lessonByRouteSlug(slug);
+  const [lesson, setLesson] = useState<Lesson>();
   const [revealed, setRevealed] = useState(false);
   const [paneTab, setPaneTab] = useState<LessonPaneTab>('lesson');
   const [mobileTab, setMobileTab] = useState<LessonMobileTab>('lesson');
@@ -852,7 +743,7 @@ export function ProLesson({ slug }: { slug: string }) {
     setLesson(undefined);
     setRevealed(false);
     let active = true;
-    void loadProLesson(summary.id).then((loaded) => {
+    void loadLesson(summary.id).then((loaded) => {
       if (active) setLesson(loaded);
     });
     return () => {
@@ -889,19 +780,7 @@ export function ProLesson({ slug }: { slug: string }) {
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <TopBar
-        active="learn"
-        right={
-          <Button
-            size="small"
-            startIcon={<ArrowBackIcon sx={{ fontSize: '16px !important' }} />}
-            onClick={() => void navigate({ href: '/learning/lessons' })}
-            sx={{ height: 28, px: 1.25, fontSize: 12, color: colors.textSecondary }}
-          >
-            Lessons
-          </Button>
-        }
-      />
+      <TopBar active="learn" />
       <Box sx={{ flex: 1, minHeight: 0 }}>
         {isMobile ? (
           <MobileWorkspace<LessonMobileTab>
@@ -943,10 +822,10 @@ export function LearnHubPage() {
   );
 }
 
-export function ProBrowserPage() {
+export function LessonBrowserPage() {
   return (
-    <LearnShell tab="pro">
-      <ProBrowser />
+    <LearnShell tab="lessons">
+      <LessonBrowser />
     </LearnShell>
   );
 }

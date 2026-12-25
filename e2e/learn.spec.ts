@@ -2,23 +2,26 @@ import { expect, test } from './fixtures';
 import { seedProblems } from './problems';
 
 /**
- * The knowledge base and notes: the Pro sheet, the Ultra sheet, the lesson
- * playground/notes pane, bookmarks on the main screen and the notes page. No
- * guest is needed for any of it.
+ * The knowledge base and notes: the lessons sheet, the DSA visualisations, the
+ * lesson playground/notes pane, bookmarks on the main screen and the notes
+ * page. No guest is needed for any of it.
  */
-test('the Pro sheet opens a lesson with playground and notes', async ({ page }) => {
+test('the lessons sheet opens a lesson with playground and notes', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Learning' }).click();
   await expect(page.getByText("Today's reviews")).toBeVisible();
   await expect(page.getByText('Readiness', { exact: true })).toBeVisible();
 
-  await page.getByRole('tab', { name: /Lessons/ }).click();
-  await page.getByPlaceholder('Search questions').fill('Pascal');
+  await page.getByRole('button', { name: 'Browse lessons' }).click();
+  await page.getByPlaceholder('Search lessons').fill('Pascal');
+  // The query commits on Enter, not per keystroke.
+  await page.keyboard.press('Enter');
   await page.getByRole('button', { name: /Pascal/ }).first().click();
 
   // The selection is the URL, so the lesson survives a reload or a share.
   await expect(page).toHaveURL(/\/learning\/lessons\/pascals-triangle$/);
-  await expect(page.getByRole('button', { name: 'Lessons' })).toBeVisible();
+  // The header back button replaces the old section sub-tabs.
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
   // Read-only CodeMirror blocks render the lesson's code.
   await expect(page.locator('.cm-editor').first()).toBeVisible();
 
@@ -70,7 +73,38 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
 test('the problem library card routes to the problemset', async ({ page }) => {
   await page.goto('/learning');
   await page.getByRole('button', { name: 'Explore problems' }).click();
-  await expect(page).toHaveURL(/\/problemset\/$/);
+  await expect(page).toHaveURL(/\/problemset$/);
+});
+
+test('the DSA card opens the visualisation browser and player', async ({ page }) => {
+  await page.goto('/learning');
+  await page.getByRole('button', { name: 'Open visualiser' }).click();
+  await expect(page).toHaveURL(/\/learning\/dsa$/);
+  await expect(page.getByText('Stack (array)')).toBeVisible();
+
+  // The header back button walks history back to the hub the card opened from.
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/\/learning$/);
+  await page.getByRole('button', { name: 'Open visualiser' }).click();
+  await expect(page).toHaveURL(/\/learning\/dsa$/);
+
+  await page.getByText('Stack (array)').click();
+  await expect(page).toHaveURL(/\/learning\/dsa\/stack-array$/);
+
+  // Running an operation appends its steps and autoplays from the first; pause
+  // immediately on that frame, then walk the rest with the arrow keys.
+  await page.getByRole('button', { name: 'Push values' }).click();
+  await page.keyboard.press(' ');
+  await expect(page.getByText('Push 42 — it lands on top.')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Push 7 — it lands on top.')).toBeVisible();
+
+  // The side panel carries the tutorial and the quiz.
+  await page.getByRole('tab', { name: 'Tutorial' }).click();
+  await expect(page.getByRole('heading', { name: 'Operations' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Quiz' }).click();
+  await page.getByRole('button', { name: '19' }).click();
+  await expect(page.getByText(/A stack is LIFO/)).toBeVisible();
 });
 
 test('a lesson URL deep-links and the solution is revealed on demand', async ({ page }) => {
@@ -156,7 +190,7 @@ test('CodeLingo runs a DSA lesson and keeps the progress', async ({ page }) => {
     localStorage.setItem('codebro-state', JSON.stringify(stored));
   });
   await page.reload();
-  await expect(page.getByRole('tab', { name: 'Courses' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back', exact: true })).toBeVisible();
   await expect(page.getByText('Data Structures & Algorithms')).toBeVisible();
   await expect(page.getByText('Daily quest')).toBeVisible();
 

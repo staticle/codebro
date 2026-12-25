@@ -7,11 +7,9 @@ import CodeIcon from '@mui/icons-material/Code';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import TerminalIcon from '@mui/icons-material/Terminal';
 import {
   Box,
-  Button,
   ButtonBase,
   CircularProgress,
   IconButton,
@@ -37,7 +35,6 @@ interface TestPanelProps {
   casesLoading?: boolean;
   activeCaseId: string;
   results?: RunResult;
-  running: boolean;
   consoleLines: ConsoleLine[];
   /** The debugger dock, rendered as its own tab next to the test results. */
   debug: ReactNode;
@@ -46,7 +43,6 @@ interface TestPanelProps {
   onSelectCase(id: string): void;
   onAddCase(): void;
   onUpdateCase(testCase: TestCase): void;
-  onRunCase(id: string): void;
 }
 
 type TestPanelTab = 'testcase' | 'result';
@@ -86,17 +82,6 @@ const ARG_INPUT_SX = {
   '& .MuiOutlinedInput-notchedOutline': { borderColor: colors.border },
   '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: colors.textMuted },
   '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: colors.accent, borderWidth: 1 },
-} as const;
-
-const RUN_BUTTON_SX = {
-  height: 26,
-  px: 1.75,
-  fontSize: 12,
-  backgroundColor: colors.panelAlt,
-  color: colors.text,
-  border: `1px solid ${colors.border}`,
-  '&:hover': { backgroundColor: colors.hover },
-  '&.Mui-disabled': { color: colors.textMuted },
 } as const;
 
 const CASE_META: Record<CaseStatus, StatusMeta> = {
@@ -271,7 +256,6 @@ function ConsoleBlock({ lines }: { lines: ConsoleLine[] }) {
           fontSize: 11,
           fontWeight: 600,
           letterSpacing: 0.6,
-          textTransform: 'uppercase',
           color: colors.textMuted,
         }}
       >
@@ -529,40 +513,14 @@ const STDIN_SX = {
   '& textarea': { py: 0.75, px: 1, lineHeight: 1.55 },
 } as const;
 
-function RunCaseButton({ running, onRun }: { running: boolean; onRun(): void }) {
-  return (
-    <Button
-      size="small"
-      variant="contained"
-      disableElevation
-      disabled={running}
-      onClick={onRun}
-      startIcon={
-        running ? (
-          <CircularProgress size={11} sx={{ color: 'inherit' }} />
-        ) : (
-          <PlayArrowIcon sx={{ fontSize: '16px !important' }} />
-        )
-      }
-      sx={RUN_BUTTON_SX}
-    >
-      Run
-    </Button>
-  );
-}
-
 function CaseEditor({
   problem,
   activeCase,
-  running,
   onUpdateCase,
-  onRunCase,
 }: {
   problem: Problem;
   activeCase: TestCase;
-  running: boolean;
   onUpdateCase(testCase: TestCase): void;
-  onRunCase(id: string): void;
 }) {
   const updateArg = (name: string, value: string) =>
     onUpdateCase({ ...activeCase, args: { ...activeCase.args, [name]: value } });
@@ -597,9 +555,6 @@ function CaseEditor({
           sx={STDIN_SX}
         />
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
-        <RunCaseButton running={running} onRun={() => onRunCase(activeCase.id)} />
-      </Box>
     </Box>
   );
 }
@@ -610,11 +565,9 @@ type TestcaseViewProps = Pick<
   | 'cases'
   | 'casesLoading'
   | 'activeCaseId'
-  | 'running'
   | 'onSelectCase'
   | 'onAddCase'
   | 'onUpdateCase'
-  | 'onRunCase'
 >;
 
 function TestcaseView(props: TestcaseViewProps) {
@@ -633,9 +586,7 @@ function TestcaseView(props: TestcaseViewProps) {
         <CaseEditor
           problem={props.problem}
           activeCase={activeCase}
-          running={props.running}
           onUpdateCase={props.onUpdateCase}
-          onRunCase={props.onRunCase}
         />
       ) : props.casesLoading ? (
         <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
