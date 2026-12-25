@@ -30,6 +30,7 @@ import {
   handleWorkerRequest,
   workerTransport,
 } from './worker-server';
+import { offsetAt as offsetAtInText } from './text';
 
 /**
  * The compiler's lib files, bundled as raw text (lib.es5.d.ts, ...). Only the
@@ -250,11 +251,7 @@ function schedulePublish(): void {
 
 function offsetAt(position: Position): number {
   if (!document) return 0;
-  const lines = document.text.split('\n');
-  const line = Math.min(Math.max(position.line, 0), Math.max(lines.length - 1, 0));
-  let offset = 0;
-  for (let index = 0; index < line; index += 1) offset += lines[index].length + 1;
-  return Math.min(document.text.length, offset + Math.max(position.character, 0));
+  return offsetAtInText(document.text, position);
 }
 
 /** The editor's completion icons, keyed by the compiler's element kinds. */

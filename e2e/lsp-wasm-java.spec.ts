@@ -3,11 +3,12 @@ import { test, expect, openHarness } from './fixtures';
 
 /**
  * The Java language server in a Web Worker: javac from the shipped TeaVM
- * WasmGC toolchain, diagnostics only, no unkernel guest.
+ * WasmGC toolchain, no unkernel guest.
  *
  * The spec drives the same `startLanguageServer` the editor uses (through the
  * harness), and checks both sides of the worker path: real javac errors with
- * positions for an erroneous buffer, an empty publish for a valid one, and no
+ * positions for an erroneous buffer, an empty publish for a valid one, symbol
+ * completion from the buffer (the javac facade has no Analysis API), and no
  * guest boot at all - no /vm/ asset is requested and the boot timeline stays
  * empty.
  */
@@ -51,6 +52,7 @@ interface DiagnosticSummary {
 interface ProbeResult {
   ms: number;
   diagnostics: DiagnosticSummary[];
+  completion: string[];
 }
 
 /** Every /vm/ URL anything in the browser context requested. */
@@ -65,10 +67,20 @@ test.beforeAll(async ({ workerContext, workerPage }) => {
 });
 
 /** Opens the Java buffer through the real LSP client and returns its publish. */
-function probe(page: Page, code: string): Promise<ProbeResult> {
+function probe(
+  page: Page,
+  code: string,
+  completion?: { line: number; character: number },
+): Promise<ProbeResult> {
   return page.evaluate(
-    (source) => window.e2e.lsp({ language: 'java', code: source, diagnosticsMs: 120_000 }),
-    code,
+    (options) =>
+      window.e2e.lsp({
+        language: 'java',
+        code: options.code,
+        diagnosticsMs: 120_000,
+        completion: options.completion,
+      }),
+    { code, completion },
   );
 }
 
@@ -105,6 +117,22 @@ test('publishes no diagnostics for a valid Java buffer', async ({ workerPage }) 
 
   // An empty publish, not a missing one: the server answered for this buffer.
   expect(result.diagnostics).toEqual([]);
+
+  await expectNoGuest(workerPage);
+});
+
+test('completes a declared symbol from the buffer', async ({ workerPage }) => {
+  test.setTimeout(3 * 60_000);
+  const lines = VALID.split('\n');
+  const line = lines.findIndex((text) => text.includes('values'));
+  // Cursor inside `values`: the prefix `val` must pull the declared variable.
+  const result = await probe(workerPage, VALID, {
+    line,
+    character: lines[line].indexOf('values') + 3,
+  });
+  console.log(`[java lsp] completion: ${JSON.stringify(result.completion)}`);
+
+  expect(result.completion).toContain('values');
 
   await expectNoGuest(workerPage);
 });

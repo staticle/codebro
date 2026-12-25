@@ -1,11 +1,12 @@
 /**
  * The Swift language server that runs in a Web Worker.
  *
- * It is the shipped wasm Swift frontend (`swift-frontend.wasm`) as a
- * diagnostics-only LSP: every change is parsed immediately for syntax errors
- * and type-checked after a debounce for semantic ones. No sourcekitd exists
- * for wasm, so completion, hover and definition are not implemented and not
- * advertised.
+ * It is the shipped wasm Swift frontend (`swift-frontend.wasm`) as an LSP:
+ * every change is parsed immediately for syntax errors and type-checked after
+ * a debounce for semantic ones. No sourcekitd exists for wasm, so completion
+ * is a syntactic pass over the open buffer (`symbol-completion.ts`: declared
+ * names, a curated Swift table, keywords) that answers instantly, and hover
+ * and definition are not implemented and not advertised.
  *
  * The frontend runs synchronously inside this worker, so at most one run is in
  * flight (`pump`), the latest document wins, and a result for a version that
@@ -28,10 +29,15 @@ import {
   type FrontendResult,
 } from './swift/frontend';
 import { parseSwiftDiagnostics } from './swift/diagnostics';
+import { SWIFT_COMPLETION } from './swift/completion';
+import { errorMessage } from '../util';
 import {
   applyDocumentChange,
-  handleDocumentNotification,
-  handleWorkerRequest,
+  documentNotifications,
+  logMessage,
+  publishEmptyDiagnostics,
+  readOpenDocument,
+  symbolWorkerRequest,
   workerTransport,
 } from './worker-server';
 
@@ -57,13 +63,9 @@ let typecheckTimer: ReturnType<typeof setTimeout> | null = null;
 /** One frontend run at a time: its wasm instance blocks this worker. */
 let running = false;
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /** A log line the editor's LSP panel shows, for facts worth surfacing. */
 function log(type: number, message: string): void {
-  transport.notify('window/logMessage', { type, message });
+  logMessage(transport, type, message);
 }
 
 /* ------------------------------ diagnostics ----------------------------- */
@@ -171,14 +173,9 @@ function scheduleTypecheck(): void {
 /* ------------------------------- documents ------------------------------ */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read };
   // A new buffer has never been checked: parse and typecheck it now.
   requestParse();
   scheduleTypecheck();
@@ -199,32 +196,23 @@ function closeDocument(): void {
     clearTimeout(typecheckTimer);
     typecheckTimer = null;
   }
-  // LSP: a closed document's diagnostics are cleared by an empty publish.
-  if (uri) transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+  if (uri) publishEmptyDiagnostics(transport, uri);
 }
 
 /* -------------------------------- protocol ------------------------------ */
 
 transport.setHandlers({
-  onRequest: (method, params) =>
-    handleWorkerRequest(method, params, {
-      initialize: () => ({
-        capabilities: {
-          positionEncoding: 'utf-16',
-          // Full document sync; diagnostics are pushed, nothing else is served.
-          textDocumentSync: { openClose: true, change: 1 },
-        },
-        serverInfo: { name: 'Swift (wasm frontend)', version: '0.1.0' },
-      }),
-      // The wasm frontend has no completion, hover or definition mode.
-      completion: () => null,
-      hover: () => null,
-      definition: () => [],
-    }),
-  onNotification: (method, params) =>
-    handleDocumentNotification(method, params, {
-      open: openDocument,
-      change: changeDocument,
-      close: closeDocument,
-    }),
+  // The wasm frontend has no completion, hover or definition mode; completion
+  // is the buffer's own symbols plus the curated table, so it never waits for
+  // the frontend.
+  onRequest: symbolWorkerRequest(
+    'Swift (wasm frontend)',
+    () => document,
+    SWIFT_COMPLETION,
+  ),
+  onNotification: documentNotifications({
+    open: openDocument,
+    change: changeDocument,
+    close: closeDocument,
+  }),
 });

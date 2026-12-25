@@ -1,11 +1,13 @@
 /**
  * The Java language server that runs in a Web Worker: javac from the shipped
- * TeaVM WasmGC toolchain, published as LSP diagnostics. No JVM download, no
- * licence.
+ * TeaVM WasmGC toolchain, published as LSP diagnostics, plus symbol
+ * completion from the buffer pass in `symbol-completion.ts`. No JVM download,
+ * no licence.
  *
- * Only diagnostics are implemented, and only they are advertised.
- * Completion, hover and definition wait for the compiler facade to grow them
- * (M2).
+ * The compiler facade exports no Analysis API, so completion never runs
+ * javac: it is a syntactic pass over the open buffer (declared names, a
+ * curated java.base table, keywords) that answers instantly. Hover and
+ * definition wait for the facade to grow them (M2).
  *
  * One compile is a full javac run and it is synchronous, so changes are
  * debounced and a request whose document moved on while the compiler was
@@ -16,11 +18,16 @@ import {
   type Diagnostic,
   type PublishDiagnosticsParams,
 } from './protocol';
+import { JAVA_COMPLETION } from './java/completion';
+import { errorMessage } from '../util';
 import {
   applyDocumentChange,
-  handleDocumentNotification,
-  handleWorkerRequest,
+  documentNotifications,
+  logMessage,
+  publishEmptyDiagnostics,
   readEditableRange,
+  readOpenDocument,
+  symbolWorkerRequest,
   workerTransport,
 } from './worker-server';
 import {
@@ -58,13 +65,9 @@ let compileToken = 0;
 /** Diagnostics of the compile in flight, filled by the facade's callback. */
 let collected: JavacDiagnostic[] = [];
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /** A log line the editor's LSP panel shows, for facts worth surfacing. */
 function log(type: number, message: string): void {
-  transport.notify('window/logMessage', { type, message });
+  logMessage(transport, type, message);
 }
 
 function compiler(): Promise<JavacCompiler> {
@@ -141,15 +144,9 @@ function schedulePublish(delayMs = DEBOUNCE_MS): void {
 /* ------------------------------- documents ------------------------------ */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-    editable: readEditableRange(params),
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read, editable: readEditableRange(params) };
   // A new document is a new source even when its version repeats the last
   // one's (the LSP version counter is per document).
   compiledVersion = -1;
@@ -170,32 +167,18 @@ function closeDocument(): void {
     clearTimeout(compileTimer);
     compileTimer = null;
   }
-  // LSP: a closed document's diagnostics are cleared by an empty publish.
-  if (uri) transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+  if (uri) publishEmptyDiagnostics(transport, uri);
 }
 
 /* -------------------------------- protocol ------------------------------ */
 
 transport.setHandlers({
-  onRequest: (method, params) =>
-    handleWorkerRequest(method, params, {
-      initialize: () => ({
-        capabilities: {
-          positionEncoding: 'utf-16',
-          // Full document sync; diagnostics are pushed, nothing else is served.
-          textDocumentSync: { openClose: true, change: 1 },
-        },
-        serverInfo: { name: 'Java (worker)', version: '0.1.0' },
-      }),
-      // The facade exposes no semantic queries; null is an honest empty answer.
-      completion: () => null,
-      hover: () => null,
-      definition: () => [],
-    }),
-  onNotification: (method, params) =>
-    handleDocumentNotification(method, params, {
-      open: openDocument,
-      change: changeDocument,
-      close: closeDocument,
-    }),
+  // The facade exposes no semantic queries; completion is the buffer's
+  // own symbols plus the curated table, so it never waits for javac.
+  onRequest: symbolWorkerRequest('Java (worker)', () => document, JAVA_COMPLETION),
+  onNotification: documentNotifications({
+    open: openDocument,
+    change: changeDocument,
+    close: closeDocument,
+  }),
 });

@@ -9,10 +9,10 @@ import { test, expect, openHarness } from './fixtures';
  * Chromium, and asserts that no unkernel guest was booted and no /vm/ asset was
  * fetched: the whole point of the worker is that Kotlin diagnostics need no VM.
  *
- * The server is diagnostics-only (the image has no Analysis API), so
- * completion, hover and definition must answer empty/null - the spec checks
- * that too, because advertising more than is implemented is the failure mode a
- * diagnostics-only server has.
+ * The K2 image has no Analysis API, so completion is the symbol pass over the
+ * buffer (declared names, a curated kotlin table, keywords) and hover and
+ * definition answer null - the spec checks that too, because advertising more
+ * than is implemented is the failure mode this server has.
  */
 
 interface LspDiagnostic {
@@ -155,8 +155,12 @@ test.describe('Kotlin worker language server', () => {
     // must cover exactly the unresolved name.
     expect(textAt(code, unresolved!.range)).toBe('undefinedFunction');
 
-    // Advertised only what is implemented: no completion, hover or definition.
-    expect(report.completion).toEqual([]);
+    // Completion is the buffer's symbol pass: the declared `main` and the
+    // stdlib's `println` answer at the empty prefix. Hover and definition are
+    // not implemented, so they stay null.
+    const labels = report.completion.map((item) => (item as { label: string }).label);
+    expect(labels).toContain('main');
+    expect(labels).toContain('println');
     expect(report.hover).toBeNull();
     expect(report.definition).toEqual([]);
     expect(report.supportsResolve).toBe(false);

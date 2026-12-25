@@ -25,6 +25,7 @@ import {
   applyDocumentChange,
   handleDocumentNotification,
   handleWorkerRequest,
+  readOpenDocument,
   workerTransport,
 } from './worker-server';
 
@@ -121,14 +122,9 @@ function flushPending(loaded: RustAnalyzer): void {
 /* ------------------------------ documents ------------------------------- */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read };
   // Opening is not a keystroke: analyze at once.
   schedule(0);
 }

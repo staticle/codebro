@@ -11,9 +11,11 @@
  * recompiled once the running compile finishes. Results for a version that is
  * no longer open are discarded by version.
  *
- * Only diagnostics are implemented, and only they are advertised. Completion,
- * hover and definition answer honestly empty until the presentation compiler
- * is exported from the wasm.
+ * Diagnostics come from the compiler; completion is a syntactic pass over the
+ * open buffer (`symbol-completion.ts`: declared names, a curated scala table,
+ * keywords) that answers instantly, because the presentation compiler is not
+ * exported from the wasm. Hover and definition answer honestly empty until it
+ * is.
  */
 import { wasmAssetUrl } from '../fast/assets';
 import {
@@ -22,10 +24,15 @@ import {
   type PublishDiagnosticsParams,
 } from './protocol';
 import { toLspDiagnostics, type ScalaCompilerDiagnostic } from './scala/diagnostics';
+import { SCALA_COMPLETION } from './scala/completion';
+import { errorMessage } from '../util';
 import {
   applyDocumentChange,
-  handleDocumentNotification,
-  handleWorkerRequest,
+  documentNotifications,
+  logMessage,
+  publishEmptyDiagnostics,
+  readOpenDocument,
+  symbolWorkerRequest,
   workerTransport,
 } from './worker-server';
 
@@ -88,13 +95,9 @@ let running = false;
 /** A newer buffer arrived while compiling; compile it when this one ends. */
 let rerun = false;
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /** A log line the editor's LSP panel shows, for facts worth surfacing. */
 function log(type: number, message: string): void {
-  transport.notify('window/logMessage', { type, message });
+  logMessage(transport, type, message);
 }
 
 /** The compiler host, loaded once; concurrent callers share the load. */
@@ -218,14 +221,9 @@ function scheduleCompile(delayMs = DEBOUNCE_MS): void {
 /* ------------------------------- documents ------------------------------ */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read };
   // A newly opened buffer has never been compiled: run it now, not on the
   // first edit.
   scheduleCompile(0);
@@ -243,33 +241,19 @@ function closeDocument(): void {
     clearTimeout(compileTimer);
     compileTimer = null;
   }
-  // LSP: a closed document's diagnostics are cleared by an empty publish.
-  if (uri) transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+  if (uri) publishEmptyDiagnostics(transport, uri);
 }
 
 /* -------------------------------- protocol ------------------------------ */
 
 transport.setHandlers({
-  onRequest: (method, params) =>
-    handleWorkerRequest(method, params, {
-      initialize: () => ({
-        capabilities: {
-          positionEncoding: 'utf-16',
-          // Full document sync; diagnostics are pushed, nothing else is served.
-          textDocumentSync: { openClose: true, change: 1 },
-        },
-        serverInfo: { name: 'Scala (worker)', version: '0.1.0' },
-      }),
-      // No semantic query is implemented yet, so none is advertised and each
-      // request gets an honest empty answer.
-      completion: () => null,
-      hover: () => null,
-      definition: () => [],
-    }),
-  onNotification: (method, params) =>
-    handleDocumentNotification(method, params, {
-      open: openDocument,
-      change: changeDocument,
-      close: closeDocument,
-    }),
+  // The presentation compiler is not exported, so completion is the buffer's
+  // own symbols plus the curated table; hover and definition get an honest
+  // empty answer.
+  onRequest: symbolWorkerRequest('Scala (worker)', () => document, SCALA_COMPLETION),
+  onNotification: documentNotifications({
+    open: openDocument,
+    change: changeDocument,
+    close: closeDocument,
+  }),
 });

@@ -4,12 +4,14 @@ import { parseSwiftDiagnostics } from '../src/engine/lsp/swift/diagnostics';
 
 /**
  * The Swift language server in a Web Worker: the shipped wasm Swift frontend
- * (`swift-frontend.wasm`), diagnostics only, no unkernel guest.
+ * (`swift-frontend.wasm`), compiler diagnostics plus a stopgap symbol
+ * completion, no unkernel guest.
  *
  * The browser tests drive the same `startLanguageServer` the editor uses
  * (through the harness): real frontend errors with positions for an erroneous
- * buffer, an empty publish for a valid one, and no guest boot at all - no
- * /vm/ asset is requested and the boot timeline stays empty.
+ * buffer, an empty publish for a valid one, symbol completion from the buffer
+ * (the frontend has no completion mode), and no guest boot at all - no /vm/
+ * asset is requested and the boot timeline stays empty.
  *
  * Neither buffer uses Foundation: the shipped sysroot is the `core` profile
  * and has no Foundation module, so `import Foundation` would report "no such
@@ -45,6 +47,7 @@ interface DiagnosticSummary {
 interface ProbeResult {
   ms: number;
   diagnostics: DiagnosticSummary[];
+  completion: string[];
 }
 
 /** Every /vm/ URL anything in the browser context requested. */
@@ -58,10 +61,20 @@ test.beforeAll(async ({ workerContext, workerPage }) => {
 });
 
 /** Opens the Swift buffer through the real LSP client and returns its publish. */
-function probe(page: Page, code: string): Promise<ProbeResult> {
+function probe(
+  page: Page,
+  code: string,
+  completion?: { line: number; character: number },
+): Promise<ProbeResult> {
   return page.evaluate(
-    (source) => window.e2e.lsp({ language: 'swift', code: source, diagnosticsMs: 120_000 }),
-    code,
+    (options) =>
+      window.e2e.lsp({
+        language: 'swift',
+        code: options.code,
+        diagnosticsMs: 120_000,
+        completion: options.completion,
+      }),
+    { code, completion },
   );
 }
 
@@ -102,6 +115,22 @@ test('publishes no diagnostics for a valid Swift buffer', async ({ workerPage })
 
   // An empty publish, not a missing one: the server answered for this buffer.
   expect(result.diagnostics).toEqual([]);
+
+  await expectNoGuest(workerPage);
+});
+
+test('completes a declared symbol from the buffer', async ({ workerPage }) => {
+  test.setTimeout(3 * 60_000);
+  const lines = VALID.split('\n');
+  const line = lines.findIndex((text) => text.includes('sum'));
+  // Cursor inside `sum`: the prefix `s` must pull the declared function.
+  const result = await probe(workerPage, VALID, {
+    line,
+    character: lines[line].indexOf('sum') + 1,
+  });
+  console.log(`[swift lsp] completion: ${JSON.stringify(result.completion)}`);
+
+  expect(result.completion).toContain('sum');
 
   await expectNoGuest(workerPage);
 });

@@ -6,6 +6,7 @@
  * notification dispatch live here instead of being copied into each server.
  */
 import { JsonRpcTransport, type ByteChannel } from './transport';
+import { symbolCompletionHandler, type SymbolSpec } from './symbol-completion';
 
 /** The worker's globals, without pulling the WebWorker lib into the page. */
 interface WorkerScope {
@@ -66,7 +67,7 @@ function readDocumentChange(params: unknown): DocumentChange {
 }
 
 /** The fields a full-document change updates. */
-interface SyncedDocument {
+export interface SyncedDocument {
   text: string;
   version: number;
   editable?: { from: number; to: number };
@@ -85,7 +86,34 @@ export function applyDocumentChange(
   return true;
 }
 
-interface DocumentHandlers {
+/** The text of an open notification's document, or null when absent. */
+export function readOpenDocument(
+  params: unknown,
+): { uri: string; text: string; version: number } | null {
+  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
+    ?.textDocument;
+  if (!textDocument || typeof textDocument.uri !== 'string') return null;
+  return {
+    uri: textDocument.uri,
+    text: typeof textDocument.text === 'string' ? textDocument.text : '',
+    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
+  };
+}
+
+/** A log line the editor's LSP panel shows. */
+export function logMessage(transport: JsonRpcTransport, type: number, message: string): void {
+  transport.notify('window/logMessage', { type, message });
+}
+
+/** LSP: a closed document's diagnostics are cleared by an empty publish. */
+export function publishEmptyDiagnostics(
+  transport: JsonRpcTransport,
+  uri: string,
+): void {
+  transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+}
+
+export interface DocumentHandlers {
   open(params: unknown): void;
   change(params: unknown): void;
   close(): void;
@@ -115,7 +143,7 @@ export function handleDocumentNotification(
   }
 }
 
-interface RequestHandlers {
+export interface RequestHandlers {
   initialize(): unknown;
   completion(params: unknown): unknown;
   resolve?(params: unknown): unknown;
@@ -145,4 +173,40 @@ export function handleWorkerRequest(
     default:
       return null;
   }
+}
+
+/**
+ * The request handler for the symbol-completion workers: the initialize
+ * handshake, buffer-symbol completion, and honest empty hover/definition.
+ * Their toolchains export no Analysis API, so completion never waits for the
+ * compiler and the other two features are not advertised.
+ */
+export function symbolWorkerRequest(
+  serverName: string,
+  getDocument: () => { text: string } | null,
+  spec: SymbolSpec,
+): (method: string, params: unknown) => unknown {
+  return (method, params) =>
+    handleWorkerRequest(method, params, {
+      initialize: () => ({
+        capabilities: {
+          positionEncoding: 'utf-16',
+          // Full document sync; diagnostics are pushed, completion is served.
+          textDocumentSync: { openClose: true, change: 1 },
+          completionProvider: {},
+        },
+        serverInfo: { name: serverName, version: '0.1.0' },
+      }),
+      completion: symbolCompletionHandler(getDocument, spec),
+      hover: () => null,
+      definition: () => [],
+    });
+}
+
+/** The document-notification handler for a worker's three lifecycle functions. */
+export function documentNotifications(handlers: DocumentHandlers): (
+  method: string,
+  params: unknown,
+) => void {
+  return (method, params) => handleDocumentNotification(method, params, handlers);
 }

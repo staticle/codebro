@@ -34,9 +34,10 @@ function hoverOnCompute(language: LanguageId): { line: number; character: number
 
 /**
  * Worker-hosted servers that answer hover.
- * Java, Kotlin and Swift run diagnostics-only workers now; their dedicated
- * specs (`lsp-wasm-*.spec.ts`) cover them, so they are not listed here: a
- * valid snippet yields no diagnostics and they have no hover to answer with.
+ * Java, Kotlin, Scala and Swift run symbol-completion workers now (no hover);
+ * their dedicated specs (`lsp-wasm-*.spec.ts`) cover them, so they are not
+ * listed here: a valid snippet yields no diagnostics and they have no hover to
+ * answer with.
  * Elixir and Erlang run the partial BEAM analyzer, which covers diagnostics
  * and completion in `lsp-wasm-beam.spec.ts` but has no hover.
  */

@@ -28,6 +28,7 @@ import {
   applyDocumentChange,
   handleDocumentNotification,
   handleWorkerRequest,
+  readOpenDocument,
   workerTransport,
 } from './worker-server';
 import {
@@ -203,27 +204,8 @@ function definition(params: unknown): Promise<Location[]> {
 
 /* -------------------------------- documents ----------------------------- */
 
-interface TextDocumentParams {
-  uri?: unknown;
-  text?: unknown;
-  version?: unknown;
-}
-
-/** The opened document's uri, text and version, or null for a malformed didOpen. */
-function readTextDocument(
-  params: unknown,
-): { uri: string; text: string; version: number } | null {
-  const textDocument = (params as { textDocument?: TextDocumentParams } | undefined)?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return null;
-  return {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
-}
-
 function openDocument(params: unknown): void {
-  const opened = readTextDocument(params);
+  const opened = readOpenDocument(params);
   if (!opened) return;
   document = opened;
   void publishDiagnostics();

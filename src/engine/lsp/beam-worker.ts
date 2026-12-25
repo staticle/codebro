@@ -36,12 +36,17 @@ import {
   type Position,
   type PublishDiagnosticsParams,
 } from './protocol';
+import { errorMessage } from '../util';
 import {
   applyDocumentChange,
   handleDocumentNotification,
   handleWorkerRequest,
+  logMessage,
+  publishEmptyDiagnostics,
+  readOpenDocument,
   workerTransport,
 } from './worker-server';
+import { offsetAt } from './text';
 import { BeamRuntime, type BeamDiagnostic } from './beam/client';
 
 /** LSP MessageType: 1 error. */
@@ -62,13 +67,9 @@ let document: OpenDocument | null = null;
 let running = false;
 let dirty = false;
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 /** A line the editor's LSP panel shows. */
 function log(type: number, message: string): void {
-  transport.notify('window/logMessage', { type, message });
+  logMessage(transport, type, message);
 }
 
 function languageOf(target: OpenDocument): 'elixir' | 'erlang' {
@@ -148,14 +149,13 @@ function requestAnalysis(): void {
 /* ------------------------------- documents ------------------------------ */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
+  const read = readOpenDocument(params);
+  if (!read) return;
+  const languageId = (params as { textDocument?: { languageId?: unknown } })
+    ?.textDocument?.languageId;
   document = {
-    uri: textDocument.uri,
-    languageId: typeof textDocument.languageId === 'string' ? textDocument.languageId : 'elixir',
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
+    ...read,
+    languageId: typeof languageId === 'string' ? languageId : 'elixir',
   };
   requestAnalysis();
 }
@@ -168,20 +168,10 @@ function closeDocument(): void {
   const uri = document?.uri;
   document = null;
   dirty = false;
-  // LSP: a closed document's diagnostics are cleared by an empty publish.
-  if (uri) transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+  if (uri) publishEmptyDiagnostics(transport, uri);
 }
 
 /* --------------------------- language features -------------------------- */
-
-/** UTF-16 offset of an LSP position in the document text. */
-function offsetAt(text: string, position: Position): number {
-  const lines = text.split('\n');
-  const line = Math.min(Math.max(position.line, 0), Math.max(lines.length - 1, 0));
-  let offset = 0;
-  for (let index = 0; index < line; index += 1) offset += lines[index].length + 1;
-  return Math.min(text.length, offset + Math.max(position.character, 0));
-}
 
 /** The identifier path before the cursor: `Enum.ma`, `lists:`, `Map`. */
 function wordBefore(text: string, position: Position): string {

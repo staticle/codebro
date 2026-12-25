@@ -1,11 +1,11 @@
 /**
  * The Kotlin language server, running in a Web Worker.
  *
- * Diagnostics-only milestone: the K2 compiler image codebro already ships for
- * the fast runner is the analyzer. It reports real compiler diagnostics with
- * located ranges; the image has no Analysis API, so completion, hover and
- * definition have no in-browser provider. `initialize` therefore advertises
- * only document synchronization and those requests answer null.
+ * The K2 compiler image codebro already ships for the fast runner is the
+ * analyzer: it reports real compiler diagnostics with located ranges. The
+ * image has no Analysis API, so completion is a syntactic pass over the open
+ * buffer (`symbol-completion.ts`: declared names, a curated kotlin table,
+ * keywords) that answers instantly, and hover/definition answer null.
  *
  * A compile is synchronous inside the compiler worker and cannot be aborted,
  * so changes are debounced and compiles are single-flight: only the latest
@@ -16,7 +16,6 @@ import { errorMessage } from '../util';
 import {
   DiagnosticSeverity,
   type Diagnostic,
-  type Position,
   type PublishDiagnosticsParams,
   type Range,
 } from './protocol';
@@ -25,12 +24,16 @@ import {
   type KotlinCompileAnswer,
   type KotlinCompiler,
 } from './kotlin/compiler';
+import { KOTLIN_COMPLETION } from './kotlin/completion';
+import { symbolCompletionHandler } from './symbol-completion';
 import {
   applyDocumentChange,
   handleDocumentNotification,
   handleWorkerRequest,
+  readOpenDocument,
   workerTransport,
 } from './worker-server';
+import { lineStarts, positionAt } from './text';
 
 /** Typing settles for this long before a compile starts. */
 const DEBOUNCE_MS = 400;
@@ -77,25 +80,6 @@ function log(message: string): void {
 }
 
 /* ------------------------------ diagnostics ----------------------------- */
-
-function lineStarts(text: string): number[] {
-  const starts = [0];
-  for (let index = 0; index < text.length; index += 1) {
-    if (text.charCodeAt(index) === 10) starts.push(index + 1);
-  }
-  return starts;
-}
-
-function positionAt(starts: number[], offset: number): Position {
-  let low = 0;
-  let high = starts.length - 1;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (starts[middle] <= offset) low = middle;
-    else high = middle - 1;
-  }
-  return { line: low, character: offset - starts[low] };
-}
 
 /**
  * The compiler's offsets as an LSP range. A zero-width diagnostic would not
@@ -215,14 +199,9 @@ function schedule(): void {
 /* ------------------------------- documents ------------------------------ */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read };
   // Opening a document is not a keystroke: start its first compile at once.
   pump();
 }
@@ -249,12 +228,14 @@ transport.setHandlers({
         capabilities: {
           positionEncoding: 'utf-16',
           textDocumentSync: { openClose: true, change: 1 },
+          completionProvider: {},
         },
         serverInfo: { name: 'Kotlin (worker)', version: '0.1.0' },
       }),
-      // No in-browser Analysis API: these are not implemented, so they are not
-      // advertised and answer null.
-      completion: () => null,
+      // No in-browser Analysis API: completion is the buffer's own symbols
+      // plus the curated table, so it never waits for a compile. Hover and
+      // definition are not implemented, so they are not advertised.
+      completion: symbolCompletionHandler(() => document, KOTLIN_COMPLETION),
       hover: () => null,
       definition: () => null,
     }),

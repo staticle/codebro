@@ -39,11 +39,11 @@ too; nothing runs on the host.
 | C++        | clangd                    | ✓        |
 | Go         | go/parser + go/types      | ✓        |
 | Elixir     | BEAM analyzer (partial)   | ✓        |
-| Java       | javac diagnostics         | ✓        |
-| Kotlin     | K2 diagnostics            | ✓        |
+| Java       | javac diagnostics + symbols | ✓      |
+| Kotlin     | K2 diagnostics + symbols  | ✓        |
 | Erlang     | BEAM analyzer (partial)   | ✓        |
 | Python3    | pyright                   | ✓        |
-| Swift      | Swift frontend diagnostics| ✓        |
+| Swift      | Swift frontend diagnostics + symbols | ✓ |
 | Racket     | Racket CS analysis        | ✓        |
 | Python     | pyright                   | ✓        |
 | Rust       | rust-analyzer subset      | ✓        |
@@ -54,7 +54,7 @@ too; nothing runs on the host.
 | C#         | Roslyn                    | ✓        |
 | Dart       | Dart analysis server      | ✓        |
 | C          | clangd                    | ✓        |
-| Scala      | Scala 3 diagnostics       | —        |
+| Scala      | Scala 3 diagnostics + symbols | —      |
 
 Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
 Details: [`docs/lsp.md`](docs/lsp.md) and [`docs/debuggers.md`](docs/debuggers.md).

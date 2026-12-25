@@ -98,9 +98,12 @@ with `strict`; JavaScript uses `checkJs` without strict (a plain JS buffer has n
 annotations to satisfy strict's implicit-any and strict-null rules) and receives
 no TypeScript suggestion diagnostics.
 
-The Kotlin, Scala, Swift and Java servers are diagnostics-only: their wasm
-toolchain reports compiler errors with positions, and completion/hover are not
-advertised until the runtime exports them.
+The Kotlin, Scala, Swift and Java servers advertise a stopgap completion: their
+wasm toolchains report compiler diagnostics but export no Analysis API, so
+`textDocument/completion` is answered with a syntactic pass over the open
+buffer (`symbol-completion.ts`: declared names, a curated stdlib table,
+keywords) that never waits for the compiler. Hover and definition stay
+unadvertised until the runtime exports them.
 
 Racket's bundle has no `racket-langserver`, so `racket-worker.ts` hosts
 codebro's own analysis loop (`racket-lsp.rkt`) on the Racket CS wasm runtime:

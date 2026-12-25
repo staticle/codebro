@@ -14,14 +14,7 @@ import {
 } from '../protocol';
 import type { JavacDiagnostic } from './compiler';
 
-/** Offset of the first character of every line. */
-function lineStarts(text: string): number[] {
-  const starts = [0];
-  for (let index = 0; index < text.length; index += 1) {
-    if (text.charCodeAt(index) === 10) starts.push(index + 1);
-  }
-  return starts;
-}
+import { lineStarts } from '../text';
 
 /** The LSP position of a UTF-16 offset, clamped to the text. */
 function positionAt(starts: number[], textLength: number, offset: number): Position {

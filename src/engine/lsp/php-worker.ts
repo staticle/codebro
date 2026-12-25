@@ -51,6 +51,8 @@ import {
   applyDocumentChange,
   handleDocumentNotification,
   handleWorkerRequest,
+  publishEmptyDiagnostics,
+  readOpenDocument,
   workerTransport,
 } from './worker-server';
 
@@ -278,14 +280,9 @@ function definition(params: unknown): Promise<Location[] | null> {
 /* -------------------------------- documents ----------------------------- */
 
 function openDocument(params: unknown): void {
-  const textDocument = (params as { textDocument?: Record<string, unknown> } | undefined)
-    ?.textDocument;
-  if (!textDocument || typeof textDocument.uri !== 'string') return;
-  document = {
-    uri: textDocument.uri,
-    text: typeof textDocument.text === 'string' ? textDocument.text : '',
-    version: typeof textDocument.version === 'number' ? textDocument.version : 1,
-  };
+  const read = readOpenDocument(params);
+  if (!read) return;
+  document = { ...read };
   schedulePublish();
 }
 
@@ -300,8 +297,7 @@ function closeDocument(): void {
     clearTimeout(publishTimer);
     publishTimer = null;
   }
-  // LSP: a closed document's diagnostics are cleared by an empty publish.
-  if (uri) transport.notify('textDocument/publishDiagnostics', { uri, diagnostics: [] });
+  if (uri) publishEmptyDiagnostics(transport, uri);
 }
 
 /* -------------------------------- protocol ------------------------------ */

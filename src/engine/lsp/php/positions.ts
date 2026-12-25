@@ -12,6 +12,7 @@
  * boundaries of both encodings; an offset inside a multi-byte character clamps
  * to the start of that character, which is the token boundary PHP meant.
  */
+import { positionAt as linePositionAt } from '../text';
 
 /** UTF-8 length of a code point, matching TextEncoder for lone surrogates. */
 function utf8Length(codePoint: number): number {
@@ -23,14 +24,7 @@ function utf8Length(codePoint: number): number {
 
 /** The largest index whose start is <= offset, or 0 when offset precedes all. */
 function boundaryAt(starts: readonly number[], offset: number): number {
-  let low = 0;
-  let high = starts.length - 1;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (starts[middle] <= offset) low = middle;
-    else high = middle - 1;
-  }
-  return low;
+  return linePositionAt(starts, offset).line;
 }
 
 export interface OffsetMapper {
@@ -60,23 +54,10 @@ export function offsetMapper(text: string): OffsetMapper {
   };
 }
 
-/** UTF-16 offset of each line start (a line is split on `\n`). */
-export function lineStarts(text: string): number[] {
-  const starts = [0];
-  for (let index = 0; index < text.length; index += 1) {
-    if (text.charCodeAt(index) === 10) starts.push(index + 1);
-  }
-  return starts;
-}
+export { lineStarts, positionAt } from '../text';
 
-/** LSP position of a UTF-16 offset. */
-export function positionAt(starts: readonly number[], offset: number): { line: number; character: number } {
-  const line = boundaryAt(starts, offset);
-  return { line, character: offset - starts[line] };
-}
-
-/** UTF-16 offset of an LSP position, clamped to the document. */
-export function offsetAt(text: string, starts: readonly number[], position: { line: number; character: number }): number {
+/** UTF-16 offset of an LSP position over precomputed line starts. */
+export function lineOffsetAt(text: string, starts: readonly number[], position: { line: number; character: number }): number {
   const line = Math.min(Math.max(position.line, 0), starts.length - 1);
   return Math.min(text.length, starts[line] + Math.max(position.character, 0));
 }

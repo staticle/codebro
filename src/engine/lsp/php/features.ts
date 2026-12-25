@@ -16,7 +16,7 @@ import {
   type Range,
 } from '../protocol';
 import type { PhpAnalyzerResult, PhpSymbolKind, PreparedSource } from './analyzer';
-import { lineStarts, offsetAt, offsetMapper, positionAt, type OffsetMapper } from './positions';
+import { lineStarts, lineOffsetAt, offsetMapper, positionAt, type OffsetMapper } from './positions';
 
 /** The document plus the mapping between its positions and the parser's bytes. */
 export interface DocumentPositions {
@@ -47,7 +47,7 @@ function documentOffset(positions: DocumentPositions, byteOffset: number): numbe
 
 /** Parser byte offset of an LSP position. */
 export function byteOffsetAt(positions: DocumentPositions, position: Position): number {
-  const offset = offsetAt(positions.text, positions.starts, position);
+  const offset = lineOffsetAt(positions.text, positions.starts, position);
   return positions.mapper.toByte(offset + positions.shift);
 }
 

@@ -66,25 +66,25 @@ export const PHP_WORKER: WorkerServerModule = {
   create: () => new Worker(new URL('./php-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The Kotlin diagnostics server: the K2 compiler image in a Web Worker. */
+/** The Kotlin server: the K2 compiler image in a Web Worker, plus symbol completion. */
 const KOTLIN_WORKER: WorkerServerModule = {
   id: 'kotlin-worker',
   create: () => new Worker(new URL('./kotlin-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The Scala 3 compiler wasm; diagnostics only. */
+/** The Scala 3 compiler wasm; diagnostics plus symbol completion. */
 const SCALA_WORKER: WorkerServerModule = {
   id: 'scala-worker',
   create: () => new Worker(new URL('./scala-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** javac (TeaVM WasmGC) in a worker; diagnostics only. */
+/** javac (TeaVM WasmGC) in a worker; diagnostics plus symbol completion. */
 const JAVA_WORKER: WorkerServerModule = {
   id: 'java-worker',
   create: () => new Worker(new URL('./java-worker.ts', import.meta.url), { type: 'module' }),
 };
 
-/** The wasm Swift frontend: diagnostics only. */
+/** The wasm Swift frontend: diagnostics plus symbol completion. */
 const SWIFT_WORKER: WorkerServerModule = {
   id: 'swift-worker',
   create: () => new Worker(new URL('./swift-worker.ts', import.meta.url), { type: 'module' }),

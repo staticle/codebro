@@ -3,13 +3,15 @@ import { test, expect, openHarness } from './fixtures';
 
 /**
  * The Scala language server in a Web Worker: the shipped Scala 3 compiler
- * wasm, diagnostics only, no unkernel guest.
+ * wasm, compiler diagnostics plus a stopgap symbol completion, no unkernel
+ * guest.
  *
  * The spec drives the same `startLanguageServer` the editor uses (through the
  * harness), and checks both sides of the worker path: real compiler errors
  * with positions for an erroneous buffer, an empty publish for a valid one,
- * and no guest boot at all - no /vm/ asset is requested and the boot timeline
- * stays empty.
+ * symbol completion from the buffer (the presentation compiler is not
+ * exported from the wasm), and no guest boot at all - no /vm/ asset is
+ * requested and the boot timeline stays empty.
  */
 
 /** A type error (line 3) and an unresolved name (line 5), one-based. */
@@ -41,6 +43,7 @@ interface DiagnosticSummary {
 interface ProbeResult {
   ms: number;
   diagnostics: DiagnosticSummary[];
+  completion: string[];
 }
 
 /** Every /vm/ URL anything in the browser context requested. */
@@ -60,10 +63,20 @@ test.beforeAll(async ({ workerContext, workerPage }) => {
  * classpath and symbol scan), so the wait is generous and the test timeout
  * matches it.
  */
-function probe(page: Page, code: string): Promise<ProbeResult> {
+function probe(
+  page: Page,
+  code: string,
+  completion?: { line: number; character: number },
+): Promise<ProbeResult> {
   return page.evaluate(
-    (source) => window.e2e.lsp({ language: 'scala', code: source, diagnosticsMs: 180_000 }),
-    code,
+    (options) =>
+      window.e2e.lsp({
+        language: 'scala',
+        code: options.code,
+        diagnosticsMs: 180_000,
+        completion: options.completion,
+      }),
+    { code, completion },
   );
 }
 
@@ -102,6 +115,22 @@ test('publishes no diagnostics for a valid Scala buffer', async ({ workerPage })
   // elapsed time tells the two apart.
   expect(result.diagnostics).toEqual([]);
   expect(result.ms).toBeLessThan(120_000);
+
+  await expectNoGuest(workerPage);
+});
+
+test('completes a declared symbol from the buffer', async ({ workerPage }) => {
+  test.setTimeout(6 * 60_000);
+  const lines = VALID.split('\n');
+  const line = lines.findIndex((text) => text.includes('values'));
+  // Cursor inside `values`: the prefix `val` must pull the declared name.
+  const result = await probe(workerPage, VALID, {
+    line,
+    character: lines[line].indexOf('values') + 3,
+  });
+  console.log(`[scala lsp] completion: ${JSON.stringify(result.completion)}`);
+
+  expect(result.completion).toContain('values');
 
   await expectNoGuest(workerPage);
 });
