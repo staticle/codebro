@@ -14,6 +14,8 @@ C-F 12, E-F 5).
   tentative 12 found through B.
 - **Path to F** — parent pointers (F←E←D←A) traced back give the shortest path
   A→D→E→F with cost 14 = 7 + 2 + 5.
+- **from-index** — type a vertex index (0 = A … 5 = F) to settle distances from a
+  custom source.
 
 ```text
 settle A: dist B=4, D=7

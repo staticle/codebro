@@ -13,6 +13,9 @@ of a balanced tree's rotations.
 - **search** — start at the head on the top level; hop right while the next
   key is smaller than the target, then drop one level. Repeat until the bottom
   level finds (or rules out) the key.
+- **remove** — walk down like a search to find the target on the bottom level,
+  then unlink it at every level where it appears: the deleted node has the same
+  height on each list, so each list it belongs to needs one splice.
 
 ```text
 L2   H → 5 ────────→ 25

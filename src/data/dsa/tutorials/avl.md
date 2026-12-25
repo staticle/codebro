@@ -11,6 +11,12 @@ guaranteeing height O(log n).
   case (left-left, left-right, right-left, right-right) and apply one or two
   rotations. The left-left demo rotates right at 30 after inserting 10.
 - **search** — an ordinary BST walk; the rotations only change the shape.
+- **delete** — splice the key out (successor for two children), then rotate on
+  the way up while |balance| > 1. Delete-time rebalancing is a distinct
+  algorithm from insert's: with the removed key gone, the rotation direction is
+  chosen from the taller child's own balance factor rather than which side the
+  inserted key fell on. The demo deletes 10 from a balanced tree and reports
+  whether a rotation was needed.
 
 ```text
 insert 30, 20, 10          insert 10          rotate right at 30
@@ -27,6 +33,7 @@ insert 30, 20, 10          insert 10          rotate right at 30
 | --- | --- |
 | insert | O(log n) |
 | search | O(log n) |
+| delete | O(log n) |
 | rotate | O(1) |
 
 A rotation re-links at most three nodes, so the fix-up after an insert is

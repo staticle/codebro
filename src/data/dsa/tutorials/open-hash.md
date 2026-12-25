@@ -9,11 +9,14 @@ only cost driver is the chain length.
 
 - **insert** — hash the key to a bucket and append it to the bucket chain.
 - **search** — hash the target, then walk the chain comparing keys in order.
+- **delete** — hash the target to its bucket, walk the chain to it, unlink it
+  and close the chain up.
 
 ```text
 insert 12   bucket 12 % 7 = 5: [12]
 insert 19   bucket 19 % 7 = 5: [12, 19]
 search 19   bucket 5 → 12 no → 19 yes
+delete 19   bucket 5 → unlink 19 → [12]
 ```
 
 ## Complexity
@@ -22,6 +25,7 @@ search 19   bucket 5 → 12 no → 19 yes
 | --- | --- |
 | insert | O(1 + α) average, O(n) worst |
 | search | O(1 + α) average, O(n) worst |
+| delete | O(1 + α) average, O(n) worst |
 
 ## Applications
 

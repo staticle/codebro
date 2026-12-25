@@ -8,6 +8,7 @@ The front is dequeued, the tail is enqueued.
 - **enqueue** — append at the tail.
 - **dequeue** — remove and return the front.
 - **peek** — read the front without removing it.
+- **clear** — wipe the queue back to empty; an empty queue has nothing to clear.
 
 ## Complexity
 

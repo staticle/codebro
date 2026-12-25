@@ -5,7 +5,10 @@
 clashes: undo it and try the next column. The search tree is tiny compared to
 brute force because whole subtrees are cut off early.
 
-## Operations
+## Demo walkthrough
+
+The single **solve** operation ("Solve 4×4") plays the backtracking search in three
+phases:
 
 - **place** — put a queen in the current row at a safe column.
 - **prune** — a clash with an earlier queen means this column is dead; move on.

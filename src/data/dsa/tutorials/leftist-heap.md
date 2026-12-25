@@ -10,7 +10,9 @@ rank(right)`. That single rule keeps the right spine short, so merges walk only
 - **merge** — recursively merge the two right spines; the larger root wins and
   the loser's tree hangs off the right. If the leftist property breaks, swap
   the children.
-- **insert / delete-min** — both are a merge with a singleton.
+- **insert** — a merge with a singleton: `root = merge(root, singleton(v))`.
+- **delete-min** — merge the root's two children, `merge(root.left, root.right)`,
+  then fix the leftist property back up the path.
 
 ```text
 merge(9(4,6), 7(3,8)):

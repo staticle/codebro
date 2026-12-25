@@ -144,13 +144,27 @@ does not imply a ✅ on tutorial or quiz.
 | `btree`, `bplus` | delete lost keys, left empty slots, routed by stale separators | `6c3b6b138` |
 | `radix-sort` | 2 hardcoded passes vs an input containing 802 — "Sorted" caption was false | this commit |
 
+## Standing directive
+
+**Keep working the findings in a loop — add missing features, re-run this audit
+after each implementation pass — until every algorithm is at 1:1 parity and no
+audit finding remains open.** Each pass: implement, then re-audit to confirm the
+verdicts actually moved. Do not stop at "the obvious ones are done".
+
 ## Open work
 
 ### Correctness (defects, not parity)
 
-- [ ] `closed-hash` — search/delete hardcode linear probing, so quadratic and
-      double-hashed tables cannot be searched correctly.
-- [ ] `bucket-sort` — values ≥ 50 collapse into the last bucket and mis-sort.
+- [x] `closed-hash` — search/delete hardcoded linear probing, so a quadratic or
+      double-hashed table reported a present key as absent. `probeTo` now walks
+      each probe sequence until one resolves.
+- [x] `radix-sort` — two hardcoded passes against an input containing 802.
+- [x] ~~`bucket-sort`~~ — **not a defect.** The agent report claimed values ≥ 50
+      mis-sort, but line 366 sorts the whole concatenated array, and the clamp
+      `min(buckets-1, floor(v/scale))` is monotonic in `v`, so bucket ranges stay
+      ordered and the output is always sorted. The real issue is cosmetic: the
+      caption "each holding a tenth of the range" is inaccurate once values reach
+      50, and the distribution is lumpy.
 
 ### Missing operations (❌ rows)
 

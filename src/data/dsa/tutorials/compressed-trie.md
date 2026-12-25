@@ -13,6 +13,10 @@ number of stored words.
   and r.
 - **search prefix** — match the prefix against node labels; a shared prefix
   resolves in a single hop instead of one node per character.
+- **remove** — unmark the word-end, then re-merge any label that lost its
+  branch: after the removal, a node left with a single child folds its label
+  back onto that child, the inverse of the insert-time merge — the step that
+  makes radix trees distinctive.
 
 ```text
 trie:      root → c → a → t*          radix:   root → "ca" → t*

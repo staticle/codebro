@@ -12,6 +12,12 @@ one disk page holds a whole node.
   root split that grows the tree by one level.
 - **search** — at each node compare against its keys in order and descend to
   the matching child; a miss is a key comparison against a full node.
+- **delete** — splice the key from the leaf that owns it (separators are copies
+  of data keys), then drain the empty nodes: an empty leaf is dropped and an
+  empty internal node lifts its children onto the grandparent. Finally the
+  separators are rebuilt from the leaves' subtree minima, so no key ever moves
+  between nodes — the data only shrinks by the one deleted key.
+- **clear** — drop every node, leaving an empty scene.
 
 ```text
 insert 10, 20        insert 30 → split        insert 50 → split

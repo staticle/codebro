@@ -13,6 +13,8 @@ C-F 12, E-F 5).
 - **Grow from D** — the same cut-edge routine from another seed picks D-E, E-F, A-D,
   A-B, B-C: the same tree, because the MST of a connected graph is unique when all
   weights differ.
+- **from-index** — type a vertex index (0 = A … 5 = F) to grow the cut-edge tree
+  from a custom seed.
 
 ```text
 tree {A}:        cut {A-B:4, A-D:7}      -> add A-B

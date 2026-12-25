@@ -10,6 +10,12 @@ table explores both branches of every decision: skip the coin, or use it and pay
   the coin types; ∞ marks an amount that is unreachable with the coins so far.
 - **answer** — read the bottom-right cell `dp[coins][amount]`, the minimum for the
   full set of coins.
+- **recursive** — walk the naive `change(6)` call tree: the root tries every coin,
+  sibling branches re-search the same amounts, and one branch wins with two coins
+  of 3.
+- **greedy** — the counterexample: repeatedly take the largest coin that fits
+  (4, then 1, 1) pays **3 coins** for amount 6, where the table finds 3 + 3 = 2.
+  Largest-first is not optimal once denominations are arbitrary.
 
 ```text
 coins = {1, 3, 4}, amount = 6

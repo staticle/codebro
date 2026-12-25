@@ -5,7 +5,10 @@ prepending the head on the way back: `rev(s) = rev(s[1:]) + s[0]`. The base case
 is the empty string; the result assembles during unwinding, one character per
 frame.
 
-## Operations
+## Demo walkthrough
+
+The single **trace** operation ("Trace rev("abcd")") plays the whole recursion in
+three phases:
 
 - **descend** — `rev("abcd") → rev("bcd") → rev("cd") → rev("d") → rev("")`.
 - **base case** — `rev("") = ""`.

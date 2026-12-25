@@ -14,6 +14,8 @@ C-F 12, E-F 5); BFS itself ignores the weights.
   enqueueing its unvisited neighbours. Visit order: A B D C E F.
 - **BFS tree edges** — every first discovery records a parent edge; the five parent
   links form the BFS tree.
+- **from-index** — type a vertex index (0 = A … 5 = F) to run the same queue sweep
+  from a custom start vertex.
 
 ```text
 queue: [A]     pop A -> push B, D    queue: [B D]

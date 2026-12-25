@@ -11,6 +11,9 @@ path, so lookup cost depends on word length, not on how many words are stored.
 - **search prefix** — walk the prefix's characters; landing on a node means
   the prefix exists. A full-word search additionally requires the word-end
   mark.
+- **remove** — walk the word, unmark the final node's word-end, then prune the
+  dead path: every node left with no word-end of its own and no children is
+  dropped, so the trie holds exactly the paths of the surviving words.
 
 ```text
 insert "cat"   root → c → a → t*
@@ -26,6 +29,7 @@ insert "dog"   root → d → o → g*
 | --- | --- |
 | insert | O(m) |
 | search | O(m) |
+| remove | O(m) |
 | prefix search | O(m) |
 
 m is the word (or prefix) length. Memory is the trade-off: a trie stores one

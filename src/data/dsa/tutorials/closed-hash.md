@@ -7,12 +7,16 @@ probe sequence. No chains are allocated, so the whole structure is one array.
 ## Operations
 
 - **insert** — hash the key to its home slot; on a hit, probe forward until a free slot appears.
-- **search** — hash the target, then walk the probe sequence until a match or an empty slot.
+- **search** — hash the target, then walk the same probe sequence until a match or an empty slot.
+- **delete** — probe to the key like a search, then mark the slot deleted (a tombstone): probes walk past it, but a later insert may reuse it.
+- **insert (quadratic probing)** — probe `(home + i * i) % 10` instead of stepping one slot at a time.
+- **insert (double hashing)** — take the step size from a second hash, `(home + i * (7 - v % 7)) % 10`.
 
 ```text
-insert 12   home 12 % 7 = 5 → slot 5
-insert 19   home 19 % 7 = 5 taken → probe slot 6
-search 19   home 5 → miss → probe 6 → hit
+insert 12   home 12 % 10 = 2 → slot 2
+insert 22   home 22 % 10 = 2 taken → probe slot 3
+insert 32   home 32 % 10 = 2 taken → probe 3 taken → probe slot 4
+search 32   home 2 → miss → probe 3 → probe 4 → hit
 ```
 
 ## Complexity

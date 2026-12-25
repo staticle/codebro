@@ -13,6 +13,13 @@ so the tree stays within a factor of two of optimal height.
   and recolour when the uncle is black or missing. The demo inserts 10, 20, 30
   and resolves the red-under-red with a left rotation at 10.
 - **search** — a plain BST walk; colours are bookkeeping only.
+- **delete** — splice the node out (successor for two children). A red victim
+  needs no repair and a black victim with one red child just turns it black, so
+  the interesting case is a black leaf: plant a double-black marker in its
+  place, then walk it up through the CLRS fix-up cases — red sibling: rotate
+  and recolour; black sibling with black nephews: push the deficit up into the
+  parent; red near nephew: rotate; red outer nephew: rotate plus recolour —
+  until the deficit reaches the root, where it is simply recoloured black.
 
 ```text
 insert 10      insert 20       insert 30         fix: rotate left at 10

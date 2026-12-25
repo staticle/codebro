@@ -141,6 +141,34 @@ function treeTrack(base: DsaObject[], layout: TreeLayout): { t: ReturnType<typeo
 }
 
 /**
+ * Print: walk the tree in order and dump its contents, the way UBC's Print
+ * button lists them. Visited nodes stay gold so the traversal order is legible.
+ */
+function traversalDemo(base: DsaObject[], layout: TreeLayout, label: string): DsaStep[] {
+  const { t, existing } = treeTrack(base, layout);
+  if (!existing) {
+    t.say(`Print: the ${label} is empty.`);
+    return t.steps;
+  }
+  const nodes = flattenTree(existing);
+  // rank is the in-order index, so sorting by it is the in-order sequence.
+  const order = [...nodes].sort((a, b) => a.rank - b.rank);
+  t.say(`Print ${label}: left subtree, then the node, then the right subtree.`);
+  const seen: number[] = [];
+  for (const node of order) {
+    seen.push(node.key);
+    const tinted = nodes.map((entry) => ({
+      ...entry,
+      tint: entry.key === node.key ? ('green' as DsaHighlight) : seen.includes(entry.key) ? ('gold' as DsaHighlight) : undefined,
+    }));
+    t.replaceAll(btreeScene(tinted, layoutFor(nodes)));
+    t.say(`Visited ${node.key} — so far: ${seen.join(' ')}`);
+  }
+  t.say(`Printed in order: ${order.map((node) => node.key).join(' ')}`);
+  return t.steps;
+}
+
+/**
  * Shared BST search walk: tint the visited node, compare, descend. Every
  * binary-tree search narrates the same walk; only the scene and notes differ.
  */
@@ -352,6 +380,7 @@ export const bst: DsaSpec = {
   operations: [
     { id: 'insert', label: 'Insert 50, 30, 70, 20, 40', code: 'root = insert(root, v);', demo: bstInsert },
     { id: 'search', label: 'Search 40', code: 'node = search(root, 40);', demo: bstSearch },
+    { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, BST_LAYOUT, 'tree') },
     { id: 'delete', label: 'Delete 30', code: 'leaf: detach; one child: splice; two: successor takes the key;', demo: bstDelete },
   ],
   quiz: [
@@ -524,6 +553,7 @@ export const avl: DsaSpec = {
   operations: [
     { id: 'rotate', label: 'Insert 30, 20, 10 → rotate', code: 'if (balanceFactor(node) === 2) rotateRightAt(node);', demo: avlRotate },
     { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: avlSearch },
+    { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, AVL_LAYOUT, 'tree') },
     { id: 'delete', label: 'Delete 10', code: 'splice; rotate while |balance| > 1 on the way up;', demo: avlDelete },
   ],
   quiz: [
@@ -969,6 +999,7 @@ export const redblack: DsaSpec = {
   operations: [
     { id: 'insert', label: 'Insert 10, 20, 30 → fix', code: 'insertAsRed(k); while (parentIsRed) fixUp();', demo: rbInsert },
     { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: rbSearch },
+    { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, RB_LAYOUT, 'tree') },
     { id: 'delete', label: 'Delete 30', code: 'splice with successor; recolour to keep black-heights;', demo: rbDelete },
   ],
   quiz: [
@@ -1369,6 +1400,33 @@ function relayoutSlots(slots: BSlot[], mins: Map<string, number>): BSlot[] {
   return slots;
 }
 
+/**
+ * Print: list the leaves left to right. In this model every key lives in a
+ * leaf, so the leaf order is the tree's key order.
+ */
+function slotDumpDemo(base: DsaObject[], chain: boolean, label: string): DsaStep[] {
+  const slots = slotsFromScene(base);
+  const t = track(slots.length > 0 ? base : bslotScene([], chain));
+  if (slots.length === 0) {
+    t.say(`Print: the ${label} is empty.`);
+    return t.steps;
+  }
+  const mins = slotMins(slots);
+  const leaves = slots
+    .filter((slot) => !slots.some((entry) => entry.parent === slot.id))
+    .sort((a, b) => (mins.get(a.id) ?? 0) - (mins.get(b.id) ?? 0));
+  t.say(`Print ${label}: leaves hold every key, read left to right.`);
+  const seen: number[] = [];
+  for (const leaf of leaves) {
+    seen.push(...leaf.keys);
+    const tinted = slots.map((slot) => ({ ...slot, tint: slot.id === leaf.id ? ('green' as DsaHighlight) : undefined }));
+    t.replaceAll(bslotScene(tinted, chain));
+    t.say(`Leaf [${leaf.keys.join(', ')}] — so far: ${seen.join(' ')}`);
+  }
+  t.say(`Printed: ${seen.join(' ')}`);
+  return t.steps;
+}
+
 /** Delete demo shared by the B-tree and B+ specs. */
 function deleteSlotDemo(values: number[], base: DsaObject[], chain: boolean, title: string): DsaStep[] {
   const target = valuesOr(values, [30])[0];
@@ -1423,6 +1481,7 @@ export const btree: DsaSpec = {
   operations: [
     { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'if (node.full) splitAndPromote(node);', demo: btreeInsert },
     { id: 'search', label: 'Search 30', code: 'search(root, 30); // compare per node, descend', demo: btreeSearch },
+    { id: 'print', label: 'Print leaves', code: 'walk the leaves left to right;', demo: (_v, base) => slotDumpDemo(base, false, 'tree') },
     { id: 'delete', label: 'Delete 30', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node;', demo: btreeClear },
   ],
@@ -1486,6 +1545,7 @@ export const bplus: DsaSpec = {
   operations: [
     { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'leaf.insert(k); if (leaf.full) splitAndCopyUp(leaf);', demo: bplusInsert },
     { id: 'search', label: 'Search 30', code: 'leaf = descend(root, 30); // separators only', demo: bplusSearch },
+    { id: 'print', label: 'Print leaves', code: 'walk the leaves left to right;', demo: (_v, base) => slotDumpDemo(base, true, 'tree') },
     { id: 'delete', label: 'Delete 30', code: 'splice the leaf; merge underfull leaves;', demo: bplusDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node and the leaf chain;', demo: bplusClear },
   ],
@@ -1923,10 +1983,34 @@ function splayToRoot(values: number[], base: DsaObject[]): DsaStep[] {
     return t.steps;
   }
   t.say(`Splay(${target}): rotate it to the root.`);
+  const { moved } = splayAndShow(t, existing, target);
+  t.say(moved ? `${target} is root; in-order order is untouched, and recently used keys sit near the top.` : `${target} is already the root.`);
+  return t.steps;
+}
+
+/** Splay `target` to the root and repaint, tinting the hit. Reports whether it actually moved. */
+function splayAndShow(t: ReturnType<typeof track>, existing: BSTNode, target: number): { moved: boolean } {
   const { root, moved } = splayKey(existing, target);
   const nodes = flattenTree(root);
   t.replaceAll(btreeScene(nodes.map((node) => ({ ...node, tint: node.key === target ? 'green' : undefined })), layoutFor(nodes)));
-  t.say(moved ? `${target} is root; in-order order is untouched, and recently used keys sit near the top.` : `${target} is already the root.`);
+  return { moved };
+}
+
+/** A lookup descends like a BST search, then splays the hit to the root — the access that defines a splay tree. */
+function splaySearch(values: number[], base: DsaObject[]): DsaStep[] {
+  const target = valuesOr(values, [10])[0];
+  const { t, existing } = treeTrack(base, SPLAY_LAYOUT);
+  if (!existing) {
+    t.say(`Search ${target}: the tree is empty.`);
+    return t.steps;
+  }
+  t.say(`Search ${target}: compare at each node on the way down.`);
+  const { moved } = splayAndShow(t, existing, target);
+  t.say(
+    moved
+      ? `${target} found and splayed to the root — the next access to it is O(1).`
+      : `${target} is not in the tree, so there is nothing to splay.`,
+  );
   return t.steps;
 }
 
@@ -1977,6 +2061,8 @@ export const splay: DsaSpec = {
   ],
   operations: [
     { id: 'insert', label: 'Insert 30, 20, 40, 10', code: 'root = insert(root, v); // plain BST inserts', demo: splayInsert },
+    { id: 'search', label: 'Search 10', code: 'splay(root, 10); // descend, then lift the hit to the root', demo: splaySearch },
+    { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, SPLAY_LAYOUT, 'tree') },
     { id: 'splay', label: 'Splay 10 to root', code: 'splay(root, 10); // rotate at parent, then at root', demo: splayToRoot },
     { id: 'delete', label: 'Delete 10', code: 'splay(root, k); then splice the root out.', demo: splayDelete },
   ],

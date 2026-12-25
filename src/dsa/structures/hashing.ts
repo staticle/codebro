@@ -234,18 +234,29 @@ function probeMessage(probe: number, held: SlotKey): string {
   return held === 'tomb' ? `Slot ${probe} is a tombstone — probe past it.` : `Slot ${probe} holds ${held} — probe the next slot.`;
 }
 
-/** Probe from the home slot; only a truly empty slot ends the walk. */
+/**
+ * Probe from the home slot; only a truly empty slot ends the walk.
+ *
+ * A table's search must use the probe sequence it was inserted with, and the
+ * scene does not record which that was — operations chain, so a quadratic or
+ * double-hashed table can reach a search. Walk each sequence until one
+ * resolves; a hit is only reported where the slot actually holds the target.
+ */
 function probeTo(t: ReturnType<typeof track>, keys: SlotKey[], target: number): number {
-  let probe = slotOf(target);
-  let guard = 0;
-  while (keys[probe] !== target && keys[probe] !== undefined && guard < TSIZE) {
-    t.mark(`s${probe}`, { highlight: 'gold' });
-    t.say(probeMessage(probe, keys[probe]));
-    t.mark(`s${probe}`, { highlight: null });
-    probe = (probe + 1) % TSIZE;
-    guard += 1;
+  for (const step of [LINEAR_STEP, QUADRATIC_STEP, DOUBLE_STEP]) {
+    const home = slotOf(target);
+    let attempt = 0;
+    let probe = step(home, attempt, target);
+    while (keys[probe] !== target && keys[probe] !== undefined && attempt < TSIZE) {
+      t.mark(`s${probe}`, { highlight: 'gold' });
+      t.say(probeMessage(probe, keys[probe]));
+      t.mark(`s${probe}`, { highlight: null });
+      attempt += 1;
+      probe = step(home, attempt, target);
+    }
+    if (keys[probe] === target) return probe;
   }
-  return probe;
+  return slotOf(target);
 }
 
 function closedDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {

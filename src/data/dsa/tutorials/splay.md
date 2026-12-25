@@ -12,6 +12,10 @@ cache-local behaviour without any balancing factors.
 - **splay** — rotate the accessed node up in two phases: first at its parent
   (zig-zig/zig-zag), then at the root (zig), preserving in-order order. The
   demo splays 10 to the root of 30(20(10), 40).
+- **delete** — splay the target to the root first, so the splice only touches
+  the root: with no right subtree the left subtree takes over, and with both
+  subtrees present the right subtree hangs off the rightmost node of the left
+  subtree.
 
 ```text
 insert 30, 20, 40, 10      splay(10): rotate at 20     splay: zig at 30
@@ -28,6 +32,7 @@ insert 30, 20, 40, 10      splay(10): rotate at 20     splay: zig at 30
 | --- | --- |
 | search | O(log n) amortised |
 | insert | O(log n) amortised |
+| delete | O(log n) amortised |
 | splay | O(log n) amortised |
 
 A single splay can touch O(n) nodes, but the amortised cost over any sequence

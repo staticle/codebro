@@ -7,9 +7,11 @@ no comparison is wasted on characters that cannot match.
 
 ## Operations
 
-- **align** — start with the pattern's right end over the text's first window.
-- **compare** — scan the pattern right to left; a mismatch on an absent
-  character allows a shift of `m`.
+- **search** — align the pattern at 0 and compare right to left: Z vs C mismatches,
+  Z never occurs in the pattern, so the bad-character rule shifts by `m` = 3 and the
+  remaining C, B, A all match — occurrence at index 3.
+- **reset** — clear the alignments and highlights; the text and pattern return to
+  their starting positions.
 
 ```text
 text    X Y Z A B C

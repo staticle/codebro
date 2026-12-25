@@ -15,6 +15,12 @@ The demo shows six elements A–F and their parent array.
   into {A, B, C, D}.
 - **find(D) + compress** — walk D→C→A to the root, then repoint D straight at A so the
   next find is one hop.
+- **find-value** — pick a vertex by its index (0 = A … 5 = F, default D): the demo
+  reads the live parent[] panel, walks that chain to the root and compresses every
+  stop onto it.
+- **union-values** — pick two vertices by index (default A and E): both roots are
+  resolved against the live family and one links under the other; a shared root means
+  there is nothing to merge.
 
 ```text
 after unions:  A→A  B→A  C→A  D→C  E→E  F→F

@@ -287,11 +287,13 @@ export const stackLinked: DsaSpec = {
     ['push', 'O(1)'],
     ['pop', 'O(1)'],
     ['peek', 'O(1)'],
+    ['clear', 'O(1)'],
   ],
   operations: [
     { id: 'push', label: 'Push values', code: 'for v of values: head = new Node(v, head);', demo: linkedPushDemo },
     { id: 'pop', label: 'Pop', code: 'head = head.next;', demo: linkedPopDemo },
     { id: 'peek', label: 'Peek', code: 'return head.value;', demo: linkedPeekDemo },
+    { id: 'clear', label: 'Clear stack', code: 'head = null;', demo: clearDemoFor(listScene, 'Clear drops every node; the head pointer is nulled.') },
   ],
   quiz: [
     {
@@ -328,11 +330,13 @@ export const queueLinked: DsaSpec = {
     ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],
     ['peek', 'O(1)'],
+    ['clear', 'O(1)'],
   ],
   operations: [
     { id: 'enqueue', label: 'Enqueue values', code: 'for v of values: tail.next = new Node(v); tail = tail.next;', demo: linkedQueueEnqueueDemo },
     { id: 'dequeue', label: 'Dequeue', code: 'head = head.next;', demo: linkedQueueDequeueDemo },
     { id: 'peek', label: 'Peek', code: 'return head.value;', demo: linkedPeekDemo },
+    { id: 'clear', label: 'Clear queue', code: 'head = tail = null;', demo: clearDemoFor(listScene, 'Clear drops every node; head and tail are nulled.') },
   ],
   quiz: [
     {

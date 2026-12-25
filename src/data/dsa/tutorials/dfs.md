@@ -13,6 +13,8 @@ C-F 12, E-F 5).
 - **DFS from A** — visit order A B C F E D: from C the only unvisited neighbour is F,
   and F reaches E before the search backtracks to D.
 - **DFS from D** — the same routine from a new source: order D A B C F E.
+- **from-index** — type a vertex index (0 = A … 5 = F) to dive from a custom start
+  vertex.
 
 ```text
 dfs(A): visit A

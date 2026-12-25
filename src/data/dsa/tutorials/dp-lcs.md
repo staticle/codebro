@@ -10,6 +10,11 @@ the cell carries the best of the cell above and the cell to the left.
 - **table** — fill `dp[i][j]`: `dp[i-1][j-1] + 1` when `x[i] == y[j]`, otherwise
   `max(dp[i-1][j], dp[i][j-1])`.
 - **answer** — read the corner `dp[m][n]`, the LCS length for the full strings.
+- **recursive** — walk the naive `lcs(5, 4)` call tree: a match extends the
+  diagonal, a mismatch splits into two calls and doubles the tree — 2⁵ − 1 = 255
+  calls where the table fills 30 cells.
+- **memo** — memoise each `(i, j)` subproblem: every cell is computed once and
+  reused by every parent, and the answer is a table read, not a recursion tree.
 
 ```text
 X = TABLE, Y = TAKE

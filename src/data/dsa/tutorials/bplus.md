@@ -12,6 +12,11 @@ instead of repeated tree descents.
   the parent.
 - **search** — compare against separators to pick a child, then read the
   answer from the leaf; the leaf chain serves range queries.
+- **delete** — splice the key from the leaf that owns it and merge the
+  underfull leaves: empty leaves are dropped and their parents drained upward.
+  The separators are then rebuilt from the leaves' subtree minima, so no key
+  moves between nodes — only the deleted key leaves the tree.
+- **clear** — drop every node and the leaf chain, leaving an empty scene.
 
 ```text
 insert 10, 20         insert 30 → split         insert 50 → split

@@ -9,6 +9,7 @@ because both happen at one end — the top.
 - **push** — place a value on top; the top index moves up by one.
 - **pop** — remove and return the top value.
 - **peek** — read the top value without removing it.
+- **clear** — wipe the stack back to empty; an empty stack has nothing to clear.
 
 ```text
 push 42   [42]

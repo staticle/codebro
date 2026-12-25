@@ -10,6 +10,12 @@ reused, turning an exponential recursion tree into a linear scan.
 - **fill** — store the base cases, then compute `dp[i] = dp[i-1] + dp[i-2]` for
   i = 2..8; a cell turns green once its value is stored.
 - **lookup** — answer a later query from the memo: a cache hit, no recursion at all.
+- **recursive** — walk the naive fib(8) call tree (top three levels drawn): each
+  call splits into two sub-calls and every child recomputes what its sibling
+  already did — 67 calls for fib(8), 34 of them base cases, where the table fill
+  needs only 9 cells.
+- **memo** — the memoised recursion: each `dp[i]` is computed once, stored and
+  reused, so the tree never grows and fib(8) is a straight read from the memo.
 
 ```text
 dp[0] = 0
