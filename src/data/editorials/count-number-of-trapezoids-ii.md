@@ -17,7 +17,6 @@ for each pair (p1, p2):
     b = x1 if dx == 0 else (y1 * dx - x1 * dy) / dx
     cnt1[k][b] += 1
     cnt2[encode(x1 + x2, y1 + y2)][k] += 1
-
 ans = 0
 for line-counts in cnt1:            # same slope, distinct lines
     s = 0

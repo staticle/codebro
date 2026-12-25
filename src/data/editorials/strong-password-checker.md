@@ -26,7 +26,6 @@ if n < 6:
     return max(6 - n, 3 - types)
 if n <= 20:
     return max(sum(c // 3 for c in runs), 3 - types)
-
 remove = n - 20
 replace = sum(c // 3 for c in runs)
 remove2 = 0                     # runs with c % 3 == 1, two deletes per saved replacement
@@ -36,7 +35,6 @@ for c in runs where c >= 3:
         replace -= 1
     elif c % 3 == 1:
         remove2 += 1
-
 use2 = min(replace, remove2, remove // 2)
 replace -= use2
 remove -= 2 * use2

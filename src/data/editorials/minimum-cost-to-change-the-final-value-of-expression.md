@@ -35,7 +35,6 @@ merge((v1, c1), (v2, c2), op):
         elif v1 == 1 and v2 == 1: cost = min(c1 + c2, 1 + min(c1, c2))
         else: cost = min(c1 if v1 == 1 else c2, 1)
     return (val, cost)
-
 minOperationsToFlip(expression):
     nums, ops = empty stacks
     for ch in expression:

@@ -13,14 +13,12 @@ Leading zeros are intentional: every integer in $[0, n]$ has exactly one represe
 ```text
 d = [0, 1, -1, -1, -1, -1, 9, -1, 8, 6]
 s = digits of n
-
 rotate(x):
     y = 0
     while x > 0:
         y = y * 10 + d[x % 10]
         x = x // 10
     return y
-
 dfs(pos, tight, x):
     if pos == len(s):
         return 1 if rotate(x) != x else 0
@@ -30,7 +28,6 @@ dfs(pos, tight, x):
         if d[digit] != -1:
             total += dfs(pos + 1, tight and digit == up, x * 10 + digit)
     return total
-
 return dfs(0, true, 0)
 ```
 

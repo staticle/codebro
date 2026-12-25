@@ -24,7 +24,6 @@ dfs(node):
         ans += 1
         return true
     return false
-
 dfs(root)
 return ans
 ```

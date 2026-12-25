@@ -15,7 +15,6 @@ for i from n - 1 down to 0:
     nxt[i] = nxt[i + 1]
     if s[i] == '0':
         nxt[i] = i
-
 ans = 0
 for i from 0 to n - 1:
     k = (s[i] == '0') ? 1 : 0

@@ -12,7 +12,6 @@ Dynamic programming over the index of the first uncovered travel day, memoized.
 ```text
 valid = [1, 7, 30]
 memo = array(n), unset
-
 dfs(i):
     if i >= n: return 0
     if memo[i] is set: return memo[i]
@@ -22,7 +21,6 @@ dfs(i):
         best = min(best, costs[k] + dfs(j))
     memo[i] = best
     return best
-
 return dfs(0)
 ```
 

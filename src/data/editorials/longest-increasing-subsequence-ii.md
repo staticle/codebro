@@ -16,19 +16,16 @@ Overwriting is safe: leaves only ever grow. If `dp[v]` was already `c`, the pred
 
 ```text
 build max segment tree over values 1..max(nums), all zeros
-
 query(u, l, r):                    // maximum on [l, r]
     if node u's range is inside [l, r]: return tree[u]
     res = 0
     if l <= mid: res = query(left child, l, r)
     if r > mid:  res = max(res, query(right child, l, r))
     return res
-
 update(u, x, val):                 // assign leaf x
     if leaf: tree[u] = val; return
     descend toward x
     tree[u] = max(tree[left], tree[right])
-
 answer = 0
 for v in nums:
     cur = query(1, max(1, v - k), v - 1) + 1

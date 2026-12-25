@@ -17,7 +17,6 @@ isSubPath(head, root):
     return dfs(head, root)
         or isSubPath(head, root.left)
         or isSubPath(head, root.right)
-
 dfs(head, root):
     if head is null: return true
     if root is null or head.val != root.val: return false

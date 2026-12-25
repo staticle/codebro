@@ -18,7 +18,6 @@ for (a, b) in connections:
     g[a].add((b, 1))
     g[b].add((a, 0))
 return dfs(0, -1)
-
 dfs(a, parent):
     total = 0
     for (b, cost) in g[a]:

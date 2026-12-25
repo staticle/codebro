@@ -13,7 +13,6 @@ for i in 0..n-1:
     for j in g[i]:
         s1 = dfs(i, j)        # XOR of i's component after cutting i-j
         dfs2(i, j)            # explores that component, updates ans
-
 dfs2(i, fa) -> res:
     res = nums[i]
     for j in g[i] where j != fa:

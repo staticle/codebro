@@ -24,7 +24,6 @@ for l = 1, 2, 3, ...:
             n -= 1
             if n == 0:
                 return ans
-
 isBaseKPalindrome(x, k):
     digits = []
     while x > 0:

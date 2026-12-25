@@ -13,11 +13,9 @@ If `i <= n/2`, then `2i <= n`, and `binary(2i)` is `binary(i)` with a `0` append
 ```text
 if n > 1000:
     return false
-
 for i from n down to n // 2 + 1:
     if binary(i) is not a substring of s:
         return false
-
 return true
 ```
 

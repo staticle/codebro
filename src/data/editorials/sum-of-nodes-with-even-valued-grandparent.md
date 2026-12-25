@@ -17,7 +17,6 @@ dfs(u, x):                  # x = value of u's parent
         if u.left:  ans += u.left.val
         if u.right: ans += u.right.val
     return ans
-
 sumEvenGrandparent(root):
     return dfs(root, 1)
 ```

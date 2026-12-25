@@ -21,7 +21,6 @@ merge(left, right):
             node.suffix = right.len + left.suffix
         node.best = max(node.best, left.suffix + right.prefix)
     return node
-
 build the tree over s
 for t in 0 .. k-1:
     s[queryIndices[t]] = queryCharacters[t]

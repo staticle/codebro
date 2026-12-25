@@ -21,7 +21,6 @@ while lo < hi:
     else:
         lo = mid + 1
 return lo
-
 count(d):
     cnt = 0
     for i in 0..n-1:

@@ -20,7 +20,6 @@ dfs(node):
     k -= 1
     if k == 0: ans = node.val
     dfs(node.left)
-
 dfs(root)
 return ans
 ```

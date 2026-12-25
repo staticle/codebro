@@ -16,7 +16,6 @@ for v in ideas:
     for j = 0 .. 25:
         if swap(v, j) not in s:
             f[i][j] += 1
-
 ans = 0
 for v in ideas:
     i = index of v[0]

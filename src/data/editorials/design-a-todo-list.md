@@ -12,19 +12,15 @@ Keep a global `nextId` counter and a map from user id to that user's task list. 
 ```text
 nextId = 1
 tasksByUser = {}     // userId -> list sorted by dueDate
-
 addTask(userId, desc, dueDate, tags):
     id = nextId; nextId = nextId + 1
     tasksByUser[userId].append({id, desc, dueDate, tags: set(tags), done: false})
     sort tasksByUser[userId] by dueDate
     return id
-
 getAllTasks(userId):
     return [t.desc for t in tasksByUser[userId] if not t.done]
-
 getTasksForTag(userId, tag):
     return [t.desc for t in tasksByUser[userId] if not t.done and tag in t.tags]
-
 completeTask(userId, taskId):
     for t in tasksByUser[userId]:
         if t.id == taskId:

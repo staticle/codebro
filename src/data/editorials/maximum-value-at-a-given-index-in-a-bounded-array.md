@@ -18,7 +18,6 @@ This minimal total is nondecreasing in $p$, so binary search the largest feasibl
 ```text
 def total(p):
     return sum(p - 1, index) + sum(p, n - index)
-
 lo, hi = 1, maxSum
 while lo < hi:
     mid = (lo + hi + 1) // 2

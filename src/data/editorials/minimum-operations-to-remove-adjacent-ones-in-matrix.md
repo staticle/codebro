@@ -12,7 +12,6 @@ The reference builds adjacency lists only from odd-parity cells (the left side) 
 g = {}
 for each cell (i, j) with grid[i][j] == 1 and (i + j) odd:
     g[node(i, j)] = [node of each 4-neighbor that is 1]
-
 match = [-1] * (m * n)
 ans = 0
 find(u):
@@ -23,7 +22,6 @@ find(u):
             match[v] = u
             return true
     return false
-
 for u in g.keys():
     vis = set()
     if find(u): ans += 1

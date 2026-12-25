@@ -17,7 +17,6 @@ for (x, y) in buildings:
     rows[y].append(x)
     cols[x].append(y)
 sort every list
-
 ans = 0
 for (x, y) in buildings:
     if rows[y][0] < x < rows[y][-1]

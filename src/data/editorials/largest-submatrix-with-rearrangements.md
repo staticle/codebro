@@ -16,7 +16,6 @@ for i in 1 .. m-1:
     for j in 0 .. n-1:
         if matrix[i][j] != 0:
             matrix[i][j] = matrix[i-1][j] + 1
-
 ans = 0
 for row in matrix:
     sort row descending

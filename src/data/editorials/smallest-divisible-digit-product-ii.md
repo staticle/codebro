@@ -15,11 +15,9 @@ required, ok = factorize(t)
 if not ok: return "-1"
 need = toDigits(required)
 if len(need) > len(num): return construct(need)
-
 prefix = prime vector of all digits of num
 firstZero = index of first '0', or n
 if firstZero == n and required <= prefix: return num
-
 for i = n-1 down to 0:
     prefix -= digitVector(num[i])
     if i > firstZero: continue
@@ -28,7 +26,6 @@ for i = n-1 down to 0:
         space = n - 1 - i
         if len(suffix) <= space:
             return num[:i] + bigger + "1" * (space - len(suffix)) + construct(suffix)
-
 ext = toDigits(required)
 return "1" * (n + 1 - len(ext)) + construct(ext)
 ```

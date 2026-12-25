@@ -11,13 +11,11 @@ parent = {}
 for r in regions:
     for y in r[1:]:
         parent[y] = r[0]
-
 seen = set()
 x = region1
 while x in parent:
     seen.add(x)
     x = parent[x]
-
 x = region2
 while x in parent and x not in seen:
     x = parent[x]

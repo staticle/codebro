@@ -18,7 +18,6 @@ check(a, b):
     return i >= j
         or isPalindrome(a, i, j)
         or isPalindrome(b, i, j)
-
 answer = check(a, b) or check(b, a)
 ```
 

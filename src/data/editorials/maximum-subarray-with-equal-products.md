@@ -17,7 +17,6 @@ M = max(nums)
 L = lcm of all nums
 maxP = M * L
 ans = 0
-
 for i in 0 .. n-1:
     p = 1; g = 0; l = 1
     for j in i .. n-1:

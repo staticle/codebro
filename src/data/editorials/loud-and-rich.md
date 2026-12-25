@@ -15,7 +15,6 @@ Build the reverse graph: for each pair `[a, b]`, add `a` to `g[b]` - the list of
 g = defaultdict(list)
 for a, b in richer: g[b].append(a)
 ans = [-1] * n
-
 dfs(i):
     if ans[i] != -1: return
     ans[i] = i
@@ -23,7 +22,6 @@ dfs(i):
         dfs(j)
         if quiet[ans[j]] < quiet[ans[i]]:
             ans[i] = ans[j]
-
 for i in 0..n-1: dfs(i)
 return ans
 ```

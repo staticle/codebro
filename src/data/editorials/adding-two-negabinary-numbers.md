@@ -18,7 +18,6 @@ i = len(arr1) - 1
 j = len(arr2) - 1
 c = 0
 out = []
-
 while i >= 0 or j >= 0 or c != 0:
     a = arr1[i] if i >= 0 else 0
     b = arr2[j] if j >= 0 else 0
@@ -33,7 +32,6 @@ while i >= 0 or j >= 0 or c != 0:
     out.append(x)
     i -= 1
     j -= 1
-
 while len(out) > 1 and out[-1] == 0:
     out.pop()
 return reverse(out)

@@ -14,7 +14,6 @@ insert(word):
     for ch in reverse(word):
         node = node.children[ch] or new node
     node.isEnd = true
-
 query(letter):
     buffer.push(letter)
     if len(buffer) > 201: drop the oldest character

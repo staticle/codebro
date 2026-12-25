@@ -17,7 +17,6 @@ for (u, v) in edges:
     a, b = u-1, v-1
     cnt[a] += 1; cnt[b] += 1
     g[min(a,b) * n + max(a,b)] += 1
-
 s = sorted(cnt)
 for each query t:
     ans = 0

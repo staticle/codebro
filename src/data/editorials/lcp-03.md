@@ -20,15 +20,12 @@ for c in command:
     if c == 'U': py += 1 else: px += 1
     prefix.add((px, py))
 dx, dy = px, py
-
 k = min(x // dx, y // dy)
 if (x - k*dx, y - k*dy) not in prefix: return false
-
 for (a, b) in obstacles:
     if a > x or b > y: continue
     k = min(a // dx, b // dy)
     if (a - k*dx, b - k*dy) in prefix: return false
-
 return true
 ```
 

@@ -14,7 +14,6 @@ dfs(node) -> (subtree, depth):
     if ld > rd: return (ln, ld + 1)
     if rd > ld: return (rn, rd + 1)
     return (node, ld + 1)
-
 return dfs(root).subtree
 ```
 

@@ -20,7 +20,6 @@ for (a, b) in pairs:
     if a not in words: words[a] = next++
     if b not in words: words[b] = next++
     parent[find(words[a])] = find(words[b])
-
 for i in 0 .. len(sentence1) - 1:
     if sentence1[i] == sentence2[i]: continue
     if sentence1[i] not in words or sentence2[i] not in words: return false

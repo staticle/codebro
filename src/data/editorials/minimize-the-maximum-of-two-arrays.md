@@ -14,13 +14,11 @@ The reference computes `divisor = lcm(divisor1, divisor2)`, defines the predicat
 
 ```text
 d = lcm(divisor1, divisor2)
-
 feasible(x):
     a = x - x // divisor1
     b = x - x // divisor2
     c = x - x // d
     return a >= uniqueCnt1 and b >= uniqueCnt2 and c >= uniqueCnt1 + uniqueCnt2
-
 lo = 0, hi = 10^10
 while lo < hi:
     mid = (lo + hi) // 2

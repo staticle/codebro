@@ -10,7 +10,6 @@ Given a permutation `nums`, count how many of its permutations build exactly the
 
 ```text
 build Pascal's triangle C up to n, modulo 1e9+7
-
 dfs(list):
     if len(list) < 2: return 1
     root = list[0]
@@ -18,7 +17,6 @@ dfs(list):
     right = elements of list[1:] greater than root
     m = len(left); n = len(right)
     return C[m+n][m] * dfs(left) * dfs(right)  (mod)
-
 return (dfs(nums) - 1 + mod) % mod
 ```
 

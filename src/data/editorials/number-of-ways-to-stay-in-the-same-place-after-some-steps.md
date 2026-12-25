@@ -13,7 +13,6 @@ Define `dfs(i, j)` as the number of valid continuations that start at position `
 ```text
 mod = 10^9 + 7
 memo = {}
-
 dfs(i, j):
     if i > j or i >= arrLen or i < 0 or j < 0: return 0
     if i == 0 and j == 0: return 1
@@ -23,7 +22,6 @@ dfs(i, j):
         ans = (ans + dfs(i + k, j - 1)) mod
     memo[(i, j)] = ans
     return ans
-
 return dfs(0, steps)
 ```
 

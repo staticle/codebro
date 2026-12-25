@@ -18,7 +18,6 @@ for i in 0..n-1:
     demote the minimum of left while len(left) > x
     answer[j] = total
     update(nums[j], -1)
-
 update(v, delta):
     if cnt[v] > 0: erase (cnt[v], v) from left or right
     cnt[v] += delta

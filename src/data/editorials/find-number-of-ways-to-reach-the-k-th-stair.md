@@ -16,7 +16,6 @@ dfs(i, down, jump):
         ans += dfs(i - 1, true, jump)
     ans += dfs(i + (1 << jump), false, jump + 1)
     return ans
-
 return dfs(1, false, 0)
 ```
 

@@ -21,7 +21,6 @@ merge(s, t):
         if suffix(s, i) == prefix(t, i):
             return s + t[i:]
     return s + t
-
 best = ""
 for (x, y, z) in permutations of (a, b, c):
     cand = merge(merge(x, y), z)

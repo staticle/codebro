@@ -15,7 +15,6 @@ for v in nums:
     while stk is not empty and stk.back() < v:
         stk.pop_back()
     stk.push_back(v)
-
 dummy = new ListNode()
 tail = dummy
 for v in stk:

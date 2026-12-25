@@ -11,7 +11,6 @@ for i in 0..m-r:
         if matches(i, j):
             return [i, j]
 return [-1, -1]
-
 matches(i, j):
     d1 = {}   # letter -> digit
     d2 = {}   # digit -> letter

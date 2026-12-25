@@ -16,7 +16,6 @@ for i, v in nums:
     if v not in first: first[v] = i
     last[v] = i
     degree = max(degree, count[v])
-
 ans = infinity
 for v in distinct values:
     if count[v] == degree:

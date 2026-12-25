@@ -14,7 +14,6 @@ The pools are two contiguous fronts of the remaining array, so one min-heap keye
 ```text
 if 2 * candidates >= n:
     return sum(smallest k of costs)
-
 heap = [(costs[i], i) for i in 0..candidates-1]
      + [(costs[i], i) for i in n-candidates..n-1]
 heapify(heap)

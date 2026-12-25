@@ -15,9 +15,7 @@ In a valid arrangement one parity occupies all even indices `0, 2, 4, ...` and t
 pos = [[], []]
 for i, x in nums: pos[x % 2].append(i)
 if |pos[0].size - pos[1].size| > 1: return -1
-
 calc(k) = sum over t of |pos[k][t] - 2*t|
-
 if pos[0].size > pos[1].size: return calc(0)
 if pos[1].size > pos[0].size: return calc(1)
 return min(calc(0), calc(1))

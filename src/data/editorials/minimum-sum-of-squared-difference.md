@@ -20,10 +20,8 @@ for a, b in zip(nums1, nums2):
     cnt[v] += 1
     s += v
     mx = max(mx, v)
-
 if s <= k:
     return 0
-
 for v in mx down to 1:
     if cnt[v] == 0:
         continue
@@ -33,7 +31,6 @@ for v in mx down to 1:
     cnt[v - 1] += take
     if k == 0:
         break
-
 return sum(v * v * cnt[v] for v in 0..mx)
 ```
 

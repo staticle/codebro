@@ -9,7 +9,6 @@ s = nums[0]
 for j = 1 .. len(nums)-1:
     if nums[j] != nums[j-1] + 1: break
     s += nums[j]
-
 present = set(nums)
 while s in present: s += 1
 return s

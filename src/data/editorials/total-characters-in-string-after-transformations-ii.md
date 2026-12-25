@@ -13,13 +13,11 @@ M = 26 x 26 zero matrix
 for i in 0..25:
     for p in 1..nums[i]:
         M[i][(i + p) % 26] = 1
-
 P = identity 26 x 26
 while t > 0:
     if t is odd: P = P * M
     M = M * M
     t = t // 2
-
 v = [count of each letter in s]
 w = v * P
 return sum(w) mod

@@ -23,7 +23,6 @@ for each building (i, j):
         for each cell in the current layer:
             for each neighbor (x, y) inside the grid, grid[x][y] == 0, not visited:
                 vis.add(x, y); cnt[x][y] += 1; dist[x][y] += d; q.push(x, y)
-
 ans = min(dist[x][y]) over empty cells with cnt[x][y] == total
 return ans or -1
 ```

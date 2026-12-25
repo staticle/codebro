@@ -17,7 +17,6 @@ Treat each `(n-1)`-digit prefix as a vertex and each `n`-digit password as the d
 mod = 10^(n-1)
 vis = empty set
 ans = []
-
 dfs(u):
     for x in 0 .. k - 1:
         e = u * 10 + x
@@ -25,7 +24,6 @@ dfs(u):
             vis.add(e)
             dfs(e % mod)
             ans.append(x)
-
 dfs(0)
 ans.append("0" * (n - 1))
 return join(ans)

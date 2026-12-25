@@ -20,7 +20,6 @@ The clamping is essential: a glass can never hold more than one cup, and the exc
 ```text
 f = 101 x 101 zeros
 f[0][0] = poured
-
 for i in 0..query_row:
     for j in 0..i:
         if f[i][j] > 1:
@@ -28,7 +27,6 @@ for i in 0..query_row:
             f[i][j] = 1
             f[i+1][j] += half
             f[i+1][j+1] += half
-
 return f[query_row][query_glass]
 ```
 

@@ -13,7 +13,6 @@ Binary search with an early-exit check. The window keeps a frequency map; adding
 ```text
 m = n * (n + 1) / 2
 target = (m + 1) / 2
-
 check(d):
     cnt = empty map; l = 0; total = 0
     for r in 0..n-1:
@@ -25,7 +24,6 @@ check(d):
         total += r - l + 1
         if total >= target: return true
     return false
-
 lo = 0; hi = n
 while lo < hi:
     mid = (lo + hi) / 2

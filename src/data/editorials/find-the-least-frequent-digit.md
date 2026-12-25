@@ -9,7 +9,6 @@ cnt = [0] * 10
 while n > 0:
     n, x = divmod(n, 10)
     cnt[x] += 1
-
 ans = 0
 best = infinity
 for x in 0..9:

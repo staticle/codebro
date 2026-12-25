@@ -12,11 +12,9 @@ Scan the word once, keeping two flags and rejecting illegal characters immediate
 ```text
 if len(word) < 3:
     return false
-
 has_vowel = false
 has_consonant = false
 vowels = set("aeiouAEIOU")
-
 for c in word:
     if c is not a letter and c is not a digit:
         return false
@@ -25,7 +23,6 @@ for c in word:
             has_vowel = true
         else:
             has_consonant = true
-
 return has_vowel and has_consonant
 ```
 

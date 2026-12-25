@@ -23,7 +23,6 @@ dfs(i, j, v):
             if dfs(x, y, v): return true
     path.pop(); visited &= ~bit(i, j)
     return false
-
 for each cell (i, j) with grid[i][j] in (0, 1):
     if dfs(i, j, 1): return path
     path.clear(); visited = 0

@@ -11,7 +11,6 @@ presum[0] = [0] * 10
 for i, c in s:
     presum[i+1] = copy of presum[i]
     presum[i+1][c] += 1
-
 seen = empty set
 for i = 0..n-1:
     for j = i..n-1:

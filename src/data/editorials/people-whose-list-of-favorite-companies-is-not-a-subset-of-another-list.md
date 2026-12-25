@@ -19,7 +19,6 @@ for i, list in enumerate(favoriteCompanies):
         if company not in id:
             id[company] = len(id)
         nums[i].add(id[company])
-
 ans = []
 for i = 0 .. n-1:
     if not any(i != j and (nums[i] & nums[j]) == nums[i] for j in 0 .. n-1):

@@ -19,11 +19,9 @@ The comparison uses `lcp[a][b]`, the common-prefix length of the suffixes at `a`
 
 ```text
 lcp[i][j] = (num[i] == num[j]) ? 1 + lcp[i+1][j+1] : 0     # filled backwards
-
 cmp(i, j, k):           # is num[i..i+k) <= num[j..j+k)?
     x = lcp[i][j]
     return x >= k or num[i+x] >= num[j+x]
-
 dp[0][0] = 1
 for i in 1..n:
     for j in 1..i:

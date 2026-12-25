@@ -13,11 +13,9 @@ Divisibility by 5 depends only on the remainder. Appending a bit `b` computes `x
 ```text
 r = 0
 answer = []
-
 for b in nums:
     r = (r * 2 + b) % 5
     answer.append(r == 0)
-
 return answer
 ```
 

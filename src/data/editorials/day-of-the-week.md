@@ -16,7 +16,6 @@ for m = 1 to month - 1:
         days += 1
 days += day - 1
 return week[(days + 5) % 7]
-
 leap(y) = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
 ```
 

@@ -15,7 +15,6 @@ check(mx):
             s = x
             pieces += 1
     return pieces <= k
-
 lo = max(nums); hi = sum(nums)
 while lo < hi:
     mid = (lo + hi) // 2

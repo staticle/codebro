@@ -30,7 +30,6 @@ check(t):
                     q.push((x, y))
         spread fire one step
     return false
-
 l, r = -1, m * n
 while l < r:
     mid = (l + r + 1) // 2

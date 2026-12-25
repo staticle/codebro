@@ -21,14 +21,9 @@ const ProblemWorkspaceRoute = lazyRouteComponent(
   () => import('./components/ProblemWorkspace'),
   'ProblemWorkspaceRoute',
 );
-const UltraProblemWorkspaceRoute = lazyRouteComponent(
-  () => import('./components/ProblemWorkspace'),
-  'UltraProblemWorkspaceRoute',
-);
 const LearnHubPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LearnHubPage');
 const ProBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'ProBrowserPage');
 const ProLesson = lazyRouteComponent(() => import('./components/LearnPage'), 'ProLesson');
-const UltraBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'UltraBrowserPage');
 const CodeLingoPage = lazyRouteComponent(() => import('./components/LearnPage'), 'CodeLingoPage');
 const CodeLingoLesson = lazyRouteComponent(
   () => import('./components/CodeLingoLesson'),
@@ -128,19 +123,6 @@ const learnProLessonRoute = createRoute({
   component: ProLessonRoute,
 });
 
-const learnUltraRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/learning/library',
-  component: UltraBrowserPage,
-});
-
-const learnUltraProblemRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/learning/library/$slug',
-  loader: ({ params }) => loadProblem(params.slug),
-  component: UltraProblemWorkspaceRoute,
-});
-
 const notesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/notes',
@@ -188,8 +170,6 @@ const routeTree = rootRoute.addChildren([
   learnCodeLingoLessonRoute,
   learnProRoute,
   learnProLessonRoute,
-  learnUltraRoute,
-  learnUltraProblemRoute,
   notesRoute,
   bookmarksRoute,
   catchAllRoute,

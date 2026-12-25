@@ -14,7 +14,6 @@ In a palindrome every character count is even except possibly one, which sits in
 cnt = [0] * 26
 for ch in s:
     cnt[ch - 'a'] += 1
-
 half = ""
 mid = ""
 for c in 'a' .. 'z':

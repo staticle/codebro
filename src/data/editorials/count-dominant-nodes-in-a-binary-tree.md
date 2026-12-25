@@ -11,7 +11,6 @@ One bottom-up pass returns each node's exact subtree maximum to its parent, so n
 
 ```text
 ans = 0
-
 function dfs(node):
     if node == null: return -infinity
     l = dfs(node.left)
@@ -19,7 +18,6 @@ function dfs(node):
     mx = max(node.val, l, r)
     if mx == node.val: ans += 1
     return mx
-
 dfs(root)
 return ans
 ```

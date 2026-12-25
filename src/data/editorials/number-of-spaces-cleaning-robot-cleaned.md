@@ -12,7 +12,6 @@ Treat the grid as passable (`0`) or blocked (`1`), and mark a cleaned cell by wr
 dirs = (0, 1, 0, -1, 0)          # dr, dc for right, down, left, up
 vis = empty set
 ans = 0
-
 dfs(i, j, k):
     if (i, j, k) in vis: return
     vis.add((i, j, k))
@@ -24,7 +23,6 @@ dfs(i, j, k):
         dfs(x, y, k)             # keep heading
     else:
         dfs(i, j, (k + 1) % 4)    # turn clockwise in place
-
 dfs(0, 0, 0)                     # top-left, facing right
 return ans
 ```

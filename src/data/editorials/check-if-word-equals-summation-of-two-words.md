@@ -14,7 +14,6 @@ f(s):
     for c in s:
         ans = ans * 10 + (c - 'a')
     return ans
-
 return f(firstWord) + f(secondWord) == f(targetWord)
 ```
 

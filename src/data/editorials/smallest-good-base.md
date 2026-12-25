@@ -19,7 +19,6 @@ f(k, d):
         sum += power
         power *= k          # saturate at the maximum on overflow
     return sum
-
 num = parse(n)
 for d = 63 down to 2:
     lo, hi = 2, num - 1

@@ -13,7 +13,6 @@ Only cuts up to half the dimension are tried: `i` and `h-i` produce the same two
 ```text
 price = map from (h, w) to price
 memo = {}
-
 best(h, w):
     if (h, w) in memo: return memo[h, w]
     ans = price.get((h, w), 0)
@@ -23,7 +22,6 @@ best(h, w):
         ans = max(ans, best(h, j) + best(h, w - j))
     memo[h, w] = ans
     return ans
-
 return best(m, n)
 ```
 

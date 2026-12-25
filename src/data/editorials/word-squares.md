@@ -20,7 +20,6 @@ for i, w in words:
     for c in w:
         node = node.child(c) or new node
         node.indices.append(i)
-
 ans = []
 dfs(rows):
     if len(rows) == L:
@@ -32,7 +31,6 @@ dfs(rows):
         rows.append(words[i])
         dfs(rows)
         rows.pop()
-
 for w in words:
     dfs([w])
 return ans

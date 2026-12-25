@@ -18,12 +18,10 @@ inorder(node):
     inorder(node.left)
     values.append(node.val)
     inorder(node.right)
-
 build(i, j):
     if i > j: return null
     mid = floor((i + j) / 2)
     return Node(values[mid], build(i, mid - 1), build(mid + 1, j))
-
 inorder(root)
 return build(0, len(values) - 1)
 ```

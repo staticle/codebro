@@ -18,7 +18,6 @@ dfs(node):
     rob  = node.val + l.skip + r.skip
     skip = max(l.rob, l.skip) + max(r.rob, r.skip)
     return (rob, skip)
-
 return max(dfs(root))
 ```
 

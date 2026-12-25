@@ -10,13 +10,11 @@ A memoized DFS walks candidate indices left to right. At candidate `i`, either t
 
 ```text
 cost(i) = max(0, max(nums[i-1], nums[i+1]) + 1 - nums[i])
-
 dfs(i, j):
     if i >= n - 1: return 0
     ans = cost(i) + dfs(i + 2, j)
     if j: ans = min(ans, dfs(i + 1, 0))
     return ans
-
 return dfs(1, 1 if n is even else 0)
 ```
 

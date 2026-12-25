@@ -19,7 +19,6 @@ for (f, r) in tires:
         cost[i] = min(cost[i], s)
         t *= r
         i += 1
-
 dp[0] = -changeTime
 for i in 1..numLaps:
     dp[i] = infinity

@@ -16,7 +16,6 @@ dfs(i, j):
         if inside(x, y) and grid2[x][y] == 1:
             ok = ok and dfs(x, y)
     return ok
-
 count = 0
 for each (i, j) with grid2[i][j] == 1:
     count += dfs(i, j)

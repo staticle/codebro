@@ -15,7 +15,6 @@ We have a binary `nums1`, an arbitrary `nums2`, and three query types: flip a ra
 ```text
 total = sum(nums2)
 build tree over nums1 (count of ones)
-
 flip(node, l, r):
     if node range inside [l, r]:
         node.count = node.length - node.count
@@ -24,7 +23,6 @@ flip(node, l, r):
     push node.lazy to children
     recurse into overlapping children
     node.count = left.count + right.count
-
 for q in queries:
     if q[0] == 1: flip(root, q[1], q[2])
     elif q[0] == 2: total += q[1] * root.count

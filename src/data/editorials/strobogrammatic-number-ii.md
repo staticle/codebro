@@ -19,7 +19,6 @@ dfs(u):
         if u != n:
             ans.append("0" + v + "0")
     return ans
-
 return dfs(n)
 ```
 

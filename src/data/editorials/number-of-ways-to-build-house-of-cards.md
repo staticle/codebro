@@ -23,7 +23,6 @@ def dfs(n, k):
     if x == n:
         return 1
     return dfs(n - x, k + 1) + dfs(n, k + 1)
-
 return dfs(n, 0)
 ```
 

@@ -18,7 +18,6 @@ for i in reverse(0 .. n-1):
     for j in reverse(0 .. m-1):
         p[i][j] = suf
         suf = suf * grid[i][j] % mod
-
 pre = 1
 for i in 0 .. n-1:
     for j in 0 .. m-1:

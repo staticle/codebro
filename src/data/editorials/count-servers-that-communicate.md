@@ -17,7 +17,6 @@ for i in 0..m-1:
     for j in 0..n-1:
         row[i] += grid[i][j]
         col[j] += grid[i][j]
-
 ans = 0
 for i in 0..m-1:
     for j in 0..n-1:

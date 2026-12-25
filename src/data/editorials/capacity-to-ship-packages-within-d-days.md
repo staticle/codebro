@@ -18,7 +18,6 @@ check(mx):
             cnt += 1
             ws = w
     return cnt <= days
-
 shipWithinDays(weights, days):
     lo = max(weights)
     hi = sum(weights)

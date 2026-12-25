@@ -19,7 +19,6 @@ dfs(i, tight):
         cnt += cnt1
         sum += s1 + cnt1 * (c << i)
     return (cnt, sum)
-
 right = dfs over n + k
 left  = dfs over max(1, n - k) - 1
 return (right - left) mod (10^9 + 7)

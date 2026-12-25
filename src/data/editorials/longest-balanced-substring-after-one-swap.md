@@ -17,7 +17,6 @@ ans = 0; pre = 0
 for i, c in enumerate(s):
     pre += +1 if c == '1' else -1
     pos[pre].append(i)
-
     ans = max(ans, i - pos[pre][0])
     if pre - 2 in pos:
         p = pos[pre - 2]

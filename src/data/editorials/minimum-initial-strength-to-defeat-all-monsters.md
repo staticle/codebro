@@ -15,7 +15,6 @@ d = [0] * (n + 1)
 for (l, r, v) in boosts:
     d[l] += v
     d[r + 1] -= v
-
 check(v):
     bonus = 0
     for i, monster in enumerate(monsters):
@@ -23,7 +22,6 @@ check(v):
         if v + bonus < monster: return False
         v = max(v - monster, 0)
     return True
-
 l, r = 0, 10^15
 while l < r:
     mid = (l + r) // 2

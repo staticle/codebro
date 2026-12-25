@@ -12,7 +12,6 @@ g = all true, n x n
 for i = n-1 down to 0:
     for j = i+1 to n-1:
         g[i][j] = s[i] == s[j] and g[i+1][j-1]
-
 f[i] = i for every i
 for i = 1 to n-1:
     for j = 0 to i:

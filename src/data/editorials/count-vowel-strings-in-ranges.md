@@ -16,7 +16,6 @@ nums = []
 for i, w in enumerate(words):
     if w[0] in vowels and w[-1] in vowels:
         nums.push(i)
-
 ans = []
 for (l, r) in queries:
     ans.push(upper_bound(nums, r) - lower_bound(nums, l))

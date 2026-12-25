@@ -17,7 +17,6 @@ dfs(g, a, parent, color, d, cnt):
     cnt[d] += 1
     for b in g[a] where b != parent:
         dfs(g, b, a, color, d ^ 1, cnt)
-
 color2 = [0]*m; cnt2 = [0, 0]
 color1 = [0]*n; cnt1 = [0, 0]
 dfs(tree2, 0, -1, color2, 0, cnt2)

@@ -16,7 +16,6 @@ dfs(i, j):
         x, y = i + di, j + dj
         if 0 <= x < m and 0 <= y < n and image[x][y] == oc:
             dfs(x, y)
-
 oc = image[sr][sc]
 if oc != color:
     dfs(sr, sc)

@@ -24,7 +24,6 @@ check(X):
         if popcount(mask) is odd: cnt += X / v
         else:                     cnt -= X / v
     return cnt >= k
-
 lo = 1, hi = 10^11
 while lo < hi:
     mid = (lo + hi) / 2

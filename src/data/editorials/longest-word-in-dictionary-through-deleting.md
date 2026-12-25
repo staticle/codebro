@@ -16,7 +16,6 @@ check(t, s):
         if i < len(t) and t[i] == s[j]:
             i += 1
     return i == len(t)
-
 ans = ""
 for t in dictionary:
     if check(t, s) and (len(t) > len(ans) or (len(t) == len(ans) and t < ans)):

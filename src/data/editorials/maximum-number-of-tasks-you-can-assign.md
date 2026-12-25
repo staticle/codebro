@@ -28,7 +28,6 @@ check(x):
             p -= 1
             q.pop_back()              # pill the hardest
     return true
-
 lo, hi = 0, min(n, m)
 while lo < hi:
     mid = (lo + hi + 1) // 2

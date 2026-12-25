@@ -17,7 +17,6 @@ for i in 1..100000:
     s = str(i)
     ps.append(int(s + reverse(s)))
     ps.append(int(s + reverse(s[0:-1])))
-
 count = 0
 for p in ps:
     x = p * p

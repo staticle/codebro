@@ -14,7 +14,6 @@ Each element `nums[i]` is the minimum of exactly the windows inside its *dominan
 ```text
 left[i]  = nearest index < i with nums[left] < nums[i]   (or -1)
 right[i] = nearest index > i with nums[right] < nums[i]  (or n)
-
 ans = [0] * n
 for i in 0 .. n-1:
     m = right[i] - left[i] - 1

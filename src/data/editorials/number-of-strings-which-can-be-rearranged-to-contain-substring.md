@@ -18,7 +18,6 @@ Capping is what keeps the table small: exceeding a threshold is as good as reach
 ```text
 MOD = 10^9 + 7
 memo = {}
-
 dfs(i, l, e, t):
     if i == 0:
         return 1 if l == 1 and e == 2 and t == 1 else 0
@@ -30,7 +29,6 @@ dfs(i, l, e, t):
         + dfs(i-1, l, e, min(1, t+1))       # t
     memo[(i, l, e, t)] = res % MOD
     return memo[(i, l, e, t)]
-
 return dfs(n, 0, 0, 0)
 ```
 

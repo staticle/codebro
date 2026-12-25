@@ -17,7 +17,6 @@ for (height, r, c) in trees:
     ans += d
     start = (r, c)
 return ans
-
 shortest_distance(start, target):
     dist[start] = 0
     push (manhattan(start, target), start)

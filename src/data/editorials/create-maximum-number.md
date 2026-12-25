@@ -17,7 +17,6 @@ f(nums, t):
         if len(stk) < t: stk.append(x)
         else: remain -= 1
     return stk
-
 ans = [0] * k
 for x in max(0, k - n) .. min(k, m):
     cand = merge(f(nums1, x), f(nums2, k - x))

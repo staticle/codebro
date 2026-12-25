@@ -21,7 +21,6 @@ check(i, j):
         else if cnt > 0:
             return false
     return cnt * 2 == j - i + 1
-
 ans = 0
 for i in 0..n-1:
     for j in i+1..n-1:

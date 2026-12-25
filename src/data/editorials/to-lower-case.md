@@ -1,4 +1,4 @@
-Given a string of printable ASCII characters, return it with every uppercase letter replaced by its lowercase form. The length is at most 100, so speed is not the issue; the interesting part is doing it precisely. The naive trap is to lowercase everything with a locale-aware library call and hope, or to apply a bit trick to every character without a guard - `c | 32` turns `'@'` into `` '`' `` and `'['` into `'{'`, which corrupts punctuation.
+Given a string of printable ASCII characters, return it with every uppercase letter replaced by its lowercase form. The length is at most 100, so speed is not the issue; the interesting part is doing it precisely. The naive trap is to lowercase everything with a locale-aware library call and hope, or to apply a bit trick to every character without a guard - `c | 32` turns `'@'` into `` '`' `` and `'['` into `'{'`, which corrupts punctuation.`
 
 ## The key observation
 
@@ -23,7 +23,7 @@ for c in s:
 return out
 ```
 
-Correctness is per character. If `c` is uppercase, its code lies in `65..90`, so setting bit 5 adds exactly 32 and yields the code in `97..122` of the same letter - the definition of lowercase. If `c` is not uppercase, it is copied verbatim, which is correct for lowercase letters, digits, spaces and punctuation alike. Since each output character depends only on the character at the same position, the concatenation is correct for the whole string. The guard is essential: without it, `'@'` (64) would become `` '`' `` (96) and `'['` (91) would become `'{'` (123).
+Correctness is per character. If `c` is uppercase, its code lies in `65..90`, so setting bit 5 adds exactly 32 and yields the code in `97..122` of the same letter - the definition of lowercase. If `c` is not uppercase, it is copied verbatim, which is correct for lowercase letters, digits, spaces and punctuation alike. Since each output character depends only on the character at the same position, the concatenation is correct for the whole string. The guard is essential: without it, `'@'` (64) would become `` '`' `` (96) and `'['` (91) would become `'{'` (123).`
 
 ## Complexity
 
@@ -37,4 +37,4 @@ Correctness is per character. If `c` is uppercase, its code lies in `65..90`, so
 - Mixed case such as `"Hello"`: only the `'H'` changes, giving `"hello"`.
 - Single character: `"A"` becomes `"a"`, `"a"` stays `"a"`.
 - Boundary letters: `'Z'` (90) becomes `'z'` (122); `'A'` (65) becomes `'a'` (97).
-- Non-letter characters with bit 5 set, such as `` '`' ``: unchanged, since they are not uppercase letters.
+- Non-letter characters with bit 5 set, such as `` '`' ``: unchanged, since they are not uppercase letters.`

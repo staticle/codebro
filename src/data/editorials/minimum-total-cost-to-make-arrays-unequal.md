@@ -16,18 +16,15 @@ for i, (a, b) in enumerate(zip(nums1, nums2)):
         same += 1
         ans += i
         cnt[a] += 1
-
 m = 0; lead = none
 for value, c in cnt:
     if c * 2 > same:
         m = c * 2 - same
         lead = value
-
 for i, (a, b) in enumerate(zip(nums1, nums2)):
     if m > 0 and a != b and a != lead and b != lead:
         ans += i
         m -= 1
-
 return -1 if m > 0 else ans
 ```
 

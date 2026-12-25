@@ -17,7 +17,6 @@ Sort the array. For any chosen subsequence, its minimum is the first chosen inde
 nums.sort()
 pow2[0] = 1
 for t in 1..n: pow2[t] = pow2[t-1] * 2 mod 1e9+7
-
 ans = 0
 for i, x in enumerate(nums):
     if 2 * x > target: break

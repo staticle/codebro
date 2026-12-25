@@ -22,7 +22,6 @@ dfs(node, lo, hi):
     hi = max(hi, node.val)
     dfs(node.left, lo, hi)
     dfs(node.right, lo, hi)
-
 dfs(root, root.val, root.val)
 return ans
 ```

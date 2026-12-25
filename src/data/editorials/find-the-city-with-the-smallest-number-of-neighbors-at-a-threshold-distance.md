@@ -13,7 +13,6 @@ Finally, iterate cities from `n-1` down to `0` and replace the answer only on a 
 ```text
 g = n x n matrix of inf
 for (f, t, w) in edges: g[f][t] = g[t][f] = w
-
 function count_within(u):
     dist = [inf]*n; dist[u] = 0; visited = [false]*n
     repeat n times:
@@ -22,7 +21,6 @@ function count_within(u):
         for j in 0..n-1:
             dist[j] = min(dist[j], dist[k] + g[k][j])
     return number of d in dist with d <= distanceThreshold
-
 best = n; best_count = inf
 for i from n-1 down to 0:
     c = count_within(i)

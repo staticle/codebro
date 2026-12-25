@@ -13,7 +13,6 @@ Model the rooms as a directed graph: an edge `i -> j` for every key `j` in `room
 ```text
 vis = empty set
 dfs(0)
-
 dfs(i):
     if i in vis: return
     add i to vis

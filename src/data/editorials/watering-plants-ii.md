@@ -16,24 +16,19 @@ b = capacityB
 ans = 0
 i = 0
 j = n - 1
-
 while i < j:
     if a < plants[i]:
         ans += 1
         a = capacityA
     a -= plants[i]
-
     if b < plants[j]:
         ans += 1
         b = capacityB
     b -= plants[j]
-
     i += 1
     j -= 1
-
 if i == j and max(a, b) < plants[i]:
     ans += 1
-
 return ans
 ```
 

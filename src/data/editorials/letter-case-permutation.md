@@ -11,7 +11,6 @@ Use a DFS over the position index on a mutable character array. At position `i`:
 ```text
 t = mutable copy of s
 out = []
-
 dfs(i):
     if i == length(t):
         out.append(copy of t)
@@ -20,7 +19,6 @@ dfs(i):
     if t[i] is a letter:
         t[i] = flip case of t[i]
         dfs(i + 1)
-
 dfs(0)
 return out
 ```

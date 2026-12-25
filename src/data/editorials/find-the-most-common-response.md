@@ -11,7 +11,6 @@ count = empty map
 for day in responses:
     for word in set(day):
         count[word] += 1
-
 best = responses[0][0]
 for word, freq in count:
     if count[best] < freq or (count[best] == freq and word < best):

@@ -26,7 +26,6 @@ for i in 0 .. len(s) - 1:
         ans = 0; sign = 1
     else if c == ')':
         ans = pop() * ans + pop()
-
 return ans
 ```
 

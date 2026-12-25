@@ -15,7 +15,6 @@ for i in 0..n-2:
     if nums[i] == nums[i + 1]:
         nums[i] = nums[i] * 2
         nums[i + 1] = 0
-
 ans = [0] * n
 w = 0
 for x in nums:

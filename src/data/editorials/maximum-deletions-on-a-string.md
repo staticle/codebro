@@ -17,7 +17,6 @@ for i = n-1 down to 0:
     for j = i+1 to n-1:
         if s[i] == s[j]:
             g[i][j] = g[i+1][j+1] + 1
-
 dfs(i):
     if i == n: return 0
     if f[i] is cached: return f[i]
@@ -27,7 +26,6 @@ dfs(i):
             ans = max(ans, 1 + dfs(i+j))
     f[i] = ans
     return ans
-
 return dfs(0)
 ```
 

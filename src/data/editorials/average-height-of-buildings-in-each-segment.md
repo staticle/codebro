@@ -17,7 +17,6 @@ cnt = {}, d = {}
 for start, end, height in buildings:
     cnt[start] += 1;  cnt[end] -= 1
     d[start] += height;  d[end] -= height
-
 s = 0; m = 0; last = -1; ans = []
 for k in sorted(keys(d)):
     if m > 0:

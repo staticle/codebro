@@ -20,7 +20,6 @@ while l < r:
     else:
         l = mid + 1
 return l
-
 function count(s):
     total = 0
     j = 0

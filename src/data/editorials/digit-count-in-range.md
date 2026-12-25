@@ -19,7 +19,6 @@ f(n):
         a[len] = n % 10
         n //= 10
     return dfs(len, 0, true, true)
-
 dfs(pos, cnt, lead, limit):
     if pos == 0:
         return cnt
@@ -35,7 +34,6 @@ dfs(pos, cnt, lead, limit):
     if not lead and not limit:
         dp[pos][cnt] = ans
     return ans
-
 return f(high) - f(low - 1)
 ```
 

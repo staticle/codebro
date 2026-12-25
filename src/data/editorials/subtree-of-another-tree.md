@@ -20,7 +20,6 @@ same(p, q):
     return p.val == q.val
        and same(p.left, q.left)
        and same(p.right, q.right)
-
 isSubtree(root, subRoot):
     if root == null: return false
     return same(root, subRoot)

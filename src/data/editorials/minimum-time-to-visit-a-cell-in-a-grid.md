@@ -13,7 +13,6 @@ Run Dijkstra over cells keyed by time. For a neighbor reached at `nt = t + 1`, i
 ```text
 if grid[0][1] > 1 and grid[1][0] > 1:
     return -1
-
 dist[0][0] = 0
 pq.push((0, 0, 0))
 while pq not empty:

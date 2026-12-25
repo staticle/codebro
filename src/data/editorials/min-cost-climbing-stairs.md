@@ -11,13 +11,11 @@ You are given `cost`, where `cost[i]` is what it costs to leave step `i`. After 
 
 ```text
 memo = array of size n, unset
-
 dfs(i):
     if i >= n: return 0
     if memo[i] is unset:
         memo[i] = cost[i] + min(dfs(i + 1), dfs(i + 2))
     return memo[i]
-
 return min(dfs(0), dfs(1))
 ```
 

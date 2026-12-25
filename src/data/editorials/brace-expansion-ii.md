@@ -22,7 +22,6 @@ dfs(exp):
     a = exp[..i]; c = exp[j+1..]
     for b in exp[i+1..j] split by ',':
         dfs(a + b + c)
-
 words = {}
 dfs(expression)
 return sorted(words)

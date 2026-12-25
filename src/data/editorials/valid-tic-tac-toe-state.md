@@ -18,7 +18,6 @@ The `win(c)` check is a direct scan of the three rows, three columns and two dia
 
 ```text
 x = count('X'), o = count('O')
-
 if x != o and x - 1 != o: return false
 if win('X') and x - 1 != o: return false
 if win('O') and x != o: return false

@@ -15,12 +15,10 @@ XOR of all values cancels every pair, leaving `xs = a ^ b`. Since `a != b`, `xs 
 ```text
 xs = 0
 for x in nums: xs ^= x
-
 lb = xs & -xs
 a = 0
 for x in nums:
     if x & lb: a ^= x
-
 b = xs ^ a
 return [a, b]
 ```

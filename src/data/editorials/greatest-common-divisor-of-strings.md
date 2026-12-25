@@ -16,7 +16,6 @@ check(t, s):
     while len(c) < len(s):
         c += t
     return c == s
-
 for i from min(len(str1), len(str2)) down to 1:
     t = str1[0..i)
     if check(t, str1) and check(t, str2):

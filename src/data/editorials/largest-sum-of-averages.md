@@ -16,7 +16,6 @@ Because every `nums[i]` is positive, splitting a part can only increase the tota
 n = len(nums)
 s[0] = 0; s[t] = s[t-1] + nums[t-1] for t in 1 .. n
 memo = {}
-
 dfs(i, k):
     if i == n: return 0
     if k == 1: return (s[n] - s[i]) / (n - i)
@@ -26,7 +25,6 @@ dfs(i, k):
         best = max(best, (s[j] - s[i]) / (j - i) + dfs(j, k - 1))
     memo[(i, k)] = best
     return best
-
 return dfs(0, k)
 ```
 

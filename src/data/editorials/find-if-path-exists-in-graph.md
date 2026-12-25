@@ -16,7 +16,6 @@ g = [[] for each vertex]
 for (u, v) in edges:
     g[u].push(v)
     g[v].push(u)
-
 vis = [false] * n
 dfs(i):
     if i == destination: return true
@@ -24,7 +23,6 @@ dfs(i):
     for j in g[i]:
         if not vis[j] and dfs(j): return true
     return false
-
 return dfs(source)
 ```
 

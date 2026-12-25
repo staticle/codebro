@@ -17,7 +17,6 @@ check(T):
             days += 1
             s = mx = x
     return days <= m
-
 binary search the smallest T in [0, sum(time)) with check(T)
 ```
 

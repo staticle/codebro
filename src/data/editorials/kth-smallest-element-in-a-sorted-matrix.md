@@ -23,7 +23,6 @@ count(mid):
         else:
             i -= 1
     return c
-
 lo = matrix[0][0]; hi = matrix[n-1][n-1]
 while lo < hi:
     mid = (lo + hi) >> 1

@@ -18,7 +18,6 @@ for i, x in enumerate(nums):
     while stk and nums[stk[-1]] & x == x: stk.pop()
     if stk: left[i] = stk[-1]
     stk.append(i)
-
 stk = []; ans = 0
 for i from n-1 down to 0:
     x = nums[i]

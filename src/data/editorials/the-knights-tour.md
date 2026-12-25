@@ -11,7 +11,6 @@ The reference solution is depth-first search with backtracking. Fill the board `
 g = m x n grid filled with -1
 g[r][c] = 0
 ok = false
-
 dfs(i, j):
     if g[i][j] == m*n - 1:
         ok = true
@@ -23,7 +22,6 @@ dfs(i, j):
             dfs(x, y)
             if ok: return
             g[x][y] = -1
-
 dfs(r, c)
 return g
 ```

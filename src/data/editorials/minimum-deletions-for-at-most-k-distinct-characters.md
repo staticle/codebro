@@ -12,7 +12,6 @@ Count the occurrences of each of the 26 letters, sort the counts, and sum the sm
 cnt = [0, 0, ..., 0]           # 26 counters
 for c in s:
     cnt[c - 'a'] += 1
-
 sort(cnt)                     # ascending
 ans = 0
 for i in 0 .. 26-k-1:

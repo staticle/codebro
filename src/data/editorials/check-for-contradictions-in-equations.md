@@ -11,14 +11,12 @@ For an equation `a / b = v` with roots `pa = find(a)`, `pb = find(b)`:
 
 ```text
 p[x] = x, w[x] = 1.0 for every variable x
-
 find(x):
     if p[x] != x:
         root = find(p[x])
         w[x] *= w[p[x]]
         p[x] = root
     return p[x]
-
 for (a, b), v in zip(equations, values):
     pa = find(a), pb = find(b)
     if pa != pb:

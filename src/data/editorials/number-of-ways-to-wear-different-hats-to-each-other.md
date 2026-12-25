@@ -16,7 +16,6 @@ Ten people fit in a bitmask of $2^{10} = 1024$ states. Hats, on the other hand, 
 g = empty lists for hats 1..m
 for person p, for each hat h they like:
     g[h].append(p)
-
 f = table (m + 1) x (1 << n), zeroed
 f[0][0] = 1
 for i in 1..m:

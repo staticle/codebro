@@ -12,7 +12,6 @@ for h in 1..10^5:
     add int(s + reverse(s)) to ps[value & 1]
     add int(s + reverse(s[0..-2])) to ps[value & 1]
 sort ps[0], ps[1]
-
 ans = 0
 for x in nums:
     p = ps[x & 1]

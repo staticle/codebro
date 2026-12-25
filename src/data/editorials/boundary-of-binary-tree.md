@@ -16,7 +16,6 @@ dfs(leaves, root, LEAVES)
 dfs(right, root.right, RIGHT)
 ans = ans + left + leaves + reverse(right)
 return ans
-
 dfs(out, node, mode):
     if node == null: return
     if mode == LEFT:

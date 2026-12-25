@@ -19,7 +19,6 @@ dfs(i, j, k):
                   dfs(i, j-1, k+1), dfs(i, j+1, k+1)
     board[i][j] = saved
     return found
-
 return any dfs(i, j, 0) for every cell (i, j)
 ```
 

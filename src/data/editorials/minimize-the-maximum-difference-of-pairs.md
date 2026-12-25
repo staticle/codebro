@@ -12,7 +12,6 @@ Sort the array. Any pairing can be uncrossed without increasing its maximum: if 
 
 ```text
 sort(nums)
-
 check(d):
     cnt = 0
     i = 0
@@ -23,7 +22,6 @@ check(d):
         else:
             i += 1
     return cnt >= p
-
 lo, hi = 0, nums[-1] - nums[0] + 1
 while lo < hi:
     mid = (lo + hi) // 2

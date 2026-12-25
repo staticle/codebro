@@ -24,7 +24,6 @@ dfs(v):
     if x^k - v < v:
         best = min(best, k + dfs(x^k - v))
     return best
-
 return dfs(target)
 ```
 

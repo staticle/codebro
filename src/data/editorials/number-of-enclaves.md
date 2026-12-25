@@ -16,11 +16,9 @@ dfs(i, j):
     for each neighbor (x, y) of (i, j):
         if (x, y) is inside the grid and grid[x][y] == 1:
             dfs(x, y)
-
 for each boundary cell (i, j):
     if grid[i][j] == 1:
         dfs(i, j)
-
 return sum of all remaining grid cells
 ```
 

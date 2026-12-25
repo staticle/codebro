@@ -18,7 +18,6 @@ The snapshot matters. A word waiting for `c` whose next character is again `c` (
 queues = 26 empty queues
 for w in words:
     queues[w[0]].push(w)
-
 ans = 0
 for c in s:
     q = queues[c]
@@ -28,7 +27,6 @@ for c in s:
             ans += 1
         else:
             queues[w[1]].push(w[1:])
-
 return ans
 ```
 

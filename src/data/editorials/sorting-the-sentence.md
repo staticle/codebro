@@ -7,11 +7,9 @@ Split the string on spaces. Allocate an output array with one slot per word. For
 ```text
 words = split(s, " ")
 answer = new array of length words.length
-
 for w in words:
     position = integer(w[last character])
     answer[position - 1] = w without its last character
-
 return join(answer, " ")
 ```
 

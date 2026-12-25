@@ -8,7 +8,6 @@ Keep one hash set of known camps. Seed it from `expeditions[0]`, skipping empty 
 known = {}
 for camp in expeditions[0].split("->"):
     if camp != "": known.add(camp)
-
 best = -1
 bestCount = 0
 for i = 1 .. len(expeditions) - 1:

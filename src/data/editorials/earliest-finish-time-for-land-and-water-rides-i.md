@@ -16,7 +16,6 @@ calc(a1, t1, a2, t2):
     for j:
         best = min(best, max(minEnd, a2[j]) + t2[j])
     return best
-
 return min(
     calc(landStartTime, landDuration, waterStartTime, waterDuration),
     calc(waterStartTime, waterDuration, landStartTime, landDuration),

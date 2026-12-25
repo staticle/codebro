@@ -17,7 +17,6 @@ Both arrays are sorted first; the answer is `dfs(0, 0)`.
 ```text
 sort(robot)
 sort(factory by position)
-
 dfs(i, j):                       # repair robots[i..] with factories[j..]
     if i == len(robot): return 0
     if j == len(factory): return infinity
@@ -28,7 +27,6 @@ dfs(i, j):                       # repair robots[i..] with factories[j..]
         traveled += abs(robot[i + k] - factory[j].position)
         best = min(best, traveled + dfs(i + k + 1, j + 1))
     return best
-
 return dfs(0, 0)
 ```
 

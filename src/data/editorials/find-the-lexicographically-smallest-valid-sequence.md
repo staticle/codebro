@@ -14,7 +14,6 @@ j = n - 1
 for i = m-1 .. 0:
     if j >= 0 and word1[i] == word2[j]: j -= 1
     suf[i] = j + 1
-
 ans = []
 changed = false
 j = 0

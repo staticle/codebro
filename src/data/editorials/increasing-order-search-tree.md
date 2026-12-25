@@ -11,7 +11,6 @@ Given a binary search tree, rearrange it so that every node has no left child an
 ```text
 dummy = Node(0)
 prev = dummy
-
 dfs(node):
     if node is null: return
     dfs(node.left)
@@ -19,7 +18,6 @@ dfs(node):
     node.left = null
     prev = node
     dfs(node.right)
-
 dfs(root)
 return dummy.right
 ```

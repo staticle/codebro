@@ -11,7 +11,6 @@ cnt = array of 1001 zeros
 for arr in nums:
     for x in arr:
         cnt[x] += 1
-
 ans = []
 for x in 0..1000:
     if cnt[x] == len(nums):

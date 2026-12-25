@@ -28,7 +28,6 @@ dfs(u):
             else:
                 f[j][p] = nxt[j][0]
     return f
-
 return dfs(1)[budget][0]
 ```
 

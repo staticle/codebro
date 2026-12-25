@@ -15,12 +15,10 @@ insert(w, i):
     for c in reversed(w):
         node = node.child[c] (create if missing)
         update(node, len(w), i)          # keep min length, then min index
-
 update(node, length, i):
     if length < node.bestLength:
         node.bestLength = length
         node.bestIndex = i
-
 query(w):
     node = root
     for c in reversed(w):

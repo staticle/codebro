@@ -28,7 +28,6 @@ while q and not found:
             if t == endWord: found = true
 if not found: return []
 path = [endWord]; dfs(path, endWord)
-
 dfs(path, cur):
     if cur == beginWord: output reverse(path); return
     for pre in prev[cur]:

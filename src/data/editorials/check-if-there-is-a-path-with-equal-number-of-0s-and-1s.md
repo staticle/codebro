@@ -19,14 +19,12 @@ m, n = dimensions
 s = m + n - 1
 if s is odd: return false
 s = s / 2
-
 dfs(i, j, k) memoized:
     if i >= m or j >= n: return false
     k += grid[i][j]
     if k > s or i + j + 1 - k > s: return false
     if i == m - 1 and j == n - 1: return k == s
     return dfs(i + 1, j, k) or dfs(i, j + 1, k)
-
 return dfs(0, 0, 0)
 ```
 

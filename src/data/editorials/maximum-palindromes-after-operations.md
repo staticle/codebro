@@ -19,7 +19,6 @@ for w in words:
     for c in w:
         mask ^= 1 << (c - 'a')
 s -= popcount(mask)
-
 sort words by length
 ans = 0
 for w in words:

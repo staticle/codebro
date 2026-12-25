@@ -12,7 +12,6 @@ Bob's arrival times are fixed. Compute `ts[v]`, the second Bob reaches `v` on th
 
 ```text
 ts = [n] * n
-
 dfs1(v, parent, time):
     if v == 0:
         ts[0] = min(ts[0], time)
@@ -22,10 +21,8 @@ dfs1(v, parent, time):
             ts[u] = min(ts[u], time + 1)
             return true
     return false
-
 dfs1(bob, -1, 0)
 ts[bob] = 0
-
 ans = -infinity
 dfs2(v, parent, time, income):
     if time == ts[v]:
@@ -37,7 +34,6 @@ dfs2(v, parent, time, income):
         return
     for u in adj[v] where u != parent:
         dfs2(u, v, time + 1, income)
-
 dfs2(0, -1, 0, 0)
 return ans
 ```

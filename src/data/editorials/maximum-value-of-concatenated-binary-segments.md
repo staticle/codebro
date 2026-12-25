@@ -12,14 +12,11 @@ Build the pairs `(nums1[i], nums0[i])` and sort them by a key that encodes the e
 MOD = 10^9 + 7
 pairs = [(nums1[i], nums0[i]) for i in range(n)]
 b = sum(x + y for x, y in pairs)
-
 key(x, y):
     if y == 0: return (0, -x, 0)    # pure ones: most ones first
     if x > 0: return (1, -x, y)     # mixed: most ones, then fewest zeros
     return (2, y, 0)                # pure zeros last
-
 sort pairs by key ascending
-
 p[0] = 1; p[i] = p[i-1] * 2 % MOD
 ans = 0; e = b - 1
 for (c1, c0) in pairs:

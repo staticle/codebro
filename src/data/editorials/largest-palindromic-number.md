@@ -19,12 +19,10 @@ for d = 9 down to 0:
         center = str(d)
         cnt[d] -= 1
         break
-
 ans = center
 for d = 0 .. 9:
     half = str(d) * (cnt[d] // 2)
     ans = half + ans + half
-
 return strip zeros from ans, or "0" if empty
 ```
 

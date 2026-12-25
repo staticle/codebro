@@ -16,7 +16,6 @@ check(k):
         if prev >= nums[i]: return false
         prev = nums[i]
     return true
-
 i = 0
 while i + 1 < n and nums[i] < nums[i+1]:
     i += 1

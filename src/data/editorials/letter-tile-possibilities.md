@@ -17,7 +17,6 @@ dfs(cnt):
         ans += dfs(cnt)
         cnt[letter] += 1
     return ans
-
 return dfs(counts of tiles)
 ```
 

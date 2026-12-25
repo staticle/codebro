@@ -27,7 +27,6 @@ f(cond):
             indeg[w] -= 1
             if indeg[w] == 0: q.push(w)
     return order if len(order) == k else failure
-
 row = f(rowConditions)
 col = f(colConditions)
 if row or col failed: return []

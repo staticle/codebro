@@ -19,7 +19,6 @@ answer(window i..j):
         if nums[q] > mi: l = q
         else: mi = nums[q]
     return 0 if r == -1 else r - l + 1
-
 return [answer(i, i+k-1) for i in 0 .. n-k]
 ```
 

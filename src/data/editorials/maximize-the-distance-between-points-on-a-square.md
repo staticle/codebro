@@ -14,7 +14,6 @@ Unwrap the square's boundary into a line of length $4 \cdot side$: from `(0,0)` 
 ```text
 coords = sorted perimeter coordinates of points
 total = 4 * side
-
 check(d):
     for start in coords:
         end = start + total - d
@@ -26,7 +25,6 @@ check(d):
             cur = coords[idx]
         return true
     return false
-
 lo, hi = 1, side
 while lo < hi:
     mid = (lo + hi + 1) / 2

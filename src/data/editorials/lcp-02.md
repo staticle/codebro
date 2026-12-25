@@ -19,7 +19,6 @@ fraction(i):
     n, m = cont[i] * p + q, p
     g = gcd(n, m)
     return [n // g, m // g]
-
 return fraction(0)
 ```
 

@@ -13,13 +13,11 @@ build g from flowFrom -> flowTo
 vis = [0] * n
 q = all crystals; vis[c] = 1 for each
 bfs(q)                          # magic already flowing
-
 seq = []
 for v in 0..n-1:
     if vis[v] == 0:
         dfs(v)                  # sets vis = 2, appends postorder
 seq.reverse()
-
 ans = 0
 for v in seq:
     if vis[v] == 2:

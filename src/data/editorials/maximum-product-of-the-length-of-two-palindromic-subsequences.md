@@ -19,7 +19,6 @@ for mask in 1 .. 2^n - 1:
             pal[mask] = false
             break
         i += 1; j -= 1
-
 ans = 0
 for mask in 1 .. 2^n - 1:
     if not pal[mask]:

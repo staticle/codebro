@@ -8,7 +8,6 @@ DFS from 0 carrying `(u, cost, value)`. `vis` marks the nodes on the current wal
 g = adjacency lists of (v, time)
 vis = [false] * n; vis[0] = true
 ans = 0
-
 dfs(u, cost, value):
     if u == 0: ans = max(ans, value)
     for (v, t) in g[u]:
@@ -19,7 +18,6 @@ dfs(u, cost, value):
                 vis[v] = true
                 dfs(v, cost + t, value + values[v])
                 vis[v] = false
-
 dfs(0, 0, values[0])
 return ans
 ```

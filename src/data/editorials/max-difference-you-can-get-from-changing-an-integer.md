@@ -18,7 +18,6 @@ for c in a from left to right:
     if c != '9':
         a = replace every c in a with '9'
         break
-
 b = digits(num)
 if b[0] != '1':
     b = replace every b[0] with '1'
@@ -27,7 +26,6 @@ else:
         if c not in {'0', '1'}:
             b = replace every c with '0'
             break
-
 return to_int(a) - to_int(b)
 ```
 

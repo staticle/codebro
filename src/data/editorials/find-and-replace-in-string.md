@@ -17,7 +17,6 @@ for k in range(len(indices)):
     i = indices[k]
     if s starts with sources[k] at i:
         d[i] = k
-
 ans = []
 i = 0
 while i < len(s):

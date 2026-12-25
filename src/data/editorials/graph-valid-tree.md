@@ -10,18 +10,15 @@ Decide whether `n` nodes and the given undirected edges form a tree. A tree is c
 
 ```text
 p = [0 .. n-1]
-
 find(x):
     if p[x] != x: p[x] = find(p[x])
     return p[x]
-
 for (a, b) in edges:
     ra = find(a)
     rb = find(b)
     if ra == rb: return false
     p[ra] = rb
     n -= 1
-
 return n == 1
 ```
 

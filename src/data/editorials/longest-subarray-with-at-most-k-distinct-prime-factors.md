@@ -13,7 +13,6 @@ The property "at most `k` distinct primes" is monotone under shrinking: if a win
 
 ```text
 factors[x] = distinct prime factors of x, for every x   # sieve
-
 cnt = {}
 ans = 0
 l = 0

@@ -6,13 +6,11 @@ The first DFS accumulates `level[d]`, the sum of the original values at depth `d
 
 ```text
 level = dynamic array
-
 dfs_sum(node, d):
     if node is null: return
     level[d] += node.val
     dfs_sum(node.left, d + 1)
     dfs_sum(node.right, d + 1)
-
 dfs_rewrite(node, d):
     siblingSum = value(node.left) + value(node.right)   # 0 for a missing child
     if node.left:
@@ -21,7 +19,6 @@ dfs_rewrite(node, d):
     if node.right:
         node.right.val = level[d + 1] - siblingSum
         dfs_rewrite(node.right, d + 1)
-
 dfs_sum(root, 0)
 root.val = 0
 dfs_rewrite(root, 0)

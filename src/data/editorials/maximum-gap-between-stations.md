@@ -17,7 +17,6 @@ for i = n - 1 down to 1:
     while station[j] != skill[i]: j -= 1
     suf[i] = j
     j -= 1
-
 ans = 0
 pre = 0
 for i = 0 to n - 2:

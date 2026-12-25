@@ -23,7 +23,6 @@ dfs(x):
     ans = min(ans, 11 - x % 11 + 1 + dfs(x // 11 + 1))
     memo[x] = ans
     return ans
-
 return dfs(x)
 ```
 

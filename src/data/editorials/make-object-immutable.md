@@ -9,11 +9,9 @@
 
 ```text
 fn = ['pop', 'push', 'shift', 'unshift', 'splice', 'sort', 'reverse']
-
 arrayHandler.set(_, prop):  throw `Error Modifying Index: ${prop}`
 objectHandler.set(_, prop): throw `Error Modifying: ${prop}`
 fnHandler.apply(target):    throw `Error Calling Method: ${target.name}`
-
 dfs(obj):
     for key in obj:
         if typeof obj[key] == 'object' and obj[key] != null:
@@ -23,7 +21,6 @@ dfs(obj):
             obj[f] = new Proxy(obj[f], fnHandler)
         return new Proxy(obj, arrayHandler)
     return new Proxy(obj, objectHandler)
-
 return dfs(obj)
 ```
 

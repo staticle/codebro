@@ -8,14 +8,12 @@ Then, for each possible first bomb, run a BFS or DFS over the directed graph, ma
 
 ```text
 g = [empty list for each bomb]
-
 for i from 0 to n-2:
     for j from i+1 to n-1:
         dist = hypot(bombs[i].x - bombs[j].x,
                      bombs[i].y - bombs[j].y)
         if dist <= bombs[i].radius: g[i].append(j)
         if dist <= bombs[j].radius: g[j].append(i)
-
 ans = 0
 for start in 0 .. n-1:
     visited = {start}
@@ -28,7 +26,6 @@ for start in 0 .. n-1:
                 queue.push(v)
     if size(visited) == n: return n
     ans = max(ans, size(visited))
-
 return ans
 ```
 

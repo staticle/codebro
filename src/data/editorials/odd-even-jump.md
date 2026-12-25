@@ -18,7 +18,6 @@ for i from n-1 down to 0:
     hi = map.ceiling(arr[i]); next[i][1] = hi ? hi.index : -1
     lo = map.floor(arr[i]);   next[i][0] = lo ? lo.index : -1
     map[arr[i]] = i
-
 memo = {}
 dfs(i, p):
     if i == n-1: return 1
@@ -26,7 +25,6 @@ dfs(i, p):
     if (i, p) in memo: return memo[(i, p)]
     memo[(i, p)] = dfs(next[i][p], p xor 1)
     return memo[(i, p)]
-
 return sum(dfs(i, 1) for i in 0 .. n-1)
 ```
 

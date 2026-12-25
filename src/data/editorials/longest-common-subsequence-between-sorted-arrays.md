@@ -13,7 +13,6 @@ cnt[1..100] = 0
 for each row in arrays:
     for each x in row:
         cnt[x] += 1
-
 ans = []
 for x from 1 to 100:
     if cnt[x] == arrays.length:

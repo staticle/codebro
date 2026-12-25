@@ -17,7 +17,6 @@ for i from n-1 down to 0:
     for j from n-1 down to i+1:
         if nums[i] == nums[j]:
             lcp[i][j] = lcp[i + 1][j + 1] + 1
-
 ans = 0
 for i in 1..n-2:
     for j in i+1..n-1:

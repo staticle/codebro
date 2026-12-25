@@ -13,7 +13,6 @@ Group scores by ID, keep only the five largest per group, and average:
 scores = map from ID to list
 for [id, score] in items:
     scores[id].append(score)
-
 ans = []
 for id in sorted keys of scores:
     top5 = five largest values of scores[id]

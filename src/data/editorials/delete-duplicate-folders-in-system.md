@@ -18,7 +18,6 @@ dfs(node):
     if s in seen: node.deleted = seen[s].deleted = true
     else: seen[s] = node
     return s
-
 dfs2(node):
     if node.deleted: return
     if path not empty: ans.append(path)

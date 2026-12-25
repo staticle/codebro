@@ -16,7 +16,6 @@ dfs(node):
     dfs(node.right)
 dfs(root)
 return ans
-
 # iterative equivalent
 ans = []; stack = []; node = root
 while node != null or stack not empty:

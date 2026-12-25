@@ -9,7 +9,6 @@ match(a, b):
     if b == null: return true          # pattern exhausted
     if a == null or a.val != b.val: return false
     return match(a.left, b.left) and match(a.right, b.right)
-
 isSubStructure(A, B):
     if A == null or B == null: return false
     if match(A, B): return true

@@ -18,7 +18,6 @@ while lo < hi:
     else:
         lo = mid + 1
 return lo
-
 exists_unique(L):
     h = polynomial hash of nums[0..L-1]     # base 19, mod 1e9+7
     counts[h] = 1

@@ -16,7 +16,6 @@ for each cell (i, j) that is land:
     path = []
     dfs(i, j, 0)
     shapes.add(join(path))
-
 dfs(i, j, k):
     grid[i][j] = 0
     path.append(k)

@@ -23,7 +23,6 @@ dfs(i, fa):
     if score > mx: mx = score, ans = 1
     else if score == mx: ans += 1
     return cnt
-
 g = adjacency built from parents
 mx = ans = 0
 dfs(0, -1)

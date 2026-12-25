@@ -19,7 +19,6 @@ force = [ [] for each index ]
 for i, f in dominoes:
     if f != '.':
         q.push(i); time[i] = 0; force[i].append(f)
-
 ans = ['.'] * n
 while q not empty:
     i = q.popleft()

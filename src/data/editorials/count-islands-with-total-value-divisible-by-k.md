@@ -12,7 +12,6 @@ dfs(i, j):
         if in bounds and grid[x][y] > 0:
             s += dfs(x, y)
     return s
-
 ans = 0
 for i, j:
     if grid[i][j] > 0 and dfs(i, j) % k == 0:

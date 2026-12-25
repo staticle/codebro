@@ -14,7 +14,6 @@ s[0] = 0
 for i in 0..m-1:
     s[i + 1] = s[i] + coins[idx[i]]
 powers = [monsters[j] for j in idx]
-
 ans = []
 for h in heroes:
     i = bisect_right(powers, h)

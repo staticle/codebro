@@ -22,7 +22,6 @@ dfs(i, j, k):
         ans += dfs(i + 1, j + group[i], min(k + profit[i], minProfit))
     f[i][j][k] = ans % 1000000007
     return f[i][j][k]
-
 return dfs(0, 0, 0)
 ```
 

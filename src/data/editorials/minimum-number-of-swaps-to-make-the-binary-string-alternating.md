@@ -16,13 +16,10 @@ calc(c):
         if integer(ch) != expected:
             mismatches += 1
     return mismatches / 2
-
 n0 = count of '0' in s
 n1 = length(s) - n0
-
 if absolute_value(n0 - n1) > 1:
     return -1
-
 if n0 == n1:
     return min(calc(0), calc(1))
 return calc(0 if n0 > n1 else 1)

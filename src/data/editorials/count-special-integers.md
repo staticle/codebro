@@ -15,7 +15,6 @@ Only the digits of `n` matter, and there are at most ten of them. A digit DP ove
 
 ```text
 memo = {}
-
 dfs(i, mask, lead, limit):
     if i == len(s):
         return lead ? 0 : 1
@@ -30,7 +29,6 @@ dfs(i, mask, lead, limit):
             total += dfs(i + 1, mask | (1 << j), false, limit and j == up)
     memo[(i, mask, lead, limit)] = total
     return total
-
 return dfs(0, 0, true, true)
 ```
 

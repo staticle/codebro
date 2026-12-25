@@ -13,7 +13,6 @@ check(mx):
     for i = n - 1 down to 1:
         d = max(0, d + nums[i] - mx)
     return nums[0] + d <= mx
-
 lo, hi = 0, max(nums)
 while lo < hi:
     mid = (lo + hi) // 2

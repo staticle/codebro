@@ -21,7 +21,6 @@ f(x):
     y = q / 17
     if q % 17 > 8: y += 1
     return hex2(17 * y)
-
 return "#" + f(color[1:3]) + f(color[3:5]) + f(color[5:7])
 ```
 

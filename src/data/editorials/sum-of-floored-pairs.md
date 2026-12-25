@@ -9,11 +9,9 @@ For a fixed denominator value `y` with `cnt[y]` occurrences, every numerator `x`
 ```text
 cnt = frequency table of nums
 mx = max(nums)
-
 prefix[0] = 0
 for v in 1 .. mx:
     prefix[v] = prefix[v-1] + cnt[v]
-
 answer = 0
 for y in 1 .. mx:
     if cnt[y] == 0:
@@ -24,7 +22,6 @@ for y in 1 .. mx:
         count = prefix[hi] - prefix[lo - 1]
         answer += cnt[y] * d * count
         answer %= MOD
-
 return answer
 ```
 

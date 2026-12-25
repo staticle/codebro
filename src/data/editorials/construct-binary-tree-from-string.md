@@ -15,7 +15,6 @@ dfs(s):
     if s is empty: return null
     p = index of '(' in s
     if p == -1: return node(int(s))
-
     root = node(int(s[0:p]))
     start = p
     cnt = 0

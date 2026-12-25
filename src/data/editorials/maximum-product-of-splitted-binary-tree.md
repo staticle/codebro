@@ -8,17 +8,14 @@ Every edge is identified by the child node below it, so it is enough to know eac
 sum(node):
     if node is null: return 0
     return node.val + sum(node.left) + sum(node.right)
-
 s = sum(root)
 best = 0
-
 explore(node):
     if node is null: return 0
     t = node.val + explore(node.left) + explore(node.right)
     if t < s:                      # node is not the root: the edge above it exists
         best = max(best, t * (s - t))
     return t
-
 explore(root)
 return best % (10^9 + 7)
 ```

@@ -11,7 +11,6 @@ There are `n` people with unique IDs `0..n-1`, and `groupSizes[i]` says how larg
 buckets = empty map
 for i, size in enumerate(groupSizes):
     buckets[size].append(i)
-
 result = []
 for size, ids in buckets:
     for start in range(0, len(ids), size):

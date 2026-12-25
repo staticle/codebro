@@ -18,7 +18,6 @@ get_length(m):
     if m < 10: return 2
     if m < 100: return 3
     return 4
-
 solve(i, remain):
     if remain < 0: return INF
     if i == n or n - i <= remain: return 0
@@ -33,7 +32,6 @@ solve(i, remain):
         best = min(best, cost)
     memo[i][remain] = best
     return best
-
 return solve(0, k)
 ```
 

@@ -17,7 +17,6 @@ lca(node, p, q):
     right = lca(node.right, p, q)
     if left is not null and right is not null: return node
     return left if left is not null else right
-
 findPath(node, target, path):
     if node is null: return false
     if node.val == target: return true
@@ -27,7 +26,6 @@ findPath(node, target, path):
     if findPath(node.right, target, path): return true
     path.pop()
     return false
-
 joint = lca(root, startValue, destValue)
 pathToStart = ""
 pathToDest = ""

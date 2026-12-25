@@ -16,7 +16,6 @@ for c in s:
     if c == "(": balance += 1
     if c == ")": balance -= 1
     kept.append(c)
-
 balance = 0
 out = []
 for c in reverse(kept):

@@ -24,7 +24,6 @@ dfs(i, parent):
     if is_leaf:
         return (values[i], 0)
     return (values[i] + sum_all, max(values[i] + sum_safe, sum_all))
-
 answer = dfs(0, -1).safe
 ```
 

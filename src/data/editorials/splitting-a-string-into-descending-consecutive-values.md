@@ -23,7 +23,6 @@ dfs(i, x):
         if (x < 0 or x - y == 1) and dfs(j + 1, y):
             return true
     return false
-
 return dfs(0, -1)
 ```
 

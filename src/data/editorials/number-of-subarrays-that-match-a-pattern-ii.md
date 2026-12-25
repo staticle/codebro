@@ -9,7 +9,6 @@ This is the same counting problem as its easy version, but `n` can be `10^6`, so
 
 ```text
 signs = length n - 1 array of compare(nums[i], nums[i + 1])
-
 pi = [0] * m
 g = 0
 for i in 1 .. m - 1:
@@ -18,7 +17,6 @@ for i in 1 .. m - 1:
     if pattern[g] == pattern[i]:
         g += 1
     pi[i] = g
-
 ans = 0
 g = 0
 for i in 0 .. n - 2:

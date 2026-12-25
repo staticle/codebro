@@ -14,7 +14,6 @@ a, b = 0, 1
 while b < 10^9 + 1:
     a, b = b, a + b
     f.add(b)
-
 threeFibonacciSum(n):
     return n % 2 == 0 and n // 2 in f
 ```

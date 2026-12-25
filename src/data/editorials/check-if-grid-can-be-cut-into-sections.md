@@ -18,7 +18,6 @@ count_blocks(events):
         else:             overlap += 1
         if overlap == 0:  lines += 1
     return lines
-
 checkValidCuts(n, rectangles):
     y_events = [(y1, start), (y2, end) for each rect]
     x_events = [(x1, start), (x2, end) for each rect]

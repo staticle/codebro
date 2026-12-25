@@ -17,7 +17,6 @@ The reference's rolling version is the same recurrence in two variables: `cur = 
 M = max(nums)
 total = [0] * (M + 1)
 for x in nums: total[x] += x
-
 take = 0
 skip = 0
 for v in 1 .. M:

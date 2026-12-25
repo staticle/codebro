@@ -9,7 +9,6 @@ For a fixed target `x`, the cost is $f(x) = \sum |nums[i] - x|$, minimized at an
 ```text
 ps = sorted list of palindromes covering [1, 10^10]
 f(x) = sum(abs(v - x) for v in nums)
-
 sort nums
 i = lower_bound(ps, nums[n // 2])
 ans = infinity

@@ -24,7 +24,6 @@ dfs(u, last, path):
         path.pop()
     if nums[u] != last:
         dfs(u+1, last, path)
-
 dfs(0, -1000, [])
 return ans
 ```

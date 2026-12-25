@@ -18,11 +18,9 @@ The first term is the shortest stick at the front; the second is one of the `i-1
 ```text
 dp = (n + 1) x (k + 1) zeros
 dp[0][0] = 1
-
 for i in 1 .. n:
     for j in 1 .. k:
         dp[i][j] = (dp[i-1][j-1] + (i-1) * dp[i-1][j]) mod MOD
-
 return dp[n][k]
 ```
 

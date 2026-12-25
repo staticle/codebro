@@ -22,7 +22,6 @@ f(k):
             j += 1
         pos[i] = j
     return pos
-
 return sum(f(k - 1)[i] - f(k)[i] for i in 0..n-1)
 ```
 

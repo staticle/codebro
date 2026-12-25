@@ -23,7 +23,6 @@ check(m):
                 cnt += run // (m + 1)
                 run = 0
     return cnt <= numOps
-
 l, r = 1, n
 while l < r:
     mid = (l + r) // 2

@@ -14,7 +14,6 @@ cost(l, r, rev):
             if pending[b, a] > 0: pending[b, a] -= 1   // one swap fixes both
             else: pending[a, b] += 1; ops += 1          // needs a replace
     return ops
-
 f[0] = 0
 for i = 1 .. n:
     f[i] = min over j = 0 .. i-1 of f[j] + min(cost(j, i-1, false), 1 + cost(j, i-1, true))

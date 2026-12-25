@@ -21,7 +21,6 @@ dfs(i, a, b):
     append  = dfs(i + 1, a, s[last]) - (s[0] == b ? 1 : 0)
     prepend = dfs(i + 1, s[0], b) - (s[last] == a ? 1 : 0)
     return len(s) + min(append, prepend)
-
 return len(words[0]) + dfs(1, words[0][0], words[0][last])
 ```
 

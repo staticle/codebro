@@ -15,13 +15,11 @@ Workers of one skill compete only for tasks with that same skill, so within a sk
 heaps = map from skill to max-heap of profits
 for (skill, profit) in tasks:
     heaps[skill].push(profit)
-
 total = 0
 for skill in workers:
     if skill in heaps:
         total += heaps[skill].pop()
         if heaps[skill] is empty: erase skill
-
 best = 0
 for heap in heaps.values():
     best = max(best, heap.top())

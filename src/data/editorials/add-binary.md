@@ -15,7 +15,6 @@ ans = []
 i = len(a) - 1
 j = len(b) - 1
 carry = 0
-
 while i >= 0 or j >= 0 or carry != 0:
     total = carry
     if i >= 0: total += int(a[i])
@@ -24,7 +23,6 @@ while i >= 0 or j >= 0 or carry != 0:
     ans.append(total % 2)
     i -= 1
     j -= 1
-
 return reverse(ans) joined into a string
 ```
 

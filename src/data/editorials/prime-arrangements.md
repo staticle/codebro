@@ -14,13 +14,11 @@ The reference solution (Java) does three small steps:
 
 ```text
 cnt = sieve_count(n)
-
 factorial(k):
     ans = 1
     for i in 2..k:
         ans = ans * i mod MOD
     return ans
-
 return factorial(cnt) * factorial(n - cnt) mod MOD
 ```
 

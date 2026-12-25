@@ -17,7 +17,6 @@ generate(n):
                 ans.append("0" + v + "0")
         return ans
     return dfs(n)
-
 lo = int(low)
 hi = int(high)
 count = 0

@@ -28,7 +28,6 @@ while q is not empty:
                 next.append(y)
     q = next
     layer += 1
-
 mask = (1 << m) - 1
 return [m - dist[x XOR mask] for x in nums]
 ```

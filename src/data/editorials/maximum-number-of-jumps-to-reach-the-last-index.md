@@ -21,7 +21,6 @@ dfs(i):
             best = max(best, 1 + dfs(j))
     f[i] = best
     return best
-
 ans = dfs(0)
 return ans < 0 ? -1 : ans
 ```

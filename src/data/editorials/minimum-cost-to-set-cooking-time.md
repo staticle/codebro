@@ -22,7 +22,6 @@ f(m, s):
         cost += pushCost
         finger = d
     return cost
-
 m, s = targetSeconds // 60, targetSeconds % 60
 return min(f(m, s), f(m - 1, s + 60))
 ```

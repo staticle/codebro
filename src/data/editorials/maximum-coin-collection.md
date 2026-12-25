@@ -21,7 +21,6 @@ dfs(i, lane, left):
         best = max(best, x + dfs(i + 1, lane ^ 1, left - 1))
         best = max(best, dfs(i, lane ^ 1, left - 1))
     return best
-
 answer = -infinity
 for i in 0 .. n - 1:
     answer = max(answer, dfs(i, 0, 2))

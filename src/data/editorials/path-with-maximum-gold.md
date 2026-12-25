@@ -14,7 +14,6 @@ dfs(i, j):
         best = max(best, dfs(ni, nj))
     grid[i][j] = v
     return v + best
-
 ans = 0
 for every cell (i, j):
     ans = max(ans, dfs(i, j))

@@ -15,7 +15,6 @@ Tracing `n = 3`: `k = 1`, odd, emit `1`, `n = 2`; divide to `1`, `k = -1`; odd, 
 ```text
 k = 1
 digits = []
-
 while n != 0:
     if n is odd:
         digits.append(1)
@@ -24,7 +23,6 @@ while n != 0:
         digits.append(0)
     n = n // 2
     k = -k
-
 return reverse(digits) joined, or "0" if empty
 ```
 

@@ -18,7 +18,6 @@ dfs(node, d):
         dfs(node.left, d + 1)
     if node.right != null and node.right.left != node:
         dfs(node.right, d + 1)
-
 ans = 0
 dfs(root, 0)
 return ans

@@ -17,7 +17,6 @@ find(x):
     if p[x] != x:
         p[x] = find(p[x])
     return p[x]
-
 for (a, b) in zip(s1, s2):
     x = a - 'a', y = b - 'a'
     px = find(x), py = find(y)
@@ -25,7 +24,6 @@ for (a, b) in zip(s1, s2):
         p[py] = px
     else:
         p[px] = py
-
 return join('a' + find(c - 'a') for c in baseStr)
 ```
 

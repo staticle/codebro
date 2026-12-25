@@ -15,7 +15,6 @@ During a DFS the current path is exactly the ancestor set. Keep 50 stacks, one p
 ```text
 f[v] = [u in 1..50 if gcd(v, u) == 1]
 stacks[v] = empty stack of (node, depth)
-
 dfs(i, parent, depth):
     best = -1, bestDepth = -1
     for v in f[nums[i]]:
@@ -26,7 +25,6 @@ dfs(i, parent, depth):
         stacks[nums[i]].push((i, depth))
         dfs(j, i, depth + 1)
         stacks[nums[i]].pop()
-
 ans = [-1] * n
 dfs(0, -1, 0)
 ```

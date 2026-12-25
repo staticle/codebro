@@ -10,11 +10,9 @@ Decide whether some permutation of `s` is a palindrome. Length is up to 5000. Ge
 cnt[26] = 0
 for c in s:
     cnt[c] += 1
-
 odd = 0
 for x in cnt:
     odd += x % 2
-
 return odd < 2
 ```
 

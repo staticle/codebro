@@ -17,7 +17,6 @@ check(l, r):
     for i in 0 .. len-1:
         if lo + i*d not in s: return false
     return true
-
 return [check(l[i], r[i]) for i in 0 .. m-1]
 ```
 

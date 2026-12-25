@@ -18,9 +18,7 @@ for i = 1 .. 9:
             f[i][j] = f[i-1][j]; g[i][j] = j
         else:
             f[i][j] = f[i][j-c] + 1; g[i][j] = j - c
-
 if f[9][target] < 0: return "0"
-
 ans = ""
 i = 9; j = target
 while i > 0:

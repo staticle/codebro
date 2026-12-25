@@ -19,7 +19,6 @@ dist = [-1] * (m, n)
 dist[0][0] = 1
 row = [min-heap] * m
 col = [min-heap] * n
-
 for i in 0..m-1:
     for j in 0..n-1:
         while row[i] and row[i].top.index + grid[i][row[i].top.index] < j:
@@ -28,14 +27,12 @@ for i in 0..m-1:
             d = row[i].top.dist + 1
             if dist[i][j] == -1 or d < dist[i][j]:
                 dist[i][j] = d
-
         while col[j] and col[j].top.index + grid[col[j].top.index][j] < i:
             col[j].pop()
         if col[j]:
             d = col[j].top.dist + 1
             if dist[i][j] == -1 or d < dist[i][j]:
                 dist[i][j] = d
-
         if dist[i][j] != -1:
             row[i].push((dist[i][j], j))
             col[j].push((dist[i][j], i))

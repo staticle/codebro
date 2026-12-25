@@ -15,7 +15,6 @@ A walk is fully described by a small state: the current cell, the current direct
 
 ```text
 dirs = [(1, 1), (1, -1), (-1, -1), (-1, 1)]
-
 dfs(i, j, k, canTurn):
     if memo has (i, j, k, canTurn): return it
     (x, y) = (i + dirs[k].row, j + dirs[k].col)
@@ -27,7 +26,6 @@ dfs(i, j, k, canTurn):
         best = max(best, dfs(x, y, (k + 1) % 4, 0))
     memo[i][j][k][canTurn] = 1 + best
     return 1 + best
-
 ans = 0
 for each (i, j) with grid[i][j] == 1:
     for k in 0..3:

@@ -18,7 +18,6 @@ dfs(i):                       # fruits i..n still to acquire
         best = min(best, dfs(j))
     memo[i] = prices[i - 1] + best
     return memo[i]
-
 return dfs(1)
 ```
 

@@ -12,7 +12,6 @@ encode(strs):
     for s in strs:
         out += pad_left(decimal(len(s)), 4, " ") + s
     return out
-
 decode(data):
     out = []
     i = 0

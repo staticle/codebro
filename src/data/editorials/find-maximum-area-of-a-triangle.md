@@ -21,7 +21,6 @@ calc(points):
     for x in colMin:
         best = max(best, (colMax[x] - colMin[x]) * max(mx - x, x - mn))
     return best
-
 ans = max(calc(coords), calc(points with x and y swapped))
 return ans if ans > 0 else -1
 ```

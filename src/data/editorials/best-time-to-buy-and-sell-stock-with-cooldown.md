@@ -19,7 +19,6 @@ dfs(i, holding):
     else:
         best = max(best, -prices[i] + dfs(i + 1, 1))  # buy
     return best
-
 return dfs(0, 0)
 ```
 

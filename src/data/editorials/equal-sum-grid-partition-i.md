@@ -12,19 +12,16 @@ Sum the rows into `pre`. After adding row `i`, `pre` is the top part of the cut 
 S = sum of all cells
 if S is odd:
     return false
-
 pre = 0
 for i in 0 .. m-1:
     pre += sum(grid[i])
     if i < m-1 and 2*pre == S:
         return true
-
 pre = 0
 for j in 0 .. n-1:
     pre += sum(grid[r][j] for r in 0 .. m-1)
     if j < n-1 and 2*pre == S:
         return true
-
 return false
 ```
 

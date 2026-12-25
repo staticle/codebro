@@ -18,10 +18,8 @@ The problem therefore reduces to computing d for each query, which is the classi
 build g from edges
 BFS from 1: p[child] = node, depth[child] = depth[node] + 1
 f[i][0] = p[i]; f[i][j] = f[ f[i][j-1] ][j-1]
-
 pow2[0] = 1
 for i in 1..n-1: pow2[i] = pow2[i-1] * 2 mod 1e9+7
-
 for (u, v) in queries:
     x, y = u, v
     if depth[x] < depth[y]: swap x, y

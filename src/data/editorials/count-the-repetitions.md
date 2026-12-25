@@ -22,7 +22,6 @@ for j0 in 0..n-1:
         if ch == s2[j]: j += 1
         if j == n: cnt += 1, j = 0
     table[j0] = (cnt, j)
-
 total = 0, j = 0
 repeat n1 times:
     (cnt, j) = table[j]

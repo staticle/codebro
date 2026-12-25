@@ -11,7 +11,6 @@ for (word, cost) in zip(words, costs):
     for c in word:
         node = node.child(c) or new node
     node.cost = min(node.cost, cost)
-
 memo = {}
 dfs(i):
     if i >= len(target): return 0
@@ -24,7 +23,6 @@ dfs(i):
         ans = min(ans, node.cost + dfs(j + 1))
     memo[i] = ans
     return ans
-
 ans = dfs(0)
 return ans if ans < infinity else -1
 ```

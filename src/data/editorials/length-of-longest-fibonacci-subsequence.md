@@ -17,7 +17,6 @@ f = n x n table of zeros
 for i in 0..n-1:
     for j in 0..i-1:
         f[i][j] = 2
-
 ans = 0
 for i in 2..n-1:
     for j in 1..i-1:

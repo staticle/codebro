@@ -6,7 +6,6 @@ Every segment of length at least 5 should be split further: for `x >= 5`, `3 * (
 
 ```text
 MOD = 1_000_000_007
-
 powmod(a, e):
     r = 1
     while e > 0:
@@ -14,7 +13,6 @@ powmod(a, e):
         a = a * a % MOD
         e = e // 2
     return r
-
 cuttingRope(n):
     if n < 4: return n - 1            # n = 2 -> 1, n = 3 -> 2
     if n % 3 == 0: return powmod(3, n / 3)

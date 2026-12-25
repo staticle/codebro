@@ -19,7 +19,6 @@ cal(s):
         if s[i] == '*': pre *= cur
         else: res += pre; pre = cur
     return res + pre
-
 x = cal(s)
 m = (len(s) + 1) / 2
 f[i][i] = { int(s[2*i]) }
@@ -30,7 +29,6 @@ for i = m-1 down to 0:
                 for r in f[k+1][j]:
                     v = l + r if s[2*k+1] == '+' else l * r
                     if v <= 1000: f[i][j].add(v)
-
 count = frequency of each value in answers
 ans = 5 * count[x]
 for v in f[0][m-1] where v != x:

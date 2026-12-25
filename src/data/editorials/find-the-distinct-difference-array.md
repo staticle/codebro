@@ -14,7 +14,6 @@ s = empty set
 for i from n - 1 down to 0:
     s.add(nums[i])
     suf[i] = size(s)
-
 s.clear()
 ans = array of n zeros
 for i from 0 to n - 1:

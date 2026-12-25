@@ -17,7 +17,6 @@ dfs(node, parent):
     if node:
         graph[node].add(parent); graph[parent].add(node)
         dfs(node.left, node); dfs(node.right, node)
-
 dfs(root, null)
 q = [node with value k]; visited = {that node}
 while q:

@@ -17,12 +17,10 @@ left[0] = 0
 for i in 0..n-1:
     p = lower_bound(positions, positions[i] - gap + 1)
     left[i+1] = max(left[i], left[p] + revenue[i])
-
 right[n] = 0
 for i in n-1..0:
     q = lower_bound(positions, positions[i] + gap)
     right[i] = max(right[i+1], revenue[i] + right[q])
-
 ans = left[n]
 for i in 0..n-1:
     p = lower_bound(positions, positions[i] - 2*gap + 1)

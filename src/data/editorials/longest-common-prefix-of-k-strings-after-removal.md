@@ -16,12 +16,10 @@ A common prefix of `k` words is exactly a trie node at depth `d` whose subtree c
 
 ```text
 if n - 1 < k: return [0] * n
-
 build trie; for each word, increment count on every node of its path
 maxDepth = max depth of a node with count >= k
 global[d] = number of nodes at depth d with count >= k, for d <= maxDepth
 fragile[i] = depths of nodes on word i's path with count == k
-
 tree = segment tree over 1..maxDepth storing max depth with global[d] > 0
 for i in 0..n-1:
     for d in fragile[i]: update(d, global[d] - 1)

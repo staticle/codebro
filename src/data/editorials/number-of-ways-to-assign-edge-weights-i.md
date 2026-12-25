@@ -16,10 +16,8 @@ dfs(i, parent):
         if j != parent:
             best = max(best, dfs(j, i) + 1)
     return best
-
 d = dfs(1, 0)
 return pow_mod(2, d - 1, 1_000_000_007)
-
 pow_mod(a, e, mod):
     res = 1
     while e > 0:

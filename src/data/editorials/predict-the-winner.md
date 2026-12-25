@@ -20,7 +20,6 @@ dfs(i, j):
     right = nums[j] - dfs(i, j-1)
     memo[(i, j)] = max(left, right)
     return memo[(i, j)]
-
 return dfs(0, len(nums)-1) >= 0
 ```
 

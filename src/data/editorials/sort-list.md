@@ -13,18 +13,14 @@ Top-down merge sort on the list:
 ```text
 sort(head):
     if head is null or head.next is null: return head
-
     slow = head, fast = head.next
     while fast is not null and fast.next is not null:
         slow = slow.next
         fast = fast.next.next
-
     l2 = slow.next
     slow.next = null
-
     l1 = sort(head)
     l2 = sort(l2)
-
     dummy = node()
     tail = dummy
     while l1 is not null and l2 is not null:

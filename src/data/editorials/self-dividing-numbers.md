@@ -18,7 +18,6 @@ check(x):
             return false
         y = y // 10
     return true
-
 ans = []
 for x in left..right:
     if check(x):

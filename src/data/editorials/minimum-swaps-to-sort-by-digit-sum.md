@@ -12,7 +12,6 @@ Compute each element's key `(digit sum, value)`, sort pairs to get the target or
 key(x) = (digit_sum(x), x)
 target = sort(nums by key)
 pos = { value: index in target }        # values are distinct
-
 vis = [false] * n
 ans = n
 for i in 0 .. n-1:

@@ -12,7 +12,6 @@ Precompute a sieve of Eratosthenes and the sorted list of primes up to `200000` 
 # precompute once
 is_prime = sieve up to 200000
 primes = sorted list of primes in [2, 200000]
-
 ans = 0
 for i, x in enumerate(nums):
     if i is even:

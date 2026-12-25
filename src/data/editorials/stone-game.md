@@ -16,7 +16,6 @@ dfs(i, j):
     takeRight = piles[j] - dfs(i, j - 1)
     f[i][j] = max(takeLeft, takeRight)
     return f[i][j]
-
 return dfs(0, n - 1) > 0
 ```
 

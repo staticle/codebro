@@ -8,7 +8,6 @@ Map each value `v` to bucket `v + 50`, so indices `0..49` hold the negatives in 
 cnt = [0] * 101
 for v in nums[0 .. k - 1]:
     cnt[v + 50] += 1
-
 beauty():
     seen = 0
     for i in 0 .. 49:
@@ -16,7 +15,6 @@ beauty():
         if seen >= x:
             return i - 50
     return 0
-
 ans = [beauty()]
 for i in k .. n - 1:
     cnt[nums[i] + 50] += 1

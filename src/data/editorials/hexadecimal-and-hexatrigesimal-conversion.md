@@ -19,7 +19,6 @@ f(x, base):
         digits.push(v <= 9 ? char('0' + v) : char('A' + v - 10))
         x = x // base
     return reverse(digits).join("")
-
 return f(n * n, 16) + f(n * n * n, 36)
 ```
 

@@ -13,7 +13,6 @@ apply(node, v):
     sumSq += 2*v*sum + v*v*len
     sum   += v*len
     lazy  += v
-
 for i from 0 to n-1:
     p = last occurrence of nums[i], or -1
     range_add(p+1, i, 1)

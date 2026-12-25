@@ -15,7 +15,6 @@ is_prime(x):
         if x % d == 0: return false
         d += 1
     return true
-
 ans = 0
 n = len(nums)
 for i in 0..n-1:

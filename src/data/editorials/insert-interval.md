@@ -14,7 +14,6 @@ Because the input was already sorted, the sort only has to place the new interva
 ```text
 append newInterval to intervals
 sort intervals by (start, end)
-
 merged = [intervals[0]]
 for [s, e] in intervals[1:]:
     if merged[-1][1] < s:

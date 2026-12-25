@@ -12,7 +12,6 @@ Build children lists from `parent`. In `dfs(i, fa)`, initialize `ans[i] = 1`, pu
 g = children adjacency from parent
 d = map from character to stack
 ans = [0] * n
-
 dfs(i, fa):
     ans[i] = 1
     d[s[i]].push(i)
@@ -24,7 +23,6 @@ dfs(i, fa):
     if k != -1:
         ans[k] += ans[i]
     d[s[i]].pop()
-
 dfs(0, -1)
 return ans
 ```

@@ -12,7 +12,6 @@ Depth-first search with backtracking over a shared buffer of stringified values.
 ```text
 path = []
 ans = []
-
 dfs(u):
     if u == null: return
     path.push(str(u.val))
@@ -22,7 +21,6 @@ dfs(u):
         dfs(u.left)
         dfs(u.right)
     path.pop()
-
 dfs(root)
 return ans
 ```

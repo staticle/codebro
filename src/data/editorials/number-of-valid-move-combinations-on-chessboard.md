@@ -24,7 +24,6 @@ dfs(i):
             end[i] = (nx, ny, t)
             if stop-ok(i, nx, ny, t): dfs(i + 1)  # stop here
             (nx, ny, t) += (dx, dy, 1)            # or keep going
-
 pass-ok(i, x, y, t): for all j < i:
     dist[j][x][y] != t and not (end[j] == (x, y) and end-time[j] <= t)
 stop-ok(i, x, y, t): for all j < i: dist[j][x][y] < t

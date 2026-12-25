@@ -19,7 +19,6 @@ numbers(lo, hi):
         if (l == "0" or l[0] != "0") and (r is empty or r[-1] != "0"):
             out.append(l + ("." if r non-empty else "") + r)
     return out
-
 ans = []
 for i in 2 .. n-2:
     for x in numbers(1, i):

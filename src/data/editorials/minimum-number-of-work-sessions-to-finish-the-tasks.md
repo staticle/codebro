@@ -15,7 +15,6 @@ total[0] = 0
 for mask in 1 .. (1 << n) - 1:
     bit = mask & -mask
     total[mask] = total[mask ^ bit] + tasks[index of bit]
-
 f[0] = 0, f[mask > 0] = infinity
 for mask in 1 .. (1 << n) - 1:
     s = mask

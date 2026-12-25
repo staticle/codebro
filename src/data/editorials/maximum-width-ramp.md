@@ -20,7 +20,6 @@ stk = []
 for i, v in enumerate(nums):
     if stk is empty or nums[stk.top()] > v:
         stk.push(i)
-
 ans = 0
 for j from n - 1 down to 0:
     while stk is not empty and nums[stk.top()] <= nums[j]:

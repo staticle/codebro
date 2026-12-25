@@ -12,7 +12,6 @@ Precompute three prefix arrays: running max, running min from the right, and a r
 pref_max[i+1] = max(pref_max[i], nums[i])
 suff_min[i] = min(nums[i], suff_min[i+1])
 pref_drop[i] = number of j in 1..i with nums[j-1] > nums[j]
-
 check(k):
     for start in 0, k, 2k, ...:
         end = start + k - 1
@@ -21,7 +20,6 @@ check(k):
         if drops > 1: return false
         if pref_max[start] > suff_min[start]: return false
     return true
-
 ans = 0
 for i in 1 .. sqrt(n):
     if n % i == 0:

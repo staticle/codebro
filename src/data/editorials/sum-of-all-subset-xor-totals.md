@@ -7,14 +7,12 @@ Represent each subset by a bitmask from `0` to `2^n - 1`. Bit `j` being set mean
 ```text
 answer = 0
 n = length(nums)
-
 for mask in 0 .. (1 << n) - 1:
     total = 0
     for j in 0 .. n - 1:
         if mask has bit j set:
             total = total XOR nums[j]
     answer += total
-
 return answer
 ```
 

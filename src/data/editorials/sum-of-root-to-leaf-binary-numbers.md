@@ -18,7 +18,6 @@ dfs(node, x):
     if node.left is null and node.right is null:
         return x
     return dfs(node.left, x) + dfs(node.right, x)
-
 return dfs(root, 0)
 ```
 

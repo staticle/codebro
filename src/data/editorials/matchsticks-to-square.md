@@ -15,7 +15,6 @@ target, rem = divmod(sum(matchsticks), 4)
 if rem != 0 or target < max(matchsticks): return false
 sort matchsticks descending
 edges = [0,0,0,0]
-
 dfs(u):
     if u == len(matchsticks): return true
     for i in 0..3:
@@ -24,7 +23,6 @@ dfs(u):
         if edges[i] <= target and dfs(u+1): return true
         edges[i] -= matchsticks[u]
     return false
-
 return dfs(0)
 ```
 

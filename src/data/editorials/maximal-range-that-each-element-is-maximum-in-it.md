@@ -22,7 +22,6 @@ for i in 0..n-1:
     if stk not empty:
         left[i] = stk.top
     stk.push(i)
-
 stk = []
 for i in n-1..0:
     while stk not empty and nums[stk.top] <= nums[i]:
@@ -30,7 +29,6 @@ for i in n-1..0:
     if stk not empty:
         right[i] = stk.top
     stk.push(i)
-
 return [right[i] - left[i] - 1 for i in 0..n-1]
 ```
 

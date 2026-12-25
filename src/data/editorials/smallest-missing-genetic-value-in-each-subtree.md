@@ -28,7 +28,6 @@ while node != -1:
     ans[node] = i
     node = parents[node]
 return ans
-
 collect(u):
     if visited[u]:
         return

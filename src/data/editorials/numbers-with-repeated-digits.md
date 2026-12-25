@@ -30,7 +30,6 @@ dfs(i, mask, lead, limit):
             ans += dfs(i+1, mask | 1 << j, false, limit and j == up)
     if not lead and not limit: memo[i][mask] = ans
     return ans
-
 numDupDigitsAtMostN(n):
     s = str(n)
     return n - dfs(0, 0, true, true)

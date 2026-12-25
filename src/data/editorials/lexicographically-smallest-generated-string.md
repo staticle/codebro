@@ -15,13 +15,11 @@
 ```text
 ans = ['a'] * (n + m - 1)
 fixed = [False] * (n + m - 1)
-
 for i in 0..n-1 where str1[i] == 'T':
     for j in 0..m-1:
         if fixed[i+j] and ans[i+j] != str2[j]: return ""
         ans[i+j] = str2[j]
         fixed[i+j] = True
-
 for i in 0..n-1 where str1[i] == 'F':
     if ans[i..i+m-1] == str2:
         for j in i+m-1 down to i:
@@ -30,7 +28,6 @@ for i in 0..n-1 where str1[i] == 'F':
                 break
         else:
             return ""
-
 return join(ans)
 ```
 

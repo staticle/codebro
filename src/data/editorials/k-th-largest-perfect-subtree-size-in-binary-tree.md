@@ -18,7 +18,6 @@ dfs(node):
     size = l + r + 1
     sizes.append(size)
     return size
-
 dfs(root)
 if len(sizes) < k: return -1
 sort sizes descending

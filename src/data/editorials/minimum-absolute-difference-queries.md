@@ -13,7 +13,6 @@ pre[0][*] = 0
 for i in 0..m-1:
     pre[i+1] = copy(pre[i])
     pre[i+1][nums[i]] += 1
-
 ans = []
 for [l, r] in queries:
     best = infinity

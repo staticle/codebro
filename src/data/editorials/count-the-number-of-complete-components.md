@@ -14,7 +14,6 @@ For a connected component with `x` vertices, the number of edges is at most `x(x
 build g[a].append(b), g[b].append(a)
 vis = [false] * n
 ans = 0
-
 dfs(i):
     vis[i] = true
     x = 1
@@ -25,7 +24,6 @@ dfs(i):
             x += a
             y += b
     return (x, y)
-
 for i in 0 .. n - 1:
     if not vis[i]:
         (x, y) = dfs(i)

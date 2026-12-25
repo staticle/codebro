@@ -9,13 +9,10 @@ Then scan `nums` in order and return the first element `x` with `freq[cnt[x]] ==
 ```text
 cnt = empty map value -> count
 for x in nums: cnt[x] += 1
-
 freq = empty map count -> number of values with that count
 for c in cnt.values(): freq[c] += 1
-
 for x in nums:
     if freq[cnt[x]] == 1: return x
-
 return -1
 ```
 

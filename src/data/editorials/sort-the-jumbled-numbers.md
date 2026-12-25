@@ -19,7 +19,6 @@ def mapped(x):
         place *= 10
         x //= 10
     return y
-
 pairs = [(mapped(nums[i]), i) for i in range(len(nums))]
 sort pairs ascending          # ties compare the index: input order
 return [nums[i] for (_, i) in pairs]

@@ -15,7 +15,6 @@ for x in primes ascending:
     t += x
     if t > 5 * 10^5: break
     if is_prime[t]: s.append(t)
-
 largestPrime(n):
     return the largest element of s that is <= n   (binary search)
 ```

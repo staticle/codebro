@@ -14,7 +14,6 @@ lca(node, p, q):
     if left == null: return right
     if right == null: return left
     return node
-
 dist(node, v):
     if node == null: return -1
     if node.val == v: return 0
@@ -22,7 +21,6 @@ dist(node, v):
     right = dist(node.right, v)
     if left == -1 and right == -1: return -1
     return 1 + max(left, right)
-
 g = lca(root, p, q)
 return dist(g, p) + dist(g, q)
 ```

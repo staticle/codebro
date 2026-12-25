@@ -11,7 +11,6 @@ sign(a, b):
     if a == b: return 0
     if a < b: return 1
     return -1
-
 ans = 0
 for i in 0 .. n - m - 1:
     ok = true

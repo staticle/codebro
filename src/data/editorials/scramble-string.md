@@ -23,7 +23,6 @@ dfs(i, j, k):
         if dfs(i + h, j, k - h) and dfs(i, j + k - h, h):
             return true
     return false
-
 return dfs(0, 0, len(s1))
 ```
 

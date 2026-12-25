@@ -18,7 +18,6 @@ When `j + k` runs off the end, `word[i:]` is the maximum suffix. Slice it to `ca
 
 ```text
 if numFriends == 1: return word
-
 n = len(word)
 i = 0; j = 1; k = 0
 while j + k < n:
@@ -31,7 +30,6 @@ while j + k < n:
     else:
         j += k + 1
         k = 0
-
 cap = n - numFriends + 1
 return word[i : i + cap]
 ```

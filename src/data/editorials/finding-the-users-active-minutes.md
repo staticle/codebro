@@ -10,7 +10,6 @@ Each log entry is a user ID and a minute, and a user's active minutes (UAM) is t
 users = {}
 for (id, minute) in logs:
     users[id].add(minute)
-
 ans = [0] * k
 for minutes in users.values():
     ans[len(minutes) - 1] += 1

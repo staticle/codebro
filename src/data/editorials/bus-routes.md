@@ -17,7 +17,6 @@ for i, route in routes:
         stop_to_buses[stop].append(i)
 if source not in stop_to_buses or target not in stop_to_buses:
     return -1
-
 q = queue with (source, 0)
 seen_stops = {source}
 seen_buses = {}

@@ -13,7 +13,6 @@ for r in 0..n-1:
         seg.append(l)
         s.append(s.last + (r - l + 1)*(r - l + 2) // 2)
         l = r + 1
-
 for query [left, right]:
     i = upperBound(seg, left)
     j = upperBound(seg, right) - 1

@@ -21,7 +21,6 @@ for i from 1 to n:
                     if l >= r: break
                     if s[i-1+l] != s[i-1+r]: changes += 1
                 cost[i][j] = min(cost[i][j], changes)
-
 f[0][0] = 0
 for i from 1 to n:
     for j from 1 to k:

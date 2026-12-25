@@ -16,7 +16,6 @@ The reference does a depth-first search with a three-state marker per node: `0` 
 build g from edges
 if g[destination] is not empty:
     return false
-
 st = [0] * n
 dfs(i):
     if st[i] != 0:
@@ -29,7 +28,6 @@ dfs(i):
             return false
     st[i] = 2
     return true
-
 return dfs(source)
 ```
 

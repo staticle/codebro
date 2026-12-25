@@ -15,7 +15,6 @@ qpow(a, n, M):
         a = a * a mod M
         n = n >> 1
     return ans
-
 result = []
 for i, (a, b, c, m) in variables:
     if qpow(qpow(a, b, 10), c, m) == target:

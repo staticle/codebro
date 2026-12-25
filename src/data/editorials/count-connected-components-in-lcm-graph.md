@@ -16,7 +16,6 @@ dsu = DSU(threshold + 1)
 for num in nums:
     for m = num; m <= threshold; m += num:
         union(num, m)
-
 roots = empty set
 for num in nums:
     if num > threshold: roots.add(num)

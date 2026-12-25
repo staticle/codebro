@@ -15,7 +15,6 @@ A palindrome is determined by its first half: the half is an arrangement of the 
 limit = 1_000_001
 half = [freq[c] / 2 for c in 26 letters]
 mid = the letter with odd frequency, or none
-
 count_permutations(counts):
     remaining = sum(counts)
     result = 1
@@ -25,7 +24,6 @@ count_permutations(counts):
         if result >= limit: return limit
         remaining -= c
     return result
-
 if k > count_permutations(half): return ""
 rank = k
 left = []

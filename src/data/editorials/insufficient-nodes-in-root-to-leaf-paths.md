@@ -23,7 +23,6 @@ dfs(node, rem):
     if node.left is null and node.right is null:
         return null
     return node
-
 return dfs(root, limit)
 ```
 

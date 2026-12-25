@@ -18,7 +18,6 @@ is_anagram(s, t):
         cnt[c - 'a'] -= 1
         if cnt[c - 'a'] < 0: return false
     return true
-
 ans = [words[0]]
 for i from 1 through n-1:
     if not is_anagram(words[i-1], words[i]):

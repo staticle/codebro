@@ -11,7 +11,6 @@ DP over positions with two state dimensions: how many counted indices remain, an
 ```text
 cnt0 = m // 2
 cnt1 = m - cnt0
-
 dfs(i, j, k):          # k = parity of previous element (1 = odd)
     if j < 0: return 0
     if i >= n: return 1 if j == 0 else 0
@@ -19,7 +18,6 @@ dfs(i, j, k):          # k = parity of previous element (1 = odd)
         cnt1 * dfs(i + 1, j, 1)
         + cnt0 * dfs(i + 1, j - (k & 1 ^ 1), 0)
     ) % mod
-
 return dfs(0, k, 1)
 ```
 

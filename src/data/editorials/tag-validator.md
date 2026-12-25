@@ -15,7 +15,6 @@ Scan left to right with a stack of open tag names.
 
 ```text
 check(tag): return 1 <= len(tag) <= 9 and all chars uppercase
-
 stack = []
 i = 0
 while i < len(code):

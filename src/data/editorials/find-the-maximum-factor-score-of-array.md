@@ -14,7 +14,6 @@ suf_lcm[n] = 1
 for i from n-1 down to 0:
     suf_gcd[i] = gcd(suf_gcd[i+1], nums[i])
     suf_lcm[i] = lcm(suf_lcm[i+1], nums[i])
-
 ans = suf_gcd[0] * suf_lcm[0]
 pre_gcd = 0
 pre_lcm = 1

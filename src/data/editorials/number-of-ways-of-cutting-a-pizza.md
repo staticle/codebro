@@ -15,7 +15,6 @@ After any cuts the remaining piece is always a suffix rectangle, identified by i
 ```text
 s = 2D prefix sums of apple cells
 memo = {}
-
 dfs(i, j, k):
     if k == 0:
         return 1 if apples(i..m-1, j..n-1) > 0 else 0
@@ -29,7 +28,6 @@ dfs(i, j, k):
             ans += dfs(i, y, k-1)
     memo[(i, j, k)] = ans mod (10^9 + 7)
     return memo[(i, j, k)]
-
 return dfs(0, 0, k-1)
 ```
 

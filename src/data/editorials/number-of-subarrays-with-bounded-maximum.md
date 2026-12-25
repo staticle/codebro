@@ -21,7 +21,6 @@ F(x):
         run = 0 if v > x else run + 1
         total += run
     return total
-
 return F(right) - F(left - 1)
 ```
 

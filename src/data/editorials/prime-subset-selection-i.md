@@ -10,7 +10,6 @@ Sieve the primes up to $10^6$ once (Eratosthenes: mark multiples from `i * i`), 
 
 ```text
 primes = sieve(10^6)          # once, at module level
-
 maxPrimes(n, s):
     ans = []
     for p in primes:

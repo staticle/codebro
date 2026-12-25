@@ -32,7 +32,6 @@ dfs(i, j):
             ans = max(ans, l + dfs(i, k), r + dfs(k+1, j))
     memo[i][j] = ans
     return ans
-
 return dfs(0, n-1)
 ```
 

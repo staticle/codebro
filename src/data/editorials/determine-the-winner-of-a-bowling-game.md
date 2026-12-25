@@ -17,7 +17,6 @@ f(arr):
         else:
             s += x
     return s
-
 a = f(player1), b = f(player2)
 return 1 if a > b else (2 if b > a else 0)
 ```

@@ -7,20 +7,16 @@ The C reference stores every copy exactly once in a flat array of records `(shop
 ```text
 init(entries):
     recs = [(shop, movie, price, rented=false) for each entry]
-
 search(m):
     cand = [r for r in recs if r.movie == m and not r.rented]
     sort cand by (price, shop)
     return [r.shop for r in first 5 of cand]
-
 rent(shop, m):
     r = record with (shop, m) and rented == false
     r.rented = true
-
 drop(shop, m):
     r = record with (shop, m) and rented == true
     r.rented = false
-
 report():
     cand = [r for r in recs if r.rented]
     sort cand by (price, shop, movie)

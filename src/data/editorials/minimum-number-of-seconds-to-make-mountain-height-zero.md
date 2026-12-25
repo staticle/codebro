@@ -14,7 +14,6 @@ check(t):
     for w in workerTimes:
         h += floor(sqrt(2 * t / w + 1/4) - 1/2)
     return h >= mountainHeight
-
 lo = 1, hi = 10^16
 while lo < hi:
     mid = (lo + hi) // 2

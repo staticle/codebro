@@ -24,7 +24,6 @@ check(k):
                 g[nx][ny] = 1
                 q.push((nx, ny))
     return false
-
 l, r = 1, row * col
 while l < r:
     mid = (l + r + 1) / 2

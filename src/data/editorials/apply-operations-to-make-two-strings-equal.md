@@ -18,7 +18,6 @@ A mismatch is a token. Flipping adjacent positions either moves a token one step
 idx = positions where s1[i] != s2[i]
 m = len(idx)
 if m is odd: return -1
-
 dfs(i, j):
     if i > j: return 0
     return min(
@@ -26,7 +25,6 @@ dfs(i, j):
         idx[i+1] - idx[i] + dfs(i + 2, j),
         idx[j] - idx[j-1] + dfs(i, j - 2)
     )
-
 return dfs(0, m - 1)
 ```
 

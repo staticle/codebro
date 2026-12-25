@@ -17,7 +17,6 @@ best(a):
         if s in first: res = max(res, i - first[s])
         else: first[s] = i
     return res
-
 ans = best(nums)
 for i in 0..n-1:
     nums[i] = -nums[i]

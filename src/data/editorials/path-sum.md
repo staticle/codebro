@@ -17,7 +17,6 @@ dfs(u, s):
     s = s - u.val
     if u.left == null and u.right == null: return s == 0
     return dfs(u.left, s) or dfs(u.right, s)
-
 return dfs(root, targetSum)
 ```
 

@@ -16,12 +16,10 @@ join(owned):
     userChunks[id] = set(owned)
     for c in owned: chunkOwners[c].insert(id)
     return id
-
 leave(id):
     for c in userChunks[id]: chunkOwners[c].erase(id)
     userChunks.erase(id)
     push(freeHeap, id)
-
 request(id, chunk):
     owners = chunkOwners[chunk]        # already sorted
     if owners non-empty:

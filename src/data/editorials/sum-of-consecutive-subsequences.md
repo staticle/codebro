@@ -12,7 +12,6 @@ The reference's `calc` keeps a map `cnt[v]` = number of increasing chains ending
 
 ```text
 mod = 10^9 + 7
-
 calc(nums):
     left[0..n-1], right[0..n-1]
     cnt = {}
@@ -26,7 +25,6 @@ calc(nums):
         cnt[x] = (cnt[x] + 1 + cnt[x+1]) mod
         right[i] = cnt[nums[i]+1]
     return sum((left[i] + right[i] + left[i]*right[i]) * nums[i]) mod
-
 x = calc(nums)
 reverse(nums)
 y = calc(nums)

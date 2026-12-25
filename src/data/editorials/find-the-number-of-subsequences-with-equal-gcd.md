@@ -17,7 +17,6 @@ dfs(i, j, k):
         + dfs(i-1, gcd(nums[i], j), k)
         + dfs(i-1, j, gcd(nums[i], k))
     ) % mod
-
 return (dfs(n-1, 0, 0) - 1) % mod
 ```
 

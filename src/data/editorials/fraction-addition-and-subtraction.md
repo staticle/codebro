@@ -14,7 +14,6 @@ Because `gcd(0, y) = y`, a zero numerator reduces to `0/1` automatically.
 x = 0
 y = 6 * 7 * 8 * 9 * 10
 if expression[0] is a digit: expression = "+" + expression
-
 i = 0
 while i < len(expression):
     sign = -1 if expression[i] == "-" else 1
@@ -24,7 +23,6 @@ while i < len(expression):
     a, b = split(expression[i:j], "/")
     x += sign * int(a) * y // int(b)
     i = j
-
 z = gcd(x, y)
 return str(x // z) + "/" + str(y // z)
 ```

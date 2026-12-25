@@ -18,7 +18,6 @@ count(f):
             prev = curr
             cnt += 1
     return cnt
-
 lo = 1
 hi = position[last]
 while lo < hi:

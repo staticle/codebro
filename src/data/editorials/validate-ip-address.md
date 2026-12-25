@@ -25,7 +25,6 @@ is4(s):
         if not all digits: return false
         if int(t) > 255: return false
     return true
-
 is6(s):
     parts = s.split(":")
     if len(parts) != 8: return false
@@ -33,7 +32,6 @@ is6(s):
         if len(t) < 1 or len(t) > 4: return false
         if any char not in "0123456789abcdefABCDEF": return false
     return true
-
 if is4(queryIP): return "IPv4"
 if is6(queryIP): return "IPv6"
 return "Neither"

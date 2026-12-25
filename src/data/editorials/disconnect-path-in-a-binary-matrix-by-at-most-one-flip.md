@@ -20,7 +20,6 @@ dfs(i, j):
     if (i, j) == (m - 1, n - 1):
         return true
     return dfs(i + 1, j) or dfs(i, j + 1)
-
 a = dfs(0, 0)
 grid[0][0] = grid[m - 1][n - 1] = 1
 b = dfs(0, 0)

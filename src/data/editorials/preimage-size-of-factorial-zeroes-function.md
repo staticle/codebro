@@ -19,7 +19,6 @@ f(x):
         x = x / 5
         res += x
     return res
-
 g(k):
     lo = 0, hi = 5 * k
     while lo < hi:
@@ -27,7 +26,6 @@ g(k):
         if f(mid) >= k: hi = mid
         else: lo = mid + 1
     return lo
-
 return g(k + 1) - g(k)
 ```
 

@@ -24,7 +24,6 @@ f(arr, hole):
             cost += 1                   # one move per item
             j = arr[j]
     return cost - 2 * (arr[hole] != hole)   # slot cycle needs no entry move
-
 return min(f(nums, 0), f([(v - 1 + n) % n for v in nums], n - 1))
 ```
 

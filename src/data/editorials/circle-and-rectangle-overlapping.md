@@ -14,7 +14,6 @@ An axis-aligned rectangle is the product of two intervals, `X = [x1, x2]` and `Y
 f(i, j, k):
     if i <= k <= j: return 0
     return i - k if k < i else k - j
-
 a = f(x1, x2, xCenter)
 b = f(y1, y2, yCenter)
 return a*a + b*b <= radius*radius

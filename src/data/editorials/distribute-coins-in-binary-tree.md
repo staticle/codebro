@@ -18,7 +18,6 @@ dfs(node):
     right = dfs(node.right)
     ans += abs(left) + abs(right)
     return left + right + node.val - 1
-
 dfs(root)
 return ans
 ```

@@ -17,7 +17,6 @@ for (u, v) in friendships:
     if not check(u, v):
         S.add(u)
         S.add(v)
-
 cnt = counter of languages known by users in S
 return |S| - max(cnt.values(), default = 0)
 ```

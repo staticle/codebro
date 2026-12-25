@@ -21,7 +21,6 @@ check(s, t):          # is s a subsequence of t?
         if i < len(s) and s[i] == t[j]:
             i += 1
     return i == len(s)
-
 ans = -1
 for i, s in enumerate(strs):
     ok = true

@@ -13,25 +13,20 @@ The recursive `dfs(u)` repeatedly pops an unused edge `u -> v`, recurses into `v
 ```text
 g = map from vertex to list of outgoing neighbors
 indeg = map from vertex to incoming count
-
 for (u, v) in pairs:
     g[u].append(v)
     indeg[v] += 1
-
 start = pairs[0][0]
 for u in keys(g):
     if length(g[u]) == indeg[u] + 1:
         start = u
         break
-
 ans = []
-
 dfs(u):
     while g[u] is not empty:
         v = g[u].pop()
         dfs(v)
         ans.append((u, v))
-
 dfs(start)
 reverse(ans)
 return ans

@@ -15,7 +15,6 @@ insert(val):
     index[val].add(len(l))
     l.append(val)
     return len(index[val]) == 1
-
 remove(val):
     if val not in index: return false
     idx = any element of index[val]
@@ -28,7 +27,6 @@ remove(val):
     if index[val] is empty: delete index[val]
     l.pop()
     return true
-
 getRandom():
     return l[random(len(l))]
 ```

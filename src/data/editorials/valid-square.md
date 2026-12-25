@@ -16,7 +16,6 @@ check(a, b, c):
     return (d1 == d2 and d1 + d2 == d3 and d1 > 0)
         or (d1 == d3 and d1 + d3 == d2 and d1 > 0)
         or (d2 == d3 and d2 + d3 == d1 and d2 > 0)
-
 return check(p1, p2, p3) and check(p1, p2, p4)
    and check(p1, p3, p4) and check(p2, p3, p4)
 ```

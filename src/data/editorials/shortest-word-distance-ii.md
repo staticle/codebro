@@ -9,7 +9,6 @@ build:
     index = empty map
     for k, w in enumerate(wordsDict):
         index[w].append(k)
-
 shortest(word1, word2):
     a = index[word1]
     b = index[word2]

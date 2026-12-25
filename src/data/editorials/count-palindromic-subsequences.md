@@ -20,7 +20,6 @@ for i = 1..n:
     pre[i] = pre[i-1]
     for j in 0..9: pre[i][j][v] += c[j]
     c[v] += 1
-
 suf = zeros(n + 2, 10, 10)
 c = [0] * 10
 for i = n..1:
@@ -28,7 +27,6 @@ for i = n..1:
     suf[i] = suf[i+1]
     for j in 0..9: suf[i][j][v] += c[j]
     c[v] += 1
-
 ans = 0
 for i = 1..n:
     for j in 0..9:

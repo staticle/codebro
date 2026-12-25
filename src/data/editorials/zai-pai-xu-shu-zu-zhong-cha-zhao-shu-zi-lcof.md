@@ -18,7 +18,6 @@ search(x):
         if nums[mid] >= x: r = mid
         else: l = mid + 1
     return l
-
 return search(target + 1) - search(target)
 ```
 

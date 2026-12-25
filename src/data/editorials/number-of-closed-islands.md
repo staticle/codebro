@@ -23,7 +23,6 @@ dfs(i, j):
         if in bounds and grid[x][y] == 0:
             res &= dfs(x, y)
     return res
-
 answer = sum over all cells:
     grid[i][j] == 0 and dfs(i, j)
 ```

@@ -14,11 +14,9 @@ memo = empty map
 dfs(i):
     if i == n: return 0
     if i in memo: return memo[i]
-
     cnt = empty map
     freq = empty map
     ans = n - i
-
     for j in i .. n-1:
         c = s[j]
         if cnt[c] > 0:
@@ -27,13 +25,10 @@ dfs(i):
                 remove cnt[c] from freq
         cnt[c] += 1
         freq[cnt[c]] += 1
-
         if len(freq) == 1:
             ans = min(ans, 1 + dfs(j + 1))
-
     memo[i] = ans
     return ans
-
 return dfs(0)
 ```
 

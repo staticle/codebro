@@ -22,7 +22,6 @@ check(q, p):
     while i < len(q) and q[i] is lowercase:
         i += 1
     return i == len(q)
-
 answer = [check(q, p) for q in queries]
 ```
 

@@ -16,7 +16,6 @@ count(grid):
             total += 1
     restore every 2 back to 1
     return total
-
 if count(grid) != 1: return 0
 for each land cell (i, j):
     grid[i][j] = 0

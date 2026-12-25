@@ -1,14 +1,12 @@
 /**
- * The knowledge base: a hub with today's reviews and progress, the Pro sheet
- * imported from 191_Codes and the Ultra sheet over the whole corpus.
+ * The knowledge base: a hub with today's reviews and progress and the Pro
+ * sheet imported from 191_Codes.
  *
- * Every selection is a URL: `/learning/lessons/<slug>` opens a lesson and
- * `/learning/library/<slug>` opens a corpus problem. A Pro lesson is a resizable
+ * Every selection is a URL: `/learning/lessons/<slug>` opens a lesson. A Pro lesson is a resizable
  * split: the cleaned lesson on the left (problem first, solution behind a
  * reveal) and a tabbed pane on the right with the playground and notes.
  */
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CodeIcon from '@mui/icons-material/Code';
 import LinkIcon from '@mui/icons-material/Link';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
@@ -46,6 +44,7 @@ import { lessonParts, sectionsMarkdown } from '../learn/lesson';
 import { dueLabel, isDue } from '../learn/srs';
 import type { ReviewState } from '../learn/types';
 import { useOpenProblem } from '../navigation';
+import { PROBLEMSET_PATH } from '../paths';
 import { useAppStore } from '../state/store';
 import { colors, cardShadow, theme } from '../theme';
 import type { Problem, ProblemSummary } from '../types';
@@ -57,7 +56,6 @@ import MobileWorkspace from './MobileWorkspace';
 import NotesPane from './NotesPane';
 import { PaneTabs, type PaneTab } from './PaneTabs';
 import PlaygroundPane from './PlaygroundPane';
-import { difficultyColor } from './problem-filters';
 import SearchBar from './SearchBar';
 import ReadOnlyCode from './ReadOnlyCode';
 import ReviewQueueCard from './ReviewQueueCard';
@@ -66,19 +64,17 @@ import TopBar from './TopBar';
 import { TopicTags } from './TopicTags';
 import AppFooter from './AppFooter';
 import { useCorpusProblem } from './use-corpus-problem';
-import VirtualList from './VirtualList';
 import coursesArt from '../assets/learn/courses.png';
 import lessonsArt from '../assets/learn/lessons.png';
 import libraryArt from '../assets/learn/library.png';
 
-type LearnTab = 'today' | 'codelingo' | 'pro' | 'ultra';
+type LearnTab = 'today' | 'codelingo' | 'pro';
 
 /** The URL of each hub tab. */
 const TAB_HREF: Record<LearnTab, string> = {
   today: '/learning',
   codelingo: '/learning/courses',
   pro: '/learning/lessons',
-  ultra: '/learning/library',
 };
 
 const CARD_SX = {
@@ -243,7 +239,7 @@ const COURSE_CARDS: {
     image: lessonsArt,
   },
   {
-    href: '/learning/library',
+    href: PROBLEMSET_PATH,
     chip: 'Problems',
     title: 'Problem library',
     description:
@@ -604,104 +600,6 @@ function ProBrowser() {
 
 
 
-/* ----------------------------- ultra sheet ------------------------------- */
-
-function UltraRow({ problem, solved, onOpen }: { problem: ProblemSummary; solved: boolean; onOpen(): void }) {
-  return (
-    <Box
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
-      sx={{
-        height: 42,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        px: 2,
-        cursor: 'pointer',
-        borderBottom: `1px solid ${colors.borderSubtle}`,
-        '&:hover': { backgroundColor: colors.hover },
-      }}
-    >
-      <Box sx={{ width: 16, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-        {solved && <CheckCircleIcon sx={{ fontSize: 15, color: colors.green }} />}
-      </Box>
-      <Typography sx={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        {problem.displayId ?? problem.id}. {problem.title}
-      </Typography>
-      <Typography sx={{ display: { xs: 'none', md: 'block' }, width: 150, fontSize: 11, color: colors.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flexShrink: 0 }}>
-        {problem.tags?.[0] ?? ''}
-      </Typography>
-      <Typography
-        sx={{ width: 54, textAlign: 'right', fontSize: 11.5, fontWeight: 600, flexShrink: 0, color: difficultyColor(problem.difficulty) }}
-      >
-        {problem.difficulty}
-      </Typography>
-    </Box>
-  );
-}
-
-function UltraBrowser() {
-  const solved = useAppStore((state) => state.solved);
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  const solvedSet = useMemo(() => new Set(solved), [solved]);
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    if (!term) return PROBLEM_SUMMARIES;
-    return PROBLEM_SUMMARIES.filter(
-      (problem) =>
-        problem.title.toLowerCase().includes(term) ||
-        problem.slug.includes(term) ||
-        (problem.tags ?? []).some((tag) => tag.toLowerCase().includes(term)),
-    );
-  }, [query]);
-
-  return (
-    <BrowserPage
-      title="Problem library"
-      subtitle="Browse the full problem set and open any problem in the workspace."
-      toolbar={
-        <>
-          <SearchBar value={query} onChange={setQuery} placeholder="Search problems">
-            <Typography sx={{ fontSize: 11.5, color: colors.textMuted }}>{filtered.length} problems</Typography>
-          </SearchBar>
-        </>
-      }
-    >
-      <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', px: { xs: 2, sm: 3 }, pb: 2 }}>
-        <Box sx={{ flex: 1, minHeight: 0, borderRadius: '8px', backgroundColor: colors.panel, boxShadow: cardShadow, overflow: 'hidden' }}>
-          <VirtualList
-            items={filtered}
-            rowHeight={42}
-            rowKey={(problem) => problem.id}
-            renderRow={(problem) => (
-              <UltraRow
-                problem={problem}
-                solved={solvedSet.has(problem.id)}
-                onOpen={() =>
-                  void navigate({ to: '/learning/library/$slug', params: { slug: problem.slug } })
-                }
-              />
-            )}
-            empty={
-              <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
-                No problems match.
-              </Typography>
-            }
-          />
-        </Box>
-      </Box>
-    </BrowserPage>
-  );
-}
-
 /* ----------------------------- pro lesson -------------------------------- */
 
 /** The lesson's playground pane, or the pointer to a linked problem when there is none. */
@@ -831,8 +729,14 @@ function LessonBody({
   onPractice(): void;
 }) {
   const parts = useMemo(() => lessonParts(lesson.markdown), [lesson.markdown]);
+  // Line numbers only for language-tagged code: example and diagram fences
+  // render without them, like the Editorial tab.
   const renderCode = (code: string, language: string) => (
-    <ReadOnlyCode code={code} language={language || undefined} />
+    <ReadOnlyCode
+      code={code}
+      language={language || undefined}
+      lineNumbers={language !== '' && language !== 'text'}
+    />
   );
 
   return (
@@ -1055,10 +959,3 @@ export function CodeLingoPage() {
   );
 }
 
-export function UltraBrowserPage() {
-  return (
-    <LearnShell tab="ultra">
-      <UltraBrowser />
-    </LearnShell>
-  );
-}

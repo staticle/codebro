@@ -14,7 +14,6 @@ After sorting, the only thing that matters about the past is the current total `
 ```text
 sort(rewardValues)
 memo = array of size 2 * max(rewardValues), filled with -1
-
 dfs(x):
     if memo[x] != -1: return memo[x]
     best = 0
@@ -22,7 +21,6 @@ dfs(x):
         best = max(best, v + dfs(x + v))
     memo[x] = best
     return best
-
 return dfs(0)
 ```
 

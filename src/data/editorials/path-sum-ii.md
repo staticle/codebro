@@ -25,7 +25,6 @@ dfs(u, s):
     dfs(u.left, s)
     dfs(u.right, s)
     path.pop()
-
 dfs(root, targetSum)
 return ans
 ```

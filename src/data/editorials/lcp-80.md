@@ -15,7 +15,6 @@ dfs(i):
         t.append(dfs(j))
     sort t ascending
     return "0" + join(t) + "1"
-
 return dfs(0)[1:] with all trailing "1" removed
 ```
 

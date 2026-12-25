@@ -13,7 +13,6 @@ check(i, j):
     if s[i] == '0' and i != j:
         return false
     return int(s[i..j]) <= 255
-
 dfs(i):
     if i == n and len(t) == 4:
         ans.append(join(t, ".")); return
@@ -24,7 +23,6 @@ dfs(i):
             t.append(s[i..j])
             dfs(j + 1)
             t.pop()
-
 dfs(0)
 return ans
 ```

@@ -10,7 +10,6 @@ Pick the smallest positive integer `divisor` such that the sum of `ceil(nums[i] 
 ```text
 ok(d):
     return sum((x + d - 1) / d for x in nums) <= threshold   // integer division
-
 lo = 1, hi = max(nums)
 while lo < hi:
     mid = (lo + hi) / 2

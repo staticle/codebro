@@ -20,11 +20,9 @@ for i in 0..n-1:
             union(i, owner[email])
         else:
             owner[email] = i
-
 groups = {}
 for i in 0..n-1:
     groups[find(i)] |= set(accounts[i][1:])
-
 return [ [accounts[root][0]] + sorted(emails)
          for root, emails in groups ]
 ```

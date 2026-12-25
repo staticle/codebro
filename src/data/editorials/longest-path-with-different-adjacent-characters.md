@@ -7,7 +7,6 @@ Let `dfs(i)` return the length in edges of the longest valid downward chain star
 ```text
 children = lists built from parent[1..n-1]
 ans = 0
-
 dfs(i):
     best = 0
     for j in children[i]:
@@ -16,7 +15,6 @@ dfs(i):
             ans = max(ans, best + x)
             best = max(best, x)
     return best
-
 dfs(0)
 return ans + 1
 ```

@@ -18,7 +18,6 @@ The small bound is on $n$, not on the job times, so exhaustive search over assig
 sort jobs descending
 cnt = [0] * k
 ans = infinity
-
 dfs(i):
     if i == len(jobs):
         ans = min(ans, max(cnt))
@@ -31,7 +30,6 @@ dfs(i):
         cnt[j] -= jobs[i]
         if cnt[j] == 0:
             break
-
 dfs(0)
 return ans
 ```

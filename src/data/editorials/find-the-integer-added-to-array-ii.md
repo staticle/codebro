@@ -15,7 +15,6 @@ for i in 0..2:
     x = nums2[0] - nums1[i]
     if check(x): ans = min(ans, x)
 return ans
-
 check(x):
     i = j = removed = 0
     while i < len(nums1) and j < len(nums2):

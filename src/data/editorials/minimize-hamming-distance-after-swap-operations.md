@@ -16,11 +16,9 @@ The allowed swaps form an undirected graph on indices. Repeated swaps along a pa
 p = [0, 1, ..., n-1]                  # DSU parent
 for (a, b) in allowedSwaps:
     p[find(a)] = find(b)
-
 cnt = map from root to (value -> count)
 for i in 0 .. n-1:
     cnt[find(i)][source[i]] += 1
-
 ans = 0
 for i in 0 .. n-1:
     r = find(i)

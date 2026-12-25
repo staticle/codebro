@@ -17,7 +17,6 @@ power(x):
         x = x / 2 if x even else 3 * x + 1
         steps += 1
     return steps
-
 order = [lo .. hi]
 sort order by (power(x), x)
 return order[k - 1]

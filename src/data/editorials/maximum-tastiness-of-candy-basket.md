@@ -26,7 +26,6 @@ check(x):
             pre = cur
             cnt += 1
     return cnt >= k
-
 l = 0, r = price[-1] - price[0]
 while l < r:
     mid = (l + r + 1) >> 1

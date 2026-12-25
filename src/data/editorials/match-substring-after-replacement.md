@@ -15,7 +15,6 @@ For a fixed alignment of `sub` against `s`, each position is independent: `sub[j
 allowed = {old: set() for each old}
 for old, new in mappings:
     allowed[old].add(new)
-
 for i = 0 to len(s) - len(sub):
     ok = true
     for j = 0 to len(sub) - 1:

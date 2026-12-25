@@ -16,7 +16,6 @@ count(p):
         if x < 0:  total += len(nums2) - lower_bound(nums2, p / x)
         if x == 0: total += len(nums2) if p >= 0 else 0
     return total
-
 M = max(|nums1[0]|, |nums1[-1]|) * max(|nums2[0]|, |nums2[-1]|)
 return smallest p in [-M, M] with count(p) >= k
 ```

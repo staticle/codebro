@@ -13,7 +13,6 @@ f(x):
         if nums[i] > nums[i-1] and nums[i] > nums[i+1]: s += 1
         else if nums[i] < nums[i-1] and nums[i] < nums[i+1]: s += 1
     return s
-
 return sum(f(x) for x in num1..num2)
 ```
 

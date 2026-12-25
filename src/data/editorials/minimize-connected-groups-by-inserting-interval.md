@@ -12,7 +12,6 @@ merged = [intervals[0]]
 for (s, e) in intervals[1:]:
     if merged[-1].end < s: merged.append([s, e])
     else: merged[-1].end = max(merged[-1].end, e)
-
 answer = len(merged)
 for i in 0..len(merged)-1:
     j = lower_bound(merged, merged[i].end + k + 1)

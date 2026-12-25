@@ -10,7 +10,6 @@ Define `f(r1, c1, r2, c2)` as the area of the bounding box of the ones inside a 
 
 ```text
 f(r1, c1, r2, c2) = bbox area of ones in the region, or infinity if none
-
 ans = m * n
 for i1 in 0 .. m-2:
   for i2 in i1+1 .. m-2:

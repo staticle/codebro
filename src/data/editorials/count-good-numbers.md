@@ -13,7 +13,6 @@ mod = 10^9 + 7
 even_positions = (n + 1) / 2
 odd_positions = n / 2
 return qpow(5, even_positions) * qpow(4, odd_positions) mod mod
-
 function qpow(x, e):
     result = 1
     while e > 0:

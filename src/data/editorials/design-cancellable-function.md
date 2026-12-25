@@ -10,7 +10,6 @@ cancelPromise = new Promise((resolve, reject):
     cancel = () => reject("Cancelled")
 )
 cancelPromise.catch(noop)
-
 promise = (async:
     next = generator.next()
     while not next.done:
@@ -21,7 +20,6 @@ promise = (async:
             next = generator.throw(e)
     return next.value
 )()
-
 return [cancel, promise]
 ```
 

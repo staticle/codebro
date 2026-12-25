@@ -12,7 +12,6 @@ Build an explicit parent-to-children adjacency map, then traverse the subtree:
 children = map from parent id to list of child ids
 for i in 0..n-1:
     children[ppid[i]].append(pid[i])
-
 ans = []
 dfs(kill):
     ans.append(kill)

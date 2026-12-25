@@ -14,7 +14,6 @@ The only subtlety is the default rank for characters that never appear in `order
 rank = {}
 for i, c in order:
     rank[c] = i
-
 stable_sort(s, key = c -> rank.get(c, 0))
 return s
 ```

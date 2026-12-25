@@ -20,7 +20,6 @@ m = 0
 for c in s:
     if c is digit: m *= int(c)
     else: m += 1
-
 for c in reverse(s):
     k %= m
     if k == 0 and c is letter:

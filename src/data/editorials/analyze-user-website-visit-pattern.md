@@ -10,13 +10,11 @@ Each tuple says a user visited a website at a timestamp. A pattern is an ordered
 ```text
 sort (username, timestamp, website) tuples by timestamp
 for each tuple: visits[user].append(site)
-
 for user in visits:
     triples = set()
     for i < j < k over visits[user]:
         triples.add((visits[user][i], visits[user][j], visits[user][k]))
     for t in triples: score[t] += 1
-
 return min over t by (score[t] descending, t ascending)
 ```
 

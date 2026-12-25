@@ -18,7 +18,6 @@ while i < len(word):
     while j < len(word) and word[j] == word[i]: j += 1
     blocks.append((word[i], j - i))
     i = j
-
 ans = 0
 for i in 0 .. len(blocks) - 5:
     if blocks[i:i+5].chars == "aeiou":

@@ -18,7 +18,6 @@ dfs(1):
         ans = min(ans, w)
         if not vis[b]:
             dfs(b)
-
 dfs(1)
 return ans
 ```

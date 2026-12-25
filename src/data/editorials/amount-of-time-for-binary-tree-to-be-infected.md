@@ -19,14 +19,12 @@ dfs(node, parent):
         g[parent.val].append(node.val)
     dfs(node.left, node)
     dfs(node.right, node)
-
 dfs2(node, parent):
     best = 0
     for nxt in g[node]:
         if nxt != parent:
             best = max(best, 1 + dfs2(nxt, node))
     return best
-
 dfs(root, null)
 return dfs2(start, -1)
 ```

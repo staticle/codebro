@@ -7,7 +7,6 @@ Count the total occurrences of each letter in `s`. Then try every divisor `k` of
 ```text
 n = len(s)
 total = Counter(s)
-
 for k in 1 .. n:
     if n % k != 0:
         continue

@@ -28,7 +28,6 @@ F(X):
                             false, limit and d == up)
         return total
     return dfs(0, 0, 10, true, true)
-
 answer = F(high) - F(low - 1)
 ```
 

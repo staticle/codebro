@@ -18,7 +18,6 @@ find(x):
     if x not in parent: parent[x] = x
     if parent[x] != x: parent[x] = find(parent[x])
     return parent[x]
-
 ans = 0
 for i in 0..n/2-1:
     x = nums[i]; y = nums[n-1-i]

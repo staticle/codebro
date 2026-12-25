@@ -19,7 +19,6 @@ mx = max(cnt.values())
 last = {}
 for i, c in s:
     last[c] = i
-
 ans = ""
 for i, c in s:
     if cnt[c] == mx and last[c] == i:

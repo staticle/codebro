@@ -6,7 +6,6 @@ Precompute all divisors with a sieve: for each `i` from `1` upward, append `i` t
 
 ```text
 g[v] = divisors of v, built by sieve over multiples
-
 dfs(i, x, mi, mx):
     if i == 0:
         d = max(mx, x) - min(mi, x)

@@ -11,7 +11,6 @@ for (p, r) in lights:
     j = min(n - 1, p + r)
     d[i] += 1
     d[j + 1] -= 1
-
 cur = 0
 ans = 0
 for i in 0..n-1:

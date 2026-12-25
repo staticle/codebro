@@ -23,7 +23,6 @@ dfs(i, j, s):
     if nums[j - 1] + nums[j] == s: best = max(best, 1 + dfs(i, j - 2, s))
     memo[(i, j, s)] = best
     return best
-
 n = len(nums)
 return 1 + max(
     dfs(2, n - 1, nums[0] + nums[1]),

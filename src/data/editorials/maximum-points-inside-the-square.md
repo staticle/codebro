@@ -11,7 +11,6 @@ A valid square is centered at the origin, axis-parallel, and contains no two poi
 groups = map from radius d to list of point indices
 for i, (x, y) in points:
     groups[max(abs(x), abs(y))].append(i)
-
 seen = empty set
 ans = 0
 for d in sorted(groups):

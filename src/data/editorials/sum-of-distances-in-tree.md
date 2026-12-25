@@ -15,19 +15,16 @@ Root the tree at `u` and let `v` be a child with subtree size `size[v]`. Moving 
 g = adjacency(edges)
 ans = [0] * n
 size = [0] * n
-
 dfs1(i, parent, d):
     ans[0] += d
     size[i] = 1
     for j in g[i] if j != parent:
         dfs1(j, i, d + 1)
         size[i] += size[j]
-
 dfs2(i, parent, t):
     ans[i] = t
     for j in g[i] if j != parent:
         dfs2(j, i, t - size[j] + n - size[j])
-
 dfs1(0, -1, 0)
 dfs2(0, -1, ans[0])
 return ans

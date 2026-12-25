@@ -22,7 +22,6 @@ for i in 0 .. m - 1:
                         count[v] += 1
                     x += di
                     y += dj
-
 best = -1, bestCount = 0
 for v, c in count:
     if c > bestCount or (c == bestCount and v > best):

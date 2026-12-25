@@ -11,7 +11,6 @@ full = (1 << k) - 1
 q = [(si, sj, 0)]
 seen = {(si, sj, 0)}
 steps = 0
-
 while q is not empty:
     for each state in the current level:
         (i, j, mask) = pop
@@ -28,7 +27,6 @@ while q is not empty:
                 seen.add((x, y, nmask))
                 q.push((x, y, nmask))
     steps += 1
-
 return -1
 ```
 

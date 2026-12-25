@@ -15,14 +15,12 @@ A person who learns the secret on day `i` stays aware on days `i` through `i + f
 ```text
 cnt[1] = 1
 d = zeros(2n + 10)
-
 for i in 1..n:
     if cnt[i] > 0:
         d[i] += cnt[i]
         d[i + forget] -= cnt[i]
         for j in i + delay .. i + forget - 1:
             cnt[j] += cnt[i]
-
 ans = 0
 running = 0
 for t in 1..n:

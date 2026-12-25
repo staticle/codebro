@@ -14,7 +14,6 @@ rob_range(values):
     for x in values:
         f, g = max(f, g), f + x
     return max(f, g)
-
 if len(nums) == 1:
     return nums[0]
 return max(rob_range(nums[1:]), rob_range(nums[:-1]))

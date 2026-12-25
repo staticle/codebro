@@ -16,7 +16,6 @@ For a gap of length `d`, cutting it into pieces of length at most `x` needs at l
 ```text
 check(x):
     return sum(floor((b - a) / x) for a, b in consecutive pairs) <= k
-
 left = 0; right = 1e8
 while right - left > 1e-6:
     mid = (left + right) / 2

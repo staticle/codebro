@@ -33,7 +33,6 @@ F(num):
                 ans += dfs(pos+1, i, false, limit and i == up)
         return ans mod MOD
     return dfs(0, -1, true, true)
-
 return (F(high) - F(low - 1) + MOD) mod MOD
 ```
 

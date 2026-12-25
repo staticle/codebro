@@ -19,7 +19,6 @@ a = 0
 for i in 0, 2, 4, ..., n-3:
     a ^= encoded[i]
 b = 1 ^ 2 ^ ... ^ n
-
 perm = array of length n
 perm[n-1] = a ^ b
 for i = n-2 down to 0:

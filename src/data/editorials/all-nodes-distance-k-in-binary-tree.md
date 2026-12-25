@@ -8,15 +8,12 @@ Walk outward from `target`, carrying the node you came from. At each step, recur
 
 ```text
 parent = {}
-
 dfs(node, fa):
     if node == null: return
     parent[node] = fa
     dfs(node.left, node)
     dfs(node.right, node)
-
 ans = []
-
 walk(node, from, k):
     if node == null: return
     if k == 0:
@@ -25,7 +22,6 @@ walk(node, from, k):
     for nxt in [node.left, node.right, parent[node]]:
         if nxt != from:
             walk(nxt, node, k - 1)
-
 dfs(root, null)
 walk(target, null, k)
 return ans

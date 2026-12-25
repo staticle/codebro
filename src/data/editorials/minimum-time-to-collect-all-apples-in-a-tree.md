@@ -15,7 +15,6 @@ A tour that starts and ends at 0 crosses every edge an even number of times, and
 ```text
 g = adjacency list from edges
 visited = [false] * n
-
 dfs(u, cost):
     if visited[u]:
         return 0
@@ -26,7 +25,6 @@ dfs(u, cost):
     if not hasApple[u] and total == 0:
         return 0
     return cost + total
-
 return dfs(0, 0)
 ```
 

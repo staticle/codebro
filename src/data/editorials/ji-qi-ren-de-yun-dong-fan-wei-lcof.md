@@ -6,14 +6,12 @@ Depth-first search from `(0, 0)` that only moves right and down. Reject a cell w
 
 ```text
 digit(x) = x / 10 + x % 10        # coordinates are below 100
-
 dfs(i, j):
     if i >= m or j >= n: return 0
     if (i, j) in visited: return 0
     if digit(i) + digit(j) > k: return 0
     visited.add((i, j))
     return 1 + dfs(i + 1, j) + dfs(i, j + 1)
-
 return dfs(0, 0)
 ```
 

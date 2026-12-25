@@ -16,10 +16,8 @@ for i in 0 .. n-1:
         x = 10*x + int(s[j])
         if is_prime(x):
             primes.add(x)
-
 vals = sorted(primes)
 return sum(vals[max(0, len(vals)-3) ..])
-
 is_prime(x):
     if x < 2: return false
     for d in 2 .. floor(sqrt(x)):

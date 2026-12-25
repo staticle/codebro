@@ -20,7 +20,6 @@ MOD = 1e9 + 7
 a = (2^p - 1) mod MOD
 b = power((2^p - 2) mod MOD, 2^(p-1) - 1) mod MOD
 return a * b mod MOD
-
 power(base, e):
     result = 1
     while e > 0:

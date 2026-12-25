@@ -29,7 +29,6 @@ for v in nums:
     i = (v - mi) // w
     mins[i] = min(mins[i], v)
     maxs[i] = max(maxs[i], v)
-
 ans = 0
 prev = inf
 for i in 0 .. count-1:

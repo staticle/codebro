@@ -15,7 +15,6 @@ check(v):
         t = dist[i] / v
         total += (i == n-1) ? t : ceil(t)
     return total <= hour
-
 if n > ceil(hour): return -1
 lo = 1, hi = 10^7 + 1
 while lo < hi:

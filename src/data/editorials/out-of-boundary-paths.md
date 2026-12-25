@@ -13,7 +13,6 @@ Memoize the in-grid states `(i, j, k)` so each is computed once. The answer is `
 ```text
 dirs = [(-1,0), (1,0), (0,-1), (0,1)]
 mod = 10^9 + 7
-
 dfs(i, j, k):
     if i < 0 or i >= m or j < 0 or j >= n: return 1
     if k == 0: return 0
@@ -23,7 +22,6 @@ dfs(i, j, k):
         ans = (ans + dfs(i + di, j + dj, k - 1)) % mod
     memo[i][j][k] = ans
     return ans
-
 return dfs(startRow, startColumn, maxMove)
 ```
 

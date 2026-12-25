@@ -12,7 +12,6 @@ You are given an integer array `nums` and must split it by index: elements at pr
 
 ```text
 primes = sieve(10^5 + 10)          # primes[0] = primes[1] = false
-
 total = 0
 for (i, x) in enumerate(nums):
     total += primes[i] ? x : -x

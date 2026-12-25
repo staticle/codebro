@@ -15,7 +15,6 @@ dfs(node, mask):
     if node.left is null and node.right is null:
         return 1 if (mask AND (mask - 1)) == 0 else 0
     return dfs(node.left, mask) + dfs(node.right, mask)
-
 return dfs(root, 0)
 ```
 

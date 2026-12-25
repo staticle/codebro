@@ -25,7 +25,6 @@ for i = 2..right:
         if p > right // i: break
         st[p * i] = true
         if i % p == 0: break
-
 p = [v for v in prime if left <= v <= right]
 best = INF, ans = [-1, -1]
 for a, b in consecutive(p):

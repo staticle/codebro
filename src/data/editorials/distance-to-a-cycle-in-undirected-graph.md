@@ -25,7 +25,6 @@ while q not empty:
         parent[i] = j
         if len(g[j]) == 1: q.push(j)
     g[i].clear()
-
 ans = [0] * n
 for i in reversed(seq):
     ans[i] = ans[parent[i]] + 1

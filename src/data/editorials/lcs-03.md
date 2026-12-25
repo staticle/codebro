@@ -11,7 +11,6 @@ Union-find over `m * n` cells plus one sentinel node `m * n` standing for the co
 ```text
 parent[i] = i, size[i] = 1 for every node
 find(x): path-compress
-
 for each cell (i, j):
     if border(i, j) or grid[i][j] == '0':
         union(i*n + j, m*n)
@@ -20,7 +19,6 @@ for each cell (i, j):
             if (grid[x][y] == '0' or grid[x][y] == grid[i][j]) and find(x*n+y) != find(i*n+j):
                 size[find(x*n+y)] += size[find(i*n+j)]
                 parent[find(i*n+j)] = find(x*n+y)
-
 answer = max(size[i*n+j] for cells whose find != find(m*n), default 0)
 ```
 

@@ -14,19 +14,16 @@ For index `i`, the subarrays where `arr[i]` is the chosen minimum have left end 
 ```text
 left = [-1]*n
 right = [n]*n
-
 stack = []
 for i in 0..n-1:
     while stack and arr[stack.top] >= arr[i]: pop
     if stack: left[i] = stack.top
     push i
-
 stack = []
 for i in n-1..0:
     while stack and arr[stack.top] > arr[i]: pop
     if stack: right[i] = stack.top
     push i
-
 ans = 0
 for i in 0..n-1:
     ans += (i - left[i]) * (right[i] - i) * arr[i]

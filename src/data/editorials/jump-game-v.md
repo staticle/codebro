@@ -20,7 +20,6 @@ dfs(i):
         best = max(best, 1 + dfs(j))
     cache[i] = best
     return best
-
 answer = max(dfs(i) for i in 0..n-1)
 ```
 

@@ -15,7 +15,6 @@ If `target` is unreachable from `source`, then `source` is locked inside a regio
 ```text
 blocked_set = set of blocked cells
 cap = |blocked| * |blocked| / 2
-
 search(start, goal):
     vis = empty set
     dfs(p):
@@ -26,7 +25,6 @@ search(start, goal):
                 if q == goal or dfs(q): return true
         return false
     return dfs(start)
-
 return search(source, target) and search(target, source)
 ```
 

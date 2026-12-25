@@ -12,7 +12,6 @@ f(s):
     cnt[26] = counts of s
     for c in "a".."z":
         if cnt[c] > 0: return cnt[c]
-
 nums = sorted(f(w) for w in words)
 answer = []
 for q in queries:

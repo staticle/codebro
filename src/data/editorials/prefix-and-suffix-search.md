@@ -18,7 +18,6 @@ build(words):
         for i in 0 .. len(w):
             for j in 0 .. len(w):
                 map[w[0:i] + "." + w[j:]] = k
-
 f(pref, suff):
     return map.get(pref + "." + suff, -1)
 ```

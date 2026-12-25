@@ -25,7 +25,6 @@ for j in 1..m-1:
     for i in 0..n-1:
         f[i][j] = f[f[i][j-1]][j-1]
         g[i][j] = g[i][j-1] + g[f[i][j-1]][j-1]
-
 ans = 0
 for i in 0..n-1:
     p = i, t = 0

@@ -21,7 +21,6 @@ check(k):
         if nums[i] > cover:
             return false
     return true
-
 lo, hi = 0, m + 1
 while lo < hi:
     mid = (lo + hi) // 2

@@ -16,20 +16,17 @@ g = [[] for each node]
 for (u, v) in edges:
     g[u].append((v, 1))     # with the edge
     g[v].append((u, -1))    # against the edge
-
 ans[0] = 0
 dfs(i, parent):
     for (j, w) in g[i]:
         if j != parent:
             ans[0] += (w < 0)
             dfs(j, i)
-
 reroot(i, parent):
     for (j, w) in g[i]:
         if j != parent:
             ans[j] = ans[i] + w
             reroot(j, i)
-
 dfs(0, -1)
 reroot(0, -1)
 return ans

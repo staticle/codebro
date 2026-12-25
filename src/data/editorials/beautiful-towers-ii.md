@@ -14,7 +14,6 @@ For a peak at `i` the best left profile is `h[j] = min(maxHeights[j..i])`, the r
 ```text
 for i left to right: left[i] = nearest index < i with maxHeights[left[i]] <= maxHeights[i]
 for i right to left: right[i] = nearest index > i with maxHeights[right[i]] <  maxHeights[i]
-
 L[i] = (maxHeights[i-1] <= maxHeights[i]) ? L[i-1] + maxHeights[i]
                                           : maxHeights[i]*(i-left[i]) + L[left[i]]
 R[i] = (maxHeights[i+1] <= maxHeights[i]) ? R[i+1] + maxHeights[i]

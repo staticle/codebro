@@ -22,7 +22,6 @@ dfs(i):
         ans = max(ans, s - dfs(j+1))
     memo[i] = ans
     return ans
-
 d = dfs(0)
 return "Alice" if d > 0 else ("Bob" if d < 0 else "Tie")
 ```

@@ -25,7 +25,6 @@ for y in nums:
     delta[y] += 0
     delta[y-k] += 1
     delta[y+k+1] -= 1
-
 ans = 0
 covered = 0
 for x in sorted(delta.keys()):

@@ -18,7 +18,6 @@ maximumRemovals(s, p, removable):
             if not removed[i] and s[i] == p[j]: j += 1
             i += 1
         return j == p.length
-
     l, r = 0, len(removable)
     while l < r:
         mid = (l + r + 1) / 2

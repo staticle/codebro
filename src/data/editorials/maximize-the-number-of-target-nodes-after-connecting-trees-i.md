@@ -15,12 +15,10 @@ If `i` is joined to `u`, a node `v` of the second tree is at distance `1 + dist(
 t = 0
 for u in tree2:
     t = max(t, dfs(tree2, u, -1, k - 1))
-
 ans = []
 for i in tree1:
     ans.push(dfs(tree1, i, -1, k) + t)
 return ans
-
 dfs(g, a, parent, d):
     if d < 0:
         return 0

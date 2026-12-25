@@ -11,7 +11,6 @@ dfs(i, j, k):
     res = grid[i][j]
     if grid[i][j] > 0: k -= 1
     return res + max(dfs(i-1, j, k), dfs(i, j-1, k))
-
 ans = dfs(m-1, n-1, k)
 return -1 if ans < 0 else ans
 ```

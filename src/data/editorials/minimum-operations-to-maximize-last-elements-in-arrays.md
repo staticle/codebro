@@ -20,7 +20,6 @@ f(x, y):
         else:
             return -1
     return cnt
-
 a = f(nums1[n-1], nums2[n-1])
 b = f(nums2[n-1], nums1[n-1])
 return -1 if a + b == -2 else min(a, b + 1)

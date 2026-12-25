@@ -12,7 +12,6 @@ collect(node, leaves):
         return
     collect(node.left, leaves)
     collect(node.right, leaves)
-
 l1 = []
 l2 = []
 collect(root1, l1)

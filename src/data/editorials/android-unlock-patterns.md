@@ -13,7 +13,6 @@ The only move that can be invalid is a jump whose midpoint is a dot. On a 3×3 g
 ```text
 cross = table from step 1
 vis = [False] * 10
-
 dfs(i, cnt):
     if cnt > n: return 0
     vis[i] = True
@@ -23,7 +22,6 @@ dfs(i, cnt):
             ans += dfs(j, cnt + 1)
     vis[i] = False
     return ans
-
 return 4 * dfs(1, 1) + 4 * dfs(2, 1) + dfs(5, 1)
 ```
 

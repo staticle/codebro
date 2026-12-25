@@ -10,7 +10,6 @@ Compute `26^k * 25^(n-k) mod (10^9 + 7)` with binary exponentiation.
 
 ```text
 MOD = 1_000_000_007
-
 pow(x, e):
     res = 1
     while e > 0:
@@ -18,7 +17,6 @@ pow(x, e):
         x = x * x % MOD
         e = e // 2
     return res
-
 return pow(26, k) * pow(25, n - k) % MOD
 ```
 

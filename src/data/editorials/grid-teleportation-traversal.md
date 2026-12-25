@@ -12,7 +12,6 @@ Group portal cells by letter before the search. Keep a distance matrix and a deq
 g = { letter: [cells] }
 dist = INF everywhere; dist[0][0] = 0
 dq = deque([(0, 0)])
-
 while dq is not empty:
     (i, j) = dq.pop_front()
     d = dist[i][j]

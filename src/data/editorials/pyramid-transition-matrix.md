@@ -12,7 +12,6 @@ The bottom row `bottom` uses colors from A-F, and a triple `"abc"` in `allowed` 
 ```text
 d = map from (a, b) to list of c, for each "abc" in allowed
 memo = empty map
-
 dfs(row):
     if len(row) == 1: return true
     if row in memo: return memo[row]
@@ -29,7 +28,6 @@ dfs(row):
             return true
     memo[row] = false
     return false
-
 return dfs(bottom)
 ```
 

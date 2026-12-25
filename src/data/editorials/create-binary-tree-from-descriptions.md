@@ -19,7 +19,6 @@ for (parent, child, isLeft) in descriptions:
     if isLeft == 1: nodes[parent].left = nodes[child]
     else: nodes[parent].right = nodes[child]
     children.add(child)
-
 for (value, node) in nodes:
     if value not in children:
         return node

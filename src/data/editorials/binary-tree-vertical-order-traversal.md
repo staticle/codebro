@@ -15,7 +15,6 @@ dfs(root, depth=0, offset=0):
     d[offset].append((depth, root.val))
     dfs(root.left, depth+1, offset-1)
     dfs(root.right, depth+1, offset+1)
-
 ans = []
 for column in d.keys ascending:
     stable sort d[column] by depth

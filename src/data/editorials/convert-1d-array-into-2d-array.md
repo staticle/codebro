@@ -13,7 +13,6 @@ Every element must be used exactly once, so the reshape exists if and only if `m
 ```text
 if m * n != len(original):
     return []
-
 ans = []
 for i = 0 to m-1:
     row = []

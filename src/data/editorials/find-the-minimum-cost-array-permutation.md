@@ -20,7 +20,6 @@ dfs(mask, pre):
         if cur not in mask:
             res = min(res, abs(pre - nums[cur]) + dfs(mask | 1 << cur, cur))
     memoize and return res
-
 build(mask, pre):
     answer.push(pre)
     if mask == (1 << n) - 1: return

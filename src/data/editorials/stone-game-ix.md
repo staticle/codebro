@@ -17,7 +17,6 @@ Then, if stones remain, the player to move must lose; Alice wins iff the number 
 
 ```text
 c0, c1, c2 = counts of stones by residue mod 3
-
 check(a, b, z):        # a: residue taken first, b: the other, z: zeros
     if a == 0: return false
     a -= 1
@@ -26,7 +25,6 @@ check(a, b, z):        # a: residue taken first, b: the other, z: zeros
         a -= 1
         r += 1
     return r odd and a != b
-
 return check(c1, c2, c0) or check(c2, c1, c0)
 ```
 

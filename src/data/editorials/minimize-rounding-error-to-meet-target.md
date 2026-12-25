@@ -23,10 +23,8 @@ for p in prices:
     mi += floor(x)
     if x - floor(x) > 0:
         fracs.push(x - floor(x))
-
 if target < mi or target > mi + len(fracs):
     return "-1"
-
 d = target - mi
 sort fracs descending
 error = d - sum(fracs[0..d-1]) + sum(fracs[d..])

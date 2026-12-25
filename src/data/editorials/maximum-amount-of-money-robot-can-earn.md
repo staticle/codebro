@@ -22,7 +22,6 @@ dfs(i, j, k):
         best = max(best, dfs(i+1, j, k-1), dfs(i, j+1, k-1))
     memo[i][j][k] = best
     return best
-
 answer = dfs(0, 0, 2)
 ```
 

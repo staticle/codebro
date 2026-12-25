@@ -12,7 +12,6 @@ At each node: recurse left, then compute `node.val - pre`, update `ans`, set `pr
 ```text
 ans = +inf
 pre = -inf
-
 dfs(node):
     if node is null:
         return
@@ -20,7 +19,6 @@ dfs(node):
     ans = min(ans, node.val - pre)
     pre = node.val
     dfs(node.right)
-
 dfs(root)
 return ans
 ```

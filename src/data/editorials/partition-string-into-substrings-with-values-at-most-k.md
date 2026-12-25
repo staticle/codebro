@@ -21,7 +21,6 @@ dfs(i):
         best = min(best, dfs(j + 1))
     memo[i] = best + 1
     return memo[i]
-
 ans = dfs(0)
 return -1 if ans >= INF else ans
 ```

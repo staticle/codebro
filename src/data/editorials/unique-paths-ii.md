@@ -14,7 +14,6 @@ The `@cache` decorator stores each result by `(i, j)`, so each cell is evaluated
 ```text
 m, n = number of rows, number of columns
 memo = {}
-
 function dfs(i, j):
     if i >= m or j >= n or grid[i][j] == 1:
         return 0
@@ -24,7 +23,6 @@ function dfs(i, j):
         return memo[(i, j)]
     memo[(i, j)] = dfs(i+1, j) + dfs(i, j+1)
     return memo[(i, j)]
-
 return dfs(0, 0)
 ```
 

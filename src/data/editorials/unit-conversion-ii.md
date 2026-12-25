@@ -9,7 +9,6 @@ dfs(u, product):
     res[u] = product
     for (v, w) in g[u]:
         dfs(v, product * w % mod)
-
 dfs(0, 1)
 for (a, b) in queries:
     answer res[b] * pow(res[a], mod - 2, mod) % mod

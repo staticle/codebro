@@ -13,7 +13,6 @@ check(w):
         if rampart[i][1] + b > rampart[i + 1][0]: return false
         last = rampart[i][1] + b
     return true
-
 left = 0
 right = gap(0,1) + gap(1,2)
 while left < right:

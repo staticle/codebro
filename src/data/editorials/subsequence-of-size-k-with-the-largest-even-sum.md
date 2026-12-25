@@ -21,17 +21,14 @@ Take the better result. If neither exchange exists, sentinels make both candidat
 sort(nums)
 base = sum(nums[n-k .. n-1])
 if base is even: return base
-
 maxOddOut = maxEvenOut = -infinity
 for x in nums[0 .. n-k-1]:
     if x is odd: maxOddOut = x
     else: maxEvenOut = x
-
 minOddIn = minEvenIn = infinity
 for x in reverse(nums[n-k .. n-1]):
     if x is odd: minOddIn = x
     else: minEvenIn = x
-
 best = max(base - minEvenIn + maxOddOut,
            base - minOddIn  + maxEvenOut)
 return best if best >= 0 else -1

@@ -20,7 +20,6 @@ For each query, try the categories in order:
 ```text
 def mask(w):  # w already lowercased
     return join("*" if c in "aeiou" else c for c in w)
-
 exact = set(wordlist)
 low = {}
 pat = {}
@@ -29,7 +28,6 @@ for w in wordlist:
     if t not in low: low[t] = w
     p = mask(t)
     if p not in pat: pat[p] = w
-
 answer = []
 for q in queries:
     if q in exact:

@@ -13,7 +13,6 @@ function distances(positions, limit):
     coords = positions + [1, limit]
     sort(coords)
     return { b - a for every pair a < b in coords }
-
 hs = distances(hFences, m)
 vs = distances(vFences, n)
 common = hs intersect vs

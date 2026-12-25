@@ -67,16 +67,10 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
   await expect(page.getByText('Spaced repetition note')).toBeVisible();
 });
 
-test('the library sheet opens a problem into the workspace', async ({ page }) => {
-  await seedProblems(page);
-  await page.goto('/learning/library');
-  await page.getByPlaceholder('Search questions').fill('Two Sum');
-  await page.getByText(/Two Sum/).first().click();
-  await expect(page).toHaveURL(/\/learning\/library\/two-sum$/);
-  await expect(page.getByRole('button', { name: 'Back to problems' })).toBeVisible();
-  // The workspace's home button returns to the library sheet, not the problemset.
-  await page.getByRole('button', { name: 'Back to problems' }).click();
-  await expect(page).toHaveURL(/\/learning\/library$/);
+test('the problem library card routes to the problemset', async ({ page }) => {
+  await page.goto('/learning');
+  await page.getByRole('button', { name: 'Explore problems' }).click();
+  await expect(page).toHaveURL(/\/problemset\/$/);
 });
 
 test('a lesson URL deep-links and the solution is revealed on demand', async ({ page }) => {

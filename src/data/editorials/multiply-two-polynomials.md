@@ -14,13 +14,10 @@ n = 1
 while n < m: n *= 2
 A = poly1 padded with zeros to n
 B = poly2 padded with zeros to n
-
 fft(A, invert=false); fft(B, invert=false)
 for i in 0 .. n-1: A[i] *= B[i]
 fft(A, invert=true)
-
 return [round(real(A[i])) for i in 0 .. m-1]
-
 fft(a, invert):
     bit-reversal permutation of a
     len = 2

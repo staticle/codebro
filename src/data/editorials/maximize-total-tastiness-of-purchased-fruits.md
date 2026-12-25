@@ -20,7 +20,6 @@ dfs(i, j, k):
         ans = max(ans, dfs(i+1, j - price[i] / 2, k - 1) + tastiness[i])
     f[i][j][k] = ans
     return ans
-
 return dfs(0, maxAmount, maxCoupons)
 ```
 

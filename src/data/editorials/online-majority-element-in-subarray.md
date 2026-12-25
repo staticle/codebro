@@ -18,10 +18,8 @@ merge((x1, c1), (x2, c2)):
     if x1 == x2: return (x1, c1 + c2)
     if c1 >= c2: return (x1, c1 - c2)
     return (x2, c2 - c1)
-
 build tree where leaf value v is (v, 1)
 query(left, right): merge node pairs covering the range
-
 on query(left, right, threshold):
     x = query(left, right).candidate
     positions = index[x]

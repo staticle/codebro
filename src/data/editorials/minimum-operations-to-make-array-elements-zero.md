@@ -21,7 +21,6 @@ f(x):
         i += 1
         p *= 4
     return res
-
 ans = 0
 for (l, r) in queries:
     s = f(r) - f(l - 1)

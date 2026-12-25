@@ -25,7 +25,6 @@ dfs(i, j, a):
     if a == andValues[j]:
         ans = min(ans, dfs(i + 1, j + 1, -1) + nums[i])
     return ans
-
 answer = dfs(0, 0, -1)
 return -1 if answer == inf else answer
 ```

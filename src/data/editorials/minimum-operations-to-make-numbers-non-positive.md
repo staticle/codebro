@@ -15,7 +15,6 @@ function check(t):
         if v > t * y:
             cnt += ceil((v - t * y) / (x - y))
     return cnt <= t
-
 lo, hi = 0, max(nums)
 while lo < hi:
     mid = (lo + hi) // 2

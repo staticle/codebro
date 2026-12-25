@@ -14,7 +14,6 @@ dfs(u, d):
     if d > mx: mx = d; nxt = u
     for v in g[u]:
         if msk has bit v: dfs(v, d + 1)
-
 for mask in 1 .. (1 << n) - 1:
     if mask & (mask - 1) == 0: continue
     msk = mask; mx = 0

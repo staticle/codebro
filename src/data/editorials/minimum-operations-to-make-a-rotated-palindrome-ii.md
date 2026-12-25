@@ -22,7 +22,6 @@ for t = 0 to 13:
     weight = 1 if t == 0 or t == 13 else 2
     for c = 0 to n - 1:
         dp[c] += weight * cost[t] * real(b[c])
-
 ans = infinity
 for k = 0 to n - 1:
     ans = min(ans, k + round(dp[(2 * k + n - 1) mod n] / 52))

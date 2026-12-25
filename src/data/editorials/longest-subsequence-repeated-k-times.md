@@ -25,7 +25,6 @@ check(t):
                     return true
                 i = 0
     return false
-
 cs = [c for c in 'a'..'z' if count(c) >= k]
 q = [""]
 ans = ""

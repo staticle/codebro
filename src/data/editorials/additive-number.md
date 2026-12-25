@@ -16,7 +16,6 @@ for i in 1 .. n-2:
         skip if num[:i] or num[i:j] has a leading zero
         if dfs(int(num[:i]), int(num[i:j]), num[j:]): return true
 return false
-
 dfs(a, b, rest):
     if rest is empty: return true
     if a + b > 0 and rest[0] == '0': return false

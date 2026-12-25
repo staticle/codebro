@@ -20,7 +20,6 @@ count_subarrays(nums, target):
         cnt += d.get(s - target, 0)
         d[s] = d.get(s, 0) + 1
     return cnt
-
 ans = 0
 for i in 0 .. m - 1:
     col = [0] * n

@@ -16,7 +16,6 @@ qpow(a, n):              # n >= 0
         a *= a
         n >>= 1
     return ans
-
 return qpow(x, n) if n >= 0 else 1 / qpow(x, -n)
 ```
 

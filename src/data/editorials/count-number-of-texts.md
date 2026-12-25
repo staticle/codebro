@@ -18,7 +18,6 @@ g[0] = g[1] = 1; g[2] = 2; g[3] = 4
 for i from 4 through n:
     f[i] = (f[i-1] + f[i-2] + f[i-3]) % MOD
     g[i] = (g[i-1] + g[i-2] + g[i-3] + g[i-4]) % MOD
-
 ans = 1
 i = 0
 while i < n:

@@ -23,7 +23,6 @@ dfs(u, parent):
     if len(res) > 5:
         res = res[:2] + res[-3:]
     return res
-
 ans = array of 1, length n
 dfs(0, -1)
 return ans

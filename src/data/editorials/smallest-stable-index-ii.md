@@ -10,7 +10,6 @@ right = [0] * n
 right[n-1] = nums[n-1]
 for i from n-2 down to 0:
     right[i] = min(right[i+1], nums[i])
-
 left = 0
 for i, x in enumerate(nums):
     left = max(left, x)

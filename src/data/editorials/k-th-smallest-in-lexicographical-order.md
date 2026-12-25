@@ -23,7 +23,6 @@ count(curr):
         curr *= 10
         next *= 10
     return total
-
 curr = 1
 k -= 1
 while k > 0:

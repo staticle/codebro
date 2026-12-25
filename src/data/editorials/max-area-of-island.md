@@ -15,7 +15,6 @@ for i in 0..m-1:
     for j in 0..n-1:
         best = max(best, dfs(i, j))
 return best
-
 dfs(i, j):
     if grid[i][j] == 0: return 0
     grid[i][j] = 0

@@ -16,7 +16,6 @@ A path is valid exactly when its balance never becomes negative and ends at zero
 ```text
 if (m + n - 1) is odd or grid[0][0] == ')' or grid[m-1][n-1] == '(':
     return false
-
 dfs(i, j, k):
     if (i, j, k) was seen:
         return false
@@ -27,7 +26,6 @@ dfs(i, j, k):
     if i == m - 1 and j == n - 1:
         return k == 0
     return dfs(i+1, j, k) or dfs(i, j+1, k)
-
 return dfs(0, 0, 0)
 ```
 

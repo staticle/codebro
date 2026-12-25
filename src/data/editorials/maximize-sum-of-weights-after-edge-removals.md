@@ -25,7 +25,6 @@ dfs(u, parent) -> (a, b):
     a = base + sum(gains[0 : k])
     b = base + sum(gains[0 : k - 1])
     return (a, b)
-
 return dfs(0, -1).a
 ```
 

@@ -14,14 +14,12 @@ Map every date to a single integer: the number of days elapsed since a fixed bas
 ```text
 isLeap(y) = y mod 4 == 0 and (y mod 100 != 0 or y mod 400 == 0)
 daysInMonth(y, m) = table[m - 1], with table[1] = 28 + isLeap(y)
-
 toDays(date):
     y, m, d = parse(date)
     total = 0
     for yy in 1971 .. y - 1: total += 365 + isLeap(yy)
     for mm in 1 .. m - 1: total += daysInMonth(y, mm)
     return total + d
-
 return abs(toDays(date1) - toDays(date2))
 ```
 

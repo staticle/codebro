@@ -12,7 +12,6 @@ and the window works when their sum is at most `k`. If any window works, `m` is 
 ```text
 sort nums
 s[0] = 0; s[t] = s[t-1] + nums[t-1] for t in 1..n
-
 can(m):
     for i in 0 .. n-m:
         j = i + m; mid = (i + j) / 2; x = nums[mid]
@@ -20,7 +19,6 @@ can(m):
         right = (s[j] - s[mid]) - (j - mid) * x
         if left + right <= k: return true
     return false
-
 lo = 0; hi = n
 while lo < hi:
     m = (lo + hi + 1) / 2

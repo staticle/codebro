@@ -13,7 +13,6 @@ for each cell (i, j):
     c2[i][j] = c2[i-1][j] + s2        # column prefix
     r5[i][j] = r5[i][j-1] + s5
     c5[i][j] = c5[i-1][j] + s5
-
 ans = 0
 for each cell (i, j):
     left  = (r2[i][j], r5[i][j])

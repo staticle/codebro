@@ -16,7 +16,6 @@ for x in arr1:
     while x > 0:
         seen.add(x)
         x //= 10
-
 best = 0
 for x in arr2:
     while x > 0:

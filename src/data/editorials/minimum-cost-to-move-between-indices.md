@@ -20,7 +20,6 @@ for i in 1 .. n - 1:
         c2 = nums[i] - nums[i-1]
     s1[i] = s1[i-1] + c1
     s2[i] = s2[i-1] + c2
-
 for each query (l, r):
     ans = (l < r) ? s1[r] - s1[l] : s2[l] - s2[r]
 ```

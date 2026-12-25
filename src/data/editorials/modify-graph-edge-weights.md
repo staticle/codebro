@@ -20,7 +20,6 @@ function dijkstra(edges):
         visited[k] = true
         for j in 0 .. n-1: dist[j] = min(dist[j], dist[k] + g[k][j])
     return dist[destination]
-
 d = dijkstra(edges)
 if d < target: return []
 ok = (d == target)

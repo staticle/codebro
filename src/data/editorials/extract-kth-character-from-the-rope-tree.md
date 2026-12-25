@@ -14,7 +14,6 @@ function dfs(node):
     if node is null or not an object: return ""
     if node.len == 0: return node.val
     return dfs(node.left) + dfs(node.right)
-
 s = dfs(root)
 if k < 1 or k > length(s): return ""
 return s[k - 1]

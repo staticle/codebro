@@ -18,7 +18,6 @@ for i, j:
     if mat[i][j] == 0:
         ans[i][j] = 0
         q.push((i, j))
-
 while q not empty:
     i, j = q.pop()
     for each neighbor (x, y) of (i, j):

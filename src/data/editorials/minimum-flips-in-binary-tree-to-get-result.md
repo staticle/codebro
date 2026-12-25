@@ -24,7 +24,6 @@ dfs(u) -> (c0, c1):
     if x == 3: return (min(l0 + r0, l0 + r1, l1 + r0), l1 + r1)
     if x == 4: return (min(l0 + r0, l1 + r1), min(l0 + r1, l1 + r0))
     return (min(l1, r1), min(l0, r0))
-
 return result ? dfs(root).c1 : dfs(root).c0
 ```
 

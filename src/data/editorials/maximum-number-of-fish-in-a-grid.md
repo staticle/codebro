@@ -16,7 +16,6 @@ dfs(i, j):
         if in bounds and grid[x][y] > 0:
             cnt += dfs(x, y)
     return cnt
-
 ans = 0
 for i, j:
     if grid[i][j] > 0:

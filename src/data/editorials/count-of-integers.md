@@ -20,7 +20,6 @@ F(N):
         if not tight: memo[pos][s] = total
         return total
     return dfs(0, 0, true)
-
 answer = (F(num2) - F(num1 - 1)) mod (10^9 + 7)
 ```
 

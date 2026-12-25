@@ -14,7 +14,6 @@ ans = 0
 loop:
     vis = false grid
     areas, walls, danger = [], [], []    # danger[i]: distinct 0 cells next to region i
-
     dfs(i, j):
         vis[i][j] = true
         areas[last].add((i, j))
@@ -23,10 +22,8 @@ loop:
             else if grid[x][y] == 0:
                 walls[last] += 1
                 danger[last].add((x, y))
-
     for each (i, j) with grid[i][j] == 1 and not vis[i][j]:
         start a new region; dfs(i, j)
-
     if no regions: break
     r = region maximizing len(danger[r])
     ans += walls[r]

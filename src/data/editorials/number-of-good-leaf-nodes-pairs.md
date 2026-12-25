@@ -24,7 +24,6 @@ count_pairs(node):
             if i + j <= distance:
                 ans += cnt1[i] * cnt2[j]
     return ans
-
 collect(node, cnt, d):
     if node is null or d >= distance: return
     if node is a leaf: cnt[d] += 1; return

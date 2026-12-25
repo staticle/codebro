@@ -22,7 +22,6 @@ for i from n-1 down to 0:
                 cand = f[i][k] + f[k+1][j]
                 if len(cand) < len(f[i][j]): f[i][j] = cand
 return f[0][n-1]
-
 g(i, j):
     t = s[i..j]
     if len(t) < 5: return t

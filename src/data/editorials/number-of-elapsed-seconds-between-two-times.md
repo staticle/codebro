@@ -9,7 +9,6 @@ You are given two valid clock times as `"HH:MM:SS"` strings, with `endTime` guar
 ```text
 function f(t):
     return int(t[0:2]) * 3600 + int(t[3:5]) * 60 + int(t[6:8])
-
 return f(endTime) - f(startTime)
 ```
 

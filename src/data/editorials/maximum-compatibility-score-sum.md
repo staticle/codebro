@@ -8,7 +8,6 @@ Precompute `g[i][j]`, the compatibility of student `i` with mentor `j`, by compa
 g[i][j] = count of k with students[i][k] == mentors[j][k]
 vis[m] = false
 ans = 0
-
 dfs(i, score):
     if i == m:
         ans = max(ans, score)

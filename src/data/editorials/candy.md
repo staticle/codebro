@@ -15,11 +15,9 @@ Each is a simple scan: start everyone at `1`, and extend an increasing run by on
 left = [1] * n
 for i = 1 to n-1:
     if ratings[i] > ratings[i-1]: left[i] = left[i-1] + 1
-
 right = [1] * n
 for i = n-2 down to 0:
     if ratings[i] > ratings[i+1]: right[i] = right[i+1] + 1
-
 return sum(max(left[i], right[i]) for i)
 ```
 

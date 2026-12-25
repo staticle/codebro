@@ -17,7 +17,6 @@ The reference solution numbers directions `1..4` as right, left, down, up - exac
 dirs = [(0,0), (0,1), (0,-1), (1,0), (-1,0)]
 deque = [(0, 0, 0)]
 visited = empty
-
 while deque not empty:
     (i, j, d) = pop_left
     if (i, j) in visited: continue

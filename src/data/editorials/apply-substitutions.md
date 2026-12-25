@@ -14,7 +14,6 @@ Expansion is a small rewrite system with one rule per key, and acyclicity guaran
 
 ```text
 d = { key: value for [key, value] in replacements }
-
 expand(s):
     i = index of first '%' in s
     if i == -1: return s
@@ -22,7 +21,6 @@ expand(s):
     if j == -1: return s
     key = s[i+1 : j]
     return s[:i] + expand(d[key]) + expand(s[j+1:])
-
 return expand(text)
 ```
 

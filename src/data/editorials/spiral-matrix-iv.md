@@ -17,7 +17,6 @@ At every step the next spiral cell is simply the first in-bounds, not-yet-filled
 ans = m x n matrix filled with -1
 i = 0, j = 0, k = 0
 dirs = [0, 1, 0, -1, 0]
-
 while head is not null:
     ans[i][j] = head.val
     head = head.next
@@ -30,7 +29,6 @@ while head is not null:
             i, j = x, y
             break
         k = (k + 1) % 4
-
 return ans
 ```
 

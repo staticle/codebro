@@ -24,13 +24,11 @@ When `l < r`, step 2 is an ordinary range add and the running sum at `k` is exac
 ```text
 n = len(nums)
 d = [0] * n
-
 for i, v in nums:
     l = (i + 1) % n
     r = (n + i + 1 - v) % n
     d[l] += 1
     d[r] -= 1
-
 best = -1, ans = n, score = 0
 for k in 0..n-1:
     score += d[k]

@@ -13,7 +13,6 @@ The reference marks only the new border of each square, so before branch $w$ the
 ```text
 ans = n * m
 filled = [0] * n
-
 dfs(i, j, t):
     if j == m: i += 1; j = 0
     if i == n: ans = t; return
@@ -26,7 +25,6 @@ dfs(i, j, t):
         cover the w x w block at (i, j)
         dfs(i, j + w, t + 1)
     clear the mx x mx block at (i, j)
-
 dfs(0, 0, 0)
 return ans
 ```

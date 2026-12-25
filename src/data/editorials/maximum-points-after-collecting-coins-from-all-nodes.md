@@ -19,7 +19,6 @@ dfs(i, parent, j):
         if j < 14:
             half += dfs(c, i, j + 1)
     return max(full, half)
-
 answer = dfs(0, -1, 0)
 ```
 

@@ -12,14 +12,12 @@ The Java reference stores the value in a field and has `dfs` return `root.val ==
 
 ```text
 value = root.val
-
 dfs(node):
     if node is null:
         return true
     return node.val == value
        and dfs(node.left)
        and dfs(node.right)
-
 return dfs(root)
 ```
 

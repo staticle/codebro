@@ -20,7 +20,6 @@ dfs(node):
     if left + right == node.val:
         ans += 1
     return node.val + left + right
-
 dfs(root)
 return ans
 ```

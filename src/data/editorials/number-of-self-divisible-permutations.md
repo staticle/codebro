@@ -15,7 +15,6 @@ dfs(mask):
             total += dfs(mask | (1 << j))
     memo[mask] = total
     return total
-
 return dfs(0)
 ```
 

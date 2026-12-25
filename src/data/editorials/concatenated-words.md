@@ -17,7 +17,6 @@ for w in words:
     if segmentable(w): ans.append(w)
     else: trie.insert(w)
 return ans
-
 segmentable(w):
     if w is empty: return true
     node = trie.root

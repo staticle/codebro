@@ -26,7 +26,6 @@ normalize(shape):
             p -= v[0]
     sort variants
     return variants[0]
-
 seen = empty set
 for each cell (i, j) with grid[i][j] == 1:
     shape = []

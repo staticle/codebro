@@ -13,7 +13,6 @@ The trie makes prefix tests share work: a failed prefix stops as soon as a chara
 
 ```text
 build trie from wordDict
-
 dfs(suffix):
     if suffix is empty: return [ [] ]
     result = []
@@ -23,7 +22,6 @@ dfs(suffix):
             for rest in dfs(suffix[l:]):
                 result.append([word] + rest)
     return result
-
 return [" ".join(seq) for seq in dfs(s)]
 ```
 

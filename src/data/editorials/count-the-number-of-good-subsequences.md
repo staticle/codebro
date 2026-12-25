@@ -13,7 +13,6 @@ F[0] = 1
 for i in 1..N-1: F[i] = F[i-1] * i % MOD
 G[i] = inverse(F[i]) % MOD          # inverse factorial, Fermat
 C(n, k) = F[n] * G[k] % MOD * G[n-k] % MOD
-
 cnt = occurrences of each letter in s
 mx = max(cnt)
 ans = 0

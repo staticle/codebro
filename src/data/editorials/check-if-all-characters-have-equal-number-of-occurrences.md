@@ -12,7 +12,6 @@ Count the letters in one pass over a 26-slot array, then compare only the non-ze
 cnt[26] = 0
 for c in s:
     cnt[c] += 1
-
 expected = 0
 for x in cnt:
     if x == 0: continue

@@ -8,7 +8,6 @@ Hard-code the layout: row 0 is `qwertyuiop`, row 1 is `asdfghjkl`, row 2 is `zxc
 pos = {}
 for each row i in rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]:
     for each column j, key in row: pos[key] = (i, j)
-
 pre = 'a'; ans = 0
 for cur in s:
     ans += abs(pos[pre].r - pos[cur].r) + abs(pos[pre].c - pos[cur].c)

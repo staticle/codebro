@@ -16,7 +16,6 @@ Only unrevealed empties are recursed into, and a cell is overwritten before its 
 if board[r][c] == 'M':
     board[r][c] = 'X'
     return board
-
 dfs(i, j):
     cnt = number of 'M' among in-bounds neighbors of (i, j)
     if cnt > 0:
@@ -26,7 +25,6 @@ dfs(i, j):
     for each in-bounds neighbor (x, y):
         if board[x][y] == 'E':
             dfs(x, y)
-
 dfs(r, c)
 return board
 ```

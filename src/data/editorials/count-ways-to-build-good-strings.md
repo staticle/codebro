@@ -13,7 +13,6 @@ Only the current length matters. A finished string has a unique last block: if i
 ```text
 MOD = 10^9 + 7
 memo = {}
-
 dfs(i):
     if i > high:
         return 0
@@ -26,7 +25,6 @@ dfs(i):
     ways += dfs(i + one)
     memo[i] = ways % MOD
     return memo[i]
-
 return dfs(0)
 ```
 

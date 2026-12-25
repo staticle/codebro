@@ -26,7 +26,6 @@ check(g):
         if s1 < s2 and cnt2[s2 - s1] > 0 and bottom_removable(s2 - s1, i): return true
         if s1 > s2 and cnt1[s1 - s2] > 0 and top_removable(s1 - s2, i): return true
     return false
-
 return check(grid) or check(transpose(grid))
 ```
 

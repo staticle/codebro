@@ -19,7 +19,6 @@ longest(x):
         else:
             run = 0
     return best
-
 return longest('1') > longest('0')
 ```
 

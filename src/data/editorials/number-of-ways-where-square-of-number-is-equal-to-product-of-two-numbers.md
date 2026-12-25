@@ -14,7 +14,6 @@ count(nums):
         for k in j+1..len(nums)-1:
             cnt[nums[j] * nums[k]] += 1
     return cnt
-
 cnt1 = count(nums1)
 cnt2 = count(nums2)
 ans = 0

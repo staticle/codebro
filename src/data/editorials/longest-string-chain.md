@@ -18,7 +18,6 @@ check(a, b):
     for c in b:
         if i < len(a) and a[i] == c: i += 1
     return i == len(a)
-
 sort words by length
 dp = [1] * len(words)
 for i in 0 .. n-1:

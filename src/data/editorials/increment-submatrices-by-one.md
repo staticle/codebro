@@ -15,7 +15,6 @@ for (x1, y1, x2, y2) in queries:
     if x2 + 1 < n: mat[x2 + 1][y1] -= 1
     if y2 + 1 < n: mat[x1][y2 + 1] -= 1
     if x2 + 1 < n and y2 + 1 < n: mat[x2 + 1][y2 + 1] += 1
-
 for i in 0..n-1:
     for j in 0..n-1:
         if i > 0: mat[i][j] += mat[i - 1][j]

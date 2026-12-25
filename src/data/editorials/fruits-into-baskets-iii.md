@@ -16,13 +16,11 @@ A segment tree over baskets that stores the maximum capacity of each range answe
 
 ```text
 tree = max segment tree over baskets
-
 query(node, x):
     if tree[node] < x: return -1
     if node is a leaf: return node.index
     if tree[left] >= x: return query(left, x)
     return query(right, x)
-
 unplaced = 0
 for x in fruits:
     i = query(root, x)

@@ -10,14 +10,11 @@ Build a BIT over positions `1..n-2` (1-based, size `n-1`) and insert every peak.
 
 ```text
 tree = BIT(n - 1)
-
 update(i, delta):
     if i <= 0 or i >= n - 1: return
     if nums[i-1] < nums[i] and nums[i] > nums[i+1]:
         tree.add(i, delta)
-
 for i in 1 .. n-2: update(i, +1)
-
 for q in queries:
     if q[0] == 1:
         l = q[1] + 1; r = q[2] - 1

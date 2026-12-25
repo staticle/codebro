@@ -19,7 +19,6 @@ cnt = frequency of each digit
 S = sum of digits
 if S is odd: return 0
 comb = Pascal triangle up to n
-
 dfs(i, need, a, b):
     if i == 10:
         return 1 if need == 0 and a == 0 and b == 0 else 0
@@ -31,7 +30,6 @@ dfs(i, need, a, b):
         if r <= b and l * i <= need:
             ans += comb[a][l] * comb[b][r] * dfs(i+1, need - l*i, a - l, b - r)
     return ans
-
 return dfs(0, S/2, n//2, (n+1)//2)
 ```
 

@@ -11,12 +11,10 @@ Build an adjacency list of `(target, factor)` pairs, then DFS from unit 0 carryi
 ```text
 g = adjacency list: for [s, t, w] in conversions, g[s].append((t, w))
 ans = [0] * n
-
 dfs(u, product):
     ans[u] = product
     for (v, w) in g[u]:
         dfs(v, product * w % mod)
-
 dfs(0, 1)
 return ans
 ```

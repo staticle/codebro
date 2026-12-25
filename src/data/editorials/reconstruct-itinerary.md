@@ -10,11 +10,9 @@ The post-order append is the key. A vertex is recorded only when it can no longe
 g = map from airport to list of destinations
 for (from, to) in tickets sorted descending by (from, to):
     g[from].push(to)
-
 route = []
 dfs("JFK")
 return reverse(route)
-
 dfs(airport):
     while g[airport] is not empty:
         next = g[airport].pop()   // smallest destination

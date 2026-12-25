@@ -16,14 +16,12 @@ Binary search for the last true value on `[0, x]`:
 ```text
 l = 0
 r = x
-
 while l < r:
     mid = (l + r + 1) // 2
     if mid > x // mid:
         r = mid - 1
     else:
         l = mid
-
 return l
 ```
 

@@ -13,7 +13,6 @@ sort power
 cnt = frequency map
 for i in 0 .. n-1:
     nxt[i] = lower_bound(power, power[i] + 3)
-
 memo = {}
 dfs(i):
     if i >= n: return 0
@@ -23,7 +22,6 @@ dfs(i):
     take = x * cnt[x] + dfs(nxt[i])
     memo[i] = max(skip, take)
     return memo[i]
-
 return dfs(0)
 ```
 

@@ -23,7 +23,6 @@ dfs(available, row):
             nxt &= ~(mask >> 1)                 # block upper-right diagonals
             best = max(best, cnt + dfs(nxt, row + 1))
     return best
-
 answer = dfs(usable[0], 0)
 ```
 

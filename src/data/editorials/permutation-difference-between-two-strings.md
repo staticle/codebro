@@ -10,7 +10,6 @@ Two strings of the same length, where `s` has no repeated character and `t` is a
 pos = empty map
 for i, c in enumerate(s):
     pos[c] = i
-
 ans = 0
 for i, c in enumerate(t):
     ans += abs(pos[c] - i)

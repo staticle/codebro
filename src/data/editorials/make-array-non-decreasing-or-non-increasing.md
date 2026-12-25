@@ -19,7 +19,6 @@ solve(a):
             best = min(best, f[i-1][j])
             f[i][j] = best + abs(a[i-1] - j)
     return min(f[n])
-
 return min(solve(nums), solve(reverse(nums)))
 ```
 

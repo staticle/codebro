@@ -21,19 +21,16 @@ insert(path, isFile):
     node.isFile = isFile
     if isFile: node.name = parts[-1]
     return node
-
 search(path):
     node = root
     for part in parts of path:
         if part not in node.children: return null
         node = node.children[part]
     return node
-
 ls(path):
     node = search(path)
     if node.isFile: return [node.name]
     return sorted(node.children.keys)
-
 mkdir(path): insert(path, false)
 addContentToFile(path, content): insert(path, true).content.push(content)
 readContentFromFile(path): return join(search(path).content)

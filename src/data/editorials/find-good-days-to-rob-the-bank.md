@@ -16,17 +16,14 @@ Then day `i` is good exactly when `min(left[i], right[i]) >= time`. If `n <= 2 *
 
 ```text
 if n <= 2 * time: return []
-
 left = [0] * n
 for i from 1 to n-1:
     if security[i] <= security[i-1]:
         left[i] = left[i-1] + 1
-
 right = [0] * n
 for i from n-2 down to 0:
     if security[i] <= security[i+1]:
         right[i] = right[i+1] + 1
-
 return [i for i in 0 .. n-1 if min(left[i], right[i]) >= time]
 ```
 

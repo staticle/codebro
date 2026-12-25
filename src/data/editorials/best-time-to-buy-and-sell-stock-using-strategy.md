@@ -19,7 +19,6 @@ s[0] = t[0] = 0
 for i in 1..n:
     s[i] = s[i-1] + prices[i-1] * strategy[i-1]
     t[i] = t[i-1] + prices[i-1]
-
 ans = s[n]
 for i in k..n:
     old = s[i] - s[i-k]

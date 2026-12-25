@@ -10,7 +10,6 @@ For the big-number variant, treat each number as a string of digits. Enumerate l
 ans = []
 for L in 1..n:
     dfs(position = 0, length = L)
-
 dfs(i, L):
     if i == L:
         emit the string built so far

@@ -12,7 +12,6 @@ while i <= max(memory1, memory2):
     else:
         memory2 -= i
     i += 1
-
 return [i, memory1, memory2]
 ```
 

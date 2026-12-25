@@ -15,7 +15,6 @@ All `k` operations belong to a single element. Splitting them between two elemen
 suf[n] = 0
 for i from n - 1 down to 0:
     suf[i] = suf[i + 1] | nums[i]
-
 ans = 0
 pre = 0
 for i in 0 .. n - 1:

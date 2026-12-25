@@ -16,7 +16,6 @@ Normalize each pair to `(a, b)` with `a < b`. A subarray `[l, r]` is invalid exa
 for (a, b) in pairs:
     if a > b: swap(a, b)
     g[a].append(b)
-
 cnt = [0] * (n + 2)
 answer = 0
 b1 = b2 = n + 1

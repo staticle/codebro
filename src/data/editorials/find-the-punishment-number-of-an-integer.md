@@ -13,7 +13,6 @@ function check(s, pos, rem):
         if y > rem: break
         if check(s, j + 1, rem - y): return true
     return false
-
 ans = 0
 for i in 1 .. n:
     x = i * i

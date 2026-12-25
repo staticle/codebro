@@ -22,7 +22,6 @@ while cur != null:
     s += cur.val
     last[s] = cur
     cur = cur.next
-
 s = 0
 cur = dummy
 while cur != null:

@@ -14,14 +14,12 @@ The stack holds only values from the already-processed suffix that are still can
 nums = all node values, in list order
 stack = []
 ans = [0] * len(nums)
-
 for i from len(nums) - 1 down to 0:
     while stack is not empty and stack.top() <= nums[i]:
         stack.pop()
     if stack is not empty:
         ans[i] = stack.top()
     stack.push(nums[i])
-
 return ans
 ```
 

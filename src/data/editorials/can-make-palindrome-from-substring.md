@@ -16,7 +16,6 @@ The reference solution (Java) precomputes prefix counts:
 for i in 1..n:
     ss[i] = copy of ss[i - 1]
     ss[i][s[i - 1]] += 1
-
 for (l, r, k) in queries:
     x = 0
     for j in 0..25:

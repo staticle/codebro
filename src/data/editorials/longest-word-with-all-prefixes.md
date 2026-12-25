@@ -15,7 +15,6 @@ for w in words:
             node.child[ch] = new node
         node = node.child[ch]
     node.terminal = true
-
 best = ""
 for w in words:
     node = trie.root
@@ -28,7 +27,6 @@ for w in words:
     if valid and (length(w) > length(best) or
                   (length(w) == length(best) and w < best)):
         best = w
-
 return best
 ```
 

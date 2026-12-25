@@ -14,7 +14,6 @@ Define a comparator: if the lengths differ, the shorter is smaller; otherwise co
 less(a, b):                      # numeric a < b
     if len(a) != len(b): return len(a) < len(b)
     return a <lex b
-
 sort nums by less, descending
 return nums[k - 1]
 ```

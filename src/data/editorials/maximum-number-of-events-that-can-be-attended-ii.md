@@ -14,7 +14,6 @@ Then a memoized DFS on `(i, k)`:
 ```text
 sort events by start day
 next(i) = first index j > i with events[j].start > events[i].end
-
 dfs(i, k):
     if i == n: return 0
     if memo[i][k] is cached: return memo[i][k]
@@ -23,7 +22,6 @@ dfs(i, k):
         best = max(best, events[i].value + dfs(next(i), k - 1))
     memo[i][k] = best
     return best
-
 return dfs(0, k)
 ```
 

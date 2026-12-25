@@ -20,7 +20,6 @@ f(c):
             cnt -= answerKey[l] == c
             l += 1
     return len(answerKey) - l
-
 return max(f('T'), f('F'))
 ```
 

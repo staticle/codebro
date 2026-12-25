@@ -8,7 +8,6 @@ Build an adjacency list from the edges (both directions), keep a `visited` set, 
 g = adjacency list of size n
 for a, b in edges:
     g[a].append(b); g[b].append(a)
-
 vis = set()
 count = 0
 for i in 0..n-1:

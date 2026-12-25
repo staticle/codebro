@@ -17,7 +17,6 @@ dfs(i, j):
             best = max(best, dfs(x, y))
     f[i][j] = best + 1
     return f[i][j]
-
 return max(dfs(i, j) for all cells)
 ```
 

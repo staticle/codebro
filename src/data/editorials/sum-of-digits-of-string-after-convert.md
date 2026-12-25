@@ -6,7 +6,6 @@ Given a lowercase string and `k`, map each letter to its alphabet position, conc
 t = ""
 for c in s:
     t += str(c - 'a' + 1)
-
 repeat k times:
     sum = 0
     for digit in t:

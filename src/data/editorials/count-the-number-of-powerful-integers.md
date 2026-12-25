@@ -17,7 +17,6 @@ F(v):
             total += dfs(pos+1, tight and i == int(t[pos]))
         return total          # memoize when not tight
     return dfs(0, True)
-
 return F(finish) - F(start-1)
 ```
 

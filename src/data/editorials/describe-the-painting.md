@@ -11,7 +11,6 @@ d = {}
 for (l, r, c) in segments:
     d[l] += c
     d[r] -= c
-
 keys = sorted(d.keys())
 cur = 0
 for i in 0 .. len(keys) - 2:

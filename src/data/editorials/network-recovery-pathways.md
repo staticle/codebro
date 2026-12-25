@@ -22,7 +22,6 @@ check(mid):
             if d + w < dist[v]:
                 dist[v] = d + w; push (dist[v], v)
     return false
-
 while lo < hi:
     mid = (lo + hi + 1) / 2
     if check(mid): lo = mid else: hi = mid - 1

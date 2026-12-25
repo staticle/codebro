@@ -23,7 +23,6 @@ f(x):
         a += (t == x)
         b += (u == x)
     return n - max(a, b)
-
 minDominoRotations(tops, bottoms):
     ans = min(f(tops[0]), f(bottoms[0]))
     return -1 if ans == INF else ans

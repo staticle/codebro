@@ -13,7 +13,6 @@ A single DFS carries the maximum value seen so far on the path:
 
 ```text
 ans = 0
-
 dfs(node, mx):
     if node is null: return
     if node.val >= mx:
@@ -21,7 +20,6 @@ dfs(node, mx):
         mx = node.val
     dfs(node.left, mx)
     dfs(node.right, mx)
-
 dfs(root, -infinity)
 return ans
 ```

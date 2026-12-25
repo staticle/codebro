@@ -9,13 +9,11 @@ Each equation is a four-character string `"x==y"` or `"x!=y"` over single lowerc
 
 ```text
 parent = [0..25]
-
 find(x):
     while parent[x] != x:
         parent[x] = parent[parent[x]]
         x = parent[x]
     return x
-
 for e in equations:
     if e[1] == '=': union(e[0], e[3])
 for e in equations:

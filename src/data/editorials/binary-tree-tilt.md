@@ -11,7 +11,6 @@ Given the root of a binary tree, return the sum of every node's tilt, where a no
 
 ```text
 total = 0
-
 dfs(u):
     if u == null:
         return 0
@@ -19,7 +18,6 @@ dfs(u):
     r = dfs(u.right)
     total += abs(l - r)
     return l + r + u.val
-
 findTilt(root):
     dfs(root)
     return total

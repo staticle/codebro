@@ -19,7 +19,6 @@ for i, w in products:
         node = node.children[c]
         if len(node.words) < 3:
             node.words.append(i)
-
 ans = []
 node = root
 for c in searchWord:

@@ -21,7 +21,6 @@ dfs(i, parent):
         x += y
     if x > t: return -1
     return 0 if x == t else x
-
 s = sum(nums), mx = max(nums)
 for k = min(n, s / mx) down to 2:
     if s mod k == 0:

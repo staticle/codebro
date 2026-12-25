@@ -20,7 +20,6 @@ build(pairs, rates):
             if next not in d:
                 dfs(next, value * r)
     return d
-
 d1 = build(pairs1, rates1)
 d2 = build(pairs2, rates2)
 return max(d1.get(c, 0.0) / rate for c, rate in d2.items())

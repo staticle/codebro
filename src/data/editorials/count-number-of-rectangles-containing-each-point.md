@@ -11,7 +11,6 @@ d = 101 empty lists
 for (l, h) in rectangles:
     d[h].append(l)
 for each bucket: sort it
-
 ans = []
 for (x, y) in points:
     cnt = 0

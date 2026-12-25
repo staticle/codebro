@@ -18,7 +18,6 @@ check(i, j, d):
         if (i, j) outside board: return false
         k -= 1
     return true
-
 for each non-corner border cell [i, j] with plate[i][j] == '.':
     if check(i, j, inward direction): answer.append([i, j])
 ```

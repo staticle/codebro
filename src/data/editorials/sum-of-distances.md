@@ -15,7 +15,6 @@ For the sorted index list `p0 < p1 < ... < p(m-1)` of one value, suppose the tot
 groups = {}
 for i, x in nums:
     groups[x].append(i)
-
 ans = [0] * len(nums)
 for idx in groups.values():
     left = 0

@@ -12,7 +12,6 @@ where the `max` is the waiting and the `+1` is the move itself. If `t` improves 
 dist = infinity, n x m
 dist[0][0] = 0
 pq = min-heap containing (0, 0, 0)
-
 while pq is not empty:
     d, i, j = pq.pop()
     if (i, j) == (n-1, m-1): return d

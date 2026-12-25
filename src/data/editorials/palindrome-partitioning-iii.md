@@ -13,7 +13,6 @@ cost = n x n matrix of zeros
 for i from n-1 down to 0:
     for j from i+1 to n-1:
         cost[i][j] = (s[i] != s[j]) + (i+1 < j ? cost[i+1][j-1] : 0)
-
 dp = (n+1) x (k+1) matrix, dp[0][0] = 0
 for i from 1 to n:
     for j from 1 to min(i, k):

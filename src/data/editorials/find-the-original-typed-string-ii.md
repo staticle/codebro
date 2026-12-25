@@ -19,7 +19,6 @@ for each run of length L:
     k -= 1
     if L > 1: bounds.append(L - 1)
 if k < 1: return ans
-
 f[0][0] = 1
 for i, x in enumerate(bounds, 1):
     prefix = prefix sums of f[i-1] with an initial 0

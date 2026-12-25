@@ -13,7 +13,6 @@ Sort every row ascending. In round `t` (0-indexed) each row gives up its `t`-th 
 ```text
 for row in nums:
     sort row ascending
-
 score = 0
 for j in 0 .. n - 1:
     score += max(row[j] for row in nums)

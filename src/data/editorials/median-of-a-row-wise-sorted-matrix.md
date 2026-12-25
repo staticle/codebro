@@ -18,7 +18,6 @@ count(x):
     for row in grid:
         total += bisect_right(row, x)
     return total
-
 left, right = 0, 10^6 + 1
 while left < right:
     mid = (left + right) / 2

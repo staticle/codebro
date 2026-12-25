@@ -17,14 +17,12 @@ The naive trap is fighting the linked list at every recursive call: walking to t
 nums = []
 for node = head; node != null; node = node.next:
     nums.append(node.val)
-
 dfs(i, j):
     if i > j: return null
     mid = (i + j) >> 1
     left = dfs(i, mid - 1)
     right = dfs(mid + 1, j)
     return Node(nums[mid], left, right)
-
 return dfs(0, len(nums) - 1)
 ```
 

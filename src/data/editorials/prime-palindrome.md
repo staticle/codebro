@@ -14,14 +14,12 @@ is_prime(x):
         if x % v == 0: return false
         v += 1
     return true
-
 reverse(x):
     r = 0
     while x > 0:
         r = r * 10 + x % 10
         x //= 10
     return r
-
 while true:
     if reverse(n) == n and is_prime(n): return n
     if 10^7 < n < 10^8: n = 10^8

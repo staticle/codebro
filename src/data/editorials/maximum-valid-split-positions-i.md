@@ -18,7 +18,6 @@ calc(arr):
     suf[m - 1] = arr[m - 1]
     for i = m - 2 down to 0: suf[i] = gcd(suf[i + 1], arr[i])
     return count of i in 0 .. m - 2 with pre[i] == suf[i + 1]
-
 ans = calc(nums)
 for i = 0 .. n - 1:
     ans = max(ans, calc(nums without index i))

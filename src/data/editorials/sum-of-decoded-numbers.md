@@ -19,7 +19,6 @@ for v in nums:
     y = integer from s[w..]
     ans = (ans + pow_mod(x, y, M)) % M
 return ans
-
 pow_mod(x, y, M):
     res = 1; x = x % M
     while y > 0:

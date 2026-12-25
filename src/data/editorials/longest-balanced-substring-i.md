@@ -34,7 +34,7 @@ Correctness: the invariant above makes the test exact in both directions — a w
 ## Edge cases
 
 - `"abbac"` gives $4$: the window `abba` has $a$ and $b$ twice each.
-- `"aba"` gives $2`: `aba` fails the test ($mx = 2$, $v = 2$, product $4 \ne 3$), but `ab` and `ba` pass.
+- `"aba"` gives $2`: `aba` fails the test ($mx = 2$, $v = 2$, product $4 \ne 3$), but `ab` and `ba` pass.`
 - All characters distinct: every window of length $1$ passes, longer ones fail, answer $1$.
 - `mx` and `cnt` must reset for each new start; carrying `mx` across starts would wrongly reject shorter windows.
 - A run like `zzzz` is balanced for every prefix of the run, so the answer grows with the run.

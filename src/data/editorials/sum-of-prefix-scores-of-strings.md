@@ -6,13 +6,11 @@ Insert all words into a trie. Every node represents one prefix (the path from th
 
 ```text
 Node: children = map or 26-slot array, cnt = 0
-
 insert(word):
     node = root
     for c in word:
         node = node.children[c] or new Node()
         node.cnt += 1
-
 score(word):
     node = root
     total = 0
@@ -20,7 +18,6 @@ score(word):
         node = node.children[c]
         total += node.cnt
     return total
-
 trie = new Node()
 for w in words: insert(w)
 return [score(w) for w in words]

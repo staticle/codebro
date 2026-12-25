@@ -23,7 +23,6 @@ for i in starts:
         if target[i+j] == stamp[j]: indeg[i] -= 1
         else: g[i+j].push(i)
     if indeg[i] == 0: q.push(i)
-
 ans = []; vis = [false] * n
 while q not empty:
     i = q.pop(); ans.push(i)

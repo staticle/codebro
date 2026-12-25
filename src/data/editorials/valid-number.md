@@ -17,7 +17,6 @@ if i == n:
     return false
 if s[i] == '.' and (i + 1 == n or s[i+1] is 'e' or 'E'):
     return false
-
 dot = e = 0
 j = i
 while j < n:
@@ -37,7 +36,6 @@ while j < n:
     else if c is not a digit:
         return false
     j += 1
-
 return true
 ```
 

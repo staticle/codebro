@@ -10,9 +10,7 @@ Sort the stones first.
 ```text
 sort stones
 n = len(stones)
-
 mx = max(stones[n-1] - stones[1], stones[n-2] - stones[0]) - (n - 2)
-
 mn = n
 i = 0
 for j in 0 .. n-1:

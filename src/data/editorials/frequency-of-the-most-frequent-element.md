@@ -13,13 +13,11 @@ Sort, build prefix sums, and binary search the answer $m$. The predicate `check(
 ```text
 sort nums
 s[0] = 0; for i in 1..n: s[i] = s[i-1] + nums[i-1]
-
 check(m):
     for i in m..n:
         if nums[i-1] * m - (s[i] - s[i-m]) <= k:
             return true
     return false
-
 lo = 1; hi = n
 while lo < hi:
     mid = (lo + hi + 1) // 2

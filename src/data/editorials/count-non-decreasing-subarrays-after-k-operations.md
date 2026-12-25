@@ -23,7 +23,6 @@ After pushing `l`, if the cost exceeds `k`, drop the right end: removing `r` sav
 ```text
 q = empty deque of indices (values strictly decreasing)
 cost = 0; r = n - 1; ans = 0
-
 for l = n-1 down to 0:
     x = nums[l]
     while q not empty and nums[q.back] <= x:

@@ -13,13 +13,11 @@ The reference solution is a single recursive DFS with the two lengths as paramet
 
 ```text
 ans = 0
-
 dfs(node, l, r):
     if node is null: return
     ans = max(ans, l, r)
     dfs(node.left,  r + 1, 0)
     dfs(node.right, 0, l + 1)
-
 dfs(root, 0, 0)
 return ans
 ```

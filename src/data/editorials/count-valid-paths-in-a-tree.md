@@ -15,7 +15,6 @@ sieve primes up to n
 uf = union-find over 1..n
 for (u, v) in edges:
     if u and v are both non-prime: uf.union(u, v)
-
 ans = 0
 for p in 1..n where prime[p]:
     t = 0

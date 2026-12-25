@@ -12,11 +12,9 @@ Scan from the right, because the last word is the first thing encountered:
 i = len(s) - 1
 while i >= 0 and s[i] == ' ':
     i -= 1
-
 j = i
 while j >= 0 and s[j] != ' ':
     j -= 1
-
 return i - j
 ```
 

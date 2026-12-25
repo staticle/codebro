@@ -16,7 +16,6 @@ Depth-first search that tries digits in increasing order at every position enume
 used = [false] * 10
 t = []
 ans = none
-
 dfs(u):
     if ans is set: return
     if u == len(pattern) + 1:

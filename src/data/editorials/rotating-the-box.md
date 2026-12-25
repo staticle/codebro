@@ -10,11 +10,9 @@ For each column, scan from bottom to top with a deque of empty row indices. An o
 m = number of rows in boxGrid
 n = number of columns in boxGrid
 answer = n x m grid
-
 for i in 0 .. m-1:
     for j in 0 .. n-1:
         answer[j][m - 1 - i] = boxGrid[i][j]
-
 for j in 0 .. m-1:
     empty = empty deque
     for i in n-1 .. 0:
@@ -27,7 +25,6 @@ for j in 0 .. m-1:
             answer[destination][j] = '#'
             answer[i][j] = '.'
             empty.push_back(i)
-
 return answer
 ```
 

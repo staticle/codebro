@@ -18,7 +18,6 @@ ans = []
 for x in nums:
     ans.push(lowerBound(sorted, x))
 return ans
-
 lowerBound(a, x):
     l = 0, r = len(a)
     while l < r:

@@ -26,7 +26,6 @@ f(mask):
             best = min(best, f(mask ^ (1 << i)) + ceil(power[i] / gain))
     memo[mask] = best
     return best
-
 return f((1 << n) - 1)
 ```
 

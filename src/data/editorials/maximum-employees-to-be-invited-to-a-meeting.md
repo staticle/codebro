@@ -25,7 +25,6 @@ max_cycle(fa):
         if j in path:
             ans = max(ans, len(path) - index of j in path)
     return ans
-
 two_cycle_chains(fa):
     indeg[v] = number of i with fa[i] == v
     dist = [1] * n
@@ -36,7 +35,6 @@ two_cycle_chains(fa):
         indeg[fa[i]] -= 1
         if indeg[fa[i]] == 0: q.push(fa[i])
     return sum(dist[i] for i where i == fa[fa[i]])
-
 return max(max_cycle(favorite), two_cycle_chains(favorite))
 ```
 

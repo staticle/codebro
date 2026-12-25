@@ -17,7 +17,6 @@ while q not empty:
         for neighbor in bounds, unseen, land in {'.', 'S'}:
             mark seen; q.push(neighbor)
     t += 1
-
 q = [S]; seen = {S}; t = 0
 while q not empty:
     for each cell in the current level:

@@ -17,7 +17,6 @@ for word in words:
         if node.child[ch] is null:
             node.child[ch] = new trie node
         node = node.child[ch]
-
 cost(node, l):              # l = letters on path + 1
     if node has no children:
         return l            # word length + '#'
@@ -25,7 +24,6 @@ cost(node, l):              # l = letters on path + 1
     for child in node.children:
         total += cost(child, l + 1)
     return total
-
 return cost(root, 1)
 ```
 

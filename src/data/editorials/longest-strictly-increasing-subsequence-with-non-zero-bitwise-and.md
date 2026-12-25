@@ -17,7 +17,6 @@ lis(arr):
         j = lower_bound(g, x)
         replace g[j] with x, or append if j == len(g)
     return len(g)
-
 ans = 0
 for i in 0 .. bit_length(max(nums)) - 1:
     ans = max(ans, lis([x for x in nums if bit i of x is set]))

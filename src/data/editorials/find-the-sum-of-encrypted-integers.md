@@ -18,7 +18,6 @@ encrypt(x):
         mx = max(mx, v)
         p = p * 10 + 1
     return mx * p
-
 return sum(encrypt(x) for x in nums)
 ```
 

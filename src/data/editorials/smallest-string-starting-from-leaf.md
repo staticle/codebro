@@ -12,7 +12,6 @@ You are given the root of a binary tree whose values in `[0, 25]` encode the let
 ```text
 ans = "{"
 path = []
-
 dfs(node):
     if node is null: return
     path.push('a' + node.val)
@@ -23,7 +22,6 @@ dfs(node):
         dfs(node.left)
         dfs(node.right)
     path.pop()
-
 dfs(root)
 return ans
 ```

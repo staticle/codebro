@@ -16,7 +16,6 @@ Fix the peak `j`. The best left partner is the smallest value among indices `< j
 right = [infinity] * (n + 1)
 for i in n-1 .. 0:
     right[i] = min(right[i+1], nums[i])
-
 ans = infinity
 left = infinity
 for i, x in enumerate(nums):

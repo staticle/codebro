@@ -19,7 +19,6 @@ f(i, j):
         return memo[(i, j)]
     memo[(i, j)] = (f(i + 1, j - 1) + f(abs(i - 1), j - 1)) % (10^9 + 7)
     return memo[(i, j)]
-
 return f(abs(startPos - endPos), k)
 ```
 

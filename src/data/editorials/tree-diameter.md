@@ -11,14 +11,12 @@ Build adjacency lists from the edges. Run a depth-first search from node 0, carr
 ```text
 g = adjacency lists of the edges
 ans = a = 0
-
 dfs(i, parent, depth):
     for j in g[i] where j != parent:
         dfs(j, i, depth + 1)
     if depth > ans:
         ans = depth
         a = i
-
 dfs(0, -1, 0)
 dfs(a, -1, 0)
 return ans

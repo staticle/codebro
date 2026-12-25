@@ -12,19 +12,16 @@ Given a binary tree, produce an `m x n` string matrix that draws it: `m` is the 
 height(u):
     if u == null: return -1
     return 1 + max(height(u.left), height(u.right))
-
 h = height(root)
 m = h + 1
 n = 2^(h + 1) - 1
 res = m x n matrix filled with ""
-
 dfs(u, r, c):
     if u == null: return
     res[r][c] = str(u.val)
     step = 2^(h - r - 1)
     dfs(u.left,  r + 1, c - step)
     dfs(u.right, r + 1, c + step)
-
 dfs(root, 0, (n - 1) / 2)
 return res
 ```

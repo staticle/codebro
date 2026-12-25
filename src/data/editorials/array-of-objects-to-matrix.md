@@ -15,7 +15,6 @@ function flatten(key, obj):
         newKey = key is empty ? k : key + "." + k
         res += flatten(newKey, v)
     return res
-
 rows = arr.map(obj => flatten("", obj))
 keys = sorted(unique(all keys of all entries in rows))
 ans = [keys]

@@ -10,7 +10,6 @@ for each pair (x, y) among {a,b}, {b,c}, {a,c}:
     best = max(best, calc2(x, y))
 best = max(best, calc3())
 return best
-
 calc2(x, y):
     best = 0; i = 0
     while i < len(s):
@@ -33,7 +32,7 @@ Correctness: within a maximal $\{x,y\}$ run, a substring has equal $x$ and $y$ c
 ## Edge cases
 
 - `"abbac"` gives $4$ via `abba` in the pair pass for $(a, b)$.
-- `"aabcc"` gives $3`; `"aba"` gives $2$.
+- `"aabcc"` gives $3`; `"aba"` gives $2$.`
 - A long single-character run is only found by the run pass: the pair and state tests never see a one-character balanced substring.
 - `calc2` resets its map per maximal run so differences from before a third character cannot leak across.
 - Strings with no repeated prefix states fall back to the trivial single-character answer.

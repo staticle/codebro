@@ -18,12 +18,10 @@ right[n] = [inf, inf, inf]
 for i in n-1..0:
     right[i] = right[i + 1]
     right[i][colors[i] - 1] = i
-
 left[0] = [-inf, -inf, -inf]
 for i in 1..n:
     left[i] = left[i - 1]
     left[i][colors[i - 1] - 1] = i - 1
-
 for (i, c) in queries:
     d = min(i - left[i + 1][c - 1], right[i][c - 1] - i)
     answer.append(-1 if d > n else d)

@@ -10,7 +10,6 @@ Then build the upper hull by scanning from `n - 2` down to `0`, skipping visited
 
 ```text
 cross(a, b, c) = (b.x - a.x)*(c.y - b.y) - (b.y - a.y)*(c.x - b.x)
-
 if n < 4: return trees
 sort trees by (x, y)
 vis = [false]*n

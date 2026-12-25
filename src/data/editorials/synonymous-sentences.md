@@ -10,7 +10,6 @@ We are given pairs of synonymous words and a sentence. Synonyms are an equivalen
 ```text
 uf = union-find over distinct synonym words
 for (a, b) in synonyms: uf.union(a, b)
-
 group[root] = sorted words with that root
 sentence = text.split()
 ans = [], chosen = []

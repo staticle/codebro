@@ -13,12 +13,10 @@ cnt = empty map; x = +infinity
 for v in nums:
     cnt[v] += 1
     x = min(x, v)
-
 minY = +infinity
 for y in cnt.keys():
     if y < minY and cnt[y] != cnt[x]:
         minY = y
-
 return minY == +infinity ? [-1, -1] : [x, minY]
 ```
 

@@ -27,7 +27,6 @@ dfs(i, j, k):
         if j - limit - 1 >= 0: res -= dfs(i, j - limit - 1, 0)
     memo[i][j][k] = res mod (10^9 + 7)
     return memo[i][j][k]
-
 return (dfs(zero, one, 0) + dfs(zero, one, 1)) mod (10^9 + 7)
 ```
 

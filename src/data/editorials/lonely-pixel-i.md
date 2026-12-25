@@ -15,7 +15,6 @@ for i, row in picture:
         if x == 'B':
             rows[i] += 1
             cols[j] += 1
-
 ans = 0
 for i, row in picture:
     for j, x in row:

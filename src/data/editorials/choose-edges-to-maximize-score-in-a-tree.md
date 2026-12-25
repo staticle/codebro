@@ -25,7 +25,6 @@ dfs(v):
         t = max(t, x - y + w)
     b += t
     return (a, b)
-
 return dfs(0)[1]
 ```
 

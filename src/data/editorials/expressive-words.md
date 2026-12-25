@@ -22,7 +22,6 @@ check(s, t):
         c2 = run length of t at j; j += c2
         if c1 < c2 or (c1 < 3 and c1 != c2): return false
     return i == len(s) and j == len(t)
-
 answer = number of t in words with check(s, t)
 ```
 

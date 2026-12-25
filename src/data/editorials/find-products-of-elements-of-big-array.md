@@ -13,7 +13,6 @@ A function `idx_sum(x)` accumulates both quantities for the numbers `0 .. x` by 
 
 ```text
 precompute cnt[b], sum[b] for b = 0 .. M
-
 idx_sum(x):                 # over numbers 0..x inclusive
     idx = total = 0
     while x > 0:
@@ -24,7 +23,6 @@ idx_sum(x):                 # over numbers 0..x inclusive
         idx += x + 1
         total += (x + 1) * b
     return idx, total
-
 f(i):                       # exponent sum of big_nums[0..i-1]
     binary search largest x with idx_sum(x).idx < i
     total, idx = idx_sum(x)
@@ -35,7 +33,6 @@ f(i):                       # exponent sum of big_nums[0..i-1]
         total += log2(low)
         y -= low
     return total
-
 for [from, to, mod] in queries:
     e = f(to + 1) - f(from)
     answer.append(pow(2, e, mod))

@@ -16,7 +16,6 @@ dfs(u):
     if u.left == null and u.right == null and u.val == target:
         return null
     return u
-
 removeLeafNodes(root, target) = dfs(root)
 ```
 

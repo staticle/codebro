@@ -16,7 +16,6 @@ The API contract: the id is any number unique among active intervals; the map en
 
 ```text
 handles = Map<id, timeoutHandle>
-
 customInterval(fn, delay, period):
     count = 0
     id = Date.now()
@@ -29,7 +28,6 @@ customInterval(fn, delay, period):
         handles.set(id, handle)
     schedule()
     return id
-
 customClearInterval(id):
     if handles.has(id):
         clearTimeout(handles.get(id))

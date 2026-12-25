@@ -19,7 +19,6 @@ largestMagicSquare(grid):
             if check(i, j, i + k - 1, j + k - 1):
                 return k
     return 1
-
 check(x1, y1, x2, y2):
     val = row sum of row x1 over [y1, y2]
     for each row i in x1 + 1 .. x2:

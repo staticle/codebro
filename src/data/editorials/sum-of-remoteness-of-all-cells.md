@@ -16,7 +16,6 @@ Grouping the final sum by source instead: a source cell of value `v` in `C` is u
 ```text
 cnt = number of cells with grid[i][j] > 0
 ans = 0
-
 dfs(i, j) -> (sum, size):
     s, t = grid[i][j], 1
     grid[i][j] = 0                 # visited
@@ -26,7 +25,6 @@ dfs(i, j) -> (sum, size):
             s += s2
             t += t2
     return s, t
-
 for i, j:
     if grid[i][j] > 0:
         s, t = dfs(i, j)

@@ -20,9 +20,7 @@ parent = [0 .. n-1]
 seg = [0] * n
 ans = [0] * n
 mx = 0
-
 find(x): root of x with path compression
-
 for j = n-1 down to 1:
     i = removeQueries[j]
     seg[i] = nums[i]

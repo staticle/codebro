@@ -15,12 +15,10 @@ pre[0] = 0
 for k = 1..n:
     pre[k] = pre[k-1]                     if s[k-1] == '0'
     pre[k] = min(pre[k-1] + 2, k)         if s[k-1] == '1'
-
 suf[n] = 0
 for k = n-1 down to 0:
     suf[k] = suf[k+1]                     if s[k] == '0'
     suf[k] = min(suf[k+1] + 2, n - k)     if s[k] == '1'
-
 return min(pre[i] + suf[i] for i = 1..n)
 ```
 

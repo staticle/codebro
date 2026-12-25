@@ -22,7 +22,6 @@ dfs(i, j):
     memo[i][j] = 0.25 * (dfs(i-4, j) + dfs(i-3, j-1)
                       + dfs(i-2, j-2) + dfs(i-1, j-3))
     return memo[i][j]
-
 if n > 4800: return 1
 return dfs(ceil(n/25), ceil(n/25))
 ```

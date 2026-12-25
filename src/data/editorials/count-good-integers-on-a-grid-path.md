@@ -14,7 +14,6 @@ for c in directions:
     row += 1 if c == 'D' else 0
     col += 0 if c == 'D' else 1
     key[row * 4 + col] = true
-
 dfs(pos, last, lim):
     if pos == 16: return 1
     start = last if key[pos] else 0
@@ -23,12 +22,10 @@ dfs(pos, last, lim):
     for i in start..end:
         total += dfs(pos + 1, i if key[pos] else last, lim and i == end)
     return memoized total
-
 calc(x):
     if x < 0: return 0
     s = str(x) padded to 16 digits; clear memo
     return dfs(0, 0, true)
-
 return calc(r) - calc(l - 1)
 ```
 

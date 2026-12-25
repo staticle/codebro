@@ -12,7 +12,6 @@ dfs(node):
     dfs(node.right)
     if node.val > root.val:
         ans = node.val if ans == -1 else min(ans, node.val)
-
 dfs(root)
 return ans
 ```

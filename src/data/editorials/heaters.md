@@ -22,7 +22,6 @@ while lo < hi:
     if check(mid): hi = mid
     else: lo = mid + 1
 return lo
-
 check(r):
     i = j = 0
     while i < len(houses):

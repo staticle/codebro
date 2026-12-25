@@ -12,7 +12,6 @@ The reference simulates the walk with a direction table and a single occupancy c
 ans = n x n matrix of zeros
 dirs = (0, 1, 0, -1, 0)
 i = j = k = 0
-
 for v in 1 .. n*n:
     ans[i][j] = v
     x = i + dirs[k]
@@ -21,7 +20,6 @@ for v in 1 .. n*n:
         k = (k + 1) % 4
     i = i + dirs[k]
     j = j + dirs[k + 1]
-
 return ans
 ```
 

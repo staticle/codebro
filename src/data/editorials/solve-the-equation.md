@@ -28,7 +28,6 @@ parse(side):
             const += sign * int(token)
         i = j
     return x, const
-
 (x1, y1) = parse(left of '=')
 (x2, y2) = parse(right of '=')
 if x1 == x2:

@@ -6,10 +6,8 @@ Turn every date into a day-of-year number with a prefix table of cumulative days
 
 ```text
 f = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-
 day(d):
     return f[int(d[0..1]) - 1] + int(d[3..4])
-
 start = max(arriveAlice, arriveBob)
 end   = min(leaveAlice, leaveBob)
 if day(start) > day(end): return 0

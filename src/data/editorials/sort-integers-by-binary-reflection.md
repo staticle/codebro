@@ -15,7 +15,6 @@ f(x):
         y = y * 2 + x % 2
         x = x // 2
     return y
-
 sort nums ascending by (f(x), x)
 return nums
 ```

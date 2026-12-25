@@ -7,12 +7,10 @@ Keep an array `mask` of ten integers, one for each rod. Map `R` to bit `1`, `G` 
 ```text
 bits = { "R": 1, "G": 2, "B": 4 }
 mask = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-
 for i from 0 to length(rings)-1 step 2:
     color = rings[i]
     rod = digit value of rings[i+1]
     mask[rod] = mask[rod] OR bits[color]
-
 return count of j in 0..9 where mask[j] == 7
 ```
 

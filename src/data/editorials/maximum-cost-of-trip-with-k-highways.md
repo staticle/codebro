@@ -9,7 +9,6 @@ if k >= n: return -1
 g = adjacency list of (neighbor, toll)
 f[mask][j] = -infinity
 for i in 0..n-1: f[1 << i][i] = 0
-
 ans = -1
 for mask in 0..(1 << n) - 1:
     for j in 0..n-1:

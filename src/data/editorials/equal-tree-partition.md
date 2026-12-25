@@ -15,7 +15,6 @@ sum(u):
     s = sum(u.left) + sum(u.right) + u.val
     seen.push(s)
     return s
-
 total = sum(root)
 if total % 2 != 0: return false
 seen.pop()                  // the root's sum, not a component of any cut

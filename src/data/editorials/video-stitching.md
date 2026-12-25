@@ -13,11 +13,9 @@ last = [0] * time
 for (a, b) in clips:
     if a < time:
         last[a] = max(last[a], b)
-
 ans = 0
 mx = 0
 pre = 0
-
 for i in 0 .. time-1:
     mx = max(mx, last[i])
     if mx <= i:
@@ -25,7 +23,6 @@ for i in 0 .. time-1:
     if pre == i:
         ans += 1
         pre = mx
-
 return ans
 ```
 

@@ -24,7 +24,6 @@ dfs(mask):
         ans = min(ans, ceil(strength[j] / x) + dfs(mask | (1 << j)))
     memo[mask] = ans
     return ans
-
 return dfs(0)
 ```
 

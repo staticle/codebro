@@ -10,7 +10,6 @@ mirror(a, b):
     if a == null or b == null: return false
     if a.val != b.val: return false
     return mirror(a.left, b.right) and mirror(a.right, b.left)
-
 isSymmetric(root):
     return mirror(root, root)
 ```

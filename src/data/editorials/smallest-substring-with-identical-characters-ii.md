@@ -22,7 +22,6 @@ check(m):
                 cost += run // (m + 1)
                 run = 0
     return cost <= numOps
-
 lo, hi = 1, n
 while lo < hi:
     mid = (lo + hi) // 2

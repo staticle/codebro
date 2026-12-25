@@ -24,7 +24,6 @@ for v in nums[i+1:]:
     x += 1 if v > k else -1
     if 0 <= x <= 1: ans += 1
     cnt[x] += 1
-
 x = 0
 for j = i-1 down to 0:
     x += 1 if nums[j] > k else -1

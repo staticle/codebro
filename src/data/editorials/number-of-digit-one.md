@@ -13,7 +13,6 @@ dfs(i, cnt, limit):
     for j in 0 .. up:
         ans += dfs(i + 1, cnt + (j == 1), limit and j == up)
     return ans
-
 return dfs(0, 0, true)
 ```
 

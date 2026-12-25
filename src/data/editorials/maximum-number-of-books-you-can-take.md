@@ -17,7 +17,6 @@ for i:
     while stack nonempty and nums[top] >= nums[i]: pop
     left[i] = stack.top or -1
     push i
-
 for i:
     j = left[i]
     cnt = min(books[i], i - j)

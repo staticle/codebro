@@ -12,7 +12,6 @@ Grow numbers from a single leading digit:
 ```text
 boundary = 10^(n-1)
 ans = []
-
 dfs(x):
     if x >= boundary:
         ans.append(x)
@@ -22,7 +21,6 @@ dfs(x):
         dfs(x * 10 + last + k)
     if last - k >= 0 and k != 0:
         dfs(x * 10 + last - k)
-
 for d in 1..9:
     dfs(d)
 return ans

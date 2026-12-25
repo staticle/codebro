@@ -16,7 +16,6 @@ for c, v in cnt:
         if mid != "": return []
         mid = c
         cnt[c] -= 1
-
 ans = []
 dfs(t):
     if len(t) == len(s):
@@ -27,7 +26,6 @@ dfs(t):
             cnt[c] -= 2
             dfs(c + t + c)
             cnt[c] += 2
-
 dfs(mid)
 return ans
 ```

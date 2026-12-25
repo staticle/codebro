@@ -25,7 +25,6 @@ left = n - l * (l - 1) / 2
 if left > 0 and left is even:
     prev.next = reverse(prev.next, left)
 return dummy.next
-
 reverse(start, len):
     prev = null
     cur = start

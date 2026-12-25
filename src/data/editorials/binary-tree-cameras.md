@@ -28,7 +28,6 @@ dfs(node):
     b = min(la + ra, la + rb, lb + ra)
     c = lb + rb
     return (a, b, c)
-
 (a, b, c) = dfs(root)
 return min(a, b)
 ```

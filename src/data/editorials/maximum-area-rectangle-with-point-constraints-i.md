@@ -20,7 +20,6 @@ check(x1, y1, x2, y2):
             continue
         return false
     return cnt == 4
-
 ans = -1
 for i, (x1, y1) in enumerate(points):
     for (x2, y2) in points[:i]:

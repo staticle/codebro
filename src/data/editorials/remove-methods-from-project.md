@@ -13,7 +13,6 @@ for i in 0 .. n-1:
     if not suspicious[i] and not vis[i]:
         clear(i)                # follows f
 return [i for i in 0 .. n-1 if not suspicious[i]]
-
 clear(i):
     vis[i] = True
     for j in f[i]:

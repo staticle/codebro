@@ -22,7 +22,6 @@ for t in buses:
     while c > 0 and j < len(passengers) and passengers[j] <= t:
         c -= 1
         j += 1
-
 j -= 1
 ans = buses[-1] if c > 0 else passengers[j]
 while j >= 0 and passengers[j] == ans:

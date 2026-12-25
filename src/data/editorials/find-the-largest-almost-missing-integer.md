@@ -16,7 +16,6 @@ f(p):
         if i != p and nums[i] == nums[p]:
             return -1
     return nums[p]
-
 if k == 1:
     count = frequencies of nums
     return max(x with count[x] == 1) or -1

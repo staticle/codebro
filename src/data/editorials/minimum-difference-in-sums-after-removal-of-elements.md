@@ -17,13 +17,11 @@ for i = 1..2n:
     s += nums[i-1]; push nums[i-1]
     if |heap| > n: s -= pop largest
     pre[i] = s
-
 heap = min-heap, s = 0
 for i = 3n down to n+1:
     s += nums[i-1]; push nums[i-1]
     if |heap| > n: s -= pop smallest
     suf[i] = s
-
 return min(pre[i] - suf[i+1] for i = n..2n)
 ```
 

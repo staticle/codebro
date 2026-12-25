@@ -21,7 +21,6 @@ check(v):
         mn = min(mn, t)
         if s >= mn: return true
     return false
-
 lo = min(nums); hi = max(nums)
 while hi - lo >= 1e-5:
     mid = (lo + hi) / 2

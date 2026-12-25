@@ -15,7 +15,6 @@ Walk the string once with a depth counter and an output buffer.
 ```text
 depth = 0
 out = []
-
 for c in s:
     if c == '(':
         depth += 1
@@ -25,7 +24,6 @@ for c in s:
         depth -= 1
         if depth > 0:
             out.append(c)
-
 return join(out)
 ```
 

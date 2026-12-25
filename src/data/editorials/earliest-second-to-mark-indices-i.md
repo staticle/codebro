@@ -24,7 +24,6 @@ check(t):
         else:
             budget += 1
     return marked == n
-
 binary search the smallest t in [1, m] with check(t), else -1
 ```
 

@@ -14,7 +14,6 @@ After removing the subtree of $u$, the longest path from the root must branch of
 height(u):
     if u is null: return 0
     return 1 + max(height(u.left), height(u.right))
-
 res = array of size n + 1
 dfs(u, depth, rest):
     if u is null: return
@@ -22,7 +21,6 @@ dfs(u, depth, rest):
     res[u.val] = rest
     dfs(u.left,  depth, max(rest, depth + height(u.right)))
     dfs(u.right, depth, max(rest, depth + height(u.left)))
-
 dfs(root, -1, 0)
 return [res[q] for q in queries]
 ```

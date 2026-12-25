@@ -19,7 +19,6 @@ calc(t):
         if c == t[1]: cnt += a
         if c == t[0]: a += 1
     return cnt
-
 ans = 0, l = 0, mx = 0
 for c in s:
     if c == 'T': r -= 1

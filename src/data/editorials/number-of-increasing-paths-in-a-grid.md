@@ -16,7 +16,6 @@ Every path is counted exactly once by its starting cell, so it suffices to compu
 ```text
 mod = 10^9 + 7
 memo = empty map
-
 dfs(i, j):
     if (i, j) in memo:
         return memo[(i, j)]
@@ -26,7 +25,6 @@ dfs(i, j):
             ans = (ans + dfs(x, y)) mod
     memo[(i, j)] = ans
     return ans
-
 total = 0
 for i, j in grid:
     total = (total + dfs(i, j)) mod

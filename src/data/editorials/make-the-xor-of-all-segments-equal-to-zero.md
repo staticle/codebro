@@ -17,7 +17,6 @@ cnt[r] = Counter(); size[r] = 0
 for i, v in enumerate(nums):
     cnt[i % k][v] += 1
     size[i % k] += 1
-
 f = [infinity] * 1024
 f[0] = 0
 for r in 0 .. k-1:

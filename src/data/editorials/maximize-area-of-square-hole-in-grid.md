@@ -18,7 +18,6 @@ f(bars):
         else:
             run = 1
     return best + 1
-
 side = min(f(hBars), f(vBars))
 return side * side
 ```

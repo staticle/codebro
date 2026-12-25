@@ -14,7 +14,6 @@ Between turns the knight stands on the cell of the pawn just captured (or on the
 ```text
 positions.append((kx, ky)); n = len(positions) - 1
 for o in 0..n: BFS from positions[o] over 50x50 -> dist[o]
-
 dfs(last, mask, alice):
     if mask == 0: return 0
     best = -inf if alice else +inf
@@ -22,7 +21,6 @@ dfs(last, mask, alice):
         t = dist[last][positions[i]] + dfs(i, mask ^ (1 << i), not alice)
         best = max(best, t) if alice else min(best, t)
     return best
-
 return dfs(n, (1 << n) - 1, true)
 ```
 

@@ -12,7 +12,6 @@ if s[0] is a letter:
     s = lowercase(s)
     at = index of '@' in s
     return s[0] + "*****" + s[at - 1:]
-
 digits = all digit characters of s
 cnt = length(digits) - 10
 suffix = "***-***-" + digits[-4:]

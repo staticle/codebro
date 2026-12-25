@@ -12,7 +12,6 @@ scores = [distinct_prime_factors(x) for x in nums]
 left  = nearest left  index with score >= scores[i]   (monotonic stack)
 right = nearest right index with score >  scores[i]   (monotonic stack)
 cnt[i] = (i - left[i]) * (right[i] - i)
-
 ans = 1
 for (x, i) in indices sorted by nums[i] descending:
     take = min(cnt[i], k)

@@ -16,7 +16,6 @@ f(a, b):
         t = t > 0 ? t + v : v
         mx = max(mx, t)
     return mx
-
 s1 = sum(nums1); s2 = sum(nums2)
 return max(s2 + f(nums1, nums2), s1 + f(nums2, nums1))
 ```

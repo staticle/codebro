@@ -16,7 +16,6 @@ check(days):
             bouquets += 1
             run = 0
     return bouquets >= m
-
 mx = max(bloomDay)
 l, r = 1, mx + 1
 while l < r:

@@ -17,7 +17,6 @@ for each row i:
     if grid[i][0] == 0:
         for each column j:
             grid[i][j] ^= 1
-
 ans = 0
 for each column j:
     cnt = number of i with grid[i][j] == 1

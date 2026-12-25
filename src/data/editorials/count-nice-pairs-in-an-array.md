@@ -17,11 +17,9 @@ function rev(x):
         y = 10 * y + x mod 10
         x = x div 10
     return y
-
 counts = {}
 for x in nums:
     counts[x - rev(x)] += 1
-
 ans = 0
 for v in counts.values():
     ans += v * (v - 1) / 2

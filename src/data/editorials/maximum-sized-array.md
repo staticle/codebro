@@ -23,7 +23,6 @@ for i in 1..MX-1:
     f[i] = f[i-1] + i
     for j in 0..i-1:
         f[i] += 2 * (i | j)
-
 lo, hi = 1, MX
 while lo < hi:
     mid = (lo + hi + 1) // 2

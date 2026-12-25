@@ -22,7 +22,6 @@ F(x):
         memo[(pos, st, tight)] = total
         return total
     return dfs(0, 0, true)
-
 return F(r) - F(l - 1)
 ```
 

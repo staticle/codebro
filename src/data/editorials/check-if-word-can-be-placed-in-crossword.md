@@ -23,7 +23,6 @@ check(i, j, a, b):
             return false
         i, j = i + a, j + b
     return true
-
 for each cell (i, j):
     for (a, b) in [(0,1), (0,-1), (1,0), (-1,0)]:
         if out of bounds(i - a, j - b) or board[i - a][j - b] == '#':

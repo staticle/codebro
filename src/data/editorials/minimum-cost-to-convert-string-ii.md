@@ -16,7 +16,6 @@ for v in 0..V-1: dist[v][v] = 0
 for each rule (x, y, z):
     dist[id(x)][id(y)] = min(dist[id(x)][id(y)], z)
 Floyd-Warshall over dist
-
 dfs(i):
     if i == n: return 0
     best = dfs(i+1) if source[i] == target[i] else infinity
@@ -28,7 +27,6 @@ dfs(i):
         if p and q are terminals:
             best = min(best, dist[id(p)][id(q)] + dfs(j+1))
     return best
-
 answer = dfs(0)
 return -1 if answer is infinity else answer
 ```

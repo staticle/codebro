@@ -16,7 +16,6 @@ dfs(node):
     if x > low:  ans += dfs(node.left)
     if x < high: ans += dfs(node.right)
     return ans
-
 return dfs(root)
 ```
 

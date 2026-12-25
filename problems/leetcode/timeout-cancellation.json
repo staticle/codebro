@@ -1,1865 +1,1865 @@
 {
- "id": 2715,
- "slug": "timeout-cancellation",
- "title": "Timeout Cancellation",
- "group": "leetcode",
- "companies": [
-  "Meta",
-  "Google"
- ],
- "difficulty": "Easy",
- "description": "Given a function `fn`, an array of arguments `args`, and a timeout `t` in milliseconds, return a cancel function `cancelFn`.\n\nAfter a delay of `cancelTimeMs`, the returned cancel function `cancelFn` will be invoked.\n\n```\n\nsetTimeout(cancelFn, cancelTimeMs)\n```\n\nInitially, the execution of the function `fn` should be delayed by `t` milliseconds.\n\nIf, before the delay of `t` milliseconds, the function `cancelFn` is invoked, it should cancel the delayed execution of `fn`. Otherwise, if `cancelFn` is not invoked within the specified delay `t`, `fn` should be executed with the provided `args` as arguments.\n\n**Constraints:**\n\n- `fn` is a function\n- `args` is a valid JSON array\n- `1 <= args.length <= 10`\n- `20 <= t <= 1000`\n- `10 <= cancelTimeMs <= 1000`",
- "examples": [
-  {
-   "input": "fn = (x) => x * 5, args = [2], t = 20",
-   "output": "[{\"time\": 20, \"returned\": 10}]",
-   "explanation": "const cancelTimeMs = 50; const cancelFn = cancellable((x) => x * 5, [2], 20); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (50ms), which happened after the execution of fn(2) at 20ms."
+  "id": 2715,
+  "slug": "timeout-cancellation",
+  "title": "Timeout Cancellation",
+  "group": "leetcode",
+  "companies": [
+    "Meta",
+    "Google"
+  ],
+  "difficulty": "Easy",
+  "description": "Given a function `fn`, an array of arguments `args`, and a timeout `t` in milliseconds, return a cancel function `cancelFn`.\n\nAfter a delay of `cancelTimeMs`, the returned cancel function `cancelFn` will be invoked.\n\n```\nsetTimeout(cancelFn, cancelTimeMs)\n```\n\nInitially, the execution of the function `fn` should be delayed by `t` milliseconds.\n\nIf, before the delay of `t` milliseconds, the function `cancelFn` is invoked, it should cancel the delayed execution of `fn`. Otherwise, if `cancelFn` is not invoked within the specified delay `t`, `fn` should be executed with the provided `args` as arguments.\n\n**Constraints:**\n\n- `fn` is a function\n- `args` is a valid JSON array\n- `1 <= args.length <= 10`\n- `20 <= t <= 1000`\n- `10 <= cancelTimeMs <= 1000`",
+  "examples": [
+    {
+      "input": "fn = (x) => x * 5, args = [2], t = 20",
+      "output": "[{\"time\": 20, \"returned\": 10}]",
+      "explanation": "const cancelTimeMs = 50; const cancelFn = cancellable((x) => x * 5, [2], 20); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (50ms), which happened after the execution of fn(2) at 20ms."
+    },
+    {
+      "input": "fn = (x) => x**2, args = [2], t = 100",
+      "output": "[]",
+      "explanation": "const cancelTimeMs = 50; const cancelFn = cancellable((x) => x**2, [2], 100); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (50ms), which happened before the execution of fn(2) at 100ms, resulting in fn(2) never being called."
+    },
+    {
+      "input": "fn = (x1, x2) => x1 * x2, args = [2,4], t = 30",
+      "output": "[{\"time\": 30, \"returned\": 8}]",
+      "explanation": "const cancelTimeMs = 100; const cancelFn = cancellable((x1, x2) => x1 * x2, [2,4], 30); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (100ms), which happened after the execution of fn(2,4) at 30ms."
+    }
+  ],
+  "functionName": "cancellable",
+  "params": [
+    {
+      "name": "fn",
+      "type": "any"
+    },
+    {
+      "name": "args",
+      "type": "any"
+    },
+    {
+      "name": "t",
+      "type": "any"
+    }
+  ],
+  "testCases": [
+    {
+      "id": "case-1",
+      "args": {
+        "fn": "\"(x)\"",
+        "args": "[2]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-2",
+      "args": {
+        "fn": "\"(x)\"",
+        "args": "[2]",
+        "t": "100"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-3",
+      "args": {
+        "fn": "\"(x1, x2)\"",
+        "args": "[2,4]",
+        "t": "30"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-4",
+      "args": {
+        "fn": "{\"value\":92}",
+        "args": "{\"value\":50}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-5",
+      "args": {
+        "fn": "-94",
+        "args": "[3,71,47]",
+        "t": "{\"value\":66}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-6",
+      "args": {
+        "fn": "[7,-94,55,43]",
+        "args": "[-39,-52]",
+        "t": "49"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-7",
+      "args": {
+        "fn": "[48,-56]",
+        "args": "[]",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-8",
+      "args": {
+        "fn": "{\"value\":-48}",
+        "args": "\"ktny\"",
+        "t": "[11,57,-32,69]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-9",
+      "args": {
+        "fn": "[-20,52,-49]",
+        "args": "\"u\"",
+        "t": "\"jl\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-10",
+      "args": {
+        "fn": "{\"value\":97}",
+        "args": "79",
+        "t": "{\"value\":70}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-11",
+      "args": {
+        "fn": "-19",
+        "args": "-14",
+        "t": "{\"value\":54}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-12",
+      "args": {
+        "fn": "[86,53]",
+        "args": "{\"value\":10}",
+        "t": "{\"value\":-55}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-13",
+      "args": {
+        "fn": "\"cct\"",
+        "args": "[88,-4]",
+        "t": "\"b\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-14",
+      "args": {
+        "fn": "-32",
+        "args": "-53",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-15",
+      "args": {
+        "fn": "\"w\"",
+        "args": "42",
+        "t": "{\"value\":-65}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-16",
+      "args": {
+        "fn": "-7",
+        "args": "{\"value\":-48}",
+        "t": "\"j\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-17",
+      "args": {
+        "fn": "[70,-63]",
+        "args": "\"tdb\"",
+        "t": "[-20,-28]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-18",
+      "args": {
+        "fn": "98",
+        "args": "\"ehiv\"",
+        "t": "\"pf\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-19",
+      "args": {
+        "fn": "\"book\"",
+        "args": "[-14,-86,78,-84]",
+        "t": "\"m\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-20",
+      "args": {
+        "fn": "\"lmyd\"",
+        "args": "{\"value\":95}",
+        "t": "[-39]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-21",
+      "args": {
+        "fn": "\"jfdyd\"",
+        "args": "\"zld\"",
+        "t": "\"xdewr\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-22",
+      "args": {
+        "fn": "\"lajfw\"",
+        "args": "-17",
+        "t": "{\"value\":69}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-23",
+      "args": {
+        "fn": "62",
+        "args": "{\"value\":0}",
+        "t": "90"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-24",
+      "args": {
+        "fn": "{\"value\":94}",
+        "args": "74",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-25",
+      "args": {
+        "fn": "\"fexs\"",
+        "args": "\"uw\"",
+        "t": "[-11]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-26",
+      "args": {
+        "fn": "\"izajf\"",
+        "args": "[]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-27",
+      "args": {
+        "fn": "{\"value\":63}",
+        "args": "{\"value\":4}",
+        "t": "{\"value\":13}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-28",
+      "args": {
+        "fn": "\"egrkc\"",
+        "args": "\"gas\"",
+        "t": "{\"value\":76}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-29",
+      "args": {
+        "fn": "\"hhugy\"",
+        "args": "59",
+        "t": "\"clfah\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-30",
+      "args": {
+        "fn": "-72",
+        "args": "{\"value\":27}",
+        "t": "31"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-31",
+      "args": {
+        "fn": "{\"value\":-74}",
+        "args": "{\"value\":26}",
+        "t": "80"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-32",
+      "args": {
+        "fn": "{\"value\":44}",
+        "args": "\"r\"",
+        "t": "{\"value\":-47}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-33",
+      "args": {
+        "fn": "30",
+        "args": "55",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-34",
+      "args": {
+        "fn": "{\"value\":2}",
+        "args": "71",
+        "t": "{\"value\":5}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-35",
+      "args": {
+        "fn": "{\"value\":-69}",
+        "args": "[-48,69,-15]",
+        "t": "67"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-36",
+      "args": {
+        "fn": "{\"value\":-65}",
+        "args": "{\"value\":-18}",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-37",
+      "args": {
+        "fn": "[8,26]",
+        "args": "{\"value\":-62}",
+        "t": "[-59]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-38",
+      "args": {
+        "fn": "{\"value\":58}",
+        "args": "-22",
+        "t": "{\"value\":100}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-39",
+      "args": {
+        "fn": "{\"value\":-63}",
+        "args": "[-90,-53,-56,13]",
+        "t": "[46]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-40",
+      "args": {
+        "fn": "\"khtl\"",
+        "args": "{\"value\":65}",
+        "t": "[-28]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-41",
+      "args": {
+        "fn": "{\"value\":24}",
+        "args": "\"adi\"",
+        "t": "{\"value\":-91}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-42",
+      "args": {
+        "fn": "-35",
+        "args": "32",
+        "t": "{\"value\":-2}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-43",
+      "args": {
+        "fn": "[65]",
+        "args": "{\"value\":75}",
+        "t": "\"clbqo\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-44",
+      "args": {
+        "fn": "[-41,-1,37,90]",
+        "args": "{\"value\":32}",
+        "t": "[-85]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-45",
+      "args": {
+        "fn": "\"edzng\"",
+        "args": "{\"value\":42}",
+        "t": "\"u\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-46",
+      "args": {
+        "fn": "{\"value\":94}",
+        "args": "-38",
+        "t": "{\"value\":61}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-47",
+      "args": {
+        "fn": "-5",
+        "args": "\"gdzx\"",
+        "t": "[-52,8]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-48",
+      "args": {
+        "fn": "\"axxln\"",
+        "args": "{\"value\":5}",
+        "t": "\"f\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-49",
+      "args": {
+        "fn": "61",
+        "args": "\"wpkvh\"",
+        "t": "21"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-50",
+      "args": {
+        "fn": "58",
+        "args": "-26",
+        "t": "{\"value\":86}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-51",
+      "args": {
+        "fn": "2",
+        "args": "[99,-1,65]",
+        "t": "[61,-94]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-52",
+      "args": {
+        "fn": "{\"value\":34}",
+        "args": "{\"value\":-18}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-53",
+      "args": {
+        "fn": "-9",
+        "args": "55",
+        "t": "\"q\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-54",
+      "args": {
+        "fn": "65",
+        "args": "[]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-55",
+      "args": {
+        "fn": "\"dtvi\"",
+        "args": "[77]",
+        "t": "{\"value\":9}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-56",
+      "args": {
+        "fn": "81",
+        "args": "{\"value\":-23}",
+        "t": "{\"value\":7}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-57",
+      "args": {
+        "fn": "[87]",
+        "args": "[38]",
+        "t": "[-54,-25,40]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-58",
+      "args": {
+        "fn": "{\"value\":-75}",
+        "args": "-28",
+        "t": "[-46,71,99,-86]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-59",
+      "args": {
+        "fn": "\"b\"",
+        "args": "{\"value\":3}",
+        "t": "[25,-65,-7]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-60",
+      "args": {
+        "fn": "\"vuzet\"",
+        "args": "\"dw\"",
+        "t": "\"mvfi\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-61",
+      "args": {
+        "fn": "[-52]",
+        "args": "\"tf\"",
+        "t": "{\"value\":-39}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-62",
+      "args": {
+        "fn": "{\"value\":71}",
+        "args": "\"fyap\"",
+        "t": "{\"value\":-36}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-63",
+      "args": {
+        "fn": "-88",
+        "args": "-91",
+        "t": "\"edj\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-64",
+      "args": {
+        "fn": "[-68,53,60,-89]",
+        "args": "[91,88,-23,-72]",
+        "t": "\"rh\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-65",
+      "args": {
+        "fn": "{\"value\":41}",
+        "args": "\"ow\"",
+        "t": "\"eq\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-66",
+      "args": {
+        "fn": "\"dx\"",
+        "args": "[-51,-53,-27,52]",
+        "t": "{\"value\":-40}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-67",
+      "args": {
+        "fn": "-24",
+        "args": "[-82,96]",
+        "t": "{\"value\":-16}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-68",
+      "args": {
+        "fn": "{\"value\":9}",
+        "args": "\"xwj\"",
+        "t": "\"sj\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-69",
+      "args": {
+        "fn": "{\"value\":92}",
+        "args": "-63",
+        "t": "\"nccft\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-70",
+      "args": {
+        "fn": "\"sf\"",
+        "args": "\"tmde\"",
+        "t": "95"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-71",
+      "args": {
+        "fn": "\"b\"",
+        "args": "[]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-72",
+      "args": {
+        "fn": "[]",
+        "args": "91",
+        "t": "59"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-73",
+      "args": {
+        "fn": "-17",
+        "args": "[-89,-71]",
+        "t": "{\"value\":-96}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-74",
+      "args": {
+        "fn": "[]",
+        "args": "{\"value\":-34}",
+        "t": "76"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-75",
+      "args": {
+        "fn": "\"uzeea\"",
+        "args": "\"lwypa\"",
+        "t": "\"pre\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-76",
+      "args": {
+        "fn": "{\"value\":32}",
+        "args": "41",
+        "t": "\"yws\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-77",
+      "args": {
+        "fn": "\"e\"",
+        "args": "{\"value\":-97}",
+        "t": "86"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-78",
+      "args": {
+        "fn": "{\"value\":-69}",
+        "args": "[]",
+        "t": "\"x\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-79",
+      "args": {
+        "fn": "-97",
+        "args": "\"mb\"",
+        "t": "[71]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-80",
+      "args": {
+        "fn": "16",
+        "args": "{\"value\":68}",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-81",
+      "args": {
+        "fn": "\"hj\"",
+        "args": "{\"value\":68}",
+        "t": "\"zshv\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-82",
+      "args": {
+        "fn": "\"o\"",
+        "args": "[82,40]",
+        "t": "[38]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-83",
+      "args": {
+        "fn": "[24]",
+        "args": "{\"value\":-74}",
+        "t": "{\"value\":-4}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-84",
+      "args": {
+        "fn": "[-94,-66,76]",
+        "args": "[-19]",
+        "t": "{\"value\":-60}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-85",
+      "args": {
+        "fn": "{\"value\":17}",
+        "args": "\"gnedw\"",
+        "t": "\"nusza\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-86",
+      "args": {
+        "fn": "{\"value\":-96}",
+        "args": "\"tzmii\"",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-87",
+      "args": {
+        "fn": "{\"value\":-76}",
+        "args": "\"tnxbp\"",
+        "t": "[-3]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-88",
+      "args": {
+        "fn": "{\"value\":42}",
+        "args": "[-81,67]",
+        "t": "[-8,84,-80,12]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-89",
+      "args": {
+        "fn": "\"ph\"",
+        "args": "-73",
+        "t": "\"rpsfb\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-90",
+      "args": {
+        "fn": "[21,-84,91]",
+        "args": "{\"value\":-64}",
+        "t": "[-75,13,13,-15]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-91",
+      "args": {
+        "fn": "\"is\"",
+        "args": "{\"value\":40}",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-92",
+      "args": {
+        "fn": "[39,83,79,28]",
+        "args": "-44",
+        "t": "\"dc\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-93",
+      "args": {
+        "fn": "42",
+        "args": "\"p\"",
+        "t": "{\"value\":-94}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-94",
+      "args": {
+        "fn": "{\"value\":65}",
+        "args": "\"fvqql\"",
+        "t": "{\"value\":35}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-95",
+      "args": {
+        "fn": "-9",
+        "args": "-59",
+        "t": "{\"value\":-59}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-96",
+      "args": {
+        "fn": "\"qqh\"",
+        "args": "89",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-97",
+      "args": {
+        "fn": "-2",
+        "args": "\"b\"",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-98",
+      "args": {
+        "fn": "\"bs\"",
+        "args": "{\"value\":80}",
+        "t": "\"si\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-99",
+      "args": {
+        "fn": "[72]",
+        "args": "-82",
+        "t": "{\"value\":27}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-100",
+      "args": {
+        "fn": "\"jaok\"",
+        "args": "-31",
+        "t": "[55,-78]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-101",
+      "args": {
+        "fn": "[-33,-64,7]",
+        "args": "[60]",
+        "t": "[-36,-52,58,21]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-102",
+      "args": {
+        "fn": "\"iozpj\"",
+        "args": "[61]",
+        "t": "[60,-32]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-103",
+      "args": {
+        "fn": "-78",
+        "args": "[-34,-39,1]",
+        "t": "\"pjw\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-104",
+      "args": {
+        "fn": "-40",
+        "args": "8",
+        "t": "\"i\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-105",
+      "args": {
+        "fn": "\"ez\"",
+        "args": "[]",
+        "t": "\"e\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-106",
+      "args": {
+        "fn": "-26",
+        "args": "\"s\"",
+        "t": "68"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-107",
+      "args": {
+        "fn": "\"ojz\"",
+        "args": "\"w\"",
+        "t": "\"suhrl\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-108",
+      "args": {
+        "fn": "-23",
+        "args": "{\"value\":-38}",
+        "t": "\"x\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-109",
+      "args": {
+        "fn": "\"anv\"",
+        "args": "-84",
+        "t": "{\"value\":93}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-110",
+      "args": {
+        "fn": "\"pulmr\"",
+        "args": "[-19,-100,54]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-111",
+      "args": {
+        "fn": "\"efp\"",
+        "args": "[-77,61]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-112",
+      "args": {
+        "fn": "\"m\"",
+        "args": "[-92,-70]",
+        "t": "[42,-5,16]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-113",
+      "args": {
+        "fn": "[77]",
+        "args": "\"yyda\"",
+        "t": "82"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-114",
+      "args": {
+        "fn": "{\"value\":-44}",
+        "args": "\"lt\"",
+        "t": "\"zmfh\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-115",
+      "args": {
+        "fn": "-87",
+        "args": "[73,25,17]",
+        "t": "[79,63,-41]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-116",
+      "args": {
+        "fn": "[18,-56,27,36]",
+        "args": "20",
+        "t": "\"cfmsb\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-117",
+      "args": {
+        "fn": "[-95,97,-65]",
+        "args": "{\"value\":12}",
+        "t": "79"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-118",
+      "args": {
+        "fn": "{\"value\":49}",
+        "args": "[]",
+        "t": "\"pdxo\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-119",
+      "args": {
+        "fn": "\"hp\"",
+        "args": "\"fymz\"",
+        "t": "\"uqj\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-120",
+      "args": {
+        "fn": "47",
+        "args": "\"fo\"",
+        "t": "62"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-121",
+      "args": {
+        "fn": "\"cjxa\"",
+        "args": "66",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-122",
+      "args": {
+        "fn": "38",
+        "args": "{\"value\":-70}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-123",
+      "args": {
+        "fn": "[-89,-84,-31]",
+        "args": "[]",
+        "t": "[-74,-42,-31,-19]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-124",
+      "args": {
+        "fn": "15",
+        "args": "\"fcu\"",
+        "t": "{\"value\":59}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-125",
+      "args": {
+        "fn": "{\"value\":34}",
+        "args": "{\"value\":-36}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-126",
+      "args": {
+        "fn": "53",
+        "args": "7",
+        "t": "[-3,-94,63]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-127",
+      "args": {
+        "fn": "\"zw\"",
+        "args": "-24",
+        "t": "[-2,31,94,74]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-128",
+      "args": {
+        "fn": "-69",
+        "args": "{\"value\":62}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-129",
+      "args": {
+        "fn": "\"k\"",
+        "args": "[-17]",
+        "t": "{\"value\":-69}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-130",
+      "args": {
+        "fn": "{\"value\":3}",
+        "args": "57",
+        "t": "56"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-131",
+      "args": {
+        "fn": "[59,83,-93]",
+        "args": "{\"value\":-30}",
+        "t": "[-1]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-132",
+      "args": {
+        "fn": "\"p\"",
+        "args": "[-66,15,-33]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-133",
+      "args": {
+        "fn": "\"r\"",
+        "args": "{\"value\":89}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-134",
+      "args": {
+        "fn": "{\"value\":-89}",
+        "args": "{\"value\":-63}",
+        "t": "45"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-135",
+      "args": {
+        "fn": "73",
+        "args": "53",
+        "t": "\"swozp\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-136",
+      "args": {
+        "fn": "-10",
+        "args": "\"av\"",
+        "t": "\"vo\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-137",
+      "args": {
+        "fn": "{\"value\":48}",
+        "args": "77",
+        "t": "{\"value\":35}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-138",
+      "args": {
+        "fn": "{\"value\":74}",
+        "args": "[-13]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-139",
+      "args": {
+        "fn": "22",
+        "args": "{\"value\":-97}",
+        "t": "\"aay\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-140",
+      "args": {
+        "fn": "{\"value\":-81}",
+        "args": "[19,56,-27,-81]",
+        "t": "[12,69,98]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-141",
+      "args": {
+        "fn": "{\"value\":-38}",
+        "args": "\"ydm\"",
+        "t": "\"awk\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-142",
+      "args": {
+        "fn": "\"uyxg\"",
+        "args": "{\"value\":-68}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-143",
+      "args": {
+        "fn": "{\"value\":-57}",
+        "args": "[39,-3,-72,90]",
+        "t": "{\"value\":90}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-144",
+      "args": {
+        "fn": "{\"value\":-52}",
+        "args": "\"olm\"",
+        "t": "{\"value\":-19}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-145",
+      "args": {
+        "fn": "93",
+        "args": "{\"value\":15}",
+        "t": "\"v\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-146",
+      "args": {
+        "fn": "\"v\"",
+        "args": "{\"value\":-92}",
+        "t": "29"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-147",
+      "args": {
+        "fn": "[24,-38,-24,56]",
+        "args": "[]",
+        "t": "{\"value\":-41}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-148",
+      "args": {
+        "fn": "{\"value\":-77}",
+        "args": "-81",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-149",
+      "args": {
+        "fn": "{\"value\":26}",
+        "args": "{\"value\":64}",
+        "t": "74"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-150",
+      "args": {
+        "fn": "[-53,66,-46]",
+        "args": "-34",
+        "t": "[32,-41,-52,62]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-151",
+      "args": {
+        "fn": "[]",
+        "args": "\"rhkoa\"",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-152",
+      "args": {
+        "fn": "[74,-7,11,-57]",
+        "args": "\"utv\"",
+        "t": "\"z\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-153",
+      "args": {
+        "fn": "[42,5,-79]",
+        "args": "-39",
+        "t": "[-58]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-154",
+      "args": {
+        "fn": "{\"value\":-20}",
+        "args": "[82,70]",
+        "t": "{\"value\":8}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-155",
+      "args": {
+        "fn": "[-4,-67]",
+        "args": "76",
+        "t": "\"bqe\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-156",
+      "args": {
+        "fn": "{\"value\":85}",
+        "args": "[-73,-25]",
+        "t": "[10]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-157",
+      "args": {
+        "fn": "[-100,85]",
+        "args": "\"ezy\"",
+        "t": "{\"value\":26}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-158",
+      "args": {
+        "fn": "\"kqnoi\"",
+        "args": "\"e\"",
+        "t": "{\"value\":52}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-159",
+      "args": {
+        "fn": "{\"value\":48}",
+        "args": "\"qawt\"",
+        "t": "[17,49]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-160",
+      "args": {
+        "fn": "54",
+        "args": "\"rdv\"",
+        "t": "{\"value\":57}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-161",
+      "args": {
+        "fn": "[28,-55,50,63]",
+        "args": "\"vlf\"",
+        "t": "82"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-162",
+      "args": {
+        "fn": "[-45]",
+        "args": "{\"value\":58}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-163",
+      "args": {
+        "fn": "\"cwh\"",
+        "args": "\"ofpyy\"",
+        "t": "{\"value\":64}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-164",
+      "args": {
+        "fn": "\"tmg\"",
+        "args": "\"yz\"",
+        "t": "[19,-21,62]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-165",
+      "args": {
+        "fn": "[93,62]",
+        "args": "47",
+        "t": "{\"value\":-5}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-166",
+      "args": {
+        "fn": "\"swizv\"",
+        "args": "70",
+        "t": "{\"value\":62}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-167",
+      "args": {
+        "fn": "\"cozsk\"",
+        "args": "\"v\"",
+        "t": "\"p\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-168",
+      "args": {
+        "fn": "[]",
+        "args": "\"h\"",
+        "t": "\"dfis\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-169",
+      "args": {
+        "fn": "[-69,-59,65]",
+        "args": "-52",
+        "t": "24"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-170",
+      "args": {
+        "fn": "\"hg\"",
+        "args": "\"mq\"",
+        "t": "\"iyl\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-171",
+      "args": {
+        "fn": "87",
+        "args": "{\"value\":-16}",
+        "t": "[57,97]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-172",
+      "args": {
+        "fn": "-92",
+        "args": "[]",
+        "t": "95"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-173",
+      "args": {
+        "fn": "-75",
+        "args": "{\"value\":52}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-174",
+      "args": {
+        "fn": "{\"value\":70}",
+        "args": "{\"value\":-58}",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-175",
+      "args": {
+        "fn": "\"jr\"",
+        "args": "[]",
+        "t": "{\"value\":-91}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-176",
+      "args": {
+        "fn": "{\"value\":27}",
+        "args": "[47,87,-98]",
+        "t": "{\"value\":-16}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-177",
+      "args": {
+        "fn": "\"fxoe\"",
+        "args": "35",
+        "t": "[51,-61,57,63]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-178",
+      "args": {
+        "fn": "[40,-71,70]",
+        "args": "[-44,58,-17]",
+        "t": "\"bj\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-179",
+      "args": {
+        "fn": "\"jupdg\"",
+        "args": "[]",
+        "t": "[-39,34,86,84]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-180",
+      "args": {
+        "fn": "{\"value\":-22}",
+        "args": "-5",
+        "t": "\"pv\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-181",
+      "args": {
+        "fn": "[-33,-26,95]",
+        "args": "{\"value\":90}",
+        "t": "[-77]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-182",
+      "args": {
+        "fn": "56",
+        "args": "[-34]",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-183",
+      "args": {
+        "fn": "{\"value\":75}",
+        "args": "\"jfbi\"",
+        "t": "\"d\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-184",
+      "args": {
+        "fn": "{\"value\":-35}",
+        "args": "[38,-50,55,-12]",
+        "t": "\"bv\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-185",
+      "args": {
+        "fn": "\"e\"",
+        "args": "-19",
+        "t": "\"w\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-186",
+      "args": {
+        "fn": "[-50]",
+        "args": "-93",
+        "t": "[-71,-69,-66]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-187",
+      "args": {
+        "fn": "14",
+        "args": "-16",
+        "t": "\"tdjow\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-188",
+      "args": {
+        "fn": "[98,-63,-83]",
+        "args": "[-16,87,61,53]",
+        "t": "{\"value\":-40}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-189",
+      "args": {
+        "fn": "{\"value\":66}",
+        "args": "\"d\"",
+        "t": "20"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-190",
+      "args": {
+        "fn": "[-48]",
+        "args": "\"y\"",
+        "t": "[84,-15,-29]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-191",
+      "args": {
+        "fn": "{\"value\":66}",
+        "args": "[-7,-65,79]",
+        "t": "\"yf\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-192",
+      "args": {
+        "fn": "\"v\"",
+        "args": "\"mfdfv\"",
+        "t": "47"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-193",
+      "args": {
+        "fn": "[-88]",
+        "args": "-33",
+        "t": "[-76,20]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-194",
+      "args": {
+        "fn": "[]",
+        "args": "14",
+        "t": "[]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-195",
+      "args": {
+        "fn": "[15,54,-73,-68]",
+        "args": "-82",
+        "t": "{\"value\":53}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-196",
+      "args": {
+        "fn": "66",
+        "args": "\"tri\"",
+        "t": "[-76,-99,30]"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-197",
+      "args": {
+        "fn": "[88,1,-26]",
+        "args": "[-24]",
+        "t": "\"jurr\""
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-198",
+      "args": {
+        "fn": "[-57,40,-11,-74]",
+        "args": "[46]",
+        "t": "{\"value\":-46}"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-199",
+      "args": {
+        "fn": "-8",
+        "args": "[52,-37,-88]",
+        "t": "36"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    },
+    {
+      "id": "case-200",
+      "args": {
+        "fn": "[-11,-73]",
+        "args": "[]",
+        "t": "76"
+      },
+      "expected": "() => {\n        clearTimeout(timer);\n    }"
+    }
+  ],
+  "languages": {
+    "javascript": {
+      "solution": "/**\n * @param {Function} fn\n * @param {Array} args\n * @param {number} t\n * @return {Function}\n */\nvar cancellable = function (fn, args, t) {\n    const timer = setTimeout(() => fn(...args), t);\n    return () => {\n        clearTimeout(timer);\n    };\n};\n\n/**\n *  const result = []\n *\n *  const fn = (x) => x * 5\n *  const args = [2], t = 20, cancelT = 50\n *\n *  const start = performance.now()\n *\n *  const log = (...argsArr) => {\n *      const diff = Math.floor(performance.now() - start);\n *      result.push({\"time\": diff, \"returned\": fn(...argsArr))\n *  }\n *\n *  const cancel = cancellable(log, args, t);\n *\n *  const maxT = Math.max(t, cancelT)\n *\n *  setTimeout(() => {\n *     cancel()\n *  }, cancelT)\n *\n *  setTimeout(() => {\n *     console.log(result) // [{\"time\":20,\"returned\":10}]\n *  }, maxT + 15)\n */"
+    }
   },
-  {
-   "input": "fn = (x) => x**2, args = [2], t = 100",
-   "output": "[]",
-   "explanation": "const cancelTimeMs = 50; const cancelFn = cancellable((x) => x**2, [2], 100); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (50ms), which happened before the execution of fn(2) at 100ms, resulting in fn(2) never being called."
-  },
-  {
-   "input": "fn = (x1, x2) => x1 * x2, args = [2,4], t = 30",
-   "output": "[{\"time\": 30, \"returned\": 8}]",
-   "explanation": "const cancelTimeMs = 100; const cancelFn = cancellable((x1, x2) => x1 * x2, [2,4], 30); setTimeout(cancelFn, cancelTimeMs);  The cancellation was scheduled to occur after a delay of cancelTimeMs (100ms), which happened after the execution of fn(2,4) at 30ms."
+  "tags": [],
+  "category": "JavaScript",
+  "url": "https://leetcode.com/problems/timeout-cancellation",
+  "premium": false,
+  "constraints": [
+    "fn is a function",
+    "args is a valid JSON array",
+    "1 <= args.length <= 10",
+    "20 <= t <= 1000",
+    "10 <= cancelTimeMs <= 1000"
+  ],
+  "extra": {
+    "source": "doocs/leetcode"
   }
- ],
- "functionName": "cancellable",
- "params": [
-  {
-   "name": "fn",
-   "type": "any"
-  },
-  {
-   "name": "args",
-   "type": "any"
-  },
-  {
-   "name": "t",
-   "type": "any"
-  }
- ],
- "testCases": [
-  {
-   "id": "case-1",
-   "args": {
-    "fn": "\"(x)\"",
-    "args": "[2]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-2",
-   "args": {
-    "fn": "\"(x)\"",
-    "args": "[2]",
-    "t": "100"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-3",
-   "args": {
-    "fn": "\"(x1, x2)\"",
-    "args": "[2,4]",
-    "t": "30"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-4",
-   "args": {
-    "fn": "{\"value\":92}",
-    "args": "{\"value\":50}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-5",
-   "args": {
-    "fn": "-94",
-    "args": "[3,71,47]",
-    "t": "{\"value\":66}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-6",
-   "args": {
-    "fn": "[7,-94,55,43]",
-    "args": "[-39,-52]",
-    "t": "49"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-7",
-   "args": {
-    "fn": "[48,-56]",
-    "args": "[]",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-8",
-   "args": {
-    "fn": "{\"value\":-48}",
-    "args": "\"ktny\"",
-    "t": "[11,57,-32,69]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-9",
-   "args": {
-    "fn": "[-20,52,-49]",
-    "args": "\"u\"",
-    "t": "\"jl\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-10",
-   "args": {
-    "fn": "{\"value\":97}",
-    "args": "79",
-    "t": "{\"value\":70}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-11",
-   "args": {
-    "fn": "-19",
-    "args": "-14",
-    "t": "{\"value\":54}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-12",
-   "args": {
-    "fn": "[86,53]",
-    "args": "{\"value\":10}",
-    "t": "{\"value\":-55}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-13",
-   "args": {
-    "fn": "\"cct\"",
-    "args": "[88,-4]",
-    "t": "\"b\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-14",
-   "args": {
-    "fn": "-32",
-    "args": "-53",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-15",
-   "args": {
-    "fn": "\"w\"",
-    "args": "42",
-    "t": "{\"value\":-65}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-16",
-   "args": {
-    "fn": "-7",
-    "args": "{\"value\":-48}",
-    "t": "\"j\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-17",
-   "args": {
-    "fn": "[70,-63]",
-    "args": "\"tdb\"",
-    "t": "[-20,-28]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-18",
-   "args": {
-    "fn": "98",
-    "args": "\"ehiv\"",
-    "t": "\"pf\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-19",
-   "args": {
-    "fn": "\"book\"",
-    "args": "[-14,-86,78,-84]",
-    "t": "\"m\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-20",
-   "args": {
-    "fn": "\"lmyd\"",
-    "args": "{\"value\":95}",
-    "t": "[-39]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-21",
-   "args": {
-    "fn": "\"jfdyd\"",
-    "args": "\"zld\"",
-    "t": "\"xdewr\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-22",
-   "args": {
-    "fn": "\"lajfw\"",
-    "args": "-17",
-    "t": "{\"value\":69}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-23",
-   "args": {
-    "fn": "62",
-    "args": "{\"value\":0}",
-    "t": "90"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-24",
-   "args": {
-    "fn": "{\"value\":94}",
-    "args": "74",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-25",
-   "args": {
-    "fn": "\"fexs\"",
-    "args": "\"uw\"",
-    "t": "[-11]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-26",
-   "args": {
-    "fn": "\"izajf\"",
-    "args": "[]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-27",
-   "args": {
-    "fn": "{\"value\":63}",
-    "args": "{\"value\":4}",
-    "t": "{\"value\":13}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-28",
-   "args": {
-    "fn": "\"egrkc\"",
-    "args": "\"gas\"",
-    "t": "{\"value\":76}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-29",
-   "args": {
-    "fn": "\"hhugy\"",
-    "args": "59",
-    "t": "\"clfah\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-30",
-   "args": {
-    "fn": "-72",
-    "args": "{\"value\":27}",
-    "t": "31"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-31",
-   "args": {
-    "fn": "{\"value\":-74}",
-    "args": "{\"value\":26}",
-    "t": "80"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-32",
-   "args": {
-    "fn": "{\"value\":44}",
-    "args": "\"r\"",
-    "t": "{\"value\":-47}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-33",
-   "args": {
-    "fn": "30",
-    "args": "55",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-34",
-   "args": {
-    "fn": "{\"value\":2}",
-    "args": "71",
-    "t": "{\"value\":5}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-35",
-   "args": {
-    "fn": "{\"value\":-69}",
-    "args": "[-48,69,-15]",
-    "t": "67"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-36",
-   "args": {
-    "fn": "{\"value\":-65}",
-    "args": "{\"value\":-18}",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-37",
-   "args": {
-    "fn": "[8,26]",
-    "args": "{\"value\":-62}",
-    "t": "[-59]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-38",
-   "args": {
-    "fn": "{\"value\":58}",
-    "args": "-22",
-    "t": "{\"value\":100}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-39",
-   "args": {
-    "fn": "{\"value\":-63}",
-    "args": "[-90,-53,-56,13]",
-    "t": "[46]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-40",
-   "args": {
-    "fn": "\"khtl\"",
-    "args": "{\"value\":65}",
-    "t": "[-28]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-41",
-   "args": {
-    "fn": "{\"value\":24}",
-    "args": "\"adi\"",
-    "t": "{\"value\":-91}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-42",
-   "args": {
-    "fn": "-35",
-    "args": "32",
-    "t": "{\"value\":-2}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-43",
-   "args": {
-    "fn": "[65]",
-    "args": "{\"value\":75}",
-    "t": "\"clbqo\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-44",
-   "args": {
-    "fn": "[-41,-1,37,90]",
-    "args": "{\"value\":32}",
-    "t": "[-85]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-45",
-   "args": {
-    "fn": "\"edzng\"",
-    "args": "{\"value\":42}",
-    "t": "\"u\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-46",
-   "args": {
-    "fn": "{\"value\":94}",
-    "args": "-38",
-    "t": "{\"value\":61}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-47",
-   "args": {
-    "fn": "-5",
-    "args": "\"gdzx\"",
-    "t": "[-52,8]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-48",
-   "args": {
-    "fn": "\"axxln\"",
-    "args": "{\"value\":5}",
-    "t": "\"f\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-49",
-   "args": {
-    "fn": "61",
-    "args": "\"wpkvh\"",
-    "t": "21"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-50",
-   "args": {
-    "fn": "58",
-    "args": "-26",
-    "t": "{\"value\":86}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-51",
-   "args": {
-    "fn": "2",
-    "args": "[99,-1,65]",
-    "t": "[61,-94]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-52",
-   "args": {
-    "fn": "{\"value\":34}",
-    "args": "{\"value\":-18}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-53",
-   "args": {
-    "fn": "-9",
-    "args": "55",
-    "t": "\"q\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-54",
-   "args": {
-    "fn": "65",
-    "args": "[]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-55",
-   "args": {
-    "fn": "\"dtvi\"",
-    "args": "[77]",
-    "t": "{\"value\":9}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-56",
-   "args": {
-    "fn": "81",
-    "args": "{\"value\":-23}",
-    "t": "{\"value\":7}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-57",
-   "args": {
-    "fn": "[87]",
-    "args": "[38]",
-    "t": "[-54,-25,40]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-58",
-   "args": {
-    "fn": "{\"value\":-75}",
-    "args": "-28",
-    "t": "[-46,71,99,-86]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-59",
-   "args": {
-    "fn": "\"b\"",
-    "args": "{\"value\":3}",
-    "t": "[25,-65,-7]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-60",
-   "args": {
-    "fn": "\"vuzet\"",
-    "args": "\"dw\"",
-    "t": "\"mvfi\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-61",
-   "args": {
-    "fn": "[-52]",
-    "args": "\"tf\"",
-    "t": "{\"value\":-39}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-62",
-   "args": {
-    "fn": "{\"value\":71}",
-    "args": "\"fyap\"",
-    "t": "{\"value\":-36}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-63",
-   "args": {
-    "fn": "-88",
-    "args": "-91",
-    "t": "\"edj\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-64",
-   "args": {
-    "fn": "[-68,53,60,-89]",
-    "args": "[91,88,-23,-72]",
-    "t": "\"rh\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-65",
-   "args": {
-    "fn": "{\"value\":41}",
-    "args": "\"ow\"",
-    "t": "\"eq\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-66",
-   "args": {
-    "fn": "\"dx\"",
-    "args": "[-51,-53,-27,52]",
-    "t": "{\"value\":-40}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-67",
-   "args": {
-    "fn": "-24",
-    "args": "[-82,96]",
-    "t": "{\"value\":-16}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-68",
-   "args": {
-    "fn": "{\"value\":9}",
-    "args": "\"xwj\"",
-    "t": "\"sj\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-69",
-   "args": {
-    "fn": "{\"value\":92}",
-    "args": "-63",
-    "t": "\"nccft\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-70",
-   "args": {
-    "fn": "\"sf\"",
-    "args": "\"tmde\"",
-    "t": "95"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-71",
-   "args": {
-    "fn": "\"b\"",
-    "args": "[]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-72",
-   "args": {
-    "fn": "[]",
-    "args": "91",
-    "t": "59"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-73",
-   "args": {
-    "fn": "-17",
-    "args": "[-89,-71]",
-    "t": "{\"value\":-96}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-74",
-   "args": {
-    "fn": "[]",
-    "args": "{\"value\":-34}",
-    "t": "76"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-75",
-   "args": {
-    "fn": "\"uzeea\"",
-    "args": "\"lwypa\"",
-    "t": "\"pre\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-76",
-   "args": {
-    "fn": "{\"value\":32}",
-    "args": "41",
-    "t": "\"yws\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-77",
-   "args": {
-    "fn": "\"e\"",
-    "args": "{\"value\":-97}",
-    "t": "86"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-78",
-   "args": {
-    "fn": "{\"value\":-69}",
-    "args": "[]",
-    "t": "\"x\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-79",
-   "args": {
-    "fn": "-97",
-    "args": "\"mb\"",
-    "t": "[71]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-80",
-   "args": {
-    "fn": "16",
-    "args": "{\"value\":68}",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-81",
-   "args": {
-    "fn": "\"hj\"",
-    "args": "{\"value\":68}",
-    "t": "\"zshv\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-82",
-   "args": {
-    "fn": "\"o\"",
-    "args": "[82,40]",
-    "t": "[38]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-83",
-   "args": {
-    "fn": "[24]",
-    "args": "{\"value\":-74}",
-    "t": "{\"value\":-4}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-84",
-   "args": {
-    "fn": "[-94,-66,76]",
-    "args": "[-19]",
-    "t": "{\"value\":-60}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-85",
-   "args": {
-    "fn": "{\"value\":17}",
-    "args": "\"gnedw\"",
-    "t": "\"nusza\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-86",
-   "args": {
-    "fn": "{\"value\":-96}",
-    "args": "\"tzmii\"",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-87",
-   "args": {
-    "fn": "{\"value\":-76}",
-    "args": "\"tnxbp\"",
-    "t": "[-3]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-88",
-   "args": {
-    "fn": "{\"value\":42}",
-    "args": "[-81,67]",
-    "t": "[-8,84,-80,12]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-89",
-   "args": {
-    "fn": "\"ph\"",
-    "args": "-73",
-    "t": "\"rpsfb\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-90",
-   "args": {
-    "fn": "[21,-84,91]",
-    "args": "{\"value\":-64}",
-    "t": "[-75,13,13,-15]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-91",
-   "args": {
-    "fn": "\"is\"",
-    "args": "{\"value\":40}",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-92",
-   "args": {
-    "fn": "[39,83,79,28]",
-    "args": "-44",
-    "t": "\"dc\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-93",
-   "args": {
-    "fn": "42",
-    "args": "\"p\"",
-    "t": "{\"value\":-94}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-94",
-   "args": {
-    "fn": "{\"value\":65}",
-    "args": "\"fvqql\"",
-    "t": "{\"value\":35}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-95",
-   "args": {
-    "fn": "-9",
-    "args": "-59",
-    "t": "{\"value\":-59}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-96",
-   "args": {
-    "fn": "\"qqh\"",
-    "args": "89",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-97",
-   "args": {
-    "fn": "-2",
-    "args": "\"b\"",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-98",
-   "args": {
-    "fn": "\"bs\"",
-    "args": "{\"value\":80}",
-    "t": "\"si\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-99",
-   "args": {
-    "fn": "[72]",
-    "args": "-82",
-    "t": "{\"value\":27}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-100",
-   "args": {
-    "fn": "\"jaok\"",
-    "args": "-31",
-    "t": "[55,-78]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-101",
-   "args": {
-    "fn": "[-33,-64,7]",
-    "args": "[60]",
-    "t": "[-36,-52,58,21]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-102",
-   "args": {
-    "fn": "\"iozpj\"",
-    "args": "[61]",
-    "t": "[60,-32]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-103",
-   "args": {
-    "fn": "-78",
-    "args": "[-34,-39,1]",
-    "t": "\"pjw\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-104",
-   "args": {
-    "fn": "-40",
-    "args": "8",
-    "t": "\"i\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-105",
-   "args": {
-    "fn": "\"ez\"",
-    "args": "[]",
-    "t": "\"e\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-106",
-   "args": {
-    "fn": "-26",
-    "args": "\"s\"",
-    "t": "68"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-107",
-   "args": {
-    "fn": "\"ojz\"",
-    "args": "\"w\"",
-    "t": "\"suhrl\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-108",
-   "args": {
-    "fn": "-23",
-    "args": "{\"value\":-38}",
-    "t": "\"x\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-109",
-   "args": {
-    "fn": "\"anv\"",
-    "args": "-84",
-    "t": "{\"value\":93}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-110",
-   "args": {
-    "fn": "\"pulmr\"",
-    "args": "[-19,-100,54]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-111",
-   "args": {
-    "fn": "\"efp\"",
-    "args": "[-77,61]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-112",
-   "args": {
-    "fn": "\"m\"",
-    "args": "[-92,-70]",
-    "t": "[42,-5,16]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-113",
-   "args": {
-    "fn": "[77]",
-    "args": "\"yyda\"",
-    "t": "82"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-114",
-   "args": {
-    "fn": "{\"value\":-44}",
-    "args": "\"lt\"",
-    "t": "\"zmfh\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-115",
-   "args": {
-    "fn": "-87",
-    "args": "[73,25,17]",
-    "t": "[79,63,-41]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-116",
-   "args": {
-    "fn": "[18,-56,27,36]",
-    "args": "20",
-    "t": "\"cfmsb\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-117",
-   "args": {
-    "fn": "[-95,97,-65]",
-    "args": "{\"value\":12}",
-    "t": "79"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-118",
-   "args": {
-    "fn": "{\"value\":49}",
-    "args": "[]",
-    "t": "\"pdxo\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-119",
-   "args": {
-    "fn": "\"hp\"",
-    "args": "\"fymz\"",
-    "t": "\"uqj\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-120",
-   "args": {
-    "fn": "47",
-    "args": "\"fo\"",
-    "t": "62"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-121",
-   "args": {
-    "fn": "\"cjxa\"",
-    "args": "66",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-122",
-   "args": {
-    "fn": "38",
-    "args": "{\"value\":-70}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-123",
-   "args": {
-    "fn": "[-89,-84,-31]",
-    "args": "[]",
-    "t": "[-74,-42,-31,-19]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-124",
-   "args": {
-    "fn": "15",
-    "args": "\"fcu\"",
-    "t": "{\"value\":59}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-125",
-   "args": {
-    "fn": "{\"value\":34}",
-    "args": "{\"value\":-36}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-126",
-   "args": {
-    "fn": "53",
-    "args": "7",
-    "t": "[-3,-94,63]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-127",
-   "args": {
-    "fn": "\"zw\"",
-    "args": "-24",
-    "t": "[-2,31,94,74]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-128",
-   "args": {
-    "fn": "-69",
-    "args": "{\"value\":62}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-129",
-   "args": {
-    "fn": "\"k\"",
-    "args": "[-17]",
-    "t": "{\"value\":-69}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-130",
-   "args": {
-    "fn": "{\"value\":3}",
-    "args": "57",
-    "t": "56"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-131",
-   "args": {
-    "fn": "[59,83,-93]",
-    "args": "{\"value\":-30}",
-    "t": "[-1]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-132",
-   "args": {
-    "fn": "\"p\"",
-    "args": "[-66,15,-33]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-133",
-   "args": {
-    "fn": "\"r\"",
-    "args": "{\"value\":89}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-134",
-   "args": {
-    "fn": "{\"value\":-89}",
-    "args": "{\"value\":-63}",
-    "t": "45"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-135",
-   "args": {
-    "fn": "73",
-    "args": "53",
-    "t": "\"swozp\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-136",
-   "args": {
-    "fn": "-10",
-    "args": "\"av\"",
-    "t": "\"vo\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-137",
-   "args": {
-    "fn": "{\"value\":48}",
-    "args": "77",
-    "t": "{\"value\":35}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-138",
-   "args": {
-    "fn": "{\"value\":74}",
-    "args": "[-13]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-139",
-   "args": {
-    "fn": "22",
-    "args": "{\"value\":-97}",
-    "t": "\"aay\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-140",
-   "args": {
-    "fn": "{\"value\":-81}",
-    "args": "[19,56,-27,-81]",
-    "t": "[12,69,98]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-141",
-   "args": {
-    "fn": "{\"value\":-38}",
-    "args": "\"ydm\"",
-    "t": "\"awk\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-142",
-   "args": {
-    "fn": "\"uyxg\"",
-    "args": "{\"value\":-68}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-143",
-   "args": {
-    "fn": "{\"value\":-57}",
-    "args": "[39,-3,-72,90]",
-    "t": "{\"value\":90}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-144",
-   "args": {
-    "fn": "{\"value\":-52}",
-    "args": "\"olm\"",
-    "t": "{\"value\":-19}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-145",
-   "args": {
-    "fn": "93",
-    "args": "{\"value\":15}",
-    "t": "\"v\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-146",
-   "args": {
-    "fn": "\"v\"",
-    "args": "{\"value\":-92}",
-    "t": "29"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-147",
-   "args": {
-    "fn": "[24,-38,-24,56]",
-    "args": "[]",
-    "t": "{\"value\":-41}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-148",
-   "args": {
-    "fn": "{\"value\":-77}",
-    "args": "-81",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-149",
-   "args": {
-    "fn": "{\"value\":26}",
-    "args": "{\"value\":64}",
-    "t": "74"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-150",
-   "args": {
-    "fn": "[-53,66,-46]",
-    "args": "-34",
-    "t": "[32,-41,-52,62]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-151",
-   "args": {
-    "fn": "[]",
-    "args": "\"rhkoa\"",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-152",
-   "args": {
-    "fn": "[74,-7,11,-57]",
-    "args": "\"utv\"",
-    "t": "\"z\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-153",
-   "args": {
-    "fn": "[42,5,-79]",
-    "args": "-39",
-    "t": "[-58]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-154",
-   "args": {
-    "fn": "{\"value\":-20}",
-    "args": "[82,70]",
-    "t": "{\"value\":8}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-155",
-   "args": {
-    "fn": "[-4,-67]",
-    "args": "76",
-    "t": "\"bqe\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-156",
-   "args": {
-    "fn": "{\"value\":85}",
-    "args": "[-73,-25]",
-    "t": "[10]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-157",
-   "args": {
-    "fn": "[-100,85]",
-    "args": "\"ezy\"",
-    "t": "{\"value\":26}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-158",
-   "args": {
-    "fn": "\"kqnoi\"",
-    "args": "\"e\"",
-    "t": "{\"value\":52}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-159",
-   "args": {
-    "fn": "{\"value\":48}",
-    "args": "\"qawt\"",
-    "t": "[17,49]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-160",
-   "args": {
-    "fn": "54",
-    "args": "\"rdv\"",
-    "t": "{\"value\":57}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-161",
-   "args": {
-    "fn": "[28,-55,50,63]",
-    "args": "\"vlf\"",
-    "t": "82"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-162",
-   "args": {
-    "fn": "[-45]",
-    "args": "{\"value\":58}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-163",
-   "args": {
-    "fn": "\"cwh\"",
-    "args": "\"ofpyy\"",
-    "t": "{\"value\":64}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-164",
-   "args": {
-    "fn": "\"tmg\"",
-    "args": "\"yz\"",
-    "t": "[19,-21,62]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-165",
-   "args": {
-    "fn": "[93,62]",
-    "args": "47",
-    "t": "{\"value\":-5}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-166",
-   "args": {
-    "fn": "\"swizv\"",
-    "args": "70",
-    "t": "{\"value\":62}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-167",
-   "args": {
-    "fn": "\"cozsk\"",
-    "args": "\"v\"",
-    "t": "\"p\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-168",
-   "args": {
-    "fn": "[]",
-    "args": "\"h\"",
-    "t": "\"dfis\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-169",
-   "args": {
-    "fn": "[-69,-59,65]",
-    "args": "-52",
-    "t": "24"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-170",
-   "args": {
-    "fn": "\"hg\"",
-    "args": "\"mq\"",
-    "t": "\"iyl\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-171",
-   "args": {
-    "fn": "87",
-    "args": "{\"value\":-16}",
-    "t": "[57,97]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-172",
-   "args": {
-    "fn": "-92",
-    "args": "[]",
-    "t": "95"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-173",
-   "args": {
-    "fn": "-75",
-    "args": "{\"value\":52}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-174",
-   "args": {
-    "fn": "{\"value\":70}",
-    "args": "{\"value\":-58}",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-175",
-   "args": {
-    "fn": "\"jr\"",
-    "args": "[]",
-    "t": "{\"value\":-91}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-176",
-   "args": {
-    "fn": "{\"value\":27}",
-    "args": "[47,87,-98]",
-    "t": "{\"value\":-16}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-177",
-   "args": {
-    "fn": "\"fxoe\"",
-    "args": "35",
-    "t": "[51,-61,57,63]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-178",
-   "args": {
-    "fn": "[40,-71,70]",
-    "args": "[-44,58,-17]",
-    "t": "\"bj\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-179",
-   "args": {
-    "fn": "\"jupdg\"",
-    "args": "[]",
-    "t": "[-39,34,86,84]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-180",
-   "args": {
-    "fn": "{\"value\":-22}",
-    "args": "-5",
-    "t": "\"pv\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-181",
-   "args": {
-    "fn": "[-33,-26,95]",
-    "args": "{\"value\":90}",
-    "t": "[-77]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-182",
-   "args": {
-    "fn": "56",
-    "args": "[-34]",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-183",
-   "args": {
-    "fn": "{\"value\":75}",
-    "args": "\"jfbi\"",
-    "t": "\"d\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-184",
-   "args": {
-    "fn": "{\"value\":-35}",
-    "args": "[38,-50,55,-12]",
-    "t": "\"bv\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-185",
-   "args": {
-    "fn": "\"e\"",
-    "args": "-19",
-    "t": "\"w\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-186",
-   "args": {
-    "fn": "[-50]",
-    "args": "-93",
-    "t": "[-71,-69,-66]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-187",
-   "args": {
-    "fn": "14",
-    "args": "-16",
-    "t": "\"tdjow\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-188",
-   "args": {
-    "fn": "[98,-63,-83]",
-    "args": "[-16,87,61,53]",
-    "t": "{\"value\":-40}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-189",
-   "args": {
-    "fn": "{\"value\":66}",
-    "args": "\"d\"",
-    "t": "20"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-190",
-   "args": {
-    "fn": "[-48]",
-    "args": "\"y\"",
-    "t": "[84,-15,-29]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-191",
-   "args": {
-    "fn": "{\"value\":66}",
-    "args": "[-7,-65,79]",
-    "t": "\"yf\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-192",
-   "args": {
-    "fn": "\"v\"",
-    "args": "\"mfdfv\"",
-    "t": "47"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-193",
-   "args": {
-    "fn": "[-88]",
-    "args": "-33",
-    "t": "[-76,20]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-194",
-   "args": {
-    "fn": "[]",
-    "args": "14",
-    "t": "[]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-195",
-   "args": {
-    "fn": "[15,54,-73,-68]",
-    "args": "-82",
-    "t": "{\"value\":53}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-196",
-   "args": {
-    "fn": "66",
-    "args": "\"tri\"",
-    "t": "[-76,-99,30]"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-197",
-   "args": {
-    "fn": "[88,1,-26]",
-    "args": "[-24]",
-    "t": "\"jurr\""
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-198",
-   "args": {
-    "fn": "[-57,40,-11,-74]",
-    "args": "[46]",
-    "t": "{\"value\":-46}"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-199",
-   "args": {
-    "fn": "-8",
-    "args": "[52,-37,-88]",
-    "t": "36"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  },
-  {
-   "id": "case-200",
-   "args": {
-    "fn": "[-11,-73]",
-    "args": "[]",
-    "t": "76"
-   },
-   "expected": "() => {\n        clearTimeout(timer);\n    }"
-  }
- ],
- "languages": {
-  "javascript": {
-   "solution": "/**\n * @param {Function} fn\n * @param {Array} args\n * @param {number} t\n * @return {Function}\n */\nvar cancellable = function (fn, args, t) {\n    const timer = setTimeout(() => fn(...args), t);\n    return () => {\n        clearTimeout(timer);\n    };\n};\n\n/**\n *  const result = []\n *\n *  const fn = (x) => x * 5\n *  const args = [2], t = 20, cancelT = 50\n *\n *  const start = performance.now()\n *\n *  const log = (...argsArr) => {\n *      const diff = Math.floor(performance.now() - start);\n *      result.push({\"time\": diff, \"returned\": fn(...argsArr))\n *  }\n *\n *  const cancel = cancellable(log, args, t);\n *\n *  const maxT = Math.max(t, cancelT)\n *\n *  setTimeout(() => {\n *     cancel()\n *  }, cancelT)\n *\n *  setTimeout(() => {\n *     console.log(result) // [{\"time\":20,\"returned\":10}]\n *  }, maxT + 15)\n */"
-  }
- },
- "tags": [],
- "category": "JavaScript",
- "url": "https://leetcode.com/problems/timeout-cancellation",
- "premium": false,
- "constraints": [
-  "fn is a function",
-  "args is a valid JSON array",
-  "1 <= args.length <= 10",
-  "20 <= t <= 1000",
-  "10 <= cancelTimeMs <= 1000"
- ],
- "extra": {
-  "source": "doocs/leetcode"
- }
 }

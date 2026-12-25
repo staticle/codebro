@@ -17,7 +17,6 @@ dfs(i, j):                      # marks island as 2, fills queue q
     q.push((i, j))
     for each neighbor (x, y) with grid[x][y] == 1:
         dfs(x, y)
-
 ans = 0
 while true:
     repeat q.size() times:

@@ -15,14 +15,12 @@ Keep one accumulator `s`, initially zero, and recurse:
 
 ```text
 s = 0
-
 dfs(node):
     if node is null: return
     dfs(node.right)
     s = s + node.val
     node.val = s
     dfs(node.left)
-
 convertBST(root):
     dfs(root)
     return root

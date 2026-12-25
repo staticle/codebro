@@ -18,7 +18,6 @@ Because amounts are positive, for a fixed `j` the smallest valid `i` gives the l
 ans = 0
 i = 0
 s = 0
-
 for j from 0 to n-1:
     s += fruits[j].amount
     while i <= j and
@@ -28,7 +27,6 @@ for j from 0 to n-1:
         s -= fruits[i].amount
         i += 1
     ans = max(ans, s)
-
 return ans
 ```
 

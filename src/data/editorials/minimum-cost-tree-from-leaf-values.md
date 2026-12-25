@@ -23,7 +23,6 @@ dfs(i, j):
         best = min(best, s1 + s2 + mx1 * mx2)
         mx = max(mx, mx1, mx2)
     return (best, mx)
-
 return dfs(0, len(arr) - 1).best
 ```
 

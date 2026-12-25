@@ -12,32 +12,26 @@ A prefix sum array then gives the sum of `(left[i], right[i])` in constant time.
 left = [-1] * n
 right = [n] * n
 stack = []
-
 for i in 0 .. n-1:
     while stack not empty and nums[stack.top] >= nums[i]:
         stack.pop()
     if stack not empty:
         left[i] = stack.top
     stack.push(i)
-
 stack.clear()
-
 for i in n-1 .. 0:
     while stack not empty and nums[stack.top] > nums[i]:
         stack.pop()
     if stack not empty:
         right[i] = stack.top
     stack.push(i)
-
 prefix[0] = 0
 for i in 0 .. n-1:
     prefix[i+1] = prefix[i] + nums[i]
-
 best = 0
 for i in 0 .. n-1:
     total = prefix[right[i]] - prefix[left[i] + 1]
     best = max(best, nums[i] * total)
-
 return best mod (10^9 + 7)
 ```
 

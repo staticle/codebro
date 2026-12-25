@@ -15,11 +15,9 @@ Because connectivity is fixed, it can be precomputed once with union-find. The o
 uf = UnionFind(c + 1)
 for (u, v) in connections:
     uf.union(u, v)
-
 online = one sorted set per component root
 for i in 1 .. c:
     online[uf.find(i)].insert(i)
-
 ans = []
 for (type, x) in queries:
     r = uf.find(x)

@@ -28,7 +28,6 @@ buildLps(pattern):
         if pattern[i] == pattern[length]:
             length += 1
         lps[i] = length
-
 search(haystack, needle):
     lps = buildLps(needle)
     j = 0

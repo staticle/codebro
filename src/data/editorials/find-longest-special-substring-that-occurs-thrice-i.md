@@ -19,7 +19,6 @@ check(x):
         cnt[s[i]] += max(0, (j - i) - x + 1)
         i = j
     return max(cnt) >= 3
-
 l = 0
 r = n
 while l < r:

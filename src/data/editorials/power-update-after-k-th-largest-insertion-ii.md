@@ -21,7 +21,6 @@ for (val, k) in queries:
     x = sl.find_by_order(sl.size() - k).value    # k-th largest
     p = mod_pow(p, x, MOD)
     ans.append(p)
-
 mod_pow(b, e):
     r = 1
     b = b % MOD

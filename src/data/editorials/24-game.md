@@ -20,7 +20,6 @@ dfs(nums):
             if op == / and nums[j] == 0: continue
             if dfs(rest + [nums[i] op nums[j]]): return true
     return false
-
 return dfs(cards as floats)
 ```
 

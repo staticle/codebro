@@ -6,7 +6,6 @@ Run a memoized search over the covered set. In a state, take an uncovered point 
 
 ```text
 check(i, j, k) = cross product of (i, j, k) is zero
-
 dfs(state):
     if state covers all points: return 0
     ans = infinity
@@ -19,7 +18,6 @@ dfs(state):
         if i == n - 1:
             ans = min(ans, 1 + dfs(state | i))
     return ans
-
 return dfs(0)
 ```
 

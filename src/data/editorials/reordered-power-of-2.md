@@ -15,7 +15,6 @@ signature(x):
         cnt[x % 10] += 1
         x //= 10
     return cnt
-
 target = signature(n)
 p = 1
 while p <= 10^9:

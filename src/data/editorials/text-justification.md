@@ -20,12 +20,10 @@ while i < n:
         cnt += 1 + len(words[i])
         line.append(words[i])
         i += 1
-
     if i == n or len(line) == 1:
         text = join(line, " ")
         ans.append(text + spaces(maxWidth - len(text)))
         continue
-
     total_spaces = maxWidth - (cnt - len(line) + 1)
     width, remainder = divmod(total_spaces, len(line) - 1)
     row = []

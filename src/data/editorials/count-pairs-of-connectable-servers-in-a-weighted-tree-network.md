@@ -18,7 +18,6 @@ dfs(a, parent, dist):
         if b != parent:
             cnt += dfs(b, a, dist + w)
     return cnt
-
 for a in 0..n-1:
     s = 0
     for (b, w) in g[a]:

@@ -26,9 +26,7 @@ for i = 1 .. N-1:
             while x % j == 0: count++, x /= j
             P[i].append(count)
     if x > 1: P[i].append(1)
-
 comb(n, r) = F[n] * G[r] * G[n-r] mod MOD
-
 for each [n, k] in queries:
     t = 1
     for e in P[k]:

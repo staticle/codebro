@@ -13,7 +13,6 @@ This is weighted interval scheduling with a cardinality dimension of 4, plus a w
 sort intervals by (l, r, w, idx)
 for i in 0 .. n-1:
     nxt[i] = first position >= i+1 with left > intervals[i].right   // binary search
-
 f[n][k] = 0, g[n][k] = [] for k = 0..4
 for i = n-1 down to 0:
     for k = 1..4:

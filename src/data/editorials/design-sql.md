@@ -13,24 +13,20 @@ Represent each table with a hash map from table name to a small object: the expe
 ```text
 tables = {}                       // name -> { cols, nextId, rows: {id -> cells} }
 for i in 0..n-1: tables[names[i]] = { cols: columns[i], nextId: 1, rows: {} }
-
 ins(name, row):
     t = tables[name]
     if t is null or len(row) != t.cols: return false
     t.rows[t.nextId] = row
     t.nextId += 1
     return true
-
 rmv(name, rowId):
     t = tables[name]
     if t is not null: t.rows.remove(rowId)       // no-op if absent
-
 sel(name, rowId, columnId):
     t = tables[name]
     if t is null or rowId not in t.rows: return "<null>"
     if columnId < 1 or columnId > t.cols: return "<null>"
     return t.rows[rowId][columnId - 1]
-
 exp(name):
     t = tables[name]
     if t is null: return []

@@ -8,7 +8,6 @@ The tree DP returns two numbers per node: the best cost of its subtree when the 
 
 ```text
 cnt = [0] * n
-
 dfs_count(v, parent, target):
     cnt[v] += 1
     if v == target: return true
@@ -16,10 +15,8 @@ dfs_count(v, parent, target):
         if dfs_count(u, v, target): return true
     cnt[v] -= 1
     return false
-
 for (start, end) in trips:
     dfs_count(start, -1, end)
-
 dfs_dp(v, parent) -> (notHalved, halved):
     full = cnt[v] * price[v]
     half = full / 2
@@ -28,7 +25,6 @@ dfs_dp(v, parent) -> (notHalved, halved):
         full += min(a, b)
         half += a
     return (full, half)
-
 (a, b) = dfs_dp(0, -1)
 return min(a, b)
 ```

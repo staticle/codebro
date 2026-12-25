@@ -18,7 +18,6 @@ The reference repeats that block search position by position, using a `visited` 
 ```text
 ans = []
 used = array of n+1 false values
-
 for i in 0 .. n-1:
     fact = (n - i - 1)!
     for d in 1 .. n:
@@ -30,7 +29,6 @@ for i in 0 .. n-1:
             ans.append(d)
             used[d] = true
             break
-
 return join(ans as strings)
 ```
 

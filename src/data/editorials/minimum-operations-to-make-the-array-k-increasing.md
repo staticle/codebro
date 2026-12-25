@@ -22,7 +22,6 @@ def lis(seq):
         else:
             tails[idx] = x
     return len(seq) - len(tails)
-
 return sum(lis(arr[r::k]) for r in 0..k-1)
 ```
 

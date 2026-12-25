@@ -21,7 +21,6 @@ for l = n - 1 down to 0:
     f[u][0] = v
     for k in 1..LOG-1:
         f[u][k] = f[f[u][k-1]][k-1]
-
 for (i, j) in queries:
     if nums[i] > nums[j]: swap(i, j)
     if i == j: answer 0

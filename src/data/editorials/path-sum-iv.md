@@ -15,7 +15,6 @@ A tree of depth below 5 is encoded as three-digit numbers `dpv`: depth, position
 ```text
 map = { num // 10 : num % 10 for num in nums }
 ans = 0
-
 dfs(key, t):
     if key not in map: return
     t = t + map[key]
@@ -27,7 +26,6 @@ dfs(key, t):
         return
     dfs(left, t)
     dfs(right, t)
-
 dfs(11, 0)
 return ans
 ```

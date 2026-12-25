@@ -14,10 +14,8 @@ Since `missing(0) = 0` and `k >= 1`, the boundary always has `l >= 1`, so `l - 1
 
 ```text
 missing(i) = nums[i] - nums[0] - i
-
 if k > missing(n - 1):
     return nums[n - 1] + k - missing(n - 1)
-
 l = 0, r = n - 1
 while l < r:
     mid = (l + r) >> 1

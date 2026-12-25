@@ -25,7 +25,6 @@ for i = n-1 downto 0:
     while stk and nums[stk.top] >= nums[i]: stk.pop()
     if stk: g[i].append(stk.top)
     stk.push(i)
-
 f = [inf] * n
 f[0] = 0
 for i = 0 to n-1:

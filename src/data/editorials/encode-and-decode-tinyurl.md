@@ -12,13 +12,11 @@ The reference keeps state instead of encoding data:
 map = {}
 idx = 0
 domain = 'https://tinyurl.com/'
-
 encode(longUrl):
     idx += 1
     key = str(idx)
     map[key] = longUrl
     return domain + key
-
 decode(shortUrl):
     key = last segment of shortUrl.split('/')
     return map[key] or ''

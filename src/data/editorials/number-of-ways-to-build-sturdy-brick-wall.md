@@ -10,12 +10,10 @@ Generate every pattern summing to `width` with a DFS, build the compatibility gr
 
 ```text
 patterns = all sequences of bricks summing exactly to width
-
 compatible(a, b):
     merge the prefix sums of a and b
     if an internal prefix sum is equal: return false
     return true
-
 dp[0][p] = 1 for all p
 for r in 1..height-1:
     dp[r][p] = sum(dp[r-1][q] for q compatible with p) mod 1e9+7

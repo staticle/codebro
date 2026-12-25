@@ -20,7 +20,6 @@ function calc(s):
                 if --cnt[s[l++]] == 0: distinct -= 1
             f[r][k] = r - l + 1
     return f
-
 left  = calc(s)
 right = calc(reverse(s))
 ans = 0

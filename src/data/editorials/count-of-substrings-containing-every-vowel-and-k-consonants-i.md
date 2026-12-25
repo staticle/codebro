@@ -25,7 +25,6 @@ f(k):
             l += 1
         ans += l
     return ans
-
 return f(k) - f(k + 1)
 ```
 

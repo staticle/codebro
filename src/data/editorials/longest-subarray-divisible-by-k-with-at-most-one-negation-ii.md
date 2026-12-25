@@ -11,12 +11,10 @@ Only a remainder's first occurrence `first[q]` can be the best `l`, so sort the 
 ```text
 p[0] = 0
 for i in 0..n-1: p[i+1] = (p[i] + nums[i]) mod k
-
 first[q] = smallest i in 0..n with p[i] == q, or -1
 order = [q for q in 0..k-1 if first[q] != -1], sorted by first[q]
 pos[a] = 0 for all a
 best[q] = first[q] if first[q] != -1 else infinity
-
 ans = 0
 for i in 0..n-1:
     a = nums[i] mod k

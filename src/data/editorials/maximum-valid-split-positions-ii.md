@@ -19,7 +19,6 @@ calc(arr):
     suf[m-1] = arr[m-1]
     for i in m-2..0: suf[i] = gcd(suf[i+1], arr[i])
     return |{ i in [0, m-2] : pre[i] == suf[i+1] }|
-
 mark(arr):
     pos[0] = true; g = arr[0]
     for i in 1..n-1:

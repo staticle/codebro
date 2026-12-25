@@ -21,7 +21,6 @@ while heap not empty:
         if dist[v] > dist[u] + w:
             dist[v] = dist[u] + w
             push (dist[v], v)
-
 memo = {}
 dfs(i):
     if i == n: return 1
@@ -32,7 +31,6 @@ dfs(i):
             ans = (ans + dfs(j)) % MOD
     memo[i] = ans
     return ans
-
 return dfs(1)
 ```
 

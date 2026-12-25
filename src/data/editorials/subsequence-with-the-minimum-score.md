@@ -23,14 +23,12 @@ i = m - 1, j = n - 1
 while i >= 0 and j >= 0:
     if s[i] == t[j]: g[j] = i; j -= 1
     i -= 1
-
 check(x):
     for k = 0 .. n-1:
         l = f[k-1] if k > 0 else -1
         r = g[k+x] if k+x < n else m
         if l < r: return true
     return false
-
 return smallest x in [0, n] with check(x)
 ```
 

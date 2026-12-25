@@ -14,10 +14,8 @@ The used array enforces that each value appears exactly once, and the precompute
 ```text
 for i in 1..n:
     match[i] = [j for j in 1..n if j % i == 0 or i % j == 0]
-
 used = [false] * (n + 1)
 ans = 0
-
 dfs(i):
     if i == n + 1:
         ans += 1
@@ -27,7 +25,6 @@ dfs(i):
             used[j] = true
             dfs(i + 1)
             used[j] = false
-
 dfs(1)
 return ans
 ```

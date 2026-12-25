@@ -14,13 +14,11 @@ find(x):
         parent[x] = find(parent[x])
         weight[x] *= weight[old]
     return parent[x]
-
 for (a, b), v in zip(equations, values):
     ra, rb = find(a), find(b)
     if ra != rb:
         parent[ra] = rb
         weight[ra] = weight[b] * v / weight[a]
-
 for c, d in queries:
     if c unseen or d unseen or find(c) != find(d): answer -1.0
     else: answer weight[c] / weight[d]

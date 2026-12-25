@@ -16,13 +16,11 @@ The reference solution builds the reporting tree and runs one DFS that returns, 
 g = defaultdict(list)
 for i, boss in enumerate(manager):
     g[boss].append(i)
-
 dfs(i):
     ans = 0
     for j in g[i]:
         ans = max(ans, dfs(j) + informTime[i])
     return ans
-
 return dfs(headID)
 ```
 

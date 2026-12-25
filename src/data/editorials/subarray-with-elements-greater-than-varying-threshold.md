@@ -19,7 +19,6 @@ Fix an element `v` and let `sz` be the size of the maximal contiguous block cont
 parent = [0..n-1]
 size = [1] * n
 active = [false] * n
-
 for (v, i) in sort(zip(nums, indices), descending by v):
     if i > 0 and active[i - 1]:
         union(i, i - 1)
@@ -29,7 +28,6 @@ for (v, i) in sort(zip(nums, indices), descending by v):
     if v > threshold // sz:
         return sz
     active[i] = true
-
 return -1
 ```
 

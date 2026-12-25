@@ -18,7 +18,6 @@ parseValue():
     if c == 'f': i += 5; return false
     if c == 'n': i += 4; return null
     return parseNumber()
-
 parseObject():
     obj = {}; i += 1
     while i < n:

@@ -21,7 +21,6 @@ dfs(i, pre, limit):
         ans += dfs(i - 1, j, limit and j == up)
     if not limit: memo[i][pre] = ans
     return ans
-
 return dfs(bit_length(n) - 1, 0, true)
 ```
 

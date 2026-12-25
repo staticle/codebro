@@ -18,7 +18,6 @@ search(x):
         if nums[mid] >= x: hi = mid
         else: lo = mid + 1
     return lo
-
 left = search(target)
 right = search(target + 1)
 return right - left > n // 2

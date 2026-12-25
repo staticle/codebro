@@ -17,7 +17,6 @@ is_prime(x):
     for d in 2 .. floor(sqrt(x)):
         if x % d == 0: return false
     return true
-
 for i from 0 to n-1:
     if is_prime(nums[i]):
         for j from n-1 down to i:

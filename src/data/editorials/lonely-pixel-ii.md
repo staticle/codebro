@@ -20,7 +20,6 @@ for i, row in picture:
         if x == 'B':
             rows[i] += 1
             g[j].append(i)
-
 ans = 0
 for j, rows_in_col in g:
     i1 = rows_in_col[0]

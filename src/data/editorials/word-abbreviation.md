@@ -15,7 +15,6 @@ Then decide the output: if `cnt + 2 >= m`, an abbreviation cannot beat the word 
 ```text
 for w in words:
     insert w into tries[(len(w), w[-1])]     # each node counts words through it
-
 for w in words:
     m = len(w)
     node = root of tries[(m, w[-1])]

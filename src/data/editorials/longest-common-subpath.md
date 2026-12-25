@@ -16,7 +16,6 @@ check(k):
                 seen.add(x)
                 cnt[x] += 1
     return some cnt[x] == m
-
 l = 0, r = min path length
 while l < r:
     mid = (l + r + 1) / 2

@@ -17,9 +17,7 @@ g = weighted adjacency over n original nodes
 for (u, v, cnt) in edges:
     g[u].add(v, cnt + 1)
     g[v].add(u, cnt + 1)
-
 dist = Dijkstra(g, source = 0)
-
 ans = number of u with dist[u] <= maxMoves
 for (u, v, cnt) in edges:
     a = min(cnt, max(0, maxMoves - dist[u]))

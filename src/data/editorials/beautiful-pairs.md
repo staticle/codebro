@@ -19,7 +19,6 @@ Otherwise all points are distinct and the task is the classic closest pair under
 for i, (x, y) in points:
     if point (x, y) occurs again:
         return [i, second_index(x, y)]
-
 points = [(x, y, i)] sorted by x
 dfs(l, r):
     if l >= r: return (infinity, -1, -1)

@@ -11,7 +11,6 @@ DFS over stopping cells.
 
 ```text
 visited = m x n false
-
 dfs(i, j):
     if visited[i][j]: return
     visited[i][j] = true
@@ -22,7 +21,6 @@ dfs(i, j):
             x += di
             y += dj
         dfs(x, y)
-
 dfs(start)
 return visited[destination]
 ```

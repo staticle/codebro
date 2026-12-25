@@ -22,7 +22,6 @@ lower_bound(x):
         if nums[mid] >= x: hi = mid
         else: lo = mid + 1
     return lo
-
 l = lower_bound(target)
 r = lower_bound(target + 1)
 if l == r: return [-1, -1]

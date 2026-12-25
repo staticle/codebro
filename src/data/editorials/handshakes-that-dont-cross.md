@@ -22,7 +22,6 @@ dfs(i):
         ans = (ans + dfs(l) * dfs(r)) mod (1e9 + 7)
     cache[i] = ans
     return ans
-
 return dfs(numPeople)
 ```
 

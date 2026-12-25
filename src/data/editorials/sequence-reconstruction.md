@@ -26,7 +26,6 @@ for seq in sequences:
     for each consecutive pair (a, b) in seq:
         graph[a - 1].append(b - 1)
         indeg[b - 1] += 1
-
 q = deque(i for i in 0..n-1 where indeg[i] == 0)
 while length(q) == 1:
     u = q.popleft()

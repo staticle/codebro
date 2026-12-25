@@ -18,7 +18,6 @@ for i in 0..n-1:
     add i+n -> t       cap 1, cost 0
     for j in 1..n:
         add i -> j-1+n cap 1, cost (a[i]-1)//j + 1
-
 flow, cost = min_cost_flow(s, t, limit = n)
 return cost
 ```

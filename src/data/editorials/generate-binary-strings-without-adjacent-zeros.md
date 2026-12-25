@@ -11,7 +11,6 @@ Depth-first search over positions, with a buffer holding the prefix chosen so fa
 ```text
 ans = []
 t = []
-
 dfs(i):
     if i >= n:
         ans.append(join(t))
@@ -22,7 +21,6 @@ dfs(i):
         t.append(d)
         dfs(i + 1)
         t.pop()
-
 dfs(0)
 return ans
 ```

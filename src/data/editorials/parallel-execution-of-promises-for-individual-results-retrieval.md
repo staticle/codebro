@@ -18,7 +18,6 @@ settle(fn):
         return { status: "fulfilled", value }
     catch error:
         return { status: "rejected", reason: message(error) }
-
 promiseAllSettled(functions):
     wrapped = [settle(fn) for fn in functions]   // all start together
     return await gather(wrapped)                 // input order preserved

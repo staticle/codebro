@@ -17,7 +17,6 @@ dfs(node):
     dfs(node.left)
     dfs(node.right)
     ans.append(node.val)
-
 dfs(root)
 return ans
 ```

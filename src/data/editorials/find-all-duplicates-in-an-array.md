@@ -13,7 +13,6 @@ After all indices are processed, scan once more: index `i` is correct when it ho
 for i from 0 to n-1:
     while nums[i] != nums[nums[i] - 1]:
         swap(nums[i], nums[nums[i] - 1])
-
 answer = []
 for i from 0 to n-1:
     if nums[i] != i + 1:

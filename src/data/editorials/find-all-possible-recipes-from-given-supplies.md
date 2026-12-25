@@ -18,7 +18,6 @@ for a, b in zip(recipes, ingredients):
     for v in b:
         g[v].append(a)
     indeg[a] += len(b)
-
 q = copy of supplies
 ans = []
 while q is not empty:

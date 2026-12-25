@@ -19,7 +19,6 @@ for i in circles:
         if dfs(i):
             return false
 return true
-
 dfs(i):
     if touches_right_or_bottom(i):
         return true

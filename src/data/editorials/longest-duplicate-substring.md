@@ -16,7 +16,6 @@ p[0] = 1
 for i in 0 .. n-1:
     p[i+1] = p[i] * base
     h[i+1] = h[i] * base + ord(s[i])
-
 check(L):
     seen = empty set
     for i in 1 .. n-L+1:
@@ -25,7 +24,6 @@ check(L):
         if t in seen: return s[i-1 .. j-1]
         seen.add(t)
     return ""
-
 lo = 0; hi = n; ans = ""
 while lo < hi:
     mid = (lo + hi + 1) / 2

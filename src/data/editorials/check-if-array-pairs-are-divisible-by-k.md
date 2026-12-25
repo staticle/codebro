@@ -16,7 +16,6 @@ We must split an even-length array into `n / 2` pairs whose sums are all multipl
 cnt = array of k zeros
 for x in arr:
     cnt[(x mod k + k) mod k] += 1
-
 if cnt[0] is odd: return false
 for r in 1 .. k-1:
     if cnt[r] != cnt[k - r]: return false

@@ -16,7 +16,6 @@ Only `groups[i] mod batchSize` matters. Serving a group with remainder `r` chang
 ans = count of groups with groups[i] mod B == 0
 state = counts of remainders 1..B-1, 5 bits each
 memo = {}
-
 function dfs(state, m):
     if state == 0: return 0
     if state in memo: return memo[state]
@@ -27,7 +26,6 @@ function dfs(state, m):
             best = max(best, bonus + dfs(state with one r removed, (m + r) mod B))
     memo[state] = best
     return best
-
 return ans + dfs(state, 0)
 ```
 

@@ -18,11 +18,9 @@ g = adjacency list of n empty lists
 for [u, v, w] in edges:
     g[u].push((v, w))
     g[v].push((u, 2 * w))
-
 dist = [infinity] * n
 dist[0] = 0
 heap = [(0, 0)]
-
 while heap not empty:
     d, u = pop smallest
     if d > dist[u]: continue
@@ -31,7 +29,6 @@ while heap not empty:
         if d + cost < dist[v]:
             dist[v] = d + cost
             push (dist[v], v)
-
 return -1
 ```
 

@@ -11,13 +11,11 @@ tree = [0] * (n + 1)
 cnt = counts of queries
 for v with cnt[v] odd:
     dfs(v)
-
 dfs(i):
     if i > n: return
     tree[i] ^= 1
     dfs(2 * i)
     dfs(2 * i + 1)
-
 return sum(tree)
 ```
 

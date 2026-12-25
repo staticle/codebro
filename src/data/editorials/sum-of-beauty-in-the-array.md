@@ -16,7 +16,6 @@ For each interior index `i` of `nums`, the beauty is `2` when `nums[i]` is stric
 right[n-1] = nums[n-1]
 for i = n-2 down to 0:
     right[i] = min(nums[i], right[i+1])
-
 ans = 0
 l = nums[0]
 for i = 1 to n-2:

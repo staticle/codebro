@@ -17,12 +17,10 @@ mx = -infinity
 for i from 0 to n-1:
     if nums[i] < mx: ok[i] = false
     mx = max(mx, nums[i])
-
 mi = +infinity
 for i from n-1 down to 0:
     if nums[i] > mi: ok[i] = false
     mi = min(mi, nums[i])
-
 return count of true in ok
 ```
 

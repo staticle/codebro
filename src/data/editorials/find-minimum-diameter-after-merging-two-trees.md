@@ -18,13 +18,11 @@ farthest(src, g):
             dfs(j, i, dist + 1)
     dfs(src, -1, 0)
     return best
-
 diameter(edges):
     g = adjacency of edges
     (_, a) = farthest(0, g)
     (d, _) = farthest(a, g)
     return d
-
 d1 = diameter(edges1)
 d2 = diameter(edges2)
 return max(d1, d2, (d1 + 1) // 2 + (d2 + 1) // 2 + 1)

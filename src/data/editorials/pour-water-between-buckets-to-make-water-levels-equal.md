@@ -16,7 +16,6 @@ check(v):
         if x >= v: supply += x - v
         else:      need += (v - x) * 100 / (100 - loss)
     return supply >= need
-
 lo = 0
 hi = max(buckets)
 while hi - lo > 1e-5:

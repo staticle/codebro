@@ -23,7 +23,6 @@ pre = 0
 for o in obstacles:
     if o > 0: BIT.update(o, o - pre)
     pre = o
-
 ans = []
 for q in reverse(queries):
     x = q[1]

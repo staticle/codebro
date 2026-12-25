@@ -16,7 +16,6 @@ cnt = empty map
 for i in 1 .. n-1:
     for j in 0 .. i-1:
         cnt[nums[i] * nums[j]] += 1
-
 ans = 0
 for v in cnt.values():
     ans += v * (v - 1) / 2

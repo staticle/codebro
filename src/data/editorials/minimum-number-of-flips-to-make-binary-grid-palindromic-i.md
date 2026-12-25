@@ -14,13 +14,11 @@ for i from 0 to m - 1:
     for j from 0 to n/2 - 1:
         if grid[i][j] != grid[i][n - 1 - j]:
             rows += 1
-
 cols = 0
 for j from 0 to n - 1:
     for i from 0 to m/2 - 1:
         if grid[i][j] != grid[m - 1 - i][j]:
             cols += 1
-
 return min(rows, cols)
 ```
 

@@ -19,7 +19,6 @@ for each query (a, b, c, d):
     c, d = n-1-d, n-1-c
     ok = check(pre1, pre2, a, b, c, d) if a <= c
          else check(pre2, pre1, c, d, a, b)
-
 check(pre1, pre2, a, b, c, d):
     if diff[a] > 0 or diff[m] - diff[max(b,d)+1] > 0: return false
     if d <= b: return count1(a,b) == count2(a,b)

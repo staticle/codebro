@@ -15,11 +15,9 @@ cnt1 = counts(a); cnt2 = counts(b)
 ans = m + n
 for i in 0..25:
     ans = min(ans, m + n - cnt1[i] - cnt2[i])
-
 f(cnt1, cnt2):
     for i in 1..25:
         ans = min(ans, sum(cnt1[i:]) + sum(cnt2[:i]))
-
 f(cnt1, cnt2)
 f(cnt2, cnt1)
 return ans

@@ -16,13 +16,11 @@ for i in 0..n-1:
     for j in 0..k, for x in 0..127 where f[i][j][x]:
         f[i+1][j][x] = true
         f[i+1][j+1][x | nums[i]] = true
-
 g[n][0][0] = true
 for i in n-1 down to 0:
     for j in 0..k, for y in 0..127 where g[i+1][j][y]:
         g[i][j][y] = true
         g[i][j+1][y | nums[i]] = true
-
 ans = 0
 for i in k..n-k:
     for x where f[i][k][x], for y where g[i][k][y]:

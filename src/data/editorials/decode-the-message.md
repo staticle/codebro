@@ -20,7 +20,6 @@ for c in key:
     d[c] = next
     next = next + 1
 d[' '] = ' '
-
 ans = ""
 for c in message:
     ans = ans + d[c]

@@ -23,7 +23,6 @@ best(nums):                     # path, pick exactly n
             f[i][j] = max(f[i-1][j],
                           (i >= 2 ? f[i-2][j-1] : 0) + nums[i-1])
     return f[m][n]
-
 n = len(slices) / 3
 return max(best(slices[:-1]), best(slices[1:]))
 ```

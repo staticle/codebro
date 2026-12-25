@@ -19,7 +19,6 @@ dfs(node):
     r = (node.right exists and node.right.val == node.val) ? r + 1 : 0
     ans = max(ans, l + r)
     return max(l, r)
-
 dfs(root)
 return ans
 ```

@@ -17,7 +17,6 @@ The reference solution (Java) is:
 s[0] = 0
 for i in 0..n-1:
     s[i + 1] = s[i] + calories[i]
-
 ans = 0
 for i in 0..n-k:
     t = s[i + k] - s[i]

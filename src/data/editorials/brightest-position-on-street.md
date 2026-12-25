@@ -19,7 +19,6 @@ for position, range in lights:
     r = position + range
     d[l] += 1
     d[r + 1] -= 1
-
 ans = 0; s = 0; mx = 0
 for k in sorted(keys(d)):
     s += d[k]

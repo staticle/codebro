@@ -13,7 +13,6 @@ pair = [false] * mx
 for a in nums:
     for b in nums:
         pair[a XOR b] = true
-
 triple = [0] * mx
 for ab in 0 .. mx - 1:
     if pair[ab]:

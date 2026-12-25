@@ -13,7 +13,6 @@ After the last bag is assigned, the unfairness is `max(cnt)`; the first pruning 
 sort cookies descending
 ans = INF
 cnt[0 .. k-1] = 0
-
 dfs(i):
     if i == n:
         ans = max(cnt)
@@ -24,7 +23,6 @@ dfs(i):
         cnt[j] += cookies[i]
         dfs(i + 1)
         cnt[j] -= cookies[i]
-
 dfs(0)
 return ans
 ```

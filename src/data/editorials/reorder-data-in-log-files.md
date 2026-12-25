@@ -15,7 +15,6 @@ def key(log):
     if rest[0] is a letter:
         return (0, rest, id)
     return (1,)
-
 return stable_sort(logs, key)
 ```
 

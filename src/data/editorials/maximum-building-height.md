@@ -18,12 +18,10 @@ Add the implicit caps `[1, 0]` and, if missing, `[n, n-1]` (the last is an upper
 r = restrictions + [[1, 0]]
 sort r by position
 if r.last.id != n: r.append([n, n-1])
-
 for i in 1 .. len(r)-1:
     r[i].h = min(r[i].h, r[i-1].h + r[i].id - r[i-1].id)
 for i in len(r)-2 .. 0:
     r[i].h = min(r[i].h, r[i+1].h + r[i+1].id - r[i].id)
-
 ans = 0
 for i in 0 .. len(r)-2:
     d = r[i+1].id - r[i].id

@@ -12,7 +12,6 @@ timer = 0
 dfn = [0] * n
 low = [0] * n
 bridges = []
-
 dfs(a, parent):
     timer += 1
     dfn[a] = low[a] = timer
@@ -26,7 +25,6 @@ dfs(a, parent):
                 bridges.append([a, b])
         else:
             low[a] = min(low[a], dfn[b])
-
 dfs(0, -1)
 return bridges
 ```

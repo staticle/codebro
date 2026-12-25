@@ -7,14 +7,12 @@ Traverse the tree in order (left, node, right) with a recursive DFS that carries
 ```text
 ans = infinity
 pre = -infinity
-
 dfs(node):
     if node is null: return
     dfs(node.left)
     ans = min(ans, node.val - pre)
     pre = node.val
     dfs(node.right)
-
 dfs(root)
 return ans
 ```

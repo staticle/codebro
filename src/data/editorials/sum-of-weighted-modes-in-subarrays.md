@@ -9,12 +9,10 @@ Sliding the window by one: increment `cnt` for the entering element and decremen
 ```text
 cnt = empty map
 heap = max-heap of (-cnt[x], x) entries, lazily cleaned
-
 mode_weight():
     while top stored count != cnt[top value]:
         pop top
     return (-top.count) * top.value
-
 for x in nums[0..k-1]:
     cnt[x] += 1
     push (-cnt[x], x)

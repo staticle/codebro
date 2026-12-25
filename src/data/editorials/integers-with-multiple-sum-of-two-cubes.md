@@ -18,7 +18,6 @@ for a in 1 .. 1000:
         if x > 10^9: break
         cnt[x] += 1
 GOOD = sorted every x in cnt with cnt[x] > 1
-
 find_good_integers(n):
     return GOOD[:bisect_right(GOOD, n)]
 ```

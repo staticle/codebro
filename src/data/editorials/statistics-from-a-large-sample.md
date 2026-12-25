@@ -13,7 +13,6 @@ find(i):
     for k in 0..255:
         t += count[k]
         if t >= i: return k
-
 min = first k with count[k] > 0
 max = last k with count[k] > 0
 sum = 0; total = 0; mode = 0
@@ -21,7 +20,6 @@ for k in 0..255:
     sum += k * count[k]
     total += count[k]
     if count[k] > count[mode]: mode = k
-
 if total is odd: median = find(total // 2 + 1)
 else: median = (find(total // 2) + find(total // 2 + 1)) / 2
 return [min, max, sum / total, median, mode]

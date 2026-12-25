@@ -25,7 +25,6 @@ for mask in 0..2^n - 1:
             s1 -= nums[n + j]
     f[cnt].add(s)
     g[cnt1].add(s1)
-
 ans = infinity
 for i in 0..n:
     A = sorted(f[i]), B = sorted(g[n - i])

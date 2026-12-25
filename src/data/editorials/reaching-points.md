@@ -16,7 +16,6 @@ Subtracting one at a time is still $O(tx + ty)$ steps, up to $2 \cdot 10^9$, so 
 while tx > sx and ty > sy and tx != ty:
     if tx > ty: tx = tx mod ty
     else:       ty = ty mod tx
-
 if tx == sx and ty == sy: return true
 if tx == sx: return ty > sy and (ty - sy) mod tx == 0
 if ty == sy: return tx > sx and (tx - sx) mod ty == 0

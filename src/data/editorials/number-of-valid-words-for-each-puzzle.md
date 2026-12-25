@@ -18,7 +18,6 @@ cnt = {}
 for w in words:
     mask = OR of (1 << (c - 'a')) for c in w
     cnt[mask] += 1
-
 for p in puzzles:
     mask = OR of (1 << (c - 'a')) for c in p
     i = p[0] - 'a'

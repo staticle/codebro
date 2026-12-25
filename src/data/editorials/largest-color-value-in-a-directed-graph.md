@@ -12,15 +12,12 @@ graph = adjacency lists
 for (a, b) in edges:
     graph[a].push(b)
     indegree[b] += 1
-
 dp = n x 26 zeros
 queue = all nodes with indegree 0
 for v in queue:
     dp[v][color(v)] = 1
-
 seen = 0
 answer = 1
-
 while queue not empty:
     u = queue.pop()
     seen += 1
@@ -32,7 +29,6 @@ while queue not empty:
             add = 1 if color(v) == c else 0
             dp[v][c] = max(dp[v][c], dp[u][c] + add)
             answer = max(answer, dp[v][c])
-
 return -1 if seen < n else answer
 ```
 

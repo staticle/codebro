@@ -10,7 +10,6 @@ Track accumulated increments with a 2D difference array. Sweep row-major; at eac
 
 ```text
 mx = maximum element of grid
-
 check(target):
     diff = zero array of size (m+2) x (n+2)   # 1-based cells, padded
     total = 0
@@ -26,7 +25,6 @@ check(target):
                 diff[i][j] += need;  diff[i+k][j] -= need
                 diff[i][j+k] -= need; diff[i+k][j+k] += need
     return total
-
 for target in mx .. mx + 1:
     res = check(target)
     if res != -1: return res

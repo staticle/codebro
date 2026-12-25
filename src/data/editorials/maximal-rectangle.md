@@ -17,7 +17,6 @@ for row in matrix:
     for j in 0..cols-1:
         heights[j] = heights[j] + 1 if row[j] == '1' else 0
     answer = max(answer, largestRectangleArea(heights))
-
 largestRectangleArea(h):
     left[i]  = nearest index < i with h[index] < h[i], else -1
     right[i] = nearest index > i with h[index] < h[i], else n

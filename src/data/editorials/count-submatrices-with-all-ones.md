@@ -10,7 +10,6 @@ Count the submatrices of a binary matrix that contain only ones. With `m` and `n
 for i, j:
     if mat[i][j] == 1:
         g[i][j] = 1 + (j > 0 ? g[i][j-1] : 0)
-
 ans = 0
 for i, j:
     col = infinity

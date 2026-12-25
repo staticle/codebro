@@ -27,7 +27,6 @@ dfs(i, j, k):
             return true
     board[i][j] = c
     return false
-
 return any dfs(i, j, 0) for every cell
 ```
 

@@ -19,7 +19,6 @@ feasible(mx):
             cnt += 1
             last = i
     return cnt >= k
-
 lo = 1
 hi = max(nums)
 while lo < hi:

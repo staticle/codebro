@@ -21,7 +21,6 @@ while q not empty:
         if in bounds and dist[x][y] == infinity:
             dist[x][y] = dist[i][j] + 1
             q.push((x, y))
-
 uf = UnionFind(n * n)
 for (d, i, j) in cells sorted by dist descending:
     for neighbor (x, y) in bounds with dist[x][y] >= d:

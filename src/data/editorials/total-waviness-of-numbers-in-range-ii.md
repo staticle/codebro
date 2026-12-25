@@ -25,7 +25,6 @@ calc(x):
             wav += w + c * add
         return (cnt, wav)
     return dfs(0, 10, 10, 0, True)[1]
-
 return calc(num2) - calc(num1 - 1)
 ```
 

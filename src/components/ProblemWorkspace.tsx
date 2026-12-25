@@ -315,8 +315,3 @@ export function ProblemWorkspaceRoute() {
   );
 }
 
-/** The Ultra sheet opens the same workspace, but keeps the learning URL. */
-export function UltraProblemWorkspaceRoute() {
-  const problem = useLoaderData({ from: '/learning/library/$slug' }) as Problem | undefined;
-  return <ProblemWorkspace problem={problem} backTo="/learning/library" />;
-}

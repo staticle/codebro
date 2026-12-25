@@ -21,7 +21,6 @@ dfs(i):
         if gcd(nums[i], nums[j]) > 1:
             best = min(best, 1 + dfs(j + 1))
     return best
-
 answer = dfs(0)
 return answer if answer < infinity else -1
 ```

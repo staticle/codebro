@@ -18,10 +18,8 @@ f[0][0][0] = 0
 for i, j in row-major order:
     if i > 0: f[0][i][j] = min(f[0][i][j], f[0][i-1][j] + grid[i][j])
     if j > 0: f[0][i][j] = min(f[0][i][j], f[0][i][j-1] + grid[i][j])
-
 group = cells grouped by grid value
 keys = distinct values sorted descending
-
 for t in 1..k:
     mn = infinity
     for V in keys:
@@ -30,7 +28,6 @@ for t in 1..k:
     for i, j in row-major order:
         if i > 0: f[t][i][j] = min(f[t][i][j], f[t][i-1][j] + grid[i][j])
         if j > 0: f[t][i][j] = min(f[t][i][j], f[t][i][j-1] + grid[i][j])
-
 return min over t of f[t][m-1][n-1]
 ```
 

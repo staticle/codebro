@@ -15,7 +15,6 @@ insert(w):
     for ch in w:
         node = node.child[ch] or new node
     node.terminal = true
-
 replace(w):
     node = root
     for i = 0 .. len(w)-1:
@@ -23,7 +22,6 @@ replace(w):
         if node is null: return w
         if node.terminal: return w[0..i]
     return w
-
 for root in dictionary: insert(root)
 outputs = []
 for w in sentence.split(" "): outputs.append(replace(w))

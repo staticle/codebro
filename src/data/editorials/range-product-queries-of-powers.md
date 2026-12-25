@@ -14,7 +14,6 @@ while n > 0:
     x = n & -n
     powers.append(x)
     n -= x
-
 MOD = 1_000_000_007
 ans = []
 for (l, r) in queries:

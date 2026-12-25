@@ -16,7 +16,6 @@ check(x):
             s = 0
             pieces += 1
     return pieces > k
-
 l = 0; r = sum(sweetness)
 while l < r:
     mid = (l + r + 1) // 2

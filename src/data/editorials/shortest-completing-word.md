@@ -13,7 +13,6 @@ need = [0] * 26
 for c in licensePlate:
     if c is a letter:
         need[lower(c) - 'a'] += 1
-
 ans = ""
 for w in words:
     if ans != "" and len(w) >= len(ans): continue

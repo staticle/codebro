@@ -17,9 +17,7 @@ for w in words:
     for l = 1..len(w):
         h = hash of w[0..l)
         s[l].add(h)
-
 L(i) = largest l in [0, min(n - i, maxLen)] with query(i, i + l) in s[l]
-
 ans = 0; last = 0; mx = 0
 for i in 0..n-1:
     mx = max(mx, i + L(i))

@@ -17,7 +17,6 @@ dfs(i, j, c):
         else if not vis[x][y]:
             if grid[x][y] == c: dfs(x, y, c)
             else: grid[i][j] = color
-
 dfs(row, col, grid[row][col])
 return grid
 ```

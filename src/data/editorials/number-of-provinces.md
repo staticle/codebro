@@ -12,7 +12,6 @@ for i in 0 .. n - 1:
         dfs(i)
         ans += 1
 return ans
-
 dfs(i):
     vis[i] = true
     for j in 0 .. n - 1:

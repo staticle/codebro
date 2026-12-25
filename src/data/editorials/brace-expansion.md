@@ -21,7 +21,6 @@ parse(rest):
         j = index of next '{' in rest, or len(rest)
         items.append(rest[..j] split by ',')
         parse(rest[j..])
-
 ans = []
 dfs(i, word):
     if i == len(items): ans.append(word); return

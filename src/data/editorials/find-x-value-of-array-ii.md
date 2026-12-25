@@ -18,11 +18,9 @@ merge(a, b):
     for r in 0 .. k - 1:
         cnt[(a.prod * r) % k] += b.cnt[r]
     return (prod, cnt)
-
 leaf(v) = (v % k, cnt with cnt[v % k] = 1)
 update(pos, v): replace the leaf, recompute ancestors by merging children
 query(l, r): merge the canonical nodes covering [l, r] left to right
-
 for [index, value, start, x] in queries:
     update(index, value)
     result.append(query(start, n - 1).cnt[x])
