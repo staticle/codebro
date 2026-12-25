@@ -32,6 +32,33 @@ Ruby, PHP, Dart, Scala, Elixir, Erlang, Racket and Swift - runs on a WebAssembly
 Web Worker, served locally from `public/wasm`. Debuggers and language servers run in workers
 too; nothing runs on the host.
 
+## Supported languages
+
+| Language   | LSP                       | Debugger |
+| ---------- | ------------------------- | -------- |
+| C++        | clangd                    | ✓        |
+| Go         | go/parser + go/types      | ✓        |
+| Elixir     | BEAM analyzer (partial)   | ✓        |
+| Java       | javac diagnostics         | ✓        |
+| Kotlin     | K2 diagnostics            | ✓        |
+| Erlang     | BEAM analyzer (partial)   | ✓        |
+| Python3    | pyright                   | ✓        |
+| Swift      | Swift frontend diagnostics| ✓        |
+| Racket     | Racket CS analysis        | ✓        |
+| Python     | pyright                   | ✓        |
+| Rust       | rust-analyzer subset      | ✓        |
+| JavaScript | TypeScript service        | ✓        |
+| Ruby       | Sorbet                    | ✓        |
+| TypeScript | TypeScript service        | ✓        |
+| PHP        | php-parser analyzer       | ✓        |
+| C#         | Roslyn                    | ✓        |
+| Dart       | Dart analysis server      | ✓        |
+| C          | clangd                    | ✓        |
+| Scala      | Scala 3 diagnostics       | —        |
+
+Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
+Details: [`docs/lsp.md`](docs/lsp.md) and [`docs/debuggers.md`](docs/debuggers.md).
+
 ## Scripts
 
 The full list is in `package.json`; the ones you will reach for:
