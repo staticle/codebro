@@ -11,6 +11,8 @@ back through `π` instead of rescanning text.
   prefix that is also a suffix of the prefix ending there.
 - **search** — advance `i` over the text and `j` over the pattern; on mismatch,
   `j = π[j-1]` (or restart at 0) while `i` stays put.
+- **reset** — clear the text, pattern and π back to the empty scene, so the
+  next build starts from scratch rather than extending the last one.
 
 ```text
 text    A B A C A B A B

@@ -12,6 +12,8 @@ one disk page holds a whole node.
   root split that grows the tree by one level.
 - **search** — at each node compare against its keys in order and descend to
   the matching child; a miss is a key comparison against a full node.
+- **print** — read the leaves left to right. Every key lives in a leaf, so the
+  leaf order is the tree's key order.
 - **delete** — splice the key from the leaf that owns it (separators are copies
   of data keys), then drain the empty nodes: an empty leaf is dropped and an
   empty internal node lifts its children onto the grandparent. Finally the
@@ -25,6 +27,14 @@ insert 10, 20        insert 30 → split        insert 50 → split
                        /    \                   /   |   \
                     [10]   [30]              [10] [30] [50]
 ```
+
+## Max degree
+
+The **Max degree** radio picks the order m; a node holds at most m − 1 keys, so
+the radio is really the overflow threshold. Order 3 splits as soon as a third
+key arrives, order 7 absorbs six. Raising the degree makes the tree shallower —
+height ≈ log_m n — which is the whole point for a disk-backed index, where each
+level is one page read.
 
 ## Complexity
 

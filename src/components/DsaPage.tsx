@@ -12,12 +12,13 @@ import { Panel, PanelGroup } from 'react-resizable-panels';
 import { useMemo, useState } from 'react';
 import { DSA_CATEGORIES, DSA_SPECS, dsaSpecById } from '../dsa/catalog';
 import { useDsaKeyboard, useDsaPlayer } from '../dsa/player';
-import type { DsaSpec } from '../dsa/types';
+import type { DsaOptions, DsaSpec } from '../dsa/types';
 import { colors } from '../theme';
 import dsaHeroArt from '../assets/learn/dsa-hero.png';
 import { BrowserList, EntryRow, HeroBand, HeroText, TopicSearchBar } from './BrowserPage';
 import { LearnShell } from './LearnPage';
 import { DsaCanvas } from './dsa/DsaCanvas';
+import { OptionGroups } from './dsa/OptionGroups';
 import { PlayerControls } from './dsa/PlayerControls';
 import { QuizPanel } from './dsa/QuizPanel';
 import { TutorialPanel } from './dsa/TutorialPanel';
@@ -103,6 +104,7 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
   const [tab, setTab] = useState<'operations' | 'tutorial' | 'quiz'>('operations');
   const [activeOp, setActiveOp] = useState<string | null>(null);
   const [input, setInput] = useState('');
+  const [options, setOptions] = useState<DsaOptions>({});
   useDsaKeyboard(dispatch);
 
   const run = (opId: string) => {
@@ -114,7 +116,7 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
       .filter((token) => token !== '')
       .map((token) => Number(token))
       .filter((value) => Number.isFinite(value));
-    dispatch({ type: 'run', steps: op.demo(values, state.timeline[state.timeline.length - 1].objects) });
+    dispatch({ type: 'run', steps: op.demo(values, state.timeline[state.timeline.length - 1].objects, options) });
     // Release focus so the global space shortcut controls playback instead of
     // re-triggering the operation button.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -136,6 +138,7 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
               sx={{ mb: 1.5, '& .MuiInputBase-root': { fontSize: 12.5 } }}
             />
           )}
+          {spec.options && <OptionGroups groups={spec.options} options={options} onChange={setOptions} />}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {spec.operations.map((op) => (
               <Button

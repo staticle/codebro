@@ -14,6 +14,8 @@ Searches, inserts and deletes therefore follow a single root-to-leaf path.
   cases: a leaf is simply detached; a node with one child has that child
   spliced into its place; a node with two children copies its in-order
   successor's key up and deletes the successor from the right subtree.
+- **print** — an in-order walk, which lists the keys in sorted order; on a BST
+  that is the same sequence a search would have to scan for.
 
 ```text
 insert 50        50
@@ -32,6 +34,7 @@ insert 70        50
 | insert | O(log n) average |
 | search | O(log n) average |
 | delete | O(log n) average |
+| print | O(n) |
 | height | O(n) worst |
 
 The average case assumes keys arrive in random order. Inserting already-sorted

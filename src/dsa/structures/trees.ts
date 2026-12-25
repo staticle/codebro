@@ -1,5 +1,6 @@
 /** Tree structures: binary search trees, self-balancing variants, B-trees and tries. */
-import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
+import type { DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
+import { optionChoice } from '../types';
 import { circle, line, rect, textObj, track, treeXY, valuesOr, STAGE_W } from '../steps';
 
 /* ------------------------------ shared helpers ------------------------------ */
@@ -25,14 +26,16 @@ interface TreeLayout {
   vGap: number;
   /** Horizontal offset that centres the node ranks in the stage. */
   shift: number;
+  /** Draw the phantom NIL leaves CLRS red-black trees are defined over. */
+  nulls?: boolean;
 }
 
 /** Centre `nodes`' rank span in the stage so small trees do not hug the left. */
-function layoutFor(nodes: BNode[], hGap = 140, vGap = 72): TreeLayout {
+function layoutFor(nodes: BNode[], hGap = 140, vGap = 72, nulls = false): TreeLayout {
   const ranks = nodes.map((node) => node.rank);
   const lo = 40 + Math.min(...ranks) * hGap;
   const hi = 40 + Math.max(...ranks) * hGap;
-  return { hGap, vGap, shift: (STAGE_W - (hi - lo)) / 2 - lo };
+  return { hGap, vGap, shift: (STAGE_W - (hi - lo)) / 2 - lo, nulls };
 }
 
 function nodeXY(node: BNode, layout: TreeLayout) {
@@ -63,6 +66,30 @@ function btreeScene(nodes: BNode[], layout: TreeLayout): DsaObject[] {
         fill: node.color === 'red' ? RED_FILL : node.color === 'black' ? BLACK_FILL : undefined,
       }),
     );
+  }
+  if (layout.nulls) out.push(...nullLeafObjects(nodes, layout));
+  return out;
+}
+
+const NIL_FILL = '#2b3440';
+const NIL_R = 9;
+
+/**
+ * The phantom leaves: a missing child of every node, drawn halfway between the
+ * node and its in-order neighbour on the row below. CLRS defines red-black
+ * trees over explicit NIL leaves — the black-height rule counts them — so this
+ * is what makes "every path has the same black-height" visible.
+ */
+function nullLeafObjects(nodes: BNode[], layout: TreeLayout): DsaObject[] {
+  const out: DsaObject[] = [];
+  for (const node of nodes) {
+    const kids = nodes.filter((entry) => entry.parent === node.key);
+    for (const side of [-1, 1] as const) {
+      const present = kids.some((kid) => (side < 0 ? kid.rank < node.rank : kid.rank > node.rank));
+      if (present) continue;
+      const at = treeXY(node.depth + 1, node.rank + side * 0.5, { y0: 60, hGap: layout.hGap, vGap: layout.vGap });
+      out.push(circle(`nil${node.key}${side < 0 ? 'l' : 'r'}`, at.x + layout.shift, at.y, NIL_R, { label: '∅', fill: NIL_FILL }));
+    }
   }
   return out;
 }
@@ -110,12 +137,16 @@ function buildTree(nodes: Array<{ key: number; depth: number; rank: number }>): 
   return result;
 }
 
-/** Flatten a BSTNode tree into BNode[] with depth and in-order rank for layout. */
-function flattenTree(node: BSTNode | undefined, depth = 0): BNode[] {
+/**
+ * Flatten a BSTNode tree into BNode[] with depth and in-order rank for layout.
+ * `parent` rides along because the scene builder needs it twice: to draw the
+ * edges, and to tell which children are missing when null leaves are shown.
+ */
+function flattenTree(node: BSTNode | undefined, depth = 0, parent?: number): BNode[] {
   if (!node) return [];
-  const left = flattenTree(node.left, depth + 1);
-  const self: BNode = { key: node.key, depth, rank: left.length };
-  const right = flattenTree(node.right, depth + 1).map((n) => ({ ...n, rank: n.rank + left.length + 1 }));
+  const left = flattenTree(node.left, depth + 1, node.key);
+  const self: BNode = { key: node.key, depth, rank: left.length, parent };
+  const right = flattenTree(node.right, depth + 1, node.key).map((n) => ({ ...n, rank: n.rank + left.length + 1 }));
   return [...left, self, ...right];
 }
 
@@ -123,13 +154,13 @@ function flattenTree(node: BSTNode | undefined, depth = 0): BNode[] {
  * Paint one tinted frame of a binary tree. `colour` (red-black scenes) reads
  * node colours back from the model so the fills survive the re-render.
  */
-function treeScenePainter(root: BSTNode, colour?: (key: number) => 'red' | 'black' | undefined) {
+function treeScenePainter(root: BSTNode, colour?: (key: number) => 'red' | 'black' | undefined, nulls = false) {
   return (key: number | undefined, tint: DsaHighlight): DsaObject[] => {
     let flat = flattenTree(root);
     if (colour) flat = flat.map((node) => ({ ...node, color: colour(node.key) }));
     return btreeScene(
       flat.map((node) => ({ ...node, tint: node.key === key ? tint : undefined })),
-      layoutFor(flat),
+      layoutFor(flat, 140, 72, nulls),
     );
   };
 }
@@ -577,6 +608,27 @@ export const avl: DsaSpec = {
 
 const RB_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
 
+/**
+ * UBC's red-black page has a "Show Null Leaves" checkbox: CLRS defines the
+ * tree over explicit NIL leaves, and the black-height rule counts them, so
+ * drawing them makes "every path has the same number of blacks" checkable.
+ */
+const RB_NULL_GROUP: DsaOptionGroup = {
+  id: 'nulls',
+  label: 'Show null leaves',
+  choices: [
+    { id: 'off', label: 'Off' },
+    { id: 'on', label: 'On' },
+  ],
+};
+
+const showNulls = (options: DsaOptions): boolean => optionChoice(options, RB_NULL_GROUP) === 'on';
+
+/** A red-black frame: coloured nodes, plus the phantom leaves when asked for. */
+function rbScene(nodes: BNode[], nulls: boolean): DsaObject[] {
+  return btreeScene(nodes, layoutFor(nodes, 140, 72, nulls));
+}
+
 interface RBNode {
   key: number;
   color: 'red' | 'black';
@@ -751,15 +803,16 @@ function rbInsertKey(root: RBNode | undefined, key: number): { root: RBNode; not
   return rbFixUp(copy, inserted, rbParentMap(copy), key);
 }
 
-function rbInsert(values: number[], base: DsaObject[]): DsaStep[] {
+function rbInsert(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
   let existing = rbFromScene(base);
+  const nulls = showNulls(options);
   const t = track(existing ? base : btreeScene([], RB_LAYOUT));
   t.say(existing ? 'The red-black tree holds some nodes.' : 'An empty red-black tree; the first root would be black.');
   valuesOr(values, [10, 20, 30]).forEach((value) => {
     const { root, note } = rbInsertKey(existing, value);
     existing = root;
     const nodes = flattenTree(root).map((node) => ({ ...node, color: findColor(root, node.key) }));
-    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+    t.replaceAll(rbScene(nodes, nulls));
     t.say(note);
   });
   return t.steps;
@@ -780,10 +833,10 @@ function rbOpen(values: number[], base: DsaObject[], action: string): { target: 
   return { target, existing, t, steps: t.steps };
 }
 
-function rbSearch(values: number[], base: DsaObject[]): DsaStep[] {
+function rbSearch(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
   const { target, existing, t, steps } = rbOpen(values, base, 'Search');
   if (!existing) return steps;
-  return bstSearchWalk(t, existing, target, treeScenePainter(existing, (key) => findColor(existing, key)), {
+  return bstSearchWalk(t, existing, target, treeScenePainter(existing, (key) => findColor(existing, key), showNulls(options)), {
     start: `Search ${target}: start at the black root.`,
     found: `Found ${target} — colours are bookkeeping; the BST rule still guides the walk.`,
   });
@@ -971,7 +1024,7 @@ function rbUnlinkMarker(out: RBNode | undefined, marker: RBNode): RBNode | undef
   return out;
 }
 
-function rbDelete(values: number[], base: DsaObject[]): DsaStep[] {
+function rbDelete(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
   const { target, existing, t, steps } = rbOpen(values, base, 'Delete');
   if (!existing) return steps;
   t.say(`Delete ${target}: splice it out (successor for two children), then fix the colours.`);
@@ -981,7 +1034,7 @@ function rbDelete(values: number[], base: DsaObject[]): DsaStep[] {
     return t.steps;
   }
   const nodes = flattenTree(root).map((node) => ({ ...node, color: findColor(root, node.key) }));
-  t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
+  t.replaceAll(rbScene(nodes, showNulls(options)));
   t.say(`Delete ${target}: the fix-up restores the red-black rules — the same double-black repair UBC performs with phantom leaves.`);
   return t.steps;
 }
@@ -1002,6 +1055,7 @@ export const redblack: DsaSpec = {
     { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, RB_LAYOUT, 'tree') },
     { id: 'delete', label: 'Delete 30', code: 'splice with successor; recolour to keep black-heights;', demo: rbDelete },
   ],
+  options: [RB_NULL_GROUP],
   quiz: [
     {
       question: 'Which rule bounds a red-black tree’s height?',
@@ -1014,6 +1068,12 @@ export const redblack: DsaSpec = {
       options: ['Recolour parent/uncle black, push the fix up', 'Rotate immediately', 'Drop the new key'],
       answer: 0,
       explanation: 'Recolouring moves the double-red problem to the grandparent, which is then rotated if needed.',
+    },
+    {
+      question: 'In the CLRS definition, the null leaves count as…',
+      options: ['Black', 'Red', 'Whatever colour their parent is'],
+      answer: 0,
+      explanation: 'Counting nulls as black is what makes "every path has the same black-height" a statement about real nodes too.',
     },
   ],
   initial: { objects: [], caption: 'An empty red-black tree; the first root would be black.', opId: 0 },
@@ -1092,7 +1152,26 @@ function slotsFromScene(objects: DsaObject[]): BSlot[] {
   return slots;
 }
 
-const B_MAX = 2; // order-3: at most two keys per node
+/**
+ * UBC exposes a Max Degree radio (3–7); a node of order m holds at most m − 1
+ * keys, so the radio maps straight onto the overflow threshold.
+ */
+const B_DEGREES = [3, 4, 5, 6, 7] as const;
+const B_ORDER_GROUP: DsaOptionGroup = {
+  id: 'degree',
+  label: 'Max degree',
+  choices: B_DEGREES.map((degree) => ({ id: String(degree), label: String(degree) })),
+};
+
+/** The overflow threshold (keys per node) for the chosen degree. */
+function maxKeysFor(options: DsaOptions): number {
+  return Number(optionChoice(options, B_ORDER_GROUP)) - 1;
+}
+
+/** "order-5 B-tree" — the caption fragment every demo quotes. */
+function orderLabel(options: DsaOptions): string {
+  return `order-${optionChoice(options, B_ORDER_GROUP)}`;
+}
 
 /** The next free slot id: extend the candidate with 'r' until it is unique. */
 function uniqueSlotId(slots: BSlot[], candidate: string): string {
@@ -1163,7 +1242,7 @@ function splitOverflow(
   return { current: parent, level: level - 1, note: `Insert ${value}: ${current.id} overflowed — ${promoted} promoted.`, done: false };
 }
 
-function btreeInsertSlots(slots: BSlot[], value: number): { slots: BSlot[]; note: string } {
+function btreeInsertSlots(slots: BSlot[], value: number, max: number): { slots: BSlot[]; note: string } {
   if (slots.length === 0) {
     return { slots: [{ id: 'r', keys: [value], cx: 480, y: 200 }], note: `Insert ${value} — the root holds it.` };
   }
@@ -1177,7 +1256,7 @@ function btreeInsertSlots(slots: BSlot[], value: number): { slots: BSlot[]; note
   let level = path.length - 1;
   let note = `Insert ${value} into the leaf.`;
   // Split up the path while a node overflows.
-  while (current.keys.length > B_MAX) {
+  while (current.keys.length > max) {
     const step = splitOverflow(copy, current, path, level, value);
     current = step.current;
     level = step.level;
@@ -1197,22 +1276,40 @@ function descendBslot(existing: BSlot[], node: BSlot, target: number): { next?: 
 }
 
 /** Insert the demo values one by one, repainting the slot scene after each. */
-function insertSlotValues(t: ReturnType<typeof track>, first: BSlot[], values: number[], chain: boolean): void {
+function insertSlotValues(t: ReturnType<typeof track>, first: BSlot[], values: number[], chain: boolean, max: number): void {
   let slots = first;
   valuesOr(values, [10, 20, 30, 40, 50]).forEach((value) => {
-    const { slots: next, note } = btreeInsertSlots(slots, value);
+    const { slots: next, note } = btreeInsertSlots(slots, value, max);
     slots = next;
     t.replaceAll(bslotScene(slots, chain));
     t.say(note);
   });
 }
 
-function btreeInsert(values: number[], base: DsaObject[]): DsaStep[] {
+/** What separates the B-tree demo from the B+ one: the leaf chain and the name. */
+interface SlotFlavour {
+  chain: boolean;
+  title: string;
+  /** How the empty-tree caption describes where the keys live. */
+  empty: string;
+}
+
+/** Insert demo shared by the B-tree and B+ specs. */
+function insertSlotDemo(values: number[], base: DsaObject[], flavour: SlotFlavour, options: DsaOptions): DsaStep[] {
   const existing = slotsFromScene(base);
-  const t = track(existing.length > 0 ? base : bslotScene([]));
-  t.say(existing.length > 0 ? 'The B-tree holds some nodes.' : 'Order-3 B-tree: at most two keys per node.');
-  insertSlotValues(t, existing, values, false);
+  const max = maxKeysFor(options);
+  const t = track(existing.length > 0 ? base : bslotScene([], flavour.chain));
+  t.say(
+    existing.length > 0
+      ? `The ${flavour.title} holds some ${flavour.chain ? 'leaves' : 'nodes'}; degree ${optionChoice(options, B_ORDER_GROUP)} caps a node at ${max} keys.`
+      : `A ${orderLabel(options)} ${flavour.title} ${flavour.empty}.`,
+  );
+  insertSlotValues(t, existing, values, flavour.chain, max);
   return t.steps;
+}
+
+function btreeInsert(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
+  return insertSlotDemo(values, base, { chain: false, title: 'B-tree', empty: 'holds at most one key fewer than its degree' }, options);
 }
 
 /** Shared B-tree/B+ descent: gold-tint each visited node, green on a hit. */
@@ -1272,7 +1369,7 @@ function topSlot(slots: BSlot[]): BSlot {
 
 /**
  * Delete a key from the slot model: splice it from the owning leaf, then
- * redistribute so every node holds between one and B_MAX keys, then rebuild
+ * redistribute so every node holds between one and `max` keys, then rebuild
  * separators from leaf minima and relayout.
  */
 function bslotDelete(slots: BSlot[], value: number): { slots: BSlot[]; note: string; removed: boolean } {
@@ -1485,6 +1582,7 @@ export const btree: DsaSpec = {
     { id: 'delete', label: 'Delete 30', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node;', demo: btreeClear },
   ],
+  options: [B_ORDER_GROUP],
   quiz: [
     {
       question: 'How many keys can a node of order 3 hold?',
@@ -1498,19 +1596,21 @@ export const btree: DsaSpec = {
       answer: 0,
       explanation: 'Splitting keeps every leaf at the same depth, which is what bounds the tree height.',
     },
+    {
+      question: 'Raising the degree from 3 to 7 does what to the tree’s height?',
+      options: ['Shallows it — height ≈ log m n', 'Deepens it', 'Leaves it unchanged'],
+      answer: 0,
+      explanation: 'More keys per node means each level covers more of the key space, so the same n needs fewer levels.',
+    },
   ],
-  initial: { objects: [], caption: 'An empty order-3 B-tree.', opId: 0 },
+  initial: { objects: [], caption: 'An empty B-tree — pick a max degree, then insert.', opId: 0 },
 };
 
 /* ---------------------------------- B+ tree --------------------------------- */
 
 /** B+ insert: same split as the B-tree, but the promoted key is copied up and leaves chain. */
-function bplusInsert(values: number[], base: DsaObject[]): DsaStep[] {
-  const existing = slotsFromScene(base);
-  const t = track(existing.length > 0 ? base : bslotScene([]));
-  t.say(existing.length > 0 ? 'The B+ tree holds some leaves.' : 'A B+ tree stores every value in the leaves; internal nodes only guide.');
-  insertSlotValues(t, existing, values, true);
-  return t.steps;
+function bplusInsert(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
+  return insertSlotDemo(values, base, { chain: true, title: 'B+ tree', empty: 'stores every value in the leaves; internal nodes only guide' }, options);
 }
 
 function bplusSearch(values: number[], base: DsaObject[]): DsaStep[] {
@@ -1549,6 +1649,7 @@ export const bplus: DsaSpec = {
     { id: 'delete', label: 'Delete 30', code: 'splice the leaf; merge underfull leaves;', demo: bplusDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node and the leaf chain;', demo: bplusClear },
   ],
+  options: [B_ORDER_GROUP],
   quiz: [
     {
       question: 'Where does a B+ tree store all values?',

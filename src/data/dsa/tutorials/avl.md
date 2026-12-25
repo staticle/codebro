@@ -17,6 +17,8 @@ guaranteeing height O(log n).
   chosen from the taller child's own balance factor rather than which side the
   inserted key fell on. The demo deletes 10 from a balanced tree and reports
   whether a rotation was needed.
+- **print** — an in-order walk; the rotations preserve it, so the dump is sorted
+  no matter what shape the tree took.
 
 ```text
 insert 30, 20, 10          insert 10          rotate right at 30

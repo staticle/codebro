@@ -10,6 +10,10 @@ so no pointers are needed and the height is `floor(log2 n)`.
 - **insert** — append at the next free slot, then sift up while the parent is larger.
 - **extract-min** — move the last element to the root, shrink, then sift the new root down.
 - **peek** — read the root; heap order guarantees it is the minimum.
+- **clear** — drop every element; the array is empty in O(1).
+- **build** — heapify an arbitrary array in place: sift down from the last
+  internal node toward the root. O(n), not O(n log n) — most nodes are near
+  the bottom and have little to sift.
 
 ```text
 insert 2   [2]
@@ -25,6 +29,8 @@ insert 5   [2 9 7 5] → sift up → [2 5 7 9]
 | insert | O(log n) |
 | extract-min | O(log n) |
 | peek | O(1) |
+| clear | O(1) |
+| build | O(n) |
 
 ## Applications
 

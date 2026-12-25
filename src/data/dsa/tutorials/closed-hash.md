@@ -24,7 +24,10 @@ search 32   home 2 → miss → probe 3 → probe 4 → hit
 | operation | cost |
 | --- | --- |
 | insert | O(1) average, O(n) worst |
+| insert (quadratic) | O(1) average |
+| insert (double hashing) | O(1) average |
 | search | O(1) average, O(n) worst |
+| delete | O(1) average, O(n) worst |
 
 ## Applications
 

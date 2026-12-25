@@ -16,6 +16,8 @@ instead of repeated tree descents.
   underfull leaves: empty leaves are dropped and their parents drained upward.
   The separators are then rebuilt from the leaves' subtree minima, so no key
   moves between nodes — only the deleted key leaves the tree.
+- **print** — walk the chained leaves left to right; that is the key order, and
+  the chain is what makes it a single sequential pass.
 - **clear** — drop every node and the leaf chain, leaving an empty scene.
 
 ```text
@@ -24,6 +26,14 @@ insert 10, 20         insert 30 → split         insert 50 → split
                         /    \                   /     |     \
                      [10]──>[30]              [10]──>[30]──>[50]
 ```
+
+## Max degree
+
+The **Max degree** radio sets the order m, capping a node at m − 1 keys. Unlike
+the B-tree, a split here *copies* the middle key up as a separator, so the
+separator is a duplicate of a leaf key and the leaf keeps it. Higher degrees
+mean fewer levels and longer leaves — the trade a storage index makes for
+cheaper range scans.
 
 ## Complexity
 

@@ -20,6 +20,7 @@ pass hundreds → sorted
 | --- | --- |
 | average | O(d · (n + k)) |
 | worst | O(d · (n + k)) |
+| space | O(n + b) |
 
 ## Applications
 

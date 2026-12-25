@@ -22,7 +22,7 @@ find 12     scan slots 3–5 → hit at 3
 | operation | cost |
 | --- | --- |
 | insert | O(1) average |
-| find | O(1) average |
+| search | O(1) average |
 | delete | O(1) average |
 
 ## Applications

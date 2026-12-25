@@ -1,5 +1,6 @@
 /** Graph algorithms: traversal, shortest paths, MST, topological sort, union-find. */
-import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
+import type { DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
+import { optionChoice } from '../types';
 import { circle, line, rect, textObj, track } from '../steps';
 
 const INF = Number.POSITIVE_INFINITY;
@@ -1195,24 +1196,81 @@ const DS_POS = { x: 80, y: 210 };
 const DS_W = 116;
 const DS_GAP = 24;
 
-function dsScene(parents: Record<string, string>, tints: Record<string, DsaHighlight> = {}): DsaObject[] {
+/**
+ * UBC's union-find exposes three controls: a path-compression checkbox, a
+ * union-by-rank checkbox and a rank-type radio ("# of nodes" vs "estimated
+ * height"). Two radio groups cover the same surface.
+ */
+const DS_LINK_GROUP: DsaOptionGroup = {
+  id: 'link',
+  label: 'Union by',
+  choices: [
+    { id: 'none', label: 'Nothing (plain link)' },
+    { id: 'height', label: 'Rank = estimated height' },
+    { id: 'size', label: 'Rank = # of nodes' },
+  ],
+};
+const DS_COMPRESS_GROUP: DsaOptionGroup = {
+  id: 'compress',
+  label: 'Path compression',
+  choices: [
+    { id: 'on', label: 'On' },
+    { id: 'off', label: 'Off' },
+  ],
+};
+const DS_OPTION_GROUPS = [DS_LINK_GROUP, DS_COMPRESS_GROUP];
+
+function dsKids(parents: Record<string, string>, n: string): string[] {
+  // A root parents itself, so it must not count as its own child.
+  return ORDER.filter((entry) => entry !== n && parents[entry] === n);
+}
+
+/** Classic rank: a leaf is 0, an internal node is one past its tallest child. */
+function dsNodeHeight(parents: Record<string, string>, n: string, depth = 0): number {
+  if (depth > ORDER.length) return 0; // a malformed parent[] would otherwise recurse forever
+  const kids = dsKids(parents, n);
+  return kids.length === 0 ? 0 : 1 + Math.max(...kids.map((kid) => dsNodeHeight(parents, kid, depth + 1)));
+}
+
+/** Nodes in n's subtree, counting n itself. */
+function dsNodeSize(parents: Record<string, string>, n: string, depth = 0): number {
+  if (depth > ORDER.length) return 0;
+  return 1 + dsKids(parents, n).reduce((total, kid) => total + dsNodeSize(parents, kid, depth + 1), 0);
+}
+
+/** The metric the chosen heuristic compares, and the letter the panel prints. */
+function dsMetric(parents: Record<string, string>, mode: string, n: string): { value: number; letter: string } {
+  return mode === 'size'
+    ? { value: dsNodeSize(parents, n), letter: 's' }
+    : { value: dsNodeHeight(parents, n), letter: 'h' };
+}
+
+function dsScene(parents: Record<string, string>, tints: Record<string, DsaHighlight> = {}, mode = 'none'): DsaObject[] {
   return [
-    textObj('dslbl', 80, 148, 320, 26, 'parent[] — each element names its parent'),
-    ...ORDER.map((n, i) =>
-      rect(`p${n}`, DS_POS.x + i * (DS_W + DS_GAP), DS_POS.y, DS_W, 52, {
-        label: `${n}→${parents[n]}`,
-        highlight: tints[n] ?? null,
-      }),
+    textObj(
+      'dslbl',
+      80,
+      148,
+      420,
+      26,
+      mode === 'none' ? 'parent[] — each element names its parent' : `parent[] and ${mode === 'size' ? 'size' : 'rank'}[] side by side`,
     ),
+    ...ORDER.map((n, i) => {
+      const metric = mode === 'none' ? null : dsMetric(parents, mode, n);
+      return rect(`p${n}`, DS_POS.x + i * (DS_W + DS_GAP), DS_POS.y, DS_W, 52, {
+        label: `${n}→${parents[n]}${metric === null ? '' : ` · ${metric.letter}${metric.value}`}`,
+        highlight: tints[n] ?? null,
+      });
+    }),
   ];
 }
 
 /** A tracked parent[] panel: frame re-renders with the current parents and tints. */
-function dsTracker(parents: Record<string, string>) {
+function dsTracker(parents: Record<string, string>, mode = 'none') {
   const tints: Record<string, DsaHighlight> = {};
-  const t = track(dsScene(parents));
+  const t = track(dsScene(parents, {}, mode));
   const frame = (caption: string) => {
-    t.replaceAll(dsScene(parents, tints));
+    t.replaceAll(dsScene(parents, tints, mode));
     t.say(caption);
   };
   return { t, tints, frame };
@@ -1267,14 +1325,41 @@ const dsFindSteps: DsaStep[] = (() => {
 
 /* ----------------- interactive find/union on the live scene ----------------- */
 
-/** Read the live parent[] panel back into a parents map; a scene without one starts from singletons. */
+/**
+ * Read the live parent[] panel back into a parents map; a scene without one
+ * starts from singletons. Labels are `A→B` (the `pA` prefix is the object id),
+ * and the rank suffix is optional, so only the two identifiers are captured.
+ */
 function dsParentsFrom(base: DsaObject[]): Record<string, string> {
   const parents: Record<string, string> = {};
   base.forEach((object) => {
-    const match = /^p([A-Z])→(.+)$/.exec(object.label ?? '');
+    const match = /^([A-Z])→([A-Z])/.exec(object.label ?? '');
     if (match !== null) parents[match[1]] = match[2];
   });
   return Object.keys(parents).length > 0 ? parents : singletonParents();
+}
+
+/**
+ * Link two roots under the smarter one. The metric is read off the live parent
+ * map rather than stored, so it stays correct no matter how the board got here:
+ * `height` compares subtree heights, `size` compares node counts, and `none`
+ * links b under a — textbook union, which is what lets chains grow long enough
+ * to see why the heuristics exist.
+ */
+function dsLink(parents: Record<string, string>, mode: string, ra: string, rb: string): { root: string; note: string } {
+  if (mode === 'none') {
+    parents[rb] = ra;
+    return { root: ra, note: `Root ${rb} attaches under root ${ra} — plain link, no rank involved.` };
+  }
+  const label = mode === 'size' ? 'size' : 'rank';
+  const a = dsMetric(parents, mode, ra);
+  const b = dsMetric(parents, mode, rb);
+  if (b.value > a.value) {
+    parents[ra] = rb;
+    return { root: rb, note: `${label}(${rb})=${b.value} beats ${label}(${ra})=${a.value} — root ${ra} attaches under ${rb}.` };
+  }
+  parents[rb] = ra;
+  return { root: ra, note: `${label}(${ra})=${a.value} ≥ ${label}(${rb})=${b.value} — root ${rb} attaches under ${ra}.` };
 }
 
 /** Walk x to its root, tinting each stop gold and the root green; returns the root and the walked chain. */
@@ -1338,24 +1423,33 @@ function dsGroupSummary(parents: Record<string, string>): string {
 }
 
 /** Find on the live scene: typed indices pick the vertices (default D), then walk and compress. */
-function dsFindDemo(values: number[], base: DsaObject[]): DsaStep[] {
+function dsFindDemo(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
   const parents = dsParentsFrom(base);
   const x = vertexAt(values, 0, 3);
-  const { t, tints, frame } = dsTracker(parents);
+  const { t, tints, frame } = dsTracker(parents, optionChoice(options, DS_LINK_GROUP));
   t.say(`find(${x}) reads parent[] off the live board and walks the chain to a root.`);
   const { root, chain } = dsFindWalk(parents, x, tints, frame);
-  dsCompress(parents, chain, root, tints, frame);
+  if (optionChoice(options, DS_COMPRESS_GROUP) === 'off') {
+    frame(`Path compression is off — ${x} still walks this whole chain next time.`);
+  } else {
+    dsCompress(parents, chain, root, tints, frame);
+  }
   frame(`Set family after the find: ${dsGroupSummary(parents)}.`);
   return t.steps;
 }
 
 /** Union on the live scene: resolve both roots against the current family, then link. */
-function dsUnionDemo(values: number[], base: DsaObject[]): DsaStep[] {
+function dsUnionDemo(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
   const parents = dsParentsFrom(base);
+  const mode = optionChoice(options, DS_LINK_GROUP);
   const a = vertexAt(values, 0, 0);
   const b = vertexAt(values, 1, 4);
-  const { t, tints, frame } = dsTracker(parents);
-  t.say(`union(${a}, ${b}) resolves both roots against the live family, then links them.`);
+  const { t, tints, frame } = dsTracker(parents, mode);
+  t.say(
+    mode === 'none'
+      ? `union(${a}, ${b}) resolves both roots, then links one under the other — no rank heuristic.`
+      : `union(${a}, ${b}) resolves both roots, then links the ${mode === 'size' ? 'smaller tree' : 'lower-rank tree'} under the taller one.`,
+  );
   const ra = dsFindWalk(parents, a, tints, frame).root;
   const rb = dsFindWalk(parents, b, tints, frame).root;
   if (ra === rb) {
@@ -1365,9 +1459,9 @@ function dsUnionDemo(values: number[], base: DsaObject[]): DsaStep[] {
   Object.keys(tints).forEach((key) => {
     delete tints[key];
   });
-  parents[rb] = ra;
-  tints[rb] = 'gold';
-  frame(`Root ${rb} attaches under root ${ra} — the two sets merge.`);
+  const { root, note } = dsLink(parents, mode, ra, rb);
+  tints[root === ra ? rb : ra] = 'gold';
+  frame(`${note} The two sets merge.`);
   frame(`Set family now: ${dsGroupSummary(parents)}.`);
   return t.steps;
 }
@@ -1404,15 +1498,16 @@ export const disjointSetsSpec: DsaSpec = {
       id: 'find-value',
       label: 'Find value',
       code: 'walk parent[typed index] to the root, then compress the chain',
-      demo: (values, base) => dsFindDemo(values, base),
+      demo: (values, base, options) => dsFindDemo(values, base, options),
     },
     {
       id: 'union-values',
       label: 'Union values',
       code: 'parent[find(a)] = find(b) against the live scene',
-      demo: (values, base) => dsUnionDemo(values, base),
+      demo: (values, base, options) => dsUnionDemo(values, base, options),
     },
   ],
+  options: DS_OPTION_GROUPS,
   acceptsValues: true,
   quiz: [
     {
@@ -1430,6 +1525,12 @@ export const disjointSetsSpec: DsaSpec = {
       options: ['O(n)', 'O(log n)', 'O(α(n)) amortised'],
       answer: 2,
       explanation: 'α(n) is the inverse Ackermann function — slower than any log for every practical n.',
+    },
+    {
+      question: 'Union by rank *without* path compression bounds find at…',
+      options: ['O(log n)', 'O(α(n))', 'O(1)'],
+      answer: 0,
+      explanation: 'Rank alone caps the height at log n; compression is what shaves the last log down to α(n).',
     },
   ],
   initial: { objects: dsScene(singletonParents()), caption: 'Six singleton sets, each element its own parent.', opId: 0 },

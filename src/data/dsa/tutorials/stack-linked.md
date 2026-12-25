@@ -8,6 +8,7 @@ stay O(1) without ever resizing an array.
 - **push** — allocate a node pointing at the current head; the new node is the head.
 - **pop** — drop the head node; the head becomes its successor.
 - **peek** — read the head's value.
+- **clear** — drop every node and reset the head; the list is empty in O(1).
 
 ## Complexity
 
@@ -16,6 +17,7 @@ stay O(1) without ever resizing an array.
 | push | O(1) |
 | pop | O(1) |
 | peek | O(1) |
+| clear | O(1) |
 
 Pushing at the tail would force an O(n) walk to find it, which is why linked stacks
 always operate at the head.

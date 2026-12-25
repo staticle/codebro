@@ -52,13 +52,13 @@ leaves **46 algorithms**.
 
 | # | UBC algorithm | UBC operations | Our spec | Ops | Tutorial | Quiz | Gaps / notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | AVL.js | Insert, Delete, Find, Print | `avl` | ❌ | ❌ | ✅ | **Print missing.** Insert fused into the rotate demo — no balanced-insert-without-rotation case. Tutorial omits delete-time rebalancing. |
+| 1 | AVL.js | Insert, Delete, Find, Print | `avl` | ✅ | ✅ | ✅ | Insert fused into the rotate demo — no balanced-insert-without-rotation case (input model). Print is an in-order walk. |
 | 2 | BFS.js | Run BFS (+ graph controls) | `bfs` | 🟡 | 🟡 | ✅ | Graph-construction controls absent. `from-index` undocumented in tutorial. ➕ BFS tree-edges. |
 | 3 | BinomialQueue.js | Insert, Remove Smallest, Clear Heap | `binomial-queue` | 🟡 | ✅ | ✅ | ➕ explicit Merge (UBC merges internally only). |
 | 4 | BoyerMoore.js | Reset, Search (+ text/pattern fields) | `boyer-moore` | 🟡 | ❌ | ✅ | Tutorial lists operations that do not exist (`align`, `compare`) and omits `search`/`reset`. UBC also visualises the last-occurrence shift table. |
-| 5 | BPlusTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7 | `bplus` | ❌ | ❌ | ✅ | **Print missing; no Max Degree control** (hardwired order-3). Tutorial omits delete + clear. |
-| 6 | BST.js | Insert, Delete, Find, Print | `bst` | ❌ | ❌ | ✅ | **Print missing.** Three-case delete matches. Tutorial never teaches the delete splice cases. |
-| 7 | BTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7, Preemptive Split | `btree` | ❌ | ❌ | ✅ | **Print missing; no Max Degree; no Preemptive Split/Merge toggle.** Hardwired order-3. Tutorial omits delete + clear. |
+| 5 | BPlusTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7 | `bplus` | ✅ | ✅ | ✅ | Full control parity: print, clear and the Max Degree 3–7 radio. |
+| 6 | BST.js | Insert, Delete, Find, Print | `bst` | ✅ | ✅ | ✅ | Three-case delete and the in-order print both match. |
+| 7 | BTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7, Preemptive Split | `btree` | ❌ | ✅ | ✅ | Print, clear and Max Degree 3–7 all present. **Preemptive Split/Merge still missing** — the only ❌ left in the ledger. |
 | 8 | BucketSort.js | Randomize List, Bucket Sort | `bucket-sort` | 🟡 | ✅ | ✅ | **Range clamp:** fixed 5 buckets / scale 10 collapses custom values ≥ 50 into the last bucket and silently mis-sorts. UBC scales buckets to the data range. |
 | 9 | ClosedHash.js | Insert, Delete, Find, Hash Int/Strings, Linear/Quadratic/Double | `closed-hash` | 🟡 | ❌ | ✅ | **search/delete hardcode linear probing**, so quadratic/double-hashed tables cannot be searched correctly. No Hash Int/Strings toggle. Tutorial's worked example uses `% 7` against a 10-slot table. |
 | 10 | ComparisonSort.js | Randomize, Insertion, Selection, Bubble, Quick, Merge, Shell, Change Size | `comparison-sort` | 🟡 | ❌ | ✅ | Change Size superseded by free custom values. **Tutorial documents 1 of 6 sorts** and 1 of 3 complexity rows. |
@@ -67,10 +67,10 @@ leaves **46 algorithms**.
 | 13 | CountingSort.js | Randomize List, Counting Sort | `counting-sort` | 🟡 | ✅ | ✅ | |
 | 14 | DFS.js | Run DFS (+ graph controls) | `dfs` | 🟡 | 🟡 | ✅ | Tutorial's recursion trace narrates per-node pops the demo never shows. `from-index` undocumented. ➕ fixed second start. |
 | 15 | DijkstraPrim.js | Run Dijkstra, Run Prim (+ graph controls) | `dijkstra`, `prim` | 🟡 | 🟡 | ✅ | UBC combines both on one page. `from-index` undocumented in both tutorials. ➕ path back-tracing. |
-| 16 | DisjointSet.js | Find, Union, Path Compression, Union By Rank, rank-type radio | `disjoint-sets` | 🟡 | 🟡 | ✅ | **No Union By Rank, no rank-type radio, no way to disable path compression** (UBC defaults it off so chains visibly grow). Scale 6 vs UBC's 16. Tutorial omits find-value/union-values. |
-| 17 | DPChange.js | Change Recursive, Table, Memoized, Greedy + coin-set radios | `dp-change` | 🟡 | ❌ | ✅ | **Missing Memoized op and coin-set selector.** DP never reports *which* coins (UBC walks a second row back). Tutorial omits recursive/greedy — the greedy counterexample its own quiz tests. |
+| 16 | DisjointSet.js | Find, Union, Path Compression, Union By Rank, rank-type radio | `disjoint-sets` | ✅ | ✅ | ✅ | Union by height/size and the compression toggle are both live; ranks are derived from the parent[] panel so they survive across operations. Scale 6 vs UBC's 16 (input model). |
+| 17 | DPChange.js | Change Recursive, Table, Memoized, Greedy + coin-set radios | `dp-change` | 🟡 | ✅ | ✅ | Memoized added, and the answer walk recovers *which* coins the optimum used. The coin-set radios are an input-model divergence. |
 | 18 | DPFib.js | Fibonacci Recursive, Table, Memoized | `dp-fib` | 🟡 | ❌ | ✅ | Tutorial omits recursive/memo. ➕ cache-hit `lookup`. |
-| 19 | DPLCS.js | LCS Recursive, Table, Memoized (+ S1/S2 fields) | `dp-lcs` | 🟡 | ❌ | ✅ | **No LCS reconstruction** — UBC back-traces the table and lays out the matched characters; we report only the length. Largest behavioural loss in `dp-lcs`. |
+| 19 | DPLCS.js | LCS Recursive, Table, Memoized (+ S1/S2 fields) | `dp-lcs` | 🟡 | ✅ | ✅ | Reconstruct back-traces the table and lays out the subsequence. S1/S2 fields are an input-model divergence. |
 | 20 | DPMatrixMultiply.js | *(LCS controls — copy-paste artifact)* | — | n/a | n/a | n/a | **Not a gap.** Broken DPLCS fork; the matrix text is dead code. See reference caveats. |
 | 21 | FibonacciHeap.js | Insert, Remove Smallest, Clear Heap | `fibonacci-heap` | 🟡 | 🟡 | ✅ | ➕ Merge forests. Demo caption "consolidation is deferred" contradicts its own `code: consolidate()` and the tutorial. |
 | 22 | Floyd.js | Run Floyd-Warshall | `floyd` | 🟡 | ✅ | ✅ | ➕ staged k-rounds. |
@@ -82,26 +82,27 @@ leaves **46 algorithms**.
 | 28 | LeftistHeap.js | Insert, Remove Smallest, Clear Heap | `leftist-heap` | 🟡 | ❌ | ✅ | **Tutorial factual error:** delete-min described as "a merge with a singleton"; it merges the root's two children. ➕ explicit Merge. |
 | 29 | OpenHash.js | Insert, Delete, Find, Hash Int/Strings | `open-hash` | 🟡 | ❌ | ✅ | No Hash Int/Strings toggle (we are integer-only). Tutorial omits delete. |
 | 30 | QueueArray.js | Enqueue, Dequeue, Clear Queue | `queue-array` | 🟡 | ❌ | ✅ | UBC is a genuine circular buffer with head/tail and a full-check; ours is a dynamic list. Tutorial omits clear. ➕ Peek. |
-| 31 | QueueLL.js | Enqueue, Dequeue, Clear Queue | `queue-linked` | ❌ | ✅ | ✅ | **Clear Queue missing.** |
+| 31 | QueueLL.js | Enqueue, Dequeue, Clear Queue | `queue-linked` | ✅ | ✅ | ✅ | Full parity; ➕ Peek. |
 | 32 | RadixSort.js | Randomize List, Radix Sort | `radix-sort` | 🟡 | ✅ | ✅ | **Fixed:** demo ran only 2 passes against an input containing 802, so the "Sorted" caption was false. Now loops to the max digit width. |
 | 33 | RecFact.js | Factorial (+ user n) | `rec-fact` | 🟡 | 🟡 | ✅ | Frozen trace, no input surface. UBC draws activation records with fields that mutate per step; ours swaps labels wholesale. |
 | 34 | RecQueens.js | Queens (+ board size 1–8) | `rec-queens` | 🟡 | 🟡 | ✅ | Fixed 4×4. `noConflicts` is not a visible frame; dual internal/logical board representation missing. |
 | 35 | RecReverse.js | Reverse (+ user word) | `rec-reverse` | 🟡 | 🟡 | ✅ | Frozen trace `"abcd"`; no activation-record fields. |
-| 36 | RedBlack.js | Insert, Delete, Find, Print, Show Null Leaves | `redblack` | ❌ | ❌ | ✅ | **Print missing; no Show Null Leaves toggle.** Delete fix-up is now CLRS-correct. Tutorial omits delete entirely. |
+| 36 | RedBlack.js | Insert, Delete, Find, Print, Show Null Leaves | `redblack` | ✅ | ✅ | ✅ | Print plus the Show Null Leaves radio, which draws the CLRS phantom ∅ leaves the black-height rule counts. |
 | 37 | Search.js | Linear, Binary Search (+ size radio) | `search` | 🟡 | ✅ | ✅ | UBC page is an orphan (unreachable). Fixed happy path: no target input, no size selector, no not-found branch, no low/mid/high markers. |
 | 38 | SimpleStack.js | Push, Pop | `simple-stack` | 🟡 | ✅ | ✅ | Op set matches exactly. |
 | 39 | SkewHeap.js | Insert, Remove Smallest, Clear Heap | `skew-heap` | 🟡 | ✅ | ✅ | ➕ explicit Merge. |
 | 40 | SkipList.js | Lookup, Insert, Remove (+ coin-flip field) | `skip-list` | 🟡 | ❌ | ✅ | UBC takes a user-typed coin-flip bit string; ours fixes levels internally. Tutorial omits the multi-level unlink. |
-| 41 | SplayTree.js | Insert, Delete, Find, Print | `splay` | ❌ | ❌ | ✅ | **Find/Search entirely absent** — the only structure missing a UBC core op. Also: UBC splays on insert, ours does not (➕ explicit Splay). Tutorial omits delete. |
+| 41 | SplayTree.js | Insert, Delete, Find, Print | `splay` | ✅ | ✅ | ✅ | Search descends and splays the hit. UBC splays on insert, ours does not (➕ explicit Splay). |
 | 42 | StackArray.js | Push, Pop, Clear Stack | `stack-array` | 🟡 | ❌ | ✅ | UBC is a fixed 30-slot indexed array with a top counter; ours is dynamic. Tutorial omits clear. ➕ Peek. |
-| 43 | StackLL.js | Push, Pop, Clear Stack | `stack-linked` | ❌ | ✅ | ✅ | **Clear Stack missing.** |
+| 43 | StackLL.js | Push, Pop, Clear Stack | `stack-linked` | ✅ | ✅ | ✅ | Full parity; ➕ Peek. |
 | 44 | TopoSortDFS.js | Do Topological Sort | `topo-dfs` | 🟡 | ✅ | ✅ | ➕ staged split. |
 | 45 | TopoSortIndegree.js | Do Topological Sort (Kahn) | `topo-indegree` | 🟡 | ✅ | ✅ | ➕ staged split. |
 | 46 | Trie.js | Lookup, Insert, Remove | `trie` | 🟡 | ❌ | ✅ | Tutorial omits dead-node pruning on removal. |
 
 **Score:** across the 45 real algorithms (row 20 excluded as a broken artifact):
-**0 ✅ / 33 🟡 / 10 ❌**. No algorithm is missing outright — every UBC page has a
-counterpart spec.
+**8 ✅ / 36 🟡 / 1 ❌**. No algorithm is missing outright — every UBC page has a
+counterpart spec — and exactly one operation is still absent: the B-tree's
+Preemptive Split/Merge toggle.
 
 ## Tutorials and quizzes
 
@@ -142,7 +143,10 @@ does not imply a ✅ on tutorial or quiz.
 | `knuth-morris-pratt` | no "Build failure function" operation | `5819c5ef4` |
 | player | no reset-to-beginning control | `5819c5ef4` |
 | `btree`, `bplus` | delete lost keys, left empty slots, routed by stale separators | `6c3b6b138` |
-| `radix-sort` | 2 hardcoded passes vs an input containing 802 — "Sorted" caption was false | this commit |
+| `radix-sort` | 2 hardcoded passes vs an input containing 802 — "Sorted" caption was false | `f63766dec` |
+| `dp-lcs`, `dp-change` | no LCS back-trace; the change answer gave a count, not the coins | `f63766dec` |
+| every binary tree | `flattenTree` never set `parent`, so `btreeScene` skipped every edge — bst/avl/redblack/splay rendered unconnected circles | this commit |
+| `disjoint-sets` | `dsParentsFrom` matched the object id against the label, so "Find value"/"Union values" silently reset to singletons and never read the live board | this commit |
 
 ## Standing directive
 
@@ -168,27 +172,36 @@ verdicts actually moved. Do not stop at "the obvious ones are done".
 
 ### Missing operations (❌ rows)
 
-- [ ] **Print / traversal dump** — `avl`, `bst`, `redblack`, `splay`, `btree`, `bplus`.
-      Decide: literal text dump for parity, or an in-order/pre-order traversal
-      animation (arguably better pedagogically).
-- [ ] **`splay` Find/Search** — the only missing core operation.
-- [ ] **`stack-linked`, `queue-linked` Clear** — array variants already have it.
-- [ ] **Max Degree control** — `btree`, `bplus` (UBC radios 3–7).
-- [ ] **`dp-change` Memoized** operation and coin-set selector.
-- [ ] **LCS reconstruction** back-trace — `dp-lcs`.
+- [x] **Print / traversal dump** — `avl`, `bst`, `redblack`, `splay` walk in
+      order; `btree`, `bplus` dump the leaves, where every key lives.
+- [x] **`splay` Find/Search** — descends, then splays the hit to the root.
+- [x] **`stack-linked`, `queue-linked` Clear**.
+- [x] **Max Degree control** — `btree`, `bplus` (UBC radios 3–7).
+- [x] **`dp-change` Memoized** operation.
+- [x] **LCS reconstruction** back-trace — `dp-lcs`.
+- [ ] **B-tree Preemptive Split/Merge** — the last ❌ in the ledger. Splits a
+      full node *before* descending rather than after inserting; same final tree,
+      different narration.
 
-### Tutorials (20 specs)
+### Tutorials
 
-- [ ] Factual errors first: `binary-heap` (invert), `leftist-heap` (delete-min),
+- [x] Factual errors: `binary-heap` (inverted), `leftist-heap` (delete-min),
       `closed-hash` (`% 7` → `% 10` worked example).
-- [ ] Then the 13 operation-drift specs, then `comparison-sort`, `boyer-moore`, `rec-*`.
+- [x] Operation drift across the 13 specs, plus `comparison-sort`, `boyer-moore`
+      and the `rec-*` trio. Verified mechanically: every spec operation id and
+      complexity row now appears in its tutorial.
 
-### Display toggles (lower priority)
+### Display toggles
 
-- [ ] RedBlack "Show Null Leaves"; B-tree Preemptive Split/Merge;
-      Hash Integer/Strings; DisjointSet Union By Rank / rank-type / compression-off.
+- [x] RedBlack "Show Null Leaves" — draws the CLRS phantom ∅ leaves.
+- [x] DisjointSet Union By Rank / rank-type / compression-off.
+- [ ] B-tree Preemptive Split/Merge — tracked with the ❌ row above.
+- [ ] Hash Integer/Strings — **not doing.** Our value pipeline is numeric
+      end to end (`valuesOr`, `valuesFrom`, the driver's coercion); string keys
+      are an input-model divergence, which this ledger does not count as a gap.
 
 ### Deliberately not doing
 
 - **DP Matrix Multiply** — the UBC file is a broken DPLCS fork. If we want the
   algorithm, write it from the recurrence; do not port the file.
+- **Hash Integer/Strings** — see above.

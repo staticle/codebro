@@ -8,7 +8,9 @@ swap is what bounds the amortised merge cost — no ranks to store or check.
 
 - **merge** — the larger root wins; recursively merge its right spine with the
   other heap, then swap left and right.
-- **insert / delete-min** — merges with a singleton / with the rest of the heap.
+- **insert / remove** — merges with a singleton / with the rest of the heap
+  (delete-min).
+- **clear** — drop the root and every node below it; O(1).
 
 ```text
 merge(9, 7)   → 7 root, 9 on the left (slots swapped)
@@ -22,6 +24,7 @@ merge(7(9), 5) → 5 root, spine 5 → 7 → 9, all left children
 | merge | O(log n) amortised |
 | insert | O(log n) amortised |
 | delete-min | O(log n) amortised |
+| clear | O(1) |
 
 ## Applications
 

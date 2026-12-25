@@ -11,8 +11,9 @@ rank(right)`. That single rule keeps the right spine short, so merges walk only
   the loser's tree hangs off the right. If the leftist property breaks, swap
   the children.
 - **insert** — a merge with a singleton: `root = merge(root, singleton(v))`.
-- **delete-min** — merge the root's two children, `merge(root.left, root.right)`,
+- **remove** (delete-min) — merge the root's two children, `merge(root.left, root.right)`,
   then fix the leftist property back up the path.
+- **clear** — drop the root and every node below it; O(1).
 
 ```text
 merge(9(4,6), 7(3,8)):
@@ -27,6 +28,7 @@ merge(9(4,6), 7(3,8)):
 | merge | O(log n) |
 | insert | O(log n) |
 | delete-min | O(log n) |
+| clear | O(1) |
 
 ## Applications
 

@@ -12,6 +12,9 @@ representation of its size — merging is binary addition with carries.
 - **insert** — add a `B0` singleton and cascade carries while two trees share
   an order.
 - **find-min** — scan the roots; only `O(log n)` of them exist.
+- **remove-min** — find the smallest root, then merge its children back into
+  the root list and consolidate the equal-order pairs.
+- **clear** — drop every tree; O(1).
 
 ```text
 B1(4→9), B0(7)  + insert 2
@@ -26,6 +29,8 @@ B1(4→9), B0(7)  + insert 2
 | insert | O(log n) amortised |
 | merge | O(log n) |
 | find-min | O(log n) |
+| remove-min | O(log n) |
+| clear | O(1) |
 
 ## Applications
 

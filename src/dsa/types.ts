@@ -42,6 +42,16 @@ export interface DsaStep {
   opId: number;
 }
 
+/** A radio group the workspace offers above the operation buttons. */
+export interface DsaOptionGroup {
+  id: string;
+  label: string;
+  choices: { id: string; label: string }[];
+}
+
+/** Group id → chosen choice id, covering every group the spec declares. */
+export type DsaOptions = Record<string, string>;
+
 export interface DsaOperation {
   id: string;
   label: string;
@@ -51,9 +61,10 @@ export interface DsaOperation {
   /**
    * Pure generator: returns the step list for this operation. `values` are the
    * custom values typed in the workspace (empty when the field is blank);
-   * generators fall back to their baked demo input via `valuesOr`.
+   * generators fall back to their baked demo input via `valuesOr`. `options`
+   * carries the workspace's radio choices, e.g. a B-tree's max degree.
    */
-  demo(values: number[], base: DsaObject[]): DsaStep[];
+  demo(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[];
 }
 
 export interface DsaQuizQuestion {
@@ -74,6 +85,18 @@ export interface DsaSpec {
   quiz: DsaQuizQuestion[];
   /** Whether the operations consume typed custom values; hides the input otherwise. */
   acceptsValues?: boolean;
+  /**
+   * Parameterised variants of the demo, UBC-style: a B-tree's max degree, a
+   * union-find's union strategy. Each entry renders as a radio group; the first
+   * choice of every group is the default.
+   */
+  options?: DsaOptionGroup[];
   /** The scene before any operation runs. */
   initial: DsaStep;
+}
+
+/** Read one option group's choice, falling back to the spec's first choice. */
+export function optionChoice(options: DsaOptions, group: DsaOptionGroup): string {
+  const chosen = options[group.id];
+  return group.choices.some((choice) => choice.id === chosen) ? chosen : group.choices[0].id;
 }

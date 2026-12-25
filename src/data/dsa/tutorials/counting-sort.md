@@ -19,6 +19,7 @@ prefix               → output slots for 2: 0,1; for 5: 2
 | --- | --- |
 | average | O(n + k) |
 | worst | O(n + k) |
+| space | O(k) |
 
 ## Applications
 

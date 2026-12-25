@@ -16,6 +16,10 @@ cache-local behaviour without any balancing factors.
   the root: with no right subtree the left subtree takes over, and with both
   subtrees present the right subtree hangs off the rightmost node of the left
   subtree.
+- **search** — descend like a BST, then splay the hit to the root so the next
+  access to it is free; a miss splays the deepest visited node.
+- **print** — an in-order walk; splaying reorders by recency, never by key, so
+  the dump stays sorted.
 
 ```text
 insert 30, 20, 40, 10      splay(10): rotate at 20     splay: zig at 30

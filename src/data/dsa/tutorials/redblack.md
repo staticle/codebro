@@ -13,6 +13,7 @@ so the tree stays within a factor of two of optimal height.
   and recolour when the uncle is black or missing. The demo inserts 10, 20, 30
   and resolves the red-under-red with a left rotation at 10.
 - **search** — a plain BST walk; colours are bookkeeping only.
+- **print** — an in-order walk, which lists the keys in sorted order.
 - **delete** — splice the node out (successor for two children). A red victim
   needs no repair and a black victim with one red child just turns it black, so
   the interesting case is a black leaf: plant a double-black marker in its
@@ -29,6 +30,14 @@ insert 10      insert 20       insert 30         fix: rotate left at 10
                                      \
                                      30(R)  ← red under red
 ```
+
+## Show null leaves
+
+The **Show null leaves** radio draws the phantom ∅ leaves. CLRS defines a
+red-black tree over explicit null children and counts them as black, which is
+what makes rule 4 checkable by eye: from the root, every path must cross the
+same number of black nodes *and* end on a ∅. Turn it on while inserting 10, 20,
+30 and the rotation at 10 is visible as a change in which ∅ each path reaches.
 
 ## Complexity
 

@@ -13,6 +13,10 @@ table explores both branches of every decision: skip the coin, or use it and pay
 - **recursive** — walk the naive `change(6)` call tree: the root tries every coin,
   sibling branches re-search the same amounts, and one branch wins with two coins
   of 3.
+- **memo** — the same recurrence written top-down: `memoise(a)` returns a
+  cached answer when one exists, so each amount is solved once and the panel
+  shows the memo filling as the recursion descends. Same result as **table**,
+  opposite direction of travel.
 - **greedy** — the counterexample: repeatedly take the largest coin that fits
   (4, then 1, 1) pays **3 coins** for amount 6, where the table finds 3 + 3 = 2.
   Largest-first is not optimal once denominations are arbitrary.

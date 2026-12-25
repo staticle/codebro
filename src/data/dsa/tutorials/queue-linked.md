@@ -8,6 +8,7 @@ dequeue at the head are both O(1).
 - **enqueue** — link a new node after the tail; the tail advances.
 - **dequeue** — advance the head past the front node.
 - **peek** — read the head's value.
+- **clear** — drop every node and reset both pointers; the queue is empty in O(1).
 
 ## Complexity
 
@@ -16,6 +17,7 @@ dequeue at the head are both O(1).
 | enqueue | O(1) |
 | dequeue | O(1) |
 | peek | O(1) |
+| clear | O(1) |
 
 Without a tail pointer, appending would walk to the end in O(n).
 

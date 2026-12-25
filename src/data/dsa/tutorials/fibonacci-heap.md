@@ -11,6 +11,8 @@ work in batches.
 - **extract-min** — remove the minimum root, promote its children to the root
   list, then consolidate equal-degree roots.
 - **merge** — splice two root lists; O(1).
+- **clear** — drop the root list entirely; O(1). Unlike extract-min this
+  never consolidates, because there is nothing left to consolidate.
 
 ```text
 insert 42, 7, 19   roots: 42  7  19        (three singletons)
@@ -25,6 +27,7 @@ new minimum: 3
 | insert | O(1) |
 | extract-min | O(log n) amortised |
 | merge | O(1) |
+| clear | O(1) |
 
 ## Applications
 
