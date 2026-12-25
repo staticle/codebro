@@ -9,9 +9,11 @@
  */
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CodeIcon from '@mui/icons-material/Code';
 import LinkIcon from '@mui/icons-material/Link';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import {
   Box,
@@ -22,6 +24,7 @@ import {
   Tabs,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -44,13 +47,15 @@ import { dueLabel, isDue } from '../learn/srs';
 import type { ReviewState } from '../learn/types';
 import { useOpenProblem } from '../navigation';
 import { useAppStore } from '../state/store';
-import { colors, cardShadow } from '../theme';
+import { colors, cardShadow, theme } from '../theme';
 import type { Problem, ProblemSummary } from '../types';
 import ActivityCalendarCard from './ActivityCalendarCard';
 import { CodeLingoCoursesPage } from './CodeLingo';
 import LessonReviewBar from './LessonReviewBar';
 import { Markdown } from './markdown';
+import MobileWorkspace from './MobileWorkspace';
 import NotesPane from './NotesPane';
+import { PaneTabs, type PaneTab } from './PaneTabs';
 import PlaygroundPane from './PlaygroundPane';
 import { ProblemSearchField, difficultyColor } from './problem-filters';
 import ReadOnlyCode from './ReadOnlyCode';
@@ -695,39 +700,73 @@ function UltraBrowser() {
 
 /* ----------------------------- pro lesson -------------------------------- */
 
-function LessonSidePane({
-  problem,
+/** The lesson's playground pane, or the pointer to a linked problem when there is none. */
+function LessonPlayground({ problem }: { problem?: Problem }) {
+  if (!problem) {
+    return (
+      <Box sx={{ p: 2.5 }}>
+        <Typography sx={{ fontSize: 12.5, color: colors.textMuted }}>
+          This lesson has no runnable problem yet. Read the lesson, or open the linked problem when
+          one is available.
+        </Typography>
+      </Box>
+    );
+  }
+  return <PlaygroundPane problem={problem} />;
+}
+
+/** The mobile bottom-nav tabs of a lesson: the write-up pane and the playground. */
+type LessonMobileTab = 'lesson' | 'playground';
+
+/** The lesson panel's tabs: the write-up and the notes, like the problem panel's tab row. */
+type LessonPaneTab = 'lesson' | 'notes';
+
+const LESSON_TABS = [
+  { id: 'lesson', label: 'Lesson', Icon: MenuBookIcon },
+  { id: 'notes', label: 'Notes', Icon: StickyNote2OutlinedIcon },
+] as const satisfies readonly PaneTab<LessonPaneTab>[];
+
+/** The lesson's left pane: the write-up and the notes behind one tab row, like the problem panel's. */
+function LessonPanel({
+  lesson,
+  summary,
+  corpusSummary,
   noteKey,
   tab,
   onTabChange,
+  revealed,
+  onReveal,
+  onHide,
+  onPractice,
+  onOpen,
 }: {
-  problem?: Problem;
+  lesson?: ProLesson;
+  summary?: ProLessonSummary;
+  corpusSummary?: ProblemSummary;
   noteKey: string;
-  tab: 'playground' | 'notes';
-  onTabChange(tab: 'playground' | 'notes'): void;
+  tab: LessonPaneTab;
+  onTabChange(tab: LessonPaneTab): void;
+  revealed: boolean;
+  onReveal(): void;
+  onHide(): void;
+  onPractice(): void;
+  onOpen(id: number): void;
 }) {
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <Tabs
-        value={tab}
-        onChange={(_event, value) => onTabChange(value)}
-        sx={{ minHeight: 34, flexShrink: 0, borderBottom: `1px solid ${colors.border}` }}
-      >
-        <Tab value="playground" label="Playground" sx={{ minHeight: 34, fontSize: 12 }} />
-        <Tab value="notes" label="Notes" sx={{ minHeight: 34, fontSize: 12 }} />
-      </Tabs>
+      <PaneTabs tabs={LESSON_TABS} tab={tab} onChange={onTabChange} />
       <Box sx={{ flex: 1, minHeight: 0 }}>
-        {tab === 'playground' ? (
-          problem ? (
-            <PlaygroundPane problem={problem} />
-          ) : (
-            <Box sx={{ p: 2.5 }}>
-              <Typography sx={{ fontSize: 12.5, color: colors.textMuted }}>
-                This lesson has no runnable problem yet. Read the code on the left, or open the linked
-                problem when one is available.
-              </Typography>
-            </Box>
-          )
+        {tab === 'lesson' ? (
+          <LessonColumn
+            lesson={lesson}
+            summary={summary}
+            corpusSummary={corpusSummary}
+            revealed={revealed}
+            onReveal={onReveal}
+            onHide={onHide}
+            onPractice={onPractice}
+            onOpen={onOpen}
+          />
         ) : (
           <NotesPane noteKey={noteKey} />
         )}
@@ -846,13 +885,56 @@ function LessonBody({
   );
 }
 
+/** The lesson write-up column: intro, body and review bar in one scroll. */
+function LessonColumn({
+  lesson,
+  summary,
+  corpusSummary,
+  revealed,
+  onReveal,
+  onHide,
+  onPractice,
+  onOpen,
+}: {
+  lesson?: ProLesson;
+  summary?: ProLessonSummary;
+  corpusSummary?: ProblemSummary;
+  revealed: boolean;
+  onReveal(): void;
+  onHide(): void;
+  onPractice(): void;
+  onOpen(id: number): void;
+}) {
+  return (
+    <Box sx={{ height: '100%', overflowY: 'auto', px: { xs: 2, md: 3 }, py: 2.5 }}>
+      <LessonIntro lesson={lesson} summary={summary} corpusSummary={corpusSummary} onOpen={onOpen} />
+      {lesson ? (
+        <>
+          <LessonBody
+            lesson={lesson}
+            revealed={revealed}
+            onReveal={onReveal}
+            onHide={onHide}
+            onPractice={onPractice}
+          />
+          <LessonReviewBar reviewKey={lesson.id} />
+        </>
+      ) : (
+        <Typography sx={{ fontSize: 12.5, color: colors.textMuted }}>Loading lesson…</Typography>
+      )}
+    </Box>
+  );
+}
+
 /** One Pro lesson at `/learning/lessons/<slug>`. */
 export function ProLesson({ slug }: { slug: string }) {
   const navigate = useNavigate();
   const summary = proLessonByRouteSlug(slug);
   const [lesson, setLesson] = useState<ProLesson>();
   const [revealed, setRevealed] = useState(false);
-  const [paneTab, setPaneTab] = useState<'playground' | 'notes'>('playground');
+  const [paneTab, setPaneTab] = useState<LessonPaneTab>('lesson');
+  const [mobileTab, setMobileTab] = useState<LessonMobileTab>('lesson');
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   useEffect(() => {
     if (!summary) {
@@ -877,6 +959,26 @@ export function ProLesson({ slug }: { slug: string }) {
     : undefined;
   const open = useOpenProblem();
 
+  // "Practice in playground" opens the playground pane on mobile; on desktop it is always visible.
+  const openPlayground = () => setMobileTab('playground');
+
+  const noteKey = lesson?.id ?? summary?.id ?? slug;
+  const lessonPanel = (
+    <LessonPanel
+      lesson={lesson}
+      summary={summary}
+      corpusSummary={corpusSummary}
+      noteKey={noteKey}
+      tab={paneTab}
+      onTabChange={setPaneTab}
+      revealed={revealed}
+      onReveal={() => setRevealed(true)}
+      onHide={() => setRevealed(false)}
+      onPractice={openPlayground}
+      onOpen={open}
+    />
+  );
+
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <TopBar
@@ -893,36 +995,31 @@ export function ProLesson({ slug }: { slug: string }) {
         }
       />
       <Box sx={{ flex: 1, minHeight: 0 }}>
-        <PanelGroup direction="horizontal" autoSaveId="codebro-learn-lesson" style={{ height: '100%' }}>
-          <Panel defaultSize={52} minSize={28} style={{ overflow: 'hidden' }}>
-            <Box sx={{ height: '100%', overflowY: 'auto', px: { xs: 2, md: 3 }, py: 2.5 }}>
-              <LessonIntro lesson={lesson} summary={summary} corpusSummary={corpusSummary} onOpen={open} />
-              {lesson ? (
-                <>
-                  <LessonBody
-                    lesson={lesson}
-                    revealed={revealed}
-                    onReveal={() => setRevealed(true)}
-                    onHide={() => setRevealed(false)}
-                    onPractice={() => setPaneTab('playground')}
-                  />
-                  <LessonReviewBar reviewKey={lesson.id} />
-                </>
-              ) : (
-                <Typography sx={{ fontSize: 12.5, color: colors.textMuted }}>Loading lesson…</Typography>
-              )}
-            </Box>
-          </Panel>
-          <ResizeHandle axis="x" />
-          <Panel minSize={28} style={{ overflow: 'hidden' }}>
-            <LessonSidePane
-              problem={problem}
-              noteKey={lesson?.id ?? summary?.id ?? slug}
-              tab={paneTab}
-              onTabChange={setPaneTab}
-            />
-          </Panel>
-        </PanelGroup>
+        {isMobile ? (
+          <MobileWorkspace<LessonMobileTab>
+            tab={mobileTab}
+            onTabChange={setMobileTab}
+            panes={[
+              { id: 'lesson', label: 'Lesson', Icon: MenuBookIcon, content: lessonPanel },
+              {
+                id: 'playground',
+                label: 'Playground',
+                Icon: CodeIcon,
+                content: <LessonPlayground problem={problem} />,
+              },
+            ]}
+          />
+        ) : (
+          <PanelGroup direction="horizontal" autoSaveId="codebro-learn-lesson" style={{ height: '100%' }}>
+            <Panel defaultSize={52} minSize={28} style={{ overflow: 'hidden' }}>
+              {lessonPanel}
+            </Panel>
+            <ResizeHandle axis="x" />
+            <Panel minSize={28} style={{ overflow: 'hidden' }}>
+              <LessonPlayground problem={problem} />
+            </Panel>
+          </PanelGroup>
+        )}
       </Box>
     </Box>
   );

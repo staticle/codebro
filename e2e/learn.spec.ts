@@ -22,8 +22,7 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
   // Read-only CodeMirror blocks render the lesson's code.
   await expect(page.locator('.cm-editor').first()).toBeVisible();
 
-  // The playground tab renders the full workspace for the linked problem.
-  await page.getByRole('tab', { name: 'Playground' }).click();
+  // The playground pane renders the full workspace for the linked problem.
   await expect(page.getByRole('button', { name: 'Bookmark', exact: true })).toBeVisible();
 
   await page.getByRole('tab', { name: 'Notes' }).click();
@@ -54,7 +53,9 @@ test('the Pro sheet opens a lesson with playground and notes', async ({ page }) 
   await page.getByRole('button', { name: 'Preview' }).click();
   await expect(page.getByTestId('markdown-preview')).toContainText('Spaced repetition note');
   await expect(page.getByTestId('markdown-editor')).toBeHidden();
-  await page.getByRole('button', { name: 'Edit' }).click();
+  // Exact: the always-mounted playground's "Editor settings" button would
+  // otherwise match the same loose name.
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(page.getByTestId('markdown-editor')).toBeVisible();
 
   // The note shows up on the all-notes page and survives a reload. The lesson

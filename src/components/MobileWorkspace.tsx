@@ -1,24 +1,21 @@
-import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CodeIcon from '@mui/icons-material/Code';
 import { BottomNavigation, BottomNavigationAction, Box } from '@mui/material';
-import { memo, useEffect, useState, type ElementType, type ReactNode } from 'react';
+import { useEffect, useState, type ElementType, type ReactNode } from 'react';
 import { colors } from '../theme';
 
 export type MobileTab = 'problem' | 'code' | 'tests';
 
-const TABS = [
-  { id: 'problem', label: 'Problem', Icon: ArticleOutlinedIcon },
-  { id: 'code', label: 'Code', Icon: CodeIcon },
-  { id: 'tests', label: 'Tests', Icon: CheckCircleOutlineIcon },
-] as const satisfies readonly { id: MobileTab; label: string; Icon: ElementType }[];
+/** One pane of the mobile workspace: a bottom-nav tab and the content it shows. */
+export interface MobilePane<T extends string = string> {
+  id: T;
+  label: string;
+  Icon: ElementType;
+  content: ReactNode;
+}
 
-interface MobileWorkspaceProps {
-  tab: MobileTab;
-  onTabChange(tab: MobileTab): void;
-  problem: ReactNode;
-  code: ReactNode;
-  tests: ReactNode;
+export interface MobileWorkspaceProps<T extends string> {
+  tab: T;
+  onTabChange(tab: T): void;
+  panes: readonly MobilePane<T>[];
 }
 
 const ROOT_SX = {
@@ -74,21 +71,24 @@ function Pane({ active, children }: { active: boolean; children: ReactNode }) {
   );
 }
 
-function MobileWorkspace(props: MobileWorkspaceProps) {
+/** One pane visible at a time behind a bottom tab bar; the tab set is the caller's. */
+function MobileWorkspace<T extends string>({ tab, onTabChange, panes }: MobileWorkspaceProps<T>) {
   return (
     <Box sx={ROOT_SX}>
       <Box sx={{ flex: 1, minHeight: 0, display: 'grid' }}>
-        <Pane active={props.tab === 'problem'}>{props.problem}</Pane>
-        <Pane active={props.tab === 'code'}>{props.code}</Pane>
-        <Pane active={props.tab === 'tests'}>{props.tests}</Pane>
+        {panes.map(({ id, content }) => (
+          <Pane key={id} active={tab === id}>
+            {content}
+          </Pane>
+        ))}
       </Box>
       <BottomNavigation
         showLabels
-        value={props.tab}
-        onChange={(_, value: MobileTab) => props.onTabChange(value)}
+        value={tab}
+        onChange={(_, value: T) => onTabChange(value)}
         sx={NAV_SX}
       >
-        {TABS.map(({ id, label, Icon }) => (
+        {panes.map(({ id, label, Icon }) => (
           <BottomNavigationAction key={id} value={id} label={label} icon={<Icon />} />
         ))}
       </BottomNavigation>
@@ -96,4 +96,4 @@ function MobileWorkspace(props: MobileWorkspaceProps) {
   );
 }
 
-export default memo(MobileWorkspace);
+export default MobileWorkspace;
