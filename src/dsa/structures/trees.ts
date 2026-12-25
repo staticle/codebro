@@ -276,7 +276,7 @@ function deleteMinWith(node: BSTNode, onRemoved: () => void, onTheWayUp: (n: BST
 /**
  * The shared BST remove: descend, splice out (successor for two children).
  * `onTheWayUp` lets AVL rebalance each node as the recursion unwinds; the
- * red-black delete passes nothing and recolours afterwards instead.
+ * red-black delete tracks the spliced node itself for its fix-up instead.
  */
 function spliceRemove(root: BSTNode, key: number, onTheWayUp: (node: BSTNode) => BSTNode = (n) => n): { root: BSTNode | undefined; removed: boolean } {
   let removed = false;
@@ -624,13 +624,12 @@ function rbParentMap(root: RBNode): Map<RBNode, RBNode | undefined> {
   return parentOf;
 }
 
-/** The parent/grandparent/uncle/inner context around `fix`, or undefined when the walk ends. */
+/** The parent/grandparent/uncle around a red `fix` whose parent is red, or undefined when the walk ends. */
 interface RbContext {
   parent: RBNode;
   grandparent: RBNode;
   side: 'left' | 'right';
   uncle?: RBNode;
-  inner?: RBNode;
 }
 
 function rbContext(fix: RBNode, parentOf: Map<RBNode, RBNode | undefined>): RbContext | undefined {
@@ -644,65 +643,73 @@ function rbContext(fix: RBNode, parentOf: Map<RBNode, RBNode | undefined>): RbCo
     grandparent,
     side,
     uncle: side === 'left' ? grandparent.right : grandparent.left,
-    inner: side === 'left' ? parent.right : parent.left,
   };
 }
 
-/** Uncle-red case: recolour parent and uncle black, grandparent red. */
-function rbCaseRecolour(parent: RBNode, uncle: RBNode, grandparent: RBNode, key: number): { fix: RBNode; note: string } {
-  parent.color = 'black';
-  uncle.color = 'black';
-  grandparent.color = 'red';
-  return { fix: grandparent, note: `Insert ${key}: recolour around ${grandparent.key}.` };
-}
-
-/** Inner-red case: rotate the parent to expose the outer case. */
-function rbCaseExpose(grandparent: RBNode, parent: RBNode, side: 'left' | 'right', key: number): { fix: RBNode; note: string } {
-  if (side === 'left') grandparent.left = rotateLeft(parent);
-  else grandparent.right = rotateRight(parent);
-  return { fix: parent, note: `Insert ${key}: rotate to expose the outer case at ${grandparent.key}.` };
-}
-
-/** Outer case: recolour and rotate at the grandparent. */
-function rbCaseOuter(parent: RBNode, grandparent: RBNode, side: 'left' | 'right', key: number): { rotated: RBNode; note: string } {
-  parent.color = 'black';
-  grandparent.color = 'red';
-  const rotated = side === 'left' ? rotateRight(grandparent) : rotateLeft(grandparent);
-  return { rotated, note: `Insert ${key}: rotate at ${parent.key} to restore balance.` };
-}
-
-/** Classic red-black fix-up loop over the three violation cases. */
+/**
+ * Classic red-black insert fix-up: recolour when the uncle is red, rotate at
+ * the parent to expose the outer case when the fix node sits on the inner
+ * side, then recolour and rotate at the grandparent. The parent map is
+ * rebuilt after every rotation so later iterations see the real shape.
+ */
 function rbFixUp(copy: RBNode, fix: RBNode, parentOf: Map<RBNode, RBNode | undefined>, key: number): { root: RBNode; note: string } {
   let note = `Insert ${key} as red.`;
   let guard = 0;
+  let parents = parentOf;
+  let root = copy;
   while (guard < 64) {
     guard += 1;
-    const ctx = rbContext(fix, parentOf);
+    const ctx = rbContext(fix, parents);
     if (!ctx) break;
-    if (ctx.uncle?.color === 'red') {
-      const step = rbCaseRecolour(ctx.parent, ctx.uncle, ctx.grandparent, key);
-      note = step.note;
-      fix = step.fix;
+    const { parent, grandparent, side, uncle } = ctx;
+    if (uncle?.color === 'red') {
+      parent.color = 'black';
+      uncle.color = 'black';
+      grandparent.color = 'red';
+      note = `Insert ${key}: recolour around ${grandparent.key}.`;
+      fix = grandparent;
       continue;
     }
-    if (ctx.inner?.color === 'red') {
-      const step = rbCaseExpose(ctx.grandparent, ctx.parent, ctx.side, key);
-      note = step.note;
-      fix = step.fix;
-      continue;
+    const xSide = parent.left === fix ? 'left' : 'right';
+    let working = fix;
+    if (xSide !== side) {
+      // Case 2 (inner): the fix node becomes the parent, then rotate at the
+      // old parent; case 3 finishes in this same iteration, CLRS-style.
+      working = parent;
+      parents = rbExposeInner(root, parent, grandparent, xSide);
     }
-    const { rotated, note: rotNote } = rbCaseOuter(ctx.parent, ctx.grandparent, ctx.side, key);
-    if (ctx.grandparent === copy) return { root: rotated, note: rotNote };
-    const newParent = parentOf.get(ctx.grandparent);
-    if (newParent) {
-      if (newParent.left === ctx.grandparent) newParent.left = rotated;
-      else newParent.right = rotated;
-    }
-    note = rotNote;
-    fix = rotated;
+    // Case 3 (outer): recolour and rotate at the working node's grandparent.
+    const finished = rbFixOuter(root, working, parents);
+    root = finished.root;
+    note = `Insert ${key}: rotate at ${finished.pivot.key} to restore balance.`;
+    break;
   }
-  copy.color = 'black';
-  return { root: copy, note };
+  root.color = 'black';
+  return { root, note };
+}
+
+/** Case 2 (inner): rotate at the old parent so the fix node inherits its slot. */
+function rbExposeInner(root: RBNode, parent: RBNode, grandparent: RBNode, xSide: 'left' | 'right'): Map<RBNode, RBNode | undefined> {
+  const exposed = xSide === 'left' ? rotateRight(parent) : rotateLeft(parent);
+  if (grandparent.left === parent) grandparent.left = exposed;
+  else grandparent.right = exposed;
+  return rbParentMap(root);
+}
+
+/** Case 3 (outer): recolour the working chain and rotate at the grandparent. */
+function rbFixOuter(root: RBNode, working: RBNode, parents: Map<RBNode, RBNode | undefined>): { root: RBNode; pivot: RBNode } {
+  const wParent = parents.get(working) as RBNode;
+  const wGp = parents.get(wParent) as RBNode;
+  wParent.color = 'black';
+  wGp.color = 'red';
+  const rotated = wGp.left === wParent ? rotateRight(wGp) : rotateLeft(wGp);
+  if (wGp === root) return { root: rotated, pivot: wParent };
+  const gpParent = parents.get(wGp);
+  if (gpParent) {
+    if (gpParent.left === wGp) gpParent.left = rotated;
+    else gpParent.right = rotated;
+  }
+  return { root, pivot: wParent };
 }
 
 /** Insert as red, then fix violations with recolour + rotate (the classic fix-up). */
@@ -752,33 +759,192 @@ function rbSearch(values: number[], base: DsaObject[]): DsaStep[] {
   });
 }
 
+/** A missing child is a black leaf; so is the delete fix-up's double-black marker. */
+const rbBlack = (color: RBNode['color'] | undefined): boolean => color !== 'red';
+
+/** Put `rotated` where `old` sat (or take over as root) using the pre-rotation map. */
+function reseat(root: RBNode, old: RBNode, rotated: RBNode, parents: Map<RBNode, RBNode | undefined>): RBNode {
+  const oldParent = parents.get(old);
+  if (!oldParent) return rotated;
+  if (oldParent.left === old) oldParent.left = rotated;
+  else oldParent.right = rotated;
+  return root;
+}
+
 /**
- * Red-black delete: the shared BST splice, then an all-black recolour. UBC
- * fix-ups the double-black position with phantom leaves; recolouring is the
- * always-valid simplification for the snapshot model.
+ * The CLRS delete fix-up: `x` is the double-black marker left where a black
+ * leaf was spliced out. The four cases push the extra blackness up with
+ * recolours and rotations until it reaches the root — the same repair UBC
+ * performs with phantom leaves, in textbook form.
+ */
+type DbCase = 'red-sib' | 'push-up' | 'near-red' | 'outer-red' | 'none';
+
+/** Classify the marker's sibling situation for one fix-up iteration. */
+function rbDbCase(sib: RBNode | undefined, isLeft: boolean): DbCase {
+  if (!sib) return 'none';
+  if (sib.color === 'red') return 'red-sib';
+  if (rbBlack(sib.left?.color) && rbBlack(sib.right?.color)) return 'push-up';
+  const far = isLeft ? sib.right?.color : sib.left?.color;
+  return rbBlack(far) ? 'near-red' : 'outer-red';
+}
+
+/** Red sibling: recolour and rotate it above the parent; the deficit stays at the marker. */
+function rbDbRedSib(out: RBNode, p: RBNode, sib: RBNode, isLeft: boolean, parents: Map<RBNode, RBNode | undefined>): RBNode {
+  sib.color = 'black';
+  p.color = 'red';
+  return reseat(out, p, isLeft ? rotateLeft(p) : rotateRight(p), parents);
+}
+
+/** Black sibling with black nephews: a red parent absorbs the deficit; false means it inherits the climb. */
+function rbDbPushUp(p: RBNode, sib: RBNode | undefined): boolean {
+  if (sib) sib.color = 'red';
+  if (p.color === 'red') {
+    p.color = 'black';
+    return true;
+  }
+  return false;
+}
+
+/** Red near nephew, black far nephew: rotate the sibling into its own slot. */
+function rbDbNearRed(p: RBNode, sib: RBNode, isLeft: boolean): void {
+  sib.color = 'red';
+  const near = isLeft ? sib.left : sib.right;
+  if (near) near.color = 'black';
+  if (isLeft) p.right = rotateRight(sib);
+  else p.left = rotateLeft(sib);
+}
+
+/** Red outer nephew: one rotation and a recolour finish the fix-up. */
+function rbDbOuterRed(out: RBNode, p: RBNode, sib: RBNode, isLeft: boolean, parents: Map<RBNode, RBNode | undefined>): RBNode {
+  sib.color = p.color;
+  p.color = 'black';
+  const outer = isLeft ? sib.right : sib.left;
+  if (outer) outer.color = 'black';
+  return reseat(out, p, isLeft ? rotateLeft(p) : rotateRight(p), parents);
+}
+
+/** One fix-up iteration: apply the case and report the next carrier (or done). */
+function rbDbStep(out: RBNode, parents: Map<RBNode, RBNode | undefined>, x: RBNode): { out: RBNode; parents: Map<RBNode, RBNode | undefined>; x: RBNode; done: boolean } {
+  const p = parents.get(x);
+  if (!p) return { out, parents, x, done: true }; // the marker left the tree
+  const isLeft = p.left === x;
+  const sib = isLeft ? p.right : p.left;
+  const kase = rbDbCase(sib, isLeft);
+  if (kase === 'red-sib') {
+    const next = rbDbRedSib(out, p, sib as RBNode, isLeft, parents);
+    return { out: next, parents: rbParentMap(next), x, done: false };
+  }
+  if (kase === 'push-up') {
+    if (rbDbPushUp(p, sib)) return { out, parents, x, done: true };
+    return { out, parents: rbParentMap(out), x: p, done: false };
+  }
+  if (kase === 'near-red') {
+    rbDbNearRed(p, sib as RBNode, isLeft);
+    return { out, parents: rbParentMap(out), x, done: false };
+  }
+  if (kase === 'outer-red') {
+    return { out: rbDbOuterRed(out, p, sib as RBNode, isLeft, parents), parents, x, done: true };
+  }
+  return { out, parents, x, done: true };
+}
+
+function rbFixDoubleBlack(root: RBNode, marker: RBNode): RBNode {
+  let out = root;
+  let parents = rbParentMap(out);
+  let x = marker;
+  let guard = 0;
+  while (guard < 64) {
+    guard += 1;
+    if (x === out) {
+      out.color = 'black'; // the deficit dies at the root
+      break;
+    }
+    const step = rbDbStep(out, parents, x);
+    out = step.out;
+    parents = step.parents;
+    x = step.x;
+    if (step.done) break;
+  }
+  return out;
+}
+
+/**
+ * Red-black delete: splice the node (successor for two children), then repair
+ * the rules — a red victim needs nothing, a black victim with one child hands
+ * its place to the red child, and a black leaf runs the CLRS fix-up.
  */
 function rbDeleteKey(root: RBNode | undefined, key: number): { root: RBNode | undefined; removed: boolean } {
   if (!root) return { root: undefined, removed: false };
   const copy = cloneRB(root);
-  // The splice only touches keys and links, so the shared BST remove is sound on RB nodes.
-  const { root: spliced, removed } = spliceRemove(copy, key);
-  const out = spliced as RBNode | undefined;
-  if (!removed) return { root: copy, removed: false };
-  // All-black recolour: an all-black tree always satisfies the red-black rules.
-  const blacken = (node: RBNode | undefined) => {
-    if (!node) return;
-    node.color = 'black';
-    blacken(node.left);
-    blacken(node.right);
+  const found = rbVictim(copy, key);
+  if (!found) return { root: copy, removed: false };
+  const { victim, parent } = found;
+  const only = victim.left ?? victim.right;
+  if (victim.color !== 'red' && !only) {
+    return { root: rbDeleteBlackLeaf(copy, victim, parent), removed: true };
+  }
+  let out: RBNode | undefined = copy;
+  const replaceVictim = (replacement: RBNode | undefined) => {
+    if (!parent) out = replacement;
+    else if (parent.left === victim) parent.left = replacement;
+    else parent.right = replacement;
   };
-  blacken(out);
+  replaceVictim(only);
+  // A black node's single child is always red; it turns black and is done.
+  if (only) only.color = 'black';
   return { root: out, removed: true };
+}
+
+/** Descend to the key; for two children, copy the successor's key up and target the successor. */
+function rbVictim(root: RBNode, key: number): { victim: RBNode; parent: RBNode | undefined } | undefined {
+  let current: RBNode | undefined = root;
+  let parent: RBNode | undefined;
+  while (current && current.key !== key) {
+    parent = current;
+    current = key < current.key ? current.left : current.right;
+  }
+  if (!current) return undefined;
+  let victim = current;
+  let vParent = parent;
+  if (victim.left && victim.right) {
+    let sp = current;
+    let node = victim.right;
+    while (node.left) {
+      sp = node;
+      node = node.left;
+    }
+    victim.key = node.key;
+    victim = node;
+    vParent = sp;
+  }
+  return { victim, parent: vParent };
+}
+
+/** Black-leaf delete: plant a double-black marker, run the fix-up, unlink it. */
+function rbDeleteBlackLeaf(out: RBNode | undefined, victim: RBNode, parent: RBNode | undefined): RBNode | undefined {
+  const marker: RBNode = { key: victim.key, color: 'black' };
+  if (!parent) out = marker;
+  else if (parent.left === victim) parent.left = marker;
+  else parent.right = marker;
+  if (out) out = rbFixDoubleBlack(out, marker);
+  return rbUnlinkMarker(out, marker);
+}
+
+/** Unlink the resolved marker; a rotation may have left it one child deep. */
+function rbUnlinkMarker(out: RBNode | undefined, marker: RBNode): RBNode | undefined {
+  const markerParent = out ? rbParentMap(out).get(marker) : undefined;
+  if (!markerParent) return undefined;
+  const heir = marker.left ?? marker.right;
+  if (markerParent.left === marker) markerParent.left = heir;
+  else markerParent.right = heir;
+  if (heir) heir.color = 'black';
+  return out;
 }
 
 function rbDelete(values: number[], base: DsaObject[]): DsaStep[] {
   const { target, existing, t, steps } = rbOpen(values, base, 'Delete');
   if (!existing) return steps;
-  t.say(`Delete ${target}: splice it out (successor for two children), then recolour.`);
+  t.say(`Delete ${target}: splice it out (successor for two children), then fix the colours.`);
   const { root, removed } = rbDeleteKey(existing, target);
   if (!removed) {
     t.say(`${target} is not in the tree — nothing to delete.`);
@@ -786,7 +952,7 @@ function rbDelete(values: number[], base: DsaObject[]): DsaStep[] {
   }
   const nodes = flattenTree(root).map((node) => ({ ...node, color: findColor(root, node.key) }));
   t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
-  t.say(`Delete ${target}: recoloured to black — an all-black tree always satisfies the rules (UBC fix-ups the double-black position instead).`);
+  t.say(`Delete ${target}: the fix-up restores the red-black rules — the same double-black repair UBC performs with phantom leaves.`);
   return t.steps;
 }
 
