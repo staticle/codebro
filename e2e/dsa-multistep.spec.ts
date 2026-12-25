@@ -141,8 +141,9 @@ test.describe('multistep regression: composed semantics', () => {
     await runOp(page, 'Insert 2, 9, 7, 5');
     await runOp(page, 'Extract min');
     await runOp(page, 'Peek min');
-    // The extract removed 2, so the composed root is now 7.
-    expect(await caption(page)).toContain('peek returns 7');
+    // Inserting 2, 9, 7, 5 sifts to [2, 5, 7, 9]; extracting 2 moves the last
+    // element (9) to the root, which sifts down past 5 — so the root is 5.
+    expect(await caption(page)).toContain('peek returns 5');
     expect(errors).toEqual([]);
   });
 

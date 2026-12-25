@@ -375,6 +375,29 @@ const changeTable: DsaStep[] = (() => {
   return t.steps;
 })();
 
+/**
+ * Walk the finished table back from the answer cell to recover which coins the
+ * optimum actually used — a table alone gives the count, not the change.
+ */
+function changeWitness(): number[] {
+  const picks: number[] = [];
+  let row = COINS.length;
+  let amount = AMOUNT;
+  let guard = 0;
+  while (row > 0 && amount > 0 && guard < 64) {
+    guard += 1;
+    const coin = COINS[row - 1];
+    const viaCoin = amount >= coin ? CHANGE_DP[row][amount - coin] + 1 : Infinity;
+    if (CHANGE_DP[row][amount] === viaCoin) {
+      picks.push(coin);
+      amount -= coin;
+    } else {
+      row -= 1;
+    }
+  }
+  return picks;
+}
+
 const changeAnswer: DsaStep[] = (() => {
   const marks: Record<string, DsaHighlight> = {};
   for (let row = 0; row <= COINS.length; row += 1) {
@@ -384,7 +407,46 @@ const changeAnswer: DsaStep[] = (() => {
   t.say('The table is full; the query answer sits in the bottom-right corner.');
   marks[`${COINS.length}-${AMOUNT}`] = 'gold';
   t.replaceAll(changeScene(CHANGE_DP, marks));
-  t.say('dp[3][6] = 2 — make 6 with two coins: 3 + 3 (greedy 4 + 1 + 1 would take three).');
+  t.say('dp[3][6] = 2 — make 6 with two coins (greedy 4 + 1 + 1 would take three).');
+  // Walk back from the answer cell so the demo reports the change, not just its size.
+  const picks = changeWitness();
+  t.say(`Walking back from dp[3][6]: the coins are ${picks.join(' + ')} = ${picks.reduce((a, b) => a + b, 0)}.`);
+  return t.steps;
+})();
+
+const changeMemo: DsaStep[] = (() => {
+  const memo: (number | null)[] = new Array(AMOUNT + 1).fill(null);
+  const objects: DsaObject[] = [
+    textObj('title', 120, 100, 640, 30, 'Memoized: top-down recursion that stores each amount once.'),
+    textObj('memo', 120, 144, 560, 30, 'memo = [ · · · · · · · ]'),
+  ];
+  const t = track(objects);
+  t.say('Memoized change on {1, 3, 4}: recurse top-down, caching every amount it solves.');
+  const show = () => t.mark('memo', { label: `memo = [${memo.map((cell) => (cell === null ? '·' : cell)).join(' ')}]` });
+  const solve = (amount: number): number => {
+    if (memo[amount] !== null) {
+      show();
+      t.say(`change(${amount}) is cached — reuse ${memo[amount]} without re-searching.`);
+      return memo[amount] as number;
+    }
+    if (amount === 0) {
+      memo[0] = 0;
+      show();
+      return 0;
+    }
+    let best = Infinity;
+    for (const coin of COINS) {
+      if (coin > amount) continue;
+      const sub = solve(amount - coin);
+      if (sub + 1 < best) best = sub + 1;
+    }
+    memo[amount] = best;
+    show();
+    t.say(`change(${amount}) = ${best}; stored so no later branch recomputes it.`);
+    return best;
+  };
+  const answer = solve(AMOUNT);
+  t.say(`change(${AMOUNT}) = ${answer}. Every amount is computed once, so this matches the table's O(amount × coins).`);
   return t.steps;
 })();
 
@@ -443,6 +505,7 @@ export const changeSpec: DsaSpec = {
     { id: 'table', label: 'Fill the DP table', code: 'dp[i][a] = min(dp[i-1][a], dp[i][a-coin] + 1);', demo: () => changeTable },
     { id: 'answer', label: 'Read the answer', code: 'dp[coins][amount] // 2 → 3 + 3', demo: () => changeAnswer },
     { id: 'recursive', label: 'Recursive change', code: 'change(n) = min over coins ≤ n of change(n − coin) + 1;', demo: () => changeRecursive },
+    { id: 'memo', label: 'Memoized change', code: 'memo[n] stores each amount once; reuse on a hit.', demo: () => changeMemo },
     { id: 'greedy', label: 'Greedy change', code: 'for coin in coins reversed: while n >= coin: n -= coin;', demo: () => greedyChange },
   ],
   quiz: [
@@ -558,6 +621,45 @@ const lcsAnswer: DsaStep[] = (() => {
   return t.steps;
 })();
 
+/**
+ * Back-trace the filled table from the corner to recover the actual
+ * subsequence. A table alone gives the length; UBC's Print walks the arrows.
+ */
+function lcsReconstruct(_values: number[], base: DsaObject[]): DsaStep[] {
+  const t = track(base.length > 0 ? base : lcsScene(LCS_DP));
+  const marks: Record<string, DsaHighlight> = {};
+  const taken: string[] = [];
+  let i = LCS_X.length;
+  let j = LCS_Y.length;
+  let guard = 0;
+  t.say('Back-trace from the corner: diagonal on a match, otherwise follow the larger neighbour.');
+  while (i > 0 && j > 0 && guard < 64) {
+    guard += 1;
+    if (LCS_X[i - 1] === LCS_Y[j - 1]) {
+      taken.push(LCS_X[i - 1]);
+      marks[`${i}-${j}`] = 'gold';
+      t.replaceAll(lcsScene(LCS_DP, marks));
+      t.say(`X[${i - 1}] = '${LCS_X[i - 1]}' matches Y[${j - 1}] — take it and step diagonally.`);
+      i -= 1;
+      j -= 1;
+    } else if (LCS_DP[i - 1][j] >= LCS_DP[i][j - 1]) {
+      marks[`${i}-${j}`] = 'accent';
+      t.replaceAll(lcsScene(LCS_DP, marks));
+      t.say(`Mismatch at (${i},${j}); the cell above is at least as good — move up.`);
+      i -= 1;
+    } else {
+      marks[`${i}-${j}`] = 'accent';
+      t.replaceAll(lcsScene(LCS_DP, marks));
+      t.say(`Mismatch at (${i},${j}); the cell to the left is larger — move left.`);
+      j -= 1;
+    }
+  }
+  const seq = [...taken].reverse().join('');
+  t.mark('ans', { label: `LCS = "${seq}"`, highlight: 'gold' });
+  t.say(`The subsequence is "${seq}" — length ${seq.length}, matching the corner.`);
+  return t.steps;
+}
+
 /** The LCS(5,4) call tree truncated to 3 levels; the full tree is 2^5 − 1 = 255 calls. */
 const LCS_TREE: TreeNode[] = [
   { label: 'lcs(5,4)', parent: -1, depth: 0, order: 0, returnLabel: 'lcs(5,4) = 3', note: 'lcs(5,4): compare X[4] = E with Y[3] = E — they match, so extend lcs(4,3) by one.' },
@@ -591,6 +693,7 @@ export const lcsSpec: DsaSpec = {
   operations: [
     { id: 'table', label: 'Fill the LCS table', code: 'if x[i] == y[j]: dp[i][j] = dp[i-1][j-1] + 1; else max(above, left);', demo: () => lcsTable },
     { id: 'answer', label: 'Read the LCS', code: 'dp[m][n] // 3 → "TAE"', demo: () => lcsAnswer },
+    { id: 'reconstruct', label: 'Reconstruct the LCS', code: 'back-trace the table from dp[m][n]', demo: lcsReconstruct },
     { id: 'recursive', label: 'Recursive lcs', code: 'lcs(i,j) = x[i]==y[j] ? lcs(i-1,j-1)+1 : max(lcs(i-1,j), lcs(i,j-1));', demo: () => lcsRecursive },
     { id: 'memo', label: 'Memoized lcs', code: 'memo[i][j] ??= solve(i, j); // each cell once', demo: () => lcsMemo },
   ],
