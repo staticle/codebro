@@ -396,10 +396,10 @@ const RADIX_INPUT = [170, 45, 75, 90, 802, 24, 2, 66];
 function radixSteps(input: number[], base: DsaObject[]): DsaStep[] {
   const values = sortOrder(input, base, RADIX_INPUT);
   const t = track(bucketColumns(10, 60, 88, 64, 80, 40));
-  t.say('LSD radix sort: distribute by the ones digit, then collect.');
+  t.say('LSD radix sort: distribute by each digit, least significant first.');
   const pass = (digit: number) => {
     const groups: number[][] = Array.from({ length: 10 }, () => []);
-    values.forEach((value) => groups[Math.floor(value / digit) % 10].push(value));
+    values.forEach((value) => groups[Math.floor(Math.abs(value) / digit) % 10].push(value));
     groups.forEach((group, index) => {
       if (group.length === 0) return;
       t.replaceAll([...bucketColumns(10, 60, 88, 64, 80, 40), ...bucketCells(group, index, 60, 88, 64, 80, 40)]);
@@ -411,9 +411,17 @@ function radixSteps(input: number[], base: DsaObject[]): DsaStep[] {
     t.replaceAll(bars(collected).map((object) => ({ ...object, y: 380, h: Math.min(object.h, 60) })));
     t.say(`Collect in bucket order: ${collected.join(' ')}`);
   };
-  pass(1);
-  t.say('Second pass: distribute by the tens digit.');
-  pass(10);
+  // One pass per decimal digit of the largest value; stopping early leaves
+  // wider values unsorted while the caption still claims the array is sorted.
+  const place = (digit: number) =>
+    digit === 1 ? 'ones' : digit === 10 ? 'tens' : digit === 100 ? 'hundreds' : digit === 1000 ? 'thousands' : `place ${digit}`;
+  const max = values.length > 0 ? Math.max(...values) : 0;
+  let digit = 1;
+  while (Math.floor(Math.abs(max) / digit) > 0) {
+    t.say(`Distribute by the ${place(digit)} digit.`);
+    pass(digit);
+    digit *= 10;
+  }
   t.say(`Sorted: ${values.join(' ')}`);
   return t.steps;
 }
