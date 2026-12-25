@@ -1063,7 +1063,75 @@ function slotsFromScene(objects: DsaObject[]): BSlot[] {
 
 const B_MAX = 2; // order-3: at most two keys per node
 
-/** Insert into a sorted slot list, splitting overflowing nodes and promoting middles. */
+/** The next free slot id: extend the candidate with 'r' until it is unique. */
+function uniqueSlotId(slots: BSlot[], candidate: string): string {
+  let id = candidate;
+  while (slots.some((slot) => slot.id === id)) id += 'r';
+  return id;
+}
+
+/** The child index for `value` among `kids` ordered by subtree minimum. */
+function routeIndex(kids: BSlot[], mins: Map<string, number>, value: number): number {
+  const j = kids.findIndex((kid) => value < (mins.get(kid.id) ?? Infinity));
+  return j === -1 ? kids.length - 1 : j <= 0 ? 0 : j - 1;
+}
+
+/** Descend from `root` to the leaf that will hold `value`, recording the path. */
+function descendInsert(copy: BSlot[], root: BSlot, value: number): { leaf: BSlot; path: BSlot[] } {
+  let node = root;
+  const path: BSlot[] = [root];
+  while (true) {
+    const kids = orderedKids(copy, node.id);
+    if (kids.length === 0) break;
+    // Route by subtree minima: separators are display-only and drift after splits.
+    node = kids[routeIndex(kids, slotMins(copy), value)] ?? kids[kids.length - 1];
+    path.push(node);
+  }
+  return { leaf: node, path };
+}
+
+/** One split step: overflow `current`, promote the middle, link the right sibling. */
+function splitOverflow(
+  copy: BSlot[],
+  current: BSlot,
+  path: BSlot[],
+  level: number,
+  value: number,
+): { current: BSlot; level: number; note: string; done: boolean } {
+  const mid = Math.floor(current.keys.length / 2);
+  const promoted = current.keys[mid];
+  const leftKeys = current.keys.slice(0, mid);
+  const right: BSlot = {
+    id: uniqueSlotId(copy, `${current.id}r`),
+    keys: current.keys.slice(mid + 1),
+    cx: current.cx + 140,
+    y: current.y,
+    parent: level > 0 ? path[level - 1].id : undefined,
+  };
+  // An internal split must move the upper children across too — leaves split
+  // with no children, so this is a no-op there.
+  const kids = orderedKids(copy, current.id);
+  for (const kid of kids.slice(mid + 1)) kid.parent = right.id;
+  // Leaves hold the data: the promoted key is copied up, so the left leaf keeps
+  // keys[0..mid] and only internal nodes drop the median.
+  current.keys = kids.length === 0 ? current.keys.slice(0, mid + 1) : leftKeys;
+  if (level === 0) {
+    // The root split: a new root appears above. Right joins the copy first so
+    // the root id scan cannot pick the id it just took.
+    copy.push(right);
+    const rootId = uniqueSlotId(copy, 'r2');
+    current.parent = rootId;
+    right.parent = rootId;
+    copy.push({ id: rootId, keys: [promoted], cx: 480, y: current.y - 120 });
+    return { current, level, note: `Insert ${value}: the root overflowed — ${promoted} promoted.`, done: true };
+  }
+  const parent = path[level - 1];
+  parent.keys.push(promoted);
+  parent.keys.sort((a, b) => a - b);
+  copy.push(right);
+  return { current: parent, level: level - 1, note: `Insert ${value}: ${current.id} overflowed — ${promoted} promoted.`, done: false };
+}
+
 function btreeInsertSlots(slots: BSlot[], value: number): { slots: BSlot[]; note: string } {
   if (slots.length === 0) {
     return { slots: [{ id: 'r', keys: [value], cx: 480, y: 200 }], note: `Insert ${value} — the root holds it.` };
@@ -1071,67 +1139,29 @@ function btreeInsertSlots(slots: BSlot[], value: number): { slots: BSlot[]; note
   // Work on a deep copy so the caller's slots are never mutated.
   const copy: BSlot[] = slots.map((slot) => ({ ...slot, keys: [...slot.keys] }));
   const root = copy.reduce((best, slot) => (slot.y < best.y ? slot : best), copy[0]);
-  const childrenOf = (id: string) => copy.filter((slot) => slot.parent === id);
-  // Descend to the leaf.
-  let node = root;
-  const path: BSlot[] = [root];
-  while (true) {
-    const kids = childrenOf(node.id);
-    if (kids.length === 0) break;
-    let index = kids.length;
-    for (let i = 0; i < node.keys.length; i += 1) {
-      if (value < node.keys[i]) {
-        index = i;
-        break;
-      }
-    }
-    node = kids[index] ?? kids[kids.length - 1];
-    path.push(node);
-  }
-  node.keys.push(value);
-  node.keys.sort((a, b) => a - b);
+  const { leaf, path } = descendInsert(copy, root, value);
+  leaf.keys.push(value);
+  leaf.keys.sort((a, b) => a - b);
+  let current = leaf;
+  let level = path.length - 1;
   let note = `Insert ${value} into the leaf.`;
   // Split up the path while a node overflows.
-  let current = node;
-  let level = path.length - 1;
   while (current.keys.length > B_MAX) {
-    const mid = Math.floor(current.keys.length / 2);
-    const promoted = current.keys[mid];
-    const leftKeys = current.keys.slice(0, mid);
-    const rightKeys = current.keys.slice(mid + 1);
-    const right: BSlot = {
-      id: `${current.id}r`,
-      keys: rightKeys,
-      cx: current.cx + 140,
-      y: current.y,
-      parent: level > 0 ? path[level - 1].id : undefined,
-    };
-    current.keys = leftKeys;
-    if (level === 0) {
-      // The root split: a new root appears above.
-      const newRoot: BSlot = { id: 'r2', keys: [promoted], cx: 480, y: current.y - 120 };
-      current.parent = 'r2';
-      right.parent = 'r2';
-      copy.push(newRoot, right);
-      note = `Insert ${value}: the root overflowed — ${promoted} promoted.`;
-      break;
-    }
-    const parent = path[level - 1];
-    parent.keys.push(promoted);
-    parent.keys.sort((a, b) => a - b);
-    copy.push(right);
-    note = `Insert ${value}: ${current.id} overflowed — ${promoted} promoted.`;
-    current = parent;
-    level -= 1;
+    const step = splitOverflow(copy, current, path, level, value);
+    current = step.current;
+    level = step.level;
+    note = step.note;
+    if (step.done) break;
   }
   return { slots: copy, note };
 }
 
 /** Descend one level toward `target`: the child slot for the separator index, undefined at a leaf. */
 function descendBslot(existing: BSlot[], node: BSlot, target: number): { next?: BSlot; index: number } {
-  const index = node.keys.findIndex((key) => target < key);
-  const kids = existing.filter((slot) => slot.parent === node.id);
-  const next = index === -1 ? kids[kids.length - 1] : kids[index];
+  const kids = orderedKids(existing, node.id);
+  if (kids.length === 0) return { next: undefined, index: -1 };
+  const index = routeIndex(kids, slotMins(existing), target);
+  const next = kids[index];
   return { next: next && next.keys.length ? next : undefined, index };
 }
 
@@ -1209,59 +1239,59 @@ function topSlot(slots: BSlot[]): BSlot {
   return slots.reduce((best, slot) => (slot.y < best.y ? slot : best), slots[0]);
 }
 
-/** Drop one empty non-root slot: re-parent its kids onto a sibling, or splice a childless one. */
-function dropUnderfull(slots: BSlot[], slot: BSlot, root: BSlot): boolean {
-  if (slot.keys.length > 0 || slot === root) return false;
-  const kids = slots.filter((entry) => entry.parent === slot.id);
-  if (kids.length === 0) {
-    slots.splice(slots.indexOf(slot), 1);
-    return true;
-  }
-  const target = slots.find((entry) => entry.parent === slot.parent && entry.id !== slot.id);
-  if (!target) return false;
-  for (const kid of kids) kid.parent = target.id;
-  slots.splice(slots.indexOf(slot), 1);
-  return true;
-}
-
-/** Collapse a root left with a single child: the child becomes the new root. */
-function collapseRoot(slots: BSlot[], root: BSlot): boolean {
-  if (root.keys.length > 0) return false;
-  const kids = slots.filter((entry) => entry.parent === root.id);
-  if (kids.length !== 1) return false;
-  kids[0].parent = undefined;
-  slots.splice(slots.indexOf(root), 1);
-  return true;
-}
-
 /**
- * Delete a key from the slot model: splice it, drop or merge underfull nodes,
- * then rebuild every separator from the leaf minima so the tree stays valid.
+ * Delete a key from the slot model: splice it from the owning leaf, then
+ * redistribute so every node holds between one and B_MAX keys, then rebuild
+ * separators from leaf minima and relayout.
  */
 function bslotDelete(slots: BSlot[], value: number): { slots: BSlot[]; note: string; removed: boolean } {
   const copy = slots.map((slot) => ({ ...slot, keys: [...slot.keys] }));
-  const owner = copy.find((slot) => slot.keys.includes(value));
+  // Separators are copies of data keys; only a leaf can own the key.
+  const owner = copy.find((slot) => !copy.some((entry) => entry.parent === slot.id) && slot.keys.includes(value));
   if (!owner) return { slots: copy, note: `${value} is not in the tree.`, removed: false };
   owner.keys = owner.keys.filter((key) => key !== value);
-  let guard = 0;
-  let changed = true;
-  while (changed && guard < 64) {
-    guard += 1;
-    changed = false;
-    const root = topSlot(copy);
-    for (const slot of copy) {
-      if (dropUnderfull(copy, slot, root)) {
-        changed = true;
-        break;
-      }
-    }
-    if (collapseRoot(copy, topSlot(copy))) changed = true;
+  redistribute(copy);
+  let out = rebuildSeparators(copy);
+  // Rebuild can re-empty internal nodes left with a single kid; redistribute
+  // and rebuild again until the shape stops changing.
+  for (let round = 0; round < 32; round += 1) {
+    const before = out.map((slot) => `${slot.id}:${slot.keys.join()}:${slot.parent}`).join('|');
+    redistribute(out);
+    out = rebuildSeparators(out);
+    const after = out.map((slot) => `${slot.id}:${slot.keys.join()}:${slot.parent}`).join('|');
+    if (before === after) break;
   }
-  return { slots: rebuildSeparators(copy), note: `Remove ${value}; underfull nodes merge and separators rebuild.`, removed: true };
+  return { slots: out, note: `Remove ${value}; underfull nodes merge away, separators rebuild.`, removed: true };
 }
 
-/** Re-derive internal separators from leaf minima, deepest slot first. */
-function rebuildSeparators(slots: BSlot[]): BSlot[] {
+/**
+ * Delete cleanup: splice every empty non-root node. A leaf with no keys is
+ * simply removed; an empty internal node lifts its kids onto the grandparent.
+ * Separators are rebuilt from leaf minima afterwards, so no key ever moves
+ * between nodes — the data only ever shrinks by the one deleted key.
+ */
+function redistribute(slots: BSlot[]): void {
+  if (slots.length === 0) return;
+  for (let round = 0; round < 256; round += 1) {
+    const under = slots.find((slot) => slot !== topSlot(slots) && slot.keys.length === 0);
+    if (!under) break;
+    for (const kid of slots.filter((entry) => entry.parent === under.id)) kid.parent = under.parent;
+    slots.splice(slots.indexOf(under), 1);
+  }
+  const root = topSlot(slots);
+  if (root.keys.length === 0) {
+    const kids = slots.filter((entry) => entry.parent === root.id);
+    if (kids.length === 1) {
+      kids[0].parent = undefined;
+      slots.splice(slots.indexOf(root), 1);
+    } else {
+      slots.length = 0;
+    }
+  }
+}
+
+/** Subtree minimum per slot, computed deepest-first so kids are seen before parents. */
+function slotMins(slots: BSlot[]): Map<string, number> {
   const order = [...slots].sort((a, b) => b.y - a.y);
   const min = new Map<string, number>();
   for (const slot of order) {
@@ -1270,15 +1300,73 @@ function rebuildSeparators(slots: BSlot[]): BSlot[] {
       min.set(slot.id, slot.keys[0]);
       continue;
     }
-    kids.sort((a, b) => a.cx - b.cx);
-    min.set(slot.id, min.get(kids[0].id) as number);
+    let best = Infinity;
+    for (const kid of kids) {
+      const m = min.get(kid.id);
+      if (m !== undefined && m < best) best = m;
+    }
+    min.set(slot.id, best);
   }
-  return slots.map((slot) => {
-    const kids = slots.filter((entry) => entry.parent === slot.id);
+  return min;
+}
+
+/** A slot's children in key order — by subtree minimum, never by stale cx. */
+function orderedKids(slots: BSlot[], id: string): BSlot[] {
+  const mins = slotMins(slots);
+  return slots
+    .filter((slot) => slot.parent === id)
+    .sort((a, b) => (mins.get(a.id) ?? 0) - (mins.get(b.id) ?? 0));
+}
+
+/** Re-derive internal separators from leaf minima and re-layout every slot. */
+function rebuildSeparators(slots: BSlot[]): BSlot[] {
+  const mins = slotMins(slots);
+  const rebuilt = slots.map((slot) => {
+    const kids = orderedKids(slots, slot.id);
     if (kids.length === 0) return slot;
-    kids.sort((a, b) => a.cx - b.cx);
-    return { ...slot, keys: kids.slice(1).map((kid) => min.get(kid.id) as number) };
+    return { ...slot, keys: kids.slice(1).map((kid) => mins.get(kid.id) as number) };
   });
+  return relayoutSlots(rebuilt, mins);
+}
+
+/** Re-space the tree after deletes: leaves evenly across the stage, depth-compressed rows. */
+function relayoutSlots(slots: BSlot[], mins: Map<string, number>): BSlot[] {
+  if (slots.length === 0) return slots;
+  const leaves = slots
+    .filter((slot) => !slots.some((entry) => entry.parent === slot.id))
+    .sort((a, b) => (mins.get(a.id) ?? 0) - (mins.get(b.id) ?? 0));
+  const gap = leaves.length > 1 ? Math.min(140, (STAGE_W - 240) / (leaves.length - 1)) : 0;
+  const cxOf = new Map<string, number>();
+  leaves.forEach((leaf, index) => cxOf.set(leaf.id, 120 + index * gap));
+  const depth = new Map<string, number>();
+  const root = topSlot(slots);
+  depth.set(root.id, 0);
+  let frontier = [root];
+  let d = 0;
+  while (frontier.length > 0) {
+    d += 1;
+    const next: BSlot[] = [];
+    for (const slot of frontier) {
+      for (const kid of slots.filter((entry) => entry.parent === slot.id)) {
+        depth.set(kid.id, d);
+        next.push(kid);
+      }
+    }
+    frontier = next;
+  }
+  const maxDepth = Math.max(1, d - 1);
+  const rowGap = Math.min(120, 400 / maxDepth);
+  for (const slot of slots) {
+    const kids = slots.filter((entry) => entry.parent === slot.id);
+    const own = cxOf.get(slot.id);
+    if (own === undefined && kids.length > 0) {
+      const kidCxs = kids.map((kid) => cxOf.get(kid.id) ?? 0);
+      cxOf.set(slot.id, (Math.min(...kidCxs) + Math.max(...kidCxs)) / 2);
+    }
+    slot.cx = cxOf.get(slot.id) ?? slot.cx;
+    slot.y = 90 + (depth.get(slot.id) ?? 0) * rowGap;
+  }
+  return slots;
 }
 
 /** Delete demo shared by the B-tree and B+ specs. */
