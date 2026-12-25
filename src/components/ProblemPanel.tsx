@@ -8,7 +8,7 @@ import HistoryIcon from '@mui/icons-material/History';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
-import { Box, Button, ButtonBase, Chip, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Chip, Tooltip, Typography } from '@mui/material';
 import { memo, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { groupLabel } from '../groups';
 import { dueLabel } from '../learn/srs';
@@ -18,6 +18,7 @@ import type { Difficulty, LanguageId, Problem } from '../types';
 import GradeButtons from './GradeButtons';
 import { inlineCodeSx, Markdown, renderRich } from './markdown';
 import NotesPane from './NotesPane';
+import { PaneTabs } from './PaneTabs';
 import SolutionViewer from './SolutionViewer';
 import EditorialNotes from './EditorialNotes';
 import { hasEditorial } from '../data/editorials';
@@ -107,61 +108,6 @@ function hintFor(problem: Problem): string {
   const example = problem.examples[0];
   if (!example) return 'Re-read the description and walk through each example before optimizing.';
   return `Trace Example 1 first: for input ${example.input}, the expected output is ${example.output}. Check your pointers and edge cases against it.`;
-}
-
-function ProblemTabs({
-  tabs,
-  tab,
-  onChange,
-}: {
-  tabs: readonly TabItem[];
-  tab: TabId;
-  onChange(tab: TabId): void;
-}) {
-  return (
-    <Box
-      role="tablist"
-      sx={{
-        height: 38,
-        flexShrink: 0,
-        display: 'flex',
-        alignItems: 'stretch',
-        px: 1,
-        borderBottom: `1px solid ${colors.border}`,
-        overflowX: 'auto',
-        '&::-webkit-scrollbar': { height: 0 },
-      }}
-    >
-      {tabs.map(({ id, label, Icon }) => (
-        <ButtonBase
-          key={id}
-          role="tab"
-          aria-selected={tab === id}
-          onClick={() => {
-            if (tab !== id) onChange(id);
-          }}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 0.6,
-            px: 1.5,
-            height: 38,
-            flexShrink: 0,
-            fontSize: 12.5,
-            fontWeight: 500,
-            color: tab === id ? colors.text : colors.textMuted,
-            borderBottom: `2px solid ${tab === id ? colors.accent : 'transparent'}`,
-            transition: 'color 120ms',
-            '&:hover': { color: colors.text, backgroundColor: colors.hover },
-            '& svg': { fontSize: 15 },
-          }}
-        >
-          <Icon />
-          {label}
-        </ButtonBase>
-      ))}
-    </Box>
-  );
 }
 
 function TabEmptyState({ Icon, title, body }: { Icon: ElementType; title: string; body: string }) {
@@ -635,7 +581,7 @@ function ProblemPanel(props: ProblemPanelProps) {
         backgroundColor: colors.panel,
       }}
     >
-      <ProblemTabs tabs={tabs} tab={tab} onChange={onTabChange} />
+      <PaneTabs tabs={tabs} tab={tab} onChange={onTabChange} />
       <TabContent {...props} tab={tab} />
     </Box>
   );

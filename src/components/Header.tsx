@@ -100,6 +100,7 @@ function HeaderLeft(props: HeaderLeftProps) {
           px: 1,
           color: colors.textSecondary,
           fontWeight: 500,
+          textTransform: 'none',
           '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } },
           '& .MuiButton-endIcon': { display: { xs: 'none', sm: 'inline-flex' } },
           '&:hover': { color: colors.text, backgroundColor: colors.hover },

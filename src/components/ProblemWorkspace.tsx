@@ -1,3 +1,6 @@
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CodeIcon from '@mui/icons-material/Code';
 import { Box, CircularProgress } from '@mui/material';
 import { useLoaderData, useNavigate, useParams } from '@tanstack/react-router';
 import { useCallback, useEffect, type ReactNode } from 'react';
@@ -37,9 +40,11 @@ function Workspace(props: WorkspaceProps) {
       <MobileWorkspace
         tab={props.mobileTab}
         onTabChange={props.onMobileTabChange}
-        problem={props.problem}
-        code={props.code}
-        tests={props.tests}
+        panes={[
+          { id: 'problem', label: 'Problem', Icon: ArticleOutlinedIcon, content: props.problem },
+          { id: 'code', label: 'Code', Icon: CodeIcon, content: props.code },
+          { id: 'tests', label: 'Tests', Icon: CheckCircleOutlineIcon, content: props.tests },
+        ]}
       />
     );
   }
