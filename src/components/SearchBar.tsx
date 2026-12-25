@@ -18,12 +18,15 @@ export default function SearchBar({
   sx?: SxProps<Theme>;
   children?: ReactNode;
 }) {
+  // minWidth 0, not flexShrink 0: as a flex item the row must be able to
+  // shrink below max-content so trailing chrome (topic pills) stays inside
+  // the viewport and scrolls within its own container.
   const row: SxProps<Theme> = {
     display: 'flex',
     alignItems: 'center',
     gap: 1.5,
     flexWrap: 'wrap',
-    flexShrink: 0,
+    minWidth: 0,
   };
   return (
     <Box sx={(sx ? [row, sx] : [row]) as SxProps<Theme>}>
