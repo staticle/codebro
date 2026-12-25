@@ -43,7 +43,7 @@ import ActivityCalendarCard from './ActivityCalendarCard';
 import CompanyIcon from './CompanyIcon';
 import TopBar from './TopBar';
 import { TopicTags } from './TopicTags';
-import { pillSx } from './pill';
+import { FilterPill, PillRow } from './PillRow';
 import VirtualList from './VirtualList';
 
 // The no-problems shell drags in the workspace's state hooks; it only renders
@@ -148,30 +148,6 @@ function handleRowKey(event: KeyboardEvent<HTMLDivElement>, onClick: () => void)
   onClick();
 }
 
-function Pill({
-  label,
-  icon: Icon,
-  active,
-  onClick,
-}: {
-  label: string;
-  icon: typeof CodeIcon;
-  active: boolean;
-  onClick(): void;
-}) {
-  return (
-    <Box
-      component="button"
-      type="button"
-      onClick={onClick}
-      sx={pillSx(active)}
-    >
-      <Icon sx={{ fontSize: 17 }} />
-      {label}
-    </Box>
-  );
-}
-
 function CategoryPills({
   categories,
   active,
@@ -182,26 +158,15 @@ function CategoryPills({
   onSelect(category: string | null): void;
 }) {
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        gap: 1,
-        px: 3,
-        pt: 2.5,
-        pb: 1.5,
-        flexShrink: 0,
-        overflowX: 'auto',
-        '&::-webkit-scrollbar': { display: 'none' },
-      }}
-    >
-      <Pill
+    <PillRow sx={{ pt: 2.5 }}>
+      <FilterPill
         label="All Topics"
         icon={FormatListBulletedIcon}
         active={active === null}
         onClick={() => onSelect(null)}
       />
       {categories.map(([category]) => (
-        <Pill
+        <FilterPill
           key={category}
           label={category}
           icon={CATEGORY_ICONS[category] ?? FormatListBulletedIcon}
@@ -209,7 +174,7 @@ function CategoryPills({
           onClick={() => onSelect(active === category ? null : category)}
         />
       ))}
-    </Box>
+    </PillRow>
   );
 }
 

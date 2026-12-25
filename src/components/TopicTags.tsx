@@ -1,21 +1,31 @@
 /**
  * The topic filter row shared by the problem set and the lesson browser:
  * pill topics with counts in a single horizontally scrollable line, plus an
- * optional leading "all" entry. The scrollbar is hidden to match the
- * category pill rows.
+ * optional leading "all" entry. The row chrome (scroll container and edge
+ * fades) comes from `PillRow`.
  *
  * The corpus carries ~166 distinct topics; the tail past the first few dozen
  * is rarely scrolled to, and every pill is a styled button in the page's
  * critical path. Only the most frequent topics render up front — the top 40
  * cover ~92% of all tag instances — and the rest sit behind a "more" pill.
  */
-import { Box } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { useState } from 'react';
-import { colors } from '../theme';
-import { pillSx } from './pill';
+import { FilterPill, PillRow } from './PillRow';
 
 const TOPIC_LIMIT = 40;
+
+/** Caps the row at TOPIC_LIMIT pills, keeping the active topic on the row. */
+function splitTopics(topics: [string, number][], active: string | null, expanded: boolean) {
+  const capped = !expanded && topics.length > TOPIC_LIMIT;
+  const shown = capped ? topics.slice(0, TOPIC_LIMIT) : topics;
+  const tail =
+    capped && active !== null && !shown.some(([topic]) => topic === active)
+      ? topics.find(([topic]) => topic === active)
+      : undefined;
+  const visible = tail ? [...shown, tail] : shown;
+  return { visible, hidden: topics.length - visible.length };
+}
 
 export function TopicTags({
   topics,
@@ -32,75 +42,20 @@ export function TopicTags({
   sx?: SxProps<Theme>;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const base: SxProps<Theme> = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 2,
-    px: 3,
-    pb: 1.5,
-    flexShrink: 0,
-  };
-  const capped = !expanded && topics.length > TOPIC_LIMIT;
-  const shown = capped ? topics.slice(0, TOPIC_LIMIT) : topics;
-  // The active topic stays on the row even when it sits past the limit.
-  const tail =
-    capped && active !== null && !shown.some(([topic]) => topic === active)
-      ? topics.find(([topic]) => topic === active)
-      : undefined;
-  const visible = tail ? [...shown, tail] : shown;
-  const hidden = topics.length - visible.length;
+  const { visible, hidden } = splitTopics(topics, active, expanded);
   return (
-    <Box sx={(sx ? [base, sx] : [base]) as SxProps<Theme>}>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          flex: 1,
-          minWidth: 0,
-          overflowX: 'auto',
-          flexWrap: 'nowrap',
-          '&::-webkit-scrollbar': { display: 'none' },
-        }}
-      >
-        {allLabel && (
-          <Box
-            component="button"
-            type="button"
-            onClick={() => onSelect(null)}
-            sx={pillSx(active === null)}
-          >
-            {allLabel}
-          </Box>
-        )}
-        {visible.map(([topic, count]) => (
-          <Box
-            key={topic}
-            component="button"
-            type="button"
-            onClick={() => onSelect(active === topic ? null : topic)}
-            sx={pillSx(active === topic)}
-          >
-            {topic}
-            <Box
-              component="span"
-              sx={{ fontSize: 11, fontWeight: 600, color: active === topic ? colors.onAccent : colors.textMuted }}
-            >
-              {count}
-            </Box>
-          </Box>
-        ))}
-        {hidden > 0 && (
-          <Box
-            component="button"
-            type="button"
-            onClick={() => setExpanded(true)}
-            sx={pillSx(false)}
-          >
-            +{hidden} more
-          </Box>
-        )}
-      </Box>
-    </Box>
+    <PillRow sx={sx} deps={[expanded, visible.length, allLabel]}>
+      {allLabel && <FilterPill label={allLabel} active={active === null} onClick={() => onSelect(null)} />}
+      {visible.map(([topic, count]) => (
+        <FilterPill
+          key={topic}
+          label={topic}
+          count={count}
+          active={active === topic}
+          onClick={() => onSelect(active === topic ? null : topic)}
+        />
+      ))}
+      {hidden > 0 && <FilterPill label={`+${hidden} more`} onClick={() => setExpanded(true)} />}
+    </PillRow>
   );
 }
