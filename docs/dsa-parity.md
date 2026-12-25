@@ -147,7 +147,8 @@ does not imply a ✅ on tutorial or quiz.
 | `radix-sort` | 2 hardcoded passes vs an input containing 802 — "Sorted" caption was false | `f63766dec` |
 | `dp-lcs`, `dp-change` | no LCS back-trace; the change answer gave a count, not the coins | `f63766dec` |
 | every binary tree | `flattenTree` never set `parent`, so `btreeScene` skipped every edge — bst/avl/redblack/splay rendered unconnected circles | this commit |
-| `disjoint-sets` | `dsParentsFrom` matched the object id against the label, so "Find value"/"Union values" silently reset to singletons and never read the live board | this commit |
+| `disjoint-sets` | `dsParentsFrom` matched the object id against the label, so "Find value"/"Union values" silently reset to singletons and never read the live board | `c7446ca57` |
+| `btree`, `bplus` | insert left stale separators, so the next promotion duplicated a key in a parent | `41650874d` |
 
 ## Standing directive
 
@@ -160,13 +161,11 @@ verdicts actually moved. Do not stop at "the obvious ones are done".
 
 ### Correctness (defects, not parity)
 
-- [ ] **B-slot insert is fragile under repeated splits.** A fuzz sweep (300
-      trials, LCG-seeded, degrees 3–7, insert/delete interleaved) fails on the
-      committed tree: after a root split the promoted key becomes a separator,
-      the next promotion pushes onto a parent whose separators are stale, and a
-      slot ends up holding a duplicate key or losing one. The shipped demos
-      insert five fixed values — one root split — so the suite never reaches it.
-      Reproduce by typing six or more values into the B-tree workspace.
+Verified by a 300-trial fuzz sweep (LCG-seeded, degrees 3–7, insert and
+delete interleaved, checking slot integrity, sibling ranges and the leaf
+key set after every operation). **Passes 300/300**; the same sweep on the
+tree before `41650874d` fails 294/300.
+
 - [x] `closed-hash` — search/delete hardcoded linear probing, so a quadratic or
       double-hashed table reported a present key as absent. `probeTo` now walks
       each probe sequence until one resolves.
