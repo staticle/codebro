@@ -36,6 +36,16 @@ key arrives, order 7 absorbs six. Raising the degree makes the tree shallower �
 height ≈ log_m n — which is the whole point for a disk-backed index, where each
 level is one page read.
 
+## Preemptive split
+
+The **Preemptive split** checkbox splits a full node *before* descending into
+it, instead of splitting an overfull node after the key lands. Every key still
+ends up in a leaf at the same depth, but the tree comes out **taller**: splitting
+early means each level absorbs fewer keys on the way down. Watch the slot count
+change between the two settings at the same degree — that difference is the
+whole effect. UBC only offers it at even degrees, because a promotion can refill
+the parent the descent has already passed.
+
 ## Complexity
 
 | operation | cost |

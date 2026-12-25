@@ -58,7 +58,7 @@ leaves **46 algorithms**.
 | 4 | BoyerMoore.js | Reset, Search (+ text/pattern fields) | `boyer-moore` | 🟡 | ❌ | ✅ | Tutorial lists operations that do not exist (`align`, `compare`) and omits `search`/`reset`. UBC also visualises the last-occurrence shift table. |
 | 5 | BPlusTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7 | `bplus` | ✅ | ✅ | ✅ | Full control parity: print, clear and the Max Degree 3–7 radio. |
 | 6 | BST.js | Insert, Delete, Find, Print | `bst` | ✅ | ✅ | ✅ | Three-case delete and the in-order print both match. |
-| 7 | BTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7, Preemptive Split | `btree` | ❌ | ✅ | ✅ | Print, clear and Max Degree 3–7 all present. **Preemptive Split/Merge still missing** — the only ❌ left in the ledger. |
+| 7 | BTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7, Preemptive Split | `btree` | ✅ | ✅ | ✅ | Full control parity: print, clear, Max Degree 3–7 and the Preemptive Split checkbox. |
 | 8 | BucketSort.js | Randomize List, Bucket Sort | `bucket-sort` | 🟡 | ✅ | ✅ | **Range clamp:** fixed 5 buckets / scale 10 collapses custom values ≥ 50 into the last bucket and silently mis-sorts. UBC scales buckets to the data range. |
 | 9 | ClosedHash.js | Insert, Delete, Find, Hash Int/Strings, Linear/Quadratic/Double | `closed-hash` | 🟡 | ❌ | ✅ | **search/delete hardcode linear probing**, so quadratic/double-hashed tables cannot be searched correctly. No Hash Int/Strings toggle. Tutorial's worked example uses `% 7` against a 10-slot table. |
 | 10 | ComparisonSort.js | Randomize, Insertion, Selection, Bubble, Quick, Merge, Shell, Change Size | `comparison-sort` | 🟡 | ❌ | ✅ | Change Size superseded by free custom values. **Tutorial documents 1 of 6 sorts** and 1 of 3 complexity rows. |
@@ -100,9 +100,10 @@ leaves **46 algorithms**.
 | 46 | Trie.js | Lookup, Insert, Remove | `trie` | 🟡 | ❌ | ✅ | Tutorial omits dead-node pruning on removal. |
 
 **Score:** across the 45 real algorithms (row 20 excluded as a broken artifact):
-**8 ✅ / 36 🟡 / 1 ❌**. No algorithm is missing outright — every UBC page has a
-counterpart spec — and exactly one operation is still absent: the B-tree's
-Preemptive Split/Merge toggle.
+**9 ✅ / 36 🟡 / 0 ❌**. No algorithm is missing outright — every UBC page has a
+counterpart spec — and **no UBC operation is absent**. What remains is the 🟡
+band: input-model divergences (our player replays a pre-computed demo where UBC
+takes free text) and the two deliberately-excluded toggles below.
 
 ## Tutorials and quizzes
 
@@ -159,6 +160,13 @@ verdicts actually moved. Do not stop at "the obvious ones are done".
 
 ### Correctness (defects, not parity)
 
+- [ ] **B-slot insert is fragile under repeated splits.** A fuzz sweep (300
+      trials, LCG-seeded, degrees 3–7, insert/delete interleaved) fails on the
+      committed tree: after a root split the promoted key becomes a separator,
+      the next promotion pushes onto a parent whose separators are stale, and a
+      slot ends up holding a duplicate key or losing one. The shipped demos
+      insert five fixed values — one root split — so the suite never reaches it.
+      Reproduce by typing six or more values into the B-tree workspace.
 - [x] `closed-hash` — search/delete hardcoded linear probing, so a quadratic or
       double-hashed table reported a present key as absent. `probeTo` now walks
       each probe sequence until one resolves.
@@ -179,9 +187,8 @@ verdicts actually moved. Do not stop at "the obvious ones are done".
 - [x] **Max Degree control** — `btree`, `bplus` (UBC radios 3–7).
 - [x] **`dp-change` Memoized** operation.
 - [x] **LCS reconstruction** back-trace — `dp-lcs`.
-- [ ] **B-tree Preemptive Split/Merge** — the last ❌ in the ledger. Splits a
-      full node *before* descending rather than after inserting; same final tree,
-      different narration.
+- [x] **B-tree Preemptive Split** — splits a full node before descending rather
+      than after inserting. The tree comes out taller, which the caption now says.
 
 ### Tutorials
 
@@ -195,7 +202,7 @@ verdicts actually moved. Do not stop at "the obvious ones are done".
 
 - [x] RedBlack "Show Null Leaves" — draws the CLRS phantom ∅ leaves.
 - [x] DisjointSet Union By Rank / rank-type / compression-off.
-- [ ] B-tree Preemptive Split/Merge — tracked with the ❌ row above.
+- [x] B-tree Preemptive Split — with the Max Degree radio.
 - [ ] Hash Integer/Strings — **not doing.** Our value pipeline is numeric
       end to end (`valuesOr`, `valuesFrom`, the driver's coercion); string keys
       are an input-model divergence, which this ledger does not count as a gap.

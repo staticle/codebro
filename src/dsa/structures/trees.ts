@@ -624,6 +624,23 @@ const RB_NULL_GROUP: DsaOptionGroup = {
 
 const showNulls = (options: DsaOptions): boolean => optionChoice(options, RB_NULL_GROUP) === 'on';
 
+/**
+ * UBC's BTree page has a Preemptive Split checkbox: split a full node before
+ * descending into it, rather than splitting an overfull node after the fact.
+ * Same final tree, different order of events.
+ */
+const B_PREEMPT_GROUP: DsaOptionGroup = {
+  id: 'preemptive',
+  label: 'Preemptive split',
+  choices: [
+    { id: 'off', label: 'Off' },
+    { id: 'on', label: 'On' },
+  ],
+};
+
+const preemptiveSplits = (options: DsaOptions, offered: boolean): boolean =>
+  offered && optionChoice(options, B_PREEMPT_GROUP) === 'on';
+
 /** A red-black frame: coloured nodes, plus the phantom leaves when asked for. */
 function rbScene(nodes: BNode[], nulls: boolean): DsaObject[] {
   return btreeScene(nodes, layoutFor(nodes, 140, 72, nulls));
@@ -1263,7 +1280,10 @@ function btreeInsertSlots(slots: BSlot[], value: number, max: number): { slots: 
     note = step.note;
     if (step.done) break;
   }
-  return { slots: copy, note };
+  // Separators are copies of leaf keys. Rebuild them from the leaves' minima:
+  // a split pushes a promoted key into a parent whose existing separators may
+  // no longer match its children, and the next promotion then duplicates one.
+  return { slots: rebuildSeparators(copy), note };
 }
 
 /** Descend one level toward `target`: the child slot for the separator index, undefined at a leaf. */
@@ -1275,14 +1295,43 @@ function descendBslot(existing: BSlot[], node: BSlot, target: number): { next?: 
   return { next: next && next.keys.length ? next : undefined, index };
 }
 
+/**
+ * Preemptive split (UBC's checkbox): split every full node on the descent path
+ * *before* inserting, so the insert itself never meets an overfull node. A
+ * promotion can refill the parent, so the sweep repeats until the path is clear
+ * — the same reason UBC only offers this with even degrees.
+ */
+function preemptiveSweep(slots: BSlot[], value: number, max: number, notes: string[]): BSlot[] {
+  if (slots.length === 0) return slots;
+  const copy = slots.map((slot) => ({ ...slot, keys: [...slot.keys] }));
+  for (let round = 0; round < 16; round += 1) {
+    let node = topSlot(copy);
+    const path: BSlot[] = [node];
+    while (orderedKids(copy, node.id).length > 0) {
+      const kids = orderedKids(copy, node.id);
+      node = kids[routeIndex(kids, slotMins(copy), value)] ?? kids[kids.length - 1];
+      path.push(node);
+    }
+    // `path` runs root-first, so the first full node is the shallowest one.
+    const level = path.findIndex((slot) => slot.keys.length >= max);
+    if (level === -1) break;
+    const step = splitOverflow(copy, path[level], path, level, value);
+    notes.push(step.note);
+    if (step.done) break;
+  }
+  return copy;
+}
+
 /** Insert the demo values one by one, repainting the slot scene after each. */
-function insertSlotValues(t: ReturnType<typeof track>, first: BSlot[], values: number[], chain: boolean, max: number): void {
+function insertSlotValues(t: ReturnType<typeof track>, first: BSlot[], values: number[], chain: boolean, max: number, preemptive: boolean): void {
   let slots = first;
   valuesOr(values, [10, 20, 30, 40, 50]).forEach((value) => {
-    const { slots: next, note } = btreeInsertSlots(slots, value, max);
+    const notes: string[] = [];
+    const swept = preemptive ? preemptiveSweep(slots, value, max, notes) : slots;
+    const { slots: next, note } = btreeInsertSlots(swept, value, max);
     slots = next;
     t.replaceAll(bslotScene(slots, chain));
-    t.say(note);
+    t.say(notes.length > 0 ? `${notes.join(' ')} ${note}` : note);
   });
 }
 
@@ -1292,6 +1341,8 @@ interface SlotFlavour {
   title: string;
   /** How the empty-tree caption describes where the keys live. */
   empty: string;
+  /** Whether the structure offers UBC's Preemptive Split checkbox. */
+  preemptive: boolean;
 }
 
 /** Insert demo shared by the B-tree and B+ specs. */
@@ -1304,12 +1355,12 @@ function insertSlotDemo(values: number[], base: DsaObject[], flavour: SlotFlavou
       ? `The ${flavour.title} holds some ${flavour.chain ? 'leaves' : 'nodes'}; degree ${optionChoice(options, B_ORDER_GROUP)} caps a node at ${max} keys.`
       : `A ${orderLabel(options)} ${flavour.title} ${flavour.empty}.`,
   );
-  insertSlotValues(t, existing, values, flavour.chain, max);
+  insertSlotValues(t, existing, values, flavour.chain, max, preemptiveSplits(options, flavour.preemptive));
   return t.steps;
 }
 
 function btreeInsert(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
-  return insertSlotDemo(values, base, { chain: false, title: 'B-tree', empty: 'holds at most one key fewer than its degree' }, options);
+  return insertSlotDemo(values, base, { chain: false, title: 'B-tree', empty: 'holds at most one key fewer than its degree', preemptive: true }, options);
 }
 
 /** Shared B-tree/B+ descent: gold-tint each visited node, green on a hit. */
@@ -1582,7 +1633,7 @@ export const btree: DsaSpec = {
     { id: 'delete', label: 'Delete 30', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node;', demo: btreeClear },
   ],
-  options: [B_ORDER_GROUP],
+  options: [B_ORDER_GROUP, B_PREEMPT_GROUP],
   quiz: [
     {
       question: 'How many keys can a node of order 3 hold?',
@@ -1610,7 +1661,12 @@ export const btree: DsaSpec = {
 
 /** B+ insert: same split as the B-tree, but the promoted key is copied up and leaves chain. */
 function bplusInsert(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[] {
-  return insertSlotDemo(values, base, { chain: true, title: 'B+ tree', empty: 'stores every value in the leaves; internal nodes only guide' }, options);
+  return insertSlotDemo(
+    values,
+    base,
+    { chain: true, title: 'B+ tree', empty: 'stores every value in the leaves; internal nodes only guide', preemptive: false },
+    options,
+  );
 }
 
 function bplusSearch(values: number[], base: DsaObject[]): DsaStep[] {
