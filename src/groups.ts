@@ -3,11 +3,11 @@ import type { ProblemGroup } from './types';
 /** The doocs problem sets, in the order the problem list shows them. */
 export const PROBLEM_GROUPS: { id: ProblemGroup; label: string }[] = [
   { id: 'leetcode', label: 'LeetCode' },
-  { id: 'lcof', label: '剑指 Offer' },
-  { id: 'lcof2', label: '剑指 Offer II' },
-  { id: 'lcci', label: '程序员面试金典' },
-  { id: 'lcp', label: '力扣杯' },
-  { id: 'lcs', label: '力扣竞赛' },
+  { id: 'lcof', label: 'Cracking the Offer' },
+  { id: 'lcof2', label: 'Cracking the Offer II' },
+  { id: 'lcci', label: 'Cracking the Coding Interview' },
+  { id: 'lcp', label: 'LeetCode Cup' },
+  { id: 'lcs', label: 'LeetCode Contest' },
 ];
 
 /** The display label for a problem's set. */
