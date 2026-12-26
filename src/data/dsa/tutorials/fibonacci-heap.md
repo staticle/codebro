@@ -20,7 +20,8 @@ work in batches.
 
 ```text
 insert 42, 7, 19   roots: 42  7  19        (three singletons)
-extract-min 7      roots: 42  19  (3, 9 promoted)
+extract-min 7      promote 3, 9 → roots: 3  9  19  42
+consolidate        3+9→B1, 19+42→B1, then B1+B1→B2 rooted at 3
 new minimum: 3
 ```
 

@@ -72,7 +72,7 @@ leaves **46 algorithms**.
 | 18 | DPFib.js | Fibonacci Recursive, Table, Memoized | `dp-fib` | ✅ | ✅ | ✅ | All three operations documented. ➕ cache-hit `lookup`. |
 | 19 | DPLCS.js | LCS Recursive, Table, Memoized (+ S1/S2 fields) | `dp-lcs` | ✅ | ✅ | ✅ | S1/S2 fields match UBC; reconstruct back-traces the table and lays out the subsequence. |
 | 20 | DPMatrixMultiply.js | *(LCS controls — copy-paste artifact)* | — | n/a | n/a | n/a | **Not a gap.** Broken DPLCS fork; the matrix text is dead code. See reference caveats. |
-| 21 | FibonacciHeap.js | Insert, Remove Smallest, Clear Heap | `fibonacci-heap` | ✅ | 🟡 | ✅ | Values drive insert. ➕ Merge forests. Demo caption "consolidation is deferred" contradicts its own `code: consolidate()` and the tutorial. |
+| 21 | FibonacciHeap.js | Insert, Remove Smallest, Clear Heap | `fibonacci-heap` | ✅ | ✅ | ✅ | Values drive insert. ➕ Merge forests. **Fixed:** the extract demo now consolidates for real — promote 3 and 9, then 3+9→B1, 19+42→B1, B1+B1→B2 rooted at 3 — so the caption, `code: consolidate()` and the tutorial agree. |
 | 22 | Floyd.js | Run Floyd-Warshall | `floyd` | ✅ | ✅ | ✅ | No UBC input surface to match. ➕ staged k-rounds. |
 | 23 | Heap.js | Insert, Remove Smallest, Clear Heap, BuildHeap | `binary-heap` | ✅ | ✅ | ✅ | Values drive insert and build-heap. Tutorial polarity fixed. ➕ Peek min. |
 | 24 | HeapSort.js | Randomize Array, Heap Sort | `heap-sort` | ✅ | ✅ | ✅ | No UBC input surface to match; custom values replace the default bars. ➕ extracted-output row. |
@@ -100,7 +100,7 @@ leaves **46 algorithms**.
 | 46 | Trie.js | Lookup, Insert, Remove | `trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline (same as Hash Int/Strings); the three operations are live and pruning is documented. |
 
 **Score:** across the 45 real algorithms (row 20 excluded as a broken artifact):
-**45 ✅ / 0 🟡 / 0 ❌** on operations, **44 ✅ / 1 🟡 / 0 ❌** on tutorials. No
+**45 ✅ / 0 🟡 / 0 ❌** on operations, **45 ✅ / 0 🟡 / 0 ❌** on tutorials. No
 algorithm is missing outright, no UBC operation is absent, and the input model
 now matches UBC everywhere it matters: every UBC free-text field has a
 counterpart (`acceptsValues` for the per-operation value box, `fields` for
@@ -109,8 +109,9 @@ the radios).
 
 Operations are fully green: `binomial-queue`'s insert is value-driven and
 lays out whatever forest the cascade produces (`forestScene`), verified by a
-120-trial fuzz sweep. The one remaining 🟡 is the FibonacciHeap tutorial's
-caption, under Open work.
+120-trial fuzz sweep. `fibonacci-heap`'s extract now consolidates for real —
+the demo promotes the extracted root's children and runs `binomCascade`, so
+the caption, the `code:` snippet and the tutorial all tell the same story.
 
 ## Tutorials and quizzes
 
@@ -166,6 +167,7 @@ does not imply a ✅ on tutorial or quiz.
 | `bfs`, `dijkstra`, `prim`, `kruskal` | edge weight labels used a fixed vertical offset, landing on the line for steep edges; now offset along the edge perpendicular | this commit |
 | `heap-sort` | `heapLayout` ran edges from the parent's bottom-right corner instead of its centre | this commit |
 | `heap-sort` | the "max-heap" never sifted: extract pushed `work[0]` and shrank, so output was unsorted; now heapifies bottom-up and sifts per extract | this commit |
+| `fibonacci-heap` | the extract demo skipped consolidation, so its caption "deferred" contradicted `code: consolidate()` and the tutorial; the demo now promotes children and runs `binomCascade` | this commit |
 
 ## Standing directive
 

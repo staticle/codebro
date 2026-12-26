@@ -478,18 +478,15 @@ const fibExtract: DsaStep[] = (() => {
     { key: 7, kids: [3, 9] },
     { key: 19, kids: [] },
   ];
-  const after = [
-    { key: 3, kids: [] },
-    { key: 9, kids: [] },
-    { key: 19, kids: [] },
-    { key: 42, kids: [] },
-  ];
   const t = track(fibScene(before, [1]));
   t.say('Extract-min: the minimum must sit on the root list; here it is 7.');
-  t.replaceAll(fibScene(after, [0]));
-  t.say('Remove 7 and promote its children 3 and 9 to the roots; consolidation is deferred to keep the amortised bound.');
-  t.mark('r0', { highlight: 'gold' });
-  t.say('New minimum: 3 — the next extract is O(1) amortised again.');
+  const promoted: HeapNode[] = [3, 9, 19, 42].map((key) => ({ key, kids: [] }));
+  const min = promoted[0];
+  t.replaceAll(forestScene(promoted, new Map<HeapNode, DsaHighlight>([[min, 'gold']])));
+  t.say('Remove 7 and promote its children 3 and 9 — the root list holds four order-0 trees.');
+  const consolidated = binomCascade(promoted);
+  t.replaceAll(forestScene(consolidated, new Map<HeapNode, DsaHighlight>([[consolidated[0], 'gold']])));
+  t.say('Consolidate: 3+9 and 19+42 each link into a B1, then the two B1s merge into one B2 rooted at 3 — the new minimum.');
   return t.steps;
 })();
 
