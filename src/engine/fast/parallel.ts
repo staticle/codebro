@@ -52,11 +52,22 @@ const PARALLEL_LIMITS: Record<string, number> = {
   erlang: 2,
 };
 
+/**
+ * How long a released worker may sit idle before it is terminated. Compiled
+ * toolchains hold hundreds of megabytes each, and a session that tries many
+ * languages would otherwise keep every toolchain alive for the tab's life
+ * until the browser runs the machine out of memory. Matches the LSP pool's
+ * idle budget: long enough that back-to-back runs reuse the warm worker,
+ * short enough that a forgotten language lets its memory go.
+ */
+const IDLE_MS = 30_000;
+
 /** A pool of workers that hands out idle workers and caps concurrency. */
 export class WorkerPool {
   private workers: Worker[] = [];
   private busy = new Set<Worker>();
   private waiting: (() => void)[] = [];
+  private idleTimers = new Map<Worker, ReturnType<typeof setTimeout>>();
 
   constructor(
     private readonly create: () => Worker,
@@ -67,6 +78,11 @@ export class WorkerPool {
   async acquire(): Promise<Worker> {
     const idle = this.workers.find((worker) => !this.busy.has(worker));
     if (idle) {
+      const timer = this.idleTimers.get(idle);
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        this.idleTimers.delete(idle);
+      }
       this.busy.add(idle);
       return idle;
     }
@@ -84,8 +100,9 @@ export class WorkerPool {
   release(worker: Worker, broken = false): void {
     this.busy.delete(worker);
     if (broken) {
-      worker.terminate();
-      this.workers = this.workers.filter((candidate) => candidate !== worker);
+      this.drop(worker);
+    } else {
+      this.scheduleIdleEviction(worker);
     }
     const next = this.waiting.shift();
     if (next) next();
@@ -93,9 +110,35 @@ export class WorkerPool {
 
   /** Terminates every worker; the pool is unusable afterwards. */
   terminate(): void {
+    for (const timer of this.idleTimers.values()) clearTimeout(timer);
+    this.idleTimers.clear();
     for (const worker of this.workers) worker.terminate();
     this.workers = [];
     this.busy.clear();
     for (const next of this.waiting.splice(0)) next();
+  }
+
+  private drop(worker: Worker): void {
+    const timer = this.idleTimers.get(worker);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      this.idleTimers.delete(worker);
+    }
+    worker.terminate();
+    this.workers = this.workers.filter((candidate) => candidate !== worker);
+  }
+
+  private scheduleIdleEviction(worker: Worker): void {
+    const existing = this.idleTimers.get(worker);
+    if (existing !== undefined) clearTimeout(existing);
+    this.idleTimers.set(
+      worker,
+      setTimeout(() => {
+        this.idleTimers.delete(worker);
+        // Re-acquired while the timer was pending: keep the warm worker.
+        if (this.busy.has(worker)) return;
+        this.drop(worker);
+      }, IDLE_MS),
+    );
   }
 }
