@@ -22,8 +22,9 @@
 // index.html template plus the built entry/CSS asset names, so running the
 // script repeatedly is safe. Run after `vite build` (the `build` script chains
 // it).
+import react from '@vitejs/plugin-react';
 import { createServer } from 'vite';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,23 +80,52 @@ if (batchArg) {
 } else {
   await renderHome();
   const batches = Math.ceil(slugs.length / BATCH_SIZE);
-  for (let batch = 0; batch < batches; batch += 1) {
-    const from = batch * BATCH_SIZE;
-    const to = Math.min(from + BATCH_SIZE, slugs.length);
-    const child = spawnSync(process.execPath, [scriptPath, `--batch=${from}/${to}`], {
-      stdio: 'inherit',
+  // Each batch is a fresh child paying the SSR pipeline's cold start, so the
+  // batches run as a small pool instead of one long serial chain: the cold
+  // starts overlap and the wall clock drops to roughly a third. Four at a
+  // time keeps the peak heap comfortable on 4-vCPU runners.
+  const concurrency = Math.max(1, Math.min(Number(process.env.PRERENDER_CONCURRENCY ?? 4), batches));
+  let next = 0;
+  const failures = [];
+  const runBatch = (from, to) =>
+    new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, [scriptPath, `--batch=${from}/${to}`], { stdio: 'inherit' });
+      child.on('error', reject);
+      child.on('exit', (code) =>
+        code === 0 ? resolve() : reject(new Error(`problem page batch ${from}-${to - 1} failed (${code})`)),
+      );
     });
-    if (child.status !== 0) fail(`problem page batch ${from}-${to - 1} failed.`);
-  }
+  const worker = async () => {
+    while (next < batches) {
+      const batch = next;
+      next += 1;
+      const from = batch * BATCH_SIZE;
+      try {
+        await runBatch(from, Math.min(from + BATCH_SIZE, slugs.length));
+      } catch (error) {
+        failures.push(error.message);
+        return;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: concurrency }, worker));
+  if (failures.length > 0) fail(failures[0]);
   console.log(`[prerender] wrote ${slugs.length} problem pages`);
 }
 
 /** The SSR pipeline both modes render through. */
 async function createRenderServer() {
   const server = await createServer({
+    // The config file's `server.watch` would override the inline disable below
+    // (mergeConfig keeps the file's object), and the watcher it starts exhausts
+    // the inotify budget once the batch children run in parallel. Skip the file
+    // and bring the one plugin the render needs inline.
+    configFile: false,
     root,
     logLevel: 'error',
-    server: { middlewareMode: true },
+    plugins: [react()],
+    // The SSR pipeline never serves HMR.
+    server: { middlewareMode: true, watch: null },
     // The dep scanner picks up every HTML entry (including the public wasm
     // fixtures) and races the shutdown; the SSR pipeline does not need it.
     optimizeDeps: { noDiscovery: true },

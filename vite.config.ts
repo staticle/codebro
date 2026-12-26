@@ -178,6 +178,9 @@ export default defineConfig(({ mode }) => ({
   },
   build: {
     ...(previewBuild(mode) ? { copyPublicDir: false } : {}),
+    // The build emits thousands of problem chunks; gzip-sizing every one of
+    // them just to print the report is pure overhead.
+    reportCompressedSize: false,
     rollupOptions: {
       ...(previewBuild(mode)
         ? {
