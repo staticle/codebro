@@ -176,6 +176,13 @@ after each implementation pass — until every algorithm is at 1:1 parity and no
 audit finding remains open.** Each pass: implement, then re-audit to confirm the
 verdicts actually moved. Do not stop at "the obvious ones are done".
 
+**Reached 2026-12-26:** every ledger row is ✅ on operations, tutorials and
+quizzes (45/45 and 45/45) with no open findings; the only unchecked boxes are
+the two deliberate non-goals at the foot of this file. The closing passes —
+value-driven binomial insert, real fibonacci-heap consolidation, the Kruskal
+membership column with connected-component discovery/finish timestamps, and the
+queue-array ring buffer — removed the last divergence notes.
+
 ## Open work
 
 ### Correctness (defects, not parity)
