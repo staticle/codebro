@@ -131,7 +131,7 @@ scripts/        runtime asset fetchers, problem ingestion, git hooks
 
 <table>
   <tr><td width="150"><img src="docs/attributions/doocs.png" alt="doocs"></td><td>Problem data: <a href="https://github.com/doocs/leetcode">doocs/leetcode</a></td></tr>
-  <tr><td></td><td>DSA visualisation reference: <a href="http://www.cs.usfca.edu/~galles/visualization">USF/UBC Data Structures Visualization</a> (David Galles, Yves Lucet), FreeBSD license — consulted as a reference for <a href="docs/dsa-parity.md">parity</a>; no code embedded</td></tr>
+  <tr><td width="150"><img src="docs/attributions/usf.png" alt="University of San Francisco"></td><td>DSA visualisation reference: <a href="http://www.cs.usfca.edu/~galles/visualization">USF/UBC Data Structures Visualization</a> (David Galles, Yves Lucet), FreeBSD license — consulted as a reference for <a href="docs/dsa-parity.md">parity</a>; no code embedded</td></tr>
   <tr><td><img src="docs/attributions/qwen.png" alt="Qwen"></td><td>Qwen 4 35B A3B</td></tr>
   <tr><td><img src="docs/attributions/deepseek.png" alt="DeepSeek"></td><td>DeepSeek V4.1 Flash 1214</td></tr>
   <tr><td><img src="docs/attributions/subq.png" alt="SubQ"></td><td>SubQ Savant 1.4</td></tr>
