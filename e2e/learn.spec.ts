@@ -103,7 +103,9 @@ test('the DSA card opens the visualisation browser and player', async ({ page })
   await page.getByRole('tab', { name: 'Tutorial' }).click();
   await expect(page.getByRole('heading', { name: 'Operations' })).toBeVisible();
   await page.getByRole('tab', { name: 'Quiz' }).click();
+  // The shared challenge card: pick, Check, then the verdict explains.
   await page.getByRole('button', { name: '19' }).click();
+  await page.getByRole('button', { name: 'Check' }).click();
   await expect(page.getByText(/A stack is LIFO/)).toBeVisible();
 });
 

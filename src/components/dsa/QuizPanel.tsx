@@ -1,59 +1,81 @@
-/** Multiple-choice quizzes per structure, after the dsa-repo exercise pattern. */
-import { Box, Button, Typography } from '@mui/material';
+/**
+ * The per-structure quiz, rendered with the same challenge card CodeLingo
+ * lessons use: select an option, Check, read the verdict, move on. A missed
+ * question rejoins the queue so it is asked again before the quiz ends.
+ */
+import { Box, Typography } from '@mui/material';
 import { useState } from 'react';
 import type { DsaQuizQuestion } from '../../dsa/types';
 import { colors } from '../../theme';
+import { ChallengeBody, LessonFooter, type AnswerStatus, type QuizPrompt } from '../quiz/QuizCard';
+
+/** A structure's question as the shared card's prompt. */
+function promptFor(question: DsaQuizQuestion): QuizPrompt {
+  return {
+    question: question.question,
+    explanation: question.explanation,
+    correctOption: String(question.answer),
+    options: question.options.map((text, index) => ({ id: String(index), text })),
+  };
+}
 
 export function QuizPanel({ questions }: { questions: DsaQuizQuestion[] }) {
-  const [picked, setPicked] = useState<Record<number, number>>({});
+  const [queue, setQueue] = useState<number[]>(() => questions.map((_, index) => index));
+  const [solved, setSolved] = useState(0);
+  const [selected, setSelected] = useState<string | undefined>();
+  const [status, setStatus] = useState<AnswerStatus>('none');
+  const [done, setDone] = useState(false);
+
   if (questions.length === 0) {
     return (
-      <Typography sx={{ p: 2, fontSize: 12.5, color: colors.textMuted }}>No quiz for this structure yet.</Typography>
+      <Typography sx={{ p: 2, fontSize: 12.5, color: colors.textMuted }}>
+        No quiz for this structure yet.
+      </Typography>
     );
   }
+
+  const prompt = promptFor(questions[queue[0]]);
+
+  const check = () => {
+    if (status === 'none') {
+      if (!selected) return;
+      setStatus(selected === prompt.correctOption ? 'correct' : 'wrong');
+      return;
+    }
+    const [head, ...rest] = queue;
+    setQueue(status === 'wrong' ? [...rest, head] : rest);
+    if (status === 'correct') setSolved(solved + 1);
+    setSelected(undefined);
+    setStatus('none');
+    if (status === 'correct' && rest.length === 0) setDone(true);
+  };
+
   return (
-    <Box sx={{ p: 2, overflowY: 'auto', height: '100%', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-      {questions.map((question, qIndex) => {
-        const choice = picked[qIndex];
-        const answered = choice !== undefined;
-        return (
-          <Box key={question.question}>
-            <Typography sx={{ fontSize: 13, mb: 1 }}>{question.question}</Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-              {question.options.map((option, oIndex) => {
-                const isAnswer = oIndex === question.answer;
-                const isPicked = choice === oIndex;
-                return (
-                  <Button
-                    key={option}
-                    disabled={answered}
-                    onClick={() => setPicked({ ...picked, [qIndex]: oIndex })}
-                    sx={{
-                      justifyContent: 'flex-start',
-                      textTransform: 'none',
-                      fontSize: 12.5,
-                      borderRadius: 2,
-                      border: `1px solid ${
-                        answered && isAnswer ? colors.green : isPicked ? colors.hard : colors.border
-                      }`,
-                      backgroundColor: answered && isAnswer ? colors.greenTint : 'transparent',
-                      color: colors.text,
-                    }}
-                  >
-                    {option}
-                  </Button>
-                );
-              })}
-            </Box>
-            {answered && (
-              <Typography sx={{ mt: 1, fontSize: 12, color: colors.textSecondary }}>
-                {choice === question.answer ? 'Correct. ' : 'Not quite. '}
-                {question.explanation}
-              </Typography>
-            )}
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      {done ? (
+        <Box sx={{ p: 2 }}>
+          <Typography sx={{ fontSize: 13, color: colors.textSecondary }}>
+            Quiz complete — {solved} of {questions.length} answered correctly.
+          </Typography>
+        </Box>
+      ) : (
+        <>
+          <Box sx={{ px: 2, pt: 1.5, fontSize: 11.5, color: colors.textMuted }}>
+            Question {solved + 1} of {questions.length}
           </Box>
-        );
-      })}
+          <ChallengeBody
+            prompt={prompt}
+            selected={selected}
+            status={status}
+            onSelect={setSelected}
+          />
+          <LessonFooter
+            status={status}
+            disabled={status === 'none' && !selected}
+            onCheck={check}
+          />
+        </>
+      )}
     </Box>
   );
 }
