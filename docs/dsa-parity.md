@@ -81,7 +81,7 @@ leaves **46 algorithms**.
 | 27 | Kruskal.js | Run Kruskal | `kruskal` | ✅ | ✅ | ✅ | No UBC input surface to match. **Added:** a UBC-style disjoint-set column (vertex → set representative, scan endpoints highlighted) beside the edge chips during the scan. |
 | 28 | LeftistHeap.js | Insert, Remove Smallest, Clear Heap | `leftist-heap` | ✅ | ✅ | ✅ | Values drive insert. Delete-min description fixed. ➕ explicit Merge. |
 | 29 | OpenHash.js | Insert, Delete, Find, Hash Int/Strings | `open-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete. Hash Int/Strings stays excluded (numeric pipeline end to end). |
-| 30 | QueueArray.js | Enqueue, Dequeue, Clear Queue | `queue-array` | ✅ | ✅ | ✅ | Values drive enqueue. UBC is a genuine circular buffer with head/tail and a full-check; ours is a dynamic list. ➕ Peek. |
+| 30 | QueueArray.js | Enqueue, Dequeue, Clear Queue | `queue-array` | ✅ | ✅ | ✅ | Values drive enqueue. **Changed:** a true ring buffer — 15 fixed slots, head/tail pointers wrapping modulo SIZE and the one-slot-empty full check, matching UBC's QueueArray.js. ➕ Peek. |
 | 31 | QueueLL.js | Enqueue, Dequeue, Clear Queue | `queue-linked` | ✅ | ✅ | ✅ | Full parity; ➕ Peek. |
 | 32 | RadixSort.js | Randomize List, Radix Sort | `radix-sort` | ✅ | ✅ | ✅ | **Fixed:** demo ran only 2 passes against an input containing 802, so the "Sorted" caption was false. Now loops to the max digit width. |
 | 33 | RecFact.js | Factorial (+ user n) | `rec-fact` | ✅ | ✅ | ✅ | `n` field drives the trace. UBC draws activation records with fields that mutate per step; ours swaps labels wholesale. |

@@ -88,7 +88,7 @@ test.describe('multistep regression: composed semantics', () => {
     expect(await caption(page)).toContain('Peek reads the front (42)');
     for (let dequeue = 0; dequeue < 3; dequeue += 1) await runOp(page, 'Dequeue');
     await runOp(page, 'Dequeue');
-    expect(await caption(page)).toContain('The queue is empty — nothing to dequeue.');
+    expect(await caption(page)).toContain('The queue is empty — head meets tail');
     expect(errors).toEqual([]);
   });
 

@@ -225,10 +225,12 @@ paritySuite?.('DSA parity against the UBC visualiser', () => {
     );
   }
 
-  /** Cell labels in document order, which is the scene order bottom-to-top. */
+  /** Cell labels in document order, skipping the empty slots of a ring buffer. */
   async function cellLabels(page: Page) {
     return page.evaluate(() =>
-      Array.from(document.querySelectorAll('[data-kind="rect"]'), (element) => element.textContent ?? ''),
+      Array.from(document.querySelectorAll('[data-kind="rect"]'), (element) => element.textContent ?? '').filter(
+        (label) => label !== '',
+      ),
     );
   }
 

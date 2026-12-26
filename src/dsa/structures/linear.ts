@@ -1,6 +1,6 @@
 /** Linear structures: array- and linked-list-backed stacks and queues. */
 import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
-import { circle, line, listRects, rect, track, valuesFrom, valuesOr } from '../steps';
+import { circle, line, rect, textObj, track, valuesFrom, valuesOr } from '../steps';
 
 const CELL = 46;
 const GAP = 6;
@@ -19,11 +19,42 @@ function stackScene(values: number[], highlightTop = false, tint: DsaHighlight =
   );
 }
 
-function queueScene(values: number[], tintIndex = -1, tint: DsaHighlight = 'accent'): DsaObject[] {
-  return listRects(values, { x: 180, y: 240, size: CELL, gap: GAP }).map((object, index) => ({
-    ...object,
-    highlight: index === tintIndex ? tint : null,
-  }));
+const RING_SIZE = 15;
+
+/** UBC's QueueArray ring: fixed slots, head/tail pointers, one slot kept empty. */
+function ringScene(slots: Array<number | null>, head: number, tail: number, tintSlot = -1): DsaObject[] {
+  const cells = slots.map((value, index) =>
+    rect(`c${index}`, 40 + index * 60, 200, 56, 44, {
+      label: value === null ? undefined : String(value),
+      highlight: index === tintSlot ? 'accent' : null,
+    }),
+  );
+  const indices = slots.map((_value, index) => textObj(`i${index}`, 40 + index * 60, 176, 56, 18, String(index)));
+  const pointers = [
+    textObj('head', 40, 268, 160, 24, `head = ${head}`),
+    textObj('tail', 220, 268, 160, 24, `tail = ${tail}`),
+    textObj('ringnote', 400, 268, 520, 24, `ring of ${RING_SIZE} slots; full means (tail + 1) % ${RING_SIZE} == head`),
+  ];
+  return [...indices, ...cells, ...pointers];
+}
+
+interface RingState {
+  slots: Array<number | null>;
+  head: number;
+  tail: number;
+}
+
+/** Read the live ring back from a scene: slot cells plus the head/tail pointers. */
+function ringFrom(objects: DsaObject[]): RingState {
+  const slots: Array<number | null> = [];
+  objects.forEach((object) => {
+    if (object.kind === 'rect' && /^c\d+$/.test(object.id)) {
+      slots[Number(object.id.slice(1))] = object.label === undefined ? null : Number(object.label);
+    }
+  });
+  const pointer = (id: string): number =>
+    Number(/= (\d+)$/.exec(objects.find((object) => object.id === id)?.label ?? '')?.[1] ?? 0);
+  return { slots, head: pointer('head'), tail: pointer('tail') };
 }
 
 /** A linked list as circles joined by arrows, head at the left. */
@@ -171,39 +202,54 @@ const simpleStack: DsaSpec = {
 
 /* --------------------------------- queue ---------------------------------- */
 
-const queueEnqueueDemo = (values: number[], base: DsaObject[]): DsaStep[] =>
-  collectValues(
-    values,
-    base,
-    (acc, value) => acc.push(value),
-    (acc) => queueScene([...acc], acc.length - 1),
-    (value) => `Enqueue ${value} — it joins the tail.`,
-  );
+const queueEnqueueDemo = (values: number[], base: DsaObject[]): DsaStep[] => {
+  const ring = ringFrom(base);
+  const { slots } = ring;
+  let { head, tail } = ring;
+  const t = track(base);
+  valuesOr(values, DEFAULTS).forEach((value) => {
+    if ((tail + 1) % RING_SIZE === head) {
+      t.replaceAll(ringScene(slots, head, tail));
+      t.say(`Enqueue ${value} refused: the ring is full — one slot always stays empty.`);
+      return;
+    }
+    const placed = tail;
+    slots[placed] = value;
+    tail = (tail + 1) % RING_SIZE;
+    t.replaceAll(ringScene(slots, head, tail, placed));
+    t.say(`Enqueue ${value} at slot ${placed}; tail advances to ${tail} (mod ${RING_SIZE}).`);
+  });
+  return t.steps;
+};
 
 const queueDequeueDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
-  const acc = valuesFrom(base);
+  const ring = ringFrom(base);
+  const { slots, tail } = ring;
+  let { head } = ring;
   const t = track(base);
-  if (acc.length === 0) {
-    t.say('The queue is empty — nothing to dequeue.');
+  if (head === tail) {
+    t.say('The queue is empty — head meets tail, nothing to dequeue.');
     return t.steps;
   }
-  t.mark('c0', { highlight: 'gold' });
-  t.say(`The front element is ${acc[0]}.`);
-  acc.shift();
-  t.replaceAll(queueScene(acc));
-  t.say('Dequeue removes the front element.');
+  t.replaceAll(ringScene(slots, head, tail, head));
+  t.say(`The front element is ${slots[head]} at slot ${head}.`);
+  slots[head] = null;
+  head = (head + 1) % RING_SIZE;
+  t.replaceAll(ringScene(slots, head, tail));
+  t.say(`Dequeue clears slot ${head === 0 ? RING_SIZE - 1 : head - 1}; head advances to ${head} (mod ${RING_SIZE}).`);
   return t.steps;
 };
 
 const queuePeekDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
-  const acc = valuesFrom(base);
+  const ring = ringFrom(base);
+  const { slots, head, tail } = ring;
   const t = track(base);
-  if (acc.length === 0) {
+  if (head === tail) {
     t.say('The queue is empty — nothing to peek.');
     return t.steps;
   }
-  t.mark('c0', { highlight: 'gold' });
-  t.say(`Peek reads the front (${acc[0]}) without removing it.`);
+  t.replaceAll(ringScene(slots, head, tail, head));
+  t.say(`Peek reads the front (${slots[head]}) without removing it.`);
   return t.steps;
 };
 
@@ -212,17 +258,32 @@ export const queueArray: DsaSpec = {
   acceptsValues: true,
   title: 'Queue (array)',
   category: 'Linear',
-  blurb: 'FIFO first-in-first-out queue backed by a contiguous array.',
+  blurb: 'FIFO queue on a fixed ring buffer: head and tail wrap modulo SIZE, one slot kept empty.',
   complexity: [
-    ['enqueue', 'O(1) amortised'],
+    ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],
     ['peek', 'O(1)'],
   ],
   operations: [
-    { id: 'enqueue', label: 'Enqueue values', code: 'for v of values: queue.enqueue(v);', demo: queueEnqueueDemo },
-    { id: 'dequeue', label: 'Dequeue', code: 'const front = queue.dequeue();', demo: queueDequeueDemo },
-    { id: 'peek', label: 'Peek', code: 'const front = queue.peek();', demo: queuePeekDemo },
-    { id: 'clear', label: 'Clear queue', code: 'queue.clear();', demo: clearDemoFor(queueScene, 'Clear empties the queue.') },
+    {
+      id: 'enqueue',
+      label: 'Enqueue values',
+      code: 'for v of values: if ((tail + 1) % SIZE != head) { array[tail] = v; tail = (tail + 1) % SIZE; }',
+      demo: queueEnqueueDemo,
+    },
+    {
+      id: 'dequeue',
+      label: 'Dequeue',
+      code: 'front = array[head]; array[head] = null; head = (head + 1) % SIZE;',
+      demo: queueDequeueDemo,
+    },
+    { id: 'peek', label: 'Peek', code: 'return array[head];', demo: queuePeekDemo },
+    {
+      id: 'clear',
+      label: 'Clear queue',
+      code: 'head = tail = 0; slots = null;',
+      demo: clearDemoFor(() => ringScene(Array(RING_SIZE).fill(null), 0, 0), 'Clear resets head and tail to 0 and empties every slot.'),
+    },
   ],
   quiz: [
     {
@@ -231,8 +292,18 @@ export const queueArray: DsaSpec = {
       answer: 1,
       explanation: 'A queue is FIFO: the earliest enqueued element (42) leaves first.',
     },
+    {
+      question: 'Why does the ring keep one slot empty?',
+      options: [
+        'So (tail + 1) % SIZE == head can mean full',
+        'To save memory',
+        'So head never wraps',
+      ],
+      answer: 0,
+      explanation: 'With every slot usable, full and empty both look like head == tail; the spare slot keeps the two apart.',
+    },
   ],
-  initial: { objects: queueScene([]), caption: 'Empty queue.', opId: 0 },
+  initial: { objects: ringScene(Array(RING_SIZE).fill(null), 0, 0), caption: 'Empty ring: head = tail = 0.', opId: 0 },
 };
 
 /* ------------------------------ linked stack ------------------------------ */
