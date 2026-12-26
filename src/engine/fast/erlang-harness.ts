@@ -4,17 +4,17 @@ import type { HarnessCase } from './protocol';
 /** Marker printed by the Erlang harness before its external-term payload. */
 export const ERLANG_RESULT_MARKER = '__CODEBRO_ERLANG_RESULT__';
 
-/** Helper module compiled once into the AtomVM instance. */
+/** Helper module compiled once into the VM instance. */
 const ERLANG_HARNESS_MODULE = 'codebro_fast_harness';
 
 /**
  * Erlang driver compiled once per worker. `run/3` compiles the user's module in
- * a watched child process (the AtomVM compiler can loop forever on malformed
- * input), calls the requested function once per case with the parsed
- * arguments, captures each case's stdout with a minimal IO device, and prints
- * the records as an Erlang external term format byte list. The worker decodes
- * that list instead of asking the VM for JSON: Erlang's own term encoding is
- * exact for atoms, tuples, maps and charlists.
+ * a watched child process (a stall there would otherwise wedge the VM), calls
+ * the requested function once per case with the parsed arguments, captures
+ * each case's stdout with a minimal IO device, and prints the records as an
+ * Erlang external term format byte list. The worker decodes that list instead
+ * of asking the VM for JSON: Erlang's own term encoding is exact for atoms,
+ * tuples, maps and charlists.
  */
 export const ERLANG_HARNESS_SOURCE = `-module(codebro_fast_harness).
 -export([run/3]).
@@ -35,7 +35,7 @@ compile_source(Source) ->
     Pid = spawn(fun() -> Parent ! {self(), compile_module(Source)} end),
     receive
         {Pid, Result} -> Result
-    after 10000 ->
+    after 25000 ->
         exit(Pid, kill),
         {error, <<"Compilation timed out.">>}
     end.

@@ -25,7 +25,7 @@ Notes:
   which supports the harness's `js()`/`dynamic` usage; the K2 backend (2.x)
   crashes on `dynamic` casts.
 - Erlang and Elixir compile the user's module only: their drivers are evaluated
-  by the AtomVM harness at run time, not compiled as part of the program.
+  by the in-browser BEAM harness at run time, not compiled as part of the program.
 - JavaScript and TypeScript are syntax-checked with `new Function`, the same
   entry the worker uses; TypeScript is transpiled with `transpileModule` first,
   exactly like the worker.

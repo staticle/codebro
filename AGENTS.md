@@ -21,6 +21,7 @@ npm run audit      # fallow audit on changed code (new-only gate)
 npm run audit:all  # fallow audit across the whole codebase
 npm run hooks      # install the pre-commit fallow hook
 npm run fetch:wasm # fetch the wasm runtimes into public/wasm
+npm run build:beam # cook the Popcorn OTP bundle (elixir/erlang) into public/wasm/beam-otp
 ```
 
 Before committing: `npm run typecheck`, `npm run build` and `npx fallow audit`. The pre-commit
@@ -30,6 +31,9 @@ hook runs the audit as well. Engine and debugger changes also run `npm run test:
 
 - `src/engine/fast/` - browser-worker runners. `runner.ts` is the registry, `protocol.ts`
   the message contract, and each language has a `*-worker.ts` plus a `*-harness.ts`.
+  Elixir and Erlang execute a cooked Popcorn OTP bundle: the Mix eval app in `beam-bundle/`
+  is built by `scripts/build-beam-bundle.sh` into `public/wasm/beam-otp` and booted through
+  `src/engine/fast/beam-runtime.ts`.
 - `src/engine/dap/` - DAP client and the wasm-hosted debug backends (`backends/`,
   registry in `worker/registry.ts`) used by the debugger dock.
 - `src/engine/lsp/` - language servers in Web Workers, registered in `worker.ts`
@@ -66,8 +70,9 @@ hook runs the audit as well. Engine and debugger changes also run `npm run test:
 - C matrix arguments use row-pointer arrays plus `int* matrixColSize` and a return-size
   out-param.
 - The production app is static: no backend calls. Wasm runtimes are fetched by
-  `npm run fetch:wasm` into `public/wasm`.
-- `public/wasm` assets are fetched, gitignored and never committed.
+  `npm run fetch:wasm` or built locally (`npm run build:beam`, the `build:*-lsp`
+  scripts) into `public/wasm`, and committed so a checkout runs offline.
+- Never reference a wasm runtime from a CDN; `public/wasm` is the only source.
 - No `fallow-ignore` suppressions and no timers or sleeps used to dodge a check. Fix the
   finding or refactor.
 - Merge debugger branches one at a time and run the full audit after each merge.

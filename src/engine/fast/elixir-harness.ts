@@ -62,8 +62,8 @@ end`;
 
 /**
  * Encodes a payload variable as base64 JSON and prints it behind a marker.
- * Markers are used instead of the eval return value because AtomVM's
- * `inspect/1` truncates binaries at 4096 bytes and error terms never resolve.
+ * The worker reads records from the VM's tty instead of the eval return
+ * value, so payloads survive even when a return value would be truncated.
  */
 function emitMarker(marker: string, payload: string): string {
   return `codebro_encoded =

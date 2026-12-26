@@ -1,9 +1,9 @@
 /**
- * Tracked-object plumbing shared by the AtomVM workers (Elixir and Erlang).
+ * Tracked-object plumbing for the beam LSP runtime worker.
  *
  * Values crossing the BEAM/JS boundary stay alive in a per-module table until
- * the guest releases them. Both workers keep that table the same way; only the
- * tracked-value class differs, so callers pass an accessor for it.
+ * the guest releases them. The tracked-value class differs per caller, so
+ * callers pass an accessor for it.
  */
 
 interface TrackedEntry {

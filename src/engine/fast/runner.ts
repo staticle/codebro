@@ -56,7 +56,7 @@ const RUST_TIMEOUT_MS = 120_000;
 /** Extra budget for the first Go run, which downloads the ~40 MB Yaegi wasm runtime. */
 const GO_STARTUP_TIMEOUT_MS = 120_000;
 
-/** Extra budget for the first Elixir run, which downloads the AtomVM/BEAM runtime. */
+/** Extra budget for the first Elixir run, which boots the Popcorn BEAM runtime. */
 const ELIXIR_STARTUP_TIMEOUT_MS = 120_000;
 /** Elixir compiles user modules inside the VM, which costs more than one call. */
 const ELIXIR_TIMEOUT_MS = 30_000;
@@ -70,7 +70,7 @@ const JAVA_STARTUP_TIMEOUT_MS = 120_000;
 const JAVA_EXECUTION_TIMEOUT_MS = 35_000;
 /** Extra budget for the first C# run, which downloads the Blazor .NET wasm runtime (~16 MB). */
 const CSHARP_STARTUP_TIMEOUT_MS = 180_000;
-/** Extra budget for the first Erlang run, which downloads AtomVM and boots the BEAM VM. */
+/** Extra budget for the first Erlang run, which boots the Popcorn BEAM runtime. */
 const ERLANG_STARTUP_TIMEOUT_MS = 120_000;
 /** Erlang runs interpret the BEAM and compile modules, so they get more than the default. */
 const ERLANG_TIMEOUT_MS = 30_000;
