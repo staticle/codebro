@@ -655,21 +655,31 @@ test('the problem list filters by problem set and company', async ({ workerConte
     await page.goto('/problems/solution-fixture');
     await page.getByRole('button', { name: 'Problem List' }).click();
 
-    // Both fixture problems are listed.
+    // The catalog is long and virtualised, so pin the list to the fixtures
+    // before asserting on them.
+    await page.getByPlaceholder('Search problems').fill('Fixture');
     await expect(page.getByRole('button', { name: /Solution Fixture/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Math Fixture/ })).toBeVisible();
 
-    // The set filter narrows the list to the LeetCode group.
-    await page.getByRole('button', { name: 'Filter by problem set' }).click();
-    await page.getByRole('menuitem', { name: 'LeetCode' }).click();
+    // The set filter narrows the list to the LeetCode group. The drawer keeps
+    // its filters in one popover: difficulty, topic, problem set, company.
+    await page.getByRole('button', { name: 'Filter problems' }).click();
+    // The popover is a modal: MUI hides the drawer behind it, so dismiss it
+    // before asserting on the list.
+    const problemSet = page.locator('.MuiPopover-root').getByRole('combobox').nth(2);
+    await problemSet.click();
+    await page.getByRole('option', { name: 'LeetCode', exact: true }).click();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /Math Fixture/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Solution Fixture/ })).toHaveCount(0);
 
     // The company filter narrows it to problems the company asks.
-    await page.getByRole('button', { name: 'Filter by problem set' }).click();
-    await page.getByRole('menuitem', { name: 'All sets' }).click();
+    await page.getByRole('button', { name: 'Filter problems' }).click();
+    await problemSet.click();
+    await page.getByRole('option', { name: 'All sets' }).click();
     await page.getByPlaceholder('Filter by company').fill('Google');
     await page.getByRole('option', { name: 'Google' }).click();
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /Solution Fixture/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Math Fixture/ })).toHaveCount(0);
   } finally {

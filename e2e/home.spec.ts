@@ -111,7 +111,7 @@ test('the problemset page keeps progress visible on a phone', async ({ page }) =
 
   await expect(page.getByText(/^0\/\d+ Solved$/)).toBeVisible();
   await expect(page.getByText('Trending Companies', { exact: true })).toBeHidden();
-  await expect(page.getByPlaceholder('Search questions')).toBeVisible();
+  await expect(page.getByPlaceholder('Search problems')).toBeVisible();
 });
 
 test('the Editorial tab only appears when a Lesson covers the problem', async ({ page }) => {
