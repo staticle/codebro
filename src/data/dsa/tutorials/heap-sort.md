@@ -4,6 +4,11 @@
 maximum) with the last heap element and sifts the shrunken heap down. No
 comparisons between sorted and unsorted regions are wasted.
 
+## Controls
+
+- **Values** — replaces the default bar set. The array is heapified as laid out,
+  then drained by repeated extract-max.
+
 ## Operations
 
 - **run heap sort** — build the heap, then extract-max once per position.

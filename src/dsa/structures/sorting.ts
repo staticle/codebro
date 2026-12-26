@@ -1,6 +1,6 @@
 /** Sorting visualisations over a shared bar scene. */
 import type { DsaObject, DsaSpec, DsaStep } from '../types';
-import { rect, sortOrder, track, treeXY } from '../steps';
+import { circle, line, rect, siftDown, sortOrder, track, treeXY } from '../steps';
 
 const X0 = 90;
 const STEP = 62;
@@ -138,7 +138,7 @@ function mergeSteps(input: number[], base: DsaObject[]): DsaStep[] {
       let j = 0;
       let cursor = lo;
       while (i < left.length && j < right.length) {
-        order[cursor] = left[i] <= right[j] ? left[i]++ : right[j]++;
+        order[cursor] = left[i] <= right[j] ? left[i++] : right[j++];
         t.replaceAll(bars(order, [order[cursor]]));
         t.say(`Take ${order[cursor]} into index ${cursor}.`);
         cursor += 1;
@@ -216,22 +216,17 @@ export const comparisonSort: DsaSpec = {
 /** Circle+line layout for a complete binary tree stored in an array. */
 function heapLayout(values: number[]): DsaObject[] {
   const layout: DsaObject[] = [];
+  const centres: Array<{ x: number; y: number }> = [];
   values.forEach((value, index) => {
     const depth = Math.floor(Math.log2(index + 1));
     const { x, y } = treeXY(depth, index, { y0: 60, hGap: 60, vGap: 70 });
-    layout.push({ id: `h${index}`, kind: 'circle', x: x + 120, y, w: 44, h: 44, label: String(value) });
+    // A circle's x/y is its centre; edges run centre to centre.
+    const centre = { x: x + 120, y };
+    layout.push(circle(`h${index}`, centre.x, centre.y, 22, { label: String(value) }));
+    centres.push(centre);
     if (index > 0) {
-      const parent = layout[Math.floor((index - 1) / 2)];
-      layout.push({
-        id: `e${index}`,
-        kind: 'line',
-        x: parent.x + parent.w / 2,
-        y: parent.y + parent.h / 2,
-        x2: x + 142,
-        y2: y + 22,
-        w: 0,
-        h: 0,
-      });
+      const parent = centres[Math.floor((index - 1) / 2)];
+      layout.push(line(`e${index}`, parent.x, parent.y, centre.x, centre.y));
     }
   });
   return layout;
@@ -241,18 +236,24 @@ function heapSteps(input: number[], base: DsaObject[]): DsaStep[] {
   const values = sortOrder(input, base, INPUT);
   const t = track([]);
   t.say('Build a max-heap in place.');
-  const layout = heapLayout(values);
-  t.replaceAll(layout);
-  t.say('Max-heap: every parent is at least its children.');
   const work = [...values];
+  // Heapify bottom-up: sift down every internal node, last to first.
+  for (let start = (work.length >> 1) - 1; start >= 0; start -= 1) {
+    siftDown(work, start, (a, b) => a > b);
+    t.replaceAll(heapLayout(work));
+    t.say(`Sift down index ${start}: ${work.join(' ')}.`);
+  }
+  t.say(`Max-heap: ${work.join(' ')} — every parent is at least its children.`);
   const output: number[] = [];
   for (let size = work.length; size > 0; size -= 1) {
     output.push(work[0]);
+    work[0] = work[size - 1];
+    work.length = size - 1;
+    siftDown(work, 0, (a, b) => a > b);
+    const layout = heapLayout(work);
     const tails = bars(output).map((object) => ({ ...object, y: 392, h: Math.min(object.h, 56) }));
     t.replaceAll([...layout, ...tails]);
-    t.say(`Extract max ${output[output.length - 1]} into the output array.`);
-    work[0] = work[size - 1];
-    work.splice(size - 1, 1);
+    t.say(`Extract max ${output[output.length - 1]}: move the last leaf to the root and sift down.`);
   }
   t.say(`Sorted: ${output.join(' ')}`);
   return t.steps;

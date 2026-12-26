@@ -6,6 +6,15 @@ keys below. Search hops right along the top levels and drops down when the next
 key overshoots, skipping long stretches in O(log n) expected steps — with none
 of a balanced tree's rotations.
 
+## Controls
+
+- **Values** — the keys. `Insert` reads them all in order; `Search` and `Remove`
+  read the first one.
+- **Coin flips** — a bit string that drives the height coin, e.g. `110100`.
+  Each inserted key consumes bits left to right: a `1` promotes it one level, a
+  `0` stops. So `110100` gives the first key 3 levels, the second 1, the third
+  1, and so on. Leave it blank for the deterministic fallback coin.
+
 ## Operations
 
 - **insert** — flip a coin per level (each extra level has probability ½) to
@@ -23,6 +32,8 @@ L1   H → 5 ────────→ 25 ────────→ 45
 L0   H → 5 → 15 → 25 → 35 → 45
 
 search 35: L2 5→25 (next null, drop) · L1 25→45 (45 > 35, drop) · L0 → 35 ✓
+
+remove 25: one splice per list it sits on — L2, L1 and L0 each lose a node.
 ```
 
 ## Complexity

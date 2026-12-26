@@ -3,6 +3,11 @@
 A linked queue keeps **head** and **tail** pointers so enqueue at the tail and
 dequeue at the head are both O(1).
 
+## Controls
+
+- **Values** — `Enqueue values` reads them all in order; `Dequeue` and `Peek`
+  act on the live queue.
+
 ## Operations
 
 - **enqueue** — link a new node after the tail; the tail advances.

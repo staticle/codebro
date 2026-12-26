@@ -4,6 +4,11 @@
 place into ten buckets and collects them in order. With a stable pass per digit
 the whole array ends sorted without any direct comparisons.
 
+## Controls
+
+- **Values** — replaces the default bar set. The sort loops to the widest digit
+  width in the input, so extra digits get their own passes.
+
 ## Operations
 
 - **run radix sort** — one stable bucket pass per digit place, least significant first.

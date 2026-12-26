@@ -5,6 +5,11 @@ is **40 slots** arranged as **11 buckets of 3 slots** plus a **7-slot overflow
 area**. A key hashes to a bucket (`value % 11`) and scans its own 3 slots
 first; if all 3 are taken, the scan continues into the overflow area.
 
+## Controls
+
+- **Values** — `Insert values` reads them all in order; `Find value` and
+  `Delete value` read the first one against the live table.
+
 ## Operations
 
 - **insert** — hash to the home bucket, scan its slots, then the overflow area, and take the first free (or deleted) slot.

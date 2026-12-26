@@ -5,6 +5,10 @@ of its right spine — and the **leftist property** requires `rank(left) ≥
 rank(right)`. That single rule keeps the right spine short, so merges walk only
 `O(log n)` nodes.
 
+## Controls
+
+- **Values** — `Insert` merges each one in as a singleton heap.
+
 ## Operations
 
 - **merge** — recursively merge the two right spines; the larger root wins and

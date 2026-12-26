@@ -1,6 +1,6 @@
 /** Priority-queue heaps: binary, leftist, skew, Fibonacci and binomial. */
 import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
-import { circle, composeOrder, line, textObj, track, treeXY, valuesFrom, valuesOr } from '../steps';
+import { circle, composeOrder, line, siftDown as siftDownHeap, textObj, track, treeXY, valuesFrom, valuesOr } from '../steps';
 
 const R = 22;
 
@@ -193,18 +193,9 @@ function siftUp(arr: number[], start: number, tinted: number[] = []) {
   }
 }
 
+/** Min-heap sift: the shared walker with `a < b` as the heap order. */
 function siftDown(arr: number[], i: number, tinted: number[] = []) {
-  const n = arr.length;
-  let smallest = i;
-  const left = 2 * i + 1;
-  const right = 2 * i + 2;
-  if (left < n && arr[left] < arr[smallest]) smallest = left;
-  if (right < n && arr[right] < arr[smallest]) smallest = right;
-  if (smallest !== i) {
-    [arr[i], arr[smallest]] = [arr[smallest], arr[i]];
-    tinted.push(smallest);
-    siftDown(arr, smallest, tinted);
-  }
+  siftDownHeap(arr, i, (a, b) => a < b, tinted);
 }
 
 function heapInsert(values: number[], base: DsaObject[]): DsaStep[] {
@@ -281,6 +272,7 @@ export const binaryHeap: DsaSpec = {
   title: 'Binary heap',
   category: 'Heaps',
   blurb: 'Complete binary tree in heap order; insert sifts up, extract sifts down.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
     ['extract-min', 'O(log n)'],
@@ -375,6 +367,7 @@ export const leftistHeap: DsaSpec = {
   title: 'Leftist heap',
   category: 'Heaps',
   blurb: 'Mergeable heap that keeps the right spine short with leftist ranks.',
+  acceptsValues: true,
   complexity: [
     ['merge', 'O(log n)'],
     ['insert', 'O(log n)'],
@@ -437,6 +430,7 @@ export const skewHeap: DsaSpec = {
   title: 'Skew heap',
   category: 'Heaps',
   blurb: 'Self-adjusting mergeable heap: every merge swaps both children, no ranks stored.',
+  acceptsValues: true,
   complexity: [
     ['merge', 'O(log n) amortised'],
     ['insert', 'O(log n) amortised'],
@@ -461,17 +455,22 @@ export const skewHeap: DsaSpec = {
 
 /* ---------------------------- fibonacci heap ----------------------------- */
 
-const fibInsert: DsaStep[] = (() => {
-  const t = track(fibScene([]));
-  t.say('Empty forest. Insert is O(1): make a singleton tree and link it to the root list.');
-  t.replaceAll(fibScene([{ key: 42, kids: [] }], [0]));
-  t.say('Insert 42: a new root tree.');
-  t.replaceAll(fibScene([{ key: 42, kids: [] }, { key: 7, kids: [] }], [0, 1]));
-  t.say('Insert 7: another root — nothing percolates, unlike a binary heap.');
-  t.replaceAll(fibScene([{ key: 42, kids: [] }, { key: 7, kids: [] }, { key: 19, kids: [] }], [0, 1, 2]));
-  t.say('Insert 19: the root list grows by one. No tree is rebuilt.');
+const FIB_INSERT_DEMO = [42, 7, 19];
+
+function fibInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const existing = binomForestFromScene(base).map((root) => ({ key: root.key, kids: root.kids.map((kid) => kid.key) }));
+  const t = track(fibScene(existing));
+  t.say(existing.length > 0 ? `The forest holds ${existing.length} root${existing.length > 1 ? 's' : ''}.` : 'Empty forest.');
+  t.say('Insert is O(1): make a singleton tree and link it to the root list.');
+  let forest = [...existing];
+  valuesOr(values, FIB_INSERT_DEMO).forEach((key) => {
+    if (forest.some((root) => root.key === key)) return;
+    forest = [...forest, { key, kids: [] }];
+    t.replaceAll(fibScene(forest, [forest.length - 1]));
+    t.say(`Insert ${key}: a new root — nothing percolates, unlike a binary heap.`);
+  });
   return t.steps;
-})();
+}
 
 const fibExtract: DsaStep[] = (() => {
   const before = [
@@ -509,13 +508,14 @@ export const fibHeap: DsaSpec = {
   title: 'Fibonacci heap',
   category: 'Heaps',
   blurb: 'Lazy forest of min-heap trees: O(1) insert, deferred consolidation on extract.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(1)'],
     ['extract-min', 'O(log n) amortised'],
     ['merge', 'O(1)'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 42, 7, 19', code: 'forest.rootList.push(newTree(v));', demo: () => fibInsert },
+    { id: 'insert', label: 'Insert', code: 'forest.rootList.push(newTree(v));', demo: fibInsert },
     { id: 'extract', label: 'Extract min', code: 'min = rootList.min; remove(min); promote(min.children); consolidate();', demo: () => fibExtract },
     { id: 'merge', label: 'Merge forests', code: 'splice(rootListA, rootListB);', demo: () => fibMerge },
     { id: 'clear', label: 'Clear heap', code: 'rootList = null;', demo: fibClear },

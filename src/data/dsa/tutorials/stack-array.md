@@ -4,6 +4,11 @@ A **stack** is a last-in-first-out (LIFO) container: the element added most rece
 is the first one removed. Backing it with a contiguous array gives O(1) push and pop
 because both happen at one end — the top.
 
+## Controls
+
+- **Values** — `Push values` reads them all in order; `Pop` and `Peek` act on
+  the live stack.
+
 ## Operations
 
 - **push** — place a value on top; the top index moves up by one.

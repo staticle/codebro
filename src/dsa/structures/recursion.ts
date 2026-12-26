@@ -1,5 +1,6 @@
 /** Recursion visualisations: call trees, unwinding and backtracking. */
-import type { DsaObject, DsaSpec, DsaStep } from '../types';
+import type { DsaField, DsaFieldValues, DsaObject, DsaOptions, DsaSpec, DsaStep } from '../types';
+import { fieldText, fieldNumbers } from '../types';
 import { circle, gridRects, line, track } from '../steps';
 
 /** A call chain drawn top-down: frames stacked vertically, joined by edges. */
@@ -15,15 +16,38 @@ function callChain(labels: string[], tinted: number[] = [], tint: DsaObject['hig
 
 /* ----------------------------- factorial --------------------------------- */
 
-const factSteps: DsaStep[] = (() => {
-  const t = track(callChain(['fact(4)', 'fact(3)', 'fact(2)', 'fact(1)']));
-  t.say('fact(4) cannot return until fact(3) does: the call tree is a chain, each frame waiting on the next.');
-  t.replaceAll(callChain(['fact(4)', 'fact(3)', 'fact(2)', 'fact(1) = 1'], [3]));
+const FACT_FIELD: DsaField = {
+  id: 'n',
+  label: 'n',
+  placeholder: '4',
+  fallback: '4',
+  numeric: true,
+};
+
+/**
+ * The whole descent and unwind for `n`, generated rather than frozen: the chain
+ * is fact(n) down to the base case, then the values multiply back up. Clamped
+ * to 8 so the frames still fit the stage — 9! overflows a double anyway.
+ */
+function factTrace(raw: string): DsaStep[] {
+  const n = Math.min(Math.max(Math.trunc(Number(raw) || 4), 1), 8);
+  const descent = Array.from({ length: n }, (_, i) => `fact(${n - i})`);
+  const t = track(callChain(descent));
+  t.say(`fact(${n}) cannot return until fact(${n - 1}) does: the call tree is a chain, each frame waiting on the next.`);
+  t.replaceAll(callChain([...descent.slice(0, -1), `fact(1) = 1`], [n - 1]));
   t.say('Base case: fact(1) = 1 — the recursion stops here.');
-  t.replaceAll(callChain(['24', '6', '2', '1'], [0, 1, 2], 'green'));
-  t.say('Values unwind upward: 1·2 = 2, 2·3 = 6, 3·4 = 24.');
+  // Unwind: frame i holds fact(n - i), so the values count back down to 1.
+  const values = descent.map((_, i) => String(factorial(n - i)));
+  t.replaceAll(callChain(values, descent.map((_, i) => i), 'green'));
+  t.say(`Values unwind upward: ${values.slice().reverse().join(' · ')} = ${factorial(n)}.`);
   return t.steps;
-})();
+}
+
+function factorial(n: number): number {
+  let out = 1;
+  for (let i = 2; i <= n; i += 1) out *= i;
+  return out;
+}
 
 export const recFact: DsaSpec = {
   id: 'rec-fact',
@@ -34,8 +58,14 @@ export const recFact: DsaSpec = {
     ['time', 'O(n)'],
     ['stack depth', 'O(n)'],
   ],
+  fields: [FACT_FIELD],
   operations: [
-    { id: 'trace', label: 'Trace fact(4)', code: 'fact(n) = n <= 1 ? 1 : n * fact(n - 1);', demo: () => factSteps },
+    {
+      id: 'trace',
+      label: 'Trace fact(n)',
+      code: 'fact(n) = n <= 1 ? 1 : n * fact(n - 1);',
+      demo: (_v: number[], _b: DsaObject[], _o: DsaOptions, f: DsaFieldValues) => factTrace(fieldText(f, FACT_FIELD)),
+    },
   ],
   quiz: [
     {
@@ -50,15 +80,30 @@ export const recFact: DsaSpec = {
 
 /* ------------------------------ reverse ---------------------------------- */
 
-const revSteps: DsaStep[] = (() => {
-  const t = track(callChain(['rev("abcd")', 'rev("bcd")', 'rev("cd")', 'rev("d")', 'rev("")']));
-  t.say('rev(s) = rev(s[1:]) + s[0]: every frame must wait for the tail before it can prepend.');
-  t.replaceAll(callChain(['rev("abcd")', 'rev("bcd")', 'rev("cd")', 'rev("d")', 'rev("") = ""'], [4]));
+const WORD_FIELD: DsaField = {
+  id: 'word',
+  label: 'Word',
+  placeholder: 'abcd',
+  fallback: 'abcd',
+};
+
+/**
+ * The tail-slicing descent for an arbitrary word: frame i holds `rev(word[i:])`,
+ * and unwinding prepends one character per frame.
+ */
+function revTrace(raw: string): DsaStep[] {
+  const word = fieldText({ word: raw }, WORD_FIELD).slice(0, 8);
+  const tails = Array.from({ length: word.length + 1 }, (_, i) => word.slice(i));
+  const labels = tails.map((tail) => `rev("${tail}")`);
+  const t = track(callChain(labels));
+  t.say(`rev(s) = rev(s[1:]) + s[0]: every frame must wait for the tail before it can prepend.`);
+  t.replaceAll(callChain([...labels.slice(0, -1), 'rev("") = ""'], [labels.length - 1]));
   t.say('Base case: the empty string reverses to itself.');
-  t.replaceAll(callChain(['dcba', 'dcb', 'dc', 'd', '""'], [0, 1, 2, 3], 'green'));
-  t.say('Unwinding prepends one character per frame: d, dc, dcb, dcba.');
+  const values = tails.map((tail) => tail.split('').reverse().join(''));
+  t.replaceAll(callChain(values, values.map((_, i) => i), 'green'));
+  t.say(`Unwinding prepends one character per frame: ${values.slice(0, -1).join(', ')} → "${word.split('').reverse().join('')}".`);
   return t.steps;
-})();
+}
 
 export const recReverse: DsaSpec = {
   id: 'rec-reverse',
@@ -69,8 +114,14 @@ export const recReverse: DsaSpec = {
     ['time', 'O(n)'],
     ['stack depth', 'O(n)'],
   ],
+  fields: [WORD_FIELD],
   operations: [
-    { id: 'trace', label: 'Trace rev("abcd")', code: 'rev(s) = s == "" ? "" : rev(s[1:]) + s[0];', demo: () => revSteps },
+    {
+      id: 'trace',
+      label: 'Trace rev(word)',
+      code: 'rev(s) = s == "" ? "" : rev(s[1:]) + s[0];',
+      demo: (_v: number[], _b: DsaObject[], _o: DsaOptions, f: DsaFieldValues) => revTrace(f.word ?? ''),
+    },
   ],
   quiz: [
     {
@@ -85,26 +136,58 @@ export const recReverse: DsaSpec = {
 
 /* ------------------------------- queens ---------------------------------- */
 
-function board(): DsaObject[] {
-  return gridRects(4, 4, { x0: 350, y0: 70, cellW: 60, cellH: 60, gap: 6 });
+const SIZE_FIELD: DsaField = {
+  id: 'size',
+  label: 'Board size',
+  placeholder: '4',
+  fallback: '4',
+  numeric: true,
+};
+
+function board(size = 4): DsaObject[] {
+  return gridRects(size, size, { x0: 350, y0: 70, cellW: 60, cellH: 60, gap: 6 });
 }
 
-const queensSteps: DsaStep[] = (() => {
-  const t = track(board());
-  t.say('Place one queen per row; each candidate must dodge the columns and diagonals above.');
-  t.mark('g0-1', { label: 'Q', highlight: 'green' });
-  t.say('Row 0: queen at column 1.');
-  t.mark('g1-3', { label: 'Q', highlight: 'green' });
-  t.say('Row 1: column 3 is safe.');
-  t.mark('g2-2', { label: 'Q', highlight: 'red' });
-  t.say('Row 2, column 2 clashes diagonally with (1,3) — backtrack.');
-  t.mark('g2-2', { label: '', highlight: null });
-  t.mark('g2-0', { label: 'Q', highlight: 'green' });
-  t.say('Column 0 instead: safe.');
-  t.mark('g3-2', { label: 'Q', highlight: 'green' });
-  t.say('Row 3: column 2 — four queens, no attacks: [1, 3, 0, 2] solves 4-queens.');
+/**
+ * Run real backtracking for `size` and narrate every placement and undo. The
+ * board is capped at 8 — beyond that the cell grid stops fitting the stage.
+ */
+function queensTrace(size: number): DsaStep[] {
+  const n = Math.min(Math.max(Math.trunc(size) || 4, 1), 8);
+  const t = track(board(n));
+  t.say(`Place one queen per row; each candidate must dodge the columns and diagonals above. Solving ${n}×${n}.`);
+  const cols: number[] = [];
+  const clashes = (row: number, col: number) =>
+    cols.some((other, r) => other === col || Math.abs(other - col) === Math.abs(r - row));
+  let solved = false;
+  const place = (row: number): boolean => {
+    if (row === n) return true;
+    for (let col = 0; col < n; col += 1) {
+      const id = `g${row}-${col}`;
+      if (clashes(row, col)) {
+        t.mark(id, { label: '×', highlight: 'red' });
+        t.say(`Row ${row}, column ${col} clashes — prune without recursing.`);
+        t.mark(id, { label: '', highlight: null });
+        continue;
+      }
+      cols.push(col);
+      t.mark(id, { label: 'Q', highlight: 'green' });
+      t.say(`Row ${row}: queen at column ${col}.`);
+      if (place(row + 1)) return true;
+      cols.pop();
+      t.mark(id, { label: '', highlight: null });
+      t.say(`Row ${row + 1} has no safe column — undo the queen at (${row}, ${col}) and try the next.`);
+    }
+    return false;
+  };
+  solved = place(0);
+  t.say(
+    solved
+      ? `Solved: [${cols.join(', ')}] places ${n} queens with no attacks.`
+      : `No solution for ${n}×${n} — n = 2 and n = 3 are the exceptions.`,
+  );
   return t.steps;
-})();
+}
 
 export const recQueens: DsaSpec = {
   id: 'rec-queens',
@@ -115,8 +198,15 @@ export const recQueens: DsaSpec = {
     ['time', 'O(n!) worst case'],
     ['space', 'O(n)'],
   ],
+  fields: [SIZE_FIELD],
   operations: [
-    { id: 'solve', label: 'Solve 4×4', code: 'for col: if (safe(r, col)) { place; solve(r+1) || remove; }', demo: () => queensSteps },
+    {
+      id: 'solve',
+      label: 'Solve n×n',
+      code: 'for col: if (safe(r, col)) { place; solve(r+1) || remove; }',
+      demo: (_v: number[], _b: DsaObject[], _o: DsaOptions, f: DsaFieldValues) =>
+        queensTrace(fieldNumbers(f, SIZE_FIELD)[0] ?? 4),
+    },
   ],
   quiz: [
     {

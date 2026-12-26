@@ -5,6 +5,11 @@ access: after a search, insert or delete, rotations lift the touched node to
 the root. Recently used keys therefore sit near the top, giving excellent
 cache-local behaviour without any balancing factors.
 
+## Controls
+
+- **Values** — every operation reads the first one: insert splices it in, search
+  and splay lift it to the root, delete splays it and splices the root out.
+
 ## Operations
 
 - **insert** — an ordinary BST insert; the splay happens on the following

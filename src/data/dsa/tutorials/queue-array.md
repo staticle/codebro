@@ -3,6 +3,11 @@
 A **queue** is first-in-first-out (FIFO): elements leave in the order they arrived.
 The front is dequeued, the tail is enqueued.
 
+## Controls
+
+- **Values** — `Enqueue values` reads them all in order; `Dequeue` and `Peek`
+  act on the live buffer.
+
 ## Operations
 
 - **enqueue** — append at the tail.

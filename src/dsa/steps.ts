@@ -154,3 +154,21 @@ export function gridRects(
   }
   return out;
 }
+/**
+ * Sift `arr[i]` down while `heapOrder(parent, child)` holds, pushing every index
+ * it settles at onto `moved`. Pass `(a, b) => a < b` for a min-heap and
+ * `(a, b) => a > b` for a max-heap.
+ */
+export function siftDown(arr: number[], i: number, heapOrder: (a: number, b: number) => boolean, moved: number[] = []): void {
+  const n = arr.length;
+  let target = i;
+  const left = 2 * i + 1;
+  const right = 2 * i + 2;
+  if (left < n && heapOrder(arr[left], arr[target])) target = left;
+  if (right < n && heapOrder(arr[right], arr[target])) target = right;
+  if (target !== i) {
+    [arr[i], arr[target]] = [arr[target], arr[i]];
+    moved.push(target);
+    siftDown(arr, target, heapOrder, moved);
+  }
+}

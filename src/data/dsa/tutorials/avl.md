@@ -5,6 +5,11 @@ node — the height difference between its left and right subtrees. When a
 balance factor reaches ±2, a rotation re-balances the subtree in constant time,
 guaranteeing height O(log n).
 
+## Controls
+
+- **Values** — `Insert & rotate` reads them in order and stops at the first
+  rotation the tree needs; `Search` and `Delete` read the first one.
+
 ## Operations
 
 - **rotate** — after an insert that tips a node to balance factor ±2, pick the

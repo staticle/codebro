@@ -4,6 +4,15 @@ Given coin denominations and a target amount, find the **fewest coins** that sum
 the amount. Greedy "take the largest coin first" is wrong in general, so a bottom-up
 table explores both branches of every decision: skip the coin, or use it and pay one.
 
+## Controls
+
+- **Amount** — the target. Blank means `6`; clamped to 0…20 so the table stays
+  legible (UBC caps its own field at 30).
+- **Coin set** — UBC's two preset denominations, `[1, 5, 10, 25]` and
+  `[1, 4, 6, 10]`, plus the worked example `[1, 3, 4]` the quiz narrates.
+
+Every operation reads both controls, so the same recurrence runs over any set.
+
 ## Operations
 
 - **table** — fill `dp[i][a] = min(dp[i-1][a], dp[i][a-coin] + 1)` row by row over

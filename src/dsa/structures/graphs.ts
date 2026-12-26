@@ -101,7 +101,19 @@ function edgesFrom(edges: Edge[], u: string): { v: string; w: number }[] {
   return edges.flatMap(({ u: a, v: b, w }) => (a === u ? [{ v: b, w }] : b === u ? [{ v: a, w }] : []));
 }
 
-/** Edges first (nodes paint over their ends), weight labels at the midpoints. */
+/**
+ * Top-left for a label centred `gap` pixels off the midpoint of a→b, measured
+ * along the perpendicular. A fixed vertical offset would land the label on the
+ * line for any steep edge.
+ */
+function edgeLabelAt(a: { x: number; y: number }, b: { x: number; y: number }, gap = 18): [number, number] {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  return [(a.x + b.x) / 2 + (-dy / len) * gap - 10, (a.y + b.y) / 2 + (dx / len) * gap - 11];
+}
+
+/** Edges first (nodes paint over their ends), weight labels beside the midpoints. */
 function graphScene(
   edges: Edge[],
   nodeTints: Record<string, DsaHighlight> = {},
@@ -113,7 +125,7 @@ function graphScene(
     const b = NODES[v];
     const key = edgeKey(u, v);
     objects.push(line(key, a.x, a.y, b.x, b.y, { highlight: edgeTints[key] ?? null }));
-    objects.push(textObj(`w${key.slice(1)}`, (a.x + b.x) / 2 - 10, (a.y + b.y) / 2 - 28, 20, 22, String(w)));
+    objects.push(textObj(`w${key.slice(1)}`, ...edgeLabelAt(a, b), 20, 22, String(w)));
   });
   ORDER.forEach((n) => {
     objects.push(circle(`n${n}`, NODES[n].x, NODES[n].y, NODE_R, { label: n, highlight: nodeTints[n] ?? null }));

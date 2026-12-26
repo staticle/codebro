@@ -4,6 +4,11 @@ A **binary search tree** (BST) keeps keys in sorted order structurally: every
 node's left subtree holds smaller keys and its right subtree holds larger ones.
 Searches, inserts and deletes therefore follow a single root-to-leaf path.
 
+## Controls
+
+- **Values** — the keys. `Insert` reads them all in order and splices each one in;
+  `Search` and `Delete` read the first one against the tree built so far.
+
 ## Operations
 
 - **insert** — walk down comparing the key with each node until an empty slot

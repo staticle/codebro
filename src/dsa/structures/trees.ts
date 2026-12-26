@@ -1,6 +1,6 @@
 /** Tree structures: binary search trees, self-balancing variants, B-trees and tries. */
-import type { DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
-import { optionChoice } from '../types';
+import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
+import { fieldText, optionChoice } from '../types';
 import { circle, line, rect, textObj, track, treeXY, valuesOr, STAGE_W } from '../steps';
 
 /* ------------------------------ shared helpers ------------------------------ */
@@ -402,6 +402,7 @@ export const bst: DsaSpec = {
   title: 'Binary search tree',
   category: 'Trees',
   blurb: 'Each node keeps smaller keys left and larger keys right.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n) average'],
     ['search', 'O(log n) average'],
@@ -575,6 +576,7 @@ export const avl: DsaSpec = {
   title: 'AVL tree',
   category: 'Trees',
   blurb: 'A binary search tree that rotates to keep heights balanced.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
     ['search', 'O(log n)'],
@@ -1061,6 +1063,7 @@ export const redblack: DsaSpec = {
   title: 'Red-black tree',
   category: 'Trees',
   blurb: 'Coloured nodes plus recolour/rotate fixes keep the tree loose and shallow.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
     ['search', 'O(log n)'],
@@ -1621,6 +1624,7 @@ export const btree: DsaSpec = {
   title: 'B-tree',
   category: 'Trees',
   blurb: 'A balanced multiway tree where nodes split when they overflow.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
     ['search', 'O(log n)'],
@@ -1693,6 +1697,7 @@ export const bplus: DsaSpec = {
   title: 'B+ tree',
   category: 'Trees',
   blurb: 'Values live in chained leaves; internal nodes hold separator keys only.',
+  acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
     ['search', 'O(log n)'],
@@ -2210,6 +2215,7 @@ export const splay: DsaSpec = {
   title: 'Splay tree',
   category: 'Trees',
   blurb: 'Every access splays the node to the root with rotations.',
+  acceptsValues: true,
   complexity: [
     ['search', 'O(log n) amortised'],
     ['insert', 'O(log n) amortised'],
@@ -2242,14 +2248,36 @@ export const splay: DsaSpec = {
 
 /* --------------------------------- Skip list -------------------------------- */
 
-const SKIP_LEVELS = [400, 300, 200];
+const SKIP_BOTTOM = 400;
+const SKIP_ROW_STEP = 100;
+const SKIP_TOWER_H = 320;
 const SKIP_X0 = 170;
 const SKIP_W = 96;
 const SKIP_GAP = 54;
 
-function skipX(index: number) {
-  return SKIP_X0 + index * (SKIP_W + SKIP_GAP);
+/** Column pitch and cell width for a bottom row of `count` cells, so the row fits. */
+function skipPitch(count: number) {
+  return Math.min(SKIP_W + SKIP_GAP, (STAGE_W - SKIP_X0 - SKIP_W) / Math.max(1, count - 1));
 }
+function skipCellWidth(count: number) {
+  return Math.min(SKIP_W, skipPitch(count) - 8);
+}
+function skipX(index: number, pitch: number) {
+  return SKIP_X0 + index * pitch;
+}
+
+/** Row y for a level. The gap shrinks so a deep tower still fits the stage. */
+function skipRowY(level: number, rows: number) {
+  return SKIP_BOTTOM - level * Math.min(SKIP_ROW_STEP, SKIP_TOWER_H / Math.max(1, rows - 1));
+}
+
+/** UBC reads a user-typed bit string: each '1' promotes, each '0' stops. */
+const SKIP_FLIPS_FIELD: DsaField = {
+  id: 'flips',
+  label: 'Coin flips',
+  placeholder: '110100',
+  fallback: '',
+};
 
 interface SkipNode {
   value: number;
@@ -2260,22 +2288,25 @@ interface SkipNode {
 
 /** Skip list as per-level rows of cells with horizontal hop edges and a head tower. */
 function skipScene(nodes: SkipNode[]): DsaObject[] {
-  const out: DsaObject[] = [rect('head', 40, SKIP_LEVELS[2], 70, SKIP_LEVELS[0] + 40 - SKIP_LEVELS[2], { label: 'H' })];
-  for (let level = 0; level < SKIP_LEVELS.length; level += 1) {
-    out.push(textObj(`lab${level}`, 2, SKIP_LEVELS[level] + 8, 34, 24, `L${level}`));
+  const rows = Math.max(1, ...nodes.map((node) => node.levels));
+  const out: DsaObject[] = [rect('head', 40, skipRowY(rows - 1, rows), 70, skipRowY(0, rows) + 40 - skipRowY(rows - 1, rows), { label: 'H' })];
+  for (let level = 0; level < rows; level += 1) {
+    const y = skipRowY(level, rows);
+    out.push(textObj(`lab${level}`, 2, y + 8, 34, 24, `L${level}`));
     const row = nodes.filter((node) => node.levels > level);
+    const pitch = skipPitch(Math.max(1, nodes.length));
+    const cellW = skipCellWidth(Math.max(1, nodes.length));
     let leftX = 110;
     row.forEach((node, index) => {
-      const x = skipX(index);
-      const y = SKIP_LEVELS[level];
+      const x = skipX(index, pitch);
       out.push(line(`h${level}-${index === 0 ? 'h' : index - 1}`, leftX, y + 20, x, y + 20));
       out.push(
-        rect(`s${node.value}-${level}`, x, y, SKIP_W, 40, {
+        rect(`s${node.value}-${level}`, x, y, cellW, 40, {
           label: String(node.value),
           highlight: node.tint ?? null,
         }),
       );
-      leftX = x + SKIP_W;
+      leftX = x + cellW;
     });
   }
   return out;
@@ -2286,7 +2317,7 @@ function skipNodesFromScene(objects: DsaObject[]): SkipNode[] {
   const byValue = new Map<number, number>();
   for (const object of objects) {
     if (object.kind !== 'rect' || !object.id.startsWith('s')) continue;
-    const match = /^s(\d+)-(\d+)$/.exec(object.id);
+    const match = /^s(-?\d+)-(\d+)$/.exec(object.id);
     if (!match) continue;
     const value = Number(match[1]);
     const level = Number(match[2]);
@@ -2302,29 +2333,54 @@ function coinLevels(value: number): number {
   // Deterministic pseudo-coin: spread values across levels with a simple mix.
   let levels = 1;
   let mix = (value * 7 + 3) % 11;
-  while (levels < SKIP_LEVELS.length && mix % 3 === 0) {
+  while (levels < 4 && mix % 3 === 0) {
     levels += 1;
     mix = Math.floor(mix / 3);
   }
   return levels;
 }
 
-function skipInsert(values: number[], base: DsaObject[]): DsaStep[] {
+/**
+ * Consume the next level decision from the flips bit string: promote while the
+ * bit is '1', stop on '0'. A null result means the string ran out and the
+ * caller should fall back to the deterministic mix, as UBC falls back to
+ * Math.random().
+ */
+function flipLevels(flips: string, cursor: number): { levels: number | null; cursor: number } {
+  let levels = 1;
+  let index = cursor;
+  while (index < flips.length && flips[index] === '1') {
+    levels += 1;
+    index += 1;
+  }
+  if (index >= flips.length) return { levels: null, cursor };
+  return { levels, cursor: index + 1 };
+}
+
+function skipInsert(values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
   const existing = skipNodesFromScene(base);
   const t = track(existing.length > 0 ? base : skipScene([]));
   t.say(existing.length > 0 ? `The skip list holds ${existing.map((node) => node.value).join(', ')}.` : 'An empty skip list: the head tower only.');
+  const flips = fieldText(fields, SKIP_FLIPS_FIELD).replace(/[^01]/g, '');
+  let cursor = 0;
   let current = [...existing];
   valuesOr(values, [5, 15, 25, 35, 45]).forEach((value) => {
     if (current.some((node) => node.value === value)) return;
-    const levels = coinLevels(value);
+    const flip = flipLevels(flips, cursor);
+    // Report only the promoting run: the bit that stopped it is not a promotion.
+    const used = flips.slice(cursor, flip.levels === null ? cursor : flip.cursor - 1);
+    cursor = flip.cursor;
+    const levels = flip.levels ?? coinLevels(value);
     current = [...current, { value, levels }].sort((a, b) => a.value - b.value);
     t.replaceAll(skipScene(current.map((node) => ({ ...node, tint: node.value === value ? ('gold' as const) : undefined }))));
-    t.say(`Insert ${value} — a coin flip gives it ${levels} level${levels > 1 ? 's' : ''}.`);
+    t.say(
+      `Insert ${value} — ${flip.levels === null ? 'no flips left, so a deterministic coin' : `the flips '${used}'`} give it ${levels} level${levels > 1 ? 's' : ''}.`,
+    );
   });
   return t.steps;
 }
 
-function skipSearch(values: number[], base: DsaObject[]): DsaStep[] {
+function skipSearch(values: number[], base: DsaObject[], _options: DsaOptions, _fields: DsaFieldValues): DsaStep[] {
   const target = valuesOr(values, [35])[0];
   const nodes = skipNodesFromScene(base);
   const t = track(skipScene(nodes));
@@ -2333,7 +2389,7 @@ function skipSearch(values: number[], base: DsaObject[]): DsaStep[] {
     skipScene(nodes.map((node) => ({ ...node, tint: tinted[node.value] })));
   // Hop right on high levels, drop when the next hop would overshoot.
   const tinted: Record<number, DsaHighlight> = {};
-  let level = SKIP_LEVELS.length - 1;
+  let level = Math.max(0, ...nodes.map((node) => node.levels)) - 1;
   let found = false;
   while (level >= 0) {
     const row = nodes.filter((node) => node.levels > level);
@@ -2361,7 +2417,7 @@ function skipSearch(values: number[], base: DsaObject[]): DsaStep[] {
   return t.steps;
 }
 
-function skipRemove(values: number[], base: DsaObject[]): DsaStep[] {
+function skipRemove(values: number[], base: DsaObject[], _options: DsaOptions, _fields: DsaFieldValues): DsaStep[] {
   const target = valuesOr(values, [25])[0];
   const nodes = skipNodesFromScene(base);
   const t = track(skipScene(nodes));
@@ -2387,10 +2443,12 @@ export const skipList: DsaSpec = {
     ['search', 'O(log n) average'],
     ['delete', 'O(log n) average'],
   ],
+  acceptsValues: true,
+  fields: [SKIP_FLIPS_FIELD],
   operations: [
-    { id: 'insert', label: 'Insert 5, 15, 25, 35, 45', code: 'levels = coinFlips(); insertAtEachLevel(v, levels);', demo: skipInsert },
-    { id: 'search', label: 'Search 35', code: 'for (level = max; level >= 0;) hop right, else drop;', demo: skipSearch },
-    { id: 'remove', label: 'Remove 25', code: 'walk like a search, then unlink at every level;', demo: skipRemove },
+    { id: 'insert', label: 'Insert', code: 'levels = coinFlips(); insertAtEachLevel(v, levels);', demo: skipInsert },
+    { id: 'search', label: 'Search', code: 'for (level = max; level >= 0;) hop right, else drop;', demo: skipSearch },
+    { id: 'remove', label: 'Remove', code: 'walk like a search, then unlink at every level;', demo: skipRemove },
   ],
   quiz: [
     {

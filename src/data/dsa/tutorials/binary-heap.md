@@ -5,6 +5,11 @@ A **binary heap** is a complete binary tree stored in an array that keeps the
 Because the tree is complete, node `i` has its children at `2i+1` and `2i+2`,
 so no pointers are needed and the height is `floor(log2 n)`.
 
+## Controls
+
+- **Values** — `Insert` sifts them up one at a time; `Build heap from values`
+  lays them out and sifts down from the last internal node.
+
 ## Operations
 
 - **insert** — append at the next free slot, then sift up while the parent is larger.

@@ -3,6 +3,11 @@
 A stack implemented as a singly linked list pushes and pops at the **head**, so both
 stay O(1) without ever resizing an array.
 
+## Controls
+
+- **Values** — `Push values` reads them all in order; `Pop` and `Peek` act on
+  the live stack.
+
 ## Operations
 
 - **push** — allocate a node pointing at the current head; the new node is the head.

@@ -6,6 +6,12 @@ node has a red child, and every path from a node to its leaves carries the same
 number of black nodes. Those rules cap the longest path at twice the shortest,
 so the tree stays within a factor of two of optimal height.
 
+## Controls
+
+- **Values** — `Insert` reads them in order; `Search` and `Delete` read the first
+  one against the tree built so far.
+- **Null leaves** — draws the CLRS phantom ∅ leaves the black-height rule counts.
+
 ## Operations
 
 - **insert** — insert the key as a red node (a red insert never breaks

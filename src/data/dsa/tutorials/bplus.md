@@ -5,6 +5,12 @@ only and every value lives in the leaves. The leaves are linked into a chain,
 so every search walks the same depth and range scans become a pointer walk
 instead of repeated tree descents.
 
+## Controls
+
+- **Values** — `Insert` reads them in order; `Search` and `Delete` read the first
+  one against the tree built so far.
+- **Max degree** — the leaf capacity, 3–7.
+
 ## Operations
 
 - **insert** — descend to the target leaf and insert there; on overflow the

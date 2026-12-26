@@ -4,6 +4,15 @@
 collision probes forward for the next free slot, and search replays the same
 probe sequence. No chains are allocated, so the whole structure is one array.
 
+## Controls
+
+- **Values** — `Insert values` reads them all in order; `Search value` and
+  `Delete value` read the first one against the live table.
+
+The probe sequence is chosen per operation, not by a toggle: the two extra
+insert operations below drive quadratic and double hashing against the same
+table.
+
 ## Operations
 
 - **insert** — hash the key to its home slot; on a hit, probe forward until a free slot appears.

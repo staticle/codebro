@@ -8,6 +8,11 @@ shortest path to it.
 The demos run on a fixed weighted graph on A–F (A-B 4, B-C 3, A-D 7, D-E 2, B-E 8,
 C-F 12, E-F 5); BFS itself ignores the weights.
 
+## Controls
+
+- **Values** — `BFS from index 0` reads a vertex index (0 = A … 5 = F) and runs the same
+  queue sweep from there.
+
 ## Operations
 
 - **BFS from A** — enqueue the source, then dequeue and expand one vertex per step,

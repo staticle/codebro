@@ -12,12 +12,14 @@ import { Panel, PanelGroup } from 'react-resizable-panels';
 import { useMemo, useState } from 'react';
 import { DSA_CATEGORIES, DSA_SPECS, dsaSpecById } from '../dsa/catalog';
 import { useDsaKeyboard, useDsaPlayer } from '../dsa/player';
-import type { DsaOptions, DsaSpec } from '../dsa/types';
+import type { DsaFieldValues, DsaOptions, DsaSpec } from '../dsa/types';
+import { parseNumbers } from '../dsa/types';
 import { colors } from '../theme';
 import dsaHeroArt from '../assets/learn/dsa-hero.png';
 import { BrowserList, EntryRow, HeroBand, HeroText, TopicSearchBar } from './BrowserPage';
 import { LearnShell } from './LearnPage';
 import { DsaCanvas } from './dsa/DsaCanvas';
+import { FieldInputs } from './dsa/FieldInputs';
 import { OptionGroups } from './dsa/OptionGroups';
 import { PlayerControls } from './dsa/PlayerControls';
 import { QuizPanel } from './dsa/QuizPanel';
@@ -105,18 +107,15 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
   const [activeOp, setActiveOp] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [options, setOptions] = useState<DsaOptions>({});
+  const [fields, setFields] = useState<DsaFieldValues>({});
   useDsaKeyboard(dispatch);
 
   const run = (opId: string) => {
     const op = spec.operations.find((entry) => entry.id === opId);
     if (!op) return;
     setActiveOp(opId);
-    const values = input
-      .split(/[\s,]+/)
-      .filter((token) => token !== '')
-      .map((token) => Number(token))
-      .filter((value) => Number.isFinite(value));
-    dispatch({ type: 'run', steps: op.demo(values, state.timeline[state.timeline.length - 1].objects, options) });
+    const values = parseNumbers(input);
+    dispatch({ type: 'run', steps: op.demo(values, state.timeline[state.timeline.length - 1].objects, options, fields) });
     // Release focus so the global space shortcut controls playback instead of
     // re-triggering the operation button.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -138,6 +137,7 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
               sx={{ mb: 1.5, '& .MuiInputBase-root': { fontSize: 12.5 } }}
             />
           )}
+          {spec.fields && <FieldInputs fields={spec.fields} values={fields} onChange={setFields} />}
           {spec.options && <OptionGroups groups={spec.options} options={options} onChange={setOptions} />}
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
             {spec.operations.map((op) => (

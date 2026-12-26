@@ -67,67 +67,66 @@ export function Stage({ children }: { children: ReactNode }) {
 
 const TRANSITION = 'left 240ms ease, top 240ms ease, width 240ms ease, height 240ms ease, transform 240ms ease, background-color 240ms ease, border-color 240ms ease, opacity 240ms ease';
 
-/** One scene object: a rect/circle cell, a text label, or an edge bar. */
-export function ObjectView({ object }: { object: DsaObject }) {
-  const stroke = highlightStroke(object.highlight) ?? object.stroke ?? colors.border;
-  const fill = object.highlight ? HIGHLIGHT_FILL[object.highlight] : (object.fill ?? colors.panelAlt);
-  const labelColor = highlightStroke(object.highlight) ?? colors.text;
-
-  if (object.kind === 'line') {
-    const dx = (object.x2 ?? object.x) - object.x;
-    const dy = (object.y2 ?? object.y) - object.y;
-    const length = Math.hypot(dx, dy);
-    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-    return (
-      <Box
-        sx={{
-          position: 'absolute',
-          left: object.x,
-          top: object.y,
-          width: length,
-          height: 2,
-          backgroundColor: stroke,
-          transformOrigin: '0 50%',
-          transform: `rotate(${angle}deg)`,
-          transition: TRANSITION,
-        }}
-      />
-    );
-  }
-
-  if (object.kind === 'text') {
-    return (
-      <Box
-        sx={{
-          position: 'absolute',
-          left: object.x,
-          top: object.y,
-          width: object.w,
-          height: object.h,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontSize: 13,
-          color: labelColor,
-          fontFamily: '"Cascadia Code", monospace',
-          transition: TRANSITION,
-        }}
-      >
-        {object.label}
-      </Box>
-    );
-  }
-
+/** An edge: a 2px bar rotated from (x,y) to (x2,y2). */
+function LineView({ object, stroke }: { object: DsaObject; stroke: string }) {
+  const dx = (object.x2 ?? object.x) - object.x;
+  const dy = (object.y2 ?? object.y) - object.y;
   return (
     <Box
-      data-kind={object.kind}
+      sx={{
+        position: 'absolute',
+        left: object.x,
+        top: object.y,
+        width: Math.hypot(dx, dy),
+        height: 2,
+        backgroundColor: stroke,
+        transformOrigin: '0 50%',
+        transform: `rotate(${(Math.atan2(dy, dx) * 180) / Math.PI}deg)`,
+        transition: TRANSITION,
+      }}
+    />
+  );
+}
+
+/** A free-floating caption. */
+function TextView({ object, color }: { object: DsaObject; color: string }) {
+  return (
+    <Box
       sx={{
         position: 'absolute',
         left: object.x,
         top: object.y,
         width: object.w,
         height: object.h,
-        borderRadius: object.kind === 'circle' ? '50%' : '6px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: 13,
+        color,
+        fontFamily: '"Cascadia Code", monospace',
+        transition: TRANSITION,
+      }}
+    >
+      {object.label}
+    </Box>
+  );
+}
+
+/** A labelled cell: rect (x/y = top-left) or circle (x/y = centre). */
+function CellView({ object, stroke, fill, labelColor }: { object: DsaObject; stroke: string; fill: string; labelColor: string }) {
+  // A circle's x/y is its centre (every generator passes a layout point that
+  // edges terminate on); a rect's is its top-left. Offset so both land right.
+  const isCircle = object.kind === 'circle';
+  return (
+    <Box
+      data-kind={object.kind}
+      sx={{
+        position: 'absolute',
+        left: isCircle ? object.x - object.w / 2 : object.x,
+        top: isCircle ? object.y - object.h / 2 : object.y,
+        width: object.w,
+        height: object.h,
+        borderRadius: isCircle ? '50%' : '6px',
         border: `1px solid ${stroke}`,
         backgroundColor: fill,
         display: 'flex',
@@ -142,6 +141,15 @@ export function ObjectView({ object }: { object: DsaObject }) {
       {object.label}
     </Box>
   );
+}
+
+/** One scene object: a rect/circle cell, a text label, or an edge bar. */
+export function ObjectView({ object }: { object: DsaObject }) {
+  const stroke = highlightStroke(object.highlight) ?? object.stroke ?? colors.border;
+  if (object.kind === 'line') return <LineView object={object} stroke={stroke} />;
+  if (object.kind === 'text') return <TextView object={object} color={highlightStroke(object.highlight) ?? colors.text} />;
+  const fill = object.highlight ? HIGHLIGHT_FILL[object.highlight] : (object.fill ?? colors.panelAlt);
+  return <CellView object={object} stroke={stroke} fill={fill} labelColor={highlightStroke(object.highlight) ?? colors.text} />;
 }
 
 /** Draws a scene; `edges` puts line objects behind the nodes. */

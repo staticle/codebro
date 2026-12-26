@@ -4,6 +4,11 @@
 range, then uses prefix sums over those counts to place every value into its
 final position. It is stable and linear when the key range is small.
 
+## Controls
+
+- **Values** — replaces the default bar set. The count array is sized to the
+  largest value, so the offset stays positive for any input.
+
 ## Operations
 
 - **run counting sort** — count each value, prefix-sum the counts, scatter into the output.

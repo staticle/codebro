@@ -4,6 +4,11 @@
 `fact(n - 1)` returns. The recursion descends to a **base case**, then values
 unwind back up, each frame multiplying its argument by the result below.
 
+## Controls
+
+- **n** — the argument. Blank means `4`. The trace is rebuilt for whatever you
+  type, so the call depth and every returned value follow it.
+
 ## Demo walkthrough
 
 The single **trace** operation ("Trace fact(4)") plays the whole recursion in three

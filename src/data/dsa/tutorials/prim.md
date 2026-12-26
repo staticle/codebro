@@ -7,6 +7,11 @@ edge joins exactly one new vertex, so the result is a minimum spanning tree.
 The demos run on the fixed weighted graph on A–F (A-B 4, B-C 3, A-D 7, D-E 2, B-E 8,
 C-F 12, E-F 5).
 
+## Controls
+
+- **Values** — `Prim from index 0` reads a vertex index (0 = A … 5 = F) and grows the
+  cut-edge tree from there.
+
 ## Operations
 
 - **Grow from A** — picks A-B (4), B-C (3), A-D (7), D-E (2), E-F (5); MST weight 21.

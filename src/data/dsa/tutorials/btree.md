@@ -5,6 +5,13 @@ up to m children (order m). Nodes split when they overflow, promoting the middle
 key, which keeps every leaf at the same depth and the fan-out wide enough that
 one disk page holds a whole node.
 
+## Controls
+
+- **Values** — `Insert` reads them in order; `Search` and `Delete` read the first
+  one against the tree built so far.
+- **Max degree** — the node capacity, 3–7.
+- **Preemptive split** — split a full node before descending rather than after.
+
 ## Operations
 
 - **insert** — descend to the leaf where the key belongs; if the leaf is full,

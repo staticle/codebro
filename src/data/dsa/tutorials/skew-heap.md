@@ -4,6 +4,10 @@ A **skew heap** is a mergeable heap with no node metadata at all: every merge
 unconditionally swaps the two children of the winning root. That self-adjusting
 swap is what bounds the amortised merge cost — no ranks to store or check.
 
+## Controls
+
+- **Values** — `Insert` merges each one in as a singleton heap.
+
 ## Operations
 
 - **merge** — the larger root wins; recursively merge its right spine with the

@@ -5,6 +5,11 @@ entries in each bucket: a key hashes to a bucket, and every key that lands there
 is appended to that bucket's chain. The table never fills up completely, so the
 only cost driver is the chain length.
 
+## Controls
+
+- **Values** — `Insert values` reads them all in order; `Search value` and
+  `Delete value` read the first one against the live table.
+
 ## Operations
 
 - **insert** — hash the key to a bucket and append it to the bucket chain.

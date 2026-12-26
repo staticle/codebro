@@ -5,6 +5,11 @@ prepending the head on the way back: `rev(s) = rev(s[1:]) + s[0]`. The base case
 is the empty string; the result assembles during unwinding, one character per
 frame.
 
+## Controls
+
+- **Word** — the string to reverse. Blank means `abcd`. Each activation record
+  shows the head character and the tail it will recombine with.
+
 ## Demo walkthrough
 
 The single **trace** operation ("Trace rev("abcd")") plays the whole recursion in

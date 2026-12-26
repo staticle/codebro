@@ -224,9 +224,19 @@ test.describe('multistep regression: composed semantics', () => {
   test('skip list finds a key its insert placed', async ({ page }) => {
     const errors = trackErrors(page);
     await open(page, 'skip-list');
-    await runOp(page, 'Insert 5, 15, 25, 35, 45');
-    await runOp(page, 'Search 35');
+    await runOp(page, 'Insert');
+    await runOp(page, 'Search');
     expect(await caption(page)).toContain('found 35');
+    expect(errors).toEqual([]);
+  });
+
+  test('skip list coin-flip field drives node heights', async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, 'skip-list');
+    await page.fill('input[placeholder="110100"]', '110');
+    await runOp(page, 'Insert', [5]);
+    // runOp lands on the last step: '11' promotes 5 to 3 levels, then the '0' stops.
+    expect(await caption(page)).toContain("the flips '11' give it 3 levels");
     expect(errors).toEqual([]);
   });
 
@@ -240,6 +250,16 @@ test.describe('multistep regression: composed semantics', () => {
     await runOp(page, 'Run bubble sort');
     expect(await cellLabels(page)).toEqual(first);
     expect(first).toEqual(['1', '2', '3', '4', '5']);
+    expect(errors).toEqual([]);
+  });
+
+  test('merge sort terminates and sorts custom values', async ({ page }) => {
+    const errors = trackErrors(page);
+    await open(page, 'comparison-sort');
+    // Regression: the merge loop post-incremented the value instead of the index,
+    // so `i` never advanced and the demo hung the page on any input past one pair.
+    await runOp(page, 'Run merge sort', [9, 4, 7, 1, 8]);
+    expect(await cellLabels(page)).toEqual(['1', '4', '7', '8', '9']);
     expect(errors).toEqual([]);
   });
 

@@ -52,6 +52,23 @@ export interface DsaOptionGroup {
 /** Group id → chosen choice id, covering every group the spec declares. */
 export type DsaOptions = Record<string, string>;
 
+/**
+ * One input control the workspace offers beside the operation buttons, UBC
+ * style: Boyer-Moore's text and pattern fields, a recursion's `n`, an LCS pair.
+ */
+export interface DsaField {
+  id: string;
+  label: string;
+  placeholder: string;
+  /** Used verbatim when the user leaves the field blank. */
+  fallback: string;
+  /** Parse the text as numbers rather than as a string. */
+  numeric?: boolean;
+}
+
+/** Field id → typed text. */
+export type DsaFieldValues = Record<string, string>;
+
 export interface DsaOperation {
   id: string;
   label: string;
@@ -62,9 +79,10 @@ export interface DsaOperation {
    * Pure generator: returns the step list for this operation. `values` are the
    * custom values typed in the workspace (empty when the field is blank);
    * generators fall back to their baked demo input via `valuesOr`. `options`
-   * carries the workspace's radio choices, e.g. a B-tree's max degree.
+   * carries the workspace's radio choices, e.g. a B-tree's max degree, and
+   * `fields` the text inputs, e.g. a string algorithm's pattern.
    */
-  demo(values: number[], base: DsaObject[], options: DsaOptions): DsaStep[];
+  demo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[];
 }
 
 export interface DsaQuizQuestion {
@@ -91,6 +109,8 @@ export interface DsaSpec {
    * choice of every group is the default.
    */
   options?: DsaOptionGroup[];
+  /** Text inputs the operations read, UBC-style. Blank fields use `fallback`. */
+  fields?: DsaField[];
   /** The scene before any operation runs. */
   initial: DsaStep;
 }
@@ -99,4 +119,24 @@ export interface DsaSpec {
 export function optionChoice(options: DsaOptions, group: DsaOptionGroup): string {
   const chosen = options[group.id];
   return group.choices.some((choice) => choice.id === chosen) ? chosen : group.choices[0].id;
+}
+
+/** A field's text, or its fallback when the user left it blank. */
+export function fieldText(fields: DsaFieldValues, field: DsaField): string {
+  const typed = fields[field.id]?.trim() ?? '';
+  return typed.length > 0 ? typed : field.fallback;
+}
+
+/** Split free text on whitespace and commas, keeping the finite numbers. */
+export function parseNumbers(text: string): number[] {
+  return text
+    .split(/[\s,]+/)
+    .filter((token) => token !== '')
+    .map((token) => Number(token))
+    .filter((value) => Number.isFinite(value));
+}
+
+/** A field's numbers, parsed from its text. */
+export function fieldNumbers(fields: DsaFieldValues, field: DsaField): number[] {
+  return parseNumbers(fieldText(fields, field));
 }

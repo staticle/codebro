@@ -3,6 +3,11 @@
 **Comparison sorts** order elements only by comparing pairs. Six classics run over
 the same bars: bubble, insertion, selection, quick, merge and shell.
 
+## Controls
+
+- **Values** — replaces the default bar set for all six sorts. UBC's "Change
+  Size" button is superseded: typing values is the same control, and wider.
+
 ## Operations
 
 - **run bubble sort** — one pass per position; adjacent pairs are compared and

@@ -5,6 +5,10 @@ touch the root list, and all restructuring is deferred to extract-min, where
 equal-degree roots are consolidated. The amortised analysis pays for the lazy
 work in batches.
 
+## Controls
+
+- **Values** — `Insert` links each one to the root list as a singleton tree.
+
 ## Operations
 
 - **insert** — link a singleton tree onto the root list; O(1), nothing percolates.

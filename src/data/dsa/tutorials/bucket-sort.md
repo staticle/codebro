@@ -4,6 +4,11 @@
 sorts each bucket independently, then concatenates the buckets in order. It
 shines when inputs are uniformly spread over the range.
 
+## Controls
+
+- **Values** — replaces the default bar set. Buckets are a fixed five with a
+  scale of 10, so values at or past 50 all land in the last bucket.
+
 ## Operations
 
 - **run bucket sort** — scatter into buckets, sort each bucket, gather in order.
