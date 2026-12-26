@@ -34,11 +34,14 @@ export function QuizPanel({ questions }: { questions: DsaQuizQuestion[] }) {
     );
   }
 
-  const prompt = promptFor(questions[queue[0]]);
+  // The queue empties on the last correct answer, and `done` renders the
+  // completion branch instead of the card: build the prompt only while a
+  // question is queued, or `questions[undefined]` throws on that render.
+  const prompt = queue.length > 0 ? promptFor(questions[queue[0]]) : undefined;
 
   const check = () => {
     if (status === 'none') {
-      if (!selected) return;
+      if (!selected || !prompt) return;
       setStatus(selected === prompt.correctOption ? 'correct' : 'wrong');
       return;
     }
@@ -52,7 +55,7 @@ export function QuizPanel({ questions }: { questions: DsaQuizQuestion[] }) {
 
   return (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {done ? (
+      {done || !prompt ? (
         <Box sx={{ p: 2 }}>
           <Typography sx={{ fontSize: 13, color: colors.textSecondary }}>
             Quiz complete — {solved} of {questions.length} answered correctly.

@@ -58,12 +58,11 @@ const problemsetRoute = createRoute({
   path: '/problemset',
   component: ProblemsPage,
   validateSearch: parseProblemFilters,
-  beforeLoad: ({ location }) => {
-    // Older links carry a trailing slash; land them on the canonical URL.
-    if (location.pathname.endsWith('/')) {
-      throw redirect({ href: `${PROBLEMSET_PATH}${location.searchStr ?? ''}`, replace: true });
-    }
-  },
+// No trailing-slash redirect here: `trailingSlash: 'never'` never normalizes
+// an incoming URL, and `commitLocation` treats `/problemset/` and
+// `/problemset` as the same location, so a redirect between them re-runs the
+// same lane forever. Startup normalization (below) strips the slash instead;
+// route matching tolerates it either way.
 });
 
 /**
@@ -216,7 +215,23 @@ const routeTree = rootRoute.addChildren([
  * Builds the app router. The prerender step passes a memory history pinned to
  * the prerendered path; the browser app uses the default history.
  */
+/**
+ * Strips a trailing slash from the address bar before the router reads it.
+ * Older links and directory-style host paths carry one; the router only
+ * governs slashes on links it generates, and a `/problemset/` -> `/problemset`
+ * redirect would loop (see the note on problemsetRoute). Runs in the browser
+ * only: the prerender step builds the router in Node with a memory history.
+ */
+function normalizeTrailingSlash(): void {
+  if (typeof window === 'undefined' || !window.location) return;
+  const { pathname, search, hash } = window.location;
+  if (pathname.length <= 1 || !pathname.endsWith('/')) return;
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  window.history.replaceState(window.history.state, '', `${clean}${search}${hash}`);
+}
+
 export function createAppRouter(options: Parameters<typeof createRouter>[0] = {}) {
+  normalizeTrailingSlash();
   return createRouter({
     routeTree,
     // No route keeps a trailing slash: `/problemset`, not `/problemset/`.
