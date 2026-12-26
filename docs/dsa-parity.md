@@ -35,10 +35,11 @@ Three findings mean UBC is **not** an unqualified source of truth:
    changes: the code-panel array is swapped for matrix-chain text that no method
    ever references, and `buildLCSFromTable` plus its call sites are deleted. Every
    control, label, callback and highlight index is still LCS. **Do not port it as
-   a spec** — if we want the algorithm it must be written from the recurrence.
-2. **`Search.html` and `DPMatrixMultiply.html` are unreachable** from
-   `Algorithms.html`; they are orphan pages. We still ship a `search` spec, so we
-   are ahead of the shipped bundle here.
+   a spec** — if we want the algorithm it must be written from the recurrence
+   (done: `dp-matrix` is written from the recurrence; the file was not ported).
+2. **`Search.html` is unreachable** from `Algorithms.html` — an orphan page;
+   `DPMatrixMultiply.html` does not ship at all, only the `.js`. We still ship a
+   `search` spec, so we are ahead of the shipped bundle here.
 3. **UBC has its own bugs:** `DPChange`'s greedy loop uses `while (n <= coin)`
    (inverted comparison) and `DPFib` uses the nonstandard `fib(0) = fib(1) = 1`.
 
@@ -71,7 +72,7 @@ leaves **46 algorithms**.
 | 17 | DPChange.js | Change Recursive, Table, Memoized, Greedy + coin-set radios | `dp-change` | ✅ | ✅ | ✅ | Memoized added, and the answer walk recovers *which* coins the optimum used. Amount field plus the three coin-set radios match UBC. |
 | 18 | DPFib.js | Fibonacci Recursive, Table, Memoized | `dp-fib` | ✅ | ✅ | ✅ | All three operations documented. ➕ cache-hit `lookup`. |
 | 19 | DPLCS.js | LCS Recursive, Table, Memoized (+ S1/S2 fields) | `dp-lcs` | ✅ | ✅ | ✅ | S1/S2 fields match UBC; reconstruct back-traces the table and lays out the subsequence. |
-| 20 | DPMatrixMultiply.js | *(LCS controls — copy-paste artifact)* | — | n/a | n/a | n/a | **Not a gap.** Broken DPLCS fork; the matrix text is dead code. See reference caveats. |
+| 20 | DPMatrixMultiply.js | *(LCS controls — copy-paste artifact)* | `dp-matrix` | ✅ | ✅ | ✅ | The UBC file is a broken DPLCS fork, so `dp-matrix` is written from the CLRS recurrence: table (by chain length), naive recursion tree and memoised traces. Not a port. |
 | 21 | FibonacciHeap.js | Insert, Remove Smallest, Clear Heap | `fibonacci-heap` | ✅ | ✅ | ✅ | Values drive insert. ➕ Merge forests. **Fixed:** the extract demo now consolidates for real — promote 3 and 9, then 3+9→B1, 19+42→B1, B1+B1→B2 rooted at 3 — so the caption, `code: consolidate()` and the tutorial agree. |
 | 22 | Floyd.js | Run Floyd-Warshall | `floyd` | ✅ | ✅ | ✅ | No UBC input surface to match. ➕ staged k-rounds. |
 | 23 | Heap.js | Insert, Remove Smallest, Clear Heap, BuildHeap | `binary-heap` | ✅ | ✅ | ✅ | Values drive insert and build-heap. Tutorial polarity fixed. ➕ Peek min. |
@@ -99,8 +100,9 @@ leaves **46 algorithms**.
 | 45 | TopoSortIndegree.js | Do Topological Sort (Kahn) | `topo-indegree` | ✅ | ✅ | ✅ | No UBC input surface to match. ➕ staged split. |
 | 46 | Trie.js | Lookup, Insert, Remove | `trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline (same as Hash Int/Strings); the three operations are live and pruning is documented. |
 
-**Score:** across the 45 real algorithms (row 20 excluded as a broken artifact):
-**45 ✅ / 0 🟡 / 0 ❌** on operations, **45 ✅ / 0 🟡 / 0 ❌** on tutorials. No
+**Score:** across all 46 algorithms — row 20 now written from the recurrence,
+not ported: **46 ✅ / 0 🟡 / 0 ❌** on operations, **46 ✅ / 0 🟡 / 0 ❌** on
+tutorials. No
 algorithm is missing outright, no UBC operation is absent, and the input model
 now matches UBC everywhere it matters: every UBC free-text field has a
 counterpart (`acceptsValues` for the per-operation value box, `fields` for
@@ -115,17 +117,17 @@ the caption, the `code:` snippet and the tutorial all tell the same story.
 
 ## Tutorials and quizzes
 
-Every spec ships a tutorial (`src/data/dsa/tutorials/<id>.md`, 47/47) and an
-inline MCQ quiz (`quiz:` on the spec, 47/47). Structural coverage is complete.
+Every spec ships a tutorial (`src/data/dsa/tutorials/<id>.md`, 48/48) and an
+inline MCQ quiz (`quiz:` on the spec, 48/48). Structural coverage is complete.
 
-**Quizzes are clean.** Every marked answer across all 47 quizzes was verified
+**Quizzes are clean.** Every marked answer across all 48 quizzes was verified
 correct and consistent with its own explanation; every tutorial complexity claim
 matches the spec's `complexity` field and standard results. No quiz edits needed.
 
 **Tutorials are now in line.** Every spec with an input surface carries a
-`## Controls` section describing it — 37 of 47 in total — and the operation ids
+`## Controls` section describing it — 37 of 48 in total — and the operation ids
 and complexity rows are checked mechanically against the tutorials by a drift
-script (`/tmp/dsacheck/drift.ts`: 47 specs, 0 missing tutorials, 11 flags, all
+script (`/tmp/dsacheck/drift.ts`: 48 specs, 0 missing tutorials, 11 flags, all
 11 confirmed as matcher artifacts where an operation id like `from-a` is
 documented under a human name such as "DFS from A").
 
@@ -247,6 +249,4 @@ tree before `41650874d` fails 294/300.
 
 ### Deliberately not doing
 
-- **DP Matrix Multiply** — the UBC file is a broken DPLCS fork. If we want the
-  algorithm, write it from the recurrence; do not port the file.
 - **Hash Integer/Strings** — see above.

@@ -1,7 +1,7 @@
-/** Dynamic programming: memoised Fibonacci, coin change and longest common subsequence. */
+/** Dynamic programming: memoised Fibonacci, coin change, longest common subsequence and matrix chain multiply. */
 import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldNumbers, fieldText, optionChoice } from '../types';
-import { circle, line, listRects, rect, snap, STAGE_H, STAGE_W, textObj, track } from '../steps';
+import { circle, line, listRects, rect, snap, STAGE_H, STAGE_W, textObj, track, valuesOr } from '../steps';
 
 /* ------------------------------- shared trees ------------------------------ */
 
@@ -930,4 +930,258 @@ export const lcsSpec: DsaSpec = {
   },
 };
 
-export const DP_SPECS: DsaSpec[] = [fibSpec, changeSpec, lcsSpec];
+/* ------------------------- matrix chain multiply -------------------------- */
+
+/**
+ * UBC's DPMatrixMultiply.js is a broken DPLCS fork, so this spec is written
+ * from the recurrence: m[i][j] is the least cost of multiplying Ai..Aj and
+ * splits as m[i][k] + m[k+1][j] + d[i]·d[k+1]·d[j+1].
+ */
+const MATRIX_DIMS = [10, 20, 30, 40];
+/** More than 6 matrices overflows the shared stage; the dimension list is clipped. */
+const MAX_MATRIX_DIMS = 7;
+
+interface Chain {
+  dims: number[];
+  n: number;
+}
+
+function chainOf(values: number[]): Chain {
+  const typed = valuesOr(values, MATRIX_DIMS);
+  const dims = typed.length >= 2 ? typed.slice(0, MAX_MATRIX_DIMS) : MATRIX_DIMS;
+  return { dims, n: dims.length - 1 };
+}
+
+const emptyView = (n: number): (number | null)[][] =>
+  Array.from({ length: n }, () => Array.from({ length: n }, () => null));
+
+/** The m and s tables, filled by increasing chain length so both halves of a split are stored. */
+function chainTable(dims: number[]): { m: number[][]; s: number[][] } {
+  const n = dims.length - 1;
+  const m = Array.from({ length: n }, () => Array.from({ length: n }, () => 0));
+  const s = Array.from({ length: n }, () => Array.from({ length: n }, () => 0));
+  for (let len = 2; len <= n; len += 1) {
+    for (let i = 0; i + len - 1 < n; i += 1) {
+      const j = i + len - 1;
+      let best = Number.POSITIVE_INFINITY;
+      for (let k = i; k < j; k += 1) {
+        const cost = m[i][k] + m[k + 1][j] + dims[i] * dims[k + 1] * dims[j + 1];
+        if (cost < best) {
+          best = cost;
+          s[i][j] = k;
+        }
+      }
+      m[i][j] = best;
+    }
+  }
+  return { m, s };
+}
+
+const MX_CHIP_W = 132;
+const MX_PITCH = 140;
+const MX_CELL_W = 84;
+const MX_CELL_H = 44;
+const MX_GAP = 6;
+const MX_X0 = 200;
+const MX_Y0 = 190;
+
+/** Matrix chips on top, the m-table below; cells with i > j stay blank. */
+function matrixScene(chain: Chain, view: (number | null)[][], marks: Record<string, DsaHighlight>): DsaObject[] {
+  const objects: DsaObject[] = [];
+  for (let i = 0; i < chain.n; i += 1) {
+    objects.push(
+      rect(`a${i}`, 60 + i * MX_PITCH, 60, MX_CHIP_W, 44, { label: `A${i + 1}  ${chain.dims[i]}×${chain.dims[i + 1]}` }),
+    );
+  }
+  objects.push(textObj('mlbl', 60, 128, 800, 26, 'm[i][j] = least scalar multiplications for Ai..Aj (blank where i > j)'));
+  for (let j = 0; j < chain.n; j += 1) {
+    objects.push(textObj(`ch${j}`, MX_X0 + j * (MX_CELL_W + MX_GAP), MX_Y0 - 30, MX_CELL_W, 22, `j=${j}`));
+  }
+  for (let i = 0; i < chain.n; i += 1) {
+    objects.push(textObj(`rh${i}`, MX_X0 - 64, MX_Y0 + i * (MX_CELL_H + MX_GAP), 56, MX_CELL_H, `i=${i}`));
+    for (let j = 0; j < chain.n; j += 1) {
+      const value = view[i][j];
+      objects.push(
+        rect(`m${i}-${j}`, MX_X0 + j * (MX_CELL_W + MX_GAP), MX_Y0 + i * (MX_CELL_H + MX_GAP), MX_CELL_W, MX_CELL_H, {
+          label: value === null || j < i ? '' : String(value),
+          highlight: marks[`${i}-${j}`] ?? null,
+        }),
+      );
+    }
+  }
+  return objects;
+}
+
+function matrixTableDemo(values: number[]): DsaStep[] {
+  const chain = chainOf(values);
+  const { m, s } = chainTable(chain.dims);
+  const view = emptyView(chain.n);
+  const marks: Record<string, DsaHighlight> = {};
+  const t = track(matrixScene(chain, view, marks));
+  t.say(`Chain ${chain.dims.join(' × ')}: ${chain.n} matrices; the table fills by increasing chain length.`);
+  for (let i = 0; i < chain.n; i += 1) {
+    view[i][i] = 0;
+    marks[`${i}-${i}`] = 'green';
+  }
+  t.replaceAll(matrixScene(chain, view, marks));
+  t.say('The diagonal: one matrix needs no multiplication, so m[i][i] = 0.');
+  for (let len = 2; len <= chain.n; len += 1) {
+    for (let i = 0; i + len - 1 < chain.n; i += 1) {
+      const j = i + len - 1;
+      view[i][j] = m[i][j];
+      marks[`${i}-${j}`] = 'accent';
+      t.replaceAll(matrixScene(chain, view, marks));
+      t.say(
+        `m[${i}][${j}] = ${m[i][j]} — best split k = ${s[i][j]}: the product costs ${chain.dims[i]}×${chain.dims[s[i][j] + 1]}×${chain.dims[j + 1]}, on top of both halves.`,
+      );
+      marks[`${i}-${j}`] = 'green';
+    }
+  }
+  marks[`0-${chain.n - 1}`] = 'gold';
+  t.replaceAll(matrixScene(chain, view, marks));
+  t.say(`m[0][${chain.n - 1}] = ${m[0][chain.n - 1]} — the least number of scalar multiplications for the whole chain.`);
+  return t.steps;
+}
+
+/** The naive m(i, j) call tree truncated to 3 levels / 15 nodes; the full tree has 3^(n−1) calls. */
+function matrixTree(chain: Chain): TreeNode[] {
+  const { m } = chainTable(chain.dims);
+  const nodes: TreeNode[] = [];
+  const walk = (i: number, j: number, parent: number, depth: number, side?: 'left' | 'right') => {
+    if (nodes.length >= 15 || depth >= 3) return;
+    const order = nodes.length;
+    const from = parent === -1 ? 'the root call' : `the ${side} branch of m(${nodes[parent].label.slice(2, -1)})`;
+    nodes.push({
+      label: `m(${i},${j})`,
+      parent,
+      depth,
+      order,
+      returnLabel: i === j ? '0' : `m(${i},${j}) = ${m[i][j]}`,
+      note:
+        i === j
+          ? `m(${i},${j}) from ${from}: a single matrix — no multiplication.`
+          : `m(${i},${j}) from ${from}: try every split k = ${i}..${j - 1}; each split recurses into two sub-chains.`,
+    });
+    for (let k = i; k < j; k += 1) {
+      walk(i, k, order, depth + 1, 'left');
+      walk(k + 1, j, order, depth + 1, 'right');
+    }
+  };
+  walk(0, chain.n - 1, -1, 0);
+  return nodes;
+}
+
+function matrixRecursiveDemo(values: number[]): DsaStep[] {
+  const chain = chainOf(values);
+  const { m } = chainTable(chain.dims);
+  const calls = 3 ** (chain.n - 1);
+  const base = chain.n === 1 ? 1 : 2 * 3 ** (chain.n - 2);
+  return narrateTree(
+    matrixTree(chain),
+    `The root returns m[0][${chain.n - 1}] = ${m[0][chain.n - 1]} — the tree holds ${calls} calls, ${base} of them base cases.`,
+    `Naive recursion re-derives the same m(i, j) exponentially often: ${calls} calls where the table fills ${(chain.n * (chain.n + 1)) / 2} cells.`,
+  );
+}
+
+function matrixMemoDemo(values: number[]): DsaStep[] {
+  const chain = chainOf(values);
+  const memo = emptyView(chain.n);
+  const marks: Record<string, DsaHighlight> = {};
+  const t = track(matrixScene(chain, memo, marks));
+  t.say('Memoised top-down: m(0, n−1) splits once, then each half recurses until a cached cell answers.');
+  const solve = (i: number, j: number): number => {
+    const hit = memo[i][j];
+    if (hit !== null) {
+      t.replaceAll(matrixScene(chain, memo, marks));
+      t.say(`m[${i}][${j}] = ${hit} — cache hit, no recursion.`);
+      return hit;
+    }
+    if (i === j) {
+      memo[i][j] = 0;
+      marks[`${i}-${i}`] = 'green';
+      t.replaceAll(matrixScene(chain, memo, marks));
+      t.say(`m[${i}][${j}] = 0 — a single matrix needs no multiplication.`);
+      return 0;
+    }
+    let best = Number.POSITIVE_INFINITY;
+    let at = i;
+    for (let k = i; k < j; k += 1) {
+      const cost = solve(i, k) + solve(k + 1, j) + chain.dims[i] * chain.dims[k + 1] * chain.dims[j + 1];
+      if (cost < best) {
+        best = cost;
+        at = k;
+      }
+    }
+    memo[i][j] = best;
+    marks[`${i}-${j}`] = 'accent';
+    t.replaceAll(matrixScene(chain, memo, marks));
+    t.say(`m[${i}][${j}] = ${best} — split at k = ${at}; stored so no branch recomputes it.`);
+    marks[`${i}-${j}`] = 'green';
+    return best;
+  };
+  solve(0, chain.n - 1);
+  marks[`0-${chain.n - 1}`] = 'gold';
+  t.replaceAll(matrixScene(chain, memo, marks));
+  t.say(`m[0][${chain.n - 1}] = ${memo[0][chain.n - 1]} — the memo collapses the ${3 ** (chain.n - 1)}-call recursion tree.`);
+  return t.steps;
+}
+
+const matrixInitialChain = chainOf([]);
+
+export const matrixSpec: DsaSpec = {
+  id: 'dp-matrix',
+  title: 'Matrix chain multiply',
+  category: 'DP',
+  blurb: 'Least-cost parenthesisation of a matrix chain, by DP over sub-chain products.',
+  acceptsValues: true,
+  complexity: [
+    ['time', 'O(n³)'],
+    ['space', 'O(n²)'],
+  ],
+  operations: [
+    {
+      id: 'table',
+      label: 'Fill the DP table',
+      code: 'm[i][j] = min over k of m[i][k] + m[k+1][j] + d[i]·d[k+1]·d[j+1];',
+      demo: matrixTableDemo,
+    },
+    {
+      id: 'recursive',
+      label: 'Recursive (naive)',
+      code: 'm(i,j) = i == j ? 0 : min over k of m(i,k) + m(k+1,j) + d[i]·d[k+1]·d[j+1];',
+      demo: matrixRecursiveDemo,
+    },
+    {
+      id: 'memo',
+      label: 'Memoized',
+      code: 'memo[i][j] ??= solve(i,k) + solve(k+1,j) + d[i]·d[k+1]·d[j+1];',
+      demo: matrixMemoDemo,
+    },
+  ],
+  quiz: [
+    {
+      question: 'Dimensions 10, 20, 30, 40 — the least scalar multiplications?',
+      options: ['18000', '32000', '24000'],
+      answer: 0,
+      explanation:
+        '((A1A2)A3) costs 10·20·30 + 10·30·40 = 6000 + 12000 = 18000; the other association costs 20·30·40 + 10·20·40 = 32000.',
+    },
+    {
+      question: 'Why does the table fill by increasing chain length?',
+      options: [
+        'So both halves of every split are already stored when m[i][j] is computed',
+        'So the s table stays sorted',
+        'Because the diagonal is filled last',
+      ],
+      answer: 0,
+      explanation: 'A chain of length len splits into two strictly shorter chains; filling by length guarantees m[i][k] and m[k+1][j] are in the table.',
+    },
+  ],
+  initial: {
+    objects: matrixScene(matrixInitialChain, emptyView(matrixInitialChain.n), {}),
+    caption: 'Empty m-table for 10 × 20 × 30 × 40: three matrices, one cell per sub-chain Ai..Aj.',
+    opId: 0,
+  },
+};
+
+export const DP_SPECS: DsaSpec[] = [fibSpec, changeSpec, lcsSpec, matrixSpec];

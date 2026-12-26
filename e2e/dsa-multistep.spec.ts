@@ -7,8 +7,8 @@
  * click composes onto the current state; these specs pin that down.
  *
  * Part 1 runs the first two operations of every catalogue entry to the end of
- * the timeline and asserts no page errors — the regression net across all 45
- * structures. Part 2 pins the composed semantics of the mutable structures:
+ * the timeline and asserts no page errors — the regression net across every
+ * structure. Part 2 pins the composed semantics of the mutable structures:
  * the second operation must see the first one's result (popped values, found
  * keys, extracted roots, sorted bars, …).
  */
