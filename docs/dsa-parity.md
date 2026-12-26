@@ -54,7 +54,7 @@ leaves **46 algorithms**.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | AVL.js | Insert, Delete, Find, Print | `avl` | ✅ | ✅ | ✅ | Values drive insert/search/delete. Insert is fused into the rotate demo, so there is no balanced-insert-without-rotation case. Print is an in-order walk. |
 | 2 | BFS.js | Run BFS (+ start-vertex field) | `bfs` | ✅ | ✅ | ✅ | Start-vertex field is our `BFS from index 0` operation, documented under Controls. ➕ BFS tree-edges. |
-| 3 | BinomialQueue.js | Insert, Remove Smallest, Clear Heap | `binomial-queue` | 🟡 | ✅ | ✅ | The one insert demo still scripted at fixed values (the carry-cascade scene is hand-laid-out). ➕ explicit Merge (UBC merges internally only). |
+| 3 | BinomialQueue.js | Insert, Remove Smallest, Clear Heap | `binomial-queue` | ✅ | ✅ | ✅ | Insert takes custom values and cascades on the live forest (120/120 fuzz: multiset kept, orders distinct, trees perfect). ➕ explicit Merge (UBC merges internally only). |
 | 4 | BoyerMoore.js | Reset, Search (+ text/pattern fields) | `boyer-moore` | ✅ | ✅ | ✅ | Text and Pattern fields drive the search; the last-occurrence table is drawn under the rows. Reset is covered by replay semantics. |
 | 5 | BPlusTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7 | `bplus` | ✅ | ✅ | ✅ | Full control parity: print, clear and the Max Degree 3–7 radio. |
 | 6 | BST.js | Insert, Delete, Find, Print | `bst` | ✅ | ✅ | ✅ | Three-case delete and the in-order print both match. |
@@ -100,17 +100,17 @@ leaves **46 algorithms**.
 | 46 | Trie.js | Lookup, Insert, Remove | `trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline (same as Hash Int/Strings); the three operations are live and pruning is documented. |
 
 **Score:** across the 45 real algorithms (row 20 excluded as a broken artifact):
-**44 ✅ / 1 🟡 / 0 ❌** on operations, **44 ✅ / 1 🟡 / 0 ❌** on tutorials. No
+**45 ✅ / 0 🟡 / 0 ❌** on operations, **44 ✅ / 1 🟡 / 0 ❌** on tutorials. No
 algorithm is missing outright, no UBC operation is absent, and the input model
 now matches UBC everywhere it matters: every UBC free-text field has a
 counterpart (`acceptsValues` for the per-operation value box, `fields` for
 labelled inputs like Text/Pattern/n/Word/Board size/Coin flips, `options` for
 the radios).
 
-The single remaining 🟡 on operations is **`binomial-queue`**: its insert demo
-is a hand-laid-out carry-cascade scene at fixed values, so the values field is
-decorative there. Converting it means laying out an arbitrary forest, which the
-`forestScene` helper can do — open work below.
+Operations are fully green: `binomial-queue`'s insert is value-driven and
+lays out whatever forest the cascade produces (`forestScene`), verified by a
+120-trial fuzz sweep. The one remaining 🟡 is the FibonacciHeap tutorial's
+caption, under Open work.
 
 ## Tutorials and quizzes
 
@@ -223,8 +223,9 @@ tree before `41650874d` fails 294/300.
 - [x] **`fibInsert` made value-driven** — was a fixed IIFE at 42/7/19.
 - [x] **Controls sections** on the 29 tutorials whose specs gained a field,
       radio or values box (37 of 47 tutorials now carry one).
-- [ ] **`binomInsert` value-driven** — the last hand-laid-out scene. Needs an
-      arbitrary-forest layout; `forestScene` plus `binomCascade` can supply it.
+- [x] **`binomInsert` value-driven** — done: `forestScene` lays out the
+      cascaded forest; fuzz-verified 120/120 (multiset, distinct orders,
+      perfect trees, on-stage).
 
 ### Display toggles
 

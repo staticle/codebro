@@ -22,6 +22,14 @@ B1(4→9), B0(7)  + insert 2
   B1 carry: 2 beats 4   → B2: root 2, children 7 and 4(→9)
 ```
 
+## Controls
+
+- **Insert** reads the values box (comma-separated keys): each key joins as a
+  `B0` singleton and the carry cascade runs on the live forest, so successive
+  inserts compose. With an empty box it replays the classic `4, 9, 7 → 2` carry.
+- **Remove smallest** and **Clear** act on the forest the earlier operations
+  left behind; **Merge** replays the fixed equal-order pair.
+
 ## Complexity
 
 | operation | cost |

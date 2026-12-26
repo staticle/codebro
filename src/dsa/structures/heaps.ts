@@ -563,42 +563,25 @@ const binomMerge: DsaStep[] = (() => {
   return t.steps;
 })();
 
-const CARRY_1: Array<[string, number, number, number]> = [
-  ['a0', 4, 360, 130],
-  ['a1', 9, 360, 260],
-  ['b0', 7, 660, 150],
-];
-const CARRY_2: Array<[string, number, number, number]> = [
-  ['a0', 4, 360, 130],
-  ['a1', 9, 360, 260],
-  ['b0', 7, 660, 150],
-  ['b1', 2, 780, 150],
-];
-const CARRY_3: Array<[string, number, number, number]> = [
-  ['b1', 2, 300, 130],
-  ['b0', 7, 300, 260],
-  ['a0', 4, 660, 130],
-  ['a1', 9, 660, 260],
-];
-const CARRY_4: Array<[string, number, number, number]> = [
-  ['b1', 2, 480, 90],
-  ['b0', 7, 340, 220],
-  ['a0', 4, 620, 220],
-  ['a1', 9, 620, 350],
-];
-
-const binomInsert: DsaStep[] = (() => {
-  const t = track(treeScene(CARRY_1, [[0, 1]]));
-  t.say('Queue: an order-1 tree (4→9) plus an order-0 tree (7).');
-  t.replaceAll(treeScene(CARRY_2, [[0, 1]]));
-  t.say('Insert 2 as a new order-0 tree: two order-0 trees now, like a carry in binary addition.');
-  t.replaceAll(treeScene(CARRY_3, [[0, 1], [2, 3]]));
-  t.say('Order-0 carry: 2 beats 7, so 7 hangs under 2. Now two order-1 trees.');
-  t.replaceAll(treeScene(CARRY_4, [[0, 1], [0, 2], [2, 3]]));
-  t.mark('b1', { highlight: 'gold' });
-  t.say('Order-1 carry: 2 beats 4 — one order-2 tree holding all four keys.');
+/** Insert values one at a time: a B0 singleton, then the carry cascade. */
+function binomInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  let forest = binomForestFromScene(base);
+  const t = track(base);
+  valuesOr(values, [2]).forEach((key) => {
+    forest = [...forest, { key, kids: [] }];
+    t.replaceAll(forestScene(forest));
+    t.say(`Insert ${key}: a new order-0 tree joins the roots.`);
+    const before = forest.length;
+    forest = binomCascade(forest);
+    if (forest.length !== before) {
+      t.replaceAll(forestScene(forest));
+      t.say(
+        `Carry: ${before} trees merged into ${forest.length} — equal orders combine like carries in binary addition.`,
+      );
+    }
+  });
   return t.steps;
-})();
+}
 
 /** A binomial tree's order: 1 + the largest child order; leaves are order 0. */
 function orderOf(node: HeapNode): number {
@@ -686,9 +669,10 @@ export const binomialQueue: DsaSpec = {
     ['merge', 'O(log n)'],
     ['find-min', 'O(log n)'],
   ],
+  acceptsValues: true,
   operations: [
     { id: 'merge', label: 'Merge two B1 trees', code: 'link(a, b): bigger root becomes a child of the smaller.', demo: () => binomMerge },
-    { id: 'insert', label: 'Insert 2 (carry cascade)', code: 'queue = merge(queue, singleton); while (two of same order) merge;', demo: () => binomInsert },
+    { id: 'insert', label: 'Insert values', code: 'queue = merge(queue, singleton); while (two of same order) merge;', demo: binomInsert },
     { id: 'remove', label: 'Remove smallest', code: 'min = smallest root; remove(min); cascade(min.children);', demo: binomRemove },
     { id: 'clear', label: 'Clear heap', code: 'forest = [];', demo: dropAllNodes },
   ],
