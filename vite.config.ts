@@ -23,8 +23,35 @@ const LSP_SHARED_MODULES = [
   '/src/engine/lsp/transport.ts',
 ];
 
-function lspMetadataChunk(id: string): string | undefined {
-  return LSP_SHARED_MODULES.some((module) => id.endsWith(module)) ? 'lsp-meta' : undefined;
+/**
+ * Engine modules shared by the main app graph and every worker graph (the fast
+ * runners, the dap backends, the e2e harness page). Left to auto chunking,
+ * rollup folds them into the entry chunk, so each worker bundle ends up
+ * side-effect-importing the whole app bundle plus the katex/CodeMirror
+ * superchunk. Pinning them gives the workers one small chunk instead.
+ */
+const ENGINE_SHARED_MODULES = [
+  '/src/types.ts',
+  '/src/engine/dap/protocol.ts',
+  '/src/engine/dap/worker/backend.ts',
+  '/src/engine/fast/protocol.ts',
+  '/src/engine/fast/harness.ts',
+  '/src/engine/fast/assets.ts',
+];
+
+function manualChunk(id: string): string | undefined {
+  if (LSP_SHARED_MODULES.some((module) => id.endsWith(module))) return 'lsp-meta';
+  if (ENGINE_SHARED_MODULES.some((module) => id.endsWith(module))) return 'engine-shared';
+  if (id.includes('/src/engine/driver/')) return 'driver-shared';
+  // Vite's module-preload helper is a shared virtual module; left alone it
+  // lands in the entry chunk, so every worker that spawns a nested worker
+  // (the cpp debugger) side-effect-imports the whole app bundle for it.
+  if (id.includes('preload-helper')) return 'vite-preload';
+  // The commonjs interop helpers are the same story: the typescript library's
+  // chunk imported them from the entry, dragging the app bundle into every
+  // typescript-dependent debug backend.
+  if (id.includes('commonjsHelpers')) return 'cjs-helpers';
+  return undefined;
 }
 
 // Cross-origin isolation headers are required by the wasm debug workers: their
@@ -160,7 +187,7 @@ export default defineConfig(({ mode }) => ({
             },
           }
         : {}),
-      output: { manualChunks: lspMetadataChunk },
+      output: { manualChunks: manualChunk },
     },
   },
 }));
