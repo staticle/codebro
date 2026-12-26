@@ -14,6 +14,10 @@ two clusters: {A, B, C, D} and {E, F}.
 - **Sweep from E** — BFS reaches E F: component 2 = {E, F}.
 - **Colour components** — one colour per sweep; two sweeps, two components.
 
+Both sweeps stamp every vertex like UBC does: `d` when it is enqueued
+(discovery), `f` when it is dequeued (finish). Each dequeue caption carries
+the pair, and the component line lists all of them, e.g. `A d1 f2, B d3 f5…`.
+
 ```text
 sweep 1: queue [A] -> A B D C   component 1 = {A,B,C,D}
 sweep 2: queue [E] -> E F       component 2 = {E,F}

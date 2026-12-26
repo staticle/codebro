@@ -214,6 +214,10 @@ interface SweepState {
   queue: string[];
   order: string[];
   tints: Record<string, DsaHighlight>;
+  /** UBC-style timestamps: d stamps discovery (enqueue), f stamps finish (dequeue). */
+  found: Record<string, number>;
+  done: Record<string, number>;
+  clock: number;
 }
 
 /** Seed the shared BFS sweep state: `start` is visited and tinted gold. */
@@ -224,6 +228,9 @@ function sweepState(edges: Edge[], start: string): SweepState {
     queue: [start],
     order: [],
     tints: { [start]: 'gold' },
+    found: { [start]: 1 },
+    done: {},
+    clock: 1,
   };
 }
 
@@ -235,17 +242,20 @@ function drainStep(u: string, s: SweepState): string[] {
     s.visited.add(v);
     s.queue.push(v);
     s.tints[v] = 'gold';
+    s.found[v] = ++s.clock;
   });
   return fresh;
 }
 
-/** Run the whole queue-drain loop, framing after every dequeue. */
-function drainLoop(s: SweepState, frame: (caption: string) => void, emptyNote: string): void {
+/** Run the whole queue-drain loop, framing after every dequeue; `stamps` adds d/f times. */
+function drainLoop(s: SweepState, frame: (caption: string) => void, emptyNote: string, stamps = false): void {
   while (s.queue.length > 0) {
     const u = s.queue.shift() ?? '';
     s.order.push(u);
+    if (stamps) s.done[u] = ++s.clock;
     const fresh = drainStep(u, s);
-    frame(`Dequeue ${u} — enqueue ${fresh.length > 0 ? fresh.join(', ') : emptyNote}.`);
+    const stamp = stamps ? ` (d ${s.found[u]}, f ${s.done[u]})` : '';
+    frame(`Dequeue ${u}${stamp} — enqueue ${fresh.length > 0 ? fresh.join(', ') : emptyNote}.`);
   }
 }
 
@@ -679,6 +689,22 @@ export const primSpec: DsaSpec = {
 
 /* --------------------------------- Kruskal ---------------------------------- */
 
+const SETS_POS = { x: 30, y: 96 };
+
+/** UBC's membership panel: one cell per vertex showing its current set representative. */
+function setsColumn(find: (x: string) => string, active: string[]): DsaObject[] {
+  const tints: Record<string, DsaHighlight> = Object.fromEntries(active.map((v) => [v, 'accent']));
+  return [
+    textObj('setlbl', SETS_POS.x, SETS_POS.y - 26, 110, 20, 'disjoint sets'),
+    ...ORDER.map((v, index) =>
+      rect(`set${v}`, SETS_POS.x, SETS_POS.y + index * 28, 88, 24, {
+        label: `${v}→${find(v)}`,
+        highlight: tints[v] ?? null,
+      }),
+    ),
+  ];
+}
+
 const kruskalSorted: Edge[] = [...EDGES].sort((a, b) => a.w - b.w);
 
 const kruskalSortSteps: DsaStep[] = (() => {
@@ -699,14 +725,18 @@ const kruskalSortSteps: DsaStep[] = (() => {
 const kruskalRunSteps: DsaStep[] = (() => {
   const parent: Record<string, string> = Object.fromEntries(ORDER.map((n) => [n, n]));
   const find = (x: string): string => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  let active: string[] = [];
   const { t, banks, frame } = tintedDemo((b) => [
     panelLabel('elbl', 'edges', EDGE_POS.x, EDGE_POS.y),
     ...chipRow('k', kruskalSorted.map((e) => `${e.u}-${e.v}:${e.w}`), { ...EDGE_POS, w: 64, tints: b.chips }),
+    ...setsColumn(find, active),
   ]);
   t.say('Six singleton sets; scan edges cheapest-first and accept when they join two sets.');
+  frame('The column tracks membership: x→x means x roots its own set; the edge under scan highlights its endpoints.');
   let weight = 0;
   let accepted = 0;
   kruskalSorted.forEach((e) => {
+    active = [e.u, e.v];
     const key = edgeKey(e.u, e.v);
     const value = `${e.u}-${e.v}:${e.w}`;
     const ru = find(e.u);
@@ -1126,8 +1156,9 @@ export const topoIndegreeSpec: DsaSpec = {
 function ccSweepDemo(start: string, members: string[], index: number): DsaStep[] {
   const { s, t, frame } = queueSweep(CC_EDGES, start);
   t.say(`Sweep ${index}: BFS from the first unvisited vertex, ${start}.`);
-  drainLoop(s, frame, 'nothing new');
-  t.say(`Component ${index} = {${members.join(', ')}} — ${members.length} vertices reached, order ${s.order.join(' ')}.`);
+  drainLoop(s, frame, 'nothing new', true);
+  const stamps = members.map((v) => `${v} d${s.found[v]} f${s.done[v]}`).join(', ');
+  t.say(`Component ${index} = {${members.join(', ')}} — ${members.length} vertices reached, order ${s.order.join(' ')}; discovery/finish: ${stamps}.`);
   return t.steps;
 }
 

@@ -14,6 +14,9 @@ C-F 12, E-F 5).
   C-F 12.
 - **Scan and merge** — accepts D-E, B-C, A-B, E-F, A-D (weight 2 + 3 + 4 + 5 + 7 =
   21, five edges for six vertices); B-E and C-F are rejected as cycle closers.
+  Alongside the edge chips, a disjoint-sets column mirrors UBC's membership
+  panel: each cell shows a vertex's current set representative (`x→x` means x
+  roots its own set) and the endpoints of the edge under scan are highlighted.
 
 ```text
 D-E 2  accept  {D,E}

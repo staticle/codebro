@@ -63,7 +63,7 @@ leaves **46 algorithms**.
 | 9 | ClosedHash.js | Insert, Delete, Find, Hash Int/Strings, Linear/Quadratic/Double | `closed-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete; probe sequences are per-operation (linear, quadratic, double) and search walks whichever sequence the table was built with. Hash Int/Strings stays excluded. |
 | 10 | ComparisonSort.js | Randomize, Insertion, Selection, Bubble, Quick, Merge, Shell, Change Size | `comparison-sort` | ✅ | ✅ | ✅ | Change Size superseded by free custom values; all six sorts and the full 3-row complexity table are documented. |
 | 11 | CompressedTrie.js | Lookup, Insert, Remove | `compressed-trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline; the three operations are live and the removal label re-merge is documented. |
-| 12 | ConnectedComponent.js | Run Connected Component | `connected-components` | ✅ | ✅ | ✅ | No UBC input surface to match. UBC records per-vertex discovery/finish timestamps; ours shows none. |
+| 12 | ConnectedComponent.js | Run Connected Component | `connected-components` | ✅ | ✅ | ✅ | No UBC input surface to match. **Added:** UBC-style per-vertex discovery/finish stamps — d at enqueue, f at dequeue — on every sweep caption and the component line. |
 | 13 | CountingSort.js | Randomize List, Counting Sort | `counting-sort` | ✅ | ✅ | ✅ | No UBC input surface to match; custom values replace the default bars. |
 | 14 | DFS.js | Run DFS (+ start-vertex field) | `dfs` | ✅ | ✅ | ✅ | Start-vertex field is our `DFS from index 0` operation, documented under Controls. ➕ fixed second start. |
 | 15 | DijkstraPrim.js | Run Dijkstra, Run Prim (+ start-vertex field) | `dijkstra`, `prim` | ✅ | ✅ | ✅ | UBC combines both on one page; we split them. Each has a start-index operation documented under Controls. ➕ path back-tracing. |
@@ -78,7 +78,7 @@ leaves **46 algorithms**.
 | 24 | HeapSort.js | Randomize Array, Heap Sort | `heap-sort` | ✅ | ✅ | ✅ | No UBC input surface to match; custom values replace the default bars. ➕ extracted-output row. |
 | 25 | Huffman.js | Reset, Build tree (+ text field) | `huffman` | ✅ | ✅ | ✅ | Text field drives the frequencies. Reset is covered by replay semantics. ➕ code-table display, which UBC never shows. |
 | 26 | KnuthMorrisPratt.js | Reset, Build failure function, Search | `knuth-morris-pratt` | ✅ | ✅ | ✅ | Text and Pattern fields match UBC. "Build failure function" ≡ our "Build π". |
-| 27 | Kruskal.js | Run Kruskal | `kruskal` | ✅ | ✅ | ✅ | No UBC input surface to match. UBC shows a disjoint-set membership panel during the scan; ours does not. |
+| 27 | Kruskal.js | Run Kruskal | `kruskal` | ✅ | ✅ | ✅ | No UBC input surface to match. **Added:** a UBC-style disjoint-set column (vertex → set representative, scan endpoints highlighted) beside the edge chips during the scan. |
 | 28 | LeftistHeap.js | Insert, Remove Smallest, Clear Heap | `leftist-heap` | ✅ | ✅ | ✅ | Values drive insert. Delete-min description fixed. ➕ explicit Merge. |
 | 29 | OpenHash.js | Insert, Delete, Find, Hash Int/Strings | `open-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete. Hash Int/Strings stays excluded (numeric pipeline end to end). |
 | 30 | QueueArray.js | Enqueue, Dequeue, Clear Queue | `queue-array` | ✅ | ✅ | ✅ | Values drive enqueue. UBC is a genuine circular buffer with head/tail and a full-check; ours is a dynamic list. ➕ Peek. |
