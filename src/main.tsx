@@ -5,6 +5,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material';
 import { RouterProvider } from '@tanstack/react-router';
 import React, { useEffect, useMemo } from 'react';
 import ReactDOM from 'react-dom/client';
+import { registerServiceWorker } from './pwa';
 import { router } from './router';
 import { useThemeStore } from './state/theme-store';
 import { makeTheme } from './theme';
@@ -61,3 +62,5 @@ router.load().then(() => {
     ReactDOM.createRoot(container).render(app);
   }
 });
+
+registerServiceWorker();

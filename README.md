@@ -97,7 +97,10 @@ Serve `dist/` from any static host. The host must:
 - send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`
   (the wasm debug workers need cross-origin isolation for SharedArrayBuffer);
 - serve `/wasm/` with `Access-Control-Allow-Origin: *`, and `.gz` files without
-  `Content-Encoding: gzip` (the runtimes decompress those themselves).
+  `Content-Encoding: gzip` (the runtimes decompress those themselves);
+- serve `sw.js` and `manifest.webmanifest` unhashed and revalidatable (`no-cache`):
+  the service worker caches hashed bundles cache-first and navigations
+  network-first, so a deploy reaches installed apps on their next navigation.
 
 ## Documentation
 
