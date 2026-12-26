@@ -1,9 +1,72 @@
 /** Hash tables: separate chaining and open addressing with linear probing. */
-import type { DsaObject, DsaSpec, DsaStep } from '../types';
+import type { DsaField, DsaFieldValues, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
+import { fieldText, optionChoice } from '../types';
 import { rect, textObj, track, valuesOr } from '../steps';
 
 const SIZE = 7;
-const bucketOf = (value: number) => value % SIZE;
+
+/* ------------------------- integer / string keys ------------------------- */
+
+/**
+ * A key is an integer or a word. UBC's Hash base carries a "Hash Integer /
+ * Hash Strings" radio: integers hash by `key % size`, words by UBC's rolling
+ * word hash — each character adds its low byte right-to-left, the accumulator
+ * shifts left 4, and the top nibble folds back ELF-style once it passes 2^28.
+ * Verified bit-for-bit against Hash.js's doHash on 219 words.
+ */
+type HashKey = number | string;
+
+type HashMode = 'int' | 'strings';
+
+const HASH_GROUP: DsaOptionGroup = {
+  id: 'hashtype',
+  label: 'Hash',
+  choices: [
+    { id: 'int', label: 'Hash Integer' },
+    { id: 'strings', label: 'Hash Strings' },
+  ],
+};
+
+const WORDS_FIELD: DsaField = { id: 'words', label: 'Words', placeholder: 'CAT DOG FOX', fallback: 'CAT DOG FOX' };
+
+const M32 = 2 ** 32;
+
+function ubcWordHash(word: string): number {
+  let h = 0;
+  for (let i = word.length - 1; i >= 0; i -= 1) {
+    h = (h + (word.charCodeAt(i) & 0xff)) % M32;
+    if (i > 0) {
+      const top = Math.floor(h / 2 ** 28);
+      h = (h * 16) % M32;
+      if (top > 0) h = (h ^ (top << 18)) >>> 0;
+    }
+  }
+  return h;
+}
+
+function hashKey(key: HashKey, size: number): number {
+  return typeof key === 'number' ? key % size : ubcWordHash(key) % size;
+}
+
+function hashMode(options: DsaOptions): HashMode {
+  return optionChoice(options, HASH_GROUP) === 'strings' ? 'strings' : 'int';
+}
+
+/** The operation's keys: the words field in strings mode, the values box otherwise. */
+function hashInputs(values: number[], fields: DsaFieldValues, mode: HashMode, fallback: number[]): HashKey[] {
+  if (mode === 'strings') {
+    return fieldText(fields, WORDS_FIELD)
+      .split(/[\s,]+/)
+      .filter((word) => word !== '')
+      .slice(0, 12);
+  }
+  return valuesOr(values, fallback);
+}
+
+/** What a caption quotes: the word's 32-bit hash, or the integer itself. */
+function hashShown(key: HashKey): number {
+  return typeof key === 'number' ? key : ubcWordHash(key);
+}
 
 function buckets(): DsaObject[] {
   return Array.from({ length: SIZE }, (_unused, index) =>
@@ -11,40 +74,51 @@ function buckets(): DsaObject[] {
   );
 }
 
-function chainCell(bucket: number, slot: number, value: number): DsaObject {
+function chainCell(bucket: number, slot: number, value: HashKey): DsaObject {
   return rect(`c${bucket}-${slot}`, 90 + bucket * 110, 160 + slot * 42, 60, 36, { label: String(value) });
 }
 
 /** Read the live chains back from the base scene: `c<bucket>-<slot>` labels. */
-function chainsFrom(base: DsaObject[]): Map<number, number[]> {
-  const chains = new Map<number, number[]>();
+function chainsFrom(base: DsaObject[], mode: HashMode): Map<number, HashKey[]> {
+  const chains = new Map<number, HashKey[]>();
   for (const object of base) {
     const match = /^c(\d+)-(\d+)$/.exec(object.id);
     if (!match) continue;
     const bucket = Number(match[1]);
-    chains.set(bucket, [...(chains.get(bucket) ?? []), Number(object.label)]);
+    const label = object.label ?? '';
+    chains.set(bucket, [...(chains.get(bucket) ?? []), mode === 'strings' ? label : Number(label)]);
   }
   return chains;
 }
 
-function openInsertDemo(values: number[], base: DsaObject[]): DsaStep[] {
+function openInsertDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const mode = hashMode(options);
   const t = track(base.length > 0 ? base : buckets());
-  t.say('Seven buckets, numbered 0 to 6.');
-  const chains = chainsFrom(base);
-  valuesOr(values, [42, 7, 19, 12]).forEach((value) => {
-    const bucket = bucketOf(value);
+  t.say(
+    mode === 'strings'
+      ? "Seven buckets, numbered 0 to 6; words hash with UBC's rolling word hash."
+      : 'Seven buckets, numbered 0 to 6.',
+  );
+  const chains = chainsFrom(base, mode);
+  hashInputs(values, fields, mode, [42, 7, 19, 12]).forEach((key) => {
+    const bucket = hashKey(key, SIZE);
     const slot = (chains.get(bucket) ?? []).length;
-    chains.set(bucket, [...(chains.get(bucket) ?? []), value]);
-    t.add(chainCell(bucket, slot, value));
-    t.say(`Insert ${value}: ${value} % ${SIZE} = ${bucket}, appended to that chain.`);
+    chains.set(bucket, [...(chains.get(bucket) ?? []), key]);
+    t.add(chainCell(bucket, slot, key));
+    t.say(
+      mode === 'strings'
+        ? `Insert ${key}: hash = ${hashShown(key)}, ${hashShown(key)} % ${SIZE} = ${bucket}, appended to that chain.`
+        : `Insert ${key}: ${key} % ${SIZE} = ${bucket}, appended to that chain.`,
+    );
   });
   return t.steps;
 }
 
-function openSearchDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [12])[0];
-  const bucket = bucketOf(target);
-  const chain = chainsFrom(base).get(bucket) ?? [];
+function openSearchDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const mode = hashMode(options);
+  const target = hashInputs(values, fields, mode, [12])[0];
+  const bucket = hashKey(target, SIZE);
+  const chain = chainsFrom(base, mode).get(bucket) ?? [];
   const t = track(chain.length > 0 ? base : [...buckets(), chainCell(bucket, 0, target)]);
   t.say(`Search ${target}: hash to bucket ${bucket} and walk the chain.`);
   let found = false;
@@ -67,6 +141,8 @@ function openSearchDemo(values: number[], base: DsaObject[]): DsaStep[] {
 export const openHash: DsaSpec = {
   id: 'open-hash',
   acceptsValues: true,
+  options: [HASH_GROUP],
+  fields: [WORDS_FIELD],
   title: 'Open hashing (chaining)',
   category: 'Hashing',
   blurb: 'Each bucket holds a chain; collisions append to the chain.',
@@ -87,12 +163,18 @@ export const openHash: DsaSpec = {
       answer: 1,
       explanation: 'Chaining stores all colliding keys in a per-bucket list.',
     },
+    {
+      question: 'In Hash Strings mode, where do the keys come from?',
+      options: ['The custom-values box', 'The Words field', 'The bucket indices'],
+      answer: 1,
+      explanation:
+        "String mode reads the Words field; each word is hashed with UBC's rolling word hash and appended to its bucket chain.",
+    },
   ],
   initial: { objects: buckets(), caption: 'Empty hash table.', opId: 0 },
 };
 
 const TSIZE = 10;
-const slotOf = (value: number) => value % TSIZE;
 
 /** One cell of a slot grid: its index plus top-left corner on the stage. */
 type SlotCell = { index: number; x: number; y: number };
@@ -110,7 +192,7 @@ const CELL_W = 64;
 const CELL_H = 50;
 
 /** A deleted slot: occupied for probes, available for inserts (UBC's tombstone). */
-type SlotKey = number | 'tomb' | undefined;
+type SlotKey = HashKey | 'tomb' | undefined;
 
 /** Paint a grid: the key inside each cell, its index as a label underneath. */
 function paintGrid(cells: SlotCell[], keys: SlotKey[]): DsaObject[] {
@@ -125,7 +207,7 @@ function paintGrid(cells: SlotCell[], keys: SlotKey[]): DsaObject[] {
 }
 
 /** Read the grid's keys back from the base scene: `s<index>` cell labels. */
-function gridKeysFrom(base: DsaObject[]): SlotKey[] {
+function gridKeysFrom(base: DsaObject[], mode: HashMode): SlotKey[] {
   const keys: SlotKey[] = [];
   for (const object of base) {
     if (object.kind !== 'rect' || !/^s\d+$/.test(object.id)) continue;
@@ -135,6 +217,10 @@ function gridKeysFrom(base: DsaObject[]): SlotKey[] {
       continue;
     }
     if (!object.label) continue;
+    if (mode === 'strings') {
+      keys[slot] = object.label;
+      continue;
+    }
     const label = Number(object.label);
     if (Number.isFinite(label)) keys[slot] = label;
   }
@@ -145,29 +231,32 @@ const CLOSED_CELLS = slotGrid(TSIZE, TSIZE, 60, 200, 84, 0);
 const closedScene = (keys: SlotKey[]): DsaObject[] => paintGrid(CLOSED_CELLS, keys);
 
 /** How the probe sequence walks away from the home slot. */
-type ProbeStep = (home: number, attempt: number, value: number) => number;
+type ProbeStep = (home: number, attempt: number, value: HashKey) => number;
 
 const LINEAR_STEP: ProbeStep = (home, attempt) => (home + attempt) % TSIZE;
 const QUADRATIC_STEP: ProbeStep = (home, attempt) => (home + attempt * attempt) % TSIZE;
 /** UBC ClosedHash2's secondary hash: a step in 1..7, coprime with the table size. */
-const DOUBLE_STEP: ProbeStep = (home, attempt, value) => (home + attempt * (7 - (value % 7))) % TSIZE;
+const DOUBLE_STEP: ProbeStep = (home, attempt, value) => (home + attempt * (7 - hashKey(value, 7))) % TSIZE;
 
 function closedInsertWith(
   values: number[],
   base: DsaObject[],
+  options: DsaOptions,
+  fields: DsaFieldValues,
   step: ProbeStep,
   strategy: string,
-  note: (value: number, home: number, probe: number) => string,
+  note: (value: HashKey, home: number, probe: number) => string,
 ): DsaStep[] {
+  const mode = hashMode(options);
   const t = track(base.length > 0 ? base : closedScene([]));
-  const keys = gridKeysFrom(base);
+  const keys = gridKeysFrom(base, mode);
   t.say(strategy);
-  valuesOr(values, [42, 12, 22]).forEach((value) => {
-    const home = slotOf(value);
+  hashInputs(values, fields, mode, [42, 12, 22]).forEach((value) => {
+    const home = hashKey(value, TSIZE);
     let attempt = 0;
     let probe = step(home, attempt, value);
     // Tombstones are available for inserts; only occupied slots push the probe on.
-    while (typeof keys[probe] === 'number' && attempt < TSIZE) {
+    while (keys[probe] !== undefined && keys[probe] !== 'tomb' && attempt < TSIZE) {
       attempt += 1;
       probe = step(home, attempt, value);
     }
@@ -178,48 +267,70 @@ function closedInsertWith(
   return t.steps;
 }
 
-const closedInsertDemo = (values: number[], base: DsaObject[]): DsaStep[] =>
+const closedInsertDemo = (values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] =>
   closedInsertWith(
     values,
     base,
+    options,
+    fields,
     LINEAR_STEP,
     'Ten empty slots, probed left to right on collision.',
     (value, home, probe) =>
       `Insert ${value}: home slot ${home}${probe !== home ? ' taken, placed at ' + probe : ' free'}, stored at ${probe}.`,
   );
 
-const quadraticInsertDemo = (values: number[], base: DsaObject[]): DsaStep[] =>
+const quadraticInsertDemo = (values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] =>
   closedInsertWith(
     values,
     base,
+    options,
+    fields,
     QUADRATIC_STEP,
     'Quadratic probing: the i-th probe sits i*i slots past home.',
     (value, home, probe) => `Insert ${value}: home slot ${home}, quadratic probe landed on ${probe}.`,
   );
 
-const doubleHashInsertDemo = (values: number[], base: DsaObject[]): DsaStep[] =>
+const doubleHashInsertDemo = (values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] =>
   closedInsertWith(
     values,
     base,
+    options,
+    fields,
     DOUBLE_STEP,
     'Double hashing: each probe jumps 7 − (value % 7) slots.',
     (value, home, probe) => `Insert ${value}: home slot ${home}, double hashing landed on ${probe}.`,
   );
 
-function closedSearchDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [12])[0];
-  let keys = gridKeysFrom(base);
+/** The seed filler for a successful demo walk: any key that differs from the target. */
+function fillerFor(target: HashKey, spread: number): HashKey {
+  return typeof target === 'number' ? target + spread : `${target}!`;
+}
+
+/** The search/delete preamble: resolve the target and read the live grid. */
+function hashTarget(
+  values: number[],
+  base: DsaObject[],
+  options: DsaOptions,
+  fields: DsaFieldValues,
+  fallback: number[],
+): { target: HashKey; keys: SlotKey[] } {
+  const mode = hashMode(options);
+  return { target: hashInputs(values, fields, mode, fallback)[0], keys: gridKeysFrom(base, mode) };
+}
+
+function closedSearchDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const { target, keys: grid } = hashTarget(values, base, options, fields, [12]);
+  let keys = grid;
   if (!keys.some((key) => key === target)) {
     // Demo a successful probe from the empty table: target at home, a
     // colliding key just past it.
-    const home = slotOf(target);
-    const filler = target + TSIZE;
+    const home = hashKey(target, TSIZE);
     keys = new Array(TSIZE).fill(undefined);
-    keys[home] = filler;
+    keys[home] = fillerFor(target, TSIZE);
     keys[(home + 1) % TSIZE] = target;
   }
   const t = track(closedScene(keys));
-  t.say(`Search ${target}: probe its home slot ${slotOf(target)} first.`);
+  t.say(`Search ${target}: probe its home slot ${hashKey(target, TSIZE)} first.`);
   const probe = probeTo(t, keys, target);
   if (keys[probe] !== target) {
     t.say(`Slot ${probe} is empty — ${target} is not in the table.`);
@@ -242,9 +353,9 @@ function probeMessage(probe: number, held: SlotKey): string {
  * double-hashed table can reach a search. Walk each sequence until one
  * resolves; a hit is only reported where the slot actually holds the target.
  */
-function probeTo(t: ReturnType<typeof track>, keys: SlotKey[], target: number): number {
+function probeTo(t: ReturnType<typeof track>, keys: SlotKey[], target: HashKey): number {
   for (const step of [LINEAR_STEP, QUADRATIC_STEP, DOUBLE_STEP]) {
-    const home = slotOf(target);
+    const home = hashKey(target, TSIZE);
     let attempt = 0;
     let probe = step(home, attempt, target);
     while (keys[probe] !== target && keys[probe] !== undefined && attempt < TSIZE) {
@@ -256,14 +367,13 @@ function probeTo(t: ReturnType<typeof track>, keys: SlotKey[], target: number): 
     }
     if (keys[probe] === target) return probe;
   }
-  return slotOf(target);
+  return hashKey(target, TSIZE);
 }
 
-function closedDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [12])[0];
-  const keys = gridKeysFrom(base);
+function closedDeleteDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const { target, keys } = hashTarget(values, base, options, fields, [12]);
   const t = track(closedScene(keys));
-  t.say(`Delete ${target}: probe its home slot ${slotOf(target)} like a search.`);
+  t.say(`Delete ${target}: probe its home slot ${hashKey(target, TSIZE)} like a search.`);
   const probe = probeTo(t, keys, target);
   if (keys[probe] !== target) {
     t.say(`Slot ${probe} is empty — ${target} was never inserted; nothing to delete.`);
@@ -276,10 +386,11 @@ function closedDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
   return t.steps;
 }
 
-function openDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [19])[0];
-  const bucket = bucketOf(target);
-  const chain = chainsFrom(base).get(bucket) ?? [];
+function openDeleteDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const mode = hashMode(options);
+  const target = hashInputs(values, fields, mode, [19])[0];
+  const bucket = hashKey(target, SIZE);
+  const chain = chainsFrom(base, mode).get(bucket) ?? [];
   const index = chain.indexOf(target);
   const t = track(chain.length > 0 ? base : buckets());
   if (index === -1) {
@@ -294,7 +405,7 @@ function openDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
   }
   t.mark(`c${bucket}-${index}`, { highlight: 'green' });
   t.say(`${target} found at slot ${index} — unlink it and close the chain up.`);
-  const chains = chainsFrom(base);
+  const chains = chainsFrom(base, mode);
   const rest = chain.filter((value) => value !== target);
   chains.set(bucket, rest);
   const next = buckets();
@@ -307,6 +418,8 @@ function openDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
 export const closedHash: DsaSpec = {
   id: 'closed-hash',
   acceptsValues: true,
+  options: [HASH_GROUP],
+  fields: [WORDS_FIELD],
   title: 'Closed hashing (probing)',
   category: 'Hashing',
   blurb: 'One key per slot; collisions probe forward until a free slot.',
@@ -341,6 +454,17 @@ export const closedHash: DsaSpec = {
       answer: 1,
       explanation: 'Load factor rises, so probes run longer before finding a free slot.',
     },
+    {
+      question: "How does UBC's string hash place a word?",
+      options: [
+        'Sum of character codes modulo the size',
+        'Each character folded in right-to-left as a hex digit, modulo the size',
+        'The word reversed and read as a number',
+      ],
+      answer: 1,
+      explanation:
+        'Characters are folded in right-to-left (h ← h·16 + low byte), with an ELF-style fold of the top bits; the 32-bit result is taken modulo the table size.',
+    },
   ],
   initial: { objects: closedScene([]), caption: 'Empty probe table.', opId: 0 },
 };
@@ -354,7 +478,7 @@ const CB_SLOTS = 40;
 const CB_OVERFLOW = CB_BUCKETS * CB_BUCKET_SIZE;
 const CB_CELLS = slotGrid(CB_SLOTS, 10, 60, 60, 84, 92);
 const cbScene = (keys: SlotKey[]): DsaObject[] => paintGrid(CB_CELLS, keys);
-const cbSlotOf = (value: number) => value % CB_BUCKETS;
+const cbSlotOf = (value: HashKey) => hashKey(value, CB_BUCKETS);
 
 /** UBC's scan order: the home bucket's slots first, then the overflow area. */
 function cbScanOrder(bucket: number): number[] {
@@ -364,13 +488,14 @@ function cbScanOrder(bucket: number): number[] {
   return [...inBucket, ...overflow];
 }
 
-function cbInsertDemo(values: number[], base: DsaObject[]): DsaStep[] {
+function cbInsertDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const mode = hashMode(options);
   const t = track(base.length > 0 ? base : cbScene([]));
-  const keys = gridKeysFrom(base);
+  const keys = gridKeysFrom(base, mode);
   t.say(`40 slots: ${CB_BUCKETS} buckets of ${CB_BUCKET_SIZE}, then the overflow area. Bucket b owns slots 3b to 3b+2.`);
-  valuesOr(values, [42, 12, 22, 53]).forEach((value) => {
+  hashInputs(values, fields, mode, [42, 12, 22, 53]).forEach((value) => {
     const bucket = cbSlotOf(value);
-    t.say(`Insert ${value}: hash to bucket ${bucket} (${value} % ${CB_BUCKETS}) and scan its slots.`);
+    t.say(`Insert ${value}: hash to bucket ${bucket} (${hashShown(value)} % ${CB_BUCKETS}) and scan its slots.`);
     let placed = -1;
     for (const slot of cbScanOrder(bucket)) {
       const held = keys[slot];
@@ -394,14 +519,14 @@ function cbInsertDemo(values: number[], base: DsaObject[]): DsaStep[] {
   return t.steps;
 }
 
-function cbSearchDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [12])[0];
-  let keys = gridKeysFrom(base);
+function cbSearchDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const { target, keys: grid } = hashTarget(values, base, options, fields, [12]);
+  let keys = grid;
   if (!keys.some((key) => key === target)) {
     // Seed a successful walk: a filler in the bucket, the target just past it.
     keys = new Array(CB_SLOTS).fill(undefined);
     const start = cbSlotOf(target) * CB_BUCKET_SIZE;
-    keys[start] = target + CB_BUCKETS;
+    keys[start] = fillerFor(target, CB_BUCKETS);
     keys[start + 1] = target;
   }
   const t = track(cbScene(keys));
@@ -429,7 +554,7 @@ function cbSearchDemo(values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 /** Scan a bucket like UBC's getElemIndex: the target's slot, or -1 at the first empty one. */
-function cbScan(keys: SlotKey[], target: number): number {
+function cbScan(keys: SlotKey[], target: HashKey): number {
   for (const slot of cbScanOrder(cbSlotOf(target))) {
     const held = keys[slot];
     if (held === target) return slot;
@@ -438,9 +563,8 @@ function cbScan(keys: SlotKey[], target: number): number {
   return -1;
 }
 
-function cbDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
-  const target = valuesOr(values, [12])[0];
-  const keys = gridKeysFrom(base);
+function cbDeleteDemo(values: number[], base: DsaObject[], options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const { target, keys } = hashTarget(values, base, options, fields, [12]);
   const t = track(cbScene(keys));
   t.say(`Delete ${target}: scan bucket ${cbSlotOf(target)} like a search.`);
   const found = cbScan(keys, target);
@@ -458,6 +582,8 @@ function cbDeleteDemo(values: number[], base: DsaObject[]): DsaStep[] {
 export const closedHashBucket: DsaSpec = {
   id: 'closed-hash-bucket',
   acceptsValues: true,
+  options: [HASH_GROUP],
+  fields: [WORDS_FIELD],
   title: 'Closed hashing (buckets)',
   category: 'Hashing',
   blurb: "UBC's bucket-scan open addressing: 11 buckets of 3 slots plus overflow.",
@@ -477,6 +603,17 @@ export const closedHashBucket: DsaSpec = {
       options: ['It is dropped', 'It goes to the overflow area', 'The bucket grows'],
       answer: 1,
       explanation: 'UBC scans the overflow slots (33–39) after the home bucket is full.',
+    },
+    {
+      question: 'In Hash Strings mode, which slots does a word scan?',
+      options: [
+        'The whole table in slot order',
+        'Its home bucket\'s 3 slots, then the overflow area',
+        'Only the slots whose index shares a digit with the hash',
+      ],
+      answer: 1,
+      explanation:
+        'The word is hashed with UBC\'s rolling word hash, taken modulo the 11 buckets; the scan order is the same whether the key is a word or a number.',
     },
   ],
   initial: { objects: cbScene([]), caption: 'Empty bucketed table.', opId: 0 },

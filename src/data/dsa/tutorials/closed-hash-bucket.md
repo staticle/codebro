@@ -7,8 +7,17 @@ first; if all 3 are taken, the scan continues into the overflow area.
 
 ## Controls
 
-- **Values** — `Insert values` reads them all in order; `Find value` and
-  `Delete value` read the first one against the live table.
+- **Hash** — the key source, mirroring UBC's radio: **Hash Integer** reads the
+  values box and buckets by `key % 11`; **Hash Strings** reads the **Words**
+  field instead (space- or comma-separated, up to 12 words).
+- **Values** — the keys in integer mode; `Insert values` reads them all in
+  order, `Find value` and `Delete value` read the first one.
+- **Words** — the keys in string mode, same operations.
+
+UBC hashes a word with a rolling hash: characters are folded in right-to-left,
+each adding its low byte to the accumulator, which then shifts left one hex
+digit (×16, mod 2³²) with the top nibble folded back ELF-style once it passes
+2²⁸. The 32-bit result is taken modulo the number of buckets.
 
 ## Operations
 

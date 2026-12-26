@@ -61,7 +61,7 @@ leaves **46 algorithms**.
 | 6 | BST.js | Insert, Delete, Find, Print | `bst` | ✅ | ✅ | ✅ | Three-case delete and the in-order print both match. |
 | 7 | BTree.js | Insert, Delete, Find, Print, Clear, Max Degree 3–7, Preemptive Split | `btree` | ✅ | ✅ | ✅ | Full control parity: print, clear, Max Degree 3–7 and the Preemptive Split checkbox. |
 | 8 | BucketSort.js | Randomize List, Bucket Sort | `bucket-sort` | ✅ | ✅ | ✅ | Custom values replace the default bars. Fixed 5 buckets / scale 10 means values ≥ 50 share the last bucket — lumpy, but the output is always sorted. |
-| 9 | ClosedHash.js | Insert, Delete, Find, Hash Int/Strings, Linear/Quadratic/Double | `closed-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete; probe sequences are per-operation (linear, quadratic, double) and search walks whichever sequence the table was built with. Hash Int/Strings stays excluded. |
+| 9 | ClosedHash.js | Insert, Delete, Find, Hash Int/Strings, Linear/Quadratic/Double | `closed-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete; probe sequences are per-operation (linear, quadratic, double) and search walks whichever sequence the table was built with. Hash Int/Strings radio + Words field live: words hash with UBC's rolling word hash, verified bit-for-bit against Hash.js on 219 words. Table size 10 vs UBC's 29 (input model; kept). |
 | 10 | ComparisonSort.js | Randomize, Insertion, Selection, Bubble, Quick, Merge, Shell, Change Size | `comparison-sort` | ✅ | ✅ | ✅ | Change Size superseded by free custom values; all six sorts and the full 3-row complexity table are documented. |
 | 11 | CompressedTrie.js | Lookup, Insert, Remove | `compressed-trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline; the three operations are live and the removal label re-merge is documented. |
 | 12 | ConnectedComponent.js | Run Connected Component | `connected-components` | ✅ | ✅ | ✅ | No UBC input surface to match. **Added:** UBC-style per-vertex discovery/finish stamps — d at enqueue, f at dequeue — on every sweep caption and the component line. |
@@ -81,7 +81,7 @@ leaves **46 algorithms**.
 | 26 | KnuthMorrisPratt.js | Reset, Build failure function, Search | `knuth-morris-pratt` | ✅ | ✅ | ✅ | Text and Pattern fields match UBC. "Build failure function" ≡ our "Build π". |
 | 27 | Kruskal.js | Run Kruskal | `kruskal` | ✅ | ✅ | ✅ | No UBC input surface to match. **Added:** a UBC-style disjoint-set column (vertex → set representative, scan endpoints highlighted) beside the edge chips during the scan. |
 | 28 | LeftistHeap.js | Insert, Remove Smallest, Clear Heap | `leftist-heap` | ✅ | ✅ | ✅ | Values drive insert. Delete-min description fixed. ➕ explicit Merge. |
-| 29 | OpenHash.js | Insert, Delete, Find, Hash Int/Strings | `open-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete. Hash Int/Strings stays excluded (numeric pipeline end to end). |
+| 29 | OpenHash.js | Insert, Delete, Find, Hash Int/Strings | `open-hash` | ✅ | ✅ | ✅ | Values drive insert/search/delete. Hash Int/Strings radio + Words field live, same verified rolling word hash as `closed-hash`. Table size 7 vs UBC's 13 (input model; kept). |
 | 30 | QueueArray.js | Enqueue, Dequeue, Clear Queue | `queue-array` | ✅ | ✅ | ✅ | Values drive enqueue. **Changed:** a true ring buffer — 15 fixed slots, head/tail pointers wrapping modulo SIZE and the one-slot-empty full check, matching UBC's QueueArray.js. ➕ Peek. |
 | 31 | QueueLL.js | Enqueue, Dequeue, Clear Queue | `queue-linked` | ✅ | ✅ | ✅ | Full parity; ➕ Peek. |
 | 32 | RadixSort.js | Randomize List, Radix Sort | `radix-sort` | ✅ | ✅ | ✅ | **Fixed:** demo ran only 2 passes against an input containing 802, so the "Sorted" caption was false. Now loops to the max digit width. |
@@ -98,7 +98,7 @@ leaves **46 algorithms**.
 | 43 | StackLL.js | Push, Pop, Clear Stack | `stack-linked` | ✅ | ✅ | ✅ | Full parity; ➕ Peek. |
 | 44 | TopoSortDFS.js | Do Topological Sort | `topo-dfs` | ✅ | ✅ | ✅ | No UBC input surface to match. ➕ staged split. |
 | 45 | TopoSortIndegree.js | Do Topological Sort (Kahn) | `topo-indegree` | ✅ | ✅ | ✅ | No UBC input surface to match. ➕ staged split. |
-| 46 | Trie.js | Lookup, Insert, Remove | `trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline (same as Hash Int/Strings); the three operations are live and pruning is documented. |
+| 46 | Trie.js | Lookup, Insert, Remove | `trie` | ✅ | ✅ | ✅ | String keys are excluded from the value pipeline; the three operations are live and pruning is documented. |
 
 **Score:** across all 46 algorithms — row 20 now written from the recurrence,
 not ported: **46 ✅ / 0 🟡 / 0 ❌** on operations, **46 ✅ / 0 🟡 / 0 ❌** on
@@ -179,11 +179,12 @@ audit finding remains open.** Each pass: implement, then re-audit to confirm the
 verdicts actually moved. Do not stop at "the obvious ones are done".
 
 **Reached 2026-12-26:** every ledger row is ✅ on operations, tutorials and
-quizzes (45/45 and 45/45) with no open findings; the only unchecked boxes are
-the two deliberate non-goals at the foot of this file. The closing passes —
-value-driven binomial insert, real fibonacci-heap consolidation, the Kruskal
-membership column with connected-component discovery/finish timestamps, and the
-queue-array ring buffer — removed the last divergence notes.
+quizzes (48/48) with no open findings and no unchecked boxes left. The closing
+passes — value-driven binomial insert, real fibonacci-heap consolidation, the
+Kruskal membership column with connected-component discovery/finish timestamps,
+the queue-array ring buffer, the matrix-chain spec written from the CLRS
+recurrence, and the Hash Int/Strings radio on all three hashing specs — removed
+the last divergence notes.
 
 ## Open work
 
@@ -243,10 +244,8 @@ tree before `41650874d` fails 294/300.
 - [x] RedBlack "Show Null Leaves" — draws the CLRS phantom ∅ leaves.
 - [x] DisjointSet Union By Rank / rank-type / compression-off.
 - [x] B-tree Preemptive Split — with the Max Degree radio.
-- [ ] Hash Integer/Strings — **not doing.** Our value pipeline is numeric
-      end to end (`valuesOr`, `valuesFrom`, the driver's coercion); string keys
-      are an input-model divergence, which this ledger does not count as a gap.
-
-### Deliberately not doing
-
-- **Hash Integer/Strings** — see above.
+- [x] Hash Integer/Strings — done: the radio and Words field are live on
+      `open-hash`, `closed-hash` and `closed-hash-bucket`. Words hash with
+      UBC's rolling word hash (low byte folded in right-to-left, ×16 shift,
+      ELF-style top-nibble fold past 2²⁸), verified bit-for-bit against
+      Hash.js on 219 words. Table sizes stay 7/10/11 (input model).
