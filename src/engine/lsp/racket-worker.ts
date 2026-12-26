@@ -275,12 +275,14 @@ async function analyze(target: OpenDocument): Promise<void> {
     const result = (await request('analyze', { uri, version }, target.text)) as
       | { diagnostics?: unknown }
       | null;
-    // A newer buffer owns the editor: drop the late publish.
-    if (!document || document.uri !== uri || document.version !== version) return;
+    // A newer buffer owns the editor: drop the late publish. The guard is
+    // identity, not values: a pooled worker reopens the same uri at version 1,
+    // so a value check would let the previous session's analysis through.
+    if (document !== target || document.version !== version) return;
     publish(uri, version, readDiagnostics(result?.diagnostics));
   } catch (error) {
     log(`the Racket analysis failed: ${errorMessage(error)}`);
-    if (!document || document.uri !== uri || document.version !== version) return;
+    if (document !== target || document.version !== version) return;
     publish(uri, version, [failureDiagnostic(`The Racket analysis failed: ${errorMessage(error)}`)]);
   }
 }

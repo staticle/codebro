@@ -121,15 +121,17 @@ async function publishDiagnostics(): Promise<void> {
   try {
     const reply = await enqueue(async () => {
       const current = document;
-      if (!current || current.version !== version) return null;
+      if (current !== doc || current.version !== version) return null;
       const result = await runAnalyzer({
         kind: 'diagnostics',
         code: current.text,
         uri: current.uri,
       });
-      return document && document.version === version ? result : null;
+      return document === doc && document.version === version ? result : null;
     });
-    if (!reply || reply.kind !== 'diagnostics' || !document) return;
+    // Identity, not values: a pooled worker reopens the same uri at version 1,
+    // so a value check would let the previous session's compile through.
+    if (!reply || reply.kind !== 'diagnostics' || document !== doc) return;
     const params: PublishDiagnosticsParams = {
       uri: document.uri,
       version: document.version,
