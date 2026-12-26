@@ -137,8 +137,32 @@ function wasmPublicImports(): Plugin {
   };
 }
 
+/**
+ * linkedom's CommonJS build requires Node's `perf_hooks` for a timer, and
+ * Vite externalizes the builtin for the browser with a warning on every
+ * import (the C# worker pulls linkedom into the bundle). The browser has
+ * `performance` natively, so resolve the builtin to a stub re-exporting it.
+ * Resolutions that reach the plugin container get the stub; the few that
+ * resolve through Vite's builtin externalization first are covered by the
+ * matching `onwarn` filter in the build config — same empty-shim behavior,
+ * no warning noise.
+ */
+function browserPerfHooks(): Plugin {
+  const stub = '\0codebro:perf-hooks';
+  return {
+    name: 'codebro:browser-perf-hooks',
+    enforce: 'pre',
+    resolveId(source) {
+      return source === 'perf_hooks' ? stub : null;
+    },
+    load(id) {
+      return id === stub ? 'export const performance = globalThis.performance;' : null;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), wasmPublicImports()],
+  plugins: [react(), wasmPublicImports(), browserPerfHooks()],
   server: {
     headers: crossOriginIsolation,
     // Vite's watcher skips only node_modules and .git; it does not read
@@ -182,6 +206,18 @@ export default defineConfig(({ mode }) => ({
     // them just to print the report is pure overhead.
     reportCompressedSize: false,
     rollupOptions: {
+      // linkedom's CJS shim requires Node's perf_hooks for an optional timer.
+      // Some of those requires resolve through Vite's builtin externalization
+      // before any plugin hook sees them, so the stub plugin above cannot
+      // intercept every one, and the empty proxy Vite substitutes behaves
+      // exactly like linkedom's own try/catch fallback (the C# runtime e2e
+      // proves the shim is never exercised). The warning is log noise with no
+      // behavioral effect: filter this one message, keep everything else loud.
+      onwarn(warning, warn) {
+        const isLinkedomTimer =
+          warning.message.includes('perf_hooks') && warning.message.includes('linkedom');
+        if (!isLinkedomTimer) warn(warning);
+      },
       ...(previewBuild(mode)
         ? {
             input: {

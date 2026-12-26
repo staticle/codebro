@@ -61,7 +61,7 @@ import { signatureLocks } from '../codemirror/signature-lock';
 import { driverSpecFor } from '../engine/driver';
 import { editorDocument, type DriverSections } from '../engine/driver-source';
 import type { LanguageClient } from '../engine/lsp/client';
-import { WORKER_SERVERS } from '../engine/lsp/worker';
+import { releaseWorkerServers, WORKER_SERVERS } from '../engine/lsp/worker';
 import { LANGUAGES } from '../languages';
 import { useEditorSettings } from '../state/editor-settings';
 import { useAppStore } from '../state/store';
@@ -715,8 +715,10 @@ function useLanguageServer(
       setStatus('idle');
       setError(undefined);
       // A language without a server still leaves the pooled worker behind;
-      // free it instead of holding the heap.
-      void import('../engine/lsp/worker').then((module) => module.releaseWorkerServers());
+      // free it instead of holding the heap. The module is already in this
+      // chunk via the static import above, so a dynamic import here would
+      // only teach rollup that the same module is imported two ways.
+      releaseWorkerServers();
       return;
     }
     const abort = new AbortController();
