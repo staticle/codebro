@@ -39,7 +39,7 @@ const END_LANGUAGES = new Set<LanguageId>(['ruby', 'elixir']);
 const DECLARATION_LINES: Partial<Record<LanguageId, RegExp>> = {
   ruby: /^\s*(?:class|module|def)\b/,
   elixir: /^\s*(?:defmodule|def|defp)\b/,
-  erlang: /^\s*(?:-(?:module|export|include)\b|[a-z][\w@]*\()/,
+  erlang: /^\s*(?:-(?:module|export|include|spec)\b|[a-z][\w@]*\()/,
   racket: /^\s*(?:#lang\b|\(define\s+\()/,
 };
 

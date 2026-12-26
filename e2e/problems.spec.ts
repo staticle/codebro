@@ -567,11 +567,18 @@ test('templates spell the signature in each language', () => {
   expect(typed('c')).toBe(
     'int* nums, int numsSize, int** matrix, int matrixSize, int* matrixColSize, char* label, char* payload, char* options, int* returnSize',
   );
-  // Erlang function heads have no type annotations: the template capitalizes
-  // variable names instead of using `entryPointFor`'s declarations.
+  // Erlang heads carry capitalized variables; the SDK types live in -spec.
   expect(functionTemplate('erlang', spec)).toContain('-export([solve/5]).');
   expect(functionTemplate('erlang', spec)).toContain('solve(Nums, Matrix, Label, Payload, Options) ->');
-  expect(functionTemplate('racket', spec)).toContain('(define (solve nums matrix label payload options)');
+  expect(functionTemplate('erlang', spec)).toContain(
+    '-spec solve(Nums :: [integer()], Matrix :: [[integer()]], Label :: string(), Payload :: term(), Options :: map()) -> [integer()].',
+  );
+  expect(functionTemplate('elixir', spec)).toContain(
+    '@spec solve(list(integer()), list(list(integer())), String.t(), term(), map()) :: list(integer())',
+  );
+  expect(functionTemplate('racket', spec)).toContain(
+    '(define (solve (nums (listof integer?)) (matrix (listof (listof integer?))) (label string?) (payload any/c) (options hash?))',
+  );
   expect(functionTemplate('python', spec)).toContain('def solve(self, nums, matrix, label, payload, options):');
   expect(functionTemplate('php', spec)).toContain('function solve($nums, $matrix, $label, $payload, $options)');
 });

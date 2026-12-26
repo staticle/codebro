@@ -25,9 +25,9 @@ const SCALARS: Partial<Record<LanguageId, Partial<Record<ValueType, string>>>> =
   python: { int: 'int', long: 'int', double: 'float', bool: 'bool', string: 'str', char: 'str' },
   ruby: { int: 'Integer', long: 'Integer', double: 'Float', bool: 'Boolean', string: 'String', char: 'String' },
   php: { int: 'int', long: 'int', double: 'float', bool: 'bool', string: 'string', char: 'string' },
-  elixir: { int: 'integer', long: 'integer', double: 'float', bool: 'boolean', string: 'String.t()', char: 'char' },
-  erlang: { int: 'integer()', long: 'integer()', double: 'float()', bool: 'boolean()', string: 'string()', char: 'char()' },
-  racket: { int: 'integer?', long: 'integer?', double: 'real?', bool: 'boolean?', string: 'string?', char: 'char?' },
+  elixir: { int: 'integer()', long: 'integer()', double: 'float()', bool: 'boolean()', string: 'String.t()', char: 'String.t()' },
+  erlang: { int: 'integer()', long: 'integer()', double: 'float()', bool: 'boolean()', string: 'string()', char: 'string()' },
+  racket: { int: 'integer?', long: 'integer?', double: 'real?', bool: 'boolean?', string: 'string?', char: 'string?' },
 };
 
 /**
@@ -73,6 +73,11 @@ const NODES: Partial<Record<LanguageId, Partial<Record<'ListNode' | 'TreeNode', 
   dart: { ListNode: 'ListNode?', TreeNode: 'TreeNode?' },
   python3: { ListNode: 'ListNode', TreeNode: 'TreeNode' },
   python: { ListNode: 'ListNode', TreeNode: 'TreeNode' },
+  // These three receive node arguments flattened to their array form (the
+  // driver's `caseValue`), so a list contract is the honest declaration.
+  elixir: { ListNode: '[term()]', TreeNode: '[term()]' },
+  erlang: { ListNode: '[term()]', TreeNode: '[term()]' },
+  racket: { ListNode: 'list?', TreeNode: 'list?' },
 };
 
 /** Wraps an element type in each language's array/collection syntax. */
@@ -181,6 +186,13 @@ function paramDeclaration(language: LanguageId, param: ParamSpec): string {
     case 'scala':
     case 'typescript':
       return `${param.name}: ${type}`;
+    // Elixir keeps bare names: its `def` line is what the signature lock
+    // anchors on, and the typespec is written unnamed. Racket contracts bind
+    // the name and type inside the parameter list.
+    case 'elixir':
+      return param.name;
+    case 'racket':
+      return `(${param.name} ${type})`;
     default:
       return `${type} ${param.name}`;
   }
@@ -215,5 +227,7 @@ export function entryPointFor(
     if (spec.returns.endsWith('[]')) args.push('int* returnSize');
     if (!args.length) args.push('void');
   }
-  return { name: entryName(language, spec.functionName), args: args.join(', ') };
+  // Racket contracts are space-separated inside the parameter list.
+  const separator = language === 'racket' ? ' ' : ', ';
+  return { name: entryName(language, spec.functionName), args: args.join(separator) };
 }

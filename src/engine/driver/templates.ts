@@ -71,6 +71,13 @@ function erlangName(name: string): string {
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
+/** Spec return type for the typespec languages: `any` and `void` are special. */
+function specReturn(language: 'elixir' | 'erlang', returns: ValueType): string {
+  if (returns === 'void') return 'no_return()';
+  if (returns === 'any') return 'term()';
+  return nativeType(language, returns);
+}
+
 /** One small builder per language keeps each template's complexity flat. */
 const STARTERS: Record<LanguageId, (ctx: TemplateContext) => string> = {
   javascript: ({ fnName, names }) =>
@@ -105,20 +112,23 @@ const STARTERS: Record<LanguageId, (ctx: TemplateContext) => string> = {
     SOLUTION_CLASS(`  dynamic ${fnName}(${typed}) {\n${writableSection('    ', '//')}\n  }`),
   scala: ({ fnName, typed }) =>
     `object Solution {\n  def ${fnName}(${typed}) = {\n${writableSection('    ', '//')}\n  }\n}\n`,
-  elixir: ({ fnName, names }) =>
-    `defmodule Solution do\n  def ${fnName}(${names}) do\n${writableSection('    ', '#')}\n  end\nend\n`,
-  erlang: ({ fnName, params }) =>
+  // Elixir's `def` line carries bare names (what the signature lock anchors
+  // on); the typespec above it spells the SDK's input types unnamed.
+  elixir: ({ fnName, names, params, returns }) =>
+    `defmodule Solution do\n  @spec ${fnName}(${params.map((param) => nativeType('elixir', param.type)).join(', ')}) :: ${specReturn('elixir', returns)}\n  def ${fnName}(${names}) do\n${writableSection('    ', '#')}\n  end\nend\n`,
+  erlang: ({ fnName, params, returns }) =>
     [
       '-module(solution).',
       `-export([${fnName}/${params.length}]).`,
+      `-spec ${fnName}(${params.map((param) => `${erlangName(param.name)} :: ${nativeType('erlang', param.type)}`).join(', ')}) -> ${specReturn('erlang', returns)}.`,
       '',
       `${fnName}(${params.map((param) => erlangName(param.name)).join(', ')}) ->`,
       writableSection('    ', '%'),
       '    ok.',
       '',
     ].join('\n'),
-  racket: ({ fnName, params }) =>
-    `#lang racket\n\n(define (${fnName} ${params.map((param) => param.name).join(' ')})\n${writableSection('  ', ';')}\n  (void))\n`,
+  racket: ({ fnName, typed }) =>
+    `#lang racket\n\n(define (${fnName} ${typed})\n${writableSection('  ', ';')}\n  (void))\n`,
 };
 
 /**
