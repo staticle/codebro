@@ -5,8 +5,10 @@ import {themes as prismThemes} from 'prism-react-renderer';
 const config: Config = {
   title: 'codebro',
   tagline: 'In-browser coding-practice IDE',
-  url: 'https://codebro.github.io',
-  baseUrl: '/',
+  // Defaults target the user-site codebro.github.io; the docs workflow overrides
+  // these for project-page deploys (e.g. staticle.github.io/codebro).
+  url: process.env.DOCS_URL ?? 'https://codebro.github.io',
+  baseUrl: process.env.DOCS_BASE_URL ?? '/',
   onBrokenLinks: 'throw',
   markdown: {
     hooks: {
