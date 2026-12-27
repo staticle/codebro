@@ -1486,6 +1486,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find132pattern/1]).\n\nfind132pattern(Nums) ->\n    scan(lists:reverse(Nums), [], none).\n\nscan([], _Stk, _Vk) ->\n    false;\nscan([X | Rest], Stk, Vk) ->\n    case Vk =/= none andalso X < Vk of\n        true ->\n            true;\n        false ->\n            {Stk1, Vk1} = pop(Stk, Vk, X),\n            scan(Rest, [X | Stk1], Vk1)\n    end.\n\npop([H | T], Vk, X) when H < X ->\n    pop(T, H, X);\npop(Stk, Vk, _X) ->\n    {Stk, Vk}.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def find132pattern(nums: Array[Int]): Boolean = {\n    val stack = scala.collection.mutable.Stack[(Int, Int)]()\n    var third = Int.MinValue\n    for (i <- nums.length - 1 to 0 by -1) {\n      if (nums(i) < third) return true\n      while (stack.nonEmpty && stack.top._1 < nums(i)) {\n        third = stack.top._1\n        stack.pop()\n      }\n      stack.push((nums(i), 0))\n    }\n    false\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool find132pattern(List<int> nums) {\n    List<List<int>> stack = [];\n    int third = -1 << 30;\n    for (int i = nums.length - 1; i >= 0; i--) {\n      if (nums[i] < third) return true;\n      while (stack.isNotEmpty && stack.last[0] < nums[i]) {\n        third = stack.removeLast()[0];\n      }\n      stack.add([nums[i]]);\n    }\n    return false;\n  }\n}"
   }
  },
  "tags": [

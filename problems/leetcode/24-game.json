@@ -1477,6 +1477,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([judge_point24/1]).\n\njudge_point24(Cards) ->\n    dfs([C * 1.0 || C <- Cards]).\n\ndfs([X]) ->\n    abs(X - 24) < 1.0e-6;\ndfs(Nums) ->\n    N = length(Nums),\n    Pairs = [{I, J} || I <- lists:seq(0, N - 2), J <- lists:seq(I + 1, N - 1)],\n    lists:any(\n        fun({I, J}) ->\n            A = lists:nth(I + 1, Nums),\n            B = lists:nth(J + 1, Nums),\n            Rest = [V || {K, V} <- lists:zip(lists:seq(0, N - 1), Nums), K =/= I, K =/= J],\n            lists:any(fun(R) -> dfs([R | Rest]) end, results(A, B))\n        end,\n        Pairs\n    ).\n\nresults(A, B) ->\n    Divs = (case B == 0 of true -> []; false -> [A / B] end) ++\n           (case A == 0 of true -> []; false -> [B / A] end),\n    [A + B, A * B, A - B, B - A | Divs].\n"
+  },
+  "scala": {
+   "solution": "import scala.math._\nobject Solution {\n  def judgePoint24(cards: Array[Int]): Boolean = {\n    val nums = cards.map(_.toDouble)\n    def solve(list: List[Double]): Boolean = {\n      if (list.length == 1) return math.abs(list.head - 24.0) < 1e-6\n      val results = for {\n        i <- list.indices\n        j <- list.indices if i != j\n        (a, b) = (list(i), list(j))\n        rest = list.zipWithIndex.filter(_._2 != i && _._2 != j).map(_._1)\n        ops = List(a + b, a - b, a * b, if (b != 0) a / b else Double.NaN,\n                    b - a, if (a != 0) b / a else Double.NaN)\n        op <- ops if !op.isNaN\n      } yield solve(op :: rest)\n      results.exists(identity)\n    }\n    solve(nums.toList)\n  }\n}"
+  },
+  "dart": {
+   "solution": "import 'dart:math' as math;\nclass Solution {\n  bool judgePoint24(List<int> cards) {\n    List<double> nums = cards.map((x) => x.toDouble()).toList();\n    bool solve(List<double> list) {\n      if (list.length == 1) return (list[0] - 24).abs() < 1e-6;\n      for (int i = 0; i < list.length; i++) {\n        for (int j = 0; j < list.length; j++) {\n          if (i == j) continue;\n          double a = list[i], b = list[j];\n          List<double> rest = [for (int k = 0; k < list.length; k++) if (k != i && k != j) list[k]];\n          List<double> ops = [a + b, a - b, a * b];\n          if (b != 0) ops.add(a / b);\n          ops.add(b - a);\n          if (a != 0) ops.add(b / a);\n          for (double op in ops) {\n            if (solve([op, ...rest])) return true;\n          }\n        }\n      }\n      return false;\n    }\n    return solve(nums);\n  }\n}"
   }
  },
  "tags": [

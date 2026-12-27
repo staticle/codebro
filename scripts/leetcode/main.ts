@@ -18,7 +18,6 @@ import { generateCases } from './generate';
 import { ingestProblems } from './ingest';
 import { applySolutions } from './overrides';
 import { SOLUTION_LANGUAGES, type CasesFile, type RawProblem } from './model';
-import { checkSolutions, coverage, deriveSolutions, mergeSolutions, pruneFailed, writeQueue } from './solgen';
 import { openTranslationMemory } from './translation-db';
 import { untranslatedStrings } from './translate';
 import { verifyProblems } from './verify';
@@ -134,9 +133,6 @@ function extract(options: Options): void {
   const problems = extractProblems(options.repo, options.ids);
   const file = writeRawProblems(ROOT, problems);
   console.log(`wrote ${problems.length} problems to ${path.relative(ROOT, file)}`);
-  // The derived and staged solutions are the part of the set doocs does not
-  // carry, so an extract that did not replay them would silently drop them.
-  deriveSolutions(ROOT);
   applySolutions(ROOT);
   report(readRawProblems(ROOT));
 }
@@ -271,35 +267,6 @@ async function main(): Promise<void> {
     case 'solutions':
       applySolutions(ROOT);
       break;
-    case 'derive':
-      deriveSolutions(ROOT);
-      break;
-    case 'queue':
-      writeQueue(ROOT, {
-        problems: options.limit,
-        languages: options.count,
-        slugs: options.slugs,
-        force: options.forceLanguages,
-      });
-      break;
-    case 'merge-solutions':
-      mergeSolutions(ROOT, options.dir, { force: options.force });
-      break;
-    case 'prune-failed':
-      pruneFailed(ROOT, options.languages, options.slugs);
-      break;
-    case 'check-solutions':
-      if (!options.file) throw new Error('check-solutions needs --file');
-      checkSolutions(ROOT, options.file, options.slugs);
-      break;
-    case 'coverage': {
-      const { total, filled, byLanguage } = coverage(ROOT);
-      console.log(`${filled}/${total} slots filled (${((filled / total) * 100).toFixed(1)}%)`);
-      for (const [language, missing] of byLanguage) {
-        console.log(`  ${language.padEnd(11)} missing ${missing}`);
-      }
-      break;
-    }
     case 'generate':
       generate(options);
       break;
@@ -385,7 +352,7 @@ async function main(): Promise<void> {
     }
     default:
       console.log(
-        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|targets|verify|ingest|report|solutions|derive|queue|merge-solutions|prune-failed|coverage> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--slugs a,b] [--languages go,rust] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET] [--merge]',
+        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|targets|verify|ingest|report|solutions> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--slugs a,b] [--languages go,rust] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET] [--merge]',
       );
       process.exitCode = options.command === 'help' ? 0 : 1;
   }

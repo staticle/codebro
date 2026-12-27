@@ -2089,6 +2089,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([four_sum_count/4]).\n\nfour_sum_count(Nums1, Nums2, Nums3, Nums4) ->\n    Cnt = pair_counts(Nums1, Nums2, #{}),\n    count_rest(Nums3, Nums4, Cnt, 0).\n\npair_counts([], _Nums2, Acc) ->\n    Acc;\npair_counts([A | Rest], Nums2, Acc) ->\n    pair_counts(Rest, Nums2, add_pairs(A, Nums2, Acc)).\n\nadd_pairs(_A, [], Acc) ->\n    Acc;\nadd_pairs(A, [B | Rest], Acc) ->\n    S = A + B,\n    add_pairs(A, Rest, maps:put(S, maps:get(S, Acc, 0) + 1, Acc)).\n\ncount_rest([], _Nums4, _Cnt, Total) ->\n    Total;\ncount_rest([C | Rest], Nums4, Cnt, Total) ->\n    count_rest(Rest, Nums4, Cnt, count_pairs(C, Nums4, Cnt, Total)).\n\ncount_pairs(_C, [], _Cnt, Total) ->\n    Total;\ncount_pairs(C, [D | Rest], Cnt, Total) ->\n    count_pairs(C, Rest, Cnt, Total + maps:get(-(C + D), Cnt, 0)).\n"
+  },
+  "scala": {
+   "solution": "import scala.collection.mutable\nobject Solution {\n  def fourSumCount(nums1: Array[Int], nums2: Array[Int], nums3: Array[Int], nums4: Array[Int]): Int = {\n    val sumCount = mutable.Map[Int, Int]().withDefaultValue(0)\n    for (a <- nums1; b <- nums2) sumCount(a + b) += 1\n    var count = 0\n    for (c <- nums3; d <- nums4) count += sumCount(-c - d)\n    count\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int fourSumCount(List<int> nums1, List<int> nums2, List<int> nums3, List<int> nums4) {\n    Map<int, int> sumCount = {};\n    for (int a in nums1) {\n      for (int b in nums2) {\n        sumCount[a + b] = (sumCount[a + b] ?? 0) + 1;\n      }\n    }\n    int count = 0;\n    for (int c in nums3) {\n      for (int d in nums4) {\n        count += sumCount[-c - d] ?? 0;\n      }\n    }\n    return count;\n  }\n}"
   }
  },
  "tags": [

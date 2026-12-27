@@ -423,6 +423,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_a/1]).\n\nmax_a(N) when N =< 6 ->\n    N;\nmax_a(N) ->\n    Dp0 = maps:from_list([{I, I} || I <- lists:seq(0, 6)]),\n    Dp = lists:foldl(\n        fun(I, DpAcc) ->\n            Best = lists:foldl(\n                fun(J, B) -> max(B, maps:get(J, DpAcc) * (I - J - 1)) end,\n                0,\n                lists:seq(3, I - 3)\n            ),\n            DpAcc#{I => Best}\n        end,\n        Dp0,\n        lists:seq(7, N)\n    ),\n    maps:get(N, Dp)."
+  },
+  "scala": {
+   "solution": "object Solution {\n  def maxA(n: Int): Int = {\n    val dp = Array.fill(n + 1)(0)\n    for (i <- 1 to n) {\n      dp(i) = dp(i - 1) + 1\n      for (j <- 2 until i) {\n        dp(i) = math.max(dp(i), dp(j - 2) * (i - j + 1))\n      }\n    }\n    dp(n)\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int maxA(int n) {\n    List<int> dp = List.filled(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n      dp[i] = dp[i - 1] + 1;\n      for (int j = 2; j < i; j++) {\n        dp[i] = dp[i] > dp[j - 2] * (i - j + 1) ? dp[i] : dp[j - 2] * (i - j + 1);\n      }\n    }\n    return dp[n];\n  }\n}"
   }
  },
  "tags": [
