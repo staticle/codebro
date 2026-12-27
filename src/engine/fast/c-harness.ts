@@ -230,6 +230,12 @@ function cNumber(value: number, type: string): string {
 
 function cValue(value: unknown, type: string): string {
   if (typeof value === 'string') return cString(value);
+  // A `char*` element is a string: dynamic arrays (`any[]`) hold numbers and
+  // booleans too, and those stringify rather than convert to pointers.
+  if (isCharType(type) && pointerDepth(type) === 1) {
+    if (value === null || value === undefined) return 'NULL';
+    return cString(String(value));
+  }
   if (typeof value === 'boolean') return isBooleanType(type) ? String(value) : value ? '1' : '0';
   if (typeof value === 'number') return cNumber(value, type);
   if (value === null || value === undefined) return 'NULL';

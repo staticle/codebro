@@ -28,7 +28,7 @@ import { buildJavaHarness } from '../src/engine/fast/java-harness';
 import { buildJsHarness, buildJsProgram, buildPythonHarness } from '../src/engine/fast/harness';
 import { buildKotlinProgram } from '../src/engine/fast/kotlin-harness';
 import { buildPhpHarness, normalizePhpSource } from '../src/engine/fast/php-harness';
-import { buildRubyHarness } from '../src/engine/fast/ruby-harness';
+import { buildRubyHarness, rubyNodePrelude } from '../src/engine/fast/ruby-harness';
 import { buildRustHarness } from '../src/engine/fast/rust-harness';
 import { buildScalaHarness } from '../src/engine/fast/scala-harness';
 import { buildSwiftHarness } from '../src/engine/fast/swift-harness';
@@ -82,8 +82,22 @@ const BUILDERS: Record<LanguageId, (ctx: BuildContext) => string> = {
   cpp: ({ code, functionName, cases }) => buildCppHarness({ code, functionName, cases }),
   java: ({ code, functionName, cases }) => buildJavaHarness({ code, functionName, cases }),
   kotlin: ({ code, functionName, cases }) => buildKotlinProgram({ code, functionName, cases }),
-  python: ({ code, functionName, cases }) => buildPythonHarness({ code, functionName, cases }),
-  python3: ({ code, functionName, cases }) => buildPythonHarness({ code, functionName, cases }),
+  python: ({ code, functionName, cases, problem }) =>
+    buildPythonHarness({
+      code,
+      functionName,
+      cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
+    }),
+  python3: ({ code, functionName, cases, problem }) =>
+    buildPythonHarness({
+      code,
+      functionName,
+      cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
+    }),
   javascript: ({ code, functionName }) => buildJsHarness({ code, functionName }),
   typescript: ({ code, functionName }) => buildJsHarness({ code, functionName }),
   // The harness carries every case in one payload and prints a record per case.
@@ -95,9 +109,21 @@ const BUILDERS: Record<LanguageId, (ctx: BuildContext) => string> = {
   go: ({ code, functionName, cases }) =>
     `${buildGoHarness({ code, functionName, cases })}\nfunc main() { __codebroMain() }\n`,
   rust: ({ code, functionName, cases }) => buildRustHarness({ code, functionName, cases }),
-  ruby: ({ code, functionName, cases }) => `${code}\n${buildRubyHarness({ functionName, cases })}`,
-  php: ({ code, functionName, cases }) =>
-    `${normalizePhpSource(code)}\n${buildPhpHarness({ functionName, cases })}`,
+  ruby: ({ code, functionName, cases, problem }) =>
+    `${rubyNodePrelude(code)}\n${code}\n${buildRubyHarness({
+      functionName,
+      cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
+    })}`,
+  php: ({ code, functionName, cases, problem }) =>
+    `${normalizePhpSource(code)}\n${buildPhpHarness({
+      functionName,
+      cases,
+      code,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
+    })}`,
   dart: ({ code, functionName, cases }) =>
     buildDartHarness({
       code,
@@ -110,8 +136,8 @@ const BUILDERS: Record<LanguageId, (ctx: BuildContext) => string> = {
   elixir: ({ code }) => code,
   // The AtomVM harness is evaluated, not compiled; the module is what must parse.
   erlang: ({ code }) => normalizeErlangSource(code),
-  racket: ({ code, functionName, cases }) =>
-    `#lang racket\n${racketProgram({ functionName, cases }, code)}`,
+  racket: ({ code, functionName, cases, problem }) =>
+    `#lang racket\n${racketProgram({ functionName, cases, params: driverSpecFor(problem).params, returns: driverSpecFor(problem).returns }, code)}`,
   swift: ({ code, functionName, cases }) => buildSwiftHarness({ code, functionName, cases }),
 };
 
@@ -227,10 +253,17 @@ import('./out.js').catch((error) => {
 /** The worker's setup script plus one script per case, as one Elixir file. */
 function elixirRunner(problem: Problem, code: string, cases: HarnessCase[]): string {
   const arities = [...new Set(cases.map((testCase) => testCase.args.length))];
+  const spec = driverSpecFor(problem);
   const scripts = [
     buildElixirSetup({ code, functionName: problem.functionName, arities }),
     ...cases.map((testCase) =>
-      buildElixirCase({ testCase, functionName: problem.functionName, modules: [] }),
+      buildElixirCase({
+        testCase,
+        functionName: problem.functionName,
+        modules: [],
+        returns: spec.returns,
+        params: spec.params,
+      }),
     ),
   ];
   return scripts.join('\n');
@@ -304,8 +337,15 @@ export function writeProgram(
     );
   }
   if (language === 'erlang') {
+    const spec = driverSpecFor(problem);
     const runner = erlangRunner(
-      buildErlangHarnessCall({ source: program, functionName: problem.functionName, cases }),
+      buildErlangHarnessCall({
+        source: program,
+        functionName: problem.functionName,
+        cases,
+        returns: spec.returns,
+        params: spec.params,
+      }),
     );
     writeFileSync(path.join(dir, 'codebro_fast_harness.erl'), runner.harness);
     writeFileSync(path.join(dir, 'run.escript'), runner.runner);

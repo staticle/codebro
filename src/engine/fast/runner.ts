@@ -10,7 +10,7 @@
  * the per-case results merge back in the original order.
  */
 import type { CaseResult, CaseStatus, EngineRunRequest, LanguageId, RunResult, TestCase } from '../../types';
-import { parseCaseArgs } from '../driver';
+import { driverSpecFor, parseCaseArgs } from '../driver';
 import { caseResultFromOutcome, errorCaseResult, overallStatus } from './harness';
 import { chunkCases, parallelWorkers, WorkerPool } from './parallel';
 import type { CaseOutcome, LogMethod, MainToWorker, WorkerToMain } from './protocol';
@@ -278,6 +278,7 @@ function buildRequest(
   code: string,
   cases: TestCase[],
 ): MainToWorker {
+  const spec = driverSpecFor(req.problem);
   return {
     type: 'run',
     runId: nextRunId(),
@@ -288,6 +289,8 @@ function buildRequest(
       caseId: testCase.id,
       args: parseCaseArgs(req.problem, testCase),
     })),
+    params: spec.params,
+    returns: spec.returns,
   };
 }
 

@@ -75,7 +75,41 @@ function erlangName(name: string): string {
 function specReturn(language: 'elixir' | 'erlang', returns: ValueType): string {
   if (returns === 'void') return 'no_return()';
   if (returns === 'any') return 'term()';
-  return nativeType(language, returns);
+  return specParamType(language, returns);
+}
+
+/** A spec parameter type; node arguments may be empty, so they allow the tail. */
+function specParamType(language: 'elixir' | 'erlang', type: ValueType): string {
+  if (type === 'ListNode' || type === 'TreeNode') {
+    return `${nativeType(language, type)} | nil`;
+  }
+  return nativeType(language, type);
+}
+
+/**
+ * The node type declarations a starter template needs: the harness hands node
+ * arguments as maps, so the template declares their shape and the spec points
+ * at it. Only the types the problem uses are emitted.
+ */
+function nodeTypeDecls(language: 'elixir' | 'erlang', params: ParamSpec[], returns: ValueType): string[] {
+  const kinds = new Set<ValueType>(params.map((param) => param.type));
+  kinds.add(returns);
+  const decls: string[] = [];
+  if (kinds.has('ListNode')) {
+    decls.push(
+      language === 'elixir'
+        ? '@type list_node() :: %{val: term(), next: list_node() | nil}'
+        : '-type list_node() :: #{val => term(), next => list_node() | nil}.',
+    );
+  }
+  if (kinds.has('TreeNode')) {
+    decls.push(
+      language === 'elixir'
+        ? '@type tree_node() :: %{val: term(), left: tree_node() | nil, right: tree_node() | nil}'
+        : '-type tree_node() :: #{val => term(), left => tree_node() | nil, right => tree_node() | nil}.',
+    );
+  }
+  return decls;
 }
 
 /** One small builder per language keeps each template's complexity flat. */
@@ -84,10 +118,10 @@ const STARTERS: Record<LanguageId, (ctx: TemplateContext) => string> = {
     `var ${fnName} = function(${names}) {\n${writableSection('    ', '//')}\n};\n`,
   typescript: ({ fnName, typed }) =>
     `function ${fnName}(${typed}): unknown {\n${writableSection('    ', '//')}\n}\n`,
-  python: ({ fnName, names }) =>
-    `class Solution:\n    def ${fnName}(self, ${names}):\n${writableSection('        ', '#')}\n        pass\n`,
-  python3: ({ fnName, names }) =>
-    `class Solution:\n    def ${fnName}(self, ${names}):\n${writableSection('        ', '#')}\n        pass\n`,
+  python: ({ fnName, typed }) =>
+    `class Solution:\n    def ${fnName}(self, ${typed}):\n${writableSection('        ', '#')}\n        pass\n`,
+  python3: ({ fnName, typed }) =>
+    `class Solution:\n    def ${fnName}(self, ${typed}):\n${writableSection('        ', '#')}\n        pass\n`,
   java: ({ fnName, typed }) =>
     SOLUTION_CLASS(
       `    public Object ${fnName}(${typed}) {\n${writableSection('        ', '//')}\n        return null;\n    }`,
@@ -113,14 +147,25 @@ const STARTERS: Record<LanguageId, (ctx: TemplateContext) => string> = {
   scala: ({ fnName, typed }) =>
     `object Solution {\n  def ${fnName}(${typed}) = {\n${writableSection('    ', '//')}\n  }\n}\n`,
   // Elixir's `def` line carries bare names (what the signature lock anchors
-  // on); the typespec above it spells the SDK's input types unnamed.
+  // on); the typespec above it spells the SDK's input types unnamed, and node
+  // parameters get a `@type` declaration matching the maps the harness passes.
   elixir: ({ fnName, names, params, returns }) =>
-    `defmodule Solution do\n  @spec ${fnName}(${params.map((param) => nativeType('elixir', param.type)).join(', ')}) :: ${specReturn('elixir', returns)}\n  def ${fnName}(${names}) do\n${writableSection('    ', '#')}\n  end\nend\n`,
+    [
+      'defmodule Solution do',
+      ...nodeTypeDecls('elixir', params, returns).map((line) => `  ${line}`),
+      `  @spec ${fnName}(${params.map((param) => specParamType('elixir', param.type)).join(', ')}) :: ${specReturn('elixir', returns)}`,
+      `  def ${fnName}(${names}) do`,
+      writableSection('    ', '#'),
+      '  end',
+      'end',
+    ].join('\n'),
   erlang: ({ fnName, params, returns }) =>
     [
       '-module(solution).',
       `-export([${fnName}/${params.length}]).`,
-      `-spec ${fnName}(${params.map((param) => `${erlangName(param.name)} :: ${nativeType('erlang', param.type)}`).join(', ')}) -> ${specReturn('erlang', returns)}.`,
+      '',
+      ...nodeTypeDecls('erlang', params, returns),
+      `-spec ${fnName}(${params.map((param) => `${erlangName(param.name)} :: ${specParamType('erlang', param.type)}`).join(', ')}) -> ${specReturn('erlang', returns)}.`,
       '',
       `${fnName}(${params.map((param) => erlangName(param.name)).join(', ')}) ->`,
       writableSection('    ', '%'),

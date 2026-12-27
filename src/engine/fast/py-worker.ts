@@ -201,6 +201,8 @@ async function handleRun(message: MainToWorker): Promise<void> {
         code: message.code,
         functionName: message.functionName,
         cases: message.cases,
+        params: message.params,
+        returns: message.returns,
       }),
       message.code,
     );

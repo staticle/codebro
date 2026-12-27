@@ -140,6 +140,9 @@ async function handleRun(message: MainToWorker): Promise<void> {
       `${normalizePhpSource(message.code)}\n${buildPhpHarness({
         functionName: message.functionName,
         cases: message.cases,
+        code: message.code,
+        params: message.params,
+        returns: message.returns,
       })}`,
       message.code,
     );

@@ -1,5 +1,7 @@
 /** Message protocol shared by the fast engine's main thread and its workers. */
 
+import type { ParamSpec, ValueType } from '../driver';
+
 export type LogMethod = 'log' | 'warn' | 'error' | 'info';
 
 export interface HarnessCase {
@@ -29,6 +31,10 @@ export interface MainToWorker {
   code: string;
   functionName: string;
   cases: HarnessCase[];
+  /** The problem's parameter types; node-shaped languages convert args with them. */
+  params?: ParamSpec[];
+  /** The return type; node-shaped languages encode results with it. */
+  returns?: ValueType;
 }
 
 export type WorkerToMain =

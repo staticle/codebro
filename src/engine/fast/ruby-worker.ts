@@ -7,7 +7,7 @@ import { programDocument } from '../driver-source';
 import { runtimeLoadError, wasmAsset } from './assets';
 import { formatConsoleArg } from './harness';
 import type { MainToWorker, WorkerScope, WorkerToMain } from './protocol';
-import { buildRubyHarness, type RubyCaseRecord } from './ruby-harness';
+import { buildRubyHarness, rubyNodePrelude, type RubyCaseRecord } from './ruby-harness';
 
 const scope = self as unknown as WorkerScope;
 const post = (message: WorkerToMain) => scope.postMessage(message);
@@ -77,8 +77,14 @@ scope.onmessage = async (event: MessageEvent<MainToWorker>) => {
   post({ type: 'executing' });
   try {
     const vm = await loadVm();
-    const harness = buildRubyHarness({ functionName: message.functionName, cases: message.cases });
-    reportRecords(parseRecords(vm.eval(programDocument('ruby', `${message.code}\n${harness}`, message.code))));
+    const harness = buildRubyHarness({
+      functionName: message.functionName,
+      cases: message.cases,
+      params: message.params,
+      returns: message.returns,
+    });
+    const source = `${rubyNodePrelude(message.code)}\n${message.code}\n${harness}`;
+    reportRecords(parseRecords(vm.eval(programDocument('ruby', source, message.code))));
   } catch (error) {
     post({ type: 'compileError', message: error instanceof Error ? error.message : String(error) });
   } finally {

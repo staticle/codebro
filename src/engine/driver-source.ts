@@ -7,7 +7,7 @@
  * demand so opening the app does not pay for all of them.
  */
 import type { LanguageId, Problem } from '../types';
-import { parseCaseArgs } from './driver';
+import { driverSpecFor, parseCaseArgs } from './driver';
 import type { HarnessCase } from './fast/protocol';
 
 /** Everything a driver builder needs for one preview. */
@@ -112,12 +112,16 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
       code,
       functionName: problem.functionName,
       cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
     }),
   python3: async ({ code, problem, cases }) =>
     (await import('./fast/harness')).buildPythonHarness({
       code,
       functionName: problem.functionName,
       cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
     }),
   java: async ({ code, problem, cases }) =>
     (await import('./fast/java-harness')).buildJavaHarness({
@@ -167,9 +171,13 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
       cases,
     }),
   ruby: async ({ code, problem, cases }) =>
-    `${code}\n${(await import('./fast/ruby-harness')).buildRubyHarness({
+    `${(await import('./fast/ruby-harness')).rubyNodePrelude(code)}\n${code}\n${(
+      await import('./fast/ruby-harness')
+    ).buildRubyHarness({
       functionName: problem.functionName,
       cases,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
     })}`,
   php: async ({ code, problem, cases }) =>
     `${(await import('./fast/php-harness')).normalizePhpSource(code)}\n${(
@@ -177,6 +185,9 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
     ).buildPhpHarness({
       functionName: problem.functionName,
       cases,
+      code,
+      params: driverSpecFor(problem).params,
+      returns: driverSpecFor(problem).returns,
     })}`,
   csharp: async ({ code, problem, cases }) =>
     (await import('./fast/csharp-harness')).buildCSharpHarness({
@@ -205,7 +216,12 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
   erlang: async () => (await import('./fast/erlang-harness')).ERLANG_HARNESS_SOURCE,
   racket: async ({ code, problem, cases }) =>
     (await import('./fast/racket-harness')).racketProgram(
-      { functionName: problem.functionName, cases },
+      {
+        functionName: problem.functionName,
+        cases,
+        params: driverSpecFor(problem).params,
+        returns: driverSpecFor(problem).returns,
+      },
       code,
     ),
 };

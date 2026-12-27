@@ -7,6 +7,6 @@ export { renderLiteral } from './literals';
 export { entryName, entryPointFor } from './signatures';
 export { functionTemplate } from './templates';
 export { escapeRegExp, splitCommaList, splitTopLevel } from './text';
-export type { DriverSpec, ValueType } from './types';
-export { driverSpecFor } from './types';
+export type { DriverSpec, ParamSpec, ValueType } from './types';
+export { driverSpecFor, usesNodeTypes } from './types';
 export { listNodeArray, treeNodeArray } from './values';

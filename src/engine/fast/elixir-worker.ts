@@ -223,6 +223,8 @@ async function runCase(
       testCase,
       functionName: message.functionName,
       modules: knownModules,
+      returns: message.returns,
+      params: message.params,
     });
     const reply = await withOutputBuffers(() => evalElixir(runtime, source));
     if (!caseRecord) {

@@ -77,7 +77,15 @@ async function handleRun(message: MainToWorker): Promise<void> {
     const runtime = await loadRuntime();
     post({ type: 'executing' });
     await runtime.sendForm(
-      buildRacketForm({ functionName: message.functionName, cases: message.cases }, message.code),
+      buildRacketForm(
+        {
+          functionName: message.functionName,
+          cases: message.cases,
+          params: message.params,
+          returns: message.returns,
+        },
+        message.code,
+      ),
     );
   } catch (error) {
     post({ type: 'compileError', message: formatError(error) });

@@ -8,6 +8,7 @@
  * own marker line, so partial results survive a later case failing.
  */
 import { entryName } from '../driver';
+import type { ParamSpec, ValueType } from '../driver';
 import type { HarnessCase } from './protocol';
 
 /** A per-case record printed by the Racket driver. */
@@ -27,6 +28,57 @@ export const RACKET_RESULT_MARKER = '__CODEBRO_RESULT__';
 export interface RacketHarnessInput {
   functionName: string;
   cases: HarnessCase[];
+  /** The problem's parameter types; node parameters convert hashes to structs. */
+  params?: ParamSpec[];
+  /** The problem's return type; node returns walk back to array form. */
+  returns?: ValueType;
+}
+
+/**
+ * Node structs and their converters, evaluated before the user's code so
+ * template contracts (`(l1 ListNode?)`) bind. Arguments arrive as hash
+ * chains from the JSON case payload; results walk back to array form.
+ */
+const CODEBRO_PRELUDE = `(struct ListNode (val next) #:mutable #:transparent)
+(struct TreeNode (val left right) #:mutable #:transparent)
+(define (codebro-list-node value)
+  (if (hash? value) (ListNode (hash-ref value 'val) (codebro-list-node (hash-ref value 'next))) #f))
+(define (codebro-tree-node value)
+  (if (hash? value)
+      (TreeNode (hash-ref value 'val)
+                (codebro-tree-node (hash-ref value 'left))
+                (codebro-tree-node (hash-ref value 'right)))
+      #f))
+(define (codebro-list-values node)
+  (if (ListNode? node)
+      (cons (ListNode-val node) (codebro-list-values (ListNode-next node)))
+      '()))
+(define (codebro-tree-levels root)
+  (if (not (TreeNode? root))
+      '()
+      (let loop ([q (list root)] [acc '()])
+        (cond
+          [(null? q) (trim-tail-nulls (reverse acc))]
+          [(not (TreeNode? (car q))) (loop (cdr q) (cons null acc))]
+          [else (loop (append (cdr q) (list (TreeNode-left (car q)) (TreeNode-right (car q))))
+                      (cons (TreeNode-val (car q)) acc))]))))
+(define (drop-head-nulls lst)
+  (if (and (pair? lst) (null? (car lst))) (drop-head-nulls (cdr lst)) lst))
+(define (trim-tail-nulls lst) (reverse (drop-head-nulls (reverse lst))))
+(define (codebro-node-output value)
+  (cond
+    [(ListNode? value) (codebro-list-values value)]
+    [(TreeNode? value) (codebro-tree-levels value)]
+    [(list? value) value]
+    [else '()]))`;
+
+/** One positional argument expression: node hashes convert, the rest pass through. */
+function argumentExpression(params: ParamSpec[] | undefined, index: number): string {
+  const type = params?.[index]?.type;
+  const source = `(list-ref __codebro-args ${index})`;
+  if (type === 'ListNode') return `(codebro-list-node ${source})`;
+  if (type === 'TreeNode') return `(codebro-tree-node ${source})`;
+  return source;
 }
 
 /** Drops the `#lang` line: the program is spliced into the driver's module. */
@@ -44,10 +96,22 @@ function racketString(value: string): string {
  * plus a driver that converts each case's JSON arguments, calls the entry
  * point and reports a JSON record per case.
  */
-export function racketProgram({ functionName, cases }: RacketHarnessInput, code: string): string {
+export function racketProgram({ functionName, cases, params, returns }: RacketHarnessInput, code: string): string {
   const entry = entryName('racket', functionName);
   const payload = racketString(JSON.stringify(cases));
-  return `${stripLanguageLine(code)}
+  const argumentCount = params?.length ?? 0;
+  const argumentExprs = Array.from({ length: argumentCount }, (_unused, index) =>
+    argumentExpression(params, index),
+  );
+  const applyExpression = argumentCount
+    ? `(apply ${entry} (list ${argumentExprs.join(' ')}))`
+    : `(apply ${entry} (hash-ref one-case 'args))`;
+  // Node returns walk back to array form here, so an empty return (#f) is
+  // `[]` rather than the generic `false`.
+  const nodeReturn = returns === 'ListNode' || returns === 'TreeNode';
+  const outputExpression = nodeReturn ? '(codebro-node-output value)' : 'value';
+  return `${CODEBRO_PRELUDE}
+${stripLanguageLine(code)}
 
 (require json)
 
@@ -74,6 +138,8 @@ export function racketProgram({ functionName, cases }: RacketHarnessInput, code:
                                   "}")]
     [(symbol? value) (jsexpr->string (symbol->string value))]
     [(char? value) (jsexpr->string (string value))]
+    [(ListNode? value) (__codebro-json (codebro-list-values value))]
+    [(TreeNode? value) (__codebro-json (codebro-tree-levels value))]
     [(boolean? value) (if value "true" "false")]
     [(and (number? value) (not (or (integer? value) (flonum? value))))
      (jsexpr->string (format "~a" value))]
@@ -93,9 +159,10 @@ export function racketProgram({ functionName, cases }: RacketHarnessInput, code:
                      (lambda (error)
                        (note 'ok #f)
                        (note 'error (if (exn? error) (exn-message error) (format "~a" error))))])
-      (define value (apply ${entry} (hash-ref one-case 'args)))
+      (define __codebro-args (hash-ref one-case 'args))
+      (define value ${applyExpression})
       (note 'ok #t)
-      (note 'actual (__codebro-json value))))
+      (note 'actual (__codebro-json ${outputExpression}))))
   (note 'stdout (get-output-string out))
   (define error-text (get-output-string err))
   (when (positive? (string-length error-text)) (note 'stderr error-text))

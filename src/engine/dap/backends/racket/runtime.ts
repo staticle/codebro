@@ -108,12 +108,26 @@ export class RacketRuntime {
     const bytes = encoder.encode(text);
     const heap = this.heap;
     let tail = Atomics.load(heap, this.inBase + RING_TAIL);
-    for (const byte of bytes) {
-      heap[this.inBase + RING_DATA + (tail % this.inCap)] = byte;
-      tail++;
+    let offset = 0;
+    while (offset < bytes.length) {
+      // Flow control: never lap the reader. A form larger than the ring would
+      // otherwise wrap over its own unread bytes and the reader would see
+      // corrupted data. Wait for room, write a chunk, then wake the reader so
+      // it drains before the next chunk (the reader only wakes on a notify).
+      let spins = 0;
+      while (tail - Atomics.load(heap, this.inBase + RING_HEAD) >= this.inCap) {
+        if (spins++ >= 10_000) throw new Error('The Racket stdin ring stopped draining.');
+        Atomics.wait(heap, this.inBase + RING_HEAD, Atomics.load(heap, this.inBase + RING_HEAD), 1);
+      }
+      const room = this.inCap - (tail - Atomics.load(heap, this.inBase + RING_HEAD));
+      const end = Math.min(bytes.length, offset + room);
+      for (; offset < end; offset++) {
+        heap[this.inBase + RING_DATA + (tail % this.inCap)] = bytes[offset];
+        tail++;
+      }
+      Atomics.store(heap, this.inBase + RING_TAIL, tail);
+      Atomics.notify(heap, this.inBase + RING_TAIL);
     }
-    Atomics.store(heap, this.inBase + RING_TAIL, tail);
-    Atomics.notify(heap, this.inBase + RING_TAIL);
   }
 
   /** Drains bytes Racket wrote into the stdout ring. */

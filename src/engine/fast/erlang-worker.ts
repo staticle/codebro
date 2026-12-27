@@ -116,6 +116,8 @@ async function runCases(runtime: BeamVm, message: MainToWorker): Promise<void> {
       source: normalizeErlangSource(message.code),
       functionName: message.functionName,
       cases: message.cases,
+      returns: message.returns,
+      params: message.params,
     })],
     { timeoutMs: CALL_TIMEOUT_MS },
   );

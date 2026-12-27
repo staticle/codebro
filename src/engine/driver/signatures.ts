@@ -73,11 +73,12 @@ const NODES: Partial<Record<LanguageId, Partial<Record<'ListNode' | 'TreeNode', 
   dart: { ListNode: 'ListNode?', TreeNode: 'TreeNode?' },
   python3: { ListNode: 'ListNode', TreeNode: 'TreeNode' },
   python: { ListNode: 'ListNode', TreeNode: 'TreeNode' },
-  // These three receive node arguments flattened to their array form (the
-  // driver's `caseValue`), so a list contract is the honest declaration.
-  elixir: { ListNode: '[term()]', TreeNode: '[term()]' },
-  erlang: { ListNode: '[term()]', TreeNode: '[term()]' },
-  racket: { ListNode: 'list?', TreeNode: 'list?' },
+  // These three receive real node structures: Elixir and Erlang get maps with
+  // atom keys (the harness converts them), Racket gets prelude structs. The
+  // node types are declared by the starter template itself.
+  elixir: { ListNode: 'list_node()', TreeNode: 'tree_node()' },
+  erlang: { ListNode: 'list_node()', TreeNode: 'tree_node()' },
+  racket: { ListNode: '(or ListNode? #f)', TreeNode: '(or TreeNode? #f)' },
 };
 
 /** Wraps an element type in each language's array/collection syntax. */
@@ -185,6 +186,10 @@ function paramDeclaration(language: LanguageId, param: ParamSpec): string {
     case 'rust':
     case 'scala':
     case 'typescript':
+      return `${param.name}: ${type}`;
+    // Python annotates parameters after their names, LeetCode-style.
+    case 'python':
+    case 'python3':
       return `${param.name}: ${type}`;
     // Elixir keeps bare names: its `def` line is what the signature lock
     // anchors on, and the typespec is written unnamed. Racket contracts bind

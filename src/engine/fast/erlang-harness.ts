@@ -1,4 +1,5 @@
 import { entryName } from '../driver';
+import type { ParamSpec, ValueType } from '../driver';
 import type { HarnessCase } from './protocol';
 
 /** Marker printed by the Erlang harness before its external-term payload. */
@@ -8,22 +9,23 @@ export const ERLANG_RESULT_MARKER = '__CODEBRO_ERLANG_RESULT__';
 const ERLANG_HARNESS_MODULE = 'codebro_fast_harness';
 
 /**
- * Erlang driver compiled once per worker. `run/3` compiles the user's module in
+ * Erlang driver compiled once per worker. `run/4` compiles the user's module in
  * a watched child process (a stall there would otherwise wedge the VM), calls
  * the requested function once per case with the parsed arguments, captures
  * each case's stdout with a minimal IO device, and prints the records as an
  * Erlang external term format byte list. The worker decodes that list instead
  * of asking the VM for JSON: Erlang's own term encoding is exact for atoms,
- * tuples, maps and charlists.
+ * tuples, maps and charlists. The trailing type atom tells the encoder whether
+ * a returned node structure must walk back to its array form.
  */
 export const ERLANG_HARNESS_SOURCE = `-module(codebro_fast_harness).
--export([run/3]).
+-export([run/4]).
 
-run(Source, Function, Cases) ->
+run(Source, Function, Cases, Type) ->
     Result =
         case compile_source(Source) of
             {ok, Module} ->
-                Records = [run_case(Module, Function, Id, Args) || {Id, Args} <- Cases],
+                Records = [run_case(Module, Function, Id, Args, Type) || {Id, Args} <- Cases],
                 {ok, Records};
             {error, Message} ->
                 {error, Message}
@@ -73,13 +75,13 @@ split_forms([{dot, _} = Token | Rest], Current, Acc) ->
 split_forms([Token | Rest], Current, Acc) ->
     split_forms(Rest, [Token | Current], Acc).
 
-run_case(Module, Function, CaseId, Args) ->
+run_case(Module, Function, CaseId, Args, Type) ->
     Device = start_capture(),
     Previous = group_leader(),
     group_leader(Device, self()),
     Outcome =
         try
-            {ok, apply(Module, Function, Args)}
+            {ok, encode_actual(Type, apply(Module, Function, Args))}
         catch
             Kind:Reason:_Stack ->
                 {error, iolist_to_binary(io_lib:format("~p:~p", [Kind, Reason]))}
@@ -93,6 +95,28 @@ record(CaseId, {ok, Value}, Output) ->
     #{<<"caseId">> => CaseId, <<"ok">> => true, <<"actual">> => Value, <<"stdout">> => Output};
 record(CaseId, {error, Message}, Output) ->
     #{<<"caseId">> => CaseId, <<"ok">> => false, <<"error">> => Message, <<"stdout">> => Output}.
+
+%% Node structures walk back to the array form the expected outputs use.
+encode_actual(plain, Value) -> Value;
+encode_actual(list_node, Value) -> list_values(Value, []);
+encode_actual(list_tree, Value) -> tree_array(Value).
+
+list_values(undefined, Acc) -> lists:reverse(Acc);
+list_values(nil, Acc) -> lists:reverse(Acc);
+list_values(#{val := V, next := Next}, Acc) -> list_values(Next, [V | Acc]).
+
+tree_array(nil) -> [];
+tree_array(undefined) -> [];
+tree_array(Root) -> tree_trim(tree_walk([Root], [])).
+tree_walk([], Acc) -> Acc;
+tree_walk([undefined | Rest], Acc) -> tree_walk(Rest, [undefined | Acc]);
+tree_walk([nil | Rest], Acc) -> tree_walk(Rest, [nil | Acc]);
+tree_walk([#{val := V, left := L, right := R} | Rest], Acc) ->
+    tree_walk(Rest ++ [L, R], [V | Acc]).
+tree_trim(List) -> lists:reverse(tree_drop(lists:reverse(List))).
+tree_drop([undefined | Tail]) -> tree_drop(Tail);
+tree_drop([nil | Tail]) -> tree_drop(Tail);
+tree_drop(Tail) -> Tail.
 
 start_capture() ->
     spawn_link(fun() -> capture_loop([]) end).
@@ -161,6 +185,20 @@ function erlangLiteral(value: unknown): string {
   return `maps:from_list([${entries.join(', ')}])`;
 }
 
+/**
+ * Erlang literal for a node argument: maps with atom keys (`#{val => ...,
+ * next => ...}`), the shape the encoder and the template's `-type` describe.
+ * The chain's empty tail is `nil`, Erlang's own end-of-list marker.
+ */
+function erlangNodeLiteral(value: unknown): string {
+  if (value === null || value === undefined) return 'nil';
+  if (typeof value !== 'object' || Array.isArray(value)) return erlangLiteral(value);
+  const entries = Object.entries(value as Record<string, unknown>).map(
+    ([key, entry]) => `{${key}, ${erlangNodeLiteral(entry)}}`,
+  );
+  return `maps:from_list([${entries.join(', ')}])`;
+}
+
 const BARE_ATOM = /^[a-z][a-zA-Z0-9_@]*$/;
 
 /** Erlang atom, quoted only when the name is not a bare lowercase atom. */
@@ -173,15 +211,37 @@ interface HarnessCallOptions {
   source: string;
   functionName: string;
   cases: HarnessCase[];
+  /** The return type: node returns walk back to array form in the harness. */
+  returns?: ValueType;
+  /** The problem's parameter types; node arguments become atom-keyed maps. */
+  params?: ParamSpec[];
+}
+
+/** The harness encoder atom for a return type. */
+function encoderType(returns: ValueType | undefined): string {
+  if (returns === 'ListNode') return 'list_node';
+  if (returns === 'TreeNode') return 'list_tree';
+  return 'plain';
+}
+
+/** One case argument literal: node types get atom keys, the rest pass through. */
+function caseArgument(arg: unknown, type: ParamSpec['type'] | undefined): string {
+  if (type === 'ListNode' || type === 'TreeNode') return erlangNodeLiteral(arg);
+  return erlangLiteral(arg);
 }
 
 /** The `eval_erlang` expression that compiles and runs one request. */
-export function buildErlangHarnessCall({ source, functionName, cases }: HarnessCallOptions): string {
+export function buildErlangHarnessCall({ source, functionName, cases, returns, params }: HarnessCallOptions): string {
   const entry = entryName('erlang', functionName);
   const casePairs = cases
-    .map((testCase) => `{${erlangString(testCase.caseId)}, ${erlangLiteral(testCase.args)}}`)
+    .map((testCase) => {
+      const args = testCase.args
+        .map((arg, index) => caseArgument(arg, params?.[index]?.type))
+        .join(', ');
+      return `{${erlangString(testCase.caseId)}, [${args}]}`;
+    })
     .join(', ');
-  return `${ERLANG_HARNESS_MODULE}:run(${erlangString(source)}, ${erlangAtom(entry)}, [${casePairs}]).`;
+  return `${ERLANG_HARNESS_MODULE}:run(${erlangString(source)}, ${erlangAtom(entry)}, [${casePairs}], ${encoderType(returns)}).`;
 }
 
 /* ------------------------------ Source handling ------------------------------ */

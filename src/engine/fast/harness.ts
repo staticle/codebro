@@ -1,5 +1,6 @@
 import type { CaseResult, CaseStatus, TestCase } from '../../types';
-import { entryName, formatCaseInput } from '../driver';
+import { entryName, formatCaseInput, usesNodeTypes } from '../driver';
+import type { ParamSpec, ValueType } from '../driver';
 import type { CaseOutcome, HarnessCase } from './protocol';
 
 /* ------------------------------- Value formatting ------------------------------- */
@@ -355,6 +356,104 @@ interface PythonHarnessOptions {
   code: string;
   functionName: string;
   cases: HarnessCase[];
+  /** The problem's parameter types; node arguments convert to node objects. */
+  params?: ParamSpec[];
+  /** The problem's return type; node returns convert back to array form. */
+  returns?: ValueType;
+}
+
+/* --------------------------------- Node support --------------------------------- */
+
+const PYTHON_LIST_NODE = `class ListNode:
+    def __init__(self, val=0, next=None):
+        self.val = val
+        self.next = next`;
+
+const PYTHON_TREE_NODE = `class TreeNode:
+    def __init__(self, val=0, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right`;
+
+/** LeetCode's node converters: dict chains in, array forms out. */
+const PYTHON_NODE_HELPERS = `def __codebro_list_node(value):
+    if value is None:
+        return None
+    return ListNode(value['val'], __codebro_list_node(value['next']))
+
+
+def __codebro_tree_node(value):
+    if value is None:
+        return None
+    return TreeNode(value['val'], __codebro_tree_node(value['left']), __codebro_tree_node(value['right']))
+
+
+def __codebro_list_json(value):
+    values = []
+    while value is not None:
+        values.append(value.val)
+        value = value.next
+    return values
+
+
+def __codebro_tree_json(root):
+    if root is None:
+        return []
+    values = []
+    queue = [root]
+    while queue:
+        node = queue.pop(0)
+        if node is None:
+            values.append(None)
+            continue
+        values.append(node.val)
+        queue.append(node.left)
+        queue.append(node.right)
+    while values and values[-1] is None:
+        values.pop()
+    return values
+
+
+def __codebro_output(value):
+    if isinstance(value, ListNode):
+        return __codebro_list_json(value)
+    if isinstance(value, TreeNode):
+        return __codebro_tree_json(value)
+    return value`;
+
+/** One conversion line per node-typed parameter; empty when there are none. */
+function pythonArgConversion(params: ParamSpec[] | undefined): string {
+  const lines: string[] = [];
+  (params ?? []).forEach((param, index) => {
+    if (param.type === 'ListNode') {
+      lines.push(`__codebro_result[${index}] = __codebro_list_node(__codebro_result[${index}])`);
+    } else if (param.type === 'TreeNode') {
+      lines.push(`__codebro_result[${index}] = __codebro_tree_node(__codebro_result[${index}])`);
+    } else if (param.type === 'ListNode[]') {
+      lines.push(`__codebro_result[${index}] = [__codebro_list_node(item) for item in __codebro_result[${index}]]`);
+    } else if (param.type === 'TreeNode[]') {
+      lines.push(`__codebro_result[${index}] = [__codebro_tree_node(item) for item in __codebro_result[${index}]]`);
+    }
+  });
+  if (!lines.length) return '';
+  return `def __codebro_convert_args(__codebro_args):
+    __codebro_result = list(__codebro_args)
+${lines.map((line) => `    ${line}`).join('\n')}
+    return __codebro_result`;
+}
+
+/**
+ * The node classes and converters a problem needs, above the user's code so
+ * annotations like `head: ListNode` resolve. A class the user defines wins.
+ */
+function pythonNodePrelude(params: ParamSpec[] | undefined, code: string): string {
+  const parts: string[] = [];
+  if (!/\bclass\s+ListNode\b/.test(code)) parts.push(PYTHON_LIST_NODE);
+  if (!/\bclass\s+TreeNode\b/.test(code)) parts.push(PYTHON_TREE_NODE);
+  parts.push(PYTHON_NODE_HELPERS);
+  const conversion = pythonArgConversion(params);
+  if (conversion) parts.push(conversion);
+  return parts.join('\n\n\n');
 }
 
 /** JSON string literals are valid Python string literals for our payloads. */
@@ -368,8 +467,13 @@ function pythonString(value: string): string {
  * `__CODEBRO_RESULT__<json>` line after it. User print() output stays on stdout.
  */
 export function buildPythonHarness(options: PythonHarnessOptions): string {
-  const { code, functionName, cases } = options;
+  const { code, functionName, cases, params, returns } = options;
   const entry = entryName('python', functionName);
+  const nodeUsage = usesNodeTypes(params, returns);
+  const prelude = nodeUsage ? pythonNodePrelude(params, code) : '';
+  const conversion = nodeUsage ? pythonArgConversion(params) : '';
+  const convertCall = conversion ? '__codebro_args = __codebro_convert_args(__codebro_args)\n        ' : '';
+  const output = nodeUsage ? '__codebro_output(__codebro_value)' : '__codebro_value';
   const caseLines = cases
     .map(
       (testCase) =>
@@ -418,6 +522,8 @@ from itertools import *
 from builtins import pow
 
 
+${prelude}
+
 ${code}
 
 
@@ -439,9 +545,9 @@ def __codebro_run(__codebro_case_id, __codebro_args):
             __codebro_method = getattr(__codebro_solution, ${pythonString(functionName)}, None)
         if __codebro_method is None:
             raise AttributeError("Solution has no ${entry} method")
-        __codebro_value = __codebro_method(*__codebro_args)
+        ${convertCall}__codebro_value = __codebro_method(*__codebro_args)
         __codebro_payload["ok"] = True
-        __codebro_payload["actual"] = __codebro_serialize(__codebro_value)
+        __codebro_payload["actual"] = __codebro_serialize(${output})
     except Exception as __codebro_error:
         __codebro_payload["ok"] = False
         __codebro_payload["error"] = type(__codebro_error).__name__ + ": " + str(__codebro_error)

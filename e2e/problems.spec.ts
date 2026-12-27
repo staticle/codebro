@@ -579,7 +579,9 @@ test('templates spell the signature in each language', () => {
   expect(functionTemplate('racket', spec)).toContain(
     '(define (solve (nums (listof integer?)) (matrix (listof (listof integer?))) (label string?) (payload any/c) (options hash?))',
   );
-  expect(functionTemplate('python', spec)).toContain('def solve(self, nums, matrix, label, payload, options):');
+  expect(functionTemplate('python', spec)).toContain(
+    'def solve(self, nums: List[int], matrix: List[List[int]], label: str, payload: Any, options: dict):',
+  );
   expect(functionTemplate('php', spec)).toContain('function solve($nums, $matrix, $label, $payload, $options)');
 });
 

@@ -1,4 +1,5 @@
 import { entryName } from '../driver';
+import type { ParamSpec, ValueType } from '../driver';
 import type { HarnessCase } from './protocol';
 
 /** Printed by the setup script once the user's modules are compiled. */
@@ -27,6 +28,74 @@ interface ElixirCaseInput {
   functionName: string;
   /** Modules defined by earlier runs, most recent first. */
   modules: string[];
+  /** The problem's return type; node returns are encoded back to array form. */
+  returns?: ValueType;
+  /** The problem's parameter types; node arguments convert to atom-keyed maps. */
+  params?: ParamSpec[];
+}
+
+/**
+ * Converts a JSON-decoded node argument to the atom-keyed map shape the harness
+ * encoder and the template's `@type` declaration describe.
+ */
+function nodeArgConversion(params: ParamSpec[] | undefined): string {
+  const indexes = (params ?? [])
+    .map((param, index) => (param.type === 'ListNode' || param.type === 'TreeNode' ? index : -1))
+    .filter((index) => index >= 0);
+  if (!indexes.length) return '';
+  const updates = indexes
+    .map((index) => `codebro_args = List.update_at(codebro_args, ${index}, &codebro_atomize.(codebro_atomize, &1))`)
+    .join('\n');
+  // The walker takes itself as its first argument: an Elixir anonymous function
+  // cannot reference the variable it is being bound to.
+  return `codebro_atomize = fn atomize, value ->
+  if is_map(value) do
+    Map.new(value, fn {key, item} ->
+      {(if key in ["val", "next", "left", "right"], do: String.to_atom(key), else: key), atomize.(atomize, item)}
+    end)
+  else
+    value
+  end
+end
+${updates}`;
+}
+
+/**
+ * Encodes a returned value for comparison: node structures walk back to their
+ * array form, everything else passes through the JSON-able value.
+ */
+function outputEncoder(returns: ValueType | undefined): string {
+  if (returns === 'ListNode') {
+    return `fn codebro_value ->
+  walk = fn walk, node, acc ->
+    if is_map(node), do: walk.(walk, node[:next], [node[:val] | acc]), else: Enum.reverse(acc)
+  end
+  walk.(walk, codebro_value, [])
+end`;
+  }
+  if (returns === 'TreeNode') {
+    return `fn codebro_value ->
+  if is_map(codebro_value) do
+    levels = fn levels, queue, acc ->
+      case :queue.out(queue) do
+        {:empty, _} ->
+          acc
+
+        {{:value, node}, rest} ->
+          next = if is_map(node), do: :queue.in(node[:left], :queue.in(node[:right], rest)), else: rest
+          head = if is_map(node), do: [node[:val] | acc], else: [nil | acc]
+          levels.(levels, next, head)
+      end
+    end
+
+    values = Enum.reverse(levels.(levels, :queue.from_list([codebro_value]), []))
+    values |> Enum.reverse() |> Enum.drop_while(&(&1 == nil)) |> Enum.reverse()
+  else
+    []
+  end
+end`;
+  }
+  return 'codebro_jsonable';
 }
 
 interface ElixirSetupInput {
@@ -130,13 +199,15 @@ ${emitMarker(ELIXIR_SETUP_MARKER, 'codebro_setup')}
  * while capturing stdout through a StringIO group leader, and prints a result
  * marker that the worker parses.
  */
-export function buildElixirCase({ testCase, functionName, modules }: ElixirCaseInput): string {
+export function buildElixirCase({ testCase, functionName, modules, returns, params }: ElixirCaseInput): string {
   const entry = entryName('elixir', functionName);
   const payload = base64(JSON.stringify({ caseId: testCase.caseId, args: testCase.args }));
   return `codebro_case = :base64.decode("${payload}") |> Jason.decode!()
 codebro_case_id = codebro_case["caseId"]
 codebro_args = codebro_case["args"]
 codebro_arity = length(codebro_args)
+
+${nodeArgConversion(params)}
 
 ${errorTextHelper()}
 
@@ -165,6 +236,8 @@ codebro_jsonable = fn codebro_value ->
   end
 end
 
+codebro_output = ${outputEncoder(returns)}
+
 codebro_text = fn codebro_text ->
   if String.valid?(codebro_text), do: codebro_text, else: inspect(codebro_text)
 end
@@ -184,7 +257,7 @@ codebro_outcome =
         %{"ok" => false, "error" => "Could not find ${functionName}/" <> Integer.to_string(codebro_arity) <> " in your code. Define it inside a defmodule, for example: defmodule Solution do ... end"}
       {codebro_module, codebro_name} ->
         codebro_value = apply(codebro_module, codebro_name, codebro_args)
-        %{"ok" => true, "actual" => codebro_jsonable.(codebro_value)}
+        %{"ok" => true, "actual" => codebro_output.(codebro_value)}
     end
   rescue
     codebro_error ->

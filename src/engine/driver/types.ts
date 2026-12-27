@@ -234,6 +234,22 @@ export function isDynamicType(type: ValueType): type is 'any' | 'object' {
   return type === 'any' || type === 'object';
 }
 
+/** True when a type is a node type, an array of node types, or nested within. */
+function isNodeShape(type: ValueType | undefined): boolean {
+  if (type === 'ListNode' || type === 'TreeNode') return true;
+  return type !== undefined && type.endsWith('[]') && isNodeShape(elementType(type));
+}
+
+/**
+ * True when a problem's parameters or return use LeetCode's node types. The
+ * node-shaped harnesses (Python, Ruby, PHP, Elixir, Erlang, Racket) use this to
+ * decide whether to ship node classes and converters with the driver.
+ */
+export function usesNodeTypes(params: ParamSpec[] | undefined, returns: ValueType | undefined): boolean {
+  if (isNodeShape(returns)) return true;
+  return (params ?? []).some((param) => isNodeShape(param.type));
+}
+
 /** The parameter specs of a problem, normalized. */
 export function paramSpecs(problem: Problem): ParamSpec[] {
   return problem.params.map((param) => ({ name: param.name, type: parseValueType(param.type) }));

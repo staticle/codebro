@@ -9,6 +9,7 @@ parses. Entries run in parallel (`JOBS` controls the worker count).
 import json
 import os
 import shutil
+import shlex
 import signal
 import subprocess
 import sys
@@ -35,6 +36,13 @@ def clip(text):
 
 
 # One command per check id; each runs in the entry's directory.
+#
+# Elixir and Erlang check more than the template: their harness scripts are
+# part of the program the workers run, so a harness-level syntax error (a
+# keyword list in the wrong place, a self-referencing anonymous function) or a
+# harness crash has to fail here too. The scripts run the stub solution; the
+# harness rescues per-case errors, so a stub that does not solve the problem
+# still exits cleanly - only a broken harness fails the check.
 COMMANDS = {
     "c": ["clang", "-std=c17", "-fsyntax-only", "Main.c"],
     "cpp": ["clang++", "-std=c++20", "-fsyntax-only", "Main.cpp"],
@@ -49,8 +57,8 @@ COMMANDS = {
     "php": ["php", "-l", "Main.php"],
     "dart": ["dart", "compile", "exe", "Main.dart", "-o", "out.bin"],
     "scala": ["scalac", "-d", "out", "Main.scala"],
-    "elixir": ["elixirc", "-o", "out", "Main.ex"],
-    "erlang": ["erlc", "-o", "out", "solution.erl"],
+    "elixir": "elixirc -o out Main.ex && elixir --erl '-pa /opt/jason/ebin' run.exs",
+    "erlang": "erlc -o out solution.erl codebro_fast_harness.erl && escript run.escript",
     "racket": ["raco", "make", "Main.rkt"],
     "swift": ["swiftc", "-typecheck", "Main.swift"],
 }
@@ -154,6 +162,9 @@ def check_all(entries):
     for entry in entries:
         label = f'{entry["language"]}/{entry["slug"]}'
         command = COMMANDS[entry["check"]]
+        # A command is either an argv list or a shell string (for checks that
+        # chain steps); both run through `sh -c`.
+        shell = command if isinstance(command, str) else shlex.join(command)
         directory = os.path.join(ROOT, entry["dir"])
         try:
             # The fixture mount is read-only; compilers write next to the source.
@@ -162,7 +173,7 @@ def check_all(entries):
                 os.makedirs(os.path.join(work, "out"), exist_ok=True)
                 os.makedirs(os.path.join(work, "out-ir"), exist_ok=True)
                 result = subprocess.run(
-                    command,
+                    ["sh", "-c", shell],
                     cwd=work,
                     capture_output=True,
                     text=True,
@@ -170,7 +181,7 @@ def check_all(entries):
                     timeout=600,
                 )
         except subprocess.TimeoutExpired:
-            failures.append((label, f"timed out after 600s: {' '.join(command)}"))
+            failures.append((label, f"timed out after 600s: {shell}"))
             print(f"FAIL {label} (timeout)", flush=True)
             continue
         if result.returncode == 0:

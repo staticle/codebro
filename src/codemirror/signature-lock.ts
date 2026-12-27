@@ -39,7 +39,7 @@ const END_LANGUAGES = new Set<LanguageId>(['ruby', 'elixir']);
 const DECLARATION_LINES: Partial<Record<LanguageId, RegExp>> = {
   ruby: /^\s*(?:class|module|def)\b/,
   elixir: /^\s*(?:defmodule|def|defp)\b/,
-  erlang: /^\s*(?:-(?:module|export|include|spec)\b|[a-z][\w@]*\()/,
+  erlang: /^\s*(?:-(?:module|export|include|spec|type)\b|[a-z][\w@]*\()/,
   racket: /^\s*(?:#lang\b|\(define\s+\()/,
 };
 
@@ -189,6 +189,22 @@ function closingStart(code: string, pos: number): number {
 }
 
 /**
+ * The argument list as a pattern where every chunk must appear as a whole
+ * token: a short name (`n`) must not match inside `list_node()` or
+ * `integer()`, only as the standalone argument the entry point declares.
+ */
+function anchorPattern(args: string): RegExp {
+  const chunks = args.split(' ').filter(Boolean);
+  const pattern = chunks.map((chunk) => {
+    const escaped = escapeRegExp(chunk);
+    const lead = /^\w/.test(chunk) ? '\\b' : '';
+    const trail = /\w$/.test(chunk) ? '\\b' : '';
+    return `${lead}${escaped}${trail}`;
+  });
+  return new RegExp(pattern.join('\\s+'));
+}
+
+/**
  * Index just past the entry point's name. A line that also carries the typed
  * argument list wins over an earlier mention in a comment.
  */
@@ -196,15 +212,16 @@ function findEntry(code: string, language: LanguageId, spec: DriverSpec): number
   const entry = entryPointFor(language, spec);
   const pattern = new RegExp(`\\b${escapeRegExp(entry.name)}\\b`, 'g');
   const args = entry.args.replace(/\s+/g, ' ');
+  const anchor = args ? anchorPattern(args) : null;
   let fallback = -1;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(code))) {
     const end = match.index + match[0].length;
     if (fallback < 0) fallback = end;
-    if (!args) return end;
+    if (!anchor) return end;
     const lineEnd = code.indexOf('\n', end);
     const rest = code.slice(end, lineEnd < 0 ? code.length : lineEnd).replace(/\s+/g, ' ');
-    if (rest.includes(args)) return end;
+    if (anchor.test(rest)) return end;
   }
   return fallback;
 }
