@@ -1454,6 +1454,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func levelOrder(root: TreeNode?) -> [[Int]] {\n        var ans = [[Int]]()\n        guard let root = root else { return ans }\n        var q = [root]\n        while !q.isEmpty {\n            var t = [Int]()\n            let count = q.count\n            for _ in 0..<count {\n                let node = q.removeFirst()\n                t.append(node.val)\n                if let left = node.left {\n                    q.append(left)\n                }\n                if let right = node.right {\n                    q.append(right)\n                }\n            }\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def levelOrder(root: TreeNode): Array[Array[Int]] = {\n    if (root == null) return Array()\n    \n    val result = scala.collection.mutable.ListBuffer[Array[Int]]()\n    val queue = scala.collection.mutable.Queue[TreeNode](root)\n    \n    while (queue.nonEmpty) {\n      val levelSize = queue.length\n      val level = Array.fill(levelSize)(0)\n      for (i <- 0 until levelSize) {\n        val node = queue.dequeue()\n        level(i) = node.value\n        if (node.left != null) queue.enqueue(node.left)\n        if (node.right != null) queue.enqueue(node.right)\n      }\n      result += level\n    }\n    \n    result.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  List<List<int>> levelOrder(TreeNode? root) {\n    if (root == null) return [];\n    \n    List<List<int>> result = [];\n    Queue<TreeNode> queue = Queue();\n    queue.add(root);\n    \n    while (queue.isNotEmpty) {\n      int levelSize = queue.length;\n      List<int> level = [];\n      for (int i = 0; i < levelSize; i++) {\n        TreeNode node = queue.removeFirst();\n        level.add(node.val);\n        if (node.left != null) queue.add(node.left!);\n        if (node.right != null) queue.add(node.right!);\n      }\n      result.add(level);\n    }\n    \n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide binary-tree-level-order-traversal TreeNode)\n(define (binary-tree-level-order-traversal root)\n  (if (not root)\n      '()\n      (let loop ([queue (list root)])\n        (if (null? queue)\n            '()\n            (let ([level-size (length queue)])\n              (cons (map TreeNode-val queue)\n                    (loop (append-map (lambda (node)\n                                        (append (when (TreeNode-left node) (list (TreeNode-left node)))\n                                                (when (TreeNode-right node) (list (TreeNode-right node)))))\n                                      queue)))))))))"
   }
  },
  "tags": [

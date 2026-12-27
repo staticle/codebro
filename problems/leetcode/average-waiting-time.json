@@ -469,6 +469,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([average_waiting_time/1]).\n\naverage_waiting_time(Customers) ->\n    {Total, _Free} =\n        lists:foldl(\n            fun([Arrival, Prep], {Tot, Free}) ->\n                Done = max(Free, Arrival) + Prep,\n                {Tot + Done - Arrival, Done}\n            end,\n            {0, 0},\n            Customers\n        ),\n    Total / length(Customers).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def averageWaitingTime(customers: Array[Array[Int]]): Double = {\n    var currentTime = 0\n    var totalWait = 0\n    for (Array(arrive, time) <- customers) {\n      if (currentTime < arrive) currentTime = arrive\n      currentTime += time\n      totalWait += currentTime - arrive\n    }\n    totalWait.toDouble / customers.length\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  double averageWaitingTime(List<List<int>> customers) {\n    int currentTime = 0, totalWait = 0;\n    for (List<int> customer in customers) {\n      int arrive = customer[0], time = customer[1];\n      if (currentTime < arrive) currentTime = arrive;\n      currentTime += time;\n      totalWait += currentTime - arrive;\n    }\n    return totalWait / customers.length;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide average-waiting-time)\n(define (average-waiting-time customers)\n  (let loop ([customers customers] [current-time 0] [total-wait 0])\n    (if (null? customers)\n        (/ total-wait (length customers))\n        (let ([arrive (caar customers)] [time (cadar customers)])\n          (let ([new-time (if (< current-time arrive) (+ arrive time) (+ current-time time))])\n            (loop (cdr customers) new-time (+ total-wait (- new-time arrive))))))))"
   }
  },
  "tags": [
