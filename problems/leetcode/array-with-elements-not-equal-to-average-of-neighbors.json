@@ -1475,6 +1475,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([rearrange_array/1]).\n\nrearrange_array(Nums) ->\n    Sorted = lists:sort(Nums),\n    M = (length(Sorted) + 1) div 2,\n    {First, Second} = lists:split(M, Sorted),\n    interleave(First, Second).\n\ninterleave([], _Second) ->\n    [];\ninterleave([H | T], []) ->\n    [H | interleave(T, [])];\ninterleave([H | T], [S | Rest]) ->\n    [H, S | interleave(T, Rest)].\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def rearrangeArray(nums: Array[Int]): Array[Int] = {\n    val sorted = nums.sorted\n    val result = new Array[Int](nums.length)\n    var left = 0\n    var right = nums.length - 1\n    for (i <- result.indices) {\n      if (i % 2 == 0) {\n        result(i) = sorted(right)\n        right -= 1\n      } else {\n        result(i) = sorted(left)\n        left += 1\n      }\n    }\n    result\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> rearrangeArray(List<int> nums) {\n    List<int> sorted = List.from(nums)..sort();\n    List<int> result = List.filled(nums.length, 0);\n    int left = 0, right = nums.length - 1;\n    for (int i = 0; i < result.length; i++) {\n      if (i % 2 == 0) {\n        result[i] = sorted[right];\n        right--;\n      } else {\n        result[i] = sorted[left];\n        left++;\n      }\n    }\n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide array-with-elements-not-equal-to-average-of-neighbors)\n(define (array-with-elements-not-equal-to-average-of-neighbors nums)\n  (define sorted (sort nums <))\n  (define result (make-list (length nums) 0))\n  \n  (let loop ([i 0] [left 0] [right (- (length nums) 1)])\n    (if (= i (length result))\n        result\n        (if (even? i)\n            (begin\n              (list-set! result i (list-ref sorted right))\n              (loop (+ i 1) left (- right 1)))\n            (begin\n              (list-set! result i (list-ref sorted left))\n              (loop (+ i 1) (+ left 1) right)))))"
   }
  },
  "tags": [

@@ -952,6 +952,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([minimum_boxes/2]).\n\nminimum_boxes(Apple, Capacity) ->\n    Sorted = lists:reverse(lists:sort(Capacity)),\n    fill(Sorted, lists:sum(Apple), 0).\n\nfill(_Capacity, Remaining, Boxes) when Remaining =< 0 ->\n    Boxes;\nfill([], _Remaining, Boxes) ->\n    Boxes;\nfill([Size | Rest], Remaining, Boxes) ->\n    fill(Rest, Remaining - Size, Boxes + 1).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minimumBoxes(apple: Array[Int], capacity: Array[Int]): Int = {\n    val totalApples = apple.sum\n    val sortedCapacity = capacity.sorted.reverse\n    var count = 0\n    var remaining = totalApples\n    for (cap <- sortedCapacity) {\n      remaining -= cap\n      count += 1\n      if (remaining <= 0) break\n    }\n    count\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int minimumBoxes(List<int> apple, List<int> capacity) {\n    int totalApples = apple.fold(0, (a, b) => a + b);\n    List<int> sortedCapacity = List.from(capacity)..sort((a, b) => b.compareTo(a));\n    int count = 0, remaining = totalApples;\n    for (int cap in sortedCapacity) {\n      remaining -= cap;\n      count++;\n      if (remaining <= 0) break;\n    }\n    return count;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide apple-redistribution-into-boxes)\n(define (apple-redistribution-into-boxes apple capacity)\n  (define total-apples (apply + apple))\n  (define sorted-capacity (sort capacity >))\n  \n  (let loop ([caps sorted-capacity] [remaining total-apples] [count 0])\n    (cond\n      [(or (null? caps) (<= remaining 0)) count]\n      [else\n       (loop (cdr caps) (- remaining (car caps)) (+ count 1))]))"
   }
  },
  "tags": [

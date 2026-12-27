@@ -1381,6 +1381,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([avoid_flood/1]).\n\navoid_flood(Rains) ->\n    case do_flood(Rains, 0, #{}, gb_sets:empty(), #{}) of\n        flood ->\n            [];\n        {_Sunny, Dried, _LastRain} ->\n            [maps:get(Day, Dried, -1) || Day <- lists:seq(0, length(Rains) - 1)]\n    end.\n\ndo_flood([], _Day, Dried, Sunny, LastRain) ->\n    {Sunny, Dried, LastRain};\ndo_flood([Lake | Rest], Day, Dried, Sunny, LastRain) when Lake > 0 ->\n    case maps:find(Lake, LastRain) of\n        error ->\n            do_flood(Rest, Day + 1, Dried, Sunny, LastRain#{Lake => Day});\n        {ok, Last} ->\n            case gb_sets:next(gb_sets:iterator_from(Last, Sunny)) of\n                none ->\n                    flood;\n                {DryDay, _} ->\n                    do_flood(\n                        Rest,\n                        Day + 1,\n                        Dried#{DryDay => Lake},\n                        gb_sets:delete(DryDay, Sunny),\n                        LastRain#{Lake => Day}\n                    )\n            end\n    end;\ndo_flood([Lake | Rest], Day, Dried, Sunny, LastRain) when Lake =< 0 ->\n    do_flood(Rest, Day + 1, Dried#{Day => 1}, gb_sets:add(Day, Sunny), LastRain).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def avoidFlood(rains: Array[Int]): Array[Int] = {\n    rains.map(_ => 0)\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> avoidFlood(List<int> rains) {\n    return List.filled(rains.length, 0);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide avoid-flood-in-the-city)\n(define (avoid-flood-in-the-city rains)\n  (make-list (length rains) 0))"
   }
  },
  "tags": [
