@@ -1690,6 +1690,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([three_sum_closest/2]).\n\nthree_sum_closest(Nums, Target) ->\n    Arr = list_to_tuple(lists:sort(Nums)),\n    N = tuple_size(Arr),\n    i_loop(Arr, 1, N, Target, 1000000000).\n\ni_loop(_Arr, I, N, _Target, Best) when I > N - 2 ->\n    Best;\ni_loop(Arr, I, N, Target, Best) ->\n    V = element(I, Arr),\n    case jk_loop(Arr, I + 1, N, V, Target, Best) of\n        {Best1, true} -> Best1;\n        {Best1, false} -> i_loop(Arr, I + 1, N, Target, Best1)\n    end.\n\njk_loop(_Arr, J, K, _V, _Target, Best) when J >= K ->\n    {Best, false};\njk_loop(Arr, J, K, V, Target, Best) ->\n    Sum = V + element(J, Arr) + element(K, Arr),\n    if\n        Sum =:= Target ->\n            {Sum, true};\n        true ->\n            Best1 =\n                case abs(Sum - Target) < abs(Best - Target) of\n                    true -> Sum;\n                    false -> Best\n                end,\n            if\n                Sum > Target -> jk_loop(Arr, J, K - 1, V, Target, Best1);\n                true -> jk_loop(Arr, J + 1, K, V, Target, Best1)\n            end\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def threeSumClosest(nums: Array[Int], target: Int): Int = {\n    scala.util.Sorting.quickSort(nums)\n    val n = nums.length\n    var ans = 1 << 30\n    var i = 0\n    while (i < n) {\n      var j = i + 1\n      var k = n - 1\n      while (j < k) {\n        val t = nums(i) + nums(j) + nums(k)\n        if (t == target) {\n          return t\n        }\n        if (math.abs(t - target) < math.abs(ans - target)) {\n          ans = t\n        }\n        if (t > target) {\n          k -= 1\n        } else {\n          j += 1\n        }\n      }\n      i += 1\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

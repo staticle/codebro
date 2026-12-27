@@ -1510,6 +1510,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_palindrome/1]).\n\nlongest_palindrome(S) ->\n    Chars = list_to_tuple(S),\n    N = tuple_size(Chars),\n    {K, Mx} = lists:foldl(\n        fun(Center, {K0, Mx0}) ->\n            {K1, Mx1} = longest_at(Chars, N, Center, Center, K0, Mx0),\n            longest_at(Chars, N, Center, Center + 1, K1, Mx1)\n        end,\n        {0, 1},\n        lists:seq(N - 1, 0, -1)),\n    lists:sublist(S, K + 1, Mx).\n\nlongest_at(_Chars, N, L, R, K, Mx) when L < 0; R >= N ->\n    {K, Mx};\nlongest_at(Chars, N, L, R, K, Mx) ->\n    case element(L + 1, Chars) =:= element(R + 1, Chars) of\n        true ->\n            Length = R - L + 1,\n            {K1, Mx1} =\n                case Length > Mx of\n                    true -> {L, Length};\n                    false -> {K, Mx}\n                end,\n            longest_at(Chars, N, L - 1, R + 1, K1, Mx1);\n        false ->\n            {K, Mx}\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def longestPalindrome(s: String): String = {\n    val n = s.length\n    val f = Array.fill(n, n)(true)\n    var k = 0\n    var mx = 1\n    var i = n - 2\n    while (i >= 0) {\n      var j = i + 1\n      while (j < n) {\n        f(i)(j) = false\n        if (s.charAt(i) == s.charAt(j)) {\n          f(i)(j) = f(i + 1)(j - 1)\n          if (f(i)(j) && mx < j - i + 1) {\n            mx = j - i + 1\n            k = i\n          }\n        }\n        j += 1\n      }\n      i -= 1\n    }\n    s.substring(k, k + mx)\n  }\n}"
   }
  },
  "tags": [
