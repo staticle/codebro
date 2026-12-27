@@ -1460,6 +1460,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans = 0\n\n    func goodNodes(root: TreeNode?) -> Int {\n        ans = 0\n        dfs(root, -1000000)\n        return ans\n    }\n\n    private func dfs(_ root: TreeNode?, _ mx: Int) {\n        guard let root = root else { return }\n        var mx = mx\n        if mx <= root.val {\n            ans += 1\n            mx = root.val\n        }\n        dfs(root.left, mx)\n        dfs(root.right, mx)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def good_nodes(root) do\n    walk(root, root.val, 0)\n  end\n\n  defp walk(nil, _max, acc), do: acc\n\n  defp walk(node, max, acc) do\n    acc = if node.val >= max, do: acc + 1, else: acc\n    new_max = max(max, node.val)\n    acc = walk(node.left, new_max, acc)\n    walk(node.right, new_max, acc)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([good_nodes/1]).\n\ngood_nodes(Root) ->\n    walk(Root, maps:get(val, Root), 0).\n\nwalk(nil, _Max, Acc) -> Acc;\nwalk(Node, Max, Acc) ->\n    Val = maps:get(val, Node),\n    Acc1 = case Val >= Max of true -> Acc + 1; false -> Acc end,\n    Max1 = max(Max, Val),\n    Acc2 = walk(maps:get(left, Node), Max1, Acc1),\n    walk(maps:get(right, Node), Max1, Acc2).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int goodNodes(TreeNode? root) {\n    int count = 0;\n    void walk(TreeNode? node, int maxSoFar) {\n      if (node == null) return;\n      if (node.val >= maxSoFar) count++;\n      final m = maxSoFar > node.val ? maxSoFar : node.val;\n      walk(node.left, m);\n      walk(node.right, m);\n    }\n    walk(root, root!.val);\n    return count;\n  }\n}\n"
   }
  },
  "tags": [

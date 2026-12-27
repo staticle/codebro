@@ -1680,6 +1680,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func gardenNoAdj(_ n: Int, _ paths: [[Int]]) -> [Int] {\n        var g = [[Int]](repeating: [], count: n)\n        for p in paths {\n            let x = p[0] - 1, y = p[1] - 1\n            g[x].append(y)\n            g[y].append(x)\n        }\n        var ans = [Int](repeating: 0, count: n)\n        for x in 0..<n {\n            var used = [Bool](repeating: false, count: 5)\n            for y in g[x] {\n                used[ans[y]] = true\n            }\n            for c in 1...4 {\n                if !used[c] {\n                    ans[x] = c\n                    break\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def garden_no_adj(n, paths) do\n    adj = build_adj(paths)\n    colors = color_gardens(adj, n, %{})\n    Enum.map(1..n, &Map.fetch!(colors, &1))\n  end\n\n  defp build_adj(paths) do\n    Enum.reduce(paths, %{}, fn [a, b], acc ->\n      acc\n      |> Map.update(a, MapSet.new([b]), &MapSet.put(&1, b))\n      |> Map.update(b, MapSet.new([a]), &MapSet.put(&1, a))\n    end)\n  end\n\n  defp color_gardens(_adj, 0, colors), do: colors\n\n  defp color_gardens(adj, i, colors) do\n    used =\n      adj\n      |> Map.get(i, MapSet.new())\n      |> Enum.map(&colors[&1])\n      |> Enum.reject(&is_nil/1)\n      |> MapSet.new()\n\n    color = Enum.find(1..4, fn c -> not MapSet.member?(used, c) end)\n    color_gardens(adj, i - 1, Map.put(colors, i, color))\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([garden_no_adj/2]).\n\ngarden_no_adj(N, Paths) ->\n    Adj = build_adj(Paths),\n    Colors = color(Adj, N, #{}),\n    [maps:get(I, Colors) || I <- lists:seq(1, N)].\n\nbuild_adj(Paths) ->\n    lists:foldl(fun([A, B], Acc) ->\n        Acc1 = maps:update_with(A, fun(L) -> lists:usort([B | L]) end, [B], Acc),\n        maps:update_with(B, fun(L) -> lists:usort([A | L]) end, [A], Acc1)\n    end, #{}, Paths).\n\ncolor(_Adj, 0, Colors) -> Colors;\ncolor(Adj, I, Colors) ->\n    Used = [maps:get(Nb, Colors, nil) || Nb <- maps:get(I, Adj, []),\n                                         maps:get(Nb, Colors, nil) =/= nil],\n    Color = first_free(Used, 1),\n    color(Adj, I - 1, Colors#{I => Color}).\n\nfirst_free(Used, C) when C =< 4 ->\n    case lists:member(C, Used) of\n        true -> first_free(Used, C + 1);\n        false -> C\n    end.\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> gardenNoAdj(int n, List<List<int>> paths) {\n    final adj = List<List<int>>.generate(n + 1, (_) => <int>[]);\n    for (final p in paths) {\n      adj[p[0]].add(p[1]);\n      adj[p[1]].add(p[0]);\n    }\n    final colors = List<int>.filled(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n      final used = <int>{};\n      for (final nb in adj[i]) {\n        if (colors[nb] != 0) used.add(colors[nb]);\n      }\n      for (int c = 1; c <= 4; c++) {\n        if (!used.contains(c)) { colors[i] = c; break; }\n      }\n    }\n    return colors.sublist(1);\n  }\n}\n"
   }
  },
  "tags": [

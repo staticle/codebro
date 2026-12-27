@@ -1653,6 +1653,15 @@
   },
   "c": {
    "solution": "int closestValue(struct TreeNode* root, double target) {\n    int ans = root->val;\n    double diff = (double)root->val - target;\n    if (diff < 0.0) {\n        diff = -diff;\n    }\n    struct TreeNode* curr = root;\n    while (curr != NULL) {\n        double nxt = (double)curr->val - target;\n        if (nxt < 0.0) {\n            nxt = -nxt;\n        }\n        if (nxt < diff || (nxt == diff && curr->val < ans)) {\n            diff = nxt;\n            ans = curr->val;\n        }\n        if (target < (double)curr->val) {\n            curr = curr->left;\n        } else if (target > (double)curr->val) {\n            curr = curr->right;\n        } else {\n            break;\n        }\n    }\n    return ans;\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def closest_value(root, target) do\n    root |> collect() |> Enum.min_by(&abs(&1 - target))\n  end\n\n  defp collect(nil), do: []\n  defp collect(node), do: [node.val | collect(node.left) ++ collect(node.right)]\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([closest_value/2]).\n\nclosest_value(Root, Target) ->\n    Best0 = maps:get(val, Root),\n    lists:foldl(fun(V, Acc) ->\n        case abs(V - Target) < abs(Acc - Target) of\n            true -> V;\n            false -> Acc\n        end\n    end, Best0, collect(Root)).\n\ncollect(nil) -> [];\ncollect(Node) ->\n    [maps:get(val, Node) | collect(maps:get(left, Node)) ++ collect(maps:get(right, Node))].\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int closestValue(TreeNode? root, double target) {\n    int best = root!.val;\n    void walk(TreeNode? node) {\n      if (node == null) return;\n      if ((node.val - target).abs() < (best - target).abs()) best = node.val;\n      walk(node.left);\n      walk(node.right);\n    }\n    walk(root);\n    return best;\n  }\n}\n"
   }
  },
  "tags": [

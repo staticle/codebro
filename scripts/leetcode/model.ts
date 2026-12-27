@@ -119,6 +119,10 @@ export const NODE_LANGUAGES: ReadonlySet<LanguageId> = new Set([
   'swift',
   'scala',
   'dart',
+  // Elixir and Erlang receive nodes as atom-keyed maps (`%{val:, next:}` /
+  // `#{val =>, next =>}`) and encode returned chains back to array form.
+  'elixir',
+  'erlang',
 ]);
 
 /** Languages with a doocs solution file we can adapt. */

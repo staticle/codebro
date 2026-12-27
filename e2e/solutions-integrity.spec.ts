@@ -29,6 +29,13 @@ const SLUGS = [
   'two-sum',
   'reverse-integer',
   'add-two-numbers-ii',
+  // Batch 12: elixir/erlang/dart tree-node and graph solutions.
+  'closest-binary-search-tree-value',
+  'convert-sorted-array-to-binary-search-tree',
+  'count-good-nodes-in-binary-tree',
+  'cousins-in-binary-tree',
+  'find-the-town-judge',
+  'flower-planting-with-no-adjacent',
 ];
 
 const LANGUAGES: LanguageId[] = [
