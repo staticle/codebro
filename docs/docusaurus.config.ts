@@ -13,7 +13,7 @@ const config: Config = {
   favicon: 'img/favicon.svg',
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: 'throw',
     },
   },
   i18n: {
@@ -77,21 +77,6 @@ const config: Config = {
           label: 'Docs',
         },
         {
-          type: 'dropdown',
-          label: 'Guides',
-          position: 'left',
-          items: [
-            {to: '/docs/getting-started/introduction', label: 'Getting started'},
-            {to: '/docs/languages', label: 'Languages'},
-            {to: '/docs/problems', label: 'Problems'},
-            {to: '/docs/sdk', label: 'Driver SDK'},
-            {to: '/docs/debugging/dap', label: 'Debugging'},
-            {to: '/docs/developer/architecture', label: 'Developer'},
-            {to: '/docs/deployment', label: 'Deployment'},
-            {to: '/docs/releases', label: 'Releases'},
-          ],
-        },
-        {
           href: 'https://codebro-270.netlify.app',
           label: 'Try the app',
           position: 'right',
@@ -109,16 +94,21 @@ const config: Config = {
         {
           title: 'Docs',
           items: [
-            {label: 'Introduction', to: '/docs/getting-started/introduction'},
+            {label: 'Quick start', to: '/docs/getting-started/quick-start'},
             {label: 'Driver SDK', to: '/docs/sdk'},
             {label: 'Adding a language', to: '/docs/languages/adding-a-language'},
+            {label: 'Releases', to: '/docs/releases'},
           ],
         },
         {
-          title: 'Community',
+          title: 'Project',
           items: [
             {label: 'GitHub', href: 'https://github.com/staticle/codebro'},
             {label: 'Issues', href: 'https://github.com/staticle/codebro/issues'},
+            {
+              label: 'Developed by Sanjampreet Singh',
+              href: 'https://www.linkedin.com/in/sanjampreet-singh-2024a5194',
+            },
           ],
         },
       ],

@@ -1,21 +1,24 @@
 ---
 title: Command reference
-sidebar_position: 30
+sidebar_position: 20
 ---
 
 # Command reference
 
-## Daily development
+All commands run from the repository root unless noted. For when to run which
+gate, see [Verification](../developer/verification.md).
+
+## Development
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Vite dev server |
-| `npm run typecheck` | `tsc --noEmit` for the app and the e2e configs |
-| `npm run build` | typecheck, production build and problem prerender |
+| `npm run typecheck` | `tsc --noEmit` for the app and e2e configs |
+| `npm run build` | typecheck, production build and problem prerender into `dist/` |
 | `npm run preview` | serve the production build |
 | `npm run hooks` | install the pre-commit fallow hook |
 
-## Testing and audits
+## Verification
 
 | Command | What it does |
 | --- | --- |
@@ -23,6 +26,7 @@ sidebar_position: 30
 | `npm run test:e2e:shards` | the suite as two parallel groups |
 | `npm run test:e2e:preview` | the same groups against `vite preview` |
 | `npm run test:templates` | compile every generated template+driver natively in Docker |
+| `npm run validate:solutions` | static checks on solution entry names and syntax |
 | `npm run audit` | fallow audit on changed code (new-only gate) |
 | `npm run audit:all` | fallow audit across the whole codebase |
 
@@ -50,11 +54,11 @@ sidebar_position: 30
 
 ## Docs site
 
-The Docusaurus site lives in `docs/`:
+From `docs/`:
 
 ```bash
-cd docs
 npm install
-npm start    # dev server at :3000
-npm run build
+npm start         # dev server at :3000
+npm run build     # static site in docs/build
+npm run typecheck
 ```

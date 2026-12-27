@@ -2,55 +2,91 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 
-function Feature({title, to, children}: {title: string; to: string; children: ReactNode}) {
+
+const LINKS = {
+  linkedin: 'https://www.linkedin.com/in/sanjampreet-singh-2024a5194',
+  github: 'https://github.com/staticle/codebro',
+  app: 'https://codebro-270.netlify.app',
+};
+
+function Feature({title, to, description}: {title: string; to: string; description: string}) {
   return (
-    <Link to={to} className="feature-card" style={{textDecoration: 'none'}}>
+    <Link to={to} className="feature-card">
       <h3>{title}</h3>
-      <p style={{margin: 0, opacity: 0.85}}>{children}</p>
+      <p>{description}</p>
     </Link>
   );
 }
+
+const FEATURES = [
+  {
+    title: 'Get started',
+    to: '/docs/getting-started/quick-start',
+    description: 'Install, ingest problems and run the app locally in a few commands.',
+  },
+  {
+    title: 'Driver SDK',
+    to: '/docs/sdk',
+    description: 'One schema for types, stdin, literals, templates and entry points across 19 languages.',
+  },
+  {
+    title: 'Languages',
+    to: '/docs/languages',
+    description: 'Wasm runtimes, LSP servers and debugger coverage, plus how to add a language.',
+  },
+  {
+    title: 'Problems',
+    to: '/docs/problems',
+    description: 'Problem JSON format, test cases, ingestion and the LeetCode pipeline.',
+  },
+  {
+    title: 'Debugging',
+    to: '/docs/debugging/dap',
+    description: 'DAP adapters and LSP servers running in workers inside the tab.',
+  },
+  {
+    title: 'Deployment',
+    to: '/docs/deployment',
+    description: 'Static hosting, cross-origin isolation and shipping the wasm runtimes.',
+  },
+];
 
 export default function Home(): ReactNode {
   return (
     <Layout
       title="In-browser coding-practice IDE"
-      description="codebro documentation: driver SDK, languages, problems, debugging and deployment.">
+      description="codebro documentation: quick start, driver SDK, languages, problems, debugging and deployment.">
       <header className="hero hero--primary">
         <div className="container">
           <h1 className="hero__title">codebro</h1>
-          <p className="hero__subtitle" style={{fontSize: '1.3rem', maxWidth: 640}}>
+          <p className="hero__subtitle">
             An in-browser coding-practice IDE: LeetCode-style problems, a CodeMirror 6 editor,
-            multi-language in-browser execution and VSCode-style debugging. Every runtime,
-            language server and debugger runs in WebAssembly inside the tab.
+            19 language runtimes and VSCode-style debugging. Every runtime, language server and
+            debugger runs in WebAssembly inside the tab — no backend, no code leaving your browser.
           </p>
-          <Link to="/docs/getting-started/introduction" className="button button--secondary button--lg">
-            Read the docs
-          </Link>
+          <div className="hero__actions">
+            <Link to="/docs/getting-started/quick-start" className="button button--primary button--lg">
+              Get started
+            </Link>
+            <Link to={LINKS.app} className="button button--secondary button--lg">
+              Try the app
+            </Link>
+          </div>
         </div>
       </header>
-      <main className="container">
+      <main className="container docs-home">
         <div className="feature-grid">
-          <Feature title="Driver SDK" to="/docs/sdk/">
-            One schema for types, stdin, value coercion, literals and entry points across 19
-            languages.
-          </Feature>
-          <Feature title="Languages" to="/docs/languages/">
-            How every language runs on a wasm runtime, and how to add a new one.
-          </Feature>
-          <Feature title="Problems" to="/docs/problems/">
-            The problem JSON format, test cases and the ingestion pipeline.
-          </Feature>
-          <Feature title="Debugging" to="/docs/debugging/dap">
-            DAP debuggers and LSP language servers, all in workers.
-          </Feature>
-          <Feature title="Developer" to="/docs/developer/architecture">
-            Architecture, verification gates and the command reference.
-          </Feature>
-          <Feature title="Deployment" to="/docs/deployment/">
-            GitHub Pages, Netlify and shipping the wasm runtimes.
-          </Feature>
+          {FEATURES.map((feature) => (
+            <Feature key={feature.title} {...feature} />
+          ))}
         </div>
+        <p className="docs-home__credit">
+          Developed by{' '}
+          <a href={LINKS.linkedin} target="_blank" rel="noopener noreferrer">
+            Sanjampreet Singh
+          </a>{' '}
+          · <a href={LINKS.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </p>
       </main>
     </Layout>
   );

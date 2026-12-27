@@ -5,17 +5,16 @@ sidebar_position: 20
 
 # Adding a problem
 
-A problem is one JSON file under `problems/`. This page walks the whole format —
-statement, constraints, test cases and per-language solutions — and the gates a
-new problem must pass before it ships. The full field reference lives in
-[Problem format](index.md); this is the authoring path.
+A problem is one JSON file under `problems/`. This page covers the authoring
+workflow and the gates a new problem must pass; the full schema is in
+[Problem format](index.md).
 
 ## 1. Pick the home
 
 Save the file as `problems/<group>/<slug>.json`, where `<group>` is the source
 set (`leetcode`, `lcof`, `lcof2`, `lcci`, `lcp`, `lcs`). The file name minus
 `.json` must equal the `slug` field: slugs are unique across all problems and
-name the compiled chunk file, so they may not contain path separators.
+name the compiled chunk file.
 
 ## 2. Author the JSON
 
@@ -43,13 +42,14 @@ A minimal, valid problem:
 
 Required: `id` (positive integer, unique), `title`, `difficulty`
 (`Easy`/`Medium`/`Hard`), `description` (markdown statement), `functionName`,
-`params` (non-empty `{ name, type }[]`), `returns`, and at least one test case.
-`examples`, `tags`, `companies`, `hints`, `likes`, `acceptanceRate`, `url` and
-the rest are optional metadata; see [Problem format](index.md#fields).
+`params` (non-empty `{ name, type }[]`), and at least one test case. `returns`
+is inferred when absent, and optional metadata (`examples`, `tags`,
+`companies`, `hints`, `likes`, `acceptanceRate`, `url`, …) is listed in
+[Problem format](index.md#fields).
 
 ### Constraints
 
-`constraints` is an array of strings, one entry per bound line, LeetCode
+`constraints` is an array of strings, one entry per bound line, in LeetCode
 spelling:
 
 ```json
@@ -60,20 +60,25 @@ spelling:
 ]
 ```
 
-It is preserved verbatim and shown with the statement. Use it to pin the input
-domain, then make the test cases cover the boundaries it allows.
+It is preserved verbatim and shown with the statement. Pin the input domain,
+then cover the boundaries it allows with test cases: empty arrays, single
+elements, minimum/maximum values and negative numbers.
 
 ### Test cases
 
-Each case is `{ "id"?, "args" | "stdin", "expected" }`. `args` maps parameter
-name → value; `stdin` is raw text and **overrides `args`**. `expected` is text,
-compared after the driver SDK's value coercion. Full rules, the stdin codec and
-per-language cases: [Test cases](test-cases.md).
+Each case carries `args` or `stdin` (stdin wins) plus `expected`. See
+[Test cases](index.md#test-cases) for rules and examples. Two schema-specific
+notes:
 
-### Languages and solutions
+- For C matrix problems use row-pointer arrays plus `int* matrixColSize` and a
+  return-size out-param — the SDK generates that shape from the type schema.
+- When a result exceeds 32 bits, declare `long`/`Long` in the schema (the
+  Python reference is bignum, so the schema must match its width).
 
-`languages` maps any of the 19 language ids (`src/languages.ts`) to optional
-`solution`, `starter`, `markdown`, `driver` and `testCases` overrides:
+### Solutions
+
+`languages` maps any of the 19 language ids to optional `solution`, `starter`,
+`markdown`, `driver` and `testCases` overrides:
 
 ```json
 "languages": {
@@ -83,33 +88,33 @@ per-language cases: [Test cases](test-cases.md).
 ```
 
 A solution must define the problem's entry point using that language's naming
-convention (`entryName` in `src/engine/driver/signatures.ts`):
-
-| Convention | Languages | `twoSum` becomes |
-| --- | --- | --- |
-| snake_case | rust, ruby, python, python3, elixir, erlang | `two_sum` |
-| kebab-case | racket | `two-sum` |
-| PascalCase | csharp | `TwoSum` |
-| verbatim | everything else (c, cpp, go, java, kotlin, dart, scala, swift, javascript, typescript, php) | `twoSum` |
+convention (`entryName` in `src/engine/driver/signatures.ts`; see the
+[convention table](../sdk/index.md#entry-point)).
 
 Node-typed problems (`TreeNode`/`ListNode` params or returns) have harness
-rules — the Racket prelude already declares the structs (never write `#lang`,
-`provide` or `struct` in a solution), and a Scala solution that declares its own
-node class must name the field `_val`. `npm run validate:solutions` checks all
-of this statically.
+rules: the Racket prelude already declares the structs (never write `#lang`,
+`provide` or `struct` in a solution), and a Scala solution declaring its own
+node class must name the field `_val`. `npm run validate:solutions` checks
+these statically.
 
 ## 3. Ingest and verify
 
 ```bash
 npm run ingest:problems -- problems/   # compile problems/ into src/data/problems/
 npm run validate:solutions             # static gate: entry names, racket syntax, balance
-npm run test:templates                 # docker shim: compile every generated template
+npm run test:templates                 # Docker shim: compile every generated template
 ```
 
-CI finishes the job: the `verify-problems` and `ship-languages` workflows compile
-and run solutions in Docker and record results in `verified.json`, and the
-`solutions-integrity` e2e spec drives stored solutions through the real browser
-workers. A problem is done when ingest is clean and its solutions verify.
+Solutions live in `languages.<id>.solution` and are verified in CI, not locally:
+
+- `npm run verify:problems` records verified solutions
+  (`scripts/verify-problems.mjs --update --prune-failed`).
+- The `verify-problems` and `ship-languages` GitHub Actions workflows discover
+  unverified problems, compile and run them in Docker, then record results in
+  `verified.json`. The `solutions-integrity` e2e spec drives stored solutions
+  through the real browser workers.
+
+A problem is done when ingest is clean and its solutions verify.
 
 ## Checklist
 

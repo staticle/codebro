@@ -1,6 +1,6 @@
 ---
 title: Wasm runtimes
-sidebar_position: 40
+sidebar_position: 20
 ---
 
 # Wasm runtimes
@@ -16,9 +16,9 @@ npm run fetch:wasm        # the wasm runtimes -> public/wasm
 npm run fetch:cpp-debug   # C/C++ debug runtime assets
 ```
 
-`fetch:wasm` downloads the runtimes the fast engine and the debug backends
-need. Committed runtimes mean CI and deployments never depend on an external
-host at build time.
+`fetch:wasm` downloads the runtimes the fast engine and debug backends need.
+Committed runtimes mean CI and deployments never depend on an external host at
+build time.
 
 ## Building locally
 
@@ -40,9 +40,5 @@ npm run build:go-lsp      # Go language server wasm
 2. Reference it from the worker that needs it — same-origin path only.
 3. Commit it. The repository is the distribution channel.
 
-## Serving notes
-
-On hosts that cannot set cross-origin isolation headers (GitHub Pages), the
-debug workers' `SharedArrayBuffer` mailboxes are unavailable; Netlify's
-`netlify.toml` sets the required COOP/COEP pair. Runtimes themselves work
-anywhere they are served same-origin with the `/wasm/*` CORS headers.
+For the headers required when serving runtimes to workers, see
+[Host requirements](index.md#host-requirements).

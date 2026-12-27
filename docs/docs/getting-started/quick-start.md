@@ -1,11 +1,15 @@
 ---
 title: Quick start
-sidebar_position: 20
+sidebar_position: 10
 ---
 
 # Quick start
 
-## Run the app
+codebro is a Vite + React + TypeScript app. Everything needed to run it is in
+the repository: problem JSON, runtimes and assets are static files served from
+the same origin.
+
+## Run locally
 
 ```bash
 npm install
@@ -13,53 +17,50 @@ npm run dev
 ```
 
 Vite serves the app at `http://localhost:5173`. It opens on an empty workspace
-until problems are ingested (see [Problem format](../problems/index.md)):
+until problems are ingested:
 
 ```bash
-npm run ingest:problems -- problems/   # compile problems/*.json
+npm run ingest:problems -- problems/   # compile problems/*.json into src/data/problems/
 ```
 
-Some runtimes are large and fetched on demand:
-
-```bash
-npm run fetch:wasm   # wasm runtimes -> public/wasm
-```
-
-The runtimes are committed to the repository, so a fresh checkout runs offline;
-`fetch:wasm` only re-downloads or updates them.
+The wasm runtimes are committed to `public/wasm`, so a fresh checkout works
+offline. `npm run fetch:wasm` only re-downloads or updates them; see
+[Wasm runtimes](../deployment/wasm-runtimes.md).
 
 ## Build and check
 
 ```bash
 npm run typecheck   # tsc --noEmit (app + e2e)
-npm run build       # typecheck + production build + prerender
+npm run build       # typecheck + production build to dist/
 npm run preview     # serve the production build
 ```
 
-Before committing, the repo expects `npm run typecheck`, `npm run build` and
-`npx fallow audit` to pass (`npm run hooks` installs the pre-commit hook that
-runs the audit).
+Before committing, `npm run typecheck`, `npm run build` and `npx fallow audit`
+must pass. `npm run hooks` installs the pre-commit hook that runs the audit.
+See [Verification](../developer/verification.md) for the full gate list and the
+e2e suite.
 
-## Test
+## Screens and URLs
 
-```bash
-npm run test:e2e          # Playwright suite (dev server)
-npm run test:e2e:shards   # two parallel groups
-npm run test:templates    # compile every generated template+driver in Docker
-```
+Every screen has a shareable URL:
 
-The e2e suite reuses the browser profile in `.e2e/profile`; if it goes stale,
-rerun with `CODEBRO_E2E_FRESH=1`. `CODEBRO_E2E_PORT` picks another Vite port.
-
-## Where things live
-
-| Path | Contents |
+| Route | Contents |
 | --- | --- |
-| `src/engine/fast/` | browser-worker runners (one worker + harness per language) |
-| `src/engine/driver/` | the shared driver SDK |
-| `src/engine/dap/` | DAP client and wasm debug backends |
-| `src/engine/lsp/` | language servers in workers |
-| `src/components/` | UI shell |
-| `problems/` | problem JSON sources |
-| `src/data/problems/` | compiled problem data (generated) |
-| `public/wasm/` | wasm runtimes (committed) |
+| `/problemset/` | Home screen; filters by difficulty, group, company and tag. `/` redirects here. |
+| `/problems/<slug>` | Problem statement, editor, test runner, debugger dock and knowledge-base panes. |
+| `/learning` | Knowledge base hub: lessons, courses and DSA visualisations (`/learning/dsa/<structureId>`). |
+
+Unknown paths redirect to `/problemset/`.
+
+## How a run works
+
+1. Selecting a problem lazy-loads its chunk (statement, cases, solutions).
+2. The editor shows a starter generated from the problem's `DriverSpec`, with
+   the entry-point signature locked read-only.
+3. Running generates a driver: typed arguments rendered as language literals,
+   the harness appended, then compiled and executed on the language's wasm
+   runtime in a worker (`src/engine/fast/`).
+4. Results, errors and output stream back through a typed message protocol.
+
+See [Architecture](../developer/architecture.md) for the code map and
+[Driver SDK](../sdk/index.md) for how drivers are generated.

@@ -1,131 +1,149 @@
 # codebro
 
-An in-browser coding practice IDE: a LeetCode-style problem panel, a CodeMirror 6 editor,
-resizable panes, multi-language in-browser execution and VSCode-style debugging. Everything
-runs in the browser - no backend, and your code never leaves the tab.
+An in-browser coding-practice IDE: LeetCode-style problems, a CodeMirror 6 editor,
+resizable panes, multi-language execution and VSCode-style DAP debugging. Every
+language runtime, language server and debugger runs in WebAssembly inside the
+browser tab — there is no backend, and your code never leaves it.
 
-Built with Vite, React, TypeScript, MUI, CodeMirror 6 and zustand. Every language runtime,
-language server and debugger runs in WebAssembly inside the tab.
+**[Try the app](https://codebro-270.netlify.app)** ·
+**[Documentation](https://staticle.github.io/codebro/)** ·
+**[GitHub](https://github.com/staticle/codebro)**
 
-**[Try it now →](https://codebro-270.netlify.app)** · **[Docs →](https://staticle.github.io/codebro/)**
+Developed by [Sanjampreet Singh](https://www.linkedin.com/in/sanjampreet-singh-2024a5194).
+
+## Features
+
+- **19 languages** on locally hosted wasm runtimes in Web Workers, with no CDN
+  dependency at build or run time.
+- **In-browser tooling**: DAP debug adapters and LSP language servers, all in
+  workers — nothing bridged to a host process.
+- **One driver SDK**: a typed schema generates every language's starter,
+  entry-point signature, argument literals and test harness.
+- **Problems as data**: JSON sources compile into an eager index plus one lazy
+  chunk per problem; the app ships with no hardcoded problems.
+- **Knowledge base**: lessons, courses, spaced repetition and DSA visualisations
+  under `/learning`.
+- **Static production build**: no backend calls; zustand state persists to
+  localStorage.
+
+Built with Vite, React, TypeScript, MUI, CodeMirror 6 and zustand.
 
 ## Quick start
 
 ```bash
 npm install
-npm run dev
+npm run dev            # http://localhost:5173
 ```
 
-Every screen has a shareable URL: `/problemset/` lists the problems, and
-`/problems/<slug>/<tab>` opens one (for example `/problems/two-sum/description`).
-
-Some runtimes are large and fetched on demand:
+The app opens on an empty workspace until problems are ingested:
 
 ```bash
-npm run fetch:wasm   # wasm runtimes -> public/wasm
+npm run ingest:problems -- problems/   # compile problems/*.json into src/data/problems/
 ```
 
-## What runs where
+Wasm runtimes are committed to `public/wasm`, so a fresh checkout runs offline.
+Use `npm run fetch:wasm` only to re-download or update them.
 
-Every language - C, C++, Java, Kotlin, Python, Python3, JavaScript, TypeScript, C#, Go, Rust,
-Ruby, PHP, Dart, Scala, Elixir, Erlang, Racket and Swift - runs on a WebAssembly runtime in a
-Web Worker, served locally from `public/wasm`. Debuggers and language servers run in workers
-too; nothing runs on the host.
+Every screen has a shareable URL: `/problemset/` lists problems (filters by
+difficulty, group, company and tag), `/problems/<slug>` opens one, and
+`/learning` hosts the knowledge base.
 
 ## Supported languages
 
-| Language   | LSP                       | Debugger |
-| ---------- | ------------------------- | -------- |
-| C++        | clangd                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Go         | go/parser + go/types      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Elixir     | BEAM analyzer (partial)   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Java       | javac diagnostics + symbols | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>      |
-| Kotlin     | K2 diagnostics + symbols  | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Erlang     | BEAM analyzer (partial)   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Python3    | pyright                   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Swift      | Swift frontend diagnostics + symbols | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> |
-| Racket     | Racket CS analysis        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Python     | pyright                   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Rust       | rust-analyzer subset      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| JavaScript | TypeScript service        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Ruby       | Sorbet                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| TypeScript | TypeScript service        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| PHP        | php-parser analyzer       | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| C#         | Roslyn                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Dart       | Dart analysis server      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| C          | clangd                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
-| Scala      | Scala 3 diagnostics + symbols | —      |
+C, C++, C#, Dart, Elixir, Erlang, Go, Java, JavaScript, Kotlin, PHP, Python,
+Python3, Racket, Ruby, Rust, Scala, Swift and TypeScript.
 
-Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
-Details: the [docs site](https://staticle.github.io/codebro/docs/debugging/dap).
+Each has a wasm runtime and an LSP server; 18 have a registered wasm DAP
+debugger (Scala has a proof backend that is not registered yet).
 
-## Scripts
+See the [supported languages matrix](https://staticle.github.io/codebro/docs/languages)
+for the LSP and debugger per language, and
+[Adding a language](https://staticle.github.io/codebro/docs/languages/adding-a-language)
+for how to extend codebro.
 
-The full list is in `package.json`; the ones you will reach for:
+## Development commands
 
-```bash
-npm run dev            # dev server
-npm run build          # typecheck + production build
-npm run test:e2e       # Playwright suite
-npm run test:templates # compile every generated template natively in Docker
-npm run audit          # fallow audit on changed code
-npm run hooks          # install the pre-commit audit hook
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Vite dev server |
+| `npm run typecheck` | `tsc --noEmit` (app + e2e) |
+| `npm run build` | typecheck + production build into `dist/` |
+| `npm run preview` | serve the production build |
+| `npm run test:e2e` | Playwright suite in a real browser |
+| `npm run test:templates` | compile every generated template + driver natively in Docker |
+| `npm run audit` | fallow audit on changed code |
+| `npm run hooks` | install the pre-commit audit hook |
+
+The full list — including problem ingestion, runtime fetching and LSP builds —
+is in the [command reference](https://staticle.github.io/codebro/docs/getting-started/commands)
+and `package.json`.
+
+Before committing, `npm run typecheck`, `npm run build` and `npx fallow audit`
+must pass. Engine and debugger changes also run `npm run test:e2e`.
 
 ## Testing
 
-`npm run test:e2e` drives the app in a real browser: every wasm debug backend and language
-server is exercised end to end, and the debugger dock is tested through the UI. It keeps its
-browser profile in `.e2e/profile`, so fetched wasm runtimes stay cached between runs.
+`npm run test:e2e` drives every wasm debug backend and language server end to
+end through the same clients the app uses, and exercises the debugger dock
+through the UI. It caches fetched runtimes in `.e2e/profile`.
 
 ```bash
 npm run test:e2e -- e2e/dap-wasm-go.spec.ts   # one spec
-CODEBRO_E2E_PORT=5470 npm run test:e2e         # another Vite port
+CODEBRO_E2E_PORT=5470 npm run test:e2e       # another Vite port
+npm run test:e2e:shards                      # two parallel groups
 ```
+
+`npm run test:templates` is the fast pre-check for generated programs and
+drivers using native toolchains in Docker. See
+[Verification](https://staticle.github.io/codebro/docs/developer/verification)
+for the full gate list and working rules.
 
 ## Deployment
 
-The production app is a static site:
-
-```bash
-npm run build
-```
-
-Serve `dist/` from any static host. The host must:
+The production build is static (`npm run build` → `dist/`). The host must:
 
 - serve `index.html` for unknown paths (SPA fallback), so deep links work;
-- send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`
-  (the wasm debug workers need cross-origin isolation for SharedArrayBuffer);
+- send `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: require-corp` (the debug workers need
+  cross-origin isolation for `SharedArrayBuffer`);
 - serve `/wasm/` with `Access-Control-Allow-Origin: *`, and `.gz` files without
   `Content-Encoding: gzip` (the runtimes decompress those themselves);
-- serve `sw.js` and `manifest.webmanifest` unhashed and revalidatable (`no-cache`):
-  the service worker caches hashed bundles cache-first and navigations
-  network-first, so a deploy reaches installed apps on their next navigation.
+- serve `sw.js` and `manifest.webmanifest` unhashed and revalidatable
+  (`no-cache`): the service worker caches hashed bundles cache-first and
+  navigations network-first.
+
+`netlify.toml` configures this for the primary host. See
+[Deployment](https://staticle.github.io/codebro/docs/deployment) for GitHub
+Pages, Netlify and wasm runtime hosting.
 
 ## Documentation
 
-Full documentation lives at [staticle.github.io/codebro](https://staticle.github.io/codebro/) (Docusaurus,
-source in [`docs/`](docs/)):
+The full documentation site lives at
+[staticle.github.io/codebro](https://staticle.github.io/codebro/) (source in
+[`docs/`](docs/)):
 
-- [Introduction](https://staticle.github.io/codebro/docs/getting-started/introduction) - what codebro is and how it works
-- [Languages](https://staticle.github.io/codebro/docs/languages) - supported languages and adding a new one
-- [Problems](https://staticle.github.io/codebro/docs/problems) - problem JSON format, constraints, test cases and ingestion
-- [Driver SDK](https://staticle.github.io/codebro/docs/sdk) - type schema, stdin codec, literals and templates
-- [Debugging](https://staticle.github.io/codebro/docs/debugging/dap) - DAP debuggers and LSP language servers
-- [Developer](https://staticle.github.io/codebro/docs/developer/architecture) - architecture and verification
-- [Deployment](https://staticle.github.io/codebro/docs/deployment) - GitHub Pages, Netlify and wasm runtimes
-- [Releases](https://staticle.github.io/codebro/docs/releases) - release history and how to cut one
+| Guide | Contents |
+| --- | --- |
+| [Quick start](https://staticle.github.io/codebro/docs/getting-started/quick-start) | Setup, screens and how a run works |
+| [Architecture](https://staticle.github.io/codebro/docs/developer/architecture) | Code map, data flow and invariants |
+| [Driver SDK](https://staticle.github.io/codebro/docs/sdk) | Type schema, stdin codec, entry points and templates |
+| [Languages](https://staticle.github.io/codebro/docs/languages) | Support matrix and adding a language |
+| [Problems](https://staticle.github.io/codebro/docs/problems) | JSON format, test cases and ingestion |
+| [LeetCode pipeline](https://staticle.github.io/codebro/docs/problems/leetcode-pipeline) | Extraction, generation and verification |
+| [Debugging](https://staticle.github.io/codebro/docs/debugging/dap) | DAP backends and LSP servers |
+| [Deployment](https://staticle.github.io/codebro/docs/deployment) | Hosting and wasm runtimes |
+| [Releases](https://staticle.github.io/codebro/docs/releases) | History and release process |
 
-## Layout
+## Project layout
 
 ```
 src/
   components/   UI shell (header, problem panel, code panel, test panel, debug dock)
-  codemirror/   editor setup, language modes, breakpoint gutter
+  codemirror/   editor setup, language modes, LSP glue, breakpoint gutter
   data/         typed problem data compiled from problems/*.json
-  engine/       fast (browser workers), dap (debugger protocol), lsp (language
-                servers), driver (shared type schema, stdin codec, literals and
-                templates)
+  engine/       fast (browser workers), dap (debugger protocol),
+                lsp (language servers), driver (shared SDK)
+  learn/        knowledge-base domain logic
   state/        zustand store
   types.ts      shared contracts
 problems/       problem JSON sources, compiled into src/data/problems/
@@ -135,14 +153,18 @@ scripts/        runtime asset fetchers, problem ingestion, git hooks
 
 ## Attributions
 
-<table>
-  <tr><td width="150"><img src="docs/attributions/doocs.png" alt="doocs"></td><td>Problem data: <a href="https://github.com/doocs/leetcode">doocs/leetcode</a></td></tr>
-  <tr><td width="150"><img src="docs/attributions/usf.png" alt="University of San Francisco"></td><td>DSA visualisation reference: <a href="http://www.cs.usfca.edu/~galles/visualization">USF/UBC Data Structures Visualization</a> (David Galles, Yves Lucet), FreeBSD license — consulted as a reference for <a href="docs/dsa-parity.md">parity</a>; no code embedded</td></tr>
-  <tr><td><img src="docs/attributions/qwen.png" alt="Qwen"></td><td>Qwen 4 35B A3B</td></tr>
-  <tr><td><img src="docs/attributions/deepseek.png" alt="DeepSeek"></td><td>DeepSeek V4.1 Flash 1214</td></tr>
-  <tr><td><img src="docs/attributions/subq.png" alt="SubQ"></td><td>SubQ Savant 1.4</td></tr>
-  <tr><td><img src="docs/attributions/opencode.png" alt="OpenCode"></td><td><a href="https://opencode.ai">OpenCode</a></td></tr>
-  <tr><td><img src="docs/attributions/claude-code.png" alt="OpenCode"></td><td>Claude Code</td></tr>
-</table>
+| Resource | Use |
+| --- | --- |
+| <img src="docs/attributions/doocs.png" alt="doocs" width="120"> | Problem data: [doocs/leetcode](https://github.com/doocs/leetcode) |
+| <img src="docs/attributions/usf.png" alt="University of San Francisco" width="120"> | DSA visualisation reference: [USF/UBC Data Structures Visualization](http://www.cs.usfca.edu/~galles/visualization) (David Galles, Yves Lucet), FreeBSD license — consulted for [parity](docs/dsa-parity.md); no code embedded |
+| [LiveCodes](https://github.com/LiveCodes) | Reference for how runtimes are hosted; not embedded |
 
-The three models were run through OpenCode and Claude Code; no Claude model was used.
+Language runtimes, language servers and debug backends are third-party wasm
+builds (clang-wasm, Pyodide, TeaVM, php-wasm, ruby.wasm, Miri, Yaegi, Sorbet,
+AtomVM, Racket CS, dart-wasm, .NET wasm, and more), fetched or built into
+`public/wasm` and committed. See
+[Attributions](https://staticle.github.io/codebro/docs/attributions).
+
+## License
+
+[MIT](LICENSE) © codebro contributors.

@@ -7,29 +7,34 @@ sidebar_label: Overview
 # codebro documentation
 
 codebro is an in-browser coding-practice IDE: a LeetCode-style problem panel, a
-CodeMirror 6 editor, resizable panes, multi-language in-browser execution and
-VSCode-style DAP debugging. Everything runs in the browser — every language
-runtime, language server and debugger is WebAssembly inside the tab, and your
-code never leaves it.
+CodeMirror 6 editor, resizable panes, multi-language execution and VSCode-style
+DAP debugging.
 
-## Where to start
+Everything runs inside the browser tab. Language runtimes, debuggers and language
+servers are WebAssembly in Web Workers, problem data is shipped as static files,
+and the production app makes no backend calls — your code never leaves the tab.
 
-- [Introduction](getting-started/introduction.md) — what codebro is and how it works.
-- [Quick start](getting-started/quick-start.md) — run it locally in two commands.
-- [Supported languages](languages/index.md) — the 19 languages and how each is wired.
-- [Problem format](problems/index.md) — authoring problems and test cases.
-- [Adding a problem](problems/adding-a-problem.md) — format, constraints, test cases and solutions.
-- [Driver SDK](sdk/index.md) — the shared schema behind all 19 languages.
-- [Debugging](debugging/dap.md) — DAP debuggers and LSP servers in workers.
-- [Developer guide](developer/architecture.md) — architecture and verification.
-- [Deployment](deployment/index.md) — GitHub Pages, Netlify and wasm runtimes.
+## Key capabilities
 
-## The one-paragraph architecture
+- **19 languages** running on locally hosted wasm runtimes, with no CDN dependency.
+- **One driver SDK**: a typed schema generates each language's starter, entry
+  point, argument literals and test harness, so they cannot drift apart.
+- **In-browser debugging and editor intelligence**: DAP adapters and LSP servers
+  run in workers alongside the fast execution engine.
+- **Problems as data**: JSON sources compile into an eager index plus one lazy
+  chunk per problem; the app ships with no hardcoded problems.
+- **Knowledge base**: lessons, courses, spaced repetition and DSA visualisations
+  under `/learning`.
 
-Problems are JSON (`problems/*.json`), compiled by `npm run ingest:problems`
-into an eager index plus one lazy chunk per problem. The editor is CodeMirror 6
-locked to a `DriverSpec` entry point. Running a solution generates a driver from
-the SDK and executes it on a wasm runtime in a Web Worker
-(`src/engine/fast/`). Debugging speaks DAP to a wasm-hosted adapter
-(`src/engine/dap/`); editor intelligence speaks LSP to a wasm-hosted server
-(`src/engine/lsp/`). The production app is fully static: no backend calls.
+## Where to go
+
+| Task | Guide |
+| --- | --- |
+| Run the app locally | [Quick start](getting-started/quick-start.md) |
+| Look up a command | [Command reference](getting-started/commands.md) |
+| Understand the code | [Architecture](developer/architecture.md) |
+| Run and audit changes | [Verification](developer/verification.md) |
+| Work with types, stdin and entry points | [Driver SDK](sdk/index.md) |
+| Add a language, LSP server or debugger | [Adding a language](languages/adding-a-language.md) |
+| Author or ingest problems | [Problem format](problems/index.md), [Adding a problem](problems/adding-a-problem.md) |
+| Host the app and docs | [Deployment](deployment/index.md) |

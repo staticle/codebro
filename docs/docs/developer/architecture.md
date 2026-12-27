@@ -7,42 +7,40 @@ sidebar_position: 10
 
 codebro is a Vite + React + TypeScript app with MUI (dark theme), zustand state
 persisted to localStorage, and TanStack Router. Problem data is compiled from
-`problems/*.json` into an eager index plus one lazy chunk per problem.
+`problems/*.json` into an eager index plus one lazy chunk per problem. The
+production build is fully static.
 
 ## Code map
 
 | Path | Role |
 | --- | --- |
-| `src/engine/fast/` | browser-worker runners. `runner.ts` is the registry, `protocol.ts` the message contract, each language has a `*-worker.ts` plus a `*-harness.ts` |
-| `src/engine/driver/` | the shared driver SDK: canonical type schema, stdin codec, value coercion, per-language literals/signatures and the `DriverSpec` entry-point config |
-| `src/engine/dap/` | DAP client and the wasm-hosted debug backends (`backends/`, registry in `worker/registry.ts`) used by the debugger dock |
-| `src/engine/lsp/` | language servers in Web Workers, registered in `worker.ts` (`WORKER_SERVERS`) and dispatched by `start.ts` |
-| `src/components/` | UI shell |
-| `src/state/` | zustand store |
+| `src/engine/fast/` | browser-worker runners: `runner.ts` registry, `protocol.ts` message contract, one `<lang>-worker.ts` + `<lang>-harness.ts` per language |
+| `src/engine/driver/` | the shared [driver SDK](../sdk/index.md): type schema, stdin codec, value coercion, literals, signatures and `DriverSpec` |
+| `src/engine/dap/` | [DAP](../debugging/dap.md) client and wasm-hosted debug backends (`backends/`, registry in `worker/registry.ts`) |
+| `src/engine/lsp/` | [LSP](../debugging/lsp.md) servers in Web Workers, registered in `worker.ts` (`WORKER_SERVERS`) and dispatched by `start.ts` |
+| `src/codemirror/` | editor modes, the `DriverSpec`-driven read-only lock, LSP glue (diagnostics, completion, hover, go-to-definition) |
+| `src/components/` | UI shell: problem panel, editor, resizable panes, debugger dock, knowledge-base panes |
+| `src/state/` | zustand stores persisted to localStorage (editor contents, settings, progress) |
 | `src/languages.ts` | language metadata and starter templates |
 | `src/router.tsx` | the TanStack Router tree |
 | `src/learn/` | knowledge-base domain logic: lesson splitting, SM-2 scheduling, streaks, review navigation |
 | `problems/` | problem JSON sources |
 | `src/data/problems/` | compiled problem data (generated, never edited by hand) |
 
-## Routing
-
-- `/problemset/` is the home screen; a visit to `/` redirects there.
-- `/problems/<slug>` opens one problem.
-- The knowledge base is `/learning` (hub), `/learning/lessons/<slug>`,
-  `/learning/courses/<slug>` and the DSA visualisations at
-  `/learning/dsa/<structureId>`.
-- A catch-all `/$` redirects unknown paths to `/problemset/`.
-
 ## Data flow
 
-1. Problem JSON is validated and normalized by `scripts/ingest-problems.mjs`
-   into `src/data/problems/`: an eager index (`index.generated.ts`) and one
-   chunk per problem loaded on selection.
-2. The editor reads the problem's `DriverSpec` to render a locked starter.
+1. `scripts/ingest-problems.mjs` validates and normalizes `problems/*.json` into
+   `src/data/problems/`: an eager index (`index.generated.ts`) and one chunk per
+   problem loaded on selection.
+2. The editor reads the problem's `DriverSpec` to render and lock the starter.
 3. Running generates a driver from the SDK and executes it on the language's
    wasm runtime in a worker (`src/engine/fast/`).
 4. The debugger dock and LSP panel speak DAP/LSP to per-language workers.
+
+Elixir and Erlang are the one special case in the fast engine: they execute a
+cooked Popcorn OTP bundle. The Mix eval app in `beam-bundle/` is built by
+`scripts/build-beam-bundle.sh` into `public/wasm/beam-otp` and booted through
+`src/engine/fast/beam-runtime.ts`.
 
 ## Invariants
 
@@ -62,5 +60,4 @@ persisted to localStorage, and TanStack Router. Problem data is compiled from
   return-size out-param.
 - The production app is static: no backend calls.
 - Never reference a wasm runtime from a CDN; `public/wasm` is the only source.
-- No `fallow-ignore` suppressions and no timers or sleeps used to dodge a
-  check.
+- No `fallow-ignore` suppressions and no timers or sleeps used to dodge a check.
