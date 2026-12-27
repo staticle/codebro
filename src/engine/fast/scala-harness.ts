@@ -42,7 +42,11 @@ function nodeSource(code: string): string {
 /** Scala source for the driver's helpers; `String.raw` keeps the Scala escapes verbatim. */
 const HARNESS_RUNTIME = String.raw`
 object __CodebroHarness:
-  given [T]: Conversion[Array[T], List[T]] = _.toList
+  // _.toList would resolve .toList through this same conversion (an Array has
+  // no member of that name), so build the list from the array's concrete
+  // members only: length and apply, never an implicit search.
+  given [T]: Conversion[Array[T], List[T]] = (a: Array[T]) =>
+    (0 until a.length).toList.map((i: Int) => a(i))
 
   private def __hex(value: Int): String =
     val digits = value.toHexString

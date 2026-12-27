@@ -59,11 +59,12 @@ const CODEBRO_PRELUDE = `(struct ListNode (val next) #:mutable #:transparent)
       (let loop ([q (list root)] [acc '()])
         (cond
           [(null? q) (trim-tail-nulls (reverse acc))]
-          [(not (TreeNode? (car q))) (loop (cdr q) (cons null acc))]
+          [(not (TreeNode? (car q))) (loop (cdr q) (cons 'null acc))]
           [else (loop (append (cdr q) (list (TreeNode-left (car q)) (TreeNode-right (car q))))
                       (cons (TreeNode-val (car q)) acc))]))))
 (define (drop-head-nulls lst)
-  (if (and (pair? lst) (null? (car lst))) (drop-head-nulls (cdr lst)) lst))
+  (if (and (pair? lst) (or (null? (car lst)) (eq? (car lst) 'null)))
+      (drop-head-nulls (cdr lst)) lst))
 (define (trim-tail-nulls lst) (reverse (drop-head-nulls (reverse lst))))
 (define (codebro-node-output value)
   (cond
@@ -126,6 +127,8 @@ ${stripLanguageLine(code)}
 (define (__codebro-json value)
   (cond
     [(void? value) "null"]
+    ;; JSON null arrives as the symbol 'null: bare, not a quoted string.
+    [(eq? value 'null) "null"]
     [(list? value) (string-append "[" (string-join (map __codebro-json value) ",") "]")]
     [(vector? value) (string-append "[" (string-join (map __codebro-json (vector->list value)) ",") "]")]
     [(hash? value) (string-append "{"

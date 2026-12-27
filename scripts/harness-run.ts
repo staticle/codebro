@@ -46,8 +46,7 @@ export const RUN_COMMANDS: Record<LanguageId, string> = {
   // The harness compiles the user's module itself; `run.escript` puts its beam
   // on the code path and invokes it.
   erlang: 'mkdir -p out && erlc -o out codebro_fast_harness.erl && escript run.escript',
-  // The harness reads /work/cases.json, the path the guest uses.
-  racket: 'mkdir -p /work && cp cases.json /work/ && racket Main.rkt',
+  racket: 'racket Main.rkt',
 };
 
 /** Startup/compile budget per language, in seconds. */
@@ -219,4 +218,53 @@ export function parseResults(language: LanguageId, stdout: string): Map<string, 
  */
 export function actualMatches(actual: string, expected: string): boolean {
   return outputsMatch(actual, expected) || outputsMatch(JSON.stringify(actual), expected);
+}
+
+/** Structural equality: objects ignore key order, numbers compare by value. */
+function valuesMatch(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a === 'number' && typeof b === 'number') return a === b;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => valuesMatch(item, b[index]));
+  }
+  if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object') {
+    const left = a as Record<string, unknown>;
+    const right = b as Record<string, unknown>;
+    const keys = Object.keys(left);
+    return (
+      keys.length === Object.keys(right).length &&
+      keys.every((key) => key in right && valuesMatch(left[key], right[key]))
+    );
+  }
+  return false;
+}
+
+/**
+ * Compares one language's actual output with a reference record: the driver's
+ * text against the record's compact JSON, or the record's JSON text against the
+ * text it would answer when a driver hands JSON text back as a value. When the
+ * text differs only in key order or number formatting - a sorted map, a `1.0`
+ * where the record says `1` - the structural comparison still passes.
+ */
+export function matchesLanguageOutput(
+  actual: string | undefined,
+  record: Record<string, unknown>,
+): boolean {
+  if (actual === undefined) return false;
+  const text = JSON.stringify(record);
+  if (actualMatches(actual, text) || actualMatches(actual, JSON.stringify(text))) return true;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(actual);
+  } catch {
+    return false;
+  }
+  if (typeof parsed === 'string') {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return false;
+    }
+  }
+  return valuesMatch(parsed, record);
 }

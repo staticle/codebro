@@ -457,6 +457,22 @@ function planScalarArg(param: CParam, arg: MaybeArg): ParamStep {
   if (typeof arg === 'string' && isCharType(param.type) && pointerDepth(param.type) === 1) {
     return planStringArg(param, arg);
   }
+  // A bare `char` takes one character: `{0}` is not a valid char initializer.
+  if (typeof arg === 'string' && isCharType(param.type) && pointerDepth(param.type) === 0) {
+    return {
+      statements: [`${declarationType(param.type)} ${param.name} = ${renderLiteral('c', 'char', arg)};`],
+      callArg: param.name,
+      consumedArg: true,
+    };
+  }
+  // A `char*` is C's spelling of a dynamic value: its JSON text, one string.
+  if (isCharType(param.type) && pointerDepth(param.type) === 1 && arg !== null && typeof arg === 'object') {
+    return {
+      statements: [`char ${param.name}_value[] = ${renderLiteral('c', 'any', arg)};`],
+      callArg: `${param.name}_value`,
+      consumedArg: true,
+    };
+  }
   if (typeof arg === 'number') return planNumberArg(param, arg);
   if (typeof arg === 'boolean') return planBooleanArg(param, arg);
   return planFallbackArg(param, true);

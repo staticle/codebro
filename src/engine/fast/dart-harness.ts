@@ -53,6 +53,39 @@ export function nodeSource(code: string): string {
   return `${listNode}${treeNode}`;
 }
 
+/**
+ * The static conversion cases for the declared list types: `List<double>` and
+ * friends need element casts at compile time, because `Function.apply` checks
+ * the declared parameter type and a `List<dynamic>` fails it at runtime.
+ */
+function typedArgCases(types: string[]): string {
+  const seen = new Set<string>();
+  const cases: string[] = [];
+  const emit = (type: string): void => {
+    if (seen.has(type)) return;
+    seen.add(type);
+    if (type.startsWith('List<') && type.endsWith('>') && !type.includes('ListNode') && !type.includes('TreeNode')) {
+      const inner = type.slice(5, -1);
+      emit(inner);
+      cases.push(`    case '${type}': return (value as List).map<${inner}>((e) => __codebroTypedArg(e, '${inner}')).toList();`);
+      return;
+    }
+    const leaf = LEAF_CONVERSIONS[type];
+    if (leaf) cases.push(`    case '${type}': return ${leaf};`);
+  };
+  for (const type of types) emit(type);
+  return cases.join('\n');
+}
+
+/** Element conversions for the scalar leaves of a declared list type. */
+const LEAF_CONVERSIONS: Record<string, string> = {
+  int: '(value as num).toInt()',
+  double: '(value as num).toDouble()',
+  num: '(value as num)',
+  bool: '(value as bool)',
+  String: '(value as String)',
+};
+
 /** Declared types of the user's parameters, in order. */
 function signatureTypes(code: string, functionName: string): string[] {
   const match = new RegExp(`\\b${escapeRegExp(functionName)}\\s*\\(([^)]*)\\)`).exec(code);
@@ -74,7 +107,8 @@ function signatureTypes(code: string, functionName: string): string[] {
 export function buildDartHarness({ code, functionName, cases, invocation }: DartHarnessInput): string {
   const entry = entryName('dart', functionName);
   const payload = encodePayload(cases);
-  const types = JSON.stringify(signatureTypes(code, entry));
+  const typeList = signatureTypes(code, entry);
+  const types = JSON.stringify(typeList);
   const call = INVOCATIONS[invocation](entry);
   return `import 'dart:async' as __codebro_async;
 import 'dart:convert' as __codebro_convert;
@@ -83,6 +117,13 @@ ${nodeSource(code)}
 ${code}
 
 const List<String> __codebroTypes = ${types};
+
+dynamic __codebroTypedArg(dynamic value, String type) {
+  switch (type) {
+${typedArgCases(typeList)}
+    default: return __codebroConvert(value);
+  }
+}
 
 dynamic __codebroArg(dynamic value, String type) {
   final optional = type.endsWith('?');
@@ -94,6 +135,7 @@ dynamic __codebroArg(dynamic value, String type) {
     final inner = base.substring(5, base.length - 1);
     return (value as List).map((item) => __codebroArg(item, inner)).toList();
   }
+  if (base.startsWith('List<') && base.endsWith('>')) return __codebroTypedArg(value, base);
   return __codebroConvert(value);
 }
 

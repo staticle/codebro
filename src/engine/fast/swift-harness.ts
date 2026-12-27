@@ -309,6 +309,10 @@ func __codebroJSON(_ value: Any) -> String {
     if let text = value as? String { return __codebroJSONString(text) }
     if let character = value as? Character { return __codebroJSONString(String(character)) }
     if let flag = value as? Bool { return flag ? "true" : "false" }
+    // On Linux Int64 is not Int, so a long argument would otherwise fall
+    // through to the string branch and answer quoted.
+    if let number = value as? Int64 { return String(number) }
+    if let number = value as? UInt64 { return String(number) }
     if let number = value as? Int { return String(number) }
     if let number = value as? Double { return __codebroJSONNumber(number) }
     if let number = value as? Float { return __codebroJSONNumber(Double(number)) }

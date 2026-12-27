@@ -50,7 +50,9 @@ text is matched case-insensitively through aliases (`number` -> `int`, `str` ->
 
 A parameter typed `any` or `object` may carry a scalar, an arbitrarily nested
 array, a JSON object, or a mix of them in one value. The stdin codec parses it
-and each language renders it in its own form:
+and each language renders it in its own form — see
+[Input formats and per-language decoding](./input-formats.md) for the full
+table, the character shapes and the conformance gate that pins them.
 
 | Languages | `any` / `object` representation |
 | --- | --- |
