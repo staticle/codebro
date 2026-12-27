@@ -1474,6 +1474,15 @@
     },
     "erlang": {
       "solution": "-module(solution).\n-export([binary_searchable_numbers/1]).\n\nbinary_searchable_numbers(Nums) ->\n    Pairs = left(Nums, -1000000000, []),\n    Checked = right(Pairs, 1000000000, []),\n    count(Checked, 0).\n\nleft([], _Mx, Acc) ->\n    Acc;\nleft([X | Rest], Mx, Acc) ->\n    left(Rest, erlang:max(Mx, X), [{X, X > Mx} | Acc]).\n\nright([], _Mi, Acc) ->\n    Acc;\nright([{X, Ok} | Rest], Mi, Acc) ->\n    right(Rest, erlang:min(Mi, X), [{X, Ok andalso X < Mi} | Acc]).\n\ncount([], Acc) ->\n    Acc;\ncount([{_, true} | Rest], Acc) ->\n    count(Rest, Acc + 1);\ncount([{_, false} | Rest], Acc) ->\n    count(Rest, Acc).\n"
+    },
+    "scala": {
+      "solution": "object Solution {\n  def binarySearchableNumbers(nums: Array[Int]): Int = {\n    val n = nums.length\n    val ok = Array.fill(n)(1)\n    var mx = -1000000\n    for (i <- 0 until n) {\n      if (nums(i) < mx) ok(i) = 0 else mx = nums(i)\n    }\n    var mi = 1000000\n    for (i <- (n - 1) to 0 by -1) {\n      if (nums(i) > mi) ok(i) = 0 else mi = nums(i)\n    }\n    ok.sum\n  }\n}\n"
+    },
+    "dart": {
+      "solution": "class Solution {\n  int binarySearchableNumbers(List<int> nums) {\n    int n = nums.length;\n    List<int> ok = List.filled(n, 1);\n    int mx = -1000000;\n    for (int i = 0; i < n; i++) {\n      if (nums[i] < mx) ok[i] = 0; else mx = nums[i];\n    }\n    int mi = 1000000;\n    for (int i = n - 1; i >= 0; i--) {\n      if (nums[i] > mi) ok[i] = 0; else mi = nums[i];\n    }\n    int sum = 0;\n    for (int i = 0; i < n; i++) sum += ok[i];\n    return sum;\n  }\n}\n"
+    },
+    "racket": {
+      "solution": "#lang racket\n(provide binary-searchable-numbers)\n(define (binary-searchable-numbers nums)\n  (define n (length nums))\n  (define nv (list->vector nums))\n  (define ok (make-vector n 1))\n  (for/fold ([mx -1000000]) ([i (in-range n)])\n    (if (< (vector-ref nv i) mx)\n        (begin (vector-set! ok i 0) mx)\n        (vector-ref nv i)))\n  (for/fold ([mi 1000000]) ([i (in-range (sub1 n) -1 -1)])\n    (if (> (vector-ref nv i) mi)\n        (begin (vector-set! ok i 0) mi)\n        (vector-ref nv i)))\n  (for/sum ([i (in-range n)]) (vector-ref ok i)))\n"
     }
   },
   "tags": [
