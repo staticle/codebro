@@ -1,7 +1,7 @@
 # Problems
 
 `problems/leetcode/` holds the ingested LeetCode problem set, one JSON file per
-problem in the schema [`docs/problems.md`](../docs/problems.md) documents. The app
+problem in the schema [the problem format docs](../docs/docs/problems/index.md) documents. The app
 opens on the first problem; a repository with no problem JSON opens on the empty
 workspace instead.
 
@@ -16,7 +16,7 @@ without this step: `index.generated.ts` is the eager list and each `<slug>.json`
 lazy-loaded problem chunk. `--check` fails when the output is stale.
 
 The set comes from [doocs/leetcode](https://github.com/doocs/leetcode) through the
-pipeline in [`docs/leetcode.md`](../docs/leetcode.md): extract every set
+pipeline in [the LeetCode pipeline docs](../docs/docs/problems/leetcode-pipeline.md): extract every set
 (`leetcode`, `lcof`, `lcof2`, `lcci`, `lcp`, `lcs`), map LeetCode problems to the
 companies that ask them, generate cases, verify every language against a reference
 solution, then write the problem JSON. The full

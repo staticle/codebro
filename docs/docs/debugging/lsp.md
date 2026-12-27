@@ -1,3 +1,8 @@
+---
+title: Language servers (LSP)
+sidebar_position: 20
+---
+
 # Language servers
 
 Smart suggestions, hovers and errors-before-compilation come from a real
@@ -20,7 +25,7 @@ worker); nothing is bridged to a host process.
 | Popover component | `src/codemirror/lsp-popover.ts` | Monaco-style popover chrome plus the shared markdown renderer: headings, lists, inline code, emphasis, links and Dark+-highlighted code fences. `markup.ts` keeps the historical `renderMarkup` import path. |
 | UI | `src/components/CodePanel.tsx` | Starts a server when the selected language has one, pushes edits, shows the status dot, disposes on language change/unmount. The server is supervised: a failed start is retried with backoff, and a server that exits while in use is started again. |
 
-The layering mirrors the debugger (`docs/debuggers.md`): a protocol client, a
+The layering mirrors the debugger ([debuggers](dap.md)): a protocol client, a
 transport and a per-language worker registry. Native browser speed means no VM
 boot, no guest RAM and no image reads.
 

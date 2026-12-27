@@ -7,7 +7,7 @@ runs in the browser - no backend, and your code never leaves the tab.
 Built with Vite, React, TypeScript, MUI, CodeMirror 6 and zustand. Every language runtime,
 language server and debugger runs in WebAssembly inside the tab.
 
-**[Try it now →](https://codebro-270.netlify.app)**
+**[Try it now →](https://codebro-270.netlify.app)** · **[Docs →](https://codebro.github.io)**
 
 ## Quick start
 
@@ -57,7 +57,7 @@ too; nothing runs on the host.
 | Scala      | Scala 3 diagnostics + symbols | —      |
 
 Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
-Details: [`docs/lsp.md`](docs/lsp.md) and [`docs/debuggers.md`](docs/debuggers.md).
+Details: the [docs site](https://codebro.github.io/docs/category/debugging).
 
 ## Scripts
 
@@ -104,11 +104,17 @@ Serve `dist/` from any static host. The host must:
 
 ## Documentation
 
-- [`docs/problems.md`](docs/problems.md) - problem JSON format, fields and ingestion
-- [`docs/sdk.md`](docs/sdk.md) - driver SDK: type schema, stdin codec, literals and templates
-- [`docs/debuggers.md`](docs/debuggers.md) - debugger architecture, adapters and verification
-- [`docs/lsp.md`](docs/lsp.md) - language servers, registry contract and verification
-- [`docs/leetcode.md`](docs/leetcode.md) - extracting and verifying the shipped problem set
+Full documentation lives at [codebro.github.io](https://codebro.github.io) (Docusaurus,
+source in [`docs/`](docs/)):
+
+- [Introduction](https://codebro.github.io/docs/introduction) - what codebro is and how it works
+- [Driver SDK](https://codebro.github.io/docs/sdk/) - type schema, stdin codec, literals and templates
+- [Languages](https://codebro.github.io/docs/languages/) - supported languages and adding a new one
+- [Problems](https://codebro.github.io/docs/problems/) - problem JSON format, test cases and ingestion
+- [Debugging](https://codebro.github.io/docs/debugging/dap) - DAP debuggers and LSP language servers
+- [Developer](https://codebro.github.io/docs/developer/architecture) - architecture and verification
+- [Deployment](https://codebro.github.io/docs/deployment/) - GitHub Pages, Netlify and wasm runtimes
+- [Releases](https://codebro.github.io/docs/releases/) - release history and how to cut one
 
 ## Layout
 
@@ -123,7 +129,7 @@ src/
   state/        zustand store
   types.ts      shared contracts
 problems/       problem JSON sources, compiled into src/data/problems/
-docs/           problem format, driver SDK, debugger, language-server and LeetCode docs
+docs/           Docusaurus docs site (source for codebro.github.io)
 scripts/        runtime asset fetchers, problem ingestion, git hooks
 ```
 

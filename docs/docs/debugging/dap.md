@@ -1,3 +1,8 @@
+---
+title: Debuggers (DAP)
+sidebar_position: 10
+---
+
 # Debuggers
 
 The debugger dock speaks the [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/).

@@ -1,3 +1,8 @@
+---
+title: Problem format
+sidebar_position: 10
+---
+
 # Problem ingestion
 
 Problems are authored as JSON and compiled into the app's typed problem data by

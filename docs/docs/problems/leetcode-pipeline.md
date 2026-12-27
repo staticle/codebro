@@ -1,10 +1,15 @@
+---
+title: LeetCode pipeline
+sidebar_position: 30
+---
+
 # doocs problem pipeline
 
 The playground's problem set comes from [doocs/leetcode](https://github.com/doocs/leetcode).
 `scripts/leetcode.mjs` runs a four-stage pipeline that reads every problem set in the
 repository, adapts its reference solutions to the playground's drivers, generates and
 verifies test cases, and writes problem JSON in the format
-[`docs/problems.md`](problems.md) documents.
+[problem format](index.md) documents.
 
 ```bash
 # 1. read the clone into build/leetcode/raw.json
@@ -142,7 +147,7 @@ cases written per problem, and `--case-bytes N` drops individual cases whose exp
 output is larger than the cap (keeping the smallest case when every case is too large),
 which keeps combinatorial problems from dominating the app data. `functionName` stays
 LeetCode's canonical camelCase; each harness calls the language's conventional spelling
-(see [`docs/sdk.md`](sdk.md#entry-point)).
+(see [driver SDK](../sdk/index.md#entry-point)).
 
 ## Adaptation
 
