@@ -1271,6 +1271,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([construct_array/2]).\n\nconstruct_array(N, K) ->\n    {Acc, L, R} = alternate(0, K, 1, N, []),\n    Acc2 = fill(K, N - K, L, R, Acc),\n    lists:reverse(Acc2).\n\nalternate(I, K, L, R, Acc) when I >= K ->\n    {Acc, L, R};\nalternate(I, K, L, R, Acc) ->\n    case I rem 2 of\n        0 -> alternate(I + 1, K, L + 1, R, [L | Acc]);\n        _ -> alternate(I + 1, K, L, R - 1, [R | Acc])\n    end.\n\nfill(_K, 0, _L, _R, Acc) ->\n    Acc;\nfill(K, Count, L, R, Acc) ->\n    case K rem 2 of\n        0 -> fill(K, Count - 1, L, R - 1, [R | Acc]);\n        _ -> fill(K, Count - 1, L + 1, R, [L | Acc])\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def constructArray(n: Int, k: Int): Array[Int] = {\n    var l = 1\n    var r = n\n    val ans = scala.collection.mutable.ArrayBuffer[Int]()\n    for (i <- 0 until k) {\n      if (i % 2 == 0) { ans += l; l += 1 } else { ans += r; r -= 1 }\n    }\n    for (i <- k until n) {\n      if (k % 2 == 0) { ans += r; r -= 1 } else { ans += l; l += 1 }\n    }\n    ans.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> constructArray(int n, int k) {\n    int l = 1, r = n;\n    List<int> ans = [];\n    for (int i = 0; i < k; i++) {\n      if (i % 2 == 0) { ans.add(l); l++; } else { ans.add(r); r--; }\n    }\n    for (int i = k; i < n; i++) {\n      if (k % 2 == 0) { ans.add(r); r--; } else { ans.add(l); l++; }\n    }\n    return ans;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide beautiful-arrangement-ii)\n(define (beautiful-arrangement-ii n k)\n  (let loop ([i 0] [l 1] [r n] [acc '()])\n    (cond\n      [(= i k)\n       (let loop2 ([j k] [l l] [r r] [acc acc])\n         (if (= j n)\n             (reverse acc)\n             (if (= 0 (remainder k 2))\n                 (loop2 (+ j 1) l (- r 1) (cons r acc))\n                 (loop2 (+ j 1) (+ l 1) r (cons l acc))))]\n      [else\n       (if (= 0 (remainder i 2))\n           (loop (+ i 1) (+ l 1) r (cons l acc))\n           (loop (+ i 1) l (- r 1) (cons r acc)))])))"
   }
  },
  "tags": [

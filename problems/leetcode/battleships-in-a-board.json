@@ -1476,6 +1476,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_battleships/1]).\n\ncount_battleships([First | Rest]) ->\n    count_rows(Rest, First, count_cells(First, [], [], 0)).\n\ncount_rows([], _Prev, Acc) ->\n    Acc;\ncount_rows([Row | Rest], Prev, Acc) ->\n    count_rows(Rest, Row, count_cells(Row, Prev, [], Acc)).\n\ncount_cells([], _Prev, _Left, Acc) ->\n    Acc;\ncount_cells([Cell | Rest], Prev, Left, Acc) ->\n    {Up, PrevRest} = case Prev of\n        [] -> {[], []};\n        [P | Ps] -> {P, Ps}\n    end,\n    Hit = Cell =/= \".\" andalso Up =/= \"X\" andalso Left =/= \"X\",\n    Acc1 = case Hit of\n        true -> Acc + 1;\n        false -> Acc\n    end,\n    count_cells(Rest, PrevRest, Cell, Acc1).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countBattleships(board: Array[Array[Char]]): Int = {\n    var count = 0\n    for (i <- board.indices; j <- board(i).indices) {\n      if (board(i)(j) == 'X' &&\n          (i == 0 || board(i - 1)(j) != 'X') &&\n          (j == 0 || board(i)(j - 1) != 'X')) count += 1\n    }\n    count\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int countBattleships(List<List<String>> board) {\n    int count = 0;\n    for (int i = 0; i < board.length; i++) {\n      for (int j = 0; j < board[i].length; j++) {\n        if (board[i][j] == \"X\" &&\n            (i == 0 || board[i - 1][j] != \"X\") &&\n            (j == 0 || board[i][j - 1] != \"X\")) {\n          count++;\n        }\n      }\n    }\n    return count;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide battleships-in-a-board)\n(define (battleships-in-a-board board)\n  (for*/sum ([i (in-range (length board))] [j (in-range (length (car board)))])\n    (if (and (string=? (list-ref (list-ref board i) j) \"X\")\n             (or (= i 0) (not (string=? (list-ref (list-ref board (- i 1)) j) \"X\")))\n             (or (= j 0) (not (string=? (list-ref (list-ref board i) (- j 1)) \"X\"))))\n        1\n        0)))"
   }
  },
  "tags": [

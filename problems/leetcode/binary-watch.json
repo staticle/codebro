@@ -131,6 +131,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([read_binary_watch/1]).\n\nread_binary_watch(TurnedOn) ->\n    [\n        lists:flatten([integer_to_list(H), $:, pad2(M)])\n     || H <- lists:seq(0, 11), M <- lists:seq(0, 59), popcount(H) + popcount(M) =:= TurnedOn\n    ].\n\npopcount(X) ->\n    popcount(X, 0).\n\npopcount(0, Count) ->\n    Count;\npopcount(X, Count) ->\n    popcount(X band (X - 1), Count + 1).\n\npad2(M) when M < 10 ->\n    [$0 | integer_to_list(M)];\npad2(M) ->\n    integer_to_list(M).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def readBinaryWatch(turnedOn: Int): Array[String] = {\n    def bits(x: Int): Int = Integer.bitCount(x)\n    (for (i <- 0 until 12; j <- 0 until 60 if bits(i) + bits(j) == turnedOn)\n      yield f\"$i:$j%02d\").toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int _bits(int x) {\n    int c = 0;\n    int v = x;\n    while (v > 0) {\n      if ((v & 1) == 1) c++;\n      v >>>= 1;\n    }\n    return c;\n  }\n  List<String> readBinaryWatch(int turnedOn) {\n    List<String> ans = [];\n    for (int i = 0; i < 12; i++) {\n      for (int j = 0; j < 60; j++) {\n        if (_bits(i) + _bits(j) == turnedOn) {\n          ans.add('$i:${j.toString().padLeft(2, '0')}');\n        }\n      }\n    }\n    return ans;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide binary-watch)\n(define (binary-watch turned-on)\n  (define (bits x)\n    (let loop ([v x] [c 0])\n      (if (= v 0) c (loop (quotient v 2) (+ c (remainder v 2))))))\n  (define (pad2 j)\n    (let ([s (number->string j)])\n      (if (< (string-length s) 2) (string-append \"0\" s) s)))\n  (for*/list ([i (in-range 12)] [j (in-range 60)]\n              #:when (= (+ (bits i) (bits j)) turned-on))\n    (string-append (number->string i) \":\" (pad2 j))))"
   }
  },
  "tags": [
