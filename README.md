@@ -7,7 +7,7 @@ runs in the browser - no backend, and your code never leaves the tab.
 Built with Vite, React, TypeScript, MUI, CodeMirror 6 and zustand. Every language runtime,
 language server and debugger runs in WebAssembly inside the tab.
 
-**[Try it now →](https://codebro-270.netlify.app)** · **[Docs →](https://staticle.github.io/codebo/)**
+**[Try it now →](https://codebro-270.netlify.app)** · **[Docs →](https://staticle.github.io/codebro/)**
 
 ## Quick start
 
@@ -57,7 +57,7 @@ too; nothing runs on the host.
 | Scala      | Scala 3 diagnostics + symbols | —      |
 
 Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
-Details: the [docs site](https://staticle.github.io/codebo/docs/debugging/dap).
+Details: the [docs site](https://staticle.github.io/codebro/docs/debugging/dap).
 
 ## Scripts
 
@@ -104,17 +104,17 @@ Serve `dist/` from any static host. The host must:
 
 ## Documentation
 
-Full documentation lives at [staticle.github.io/codebo](https://staticle.github.io/codebo/) (Docusaurus,
+Full documentation lives at [staticle.github.io/codebro](https://staticle.github.io/codebro/) (Docusaurus,
 source in [`docs/`](docs/)):
 
-- [Introduction](https://staticle.github.io/codebo/docs/getting-started/introduction) - what codebro is and how it works
-- [Driver SDK](https://staticle.github.io/codebo/docs/sdk) - type schema, stdin codec, literals and templates
-- [Languages](https://staticle.github.io/codebo/docs/languages) - supported languages and adding a new one
-- [Problems](https://staticle.github.io/codebo/docs/problems) - problem JSON format, test cases and ingestion
-- [Debugging](https://staticle.github.io/codebo/docs/debugging/dap) - DAP debuggers and LSP language servers
-- [Developer](https://staticle.github.io/codebo/docs/developer/architecture) - architecture and verification
-- [Deployment](https://staticle.github.io/codebo/docs/deployment) - GitHub Pages, Netlify and wasm runtimes
-- [Releases](https://staticle.github.io/codebo/docs/releases) - release history and how to cut one
+- [Introduction](https://staticle.github.io/codebro/docs/getting-started/introduction) - what codebro is and how it works
+- [Driver SDK](https://staticle.github.io/codebro/docs/sdk) - type schema, stdin codec, literals and templates
+- [Languages](https://staticle.github.io/codebro/docs/languages) - supported languages and adding a new one
+- [Problems](https://staticle.github.io/codebro/docs/problems) - problem JSON format, test cases and ingestion
+- [Debugging](https://staticle.github.io/codebro/docs/debugging/dap) - DAP debuggers and LSP language servers
+- [Developer](https://staticle.github.io/codebro/docs/developer/architecture) - architecture and verification
+- [Deployment](https://staticle.github.io/codebro/docs/deployment) - GitHub Pages, Netlify and wasm runtimes
+- [Releases](https://staticle.github.io/codebro/docs/releases) - release history and how to cut one
 
 ## Layout
 
@@ -129,7 +129,7 @@ src/
   state/        zustand store
   types.ts      shared contracts
 problems/       problem JSON sources, compiled into src/data/problems/
-docs/           Docusaurus docs site (source for staticle.github.io/codebo)
+docs/           Docusaurus docs site (source for staticle.github.io/codebro)
 scripts/        runtime asset fetchers, problem ingestion, git hooks
 ```
 

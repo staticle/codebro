@@ -16,8 +16,8 @@ manually via `workflow_dispatch`). The workflow:
 3. uploads `docs/build` as a Pages artifact and deploys it with
    `actions/deploy-pages`.
 
-The site is published at **https://staticle.github.io/codebo**. Because that is
-a project page (a sub-path), the workflow builds with `DOCS_BASE_URL=/codebo/`
+The site is published at **https://staticle.github.io/codebro**. Because that is
+a project page (a sub-path), the workflow builds with `DOCS_BASE_URL=/codebro/`
 and `DOCS_URL=https://staticle.github.io`; `docs/docusaurus.config.ts` reads
 both from the environment and falls back to `url: 'https://codebro.github.io'`,
 `baseUrl: '/'` for a user-site deploy. To move the site to `codebro.github.io`
