@@ -1855,6 +1855,21 @@
   },
   "swift": {
    "solution": "class Solution {\n    func addOneRow(root: TreeNode?, val: Int, depth: Int) -> TreeNode? {\n        if depth == 1 {\n            return TreeNode(val, root, nil)\n        }\n        dfs(root, 1, val, depth)\n        return root\n    }\n\n    private func dfs(_ node: TreeNode?, _ d: Int, _ val: Int, _ depth: Int) {\n        guard let node = node else { return }\n        if d == depth - 1 {\n            node.left = TreeNode(val, node.left, nil)\n            node.right = TreeNode(val, nil, node.right)\n            return\n        }\n        dfs(node.left, d + 1, val, depth)\n        dfs(node.right, d + 1, val, depth)\n    }\n}"
+  },
+  "scala": {
+   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nobject Solution {\n  def addOneRow(root: TreeNode, `val`: Int, depth: Int): TreeNode = {\n    if (depth == 1) return TreeNode(`val`, root, null)\n    \n    def dfs(node: TreeNode, currentDepth: Int): Unit = {\n      if (node == null) return\n      if (currentDepth == depth - 1) {\n        val oldLeft = node.left\n        node.left = TreeNode(`val`, oldLeft, null)\n        val oldRight = node.right\n        node.right = TreeNode(`val`, null, oldRight)\n      } else {\n        dfs(node.left, currentDepth + 1)\n        dfs(node.right, currentDepth + 1)\n      }\n    }\n    \n    dfs(root, 1)\n    root\n  }\n}"
+  },
+  "dart": {
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  TreeNode? addOneRow(TreeNode? root, int val, int depth) {\n    if (depth == 1) return TreeNode(val, root, null);\n    \n    void dfs(TreeNode? node, int currentDepth) {\n      if (node == null) return;\n      if (currentDepth == depth - 1) {\n        node.left = TreeNode(val, node.left, null);\n        node.right = TreeNode(val, null, node.right);\n      } else {\n        dfs(node.left, currentDepth + 1);\n        dfs(node.right, currentDepth + 1);\n      }\n    }\n    \n    dfs(root, 1);\n    return root;\n  }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def add_one_row(root, val, depth) do\n    if depth == 1 do\n      %{val: val, left: root, right: nil}\n    else\n      do_add(root, val, depth, 1)\n      root\n    end\n  end\n  \n  defp do_add(nil, _, _, _), do: nil\n  defp do_add(node, val, target_depth, current_depth) do\n    if current_depth == target_depth - 1 do\n      Map.put(node, :left, %{val: val, left: node.left, right: nil})\n      Map.put(node, :right, %{val: val, left: nil, right: node.right})\n    else\n      do_add(node.left, val, target_depth, current_depth + 1)\n      do_add(node.right, val, target_depth, current_depth + 1)\n    end\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([add_one_row/3]).\n\nadd_one_row(Root, Val, 1) -> #{val => Val, left => Root, right => nil};\nadd_one_row(Root, Val, Depth) ->\n    do_add(Root, Val, Depth, 1),\n    Root.\n\ndo_add(nil, _, _, _) -> nil;\ndo_add(Node, Val, TargetDepth, CurrentDepth) ->\n    case TargetDepth - 1 of\n        CurrentDepth ->\n            maps:put(Node, left, #{val => Val, left => maps:get(left, Node, nil), right => nil}),\n            maps:put(Node, right, #{val => Val, left => nil, right => maps:get(right, Node, nil)});\n        _ ->\n            do_add(maps:get(left, Node, nil), Val, TargetDepth, CurrentDepth + 1),\n            do_add(maps:get(right, Node, nil), Val, TargetDepth, CurrentDepth + 1)\n    end."
+  },
+  "racket": {
+   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide add-one-row-to-tree TreeNode)\n(define (add-one-row-to-tree root val depth)\n  (when (= depth 1)\n    (set-TreeNode-left! root (TreeNode val root #f))\n    (set-TreeNode-val! root val)\n    (set-TreeNode-right! root #f)\n    root)\n  (let loop ([node root] [current-depth 1])\n    (when node\n      (if (= current-depth (- depth 1))\n          (begin\n            (set-TreeNode-left! node (TreeNode val (TreeNode-left node) #f))\n            (set-TreeNode-right! node (TreeNode val #f (TreeNode-right node))))\n          (begin\n            (loop (TreeNode-left node) (+ current-depth 1))\n            (loop (TreeNode-right node) (+ current-depth 1)))))\n    )\n  root)"
   }
  },
  "tags": [

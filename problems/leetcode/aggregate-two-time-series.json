@@ -550,6 +550,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([aggregate_time_series/2]).\n\naggregate_time_series(Series1, Series2) ->\n    do_aggregate(Series1, Series2, []).\n\ndo_aggregate([], [], Acc) ->\n    lists:reverse(Acc);\ndo_aggregate([], Series2, Acc) ->\n    lists:reverse(Acc) ++ Series2;\ndo_aggregate(Series1, [], Acc) ->\n    lists:reverse(Acc) ++ Series1;\ndo_aggregate([[T1, V1] | Rest1] = Series1, [[T2, V2] | Rest2] = Series2, Acc) ->\n    if\n        T1 =:= T2 -> do_aggregate(Rest1, Rest2, [[T1, V1 + V2] | Acc]);\n        T1 < T2 -> do_aggregate(Rest1, Series2, [[T1, V1 + V2] | Acc]);\n        true -> do_aggregate(Series1, Rest2, [[T2, V1 + V2] | Acc])\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def aggregateTwoTimeSeries(timeSeries: Array[Array[Int]]): Array[Array[Int]] = {\n    timeSeries.map { series =>\n      val prefixSum = series.scanLeft(0)(_ + _)\n      Array(\n        Array(0, prefixSum.last),\n        Array(1, prefixSum.last)\n      )\n    }\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<List<List<int>>> aggregateTwoTimeSeries(List<List<int>> timeSeries) {\n    return timeSeries.map((series) {\n      int sum = series.fold(0, (a, b) => a + b);\n      return [[0, sum], [1, sum]];\n    }).toList();\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide aggregate-two-time-series)\n(define (aggregate-two-time-series time-series)\n  (map (lambda (series)\n         (let ([sum (foldl + 0 series)])\n           (list (list 0 sum) (list 1 sum))))\n       time-series))"
   }
  },
  "tags": [

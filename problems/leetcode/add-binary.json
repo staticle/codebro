@@ -105,6 +105,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([add_binary/2]).\n\nadd_binary(A, B) ->\n    add(lists:reverse(A), lists:reverse(B), 0, []).\n\nadd([], [], 0, Acc) ->\n    Acc;\nadd(X, Y, Carry, Acc) ->\n    {C, XR} = pop(X),\n    {D, YR} = pop(Y),\n    Total = C + D + Carry,\n    add(XR, YR, Total div 2, [Total rem 2 + $0 | Acc]).\n\npop([]) -> {0, []};\npop([C | Rest]) -> {C - $0, Rest}.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def addBinary(a: String, b: String): String = {\n    var i = a.length - 1\n    var j = b.length - 1\n    var carry = 0\n    val result = new StringBuilder\n    while (i >= 0 || j >= 0 || carry > 0) {\n      val sum = (if (i >= 0) a(i) - '0' else 0) + (if (j >= 0) b(j) - '0' else 0) + carry\n      result.append(sum % 2)\n      carry = sum / 2\n      i -= 1\n      j -= 1\n    }\n    result.reverse.toString\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  String addBinary(String a, String b) {\n    int i = a.length - 1, j = b.length - 1, carry = 0;\n    StringBuffer result = StringBuffer();\n    while (i >= 0 || j >= 0 || carry > 0) {\n      int sum = (i >= 0 ? int.parse(a[i]) : 0) + (j >= 0 ? int.parse(b[j]) : 0) + carry;\n      result.write(sum % 2);\n      carry = sum ~/ 2;\n      i--; j--;\n    }\n    return String.fromCharCodes(result.toString().codeUnits.reversed);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide add-binary)\n(define (add-binary a b)\n  (list->string\n   (reverse\n    (let loop ([a (string->list a)] [b (string->list b)] [carry 0] [acc '()])\n      (cond\n        [(and (null? a) (null? b) (zero? carry))\n         (if (null? acc) (list #\u0000) acc)]\n        [else\n         (let* ([da (if (null? a) 0 (- (char->integer (car a)) 48))]\n                [db (if (null? b) 0 (- (char->integer (car b)) 48))]\n                [sum (+ da db carry)])\n           (loop (cdr a) (cdr b) (quotient sum 2) (cons (+ 48 (remainder sum 2)) acc)))])))))"
   }
  },
  "tags": [

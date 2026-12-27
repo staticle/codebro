@@ -113,6 +113,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([add_strings/2]).\n\nadd_strings(Num1, Num2) ->\n    do_add(lists:reverse(Num1), lists:reverse(Num2), 0, []).\n\ndo_add([], [], Carry, Acc) ->\n    case Carry of\n        0 -> Acc;\n        _ -> [Carry + $0 | Acc]\n    end;\ndo_add([A | Rest1], [B | Rest2], Carry, Acc) ->\n    Total = (A - $0) + (B - $0) + Carry,\n    do_add(Rest1, Rest2, Total div 10, [Total rem 10 + $0 | Acc]);\ndo_add([A | Rest1], [], Carry, Acc) ->\n    Total = (A - $0) + Carry,\n    do_add(Rest1, [], Total div 10, [Total rem 10 + $0 | Acc]);\ndo_add([], [B | Rest2], Carry, Acc) ->\n    Total = (B - $0) + Carry,\n    do_add([], Rest2, Total div 10, [Total rem 10 + $0 | Acc]).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def addStrings(num1: String, num2: String): String = {\n    var i = num1.length - 1\n    var j = num2.length - 1\n    var carry = 0\n    val result = new StringBuilder\n    while (i >= 0 || j >= 0 || carry > 0) {\n      val sum = (if (i >= 0) num1(i) - '0' else 0) + (if (j >= 0) num2(j) - '0' else 0) + carry\n      result.append(sum % 10)\n      carry = sum / 10\n      i -= 1\n      j -= 1\n    }\n    result.reverse.toString\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  String addStrings(String num1, String num2) {\n    int i = num1.length - 1, j = num2.length - 1, carry = 0;\n    StringBuffer result = StringBuffer();\n    while (i >= 0 || j >= 0 || carry > 0) {\n      int sum = (i >= 0 ? int.parse(num1[i]) : 0) + (j >= 0 ? int.parse(num2[j]) : 0) + carry;\n      result.write(sum % 10);\n      carry = sum ~/ 2;\n      i--; j--;\n    }\n    return String.fromCharCodes(result.toString().codeUnits.reversed);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide add-strings)\n(define (add-strings num1 num2)\n  (list->string\n   (reverse\n    (let loop ([num1 (string->list num1)] [num2 (string->list num2)] [carry 0] [acc '()])\n      (cond\n        [(and (null? num1) (null? num2) (zero? carry))\n         (if (null? acc) (list #\u0000) acc)]\n        [else\n         (let* ([d1 (if (null? num1) 0 (- (char->integer (car num1)) 48))]\n                [d2 (if (null? num2) 0 (- (char->integer (car num2)) 48))]\n                [sum (+ d1 d2 carry)])\n           (loop (cdr num1) (cdr num2) (quotient sum 10) (cons (+ 48 (remainder sum 10)) acc)))])))))"
   }
  },
  "tags": [

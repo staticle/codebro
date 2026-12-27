@@ -1475,6 +1475,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_increasing_subarrays/1]).\n\nmax_increasing_subarrays(Nums) ->\n    check(Nums, 0, 0, 0).\n\ncheck([X, Y | Tail], Pre, Cur, Mx) ->\n    Cur1 = Cur + 1,\n    case X >= Y of\n        true -> check([Y | Tail], Cur1, 0, best(Mx, Pre, Cur1));\n        false -> check([Y | Tail], Pre, Cur1, Mx)\n    end;\ncheck([_Last], Pre, Cur, Mx) ->\n    best(Mx, Pre, Cur + 1);\ncheck([], Pre, Cur, Mx) ->\n    best(Mx, Pre, Cur).\n\nbest(Mx, Pre, Cur) ->\n    max(Mx, max(Cur div 2, min(Pre, Cur))).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def maxIncreasingSubarrays(nums: Array[Int]): Int = {\n    var prevLen = 0\n    var currLen = 1\n    var maxPrev = 0\n    var maxCurr = 0\n    var result = 0\n    for (i <- 1 until nums.length) {\n      if (nums(i) > nums(i - 1)) currLen += 1\n      else {\n        prevLen = currLen\n        currLen = 1\n      }\n      maxPrev = math.max(maxPrev, prevLen)\n      maxCurr = math.max(maxCurr, currLen)\n      result = math.max(result, math.min(maxPrev, maxCurr))\n    }\n    result\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int maxIncreasingSubarrays(List<int> nums) {\n    int prevLen = 0, currLen = 1, maxPrev = 0, maxCurr = 1, result = 0;\n    for (int i = 1; i < nums.length; i++) {\n      if (nums[i] > nums[i - 1]) currLen++;\n      else {\n        prevLen = currLen;\n        currLen = 1;\n      }\n      maxPrev = maxPrev > prevLen ? maxPrev : prevLen;\n      maxCurr = maxCurr > currLen ? maxCurr : currLen;\n      result = max(result, min(maxPrev, maxCurr));\n    }\n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide adjacent-increasing-subarrays-detection-ii)\n(define (adjacent-increasing-subarrays-detection-ii nums)\n  (let loop ([nums nums] [prev-len 0] [curr-len 1] [max-prev 0] [max-curr 1] [result 0])\n    (cond\n      [(null? nums) result]\n      [(null? (cdr nums)) result]\n      [else\n       (let ([prev (car nums)] [curr (cadr nums)])\n         (if (> curr prev)\n             (let ([new-curr (+ curr-len 1)])\n               (let ([new-max-curr (max max-curr new-curr)])\n                 (loop (cdr nums) prev-len new-curr max-prev new-max-curr\n                       (max result (min max-prev new-max-curr)))))\n             (let ([new-max-prev (max max-prev curr-len)])\n               (loop (cdr nums) curr-len 1 new-max-prev 1\n                     (max result (min new-max-prev 1)))))])])))"
   }
  },
  "tags": [

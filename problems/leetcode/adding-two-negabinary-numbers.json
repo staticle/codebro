@@ -1685,6 +1685,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([add_negabinary/2]).\n\nadd_negabinary(Arr1, Arr2) ->\n    add(lists:reverse(Arr1), lists:reverse(Arr2), 0, []).\n\nadd([], [], 0, Ans) ->\n    finish(Ans);\nadd(Rest1, Rest2, Carry, Ans) ->\n    {A, Tail1} = take(Rest1),\n    {B, Tail2} = take(Rest2),\n    X = A + B + Carry,\n    {Digit, NextCarry} =\n        if\n            X >= 2 -> {X - 2, -1};\n            X =:= -1 -> {1, 1};\n            true -> {X, 0}\n        end,\n    add(Tail1, Tail2, NextCarry, [Digit | Ans]).\n\ntake([Head | Tail]) -> {Head, Tail};\ntake([]) -> {0, []}.\n\nfinish(Ans) ->\n    case drop_zeros(Ans) of\n        [] -> [0];\n        Digits -> Digits\n    end.\n\ndrop_zeros([0 | Tail]) -> drop_zeros(Tail);\ndrop_zeros(List) -> List.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def addNegabinary(arr1: Array[Int], arr2: Array[Int]): Array[Int] = {\n    val num1 = arr1.reverse.foldLeft(0L)((acc, bit) => acc * -2 + bit)\n    val num2 = arr2.reverse.foldLeft(0L)((acc, bit) => acc * -2 + bit)\n    val sum = num1 + num2\n    if (sum == 0) return Array(0)\n    \n    val result = scala.collection.mutable.ListBuffer[Int]()\n    var n = sum\n    while (n != 0) {\n      val rem = (n % -2).abs\n      result += rem\n      n = (n - rem) / -2\n    }\n    result.reverse.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> addNegabinary(List<int> arr1, List<int> arr2) {\n    int num1 = 0, num2 = 0;\n    for (int bit in arr1.reversed) num1 = num1 * -2 + bit;\n    for (int bit in arr2.reversed) num2 = num2 * -2 + bit;\n    int sum = num1 + num2;\n    if (sum == 0) return [0];\n    \n    List<int> result = [];\n    while (sum != 0) {\n      int rem = (sum % -2).abs();\n      result.add(rem);\n      sum = (sum - rem) ~/ -2;\n    }\n    return result.reversed.toList();\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide adding-two-negabinary-numbers)\n(define (adding-two-negabinary-numbers arr1 arr2)\n  (define num1 (foldl (lambda (bit acc) (+ (* acc -2) bit)) 0 (reverse arr1)))\n  (define num2 (foldl (lambda (bit acc) (+ (* acc -2) bit)) 0 (reverse arr2)))\n  (define sum (+ num1 num2))\n  (if (zero? sum)\n      (list 0)\n      (reverse (let loop ([n sum])\n                 (if (zero? n)\n                     '()\n                     (let ([rem (abs (remainder n -2))])\n                       (cons rem (loop (quotient (- n rem) -2)))))))))"
   }
  },
  "tags": [

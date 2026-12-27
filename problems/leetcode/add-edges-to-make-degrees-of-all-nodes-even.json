@@ -1657,6 +1657,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_possible/2]).\n\nis_possible(N, Edges) ->\n    Adj = lists:foldl(\n        fun([A, B], Acc) ->\n            connect(connect(Acc, A, B), B, A)\n        end,\n        #{},\n        Edges\n    ),\n    Odd = [V || V <- lists:seq(1, N), degree(Adj, V) rem 2 =:= 1],\n    case Odd of\n        [] ->\n            true;\n        [A, B] ->\n            case edge(Adj, A, B) of\n                false ->\n                    true;\n                true ->\n                    lists:any(\n                        fun(C) -> not edge(Adj, A, C) andalso not edge(Adj, C, B) end,\n                        lists:seq(1, N)\n                    )\n            end;\n        [A, B, C, D] ->\n            (not edge(Adj, A, B) andalso not edge(Adj, C, D)) orelse\n                (not edge(Adj, A, C) andalso not edge(Adj, B, D)) orelse\n                (not edge(Adj, A, D) andalso not edge(Adj, B, C));\n        _ ->\n            false\n    end.\n\nconnect(Adj, U, V) ->\n    Adj#{U => (maps:get(U, Adj, #{}))#{V => true}}.\n\nedge(Adj, U, V) ->\n    maps:is_key(V, maps:get(U, Adj, #{})).\n\ndegree(Adj, V) ->\n    map_size(maps:get(V, Adj, #{})).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def isPossible(n: Int, edges: Array[Array[Int]]): Boolean = {\n    val degree = Array.fill(n)(0)\n    for (edge <- edges) {\n      degree(edge(0)) += 1\n      degree(edge(1)) += 1\n    }\n    degree.count(_ % 2 == 1) <= 1\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool isPossible(int n, List<List<int>> edges) {\n    List<int> degree = List.filled(n, 0);\n    for (List<int> edge in edges) {\n      degree[edge[0]]++;\n      degree[edge[1]]++;\n    }\n    int oddCount = 0;\n    for (int d in degree) if (d % 2 == 1) oddCount++;\n    return oddCount <= 1;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-possible)\n(define (is-possible n edges)\n  (define degree (make-list n 0))\n  \n  (for ([edge (in-list edges)])\n    (let ([u (car edge)] [v (cadr edge)])\n      (set! degree (list-update degree u + 1))\n      (set! degree (list-update degree v + 1))))\n  \n  (<= (length (filter odd? degree)) 1))"
   }
  },
  "tags": [

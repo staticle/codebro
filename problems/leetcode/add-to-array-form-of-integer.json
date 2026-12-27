@@ -1687,6 +1687,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([add_to_array_form/2]).\n\nadd_to_array_form(Num, K) ->\n    do_add(lists:reverse(Num), K, []).\n\ndo_add([], 0, Acc) ->\n    Acc;\ndo_add([], K, Acc) ->\n    do_add([], K div 10, [K rem 10 | Acc]);\ndo_add([Digit | Rest], K, Acc) ->\n    Total = Digit + K,\n    do_add(Rest, Total div 10, [Total rem 10 | Acc]).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def addToArrayForm(num: Array[Int], k: Int): Array[Int] = {\n    val kDigits = k.toString.map(_.asDigit).reverse\n    val result = scala.collection.mutable.ListBuffer[Int]()\n    var carry = 0\n    var i = num.length - 1\n    var j = 0\n    while (i >= 0 || j < kDigits.length || carry > 0) {\n      val sum = (if (i >= 0) num(i) else 0) + (if (j < kDigits.length) kDigits(j) else 0) + carry\n      result += sum % 10\n      carry = sum / 10\n      i -= 1\n      j += 1\n    }\n    result.reverse.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> addToArrayForm(List<int> num, int k) {\n    List<int> kDigits = k.toString().codeUnits.map((c) => c - 48).toList().reversed.toList();\n    List<int> result = [];\n    int carry = 0, i = num.length - 1, j = 0;\n    while (i >= 0 || j < kDigits.length || carry > 0) {\n      int sum = (i >= 0 ? num[i] : 0) + (j < kDigits.length ? kDigits[j] : 0) + carry;\n      result.add(sum % 10);\n      carry = sum ~/ 10;\n      i--; j++;\n    }\n    return result.reversed.toList();\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide add-to-array-form)\n(define (add-to-array-form num k)\n  (define k-digits (reverse (map (lambda (c) (- (char->integer c) 48)) (string->list (number->string k)))))\n  (reverse\n   (let loop ([num num] [k-digits k-digits] [carry 0] [acc '()])\n     (cond\n       [(and (null? num) (null? k-digits) (zero? carry)) acc]\n       [else\n        (let* ([d1 (if (null? num) 0 (car num))]\n               [d2 (if (null? k-digits) 0 (car k-digits))]\n               [sum (+ d1 d2 carry)])\n          (loop (cdr num) (cdr k-digits) (quotient sum 10) (cons (remainder sum 10) acc)))]))))"
   }
  },
  "tags": [
