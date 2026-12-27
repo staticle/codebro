@@ -506,11 +506,9 @@
   "erlang": {
    "solution": "-module(solution).\n-export([apply_substitutions/2]).\n\napply_substitutions(Replacements, Text) ->\n    D = maps:from_list([{K, V} || [K, V] <- Replacements]),\n    expand(Text, D).\n\nexpand(S, D) ->\n    case split_at_percent(S) of\n        none ->\n            S;\n        {Before, Key, After} ->\n            Before ++ expand(maps:get(Key, D), D) ++ expand(After, D)\n    end.\n\nsplit_at_percent(S) ->\n    case lists:splitwith(fun(C) -> C =/= $% end, S) of\n        {_, []} ->\n            none;\n        {Before, [$% | Rest]} ->\n            case lists:splitwith(fun(C) -> C =/= $% end, Rest) of\n                {_, []} -> none;\n                {Key, [$% | After]} -> {Before, Key, After}\n            end\n    end.\n"
   },
-  "scala": {
-   "solution": "object Solution {\n  def applySubstitutions(s: String): String = {\n    s\n  }\n}"
-  },
+  "scala": "object Solution {\n  def applySubstitutions(replacements: Array[Array[String]], text: String): String = {\n    val d = replacements.map(r => (r(0), r(1))).toMap\n    def dfs(s: String): String = {\n      val i = s.indexOf('%')\n      if (i == -1) return s\n      val j = s.indexOf('%', i + 1)\n      if (j == -1) return s\n      val key = s.substring(i + 1, j)\n      val replacement = dfs(d(key))\n      s.substring(0, i) + replacement + dfs(s.substring(j + 1))\n    }\n    dfs(text)\n  }\n}",
   "dart": {
-   "solution": "class Solution {\n  String applySubstitutions(String s) {\n    return s;\n  }\n}"
+   "solution": "class Solution {\n  String applySubstitutions(List<List<String>> replacements, String text) {\n    Map<String, String> d = {};\n    for (var r in replacements) { d[r[0]] = r[1]; }\n    String dfs(String s) {\n      int i = s.indexOf('%');\n      if (i == -1) return s;\n      int j = s.indexOf('%', i + 1);\n      if (j == -1) return s;\n      String key = s.substring(i + 1, j);\n      String replacement = dfs(d[key] ?? '');\n      return s.substring(0, i) + replacement + dfs(s.substring(j + 1));\n    }\n    return dfs(text);\n  }\n}"
   },
   "racket": {
    "solution": "#lang racket\n(provide apply-substitutions)\n(define (apply-substitutions s)\n  s)"

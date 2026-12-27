@@ -1455,14 +1455,12 @@
   "kotlin": {
    "solution": "class Solution {\n    private var ans = 0\n\n    fun longestConsecutive(root: TreeNode?): Int {\n        ans = 0\n        dfs(root)\n        return ans\n    }\n\n    private fun dfs(root: TreeNode?): Int {\n        if (root == null) return 0\n        var l = dfs(root.left) + 1\n        var r = dfs(root.right) + 1\n        if (root.left != null && root.left!!.`val` - root.`val` != 1) {\n            l = 1\n        }\n        if (root.right != null && root.right!!.`val` - root.`val` != 1) {\n            r = 1\n        }\n        val t = maxOf(l, r)\n        ans = maxOf(ans, t)\n        return t\n    }\n}"
   },
-  "scala": {
-   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def longestConsecutive(root: TreeNode): Int = {\n    0\n  }\n}"
-  },
+  "scala": "class TreeNode(var _val: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def longestConsecutive(root: TreeNode): Int = {\n    var ans = 0\n    def dfs(node: TreeNode): Int = {\n      if (node == null) return 0\n      var l = dfs(node.left) + 1\n      var r = dfs(node.right) + 1\n      if (node.left != null && node.left._val - node._val != 1) l = 1\n      if (node.right != null && node.right._val - node._val != 1) r = 1\n      val t = math.max(l, r)\n      ans = math.max(ans, t)\n      t\n    }\n    dfs(root)\n    ans\n  }\n}",
   "dart": {
-   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  int longestConsecutive(TreeNode? root) {\n    return 0;\n  }\n}"
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  int ans = 0;\n  int longestConsecutive(TreeNode? root) {\n    ans = 0;\n    dfs(root);\n    return ans;\n  }\n  int dfs(TreeNode? root) {\n    if (root == null) return 0;\n    int l = dfs(root.left) + 1;\n    int r = dfs(root.right) + 1;\n    if (root.left != null && root.left!.val - root.val != 1) l = 1;\n    if (root.right != null && root.right!.val - root.val != 1) r = 1;\n    int t = l > r ? l : r;\n    if (t > ans) ans = t;\n    return t;\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide binary-tree-longest-consecutive-sequence TreeNode)\n(define (binary-tree-longest-consecutive-sequence root)\n  0)"
+   "solution": "(providelongest-consecutive)\n(define (longest-consecutive root)\n  (define ans (box 0))\n  (define (dfs node)\n    (if (not node)\n        0\n        (let* ([ln (TreeNode-left node)] [rn (TreeNode-right node)] [v (TreeNode-val node)]\n               [l (+ (dfs ln) 1)] [r (+ (dfs rn) 1)]\n               [l2 (if (and ln (not (= (- (TreeNode-val ln) v) 1))) 1 l)]\n               [r2 (if (and rn (not (= (- (TreeNode-val rn) v) 1))) 1 r)]\n               [t (max l2 r2)])\n          (when (> t (unbox ans)) (set-box! ans t))\n          t)))\n  (dfs root)\n  (unbox ans))"
   }
  },
  "tags": [

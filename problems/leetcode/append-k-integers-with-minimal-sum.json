@@ -1683,14 +1683,12 @@
   "erlang": {
    "solution": "-module(solution).\n-export([minimal_k_sum/2]).\n\nminimal_k_sum(Nums, K) ->\n    Sorted = lists:sort([0, 2000000000 | Nums]),\n    {_K, Ans} =\n        lists:foldl(\n            fun({A, B}, {KAcc, AnsAcc}) ->\n                M = max(0, min(KAcc, B - A - 1)),\n                {KAcc - M, AnsAcc + ((A + 1 + A + M) * M) div 2}\n            end,\n            {K, 0},\n            lists:zip(Sorted, tl(Sorted))\n        ),\n    Ans.\n"
   },
-  "scala": {
-   "solution": "object Solution {\n  def minKBitFlips(nums: Array[Int], k: Int): Int = {\n    0\n  }\n}"
-  },
+  "scala": "object Solution {\n  def minimalKSum(nums: Array[Int], k0: Int): Int = {\n    val a = (nums :+ 0 :+ 2000000000).sorted\n    var ans = 0L\n    var k = k0.toLong\n    var i = 0\n    while (i + 1 < a.length) {\n      val x = a(i).toLong\n      val y = a(i + 1).toLong\n      val m = math.min(k, y - x - 1)\n      if (m > 0) {\n        ans += (2 * x + 1 + m) * m / 2\n        k -= m\n      }\n      i += 1\n    }\n    ans.toInt\n  }\n}",
   "dart": {
-   "solution": "class Solution {\n  int minKBitFlips(List<int> nums, int k) {\n    return 0;\n  }\n}"
+   "solution": "class Solution {\n  int minimalKSum(List<int> nums, int k) {\n    List<int> a = List.from(nums)..addAll([0, 2000000000]);\n    a.sort();\n    int ans = 0;\n    for (int i = 0; i + 1 < a.length; i++) {\n      int x = a[i], y = a[i + 1];\n      int m = k < y - x - 1 ? k : y - x - 1;\n      if (m < 0) m = 0;\n      ans += (2 * x + 1 + m) * m ~/ 2;\n      k -= m;\n    }\n    return ans;\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide append-k-integers-with-minimal-sum)\n(define (append-k-integers-with-minimal-sum nums k)\n  0)"
+   "solution": "#lang racket\n(provide minimal-k-sum)\n(define (minimal-k-sum nums k)\n  (define sorted (sort (append nums (list 0 2000000000)) <))\n  (define n (length sorted))\n  (let loop ([i 0] [k k] [ans 0])\n    (cond\n      [(>= (+ i 1) n) ans]\n      [else\n       (let* ([a (list-ref sorted i)] [b (list-ref sorted (+ i 1))]\n              [m (max 0 (min k (- b a 1)))])\n         (loop (+ i 1) (- k m)\n               (+ ans (quotient (* (+ (* 2 a) 1 m) m) 2))))])))"
   }
  },
  "tags": [

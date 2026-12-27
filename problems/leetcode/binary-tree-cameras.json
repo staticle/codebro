@@ -1463,14 +1463,12 @@
   "kotlin": {
    "solution": "class Solution {\n    fun minCameraCover(root: TreeNode?): Int {\n        val ans = dfs(root)\n        return minOf(ans[0], ans[1])\n    }\n\n    private fun dfs(root: TreeNode?): IntArray {\n        if (root == null) {\n            return intArrayOf(1 shl 29, 0, 0)\n        }\n        val l = dfs(root.left)\n        val r = dfs(root.right)\n        val a = 1 + minOf(minOf(l[0], l[1]), l[2]) + minOf(minOf(r[0], r[1]), r[2])\n        val b = minOf(minOf(l[0] + r[1], l[1] + r[0]), l[0] + r[0])\n        val c = l[1] + r[1]\n        return intArrayOf(a, b, c)\n    }\n}"
   },
-  "scala": {
-   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def minCameraCover(root: TreeNode): Int = {\n    0\n  }\n}"
-  },
+  "scala": "class TreeNode(var _val: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def minCameraCover(root: TreeNode): Int = {\n    def dfs(node: TreeNode): Array[Int] = {\n      if (node == null) return Array(1 << 29, 0, 0)\n      val l = dfs(node.left)\n      val r = dfs(node.right)\n      val a = 1 + math.min(math.min(l(0), l(1)), l(2)) + math.min(math.min(r(0), r(1)), r(2))\n      val b = math.min(math.min(l(0) + r(1), l(1) + r(0)), l(0) + r(0))\n      val c = l(1) + r(1)\n      Array(a, b, c)\n    }\n    val ans = dfs(root)\n    math.min(ans(0), ans(1))\n  }\n}",
   "dart": {
-   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  int minCameraCover(TreeNode? root) {\n    return 0;\n  }\n}"
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  int minCameraCover(TreeNode? root) {\n    List<int> ans = dfs(root);\n    return ans[0] < ans[1] ? ans[0] : ans[1];\n  }\n  List<int> dfs(TreeNode? root) {\n    if (root == null) return [1 << 29, 0, 0];\n    List<int> l = dfs(root.left);\n    List<int> r = dfs(root.right);\n    int mn(int a, int b) => a < b ? a : b;\n    int a = 1 + mn(mn(l[0], l[1]), l[2]) + mn(mn(r[0], r[1]), r[2]);\n    int b = mn(mn(l[0] + r[1], l[1] + r[0]), l[0] + r[0]);\n    int c = l[1] + r[1];\n    return [a, b, c];\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide binary-tree-cameras TreeNode)\n(define (binary-tree-cameras root)\n  0)"
+   "solution": "(providemin-camera-cover)\n(define (min-camera-cover root)\n  (define (mn a b) (if (< a b) a b))\n  (define (dfs node)\n    (if (not node)\n        (list (arithmetic-shift 1 29) 0 0)\n        (let ([l (dfs (TreeNode-left node))]\n              [r (dfs (TreeNode-right node))])\n          (let ([a (+ 1 (mn (mn (list-ref l 0) (list-ref l 1)) (list-ref l 2))\n                         (mn (mn (list-ref r 0) (list-ref r 1)) (list-ref r 2)))])\n            (let ([b (mn (mn (+ (list-ref l 0) (list-ref r 1)) (+ (list-ref l 1) (list-ref r 0)))\n                         (+ (list-ref l 0) (list-ref r 0)))])\n              (let ([c (+ (list-ref l 1) (list-ref r 1))])\n                (list a b c)))))))\n  (let ([ans (dfs root)])\n    (min (list-ref ans 0) (list-ref ans 1))))"
   }
  },
  "tags": [

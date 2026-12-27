@@ -1482,14 +1482,12 @@
   "erlang": {
    "solution": "-module(solution).\n-export([similar_pairs/1]).\n\nsimilar_pairs(Words) ->\n    {Ans, _Cnt} =\n        lists:foldl(\n            fun(S, {Ans0, Cnt}) ->\n                Mask = mask(S, 0),\n                {Ans0 + maps:get(Mask, Cnt, 0), inc(Mask, Cnt)}\n            end,\n            {0, #{}},\n            Words\n        ),\n    Ans.\n\nmask([], M) ->\n    M;\nmask([C | Rest], M) ->\n    mask(Rest, M bor (1 bsl (C - $a))).\n\ninc(Key, Map) ->\n    maps:put(Key, maps:get(Key, Map, 0) + 1, Map).\n"
   },
-  "scala": {
-   "solution": "object Solution {\n  def similarPairs(words: Array[String]): Int = {\n    0\n  }\n}"
-  },
+  "scala": "object Solution {\n  def similarPairs(words: Array[String]): Int = {\n    val cnt = scala.collection.mutable.Map[Int, Int]().withDefaultValue(0)\n    var ans = 0\n    words.foreach { s =>\n      var x = 0\n      s.foreach { c => x |= 1 << (c - 'a') }\n      ans += cnt(x)\n      cnt(x) += 1\n    }\n    ans\n  }\n}",
   "dart": {
-   "solution": "class Solution {\n  int similarPairs(List<String> words) {\n    return 0;\n  }\n}"
+   "solution": "class Solution {\n  int similarPairs(List<String> words) {\n    Map<int, int> cnt = {};\n    int ans = 0;\n    for (var s in words) {\n      int x = 0;\n      for (int i = 0; i < s.length; i++) {\n        x |= 1 << (s.codeUnitAt(i) - 97);\n      }\n      ans += cnt[x] ?? 0;\n      cnt[x] = (cnt[x] ?? 0) + 1;\n    }\n    return ans;\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide count-pairs-of-similar-strings)\n(define (count-pairs-of-similar-strings words)\n  0)"
+   "solution": "#lang racket\n(provide similar-pairs)\n(define (similar-pairs words)\n  (define cnt (make-hash))\n  (let loop ([ws words] [ans 0])\n    (if (null? ws)\n        ans\n        (let* ([s (car ws)]\n               [x (for/fold ([acc 0]) ([c (in-string s)])\n                    (bitwise-ior acc (arithmetic-shift 1 (- (char->integer c) 97))))]\n               [prev (hash-ref cnt x 0)])\n          (hash-set! cnt x (+ prev 1))\n          (loop (cdr ws) (+ ans prev))))))"
   }
  },
  "tags": [
