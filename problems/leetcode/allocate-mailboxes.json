@@ -1679,6 +1679,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_distance/2]).\n\nmin_distance(Houses, K) ->\n    H = list_to_tuple(lists:sort(Houses)),\n    N = tuple_size(H),\n    G = build_g(H, N),\n    F0 = maps:from_list([{{I, 1}, maps:get({0, I}, G, 0)} || I <- lists:seq(0, N - 1)]),\n    F = dp(F0, G, N, K),\n    maps:get({N - 1, K}, F).\n\ndp(F, _G, _N, 1) ->\n    F;\ndp(F0, G, N, K) ->\n    lists:foldl(\n        fun(J, FAcc) ->\n            lists:foldl(\n                fun(I, FAcc2) ->\n                    Best =\n                        lists:foldl(\n                            fun(P, B) ->\n                                min(B, maps:get({P, J - 1}, FAcc2) + maps:get({P + 1, I}, G, 0))\n                            end,\n                            1000000000,\n                            lists:seq(J - 2, I - 1)),\n                    maps:put({I, J}, Best, FAcc2)\n                end,\n                FAcc,\n                lists:seq(J - 1, N - 1))\n        end,\n        F0,\n        lists:seq(2, K)).\n\nbuild_g(_H, 1) ->\n    #{};\nbuild_g(H, N) ->\n    lists:foldl(\n        fun(I, Acc) ->\n            lists:foldl(\n                fun(J, Acc2) ->\n                    Cost = maps:get({I + 1, J - 1}, Acc2, 0) + element(J + 1, H) - element(I + 1, H),\n                    maps:put({I, J}, Cost, Acc2)\n                end,\n                Acc,\n                lists:seq(I + 1, N - 1))\n        end,\n        #{},\n        lists:reverse(lists:seq(0, N - 2))).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minWidthDistance(m: Int): Int => Int = {\n    (start: Int) => start\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int Function(int) minWidthDistance(int m) {\n    return (int start) => start;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide allocate-mailboxes)\n(define (allocate-mailboxes m)\n  (lambda (start) start))"
   }
  },
  "tags": [

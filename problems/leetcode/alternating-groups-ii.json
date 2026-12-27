@@ -1687,6 +1687,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_alternating_groups/2]).\n\nnumber_of_alternating_groups(Colors, K) ->\n    N = length(Colors),\n    Tiles = list_to_tuple(Colors),\n    loop(0, 2 * N - 1, Tiles, N, K, 0, 0).\n\nloop(I, Max, _Tiles, _N, _K, Groups, _Streak) when I > Max ->\n    Groups;\nloop(I, Max, Tiles, N, K, Groups, Streak) ->\n    NextStreak =\n        case I > 0 andalso element(rem(I, N) + 1, Tiles) =:= element(rem(I - 1, N) + 1, Tiles) of\n            true -> 1;\n            false -> Streak + 1\n        end,\n    NextGroups =\n        case I >= N andalso NextStreak >= K of\n            true -> Groups + 1;\n            false -> Groups\n        end,\n    loop(I + 1, Max, Tiles, N, K, NextGroups, NextStreak).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def numberOfAlternatingGroups(colors: Array[Int], k: Int): Int = {\n    val n = colors.length\n    val extended = colors ++ colors.take(k - 1)\n    var count = 0\n    for (i <- 0 until n) {\n      var valid = true\n      for (j <- i until i + k - 1) {\n        if (extended(j) == extended(j + 1)) {\n          valid = false\n          break\n        }\n      }\n      if (valid) count += 1\n    }\n    count\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int numberOfAlternatingGroups(List<int> colors, int k) {\n    int n = colors.length;\n    List<int> extended = [...colors, ...colors.take(k - 1)];\n    int count = 0;\n    for (int i = 0; i < n; i++) {\n      bool valid = true;\n      for (int j = i; j < i + k - 1; j++) {\n        if (extended[j] == extended[j + 1]) {\n          valid = false;\n          break;\n        }\n      }\n      if (valid) count++;\n    }\n    return count;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide alternating-groups-ii)\n(define (alternating-groups-ii colors k)\n  (define n (length colors))\n  (define extended (append colors (take colors (- k 1))))\n  \n  (for/sum ([i (in-range n)])\n    (if (for/and ([j (in-range i (+ i (- k 1)))])\n          (not (= (list-ref extended j) (list-ref extended (+ j 1)))))\n        1\n        0)))"
   }
  },
  "tags": [

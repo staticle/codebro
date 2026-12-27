@@ -174,6 +174,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([array_nesting/1]).\n\narray_nesting(Nums) ->\n    Arr = list_to_tuple(Nums),\n    N = tuple_size(Arr),\n    {_Seen, Best} = i_loop(0, Arr, N, #{}, 0),\n    Best.\n\ni_loop(I, _Arr, N, Seen, Best) when I >= N ->\n    {Seen, Best};\ni_loop(I, Arr, N, Seen, Best) ->\n    case maps:is_key(I, Seen) of\n        true ->\n            i_loop(I + 1, Arr, N, Seen, Best);\n        false ->\n            {Seen1, Len} = walk(Arr, I, Seen, 0),\n            i_loop(I + 1, Arr, N, Seen1, max(Best, Len))\n    end.\n\nwalk(Arr, Idx, Seen, Len) ->\n    case maps:is_key(Idx, Seen) of\n        true -> {Seen, Len};\n        false -> walk(Arr, element(Idx + 1, Arr), maps:put(Idx, true, Seen), Len + 1)\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def arrayNesting(nums: Array[Int]): Int = {\n    val n = nums.length\n    val visited = Array.fill(n)(false)\n    var maxLen = 0\n    \n    for (i <- 0 until n) {\n      if (!visited(i)) {\n        var len = 0\n        var j = i\n        while (!visited(j)) {\n          visited(j) = true\n          j = nums(j)\n          len += 1\n        }\n        maxLen = math.max(maxLen, len)\n      }\n    }\n    \n    maxLen\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int arrayNesting(List<int> nums) {\n    int n = nums.length;\n    List<bool> visited = List.filled(n, false);\n    int maxLen = 0;\n    \n    for (int i = 0; i < n; i++) {\n      if (!visited[i]) {\n        int len = 0;\n        int j = i;\n        while (!visited[j]) {\n          visited[j] = true;\n          j = nums[j];\n          len++;\n        }\n        maxLen = maxLen > len ? maxLen : len;\n      }\n    }\n    \n    return maxLen;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide array-nesting)\n(define (array-nesting nums)\n  (define n (length nums))\n  (define visited (make-list n #f))\n  \n  (define (cycle-length start)\n    (let loop ([j start] [len 0])\n      (if (list-ref visited j)\n          len\n          (begin\n            (list-set! visited j #t)\n            (loop (list-ref nums j) (+ len 1))))))\n  \n  (for/fold ([max-len 0]) ([i (in-range n)])\n    (if (list-ref visited i)\n        max-len\n        (max max-len (cycle-length i)))))"
   }
  },
  "tags": [

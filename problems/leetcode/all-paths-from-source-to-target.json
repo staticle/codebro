@@ -77,6 +77,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([all_paths_source_target/1]).\n\nall_paths_source_target(Graph) ->\n    N = length(Graph) - 1,\n    G = maps:from_list(lists:zip(lists:seq(0, N), Graph)),\n    bfs(queue:from_list([[0]]), G, N, []).\n\nbfs(Q, G, Target, Ans) ->\n    case queue:out(Q) of\n        {empty, _} ->\n            lists:reverse(Ans);\n        {{value, Path}, Rest} ->\n            U = lists:last(Path),\n            case U =:= Target of\n                true ->\n                    bfs(Rest, G, Target, [Path | Ans]);\n                false ->\n                    Rest1 =\n                        lists:foldl(\n                            fun(V, Qq) -> queue:in(Path ++ [V], Qq) end,\n                            Rest,\n                            maps:get(U, G, [])),\n                    bfs(Rest1, G, Target, Ans)\n            end\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def allPathsSourceTarget(graph: Array[Array[Int]]): Array[Array[Int]] = {\n    val target = graph.length - 1\n    val result = scala.collection.mutable.ListBuffer[List[Int]]()\n    \n    def dfs(node: Int, path: List[Int]): Unit = {\n      if (node == target) {\n        result += path\n        return\n      }\n      for (neighbor <- graph(node)) {\n        dfs(neighbor, path :+ neighbor)\n      }\n    }\n    \n    dfs(0, List(0))\n    result.map(_.toArray).toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<List<int>> allPathsSourceTarget(List<List<int>> graph) {\n    int target = graph.length - 1;\n    List<List<int>> result = [];\n    \n    void dfs(int node, List<int> path) {\n      if (node == target) {\n        result.add(List.from(path));\n        return;\n      }\n      for (int neighbor in graph[node]) {\n        path.add(neighbor);\n        dfs(neighbor, path);\n        path.removeLast();\n      }\n    }\n    \n    dfs(0, [0]);\n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide all-paths-from-source-to-target)\n(define (all-paths-from-source-to-target graph)\n  (define target (- (length graph) 1))\n  (define result '())\n  \n  (define (dfs node path)\n    (if (= node target)\n        (set! result (cons (reverse path) result))\n        (for ([neighbor (in-list (graph node))])\n          (dfs neighbor (cons neighbor path)))))\n  \n  (dfs 0 (list 0))\n  (map reverse result))"
   }
  },
  "tags": [

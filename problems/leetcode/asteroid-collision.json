@@ -1502,6 +1502,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([asteroid_collision/1]).\n\nasteroid_collision(Asteroids) ->\n    lists:reverse(lists:foldl(fun add/2, [], Asteroids)).\n\nadd(X, Stk) when X > 0 ->\n    [X | Stk];\nadd(X, [Top | Rest]) when Top > 0, Top < -X ->\n    add(X, Rest);\nadd(X, [Top | Rest]) when Top =:= -X ->\n    Rest;\nadd(_X, [Top | _] = Stk) when Top > 0 ->\n    Stk;\nadd(X, Stk) ->\n    [X | Stk].\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def asteroidCollision(asteroids: Array[Int]): Array[Int] = {\n    val stack = scala.collection.mutable.Stack[Int]()\n    \n    for (asteroid <- asteroids) {\n      var destroyed = false\n      while (stack.nonEmpty && stack.top > 0 && asteroid < 0) {\n        val diff = stack.top.toLong + asteroid\n        if (diff > 0) {\n          destroyed = true\n          break\n        } else if (diff < 0) {\n          stack.pop()\n        } else {\n          stack.pop()\n          destroyed = true\n          break\n        }\n      }\n      if (!destroyed) stack.push(asteroid)\n    }\n    \n    stack.reverse.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> asteroidCollision(List<int> asteroids) {\n    List<int> stack = [];\n    \n    for (int asteroid in asteroids) {\n      bool destroyed = false;\n      while (stack.isNotEmpty && stack.last > 0 && asteroid < 0) {\n        int diff = stack.last + asteroid;\n        if (diff > 0) {\n          destroyed = true;\n          break;\n        } else if (diff < 0) {\n          stack.removeLast();\n        } else {\n          stack.removeLast();\n          destroyed = true;\n          break;\n        }\n      }\n      if (!destroyed) stack.add(asteroid);\n    }\n    \n    return stack;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide asteroid-collision)\n(define (asteroid-collision asteroids)\n  (define stack '())\n  \n  (for/fold ([stack stack]) ([asteroid (in-list asteroids)])\n    (let loop ([stack stack] [destroyed #f])\n      (cond\n        [(or destroyed (null? stack) (positive? (car stack)) (negative? asteroid))\n         (if destroyed stack (cons asteroid stack))]\n        [else\n         (let ([diff (+ (car stack) asteroid)])\n           (cond\n             [(> diff 0) (loop '() #t)]\n             [(< diff 0) (loop (cdr stack) #f)]\n             [else (loop (cdr stack) #t)]))]))\n  \n  (reverse stack))"
   }
  },
  "tags": [

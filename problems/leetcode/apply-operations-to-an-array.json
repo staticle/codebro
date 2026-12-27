@@ -1479,6 +1479,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([apply_operations/1]).\n\napply_operations(Nums) ->\n    N = length(Nums),\n    T =\n        lists:foldl(\n            fun(I, Acc) ->\n                case element(I + 1, Acc) =:= element(I + 2, Acc) of\n                    true ->\n                        V = element(I + 1, Acc),\n                        setelement(I + 2, setelement(I + 1, Acc, V * 2), 0);\n                    false ->\n                        Acc\n                end\n            end,\n            list_to_tuple(Nums),\n            lists:seq(0, N - 2)\n        ),\n    NonZero = [X || X <- tuple_to_list(T), X =/= 0],\n    NonZero ++ lists:duplicate(N - length(NonZero), 0).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def applyOperations(nums: Array[Int]): Array[Int] = {\n    val result = nums.clone()\n    for (i <- 0 until result.length - 1) {\n      if (result(i) == result(i + 1) && result(i) != 0) {\n        result(i) *= 2\n        result(i + 1) = 0\n      }\n    }\n    \n    val nonzero = result.filter(_ != 0)\n    val zeros = result.length - nonzero.length\n    nonzero ++ Array.fill(zeros)(0)\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> applyOperations(List<int> nums) {\n    List<int> result = List.from(nums);\n    for (int i = 0; i < result.length - 1; i++) {\n      if (result[i] == result[i + 1] && result[i] != 0) {\n        result[i] *= 2;\n        result[i + 1] = 0;\n      }\n    }\n    \n    List<int> nonzero = result.where((x) => x != 0).toList();\n    int zeros = result.length - nonzero.length;\n    return [...nonzero, ...List.filled(zeros, 0)];\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide apply-operations-to-an-array)\n(define (apply-operations-to-an-array nums)\n  (define result (for/list ([i (in-range (length nums))]\n                             [prev (in-value (if (= i 0) #f (list-ref nums (- i 1))))])\n                   (if (and prev (= prev (list-ref nums i)) (not (= (list-ref nums i) 0)))\n                       (* 2 (list-ref nums i))\n                       (list-ref nums i))))\n  \n  (define nonzero (filter (lambda (x) (not (= x 0))) result))\n  (define zeros (- (length nums) (length nonzero)))\n  (append nonzero (make-list zeros 0)))"
   }
  },
  "tags": [
