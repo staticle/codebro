@@ -16,12 +16,13 @@ manually via `workflow_dispatch`). The workflow:
 3. uploads `docs/build` as a Pages artifact and deploys it with
    `actions/deploy-pages`.
 
-The site is configured for **https://codebro.github.io** (`url` in
-`docs/docusaurus.config.ts`, `baseUrl: '/'`). To publish it there, the Pages
-site must be served from a repository named `codebro.github.io` under the
-`codebro` account — push `docs/` (with its workflow) to that repository, or
-enable Pages on this repository and use the `staticle.github.io/codebro`
-address instead, adjusting `url`/`baseUrl` accordingly.
+The site is published at **https://staticle.github.io/codebo**. Because that is
+a project page (a sub-path), the workflow builds with `DOCS_BASE_URL=/codebo/`
+and `DOCS_URL=https://staticle.github.io`; `docs/docusaurus.config.ts` reads
+both from the environment and falls back to `url: 'https://codebro.github.io'`,
+`baseUrl: '/'` for a user-site deploy. To move the site to `codebro.github.io`
+(a repo named `codebro.github.io` under the `codebro` account), drop the env
+override and the defaults apply unchanged.
 
 Enable Pages once: **Settings → Pages → Source: GitHub Actions**.
 
