@@ -1679,6 +1679,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_majority_element/2]).\n\nis_majority_element(Nums, Target) ->\n    Count = lists:foldl(\n        fun(X, Acc) when X =:= Target -> Acc + 1;\n           (_, Acc) -> Acc\n        end,\n        0,\n        Nums\n    ),\n    Count > length(Nums) div 2.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def isMajorityElement(nums: Array[Int], target: Int): Boolean = {\n    var lo = 0\n    var hi = nums.length\n    while (lo < hi) {\n      val mid = (lo + hi) / 2\n      if (nums(mid) < target) lo = mid + 1 else hi = mid\n    }\n    val left = lo\n    lo = 0\n    hi = nums.length\n    while (lo < hi) {\n      val mid = (lo + hi) / 2\n      if (nums(mid) <= target) lo = mid + 1 else hi = mid\n    }\n    lo - left > nums.length / 2\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool isMajorityElement(List<int> nums, int target) {\n    int lo = 0, hi = nums.length;\n    while (lo < hi) {\n      final mid = (lo + hi) ~/ 2;\n      if (nums[mid] < target) lo = mid + 1; else hi = mid;\n    }\n    final left = lo;\n    lo = 0;\n    hi = nums.length;\n    while (lo < hi) {\n      final mid = (lo + hi) ~/ 2;\n      if (nums[mid] <= target) lo = mid + 1; else hi = mid;\n    }\n    return lo - left > nums.length ~/ 2;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-majority-element)\n(define (is-majority-element nums target)\n  (define nv (list->vector nums))\n  (define n (vector-length nv))\n  (define (lb x)\n    (let loop ([lo 0] [hi n])\n      (if (< lo hi)\n          (let ([mid (quotient (+ lo hi) 2)])\n            (if (< (vector-ref nv mid) x) (loop (add1 mid) hi) (loop lo mid)))\n          lo)))\n  (define (ub x)\n    (let loop ([lo 0] [hi n])\n      (if (< lo hi)\n          (let ([mid (quotient (+ lo hi) 2)])\n            (if (<= (vector-ref nv mid) x) (loop (add1 mid) hi) (loop lo mid)))\n          lo)))\n  (> (- (ub target) (lb target)) (quotient n 2)))\n"
   }
  },
  "tags": [

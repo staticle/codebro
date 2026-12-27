@@ -1895,6 +1895,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([champagne_tower/3]).\n\nchampagne_tower(Poured, QueryRow, QueryGlass) ->\n    Row =\n        lists:foldl(\n            fun(_, Prev) -> next_row(Prev) end,\n            [Poured * 1.0],\n            lists:duplicate(QueryRow, 0)),\n    min(1.0, lists:nth(QueryGlass + 1, Row)).\n\nnext_row([A | Rest]) ->\n    next_row(Rest, A, [excess(A)]).\n\nnext_row([B | Rest], A, Acc) ->\n    next_row(Rest, B, [excess(A) + excess(B) | Acc]);\nnext_row([], A, Acc) ->\n    lists:reverse([excess(A) | Acc]).\n\nexcess(V) when V > 1 -> (V - 1) / 2;\nexcess(_) -> 0.0.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def champagneTower(poured: Int, query_row: Int, query_glass: Int): Double = {\n    val f = Array.fill(101)(Array.fill(101)(0.0))\n    f(0)(0) = poured.toDouble\n    for (i <- 0 to query_row; j <- 0 to i) {\n      if (f(i)(j) > 1.0) {\n        val half = (f(i)(j) - 1.0) / 2.0\n        f(i)(j) = 1.0\n        f(i + 1)(j) += half\n        f(i + 1)(j + 1) += half\n      }\n    }\n    f(query_row)(query_glass)\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  double champagneTower(int poured, int queryRow, int queryGlass) {\n    final f = List.generate(101, (_) => List<double>.filled(101, 0.0));\n    f[0][0] = poured.toDouble();\n    for (int i = 0; i <= queryRow; i++) {\n      for (int j = 0; j <= i; j++) {\n        if (f[i][j] > 1.0) {\n          final half = (f[i][j] - 1.0) / 2.0;\n          f[i][j] = 1.0;\n          f[i + 1][j] += half;\n          f[i + 1][j + 1] += half;\n        }\n      }\n    }\n    return f[queryRow][queryGlass];\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide champagne-tower)\n(define (champagne-tower poured query-row query-glass)\n  (define f (for/vector ([i (in-range 101)]) (make-vector 101 0.0)))\n  (vector-set! (vector-ref f 0) 0 (exact->inexact poured))\n  (for* ([i (in-range (+ query-row 1))] [j (in-range (+ i 1))])\n    (define fij (vector-ref (vector-ref f i) j))\n    (when (> fij 1.0)\n      (define half (/ (- fij 1.0) 2.0))\n      (vector-set! (vector-ref f i) j 1.0)\n      (vector-set! (vector-ref (vector-ref f (+ i 1)) j) j\n                   (+ (vector-ref (vector-ref f (+ i 1)) j) half))\n      (vector-set! (vector-ref (vector-ref f (+ i 1)) (+ j 1)) (+ j 1)\n                   (+ (vector-ref (vector-ref f (+ i 1)) (+ j 1)) half))))\n  (vector-ref (vector-ref f query-row) query-glass))\n"
   }
  },
  "tags": [

@@ -421,6 +421,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_cheapest_price/5]).\n\nfind_cheapest_price(N, Flights, Src, Dst, K) ->\n    Inf = 16#3f3f3f3f,\n    Valid = [[F, T, P] || [F, T, P] <- Flights, F >= 0, F < N, T >= 0, T < N],\n    Dist0 = lists:foldl(fun(C, M) -> maps:put(C, Inf, M) end, #{}, lists:seq(0, N - 1)),\n    Dist1 = maps:put(Src, 0, Dist0),\n    Dist =\n        lists:foldl(\n            fun(_, Backup) ->\n                lists:foldl(\n                    fun([F, T, P], Acc) ->\n                        Cur = maps:get(T, Acc),\n                        maps:put(T, min(Cur, maps:get(F, Backup) + P), Acc)\n                    end,\n                    Backup,\n                    Valid)\n            end,\n            Dist1,\n            lists:seq(0, K)),\n    case maps:get(Dst, Dist) of\n        Inf -> -1;\n        Price -> Price\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def findCheapestPrice(n: Int, flights: Array[Array[Int]], src: Int, dst: Int, k: Int): Int = {\n    val INF = Int.MaxValue / 2\n    val dist = Array.fill(n)(INF)\n    dist(src) = 0\n    for (_ <- 0 to k) {\n      val backup = dist.clone()\n      for (f <- flights) {\n        val u = f(0)\n        val v = f(1)\n        val p = f(2)\n        if (backup(u) + p < dist(v)) dist(v) = backup(u) + p\n      }\n    }\n    if (dist(dst) >= INF) -1 else dist(dst)\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int findCheapestPrice(int n, List<List<int>> flights, int src, int dst, int k) {\n    final inf = 1 << 30;\n    final dist = List<int>.filled(n, inf);\n    dist[src] = 0;\n    for (int r = 0; r <= k; r++) {\n      final backup = List<int>.from(dist);\n      for (final f in flights) {\n        final u = f[0], v = f[1], p = f[2];\n        if (backup[u] + p < dist[v]) dist[v] = backup[u] + p;\n      }\n    }\n    return dist[dst] >= inf ? -1 : dist[dst];\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-cheapest-price)\n(define (find-cheapest-price n flights src dst k)\n  (define fv (list->vector (map list->vector flights)))\n  (define inf 1073741824)\n  (define dist (make-vector n inf))\n  (vector-set! dist src 0)\n  (for ([_ (in-range (+ k 1))])\n    (define backup (vector-copy dist))\n    (for ([f (in-vector fv)])\n      (define u (vector-ref f 0))\n      (define v (vector-ref f 1))\n      (define p (vector-ref f 2))\n      (define nd (+ (vector-ref backup u) p))\n      (when (< nd (vector-ref dist v)) (vector-set! dist v nd))))\n  (define d (vector-ref dist dst))\n  (if (>= d inf) -1 d))\n"
   }
  },
  "tags": [

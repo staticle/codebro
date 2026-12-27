@@ -405,6 +405,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([car_pooling/2]).\n\ncar_pooling(Trips, Capacity) ->\n    Last = lists:max([To || [_P, _F, To] <- Trips]),\n    Deltas = lists:foldl(\n        fun([P, F, T], Acc) ->\n            Acc1 = maps:update_with(F, fun(V) -> V + P end, P, Acc),\n            maps:update_with(T, fun(V) -> V - P end, -P, Acc1)\n        end,\n        #{},\n        Trips\n    ),\n    check(0, Last, 0, Deltas, Capacity).\n\ncheck(Stop, Last, _Current, _Deltas, _Capacity) when Stop > Last ->\n    true;\ncheck(Stop, Last, Current, Deltas, Capacity) ->\n    Next = Current + maps:get(Stop, Deltas, 0),\n    case Next =< Capacity of\n        true -> check(Stop + 1, Last, Next, Deltas, Capacity);\n        false -> false\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def carPooling(trips: Array[Array[Int]], capacity: Int): Boolean = {\n    val mx = trips.map(_(2)).max\n    val d = Array.fill(mx + 2)(0)\n    for (t <- trips) { d(t(1)) += t(0); d(t(2)) -= t(0) }\n    var s = 0\n    var i = 0\n    while (i <= mx) { s += d(i); if (s > capacity) return false; i += 1 }\n    true\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool carPooling(List<List<int>> trips, int capacity) {\n    int mx = 0;\n    for (final t in trips) if (t[2] > mx) mx = t[2];\n    final d = List<int>.filled(mx + 2, 0);\n    for (final t in trips) { d[t[1]] += t[0]; d[t[2]] -= t[0]; }\n    int s = 0;\n    for (int i = 0; i <= mx; i++) {\n      s += d[i];\n      if (s > capacity) return false;\n    }\n    return true;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide car-pooling)\n(define (car-pooling trips capacity)\n  (define mx (apply max 0 (map (lambda (t) (list-ref t 2)) trips)))\n  (define d (make-vector (+ mx 2) 0))\n  (for ([t (in-list trips)])\n    (vector-set! d (list-ref t 1) (+ (vector-ref d (list-ref t 1)) (list-ref t 0)))\n    (vector-set! d (list-ref t 2) (- (vector-ref d (list-ref t 2)) (list-ref t 0))))\n  (let loop ([i 0] [s 0])\n    (cond\n      [(> i mx) #t]\n      [else\n       (define s2 (+ s (vector-ref d i)))\n       (and (<= s2 capacity) (loop (add1 i) s2))])))\n"
   }
  },
  "tags": [

@@ -1204,6 +1204,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([car_fleet/3]).\n\ncar_fleet(Target, Position, Speed) ->\n    Sorted = lists:reverse(lists:keysort(1, lists:zip(Position, Speed))),\n    {Fleets, _Slowest} = lists:foldl(\n        fun({P, S}, {Count, Slowest}) ->\n            Time = (Target - P) / S,\n            case Time > Slowest of\n                true -> {Count + 1, Time};\n                false -> {Count, Slowest}\n            end\n        end,\n        {0, 0},\n        Sorted\n    ),\n    Fleets.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def carFleet(target: Int, position: Array[Int], speed: Array[Int]): Int = {\n    val idx = position.indices.sortBy(position(_))\n    var ans = 0\n    var pre = 0.0\n    for (k <- (idx.length - 1) to 0 by -1) {\n      val i = idx(k)\n      val t = (target - position(i)).toDouble / speed(i)\n      if (t > pre) { ans += 1; pre = t }\n    }\n    ans\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int carFleet(int target, List<int> position, List<int> speed) {\n    final idx = List.generate(position.length, (i) => i)\n      ..sort((a, b) => position[a].compareTo(position[b]));\n    int ans = 0;\n    double pre = 0.0;\n    for (int k = idx.length - 1; k >= 0; k--) {\n      final i = idx[k];\n      final t = (target - position[i]) / speed[i];\n      if (t > pre) { ans++; pre = t; }\n    }\n    return ans;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide car-fleet)\n(define (car-fleet target position speed)\n  (define pv (list->vector position))\n  (define sv (list->vector speed))\n  (define n (vector-length pv))\n  (define order\n    (sort (build-list n values) (lambda (a b) (> (vector-ref pv a) (vector-ref pv b)))))\n  (let loop ([ks order] [ans 0] [pre -1.0])\n    (cond\n      [(null? ks) ans]\n      [else\n       (define i (car ks))\n       (define t (/ (- target (vector-ref pv i)) (vector-ref sv i)))\n       (if (> t pre)\n           (loop (cdr ks) (+ ans 1) t)\n           (loop (cdr ks) ans pre))])))\n"
   }
  },
  "tags": [

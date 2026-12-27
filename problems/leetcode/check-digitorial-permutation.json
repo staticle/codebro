@@ -16,7 +16,7 @@
   {
    "input": "n = 10",
    "output": "false",
-   "explanation": "​​​​​​​"
+   "explanation": "\u200b\u200b\u200b\u200b\u200b\u200b\u200b"
   }
  ],
  "functionName": "isDigitorialPermutation",
@@ -214,6 +214,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_digitorial_permutation/1]).\n\nis_digitorial_permutation(N) ->\n    X = lists:sum([fact(D) || D <- digits(N)]),\n    lists:sort(digits(X)) =:= lists:sort(digits(N)).\n\ndigits(0) -> [0];\ndigits(N) -> digits(N, []).\n\ndigits(0, Acc) -> Acc;\ndigits(N, Acc) -> digits(N div 10, [N rem 10 | Acc]).\n\nfact(0) -> 1;\nfact(1) -> 1;\nfact(2) -> 2;\nfact(3) -> 6;\nfact(4) -> 24;\nfact(5) -> 120;\nfact(6) -> 720;\nfact(7) -> 5040;\nfact(8) -> 40320;\nfact(9) -> 362880.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def isDigitorialPermutation(n: Int): Boolean = {\n    def fact(x: Int): Int = if (x < 2) 1 else x * fact(x - 1)\n    var x = 0\n    var y = n\n    while (y > 0) { x += fact(y % 10); y /= 10 }\n    x.toString.sorted == n.toString.sorted\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int _fact(int x) => x < 2 ? 1 : x * _fact(x - 1);\n  bool isDigitorialPermutation(int n) {\n    int x = 0, y = n;\n    while (y > 0) { x += _fact(y % 10); y ~/= 10; }\n    final a = x.toString().split('')..sort();\n    final b = n.toString().split('')..sort();\n    return a.join() == b.join();\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-digitorial-permutation)\n(define (is-digitorial-permutation n)\n  (define (fact x) (if (< x 2) 1 (* x (fact (- x 1)))))\n  (define x\n    (for/sum ([d (in-string (number->string n))])\n      (fact (- (char->integer d) 48))))\n  (define sx (sort (string->list (number->string x)) char<?))\n  (define sn (sort (string->list (number->string n)) char<?))\n  (equal? sx sn))\n"
   }
  },
  "tags": [

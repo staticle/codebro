@@ -1545,6 +1545,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([can_form_array/2]).\n\ncan_form_array(Arr, Pieces) ->\n    ByFirst = maps:from_list([{hd(Piece), Piece} || Piece <- Pieces]),\n    match_all(Arr, ByFirst).\n\nmatch_all([], _ByFirst) ->\n    true;\nmatch_all([H | T], ByFirst) ->\n    case maps:find(H, ByFirst) of\n        error -> false;\n        {ok, [_ | PieceRest]} -> match_rest(T, PieceRest, ByFirst)\n    end.\n\nmatch_rest(Rest, [], ByFirst) ->\n    match_all(Rest, ByFirst);\nmatch_rest([X | Rest], [X | PieceRest], ByFirst) ->\n    match_rest(Rest, PieceRest, ByFirst);\nmatch_rest(_, _, _) ->\n    false.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def canFormArray(arr: Array[Int], pieces: Array[Array[Int]]): Boolean = {\n    val pos = Array.fill(101)(-1)\n    for (i <- pieces.indices) pos(pieces(i)(0)) = i\n    var i = 0\n    while (i < arr.length) {\n      if (pos(arr(i)) < 0) return false\n      val p = pieces(pos(arr(i)))\n      var j = 0\n      while (j < p.length && arr(i) == p(j)) { i += 1; j += 1 }\n    }\n    true\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool canFormArray(List<int> arr, List<List<int>> pieces) {\n    final pos = List<int>.filled(101, -1);\n    for (int k = 0; k < pieces.length; k++) pos[pieces[k][0]] = k;\n    int i = 0;\n    while (i < arr.length) {\n      final k = pos[arr[i]];\n      if (k < 0) return false;\n      final p = pieces[k];\n      int j = 0;\n      while (j < p.length && arr[i] == p[j]) { i++; j++; }\n    }\n    return true;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-form-array)\n(define (can-form-array arr pieces)\n  (define pv (list->vector (map list->vector pieces)))\n  (define pos (make-hash))\n  (for ([k (in-range (vector-length pv))])\n    (hash-set! pos (vector-ref (vector-ref pv k) 0) k))\n  (define av (list->vector arr))\n  (define n (vector-length av))\n  (let loop ([i 0])\n    (cond\n      [(= i n) #t]\n      [else\n       (define k (hash-ref pos (vector-ref av i) #f))\n       (if k\n           (let inner ([j 0] [i i])\n             (cond\n               [(= j (vector-length (vector-ref pv k))) i]\n               [(= (vector-ref av i) (vector-ref (vector-ref pv k) j))\n                (inner (add1 j) (add1 i))]\n               [else (loop i)]))\n           #f)])))\n"
   }
  },
  "tags": [

@@ -745,6 +745,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([flipgame/2]).\n\nflipgame(Fronts, Backs) ->\n    Same = maps:from_list([{A, true} || {A, B} <- lists:zip(Fronts, Backs), A =:= B]),\n    Candidates = [X || X <- Fronts ++ Backs, not maps:is_key(X, Same)],\n    case Candidates of\n        [] -> 0;\n        _ -> lists:min(Candidates)\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def flipgame(fronts: Array[Int], backs: Array[Int]): Int = {\n    val bad = fronts.zip(backs).collect { case (a, b) if a == b => a }.toSet\n    val r = (fronts ++ backs).filterNot(bad).sorted\n    if (r.isEmpty) 0 else r.head\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int flipgame(List<int> fronts, List<int> backs) {\n    final bad = <int>{};\n    for (int i = 0; i < fronts.length; i++) {\n      if (fronts[i] == backs[i]) bad.add(fronts[i]);\n    }\n    int ans = 0;\n    bool found = false;\n    for (final x in [...fronts, ...backs]) {\n      if (!bad.contains(x) && (!found || x < ans)) { ans = x; found = true; }\n    }\n    return found ? ans : 0;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide flipgame)\n(define (flipgame fronts backs)\n  (define bad\n    (for/set ([a (in-list fronts)] [b (in-list backs)] #:when (= a b)) a))\n  (define good\n    (sort (filter (lambda (x) (not (set-member? bad x))) (append fronts backs)) <))\n  (if (null? good) 0 (car good)))\n"
   }
  },
  "tags": [

@@ -1679,6 +1679,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([check_distances/2]).\n\ncheck_distances(S, Distance) ->\n    check(S, 1, #{}, list_to_tuple(Distance)).\n\ncheck([], _I, _Seen, _Dist) ->\n    true;\ncheck([C | Rest], I, Seen, Dist) ->\n    J = C - $a,\n    case maps:get(J, Seen, 0) of\n        0 ->\n            check(Rest, I + 1, maps:put(J, I, Seen), Dist);\n        First ->\n            case I - First - 1 =:= element(J + 1, Dist) of\n                true -> check(Rest, I + 1, Seen, Dist);\n                false -> false\n            end\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def checkDistances(s: String, distance: Array[Int]): Boolean = {\n    val last = Array.fill(26)(0)\n    var i = 0\n    for (c <- s) {\n      i += 1\n      val j = c - 'a'\n      if (last(j) != 0 && i - last(j) - 1 != distance(j)) return false\n      last(j) = i\n    }\n    true\n  }\n}\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool checkDistances(String s, List<int> distance) {\n    final last = List<int>.filled(26, 0);\n    int i = 0;\n    for (final u in s.codeUnits) {\n      i++;\n      final j = u - 97;\n      if (last[j] != 0 && i - last[j] - 1 != distance[j]) return false;\n      last[j] = i;\n    }\n    return true;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide check-distances)\n(define (check-distances s distance)\n  (define dv (list->vector distance))\n  (define last (make-vector 26 0))\n  (let loop ([i 0])\n    (cond\n      [(= i (string-length s)) #t]\n      [else\n       (define j (- (char->integer (string-ref s i)) 97))\n       (define li (vector-ref last j))\n       (and (or (= li 0) (= (- (+ i 1) li 1) (vector-ref dv j)))\n            (begin (vector-set! last j (+ i 1)) (loop (add1 i))))])))\n"
   }
  },
  "tags": [
