@@ -1643,6 +1643,21 @@
   },
   "swift": {
    "solution": "class Solution {\n    func getAllElements(root1: TreeNode?, root2: TreeNode?) -> [Int] {\n        func dfs(_ root: TreeNode?, _ nums: inout [Int]) {\n            if root == nil { return }\n            dfs(root!.left, &nums)\n            nums.append(root!.val)\n            dfs(root!.right, &nums)\n        }\n\n        var a = [Int]()\n        var b = [Int]()\n        dfs(root1, &a)\n        dfs(root2, &b)\n        let m = a.count, n = b.count\n        var i = 0, j = 0\n        var ans = [Int]()\n        while i < m && j < n {\n            if a[i] <= b[j] {\n                ans.append(a[i])\n                i += 1\n            } else {\n                ans.append(b[j])\n                j += 1\n            }\n        }\n        while i < m {\n            ans.append(a[i])\n            i += 1\n        }\n        while j < n {\n            ans.append(b[j])\n            j += 1\n        }\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nobject Solution {\n  def getAllElements(root1: TreeNode, root2: TreeNode): Array[Int] = {\n    val result = scala.collection.mutable.ListBuffer[Int]()\n    \n    def inorder(node: TreeNode): Unit = {\n      if (node != null) {\n        inorder(node.left)\n        result += node.value\n        inorder(node.right)\n      }\n    }\n    \n    inorder(root1)\n    inorder(root2)\n    \n    result.toArray.sorted\n  }\n}"
+  },
+  "dart": {
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  List<int> getAllElements(TreeNode? root1, TreeNode? root2) {\n    List<int> result = [];\n    \n    void inorder(TreeNode? node) {\n      if (node == null) return;\n      inorder(node.left);\n      result.add(node.val);\n      inorder(node.right);\n    }\n    \n    inorder(root1);\n    inorder(root2);\n    \n    result.sort();\n    return result;\n  }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def get_all_elements(root1, root2) do\n    {result1, _} = inorder(root1, [])\n    {result2, _} = inorder(root2, [])\n    \n    (result1 ++ result2) |> Enum.sort()\n  end\n  \n  defp inorder(nil, acc), do: {acc, 0}\n  defp inorder(node, acc) do\n    {left_acc, _} = inorder(node.left, acc)\n    {right_acc, _} = inorder(node.right, [node.val | left_acc])\n    {right_acc, 0}\n  end\nend"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([get_all_elements/2]).\n\nget_all_elements(Root1, Root2) ->\n    Result1 = inorder(Root1, []),\n    Result2 = inorder(Root2, []),\n    lists:sort(Result1 ++ Result2).\n\ninorder(nil, Acc) -> Acc;\ninorder(#{val := V, left := L, right := R}, Acc) ->\n    LeftAcc = inorder(L, Acc),\n    inorder(R, [V | LeftAcc])."
+  },
+  "racket": {
+   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide all-elements-in-two-binary-search-trees TreeNode)\n(define (all-elements-in-two-binary-search-trees root1 root2)\n  (define (inorder node acc)\n    (if node\n        (inorder (TreeNode-right node)\n                 (cons (TreeNode-val node)\n                       (inorder (TreeNode-left node) acc)))\n        acc))\n  \n  (sort (append (inorder root1 '())\n                (inorder root2 '()))\n        <))"
   }
  },
  "tags": [

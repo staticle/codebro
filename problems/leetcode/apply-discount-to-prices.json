@@ -1160,6 +1160,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([discount_prices/2]).\n\ndiscount_prices(Sentence, Discount) ->\n    Words = string:lexemes(Sentence, \" \\t\\n\\r\"),\n    string:join([discount_word(Word, Discount) || Word <- Words], \" \").\n\ndiscount_word([$$ | Rest] = Word, Discount) when Rest =/= [] ->\n    case is_digits(Rest) of\n        true -> [$$ | money(list_to_integer(Rest) * (100 - Discount))];\n        false -> Word\n    end;\ndiscount_word(Word, _Discount) ->\n    Word.\n\nis_digits([]) ->\n    true;\nis_digits([C | Rest]) when C >= $0, C =< $9 ->\n    is_digits(Rest);\nis_digits(_) ->\n    false.\n\nmoney(Cents) ->\n    integer_to_list(Cents div 100) ++ [$. | pad2(Cents rem 100)].\n\npad2(C) when C < 10 -> [$0, $0 + C];\npad2(C) -> integer_to_list(C).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def discountPrices(sentence: String, discount: Int): String = {\n    val words = sentence.split(\" \")\n    words.map { word =>\n      if (word.startsWith(\"$\") && word.length > 1 && word.substring(1).forall(_.isDigit)) {\n        val price = word.substring(1).toDouble\n        val discounted = price * (100 - discount) / 100\n        f\"$discounted%.2f\"\n      } else {\n        word\n      }\n    }.mkString(\" \")\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  String discountPrices(String sentence, int discount) {\n    List<String> words = sentence.split(\" \");\n    return words.map((word) {\n      if (word.startsWith(r\"$\") && word.length > 1 && word.substring(1).every((c) => \"0\".codeUnitAt(0) <= c.codeUnitAt(0) && c.codeUnitAt(0) <= \"9\".codeUnitAt(0))) {\n        double price = double.parse(word.substring(1));\n        double discounted = price * (100 - discount) / 100;\n        return discounted.toStringAsFixed(2);\n      }\n      return word;\n    }).join(\" \");\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide apply-discount-to-prices)\n(define (apply-discount-to-prices sentence discount)\n  (define words (string-split sentence))\n  (string-join\n   (map (lambda (word)\n         (if (and (> (string-length word) 1)\n                  (char=? (string-ref word 0) #\\$)\n                  (for/and ([c (in-string (substring word 1))])\n                    (char-numeric? c)))\n             (let ([price (string->number (substring word 1))])\n               (number->string (inexact->exact (round (* price (- 100 discount) 0.01) ))))\n             word))\n        words)\n   \" \"))"
   }
  },
  "tags": [

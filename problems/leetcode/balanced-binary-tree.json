@@ -1461,6 +1461,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isBalanced(_ root: TreeNode?) -> Bool {\n        return height(root) >= 0\n    }\n\n    private func height(_ node: TreeNode?) -> Int {\n        guard let node = node else {\n            return 0\n        }\n        let l = height(node.left)\n        let r = height(node.right)\n        if l == -1 || r == -1 || abs(l - r) > 1 {\n            return -1\n        }\n        return 1 + max(l, r)\n    }\n}"
+  },
+  "scala": {
+   "solution": "class TreeNode(var _value: Int, var left: TreeNode = null, var right: TreeNode = null)\nclass Solution {\n  def isBalanced(root: TreeNode): Boolean = {\n    def height(node: TreeNode): Int = {\n      if (node == null) return 0\n      1 + math.max(height(node.left), height(node.right))\n    }\n    \n    def isBalancedHelper(node: TreeNode): Boolean = {\n      if (node == null) return true\n      val leftHeight = height(node.left)\n      val rightHeight = height(node.right)\n      math.abs(leftHeight - rightHeight) <= 1 &&\n      isBalancedHelper(node.left) &&\n      isBalancedHelper(node.right)\n    }\n    \n    isBalancedHelper(root)\n  }\n}"
+  },
+  "dart": {
+   "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  bool isBalanced(TreeNode? root) {\n    int height(TreeNode? node) {\n      if (node == null) return 0;\n      return 1 + max(height(node.left), height(node.right));\n    }\n    \n    bool isBalancedHelper(TreeNode? node) {\n      if (node == null) return true;\n      int leftHeight = height(node.left);\n      int rightHeight = height(node.right);\n      return (leftHeight - rightHeight).abs() <= 1 &&\n             isBalancedHelper(node.left) &&\n             isBalancedHelper(node.right);\n    }\n    \n    return isBalancedHelper(root);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(struct TreeNode (val left right) #:mutable #:transparent)\n(provide balanced-binary-tree TreeNode)\n(define (balanced-binary-tree root)\n  (define (height node)\n    (if node\n        (+ 1 (max (height (TreeNode-left node)) (height (TreeNode-right node))))\n        0))\n  \n  (define (is-balanced-helper? node)\n    (if node\n        (let ([left-height (height (TreeNode-left node))]\n              [right-height (height (TreeNode-right node))])\n          (and (<= (abs (- left-height right-height)) 1)\n               (is-balanced-helper? (TreeNode-left node))\n               (is-balanced-helper? (TreeNode-right node))))\n        #t))\n  \n  (is-balanced-helper? root))"
   }
  },
  "tags": [

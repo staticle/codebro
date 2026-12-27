@@ -1480,6 +1480,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_score_indices/1]).\n\nmax_score_indices(Nums) ->\n    Ones = lists:sum(Nums),\n    {_I, _Zeros, _Ones, _Best, Acc} =\n        lists:foldl(\n            fun(X, {I, Z, O, Best, A}) ->\n                I1 = I + 1,\n                Z1 = Z + 1 - X,\n                O1 = O - X,\n                Score = Z1 + O1,\n                if\n                    Score =:= Best -> {I1, Z1, O1, Best, [I1 | A]};\n                    Score > Best -> {I1, Z1, O1, Score, [I1]};\n                    true -> {I1, Z1, O1, Best, A}\n                end\n            end,\n            {0, 0, Ones, Ones, [0]},\n            Nums),\n    lists:reverse(Acc).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def maxScoreIndices(nums: Array[Int]): Array[Int] = {\n    val n = nums.length\n    val totalOnes = nums.sum\n    var leftOnes = 0\n    var rightOnes = totalOnes\n    var maxScore = 0\n    val result = scala.collection.mutable.ListBuffer[Int]()\n    \n    for (i <- 0 to n) {\n      if (i > 0) {\n        leftOnes += nums(i - 1)\n        rightOnes -= nums(i - 1)\n      }\n      val score = leftOnes + rightOnes\n      if (score > maxScore) {\n        maxScore = score\n        result.clear()\n        result += i\n      } else if (score == maxScore) {\n        result += i\n      }\n    }\n    \n    result.toArray\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> maxScoreIndices(List<int> nums) {\n    int n = nums.length;\n    int totalOnes = nums.fold(0, (a, b) => a + b);\n    int leftOnes = 0, rightOnes = totalOnes;\n    int maxScore = 0;\n    List<int> result = [];\n    \n    for (int i = 0; i <= n; i++) {\n      if (i > 0) {\n        leftOnes += nums[i - 1];\n        rightOnes -= nums[i - 1];\n      }\n      int score = leftOnes + rightOnes;\n      if (score > maxScore) {\n        maxScore = score;\n        result = [i];\n      } else if (score == maxScore) {\n        result.add(i);\n      }\n    }\n    \n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide all-divisions-with-the-highest-score-of-a-binary-array)\n(define (all-divisions-with-the-highest-score-of-a-binary-array nums)\n  (define n (length nums))\n  (define total-ones (foldl + 0 nums))\n  \n  (let loop ([i 0] [left-ones 0] [right-ones total-ones] [max-score -1] [result '()])\n    (cond\n      [(> i n) (sort result <)]\n      [else\n       (let-values ([(new-left new-right)\n                     (if (> i 0)\n                         (values (+ left-ones (list-ref nums (- i 1)))\n                                 (- right-ones (list-ref nums (- i 1))))\n                         (values left-ones right-ones))])\n         (let ([score (+ new-left new-right)])\n           (cond\n             [(> score max-score)\n               (loop (+ i 1) new-left new-right score (list i))]\n             [(= score max-score)\n               (loop (+ i 1) new-left new-right max-score (cons i result))]\n             [else\n               (loop (+ i 1) new-left new-right max-score result)])))]))"
   }
  },
  "tags": [

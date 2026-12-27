@@ -1478,6 +1478,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([amount_painted/1]).\n\namount_painted(Paint) ->\n    {Days, _Parent} =\n        lists:foldl(\n            fun([Start, Finish], {Acc, Parent}) ->\n                {X, Parent1} = find(Start, Parent),\n                {Count, Parent2} = paint(X, Finish, Parent1, 0),\n                {[Count | Acc], Parent2}\n            end,\n            {[], #{}},\n            Paint\n        ),\n    lists:reverse(Days).\n\npaint(X, Finish, Parent, Count) when X >= Finish ->\n    {Count, Parent};\npaint(X, Finish, Parent, Count) ->\n    {Next, Parent1} = find(X + 1, Parent),\n    paint(Next, Finish, maps:put(X, Next, Parent1), Count + 1).\n\nfind(X, Parent) ->\n    case maps:find(X, Parent) of\n        error -> {X, Parent};\n        {ok, Next} -> find_root(Next, Parent, [X])\n    end.\n\nfind_root(X, Parent, Path) ->\n    case maps:find(X, Parent) of\n        error ->\n            Parent1 = lists:foldl(fun(P, M) -> maps:put(P, X, M) end, Parent, Path),\n            {X, Parent1};\n        {ok, Next} ->\n            find_root(Next, Parent, [X | Path])\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def amountPainted(paint: Array[Array[Int]]): Array[Long] = {\n    val result = Array.fill(paint.length)(0L)\n    val painted = scala.collection.mutable.Set[Int]()\n    \n    for ((start, end) <- paint) {\n      var newlyPainted = 0L\n      for (i <- start until end) {\n        if (!painted.contains(i)) {\n          painted += i\n          newlyPainted += 1\n        }\n      }\n      result(paint.indexOf(Array(start, end))) = newlyPainted\n    }\n    \n    result\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> amountPainted(List<List<int>> paint) {\n    List<int> result = List.filled(paint.length, 0);\n    Set<int> painted = {};\n    \n    for (int i = 0; i < paint.length; i++) {\n      int start = paint[i][0], end = paint[i][1];\n      int newlyPainted = 0;\n      for (int j = start; j < end; j++) {\n        if (!painted.contains(j)) {\n          painted.add(j);\n          newlyPainted++;\n        }\n      }\n      result[i] = newlyPainted;\n    }\n    \n    return result;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide amount-of-new-area-painted-each-day)\n(define (amount-of-new-area-painted-each-day paint)\n  (define painted (make-hash))\n  \n  (for/list ([segment (in-list paint)])\n    (let ([start (car segment)] [end (cadr segment)])\n      (let loop ([i start] [count 0])\n        (if (< i end)\n            (begin\n              (when (not (hash-ref painted i #f))\n                (hash-set! painted i #t)\n                (set! count (+ count 1)))\n              (loop (+ i 1) count))\n            count))))"
   }
  },
  "tags": [
