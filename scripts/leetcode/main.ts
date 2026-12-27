@@ -5,7 +5,7 @@
  * language's solution, `generate` builds candidate cases, `verify` runs them
  * through the Docker shim, and `ingest` writes the playground's problem JSON.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import type { LanguageId, Problem } from '../../src/types';
 import { functionTemplate } from '../../src/engine/driver/templates';
@@ -20,7 +20,7 @@ import { applySolutions } from './overrides';
 import { SOLUTION_LANGUAGES, type CasesFile, type RawProblem } from './model';
 import { openTranslationMemory } from './translation-db';
 import { untranslatedStrings } from './translate';
-import { verifyProblems } from './verify';
+import { mergeVerifiedFiles, shippedLanguages, verifyProblems } from './verify';
 
 const ROOT = process.env.CODEBRO_ROOT ?? process.cwd();
 
@@ -44,6 +44,7 @@ interface Options {
   force?: boolean;
   merge?: boolean;
   reuseCases?: boolean;
+  skipShipped?: boolean;
   noDispute?: boolean;
   strictCjk?: boolean;
   file?: string;
@@ -77,6 +78,7 @@ function parseOptions(argv: string[]): Options {
     else if (flag === '--out') options.out = value;
     else if (flag === '--merge') options.merge = true;
     else if (flag === '--reuse-cases') options.reuseCases = true;
+    else if (flag === '--skip-shipped') options.skipShipped = true;
     else if (flag === '--no-dispute') options.noDispute = true;
     else if (flag === '--cases') options.cases = Number(value);
     else if (flag === '--case-bytes') options.caseBytes = Number(value);
@@ -221,16 +223,6 @@ function readCases(root: string): CasesFile {
   return JSON.parse(readFileSync(path.join(root, 'build/leetcode/cases.json'), 'utf8')) as CasesFile;
 }
 
-/** The languages the shipped JSON for one problem already carries. */
-function shippedLanguages(root: string, slug: string): Set<string> {
-  const file = path.join(root, 'problems/leetcode', `${slug}.json`);
-  if (!existsSync(file)) return new Set();
-  const problem = JSON.parse(readFileSync(file, 'utf8')) as {
-    languages?: Record<string, unknown>;
-  };
-  return new Set(Object.keys(problem.languages ?? {}));
-}
-
 /**
  * Prints the problems that still need a solution shipped for the requested
  * languages: the doocs set has a solution and the playground does not carry it
@@ -249,7 +241,7 @@ function targets(options: Options): void {
       );
       if (!available.length) return false;
       const shipped = shippedLanguages(ROOT, problem.slug);
-      return available.some((language) => !shipped.has(language));
+      return available.some((language) => !shipped.has(language as LanguageId));
     })
     .map((problem) => problem.slug);
   console.log(slugs.join(','));
@@ -284,9 +276,16 @@ async function main(): Promise<void> {
         merge: options.merge,
         languages: options.languages,
         reuseCases: options.reuseCases,
+        skipShipped: options.skipShipped,
         noDispute: options.noDispute,
         capCases: options.cases,
       });
+      break;
+    case 'merge-verified':
+      mergeVerifiedFiles(
+        ROOT,
+        process.argv.slice(3).filter((arg) => !arg.startsWith('--')),
+      );
       break;
     case 'companies': {
       const repo = options.companiesRepo ?? '/tmp/leetcode-company-wise-problems';
@@ -352,7 +351,7 @@ async function main(): Promise<void> {
     }
     default:
       console.log(
-        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|targets|verify|ingest|report|solutions> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--slugs a,b] [--languages go,rust] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET] [--merge]',
+        'usage: node scripts/leetcode.mjs <extract|reparse|companies|generate|targets|verify|merge-verified|ingest|report|solutions> [--repo DIR] [--companies-repo DIR] [--ids 1,2] [--slugs a,b] [--languages go,rust] [--limit N] [--count N] [--jobs N] [--shards N] [--source SET] [--merge] [--reuse-cases] [--skip-shipped]',
       );
       process.exitCode = options.command === 'help' ? 0 : 1;
   }

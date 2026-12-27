@@ -82,6 +82,7 @@ interface Options {
   paths: string[];
   since?: string;
   languages?: Set<LanguageId>;
+  slugs?: Set<string>;
   shards: number;
   /** Zero-based shard to run; undefined runs every shard. */
   shard?: number;
@@ -124,6 +125,9 @@ function parseValueFlag(options: Options, flag: string, value: string): void {
       break;
     case '--languages':
       options.languages = new Set(value.split(',').filter(Boolean) as LanguageId[]);
+      break;
+    case '--slugs':
+      options.slugs = new Set(value.split(',').filter(Boolean));
       break;
     case '--shards':
       options.shards = Number(value);
@@ -462,6 +466,13 @@ function fixtureKey(fixture: Fixture): string {
   return `${fixture.language}:${fixture.slug}`;
 }
 
+/** Whether a fixture is in scope for this run. */
+function inScope(fixture: Fixture, options: Options, recorded: Map<string, Set<LanguageId>>): boolean {
+  if (options.slugs && !options.slugs.has(fixture.slug)) return false;
+  if (!options.all && recorded.get(fixture.slug)?.has(fixture.language)) return false;
+  return true;
+}
+
 /** The programs a run should execute, honouring the scope filters. */
 function selectFixtures(options: Options, recorded: Map<string, Set<LanguageId>>): Fixture[] {
   const changed = options.since ? changedFiles(options.since) : undefined;
@@ -471,8 +482,7 @@ function selectFixtures(options: Options, recorded: Map<string, Set<LanguageId>>
   for (const file of files) {
     for (const problem of readProblems(file)) {
       for (const fixture of fixturesFor(problem, options.languages, file)) {
-        if (!options.all && recorded.get(fixture.slug)?.has(fixture.language)) continue;
-        fixtures.set(fixtureKey(fixture), fixture);
+        if (inScope(fixture, options, recorded)) fixtures.set(fixtureKey(fixture), fixture);
       }
     }
   }

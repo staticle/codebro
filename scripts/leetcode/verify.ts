@@ -156,6 +156,9 @@ interface RunOptions {
   /** Restricts which solutions are executed. The reference rounds ignore it:
    *  they validate the test cases, and any working language can do that. */
   languages?: Set<string>;
+  /** Already-shipped language solutions per problem slug, skipped in the
+   *  agreement round when reusing recorded cases. */
+  shipped?: Map<string, Set<LanguageId>>;
   /** Keeps at most this many answered cases per problem. A large candidate
    *  pool buys enough cases to fill the quota; the extra ones would only bloat
    *  the merged file and the playground chunk. */
@@ -662,6 +665,7 @@ async function agreementRound(
     for (const [language, solution] of Object.entries(candidate.adapted) as [LanguageId, AdaptedSolution][]) {
       if (language === reference.language || !solution.code || !RUN_COMMANDS[language]) continue;
       if (options.languages && !options.languages.has(language)) continue;
+      if (options.shipped?.get(candidate.raw.slug)?.has(language)) continue;
       fixtures.push({
         language,
         slug: candidate.raw.slug,
@@ -716,6 +720,16 @@ function reuseReference(
   return true;
 }
 
+/** Languages already shipped for one problem, when its JSON file exists. */
+export function shippedLanguages(root: string, slug: string): Set<LanguageId> {
+  const file = path.join(root, 'problems/leetcode', `${slug}.json`);
+  if (!existsSync(file)) return new Set();
+  const problem = JSON.parse(readFileSync(file, 'utf8')) as {
+    languages?: Record<string, unknown>;
+  };
+  return new Set(Object.keys(problem.languages ?? {}) as LanguageId[]);
+}
+
 /** Verifies every candidate and writes `build/leetcode/verified.json`. */
 export async function verifyProblems(
   root: string,
@@ -732,6 +746,10 @@ export async function verifyProblems(
      *  reference solution to re-derive them. Only safe when the test cases have
      *  not changed since that run: adding a language cannot change them. */
     reuseCases?: boolean;
+    /** Discards solutions already shipped for a problem instead of re-running
+     *  them. Requires `--merge --reuse-cases`, so the cases those solutions
+     *  were verified against are known to be unchanged. */
+    skipShipped?: boolean;
     /** Drops a language on any mismatch instead of removing the cases it
      *  disagreed on. See the note at the dispute site. */
     noDispute?: boolean;
@@ -743,9 +761,20 @@ export async function verifyProblems(
   const cpus = availableParallelism();
   const shards = Math.max(1, options.shards ?? Math.min(DEFAULT_SHARDS, cpus));
   const jobs = Math.max(1, Math.floor(options.jobs / shards));
-  const runOptions: RunOptions = { shards, jobs, chunkSizeFor, languages: options.languages, capCases: options.capCases };
-  console.log(`docker: ${shards} shards x ${jobs} jobs`);
   const all = candidates(root, options.ids, options.slugs, options.source);
+  const shipped =
+    options.skipShipped && options.merge && options.reuseCases
+      ? new Map(all.map((candidate) => [candidate.raw.slug, shippedLanguages(root, candidate.raw.slug)]))
+      : undefined;
+  const runOptions: RunOptions = {
+    shards,
+    jobs,
+    chunkSizeFor,
+    languages: options.languages,
+    shipped,
+    capCases: options.capCases,
+  };
+  console.log(`docker: ${shards} shards x ${jobs} jobs`);
   const tried = new Map<string, Set<LanguageId>>();
   const references = new Map<string, { language: LanguageId; outcomes: Map<string, Outcome> }>();
   const out = path.join(root, 'build/leetcode/verified.json');
@@ -835,7 +864,8 @@ export async function verifyProblems(
   // A language-filtered run only knows about the languages it executed, so a
   // plain spread would erase every other language the file already recorded for
   // those problems. Union them instead, minus anything this run saw fail.
-  const merged = options.languages ? unionLanguages(existing, problems) : { ...existing, ...problems };
+  const merged =
+    options.languages || shipped ? unionLanguages(existing, problems) : { ...existing, ...problems };
   writeFileSync(out, `${JSON.stringify({ problems: merged } satisfies VerifiedFile)}\n`);
   const totalCases = Object.values(problems).reduce((sum, problem) => sum + problem.cases.length, 0);
   const languageCounts = new Map<LanguageId, number>();
@@ -871,25 +901,52 @@ function unionLanguages(
       merged[slug] = problem;
       continue;
     }
+    // Languages not re-run (already shipped) stay verified; a language this
+    // run saw fail is removed even if an earlier record accepted it. Clearing
+    // it from `dropped` as well lets a later run prove it again.
+    const agreed = new Set([...prior.languages, ...problem.languages]);
+    for (const language of Object.keys(problem.dropped)) {
+      agreed.delete(language as LanguageId);
+    }
     const dropped = { ...prior.dropped, ...problem.dropped };
-    // A language this run just proved must not stay condemned by an earlier
-    // run's failure. `prior.dropped` is history; `problem.languages` is this
-    // run's evidence, and evidence wins, or a solution that failed once can
-    // never be recorded again no matter how often it is re-verified.
-    for (const language of problem.languages) delete dropped[language];
-    merged[slug] = {
-      ...problem,
-      languages: [...new Set([...prior.languages, ...problem.languages])].filter(
-        (language) => !(language in dropped),
-      ),
-      dropped,
-    };
+    for (const language of agreed) delete dropped[language];
+    merged[slug] = { ...problem, languages: [...agreed].sort(), dropped };
   }
   return merged;
 }
 
 /** Reads the verified file. */
-function readVerified(root: string): VerifiedFile {  return JSON.parse(readFileSync(path.join(root, 'build/leetcode/verified.json'), 'utf8')) as VerifiedFile;
+function readVerified(root: string): VerifiedFile {
+  return JSON.parse(readFileSync(path.join(root, 'build/leetcode/verified.json'), 'utf8')) as VerifiedFile;
+}
+
+/** Unions shard `build/leetcode/verified.json` files into one cacheable record. */
+export function mergeVerifiedFiles(root: string, files: string[]): void {
+  const merged: VerifiedFile['problems'] = {};
+  for (const file of files) {
+    const partial = JSON.parse(readFileSync(file, 'utf8')) as VerifiedFile;
+    for (const [slug, problem] of Object.entries(partial.problems)) {
+      const prior = merged[slug];
+      if (!prior) {
+        merged[slug] = problem;
+        continue;
+      }
+      const languages = [...new Set([...prior.languages, ...problem.languages])].sort();
+      const dropped = { ...prior.dropped, ...problem.dropped };
+      for (const language of languages) delete dropped[language];
+      merged[slug] = {
+        ...problem,
+        cases: problem.cases.length >= prior.cases.length ? problem.cases : prior.cases,
+        languages,
+        dropped,
+      };
+    }
+  }
+  writeFileSync(
+    path.join(root, 'build/leetcode/verified.json'),
+    `${JSON.stringify({ problems: merged } satisfies VerifiedFile)}\n`,
+  );
+  console.log(`merged ${files.length} reference records (${Object.keys(merged).length} problems)`);
 }
 
 /**

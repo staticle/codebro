@@ -61,6 +61,6 @@ temporary files.
 
 ## CI
 
-GitHub Actions runs typecheck/build/audit on push, the e2e suite, problem
-verification (`verify-problems`) and solution shipping (`ship-languages`).
-Solution verification runs in Docker on CI, not locally.
+GitHub Actions runs typecheck/build/audit on push, the e2e suite, and the
+sharded **Problems pipeline** (`problems.yml`) for on-demand solution ingestion
+and verification. Solution verification runs in Docker on CI, not locally.

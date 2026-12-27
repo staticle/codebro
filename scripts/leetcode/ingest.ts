@@ -164,17 +164,20 @@ export function ingestProblems(
     const json = problemJson(translated, capped, solutions, companies.get(raw.slug) ?? []);
     const file = path.join(out, `${raw.slug}.json`);
     if (options.merge && existsSync(file)) {
-      // Only the language map changes: the existing cases were verified by
-      // every language already shipped, and replacing them would invalidate
-      // those records.
+      // Only missing languages change: already-ingested solutions are discarded,
+      // and the existing cases stay untouched because every shipped language
+      // was verified against them.
       const existing = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown> & {
         languages?: Record<string, { solution: string }>;
       };
-      const languages = {
-        ...(existing.languages ?? {}),
-        ...((json.languages as Record<string, { solution: string }> | undefined) ?? {}),
-      };
-      writeFileSync(file, `${JSON.stringify({ ...existing, languages }, null, 1)}\n`);
+      const current = `${JSON.stringify(existing, null, 1)}\n`;
+      const shipped = existing.languages ?? {};
+      const added = Object.fromEntries(
+        Object.entries((json.languages as Record<string, { solution: string }> | undefined) ?? {})
+          .filter(([language]) => !(language in shipped)),
+      );
+      const next = `${JSON.stringify({ ...existing, languages: { ...shipped, ...added } }, null, 1)}\n`;
+      if (next !== current) writeFileSync(file, next);
       merged++;
       continue;
     }

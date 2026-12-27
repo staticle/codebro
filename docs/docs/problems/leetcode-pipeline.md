@@ -33,9 +33,12 @@ those languages yet. `npm run leetcode:verify:all` walks the whole set in
 next; `BATCH_START` resumes from a batch.
 
 `ingest --merge --slugs <slugs>` adds verified languages to existing problem
-files without rewriting the shipped statement, cases or other languages. The
-**Ship language solutions** workflow chains `targets` → `generate` → `verify` →
-`ingest --merge` → the shipped-problem verifier, then commits the result.
+files without rewriting the shipped statement, cases or other languages;
+`verify --merge --reuse-cases --skip-shipped` discards already-shipped solutions
+and recorded cases instead of recomputing them. The **Problems pipeline** workflow
+(`problems.yml`, dispatch with **Ingest** enabled) shards `targets` → `generate`
+→ `verify` → `ingest --merge` → the shipped-problem verifier across runners,
+caches generated cases and reference records, then commits the result.
 
 ## Source sets
 

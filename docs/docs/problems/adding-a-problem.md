@@ -109,9 +109,9 @@ Solutions live in `languages.<id>.solution` and are verified in CI, not locally:
 
 - `npm run verify:problems` records verified solutions
   (`scripts/verify-problems.mjs --update --prune-failed`).
-- The `verify-problems` and `ship-languages` GitHub Actions workflows discover
-  unverified problems, compile and run them in Docker, then record results in
-  `verified.json`. The `solutions-integrity` e2e spec drives stored solutions
+- The `problems.yml` GitHub Actions workflow discovers unverified problems,
+  compiles and runs them in Docker across sharded runners, then records results
+  in `verified.json`. The `solutions-integrity` e2e spec drives stored solutions
   through the real browser workers.
 
 A problem is done when ingest is clean and its solutions verify.

@@ -31,8 +31,9 @@ solution against its problem's cases, skips the problem/language pairs already
 recorded, retries failures, and with `--update` rewrites the record and the table
 below. The GitHub Actions workflow runs it for changed problems and commits the
 updated record on `main`. A language the doocs set has but this directory does not
-carry yet is shipped by the **Ship language solutions** workflow, which verifies it,
-merges it into the problem files and records it.
+carry yet is shipped by the **Problems pipeline** workflow (`problems.yml`, with
+**Ingest** enabled), which verifies only the missing solutions, merges them into
+the problem files and records them.
 
 <!-- verified:start -->
 | Language | Verified | Available | Percentage |

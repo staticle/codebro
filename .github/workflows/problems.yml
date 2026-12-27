@@ -1,0 +1,421 @@
+name: Problems pipeline
+
+# Combines ingestion of missing language solutions and verification of shipped
+# solutions into one sharded workflow. Already-shipped solutions and recorded
+# problem/language pairs are discarded before Docker runs; generated cases and
+# the reference record are cached between runs so repeat passes skip recompute.
+#
+# Manual only: verification is slow and its result is committed to main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ingest:
+        description: 'Ingest missing language solutions before verification'
+        type: boolean
+        default: false
+      languages:
+        description: Comma-separated language ids (every language when empty)
+        type: string
+        default: ''
+      slugs:
+        description: Comma-separated problem slugs (every target when empty)
+        type: string
+        default: ''
+      scope:
+        description: 'unverified skips recorded solutions; all re-verifies everything'
+        type: choice
+        options: [unverified, all]
+        default: unverified
+      shards:
+        description: 'Runner shards (slug chunks for ingestion, shards per language for verification)'
+        type: number
+        default: 4
+      jobs:
+        description: Docker worker jobs per runner
+        type: number
+        default: 4
+      retries:
+        description: Retries per failed program
+        type: number
+        default: 2
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: problems-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  LANGUAGES: ${{ inputs.languages }}
+  SLUGS: ${{ inputs.slugs }}
+  SCOPE: ${{ inputs.scope || 'unverified' }}
+  SHARDS: ${{ inputs.shards || 4 }}
+  JOBS: ${{ inputs.jobs || 4 }}
+  RETRIES: ${{ inputs.retries || 2 }}
+
+jobs:
+  # Publishes (or reuses) the harness image once, keyed by the docker/ context
+  # hash, so every shard pulls it instead of rebuilding it on each runner.
+  harness:
+    uses: ./.github/workflows/harness-image.yml
+    permissions:
+      contents: read
+      packages: write
+
+  # Lists the languages with work and, when ingesting, splits the target slugs
+  # into disjoint chunks and populates the generated-cases cache.
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      verify_languages: ${{ steps.list.outputs.verify_languages }}
+      shards: ${{ steps.list.outputs.shards }}
+      slug_chunks: ${{ steps.targets.outputs.slug_chunks }}
+      cases_key: ${{ steps.targets.outputs.cases_key }}
+      verified_key: ${{ steps.targets.outputs.verified_key }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - id: list
+        name: List languages with work
+        run: |
+          args=()
+          if [ "$SCOPE" = "all" ]; then args+=(--all); fi
+          if [ -n "$LANGUAGES" ]; then args+=(--languages "$LANGUAGES"); fi
+          if [ -n "$SLUGS" ]; then args+=(--slugs "$SLUGS"); fi
+          languages=$(node scripts/verify-problems.mjs --list-languages "${args[@]}")
+          if [ "${{ inputs.ingest }}" = "true" ]; then
+            # Ingestion can add solutions to slugs whose existing pairs are all
+            # recorded, so include the languages those targets will ship.
+            target_args=(--all --list-languages)
+            if [ -n "$LANGUAGES" ]; then target_args+=(--languages "$LANGUAGES"); fi
+            if [ -n "$SLUGS" ]; then target_args+=(--slugs "$SLUGS"); fi
+            target_languages=$(node scripts/verify-problems.mjs "${target_args[@]}")
+            languages=$(node -e '
+              const set = new Set();
+              for (const text of process.argv.slice(2)) {
+                for (const language of JSON.parse(text)) if (language !== "none") set.add(language);
+              }
+              console.log(JSON.stringify(set.size ? [...set].sort() : ["none"]));
+            ' "$languages" "$target_languages")
+          fi
+          echo "verify_languages: $languages"
+          echo "verify_languages=$languages" >> "$GITHUB_OUTPUT"
+          shards=$(node -e 'console.log(JSON.stringify(Array.from({length: Number(process.env.SHARDS)}, (_, i) => i + 1)))')
+          echo "shards=$shards" >> "$GITHUB_OUTPUT"
+
+      - name: Explain an empty scope
+        if: steps.list.outputs.verify_languages == '["none"]' && inputs.ingest != true
+        run: |
+          echo "Every shipped solution in this scope is already recorded; nothing to verify." >> "$GITHUB_STEP_SUMMARY"
+          echo "Enable **Ingest** to ship solutions the doocs set has but problems/leetcode/ does not." >> "$GITHUB_STEP_SUMMARY"
+
+      - id: targets
+        if: inputs.ingest
+        name: Discover ingestion targets
+        run: |
+          slugs=$(node scripts/leetcode.mjs targets ${LANGUAGES:+--languages "$LANGUAGES"})
+          if [ -n "$SLUGS" ]; then
+            keep=",$SLUGS,"
+            filtered=""
+            for slug in ${slugs//,/ }; do
+              case "$keep" in *",$slug,"*) filtered="${filtered:+$filtered,}$slug" ;; esac
+            done
+            slugs="$filtered"
+          fi
+          count=$(printf '%s' "$slugs" | tr ',' '\n' | grep -c . || true)
+          echo "target problems: $count" >> "$GITHUB_STEP_SUMMARY"
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+          node - "$slugs" "$SHARDS" <<'NODE' >> "$GITHUB_OUTPUT"
+          const [slugs, shards] = process.argv.slice(2);
+          const list = slugs ? slugs.split(',') : [];
+          const count = Math.min(Number(shards), Math.max(1, list.length));
+          const chunks = [];
+          for (let i = 0; i < count; i++) {
+            chunks.push({index: i + 1, slugs: list.filter((_, at) => at % count === i).join(',')});
+          }
+          console.log(`slug_chunks=${JSON.stringify(chunks)}`);
+          NODE
+          # Both caches are keyed on their inputs and toolchain code, so a
+          # source or harness change invalidates them while repeat runs reuse
+          # the generated cases and reference outputs across workflows.
+          source_hash=$(find \
+            build/leetcode/raw.json \
+            scripts/leetcode/generate.ts scripts/leetcode/constraints.ts \
+            scripts/leetcode/shapes.ts scripts/leetcode/random.ts \
+            scripts/leetcode/verify.ts scripts/leetcode/adapt.ts \
+            scripts/programs.ts scripts/harness-run.ts scripts/docker-shard.ts \
+            docker -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)
+          slug_hash=$(printf '%s' "$slugs" | sha256sum | cut -c1-16)
+          echo "cases_key=cases-$source_hash-$slug_hash-200" >> "$GITHUB_OUTPUT"
+          echo "verified_key=verified-$source_hash-$slug_hash-200" >> "$GITHUB_OUTPUT"
+
+      - name: Cache generated cases
+        if: inputs.ingest && steps.targets.outputs.slugs != ''
+        id: cases
+        uses: actions/cache@v6
+        with:
+          path: build/leetcode/cases.json
+          key: ${{ steps.targets.outputs.cases_key }}
+
+      - name: Generate candidate cases
+        if: inputs.ingest && steps.targets.outputs.slugs != '' && steps.cases.outputs.cache-hit != 'true'
+        run: node scripts/leetcode.mjs generate --slugs "${{ steps.targets.outputs.slugs }}" --count 200
+
+  # One runner per slug chunk: verifies only the missing language solutions
+  # (reusing recorded cases and discarding shipped ones), merges them into the
+  # problem files, and checks the shipped result before uploading it.
+  ingest:
+    needs: [prepare, harness]
+    if: inputs.ingest && needs.prepare.outputs.slug_chunks != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.prepare.outputs.slug_chunks) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af
+
+      # GHCR packages are private by default; GITHUB_TOKEN can read them.
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get the harness image
+        run: |
+          docker pull '${{ needs.harness.outputs.image }}'
+          docker tag '${{ needs.harness.outputs.image }}' codebro-template-check
+
+      - name: Restore generated cases
+        uses: actions/cache@v6
+        with:
+          path: build/leetcode/cases.json
+          key: ${{ needs.prepare.outputs.cases_key }}
+
+      - name: Restore reference record
+        uses: actions/cache@v6
+        with:
+          path: build/leetcode/verified.json
+          key: ${{ needs.prepare.outputs.verified_key }}
+
+      - name: Verify missing solutions for chunk ${{ matrix.chunk.index }}
+        run: |
+          args=(--merge --reuse-cases --skip-shipped --no-dispute --slugs "${{ matrix.chunk.slugs }}" --shards 2 --jobs "$JOBS")
+          if [ -n "$LANGUAGES" ]; then args+=(--languages "$LANGUAGES"); fi
+          node scripts/leetcode.mjs verify "${args[@]}"
+
+      - name: Merge verified solutions
+        run: node scripts/leetcode.mjs ingest --merge --slugs "${{ matrix.chunk.slugs }}"
+
+      # Authoritative check against the cases the app actually ships; failures
+      # are pruned from the problem files before they are uploaded.
+      - name: Record shipped solutions
+        run: |
+          args=(--update --prune-failed --no-table --no-build --retries "$RETRIES" --shards 2 --jobs "$JOBS" --slugs "${{ matrix.chunk.slugs }}")
+          if [ -n "$LANGUAGES" ]; then args+=(--languages "$LANGUAGES"); fi
+          node scripts/verify-problems.mjs "${args[@]}"
+
+      - name: Stage changed problem files
+        run: |
+          mkdir -p staged
+          git status --porcelain --untracked-files=all -- problems/leetcode | cut -c4- | while IFS= read -r file; do
+            mkdir -p "staged/$(dirname "$file")"
+            cp "$file" "staged/$file"
+          done
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: problem-files-${{ matrix.chunk.index }}
+          path: staged/problems
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: record-ingest-${{ matrix.chunk.index }}
+          path: problems/verified.json
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: reference-${{ matrix.chunk.index }}
+          path: build/leetcode/verified.json
+          retention-days: 7
+
+  # One runner per language and shard: verifies the shipped problems' remaining
+  # unverified solutions. Disjoint slices are unioned by the finalize job.
+  verify:
+    needs: [prepare, harness, ingest]
+    if: always() && needs.prepare.outputs.verify_languages != '["none"]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ${{ fromJSON(needs.prepare.outputs.verify_languages) }}
+        shard: ${{ fromJSON(needs.prepare.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply ingested problem files
+        if: inputs.ingest
+        uses: actions/download-artifact@v7
+        with:
+          pattern: problem-files-*
+          path: staged
+          merge-multiple: true
+          if-no-files-found: ignore
+
+      - name: Overlay ingested problem files
+        if: inputs.ingest
+        run: if [ -d staged/problems ]; then cp -r staged/problems/. .; fi
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker image prune -af
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get the harness image
+        run: |
+          docker pull '${{ needs.harness.outputs.image }}'
+          docker tag '${{ needs.harness.outputs.image }}' codebro-template-check
+
+      - name: Verify ${{ matrix.language }} shard ${{ matrix.shard }}/${{ env.SHARDS }}
+        run: |
+          args=(--languages "${{ matrix.language }}" --shards "$SHARDS" --shard "${{ matrix.shard }}/$SHARDS" --retries "$RETRIES" --no-build --update --no-table)
+          if [ "$SCOPE" = "all" ]; then args+=(--all); fi
+          if [ -n "$SLUGS" ]; then args+=(--slugs "$SLUGS"); fi
+          node scripts/verify-problems.mjs "${args[@]}"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: record-${{ matrix.language }}-${{ matrix.shard }}
+          path: problems/verified.json
+          retention-days: 7
+
+  # Unions the disjoint records, caches the reference record for the next run,
+  # compiles the problem data and commits everything together.
+  finalize:
+    needs: [prepare, ingest, verify]
+    if: always() && (needs.ingest.result != 'skipped' || needs.verify.result != 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Apply ingested problem files
+        if: inputs.ingest
+        uses: actions/download-artifact@v7
+        with:
+          pattern: problem-files-*
+          path: staged
+          merge-multiple: true
+          if-no-files-found: ignore
+
+      - name: Overlay ingested problem files
+        if: inputs.ingest
+        run: if [ -d staged/problems ]; then cp -r staged/problems/. .; fi
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: record-*
+          path: records
+          if-no-files-found: ignore
+
+      - name: Merge verification records
+        run: |
+          mapfile -t files < <(find records -name verified.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no verification records were produced"
+            exit 0
+          fi
+          node scripts/verify-problems.mjs --merge-records "${files[@]}"
+
+      - name: Download reference records
+        if: inputs.ingest && needs.prepare.outputs.slug_chunks != '[]'
+        uses: actions/download-artifact@v7
+        with:
+          pattern: reference-*
+          path: references
+          if-no-files-found: ignore
+
+      - name: Merge reference records
+        if: inputs.ingest && needs.prepare.outputs.slug_chunks != '[]'
+        run: |
+          mapfile -t files < <(find references -name verified.json)
+          if [ ${#files[@]} -gt 0 ]; then
+            node scripts/leetcode.mjs merge-verified "${files[@]}"
+          fi
+
+      - name: Cache the merged reference record
+        if: inputs.ingest && needs.prepare.outputs.slug_chunks != '[]'
+        uses: actions/cache@v6
+        with:
+          path: build/leetcode/verified.json
+          key: ${{ needs.prepare.outputs.verified_key }}
+
+      - name: Compile the problem data
+        if: inputs.ingest
+        run: npm run ingest:problems -- problems/leetcode/
+
+      - name: Commit the results
+        run: |
+          if git diff --quiet -- problems src/data/problems; then
+            echo "verification record and problem data are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add problems src/data/problems
+          git commit -m "chore(problems): ingest and record verified solutions"
+          git push
+          if [ "${{ inputs.ingest }}" = "true" ]; then
+            gh workflow run deploy-netlify.yml --ref main
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -43,8 +43,24 @@ jobs:
 
       # Not every wasm runtime is committed (public/wasm/*/dist/ is ignored by
       # the root `dist` pattern, and some runtimes are fetch-only), so the
-      # checkout alone cannot serve the debuggers and language servers.
+      # checkout alone cannot serve the debuggers and language servers. The
+      # cache is keyed on the asset manifest and fetcher, so repeat deploys
+      # skip the downloads until one of them changes.
+      - name: Cache wasm runtimes
+        uses: actions/cache@v6
+        with:
+          path: |
+            public/wasm
+            node_modules/.cache/codebro-wasm
+          key: wasm-${{ runner.os }}-${{ hashFiles('scripts/wasm-assets.json', 'scripts/fetch-wasm-assets.mjs') }}
       - run: npm run fetch:wasm
+
+      - name: Cache Vite pre-bundled deps
+        uses: actions/cache@v6
+        with:
+          path: node_modules/.vite
+          key: vite-deps-${{ runner.os }}-${{ hashFiles('package-lock.json', 'vite.config.ts') }}
+          restore-keys: vite-deps-${{ runner.os }}-
 
       - run: npm run build
 
