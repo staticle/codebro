@@ -1681,7 +1681,9 @@
   "erlang": {
    "solution": "-module(solution).\n-export([assign_elements/2]).\n\nassign_elements(Groups, Elements) ->\n    Mx = lists:max(Groups),\n    D = sieve(Elements, Mx, #{}, 0),\n    [maps:get(X, D, -1) || X <- Groups].\n\nsieve([], _Mx, D, _J) ->\n    D;\nsieve([X | Rest], Mx, D, J) ->\n    D1 =\n        case X > Mx orelse maps:is_key(X, D) of\n            true -> D;\n            false -> fill(X, X, Mx, D, J)\n        end,\n    sieve(Rest, Mx, D1, J + 1).\n\nfill(_X, Y, Mx, D, _J) when Y > Mx ->\n    D;\nfill(X, Y, Mx, D, J) ->\n    D1 =\n        case maps:is_key(Y, D) of\n            true -> D;\n            false -> maps:put(Y, J, D)\n        end,\n    fill(X, Y + X, Mx, D1, J).\n"
   },
-  "scala": "object Solution {\n  def assignElements(groups: Array[Int], elements: Array[Int]): Array[Int] = {\n    val mx = groups.max\n    val d = Array.fill(mx + 1)(-1)\n    var j = 0\n    while (j < elements.length) {\n      val x = elements(j)\n      if (x > 0 && x <= mx && d(x) == -1) {\n        var y = x\n        while (y <= mx) {\n          if (d(y) == -1) d(y) = j\n          y += x\n        }\n      }\n      j += 1\n    }\n    groups.map(g => d(g))\n  }\n}",
+  "scala": {
+   "solution": "object Solution {\n  def assignElements(groups: Array[Int], elements: Array[Int]): Array[Int] = {\n    val mx = groups.max\n    val d = Array.fill(mx + 1)(-1)\n    var j = 0\n    while (j < elements.length) {\n      val x = elements(j)\n      if (x > 0 && x <= mx && d(x) == -1) {\n        var y = x\n        while (y <= mx) {\n          if (d(y) == -1) d(y) = j\n          y += x\n        }\n      }\n      j += 1\n    }\n    groups.map(g => d(g))\n  }\n}"
+  },
   "dart": {
    "solution": "class Solution {\n  List<int> assignElements(List<int> groups, List<int> elements) {\n    int mx = groups.reduce((a, b) => a > b ? a : b);\n    List<int> d = List.filled(mx + 1, -1);\n    for (int j = 0; j < elements.length; j++) {\n      int x = elements[j];\n      if (x > mx || d[x] != -1) continue;\n      for (int y = x; y <= mx; y += x) {\n        if (d[y] == -1) d[y] = j;\n      }\n    }\n    return groups.map((g) => d[g]).toList();\n  }\n}"
   },
