@@ -10,6 +10,7 @@ const config: Config = {
   url: process.env.DOCS_URL ?? 'https://codebro.github.io',
   baseUrl: process.env.DOCS_BASE_URL ?? '/',
   onBrokenLinks: 'throw',
+  favicon: 'img/favicon.svg',
   markdown: {
     hooks: {
       onBrokenMarkdownLinks: 'warn',
@@ -37,6 +38,13 @@ const config: Config = {
   themeConfig: {
     navbar: {
       title: 'codebro',
+      logo: {
+        alt: 'codebro logo',
+        src: 'img/favicon.svg',
+        srcDark: 'img/favicon-dark.svg',
+        height: 26,
+        width: 26,
+      },
       items: [
         {
           type: 'docSidebar',
