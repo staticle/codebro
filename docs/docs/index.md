@@ -16,9 +16,10 @@ code never leaves it.
 
 - [Introduction](getting-started/introduction.md) — what codebro is and how it works.
 - [Quick start](getting-started/quick-start.md) — run it locally in two commands.
-- [Driver SDK](sdk/index.md) — the shared schema behind all 19 languages.
-- [Adding a language](languages/adding-a-language.md) — the full checklist.
+- [Supported languages](languages/index.md) — the 19 languages and how each is wired.
 - [Problem format](problems/index.md) — authoring problems and test cases.
+- [Adding a problem](problems/adding-a-problem.md) — format, constraints, test cases and solutions.
+- [Driver SDK](sdk/index.md) — the shared schema behind all 19 languages.
 - [Debugging](debugging/dap.md) — DAP debuggers and LSP servers in workers.
 - [Developer guide](developer/architecture.md) — architecture and verification.
 - [Deployment](deployment/index.md) — GitHub Pages, Netlify and wasm runtimes.

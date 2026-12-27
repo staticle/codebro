@@ -32,4 +32,4 @@ Language runtimes, language servers and debug backends are third-party wasm
 builds (clang-wasm, Pyodide, TeaVM, php-wasm, ruby.wasm, Miri, Yaegi, Sorbet,
 AtomVM, Racket CS, dart-wasm, .NET wasm, the Kotlin/JS and Swift wasm
 toolchains, and more). Each is fetched or built into `public/wasm` and
-committed; see [wasm runtimes](deployment/wasm-runtimes.md).
+committed; see [Wasm runtimes](deployment/wasm-runtimes.md).

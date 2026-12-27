@@ -1,9 +1,9 @@
 ---
-title: wasm runtimes
+title: Wasm runtimes
 sidebar_position: 40
 ---
 
-# wasm runtimes
+# Wasm runtimes
 
 `public/wasm` is the only source of runtimes. They are committed to the
 repository so a checkout runs offline, and the app never references a runtime

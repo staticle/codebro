@@ -21,11 +21,11 @@ at build or run time.
 - `npm run typecheck`, `npm run build` and `npx fallow audit` pass.
 - Problem data is ingested (`npm run ingest:problems -- problems/`).
 - Wasm runtimes are present in `public/wasm` (committed; see
-  [wasm runtimes](wasm-runtimes.md)).
+  [Wasm runtimes](wasm-runtimes.md)).
 - Engine/debugger changes passed `npm run test:e2e`.
 
 ## Pages
 
 - [GitHub Pages](github-pages.md) — docs site and app on Pages.
 - [Netlify](netlify.md) — the app's primary host.
-- [wasm runtimes](wasm-runtimes.md) — fetching, building and committing them.
+- [Wasm runtimes](wasm-runtimes.md) — fetching, building and committing them.

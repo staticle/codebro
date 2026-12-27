@@ -36,24 +36,24 @@ too; nothing runs on the host.
 
 | Language   | LSP                       | Debugger |
 | ---------- | ------------------------- | -------- |
-| C++        | clangd                    | ✓        |
-| Go         | go/parser + go/types      | ✓        |
-| Elixir     | BEAM analyzer (partial)   | ✓        |
-| Java       | javac diagnostics + symbols | ✓      |
-| Kotlin     | K2 diagnostics + symbols  | ✓        |
-| Erlang     | BEAM analyzer (partial)   | ✓        |
-| Python3    | pyright                   | ✓        |
-| Swift      | Swift frontend diagnostics + symbols | ✓ |
-| Racket     | Racket CS analysis        | ✓        |
-| Python     | pyright                   | ✓        |
-| Rust       | rust-analyzer subset      | ✓        |
-| JavaScript | TypeScript service        | ✓        |
-| Ruby       | Sorbet                    | ✓        |
-| TypeScript | TypeScript service        | ✓        |
-| PHP        | php-parser analyzer       | ✓        |
-| C#         | Roslyn                    | ✓        |
-| Dart       | Dart analysis server      | ✓        |
-| C          | clangd                    | ✓        |
+| C++        | clangd                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Go         | go/parser + go/types      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Elixir     | BEAM analyzer (partial)   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Java       | javac diagnostics + symbols | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>      |
+| Kotlin     | K2 diagnostics + symbols  | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Erlang     | BEAM analyzer (partial)   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Python3    | pyright                   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Swift      | Swift frontend diagnostics + symbols | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> |
+| Racket     | Racket CS analysis        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Python     | pyright                   | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Rust       | rust-analyzer subset      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| JavaScript | TypeScript service        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Ruby       | Sorbet                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| TypeScript | TypeScript service        | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| PHP        | php-parser analyzer       | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| C#         | Roslyn                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| Dart       | Dart analysis server      | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
+| C          | clangd                    | <svg width="14" height="14" viewBox="0 0 24 24" fill="#188038" aria-label="supported"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>        |
 | Scala      | Scala 3 diagnostics + symbols | —      |
 
 Rows follow the editor dropdown; the debugger column is the wasm DAP registry (Scala has none).
@@ -108,9 +108,9 @@ Full documentation lives at [staticle.github.io/codebro](https://staticle.github
 source in [`docs/`](docs/)):
 
 - [Introduction](https://staticle.github.io/codebro/docs/getting-started/introduction) - what codebro is and how it works
-- [Driver SDK](https://staticle.github.io/codebro/docs/sdk) - type schema, stdin codec, literals and templates
 - [Languages](https://staticle.github.io/codebro/docs/languages) - supported languages and adding a new one
-- [Problems](https://staticle.github.io/codebro/docs/problems) - problem JSON format, test cases and ingestion
+- [Problems](https://staticle.github.io/codebro/docs/problems) - problem JSON format, constraints, test cases and ingestion
+- [Driver SDK](https://staticle.github.io/codebro/docs/sdk) - type schema, stdin codec, literals and templates
 - [Debugging](https://staticle.github.io/codebro/docs/debugging/dap) - DAP debuggers and LSP language servers
 - [Developer](https://staticle.github.io/codebro/docs/developer/architecture) - architecture and verification
 - [Deployment](https://staticle.github.io/codebro/docs/deployment) - GitHub Pages, Netlify and wasm runtimes

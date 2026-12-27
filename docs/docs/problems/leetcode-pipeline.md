@@ -1,9 +1,9 @@
 ---
 title: LeetCode pipeline
-sidebar_position: 30
+sidebar_position: 40
 ---
 
-# doocs problem pipeline
+# LeetCode problem pipeline
 
 The playground's problem set comes from [doocs/leetcode](https://github.com/doocs/leetcode).
 `scripts/leetcode.mjs` runs a four-stage pipeline that reads every problem set in the

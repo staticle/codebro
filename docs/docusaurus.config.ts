@@ -35,6 +35,30 @@ const config: Config = {
     ],
   ],
 
+  // Local (indexed at build time) search: the site is static and must not
+  // call a backend, so no hosted search service is used. This belongs in
+  // `plugins`, not `presets` — preset entries are dropped unless they return
+  // `{plugins, themes}`. The plugin wraps every non-array option in a list,
+  // so the four it maps over must all be passed explicitly.
+  plugins: [
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {
+        hashed: true,
+        indexDocs: true,
+        indexBlog: false,
+        docsRouteBasePath: '/docs',
+        blogRouteBasePath: '/blog',
+        docsDir: 'docs',
+        blogDir: 'blog',
+        language: ['en'],
+        highlightSearchTermsOnTargetPage: true,
+        searchResultLimits: 8,
+        searchResultContextMaxLength: 60,
+      },
+    ],
+  ],
+
   themeConfig: {
     navbar: {
       title: 'codebro',
@@ -58,9 +82,9 @@ const config: Config = {
           position: 'left',
           items: [
             {to: '/docs/getting-started/introduction', label: 'Getting started'},
-            {to: '/docs/sdk', label: 'Driver SDK'},
             {to: '/docs/languages', label: 'Languages'},
             {to: '/docs/problems', label: 'Problems'},
+            {to: '/docs/sdk', label: 'Driver SDK'},
             {to: '/docs/debugging/dap', label: 'Debugging'},
             {to: '/docs/developer/architecture', label: 'Developer'},
             {to: '/docs/deployment', label: 'Deployment'},
