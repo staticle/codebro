@@ -1675,6 +1675,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxDivScore(nums: [Int], divisors: [Int]) -> Int {\n        var ans = divisors[0]\n        var mx = 0\n        for div in divisors {\n            var cnt = 0\n            for x in nums {\n                if x % div == 0 {\n                    cnt += 1\n                }\n            }\n            if mx < cnt {\n                mx = cnt\n                ans = div\n            } else if mx == cnt {\n                ans = min(ans, div)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "defmodule Solution do\n  def max_div_score(nums, divisors) do\n    divisors\n    |> Enum.map(fn d -> {Enum.count(nums, fn x -> rem(x, d) == 0 end), -d, d} end)\n    |> Enum.max_by(fn {score, neg, _} -> {score, neg} end)\n    |> elem(2)\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "-module(solution).\n-export([max_div_score/2]).\n\nmax_div_score(Nums, Divisors) ->\n    [{Score, _Neg, D} | _] =\n        lists:sort(fun({S1, N1, _}, {S2, N2, _}) ->\n            S1 > S2 orelse (S1 =:= S2 andalso N1 > N2)\n        end, [{count_div(Nums, D), -D, D} || D <- Divisors]),\n    D.\n\ncount_div(Nums, D) ->\n    length([X || X <- Nums, X rem D =:= 0]).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int maxDivScore(List<int> nums, List<int> divisors) {\n    int bestScore = -1, bestD = 0;\n    for (final d in divisors) {\n      int score = 0;\n      for (final x in nums) {\n        if (x % d == 0) score++;\n      }\n      if (score > bestScore || (score == bestScore && d < bestD)) {\n        bestScore = score;\n        bestD = d;\n      }\n    }\n    return bestD;\n  }\n}\n"
   }
  },
  "tags": [
