@@ -38,8 +38,8 @@ the problem files and records them.
 <!-- verified:start -->
 | Language | Verified | Available | Percentage |
 | --- | --- | --- | --- |
-| python3 | 3349 | 3992 | 83.9% |
-| python | 3349 | 3944 | 84.9% |
+| python3 | 3350 | 3992 | 83.9% |
+| python | 3350 | 3944 | 84.9% |
 | java | 3339 | 3907 | 85.5% |
 | cpp | 2983 | 3905 | 76.4% |
 | go | 3011 | 3882 | 77.6% |
@@ -54,8 +54,8 @@ the problem files and records them.
 | typescript | 2570 | 3384 | 75.9% |
 | elixir | 1499 | 1499 | 100.0% |
 | erlang | 1489 | 1489 | 100.0% |
-| scala | 43 | 719 | 6.0% |
+| scala | 267 | 719 | 37.1% |
 | dart | 307 | 307 | 100.0% |
-| racket | 0 | 98 | 0.0% |
-| **all** | **44447** | **54205** | **82.0%** |
+| racket | 224 | 224 | 100.0% |
+| **all** | **44897** | **54205** | **82.8%** |
 <!-- verified:end -->
