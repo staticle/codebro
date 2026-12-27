@@ -1480,7 +1480,7 @@
       "solution": "class Solution {\n  int subsequenceSumOr(List<int> nums) {\n    final cnt = List<int>.filled(64, 0);\n    for (final v in nums) {\n      for (int i = 0; i < 31; i++) {\n        if ((v >> i) & 1 == 1) cnt[i] += 1;\n      }\n    }\n    int ans = 0;\n    for (int i = 0; i < 63; i++) {\n      if (cnt[i] > 0) ans |= 1 << i;\n      cnt[i + 1] += cnt[i] ~/ 2;\n    }\n    return ans;\n  }\n}\n"
     },
     "racket": {
-      "solution": "#lang racket\n(provide subsequence-sum-or)\n(define (subsequence-sum-or nums)\n  (define cnt (make-vector 64 0))\n  (for ([v (in-list nums)])\n    (for ([i (in-range 31)])\n      (when (= 1 (bitwise-and (arithmetic-shift 1 i) v))\n        (vector-set! cnt i (+ (vector-ref cnt i) 1)))))\n  (let loop ([i 0] [ans 0])\n    (if (= i 63)\n        ans\n        (begin\n          (when (> (vector-ref cnt i) 0)\n            (set! ans (bitwise-ior ans (arithmetic-shift 1 i))))\n          (vector-set! cnt (+ i 1)\n            (+ (vector-ref cnt (+ i 1)) (quotient (vector-ref cnt i) 2)))\n          (loop (+ i 1) ans)))))\n"
+      "solution": "#lang racket\n(define (subsequence-sum-or nums)\n  (define cnt (make-vector 64 0))\n  (for ([v (in-list nums)])\n    (for ([i (in-range 31)])\n      (when (= 1 (bitwise-and (arithmetic-shift 1 i) v))\n        (vector-set! cnt i (+ (vector-ref cnt i) 1)))))\n  (let loop ([i 0] [ans 0])\n    (if (= i 63)\n        ans\n        (begin\n          (when (> (vector-ref cnt i) 0)\n            (set! ans (bitwise-ior ans (arithmetic-shift 1 i))))\n          (vector-set! cnt (+ i 1)\n            (+ (vector-ref cnt (+ i 1)) (quotient (vector-ref cnt i) 2)))\n          (loop (+ i 1) ans)))))\n"
     }
   },
   "tags": [

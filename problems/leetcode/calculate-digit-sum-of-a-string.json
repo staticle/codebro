@@ -13,7 +13,7 @@
     {
       "input": "s = \"11111222223\", k = 3",
       "output": "\"135\"",
-      "explanation": "- For the first round, we divide s into groups of size 3: \"111\", \"112\", \"222\", and \"23\". ​​​​​Then we calculate the digit sum of each group: 1 + 1 + 1 = 3, 1 + 1 + 2 = 4, 2 + 2 + 2 = 6, and 2 + 3 = 5. So, s becomes \"3\" + \"4\" + \"6\" + \"5\" = \"3465\" after the first round. - For the second round, we divide s into \"346\" and \"5\". Then we calculate the digit sum of each group: 3 + 4 + 6 = 13, 5 = 5. So, s becomes \"13\" + \"5\" = \"135\" after second round. Now, s.length <= k, so we return \"135\" as the answer."
+      "explanation": "- For the first round, we divide s into groups of size 3: \"111\", \"112\", \"222\", and \"23\". \u200b\u200b\u200b\u200b\u200bThen we calculate the digit sum of each group: 1 + 1 + 1 = 3, 1 + 1 + 2 = 4, 2 + 2 + 2 = 6, and 2 + 3 = 5. So, s becomes \"3\" + \"4\" + \"6\" + \"5\" = \"3465\" after the first round. - For the second round, we divide s into \"346\" and \"5\". Then we calculate the digit sum of each group: 3 + 4 + 6 = 13, 5 = 5. So, s becomes \"13\" + \"5\" = \"135\" after second round. Now, s.length <= k, so we return \"135\" as the answer."
     },
     {
       "input": "s = \"00000000\", k = 3",
@@ -1682,7 +1682,7 @@
       "solution": "class Solution {\n  String digitSum(String s, int k) {\n    var cur = s;\n    while (cur.length > k) {\n      final t = StringBuffer();\n      int i = 0;\n      while (i < cur.length) {\n        int x = 0;\n        int j = i;\n        while (j < cur.length && j < i + k) { x += cur.codeUnitAt(j) - 48; j++; }\n        t.write(x);\n        i = j;\n      }\n      cur = t.toString();\n    }\n    return cur;\n  }\n}\n"
     },
     "racket": {
-      "solution": "#lang racket\n(provide digit-sum)\n(define (digit-sum s k)\n  (let loop ([cur s])\n    (if (<= (string-length cur) k)\n        cur\n        (let inner ([i 0] [acc '()])\n          (if (>= i (string-length cur))\n              (loop (apply string-append (reverse acc)))\n              (let* ([end (min (+ i k) (string-length cur))]\n                     [x (for/sum ([j (in-range i end)])\n                          (- (char->integer (string-ref cur j)) 48))])\n                (inner end (cons (number->string x) acc))))))))\n"
+      "solution": "#lang racket\n(define (digit-sum s k)\n  (let loop ([cur s])\n    (if (<= (string-length cur) k)\n        cur\n        (let inner ([i 0] [acc '()])\n          (if (>= i (string-length cur))\n              (loop (apply string-append (reverse acc)))\n              (let* ([end (min (+ i k) (string-length cur))]\n                     [x (for/sum ([j (in-range i end)])\n                          (- (char->integer (string-ref cur j)) 48))])\n                (inner end (cons (number->string x) acc))))))))\n"
     }
   },
   "tags": [

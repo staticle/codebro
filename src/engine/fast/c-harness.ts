@@ -341,7 +341,9 @@ function planArrayArg(param: CParam, values: unknown[]): ParamStep {
   const charElements = pointerDepth(param.type) === 1 && isCharType(scalar);
   const elementType = charElements
     ? 'char'
-    : values.every((value) => typeof value === 'string')
+    : // An empty array has no values to inspect: `[].every(...)` is vacuously
+      // true, so gate on length and fall back to the schema scalar (int).
+      values.length > 0 && values.every((value) => typeof value === 'string')
       ? 'char*'
       : scalar || 'int';
   const literals = values.map((value) =>

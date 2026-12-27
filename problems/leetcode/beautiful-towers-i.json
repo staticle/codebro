@@ -1485,7 +1485,7 @@
       "solution": "class Solution {\n  int maximumSumOfHeights(List<int> heights) {\n    int ans = 0;\n    int n = heights.length;\n    for (int i = 0; i < n; i++) {\n      int x = heights[i];\n      int t = x, y = x;\n      for (int j = i - 1; j >= 0; j--) { final h = heights[j]; if (h < y) y = h; t += y; }\n      y = x;\n      for (int j = i + 1; j < n; j++) { final h = heights[j]; if (h < y) y = h; t += y; }\n      if (t > ans) ans = t;\n    }\n    return ans;\n  }\n}\n"
     },
     "racket": {
-      "solution": "#lang racket\n(provide maximum-sum-of-heights)\n(define (maximum-sum-of-heights heights)\n  (define n (length heights))\n  (define hv (list->vector heights))\n  (define (sum-side i dir)\n    (let loop ([j (+ i dir)] [y (vector-ref hv i)] [t 0])\n      (cond [(or (< j 0) (>= j n)) t]\n            [else (let ([y2 (min y (vector-ref hv j))]) (loop (+ j dir) y2 (+ t y2)))])))\n  (for/fold ([ans 0]) ([i (in-range n)])\n    (let ([x (vector-ref hv i)])\n      (max ans (+ x (sum-side i -1) (sum-side i 1))))))\n"
+      "solution": "#lang racket\n(define (maximum-sum-of-heights heights)\n  (define n (length heights))\n  (define hv (list->vector heights))\n  (define (sum-side i dir)\n    (let loop ([j (+ i dir)] [y (vector-ref hv i)] [t 0])\n      (cond [(or (< j 0) (>= j n)) t]\n            [else (let ([y2 (min y (vector-ref hv j))]) (loop (+ j dir) y2 (+ t y2)))])))\n  (for/fold ([ans 0]) ([i (in-range n)])\n    (let ([x (vector-ref hv i)])\n      (max ans (+ x (sum-side i -1) (sum-side i 1))))))\n"
     }
   },
   "tags": [

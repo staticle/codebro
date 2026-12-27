@@ -1491,7 +1491,7 @@
       "solution": "class Solution {\n  int brightestPosition(List<List<int>> lights) {\n    final d = <int, int>{};\n    for (final l in lights) {\n      final a = l[0] - l[1];\n      final b = l[0] + l[1] + 1;\n      d[a] = (d[a] ?? 0) + 1;\n      d[b] = (d[b] ?? 0) - 1;\n    }\n    final keys = d.keys.toList()..sort();\n    int ans = 0, s = 0, mx = 0;\n    for (final k in keys) {\n      s += d[k]!;\n      if (mx < s) { mx = s; ans = k; }\n    }\n    return ans;\n  }\n}\n"
     },
     "racket": {
-      "solution": "#lang racket\n(provide brightest-position)\n(define (brightest-position lights)\n  (define d (make-hash))\n  (for ([l (in-list lights)])\n    (let ([a (- (car l) (cadr l))] [b (+ (car l) (cadr l) 1)])\n      (hash-update d a add1 0)\n      (hash-update d b (lambda (v) (- v 1)) 0)))\n  (let loop ([ks (sort (hash-keys d) <)] [s 0] [mx 0] [ans 0])\n    (if (null? ks)\n        ans\n        (let ([s2 (+ s (hash-ref d (car ks)))])\n          (loop (cdr ks) s2 (max mx s2) (if (< mx s2) (car ks) ans))))))\n"
+      "solution": "#lang racket\n(define (brightest-position lights)\n  (define d (make-hash))\n  (for ([l (in-list lights)])\n    (let ([a (- (car l) (cadr l))] [b (+ (car l) (cadr l) 1)])\n      (hash-update d a add1 0)\n      (hash-update d b (lambda (v) (- v 1)) 0)))\n  (let loop ([ks (sort (hash-keys d) <)] [s 0] [mx 0] [ans 0])\n    (if (null? ks)\n        ans\n        (let ([s2 (+ s (hash-ref d (car ks)))])\n          (loop (cdr ks) s2 (max mx s2) (if (< mx s2) (car ks) ans))))))\n"
     }
   },
   "tags": [
