@@ -483,6 +483,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([integer_break/1]).\n\ninteger_break(N) ->\n    Dp = lists:foldl(\n        fun(I, D) ->\n            Best = lists:foldl(\n                fun(J, Acc) ->\n                    Left = max(J, maps:get(J, D)),\n                    Right = max(I - J, maps:get(I - J, D)),\n                    max(Acc, Left * Right)\n                end,\n                0,\n                lists:seq(1, I - 1)\n            ),\n            D#{I => Best}\n        end,\n        #{1 => 1},\n        lists:seq(2, N)\n    ),\n    maps:get(N, Dp)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic integerBreak(int n) {\n    List<int> dp = List<int>.filled(n + 1, 0);\n    dp[1] = 1;\n    for (int i = 2; i <= n; i++) {\n      for (int j = 1; j < i; j++) {\n        int left = j > dp[j] ? j : dp[j];\n        int right = i - j > dp[i - j] ? i - j : dp[i - j];\n        if (left * right > dp[i]) dp[i] = left * right;\n      }\n    }\n    return dp[n];\n  }\n}"
   }
  },
  "tags": [

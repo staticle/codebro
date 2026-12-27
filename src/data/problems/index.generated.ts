@@ -9839,6 +9839,28 @@ const CHUNK_0: ProblemSummary[] = [
     "returns": "int"
   },
   {
+    "id": 277,
+    "slug": "find-the-celebrity",
+    "title": "Find the Celebrity",
+    "group": "leetcode",
+    "tags": [
+      "Graph",
+      "Two Pointers",
+      "Interactive"
+    ],
+    "category": "Algorithms",
+    "premium": true,
+    "difficulty": "Medium",
+    "functionName": "findCelebrity",
+    "params": [
+      {
+        "name": "n",
+        "type": "int"
+      }
+    ],
+    "returns": "int"
+  },
+  {
     "id": 278,
     "slug": "first-bad-version",
     "title": "First Bad Version",
@@ -10613,7 +10635,10 @@ const CHUNK_0: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_1: ProblemSummary[] = [
   {
     "id": 314,
     "slug": "binary-tree-vertical-order-traversal",
@@ -10649,10 +10674,7 @@ const CHUNK_0: ProblemSummary[] = [
       }
     ],
     "returns": "list[list[int]]"
-  }
-];
-
-const CHUNK_1: ProblemSummary[] = [
+  },
   {
     "id": 315,
     "slug": "count-of-smaller-numbers-after-self",
@@ -18879,7 +18901,10 @@ const CHUNK_1: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_2: ProblemSummary[] = [
   {
     "id": 639,
     "slug": "decode-ways-ii",
@@ -18903,10 +18928,7 @@ const CHUNK_1: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_2: ProblemSummary[] = [
+  },
   {
     "id": 640,
     "slug": "solve-the-equation",
@@ -26882,7 +26904,10 @@ const CHUNK_2: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_3: ProblemSummary[] = [
   {
     "id": 920,
     "slug": "number-of-music-playlists",
@@ -26917,10 +26942,7 @@ const CHUNK_2: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_3: ProblemSummary[] = [
+  },
   {
     "id": 921,
     "slug": "minimum-add-to-make-parentheses-valid",
@@ -34575,7 +34597,10 @@ const CHUNK_3: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_4: ProblemSummary[] = [
   {
     "id": 1220,
     "slug": "count-vowels-permutation",
@@ -34597,10 +34622,7 @@ const CHUNK_3: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_4: ProblemSummary[] = [
+  },
   {
     "id": 1221,
     "slug": "split-a-string-in-balanced-strings",
@@ -42122,7 +42144,10 @@ const CHUNK_4: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_5: ProblemSummary[] = [
   {
     "id": 1539,
     "slug": "kth-missing-positive-number",
@@ -42157,10 +42182,7 @@ const CHUNK_4: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_5: ProblemSummary[] = [
+  },
   {
     "id": 1540,
     "slug": "can-convert-string-in-k-moves",
@@ -49408,7 +49430,10 @@ const CHUNK_5: ProblemSummary[] = [
       }
     ],
     "returns": "list[int]"
-  },
+  }
+];
+
+const CHUNK_6: ProblemSummary[] = [
   {
     "id": 1854,
     "slug": "maximum-population-year",
@@ -49437,10 +49462,7 @@ const CHUNK_5: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_6: ProblemSummary[] = [
+  },
   {
     "id": 1855,
     "slug": "maximum-distance-between-a-pair-of-values",
@@ -56690,7 +56712,10 @@ const CHUNK_6: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_7: ProblemSummary[] = [
   {
     "id": 2148,
     "slug": "count-elements-with-strictly-smaller-and-greater-elements",
@@ -56715,10 +56740,7 @@ const CHUNK_6: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_7: ProblemSummary[] = [
+  },
   {
     "id": 2149,
     "slug": "rearrange-array-elements-by-sign",
@@ -63897,7 +63919,10 @@ const CHUNK_7: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_8: ProblemSummary[] = [
   {
     "id": 2436,
     "slug": "minimum-split-into-subarrays-with-gcd-greater-than-one",
@@ -63922,10 +63947,7 @@ const CHUNK_7: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_8: ProblemSummary[] = [
+  },
   {
     "id": 2437,
     "slug": "number-of-valid-clock-times",
@@ -71013,7 +71035,10 @@ const CHUNK_8: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_9: ProblemSummary[] = [
   {
     "id": 2715,
     "slug": "timeout-cancellation",
@@ -71041,10 +71066,7 @@ const CHUNK_8: ProblemSummary[] = [
         "type": "any"
       }
     ]
-  }
-];
-
-const CHUNK_9: ProblemSummary[] = [
+  },
   {
     "id": 2716,
     "slug": "minimize-string-length",
@@ -78034,7 +78056,10 @@ const CHUNK_9: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_10: ProblemSummary[] = [
   {
     "id": 3020,
     "slug": "find-the-maximum-number-of-elements-in-subset",
@@ -78062,10 +78087,7 @@ const CHUNK_9: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_10: ProblemSummary[] = [
+  },
   {
     "id": 3021,
     "slug": "alice-and-bob-playing-flower-game",
@@ -84956,7 +84978,10 @@ const CHUNK_10: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_11: ProblemSummary[] = [
   {
     "id": 3326,
     "slug": "minimum-division-operations-to-make-array-non-decreasing",
@@ -84978,10 +85003,7 @@ const CHUNK_10: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_11: ProblemSummary[] = [
+  },
   {
     "id": 3327,
     "slug": "check-if-dfs-strings-are-palindromes",
@@ -92099,7 +92121,10 @@ const CHUNK_11: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_12: ProblemSummary[] = [
   {
     "id": 3690,
     "slug": "split-and-merge-array-transformation",
@@ -92123,10 +92148,7 @@ const CHUNK_11: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_12: ProblemSummary[] = [
+  },
   {
     "id": 3691,
     "slug": "maximum-total-subarray-value-ii",
@@ -98413,7 +98435,10 @@ const CHUNK_12: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_13: ProblemSummary[] = [
   {
     "id": 4012,
     "slug": "count-of-unfinished-tasks-after-each-shift",
@@ -98441,10 +98466,7 @@ const CHUNK_12: ProblemSummary[] = [
       }
     ],
     "returns": "List[int]"
-  }
-];
-
-const CHUNK_13: ProblemSummary[] = [
+  },
   {
     "id": 4013,
     "slug": "count-subarrays-with-even-odd-ratio-ii",
@@ -104059,7 +104081,10 @@ const CHUNK_13: ProblemSummary[] = [
       }
     ],
     "returns": "list[int]"
-  },
+  }
+];
+
+const CHUNK_14: ProblemSummary[] = [
   {
     "id": 200061,
     "slug": "lcof2-061",
@@ -104088,10 +104113,7 @@ const CHUNK_13: ProblemSummary[] = [
       }
     ],
     "returns": "list[list[int]]"
-  }
-];
-
-const CHUNK_14: ProblemSummary[] = [
+  },
   {
     "id": 200063,
     "slug": "lcof2-063",

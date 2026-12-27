@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([maximum_swap/1]).\n\nmaximum_swap(Num) ->\n    Ds = [D - $0 || D <- integer_to_list(Num)],\n    Last = lists:foldl(\n        fun({D, I}, Acc) -> Acc#{D => I} end,\n        #{},\n        lists:zip(Ds, lists:seq(0, length(Ds) - 1))\n    ),\n    case find_swap(Ds, 0, Last) of\n        none ->\n            Num;\n        {I, J} ->\n            Di = lists:nth(I + 1, Ds),\n            Dj = lists:nth(J + 1, Ds),\n            Swapped0 = set_nth(I + 1, Ds, Dj),\n            Swapped = set_nth(J + 1, Swapped0, Di),\n            list_to_integer([X + $0 || X <- Swapped])\n    end.\n\nfind_swap(Ds, I, _Last) when I >= length(Ds) ->\n    none;\nfind_swap(Ds, I, Last) ->\n    D = lists:nth(I + 1, Ds),\n    case lists:dropwhile(fun(C) -> maps:get(C, Last, -1) =< I end, lists:seq(9, D + 1, -1)) of\n        [] ->\n            find_swap(Ds, I + 1, Last);\n        [C | _] ->\n            {I, maps:get(C, Last)}\n    end.\n\nset_nth(1, [_ | T], V) -> [V | T];\nset_nth(K, [H | T], V) -> [H | set_nth(K - 1, T, V)]."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic maximumSwap(int num) {\n    List<int> digits = num.toString().split('').map(int.parse).toList();\n    List<int> last = List<int>.filled(10, -1);\n    for (int i = 0; i < digits.length; i++) {\n      last[digits[i]] = i;\n    }\n    for (int i = 0; i < digits.length; i++) {\n      for (int d = 9; d > digits[i]; d--) {\n        if (last[d] > i) {\n          int j = last[d];\n          int t = digits[i];\n          digits[i] = digits[j];\n          digits[j] = t;\n          return int.parse(digits.join());\n        }\n      }\n    }\n    return num;\n  }\n}"
   }
  },
  "tags": [

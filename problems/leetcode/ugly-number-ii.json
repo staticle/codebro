@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([nth_ugly_number/1]).\n\nnth_ugly_number(1) ->\n    1;\nnth_ugly_number(N) ->\n    Dp = lists:foldl(\n        fun(I, D) ->\n            I2 = maps:get(i2, D), I3 = maps:get(i3, D), I5 = maps:get(i5, D),\n            V2 = maps:get(I2, D) * 2, V3 = maps:get(I3, D) * 3, V5 = maps:get(I5, D) * 5,\n            Next = min(V2, min(V3, V5)),\n            D1 = D#{I => Next},\n            D2 = case V2 =:= Next of true -> D1#{i2 => I2 + 1}; false -> D1 end,\n            D3 = case V3 =:= Next of true -> D2#{i3 => I3 + 1}; false -> D2 end,\n            case V5 =:= Next of true -> D3#{i5 => I5 + 1}; false -> D3 end\n        end,\n        #{0 => 1, i2 => 0, i3 => 0, i5 => 0},\n        lists:seq(1, N - 1)\n    ),\n    maps:get(N - 1, Dp)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic nthUglyNumber(int n) {\n    List<int> dp = List<int>.filled(n, 1);\n    int i2 = 0, i3 = 0, i5 = 0;\n    for (int i = 1; i < n; i++) {\n      int v2 = dp[i2] * 2, v3 = dp[i3] * 3, v5 = dp[i5] * 5;\n      int next = v2 < v3 ? (v2 < v5 ? v2 : v5) : (v3 < v5 ? v3 : v5);\n      dp[i] = next;\n      if (next == v2) i2++;\n      if (next == v3) i3++;\n      if (next == v5) i5++;\n    }\n    return dp[n - 1];\n  }\n}"
   }
  },
  "tags": [

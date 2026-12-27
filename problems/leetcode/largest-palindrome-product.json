@@ -87,6 +87,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_palindrome/1]).\n\nlargest_palindrome(1) ->\n    9;\nlargest_palindrome(N) ->\n    Upper = trunc(math:pow(10, N)),\n    Lower = Upper div 10,\n    find_palindrome(Upper - 1, Lower, Upper).\n\nfind_palindrome(Half, Lower, _Upper) when Half < Lower ->\n    0;\nfind_palindrome(Half, Lower, Upper) ->\n    Pal = Half * Upper + reverse(Half, 0),\n    case factor(Pal, Upper - 1, Upper) of\n        {ok, Value} -> Value;\n        none -> find_palindrome(Half - 1, Lower, Upper)\n    end.\n\nfactor(_Pal, D, _Upper) when D * D < 0 ->\n    none;\nfactor(Pal, D, Upper) ->\n    if\n        D * D < Pal -> none;\n        Pal rem D =:= 0, Pal div D < Upper -> {ok, Pal rem 1337};\n        true -> factor(Pal, D - 1, Upper)\n    end.\n\nreverse(0, R) -> R;\nreverse(V, R) -> reverse(V div 10, R * 10 + V rem 10)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic largestPalindrome(int n) {\n    if (n == 1) return 9;\n    int upper = 1;\n    for (int i = 0; i < n; i++) {\n      upper *= 10;\n    }\n    int lower = upper ~/ 10;\n\n    for (int half = upper - 1; half >= lower; half--) {\n      int pal = half * upper + _reverse(half);\n      for (int d = upper - 1; d * d >= pal; d--) {\n        if (pal % d == 0 && pal ~/ d < upper) return pal % 1337;\n      }\n    }\n    return 0;\n  }\n\n  int _reverse(int v) {\n    int r = 0;\n    while (v > 0) {\n      r = r * 10 + v % 10;\n      v ~/= 10;\n    }\n    return r;\n  }\n}"
   }
  },
  "tags": [

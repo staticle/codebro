@@ -1680,6 +1680,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_ways/2]).\n\n-define(MOD, 1000000007).\n\n%% Positions beyond min(ArrLen, Steps + 1) can never be reached, and the\n%% pointer cannot return to 0 from further away than the steps left.\nnum_ways(Steps, ArrLen) ->\n    Width = min(ArrLen, Steps + 1),\n    Row = [0 | [1 | lists:duplicate(Width - 1, 0)]] ++ [0],\n    iterate(Steps, Row).\n\niterate(0, [_, Ways | _]) ->\n    Ways;\niterate(Steps, Row) ->\n    iterate(Steps - 1, step(Row)).\n\n%% Row carries a zero sentinel on each side; every window of three\n%% neighbours becomes one cell of the next row.\nstep(Row) ->\n    [0 | step(Row, [])] ++ [0].\n\nstep([Left, Center, Right | Rest], Acc) ->\n    step([Center, Right | Rest], [(Left + Center + Right) rem ?MOD | Acc]);\nstep([_, _], Acc) ->\n    lists:reverse(Acc).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int numWays(int steps, int arrLen) {\n    const mod = 1000000007;\n    if (steps < 0 || arrLen <= 0) return 0;\n    if (steps == 0) return 1;\n    var maxPos = arrLen - 1;\n    final half = steps ~/ 2;\n    if (half < maxPos) maxPos = half;\n    if (maxPos < 0) maxPos = 0;\n    var dp = List<int>.filled(maxPos + 1, 0);\n    dp[0] = 1;\n    for (var s = 0; s < steps; s++) {\n      final next = List<int>.filled(maxPos + 1, 0);\n      for (var p = 0; p <= maxPos; p++) {\n        var v = dp[p];\n        if (p > 0) v = (v + dp[p - 1]) % mod;\n        if (p < maxPos) v = (v + dp[p + 1]) % mod;\n        next[p] = v;\n      }\n      dp = next;\n    }\n    return dp[0];\n  }\n}\n"
   }
  },
  "tags": [

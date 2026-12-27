@@ -1455,6 +1455,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([group_strings/1]).\n\ngroup_strings(Strings) ->\n    {Groups, Order} =\n        lists:foldl(\n            fun(S, {G, Order}) ->\n                K = key(S),\n                case maps:is_key(K, G) of\n                    true -> {maps:update_with(K, fun(L) -> [S | L] end, G), Order};\n                    false -> {maps:put(K, [S], G), [K | Order]}\n                end\n            end,\n            {#{}, []},\n            Strings\n        ),\n    [lists:reverse(maps:get(K, Groups)) || K <- lists:reverse(Order)].\n\nkey(S) ->\n    [H | _] = S,\n    [((C - H) rem 26 + 26) rem 26 || C <- S].\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<List<String>> groupStrings(List<String> strings) {\n    final groups = <String, List<String>>{};\n    final aCode = 'a'.codeUnitAt(0);\n    for (final s in strings) {\n      final diff = s.codeUnitAt(0) - aCode;\n      final codes = List<int>.filled(s.length, 0);\n      for (var i = 0; i < s.length; i++) {\n        var c = s.codeUnitAt(i) - diff;\n        if (c < aCode) {\n          c += 26;\n        }\n        codes[i] = c;\n      }\n      final key = String.fromCharCodes(codes);\n      groups.putIfAbsent(key, () => <String>[]).add(s);\n    }\n    return groups.values.toList();\n  }\n}"
   }
  },
  "tags": [

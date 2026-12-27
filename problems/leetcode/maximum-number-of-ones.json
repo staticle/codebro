@@ -1638,6 +1638,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([maximum_number_of_ones/4]).\n\n%% Every Side x Side window contains exactly one cell of each residue class\n%% (I, J) modulo Side, so a window can hold at most MaxOnes ones and all\n%% windows share the same bound.  The classes are independent, therefore\n%% filling the MaxOnes densest classes maximises the total number of ones.\nmaximum_number_of_ones(Width, Height, Side, MaxOnes) when Side >= 1 ->\n    Counts = [class_count(Width, Height, Side, I, J)\n              || I <- lists:seq(0, Side - 1),\n                 J <- lists:seq(0, Side - 1)],\n    Sorted = lists:reverse(lists:sort(Counts)),\n    lists:sum(lists:sublist(Sorted, min(MaxOnes, length(Sorted)))).\n\n%% Number of cells (R, C) of the grid with R rem Side = I and C rem Side = J.\nclass_count(Width, Height, Side, I, J) ->\n    ((Width - I + Side - 1) div Side) * ((Height - J + Side - 1) div Side).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int maximumNumberOfOnes(int width, int height, int sideLength, int maxOnes) {\n    if (width <= 0 || height <= 0 || sideLength <= 0 || maxOnes <= 0) return 0;\n    final freq = <int>[];\n    for (var i = 0; i < sideLength; i++) {\n      for (var j = 0; j < sideLength; j++) {\n        if (i >= width || j >= height) continue;\n        final rows = (width - i + sideLength - 1) ~/ sideLength;\n        final cols = (height - j + sideLength - 1) ~/ sideLength;\n        freq.add(rows * cols);\n      }\n    }\n    freq.sort((a, b) => b.compareTo(a));\n    var total = 0;\n    final take = maxOnes < freq.length ? maxOnes : freq.length;\n    for (var k = 0; k < take; k++) {\n      total += freq[k];\n    }\n    return total;\n  }\n}\n"
   }
  },
  "tags": [

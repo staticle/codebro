@@ -145,6 +145,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([total_n_queens/1]).\n\ntotal_n_queens(N) ->\n    Full = (1 bsl N) - 1,\n    count(0, 0, 0, 0, Full, N).\n\ncount(Row, _Cols, _D1, _D2, _Full, N) when Row =:= N ->\n    1;\ncount(Row, Cols, D1, D2, Full, N) ->\n    Avail = Full band (bnot(Cols bor D1 bor D2)),\n    place(Avail, Row, Cols, D1, D2, Full, N).\n\nplace(0, _Row, _Cols, _D1, _D2, _Full, _N) ->\n    0;\nplace(Avail, Row, Cols, D1, D2, Full, N) ->\n    Bit = Avail band (-Avail),\n    count(Row + 1, Cols bor Bit, (D1 bor Bit) bsl 1, (D2 bor Bit) bsr 1, Full, N)\n        + place(Avail bxor Bit, Row, Cols, D1, D2, Full, N)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic totalNQueens(int n) {\n    int count = 0;\n    void dfs(int row, int cols, int d1, int d2) {\n      if (row == n) {\n        count++;\n        return;\n      }\n      int avail = ((1 << n) - 1) & ~(cols | d1 | d2);\n      while (avail != 0) {\n        int bit = avail & -avail;\n        avail ^= bit;\n        dfs(row + 1, cols | bit, (d1 | bit) << 1, (d2 | bit) >> 1);\n      }\n    }\n    dfs(0, 0, 0, 0);\n    return count;\n  }\n}"
   }
  },
  "tags": [

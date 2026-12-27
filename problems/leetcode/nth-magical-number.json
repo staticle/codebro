@@ -1883,6 +1883,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([nth_magical_number/3]).\n\n-define(MOD, 1000000007).\n\nnth_magical_number(N, A, B) ->\n    C = A * B div gcd(A, B),\n    search(0, (A + B) * N, N, A, B, C) rem ?MOD.\n\nsearch(Low, High, _N, _A, _B, _C) when Low >= High ->\n    Low;\nsearch(Low, High, N, A, B, C) ->\n    Mid = (Low + High) div 2,\n    Count = Mid div A + Mid div B - Mid div C,\n    case Count >= N of\n        true -> search(Low, Mid, N, A, B, C);\n        false -> search(Mid + 1, High, N, A, B, C)\n    end.\n\ngcd(A, 0) -> A;\ngcd(A, B) -> gcd(B, A rem B).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic nthMagicalNumber(int n, int a, int b) {\n    const mod = 1000000007;\n    if (n <= 0) return 0;\n    a = a.abs();\n    b = b.abs();\n    if (a == 0 && b == 0) return 0;\n    if (a == 0) return (b * n) % mod;\n    if (b == 0) return (a * n) % mod;\n    final g = _gcd(a, b);\n    final c = (a ~/ g) * b;\n    var lo = 0;\n    var hi = (a + b) * n;\n    while (lo < hi) {\n      final mid = lo + (hi - lo) ~/ 2;\n      if (mid ~/ a + mid ~/ b - mid ~/ c >= n) {\n        hi = mid;\n      } else {\n        lo = mid + 1;\n      }\n    }\n    return lo % mod;\n  }\n\n  int _gcd(int a, int b) {\n    while (b != 0) {\n      final t = a % b;\n      a = b;\n      b = t;\n    }\n    return a;\n  }\n}\n"
   }
  },
  "tags": [

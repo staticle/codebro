@@ -1471,6 +1471,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_integers/1]).\n\nfind_integers(N) ->\n    Fibs = lists:foldl(\n        fun(I, F) -> F#{I => maps:get(I - 1, F) + maps:get(I - 2, F)} end,\n        #{0 => 1, 1 => 2},\n        lists:seq(2, 31)\n    ),\n    loop(Fibs, N, 30, 0, 0).\n\nloop(_Fibs, _N, I, _Prev, Count) when I < 0 ->\n    Count + 1;\nloop(Fibs, N, I, Prev, Count) ->\n    case (N bsr I) band 1 of\n        1 ->\n            NewCount = Count + maps:get(I, Fibs),\n            case Prev of\n                1 -> NewCount;\n                0 -> loop(Fibs, N, I - 1, 1, NewCount)\n            end;\n        0 ->\n            loop(Fibs, N, I - 1, 0, Count)\n    end."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic findIntegers(int n) {\n    List<int> fib = List<int>.filled(32, 0);\n    fib[0] = 1;\n    fib[1] = 2;\n    for (int i = 2; i < 32; i++) {\n      fib[i] = fib[i - 1] + fib[i - 2];\n    }\n    int count = 0;\n    int prev = 0;\n    for (int i = 30; i >= 0; i--) {\n      if ((n >> i) & 1 == 1) {\n        count += fib[i];\n        if (prev == 1) return count;\n        prev = 1;\n      } else {\n        prev = 0;\n      }\n    }\n    return count + 1;\n  }\n}"
   }
  },
  "tags": [

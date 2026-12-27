@@ -1461,6 +1461,9 @@
   },
   "kotlin": {
    "solution": "\nclass Solution {\n    fun isEvenOddTree(root: TreeNode?): Boolean {\n        if (root == null) return true\n        var even = true\n        val q = ArrayDeque<TreeNode>()\n        q.addLast(root)\n\n        while (q.isNotEmpty()) {\n            val levelSize = q.size\n            var prev = if (even) 0 else Int.MAX_VALUE\n\n            for (i in 0 until levelSize) {\n                val node = q.removeFirst()\n                val v = node.`val`\n\n                if (even) {\n                    if (v % 2 == 0 || prev >= v) return false\n                } else {\n                    if (v % 2 != 0 || prev <= v) return false\n                }\n\n                prev = v\n                node.left?.let { q.addLast(it) }\n                node.right?.let { q.addLast(it) }\n            }\n\n            even = !even\n        }\n\n        return true\n    }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool isEvenOddTree(TreeNode? root) {\n    if (root == null) return true;\n    bool even = true;\n    final List<TreeNode> q = <TreeNode>[root];\n    int head = 0;\n\n    while (head < q.length) {\n      final int levelSize = q.length - head;\n      int prev = even ? 0 : 1 << 60;\n\n      for (int i = 0; i < levelSize; i++) {\n        final TreeNode node = q[head++];\n        final int val = node.val;\n\n        if (even) {\n          if (val % 2 == 0 || prev >= val) return false;\n        } else {\n          if (val % 2 != 0 || prev <= val) return false;\n        }\n\n        prev = val;\n        final TreeNode? left = node.left;\n        if (left != null) q.add(left);\n        final TreeNode? right = node.right;\n        if (right != null) q.add(right);\n      }\n\n      even = !even;\n    }\n\n    return true;\n  }\n}"
   }
  },
  "tags": [

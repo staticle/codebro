@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([length_of_longest_substring_two_distinct/1]).\n\nlength_of_longest_substring_two_distinct(S) ->\n    T = list_to_tuple(S),\n    scan(T, 0, tuple_size(T), #{}, 0, 0).\n\nscan(_T, I, N, _Last, _J, Ans) when I >= N ->\n    Ans;\nscan(T, I, N, Last, J, Ans) ->\n    C = element(I + 1, T),\n    {Last1, J1} =\n        case maps:is_key(C, Last) of\n            true ->\n                {Last, J};\n            false ->\n                case maps:size(Last) < 2 of\n                    true ->\n                        {Last, J};\n                    false ->\n                        {K, V} = min_entry(Last),\n                        {maps:remove(K, Last), V + 1}\n                end\n        end,\n    scan(T, I + 1, N, maps:put(C, I, Last1), J1, max(Ans, I - J1 + 1)).\n\nmin_entry(M) ->\n    maps:fold(\n        fun(K, V, none) ->\n                {K, V};\n           (K, V, {_BK, BV}) when V < BV ->\n                {K, V};\n           (_K, _V, Acc) ->\n                Acc\n        end,\n        none,\n        M\n    ).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int lengthOfLongestSubstringTwoDistinct(String s) {\n    final cnt = <String, int>{};\n    int ans = 0;\n    int j = 0;\n\n    for (int i = 0; i < s.length; i++) {\n      final c = s[i];\n      cnt[c] = (cnt[c] ?? 0) + 1;\n\n      while (cnt.length > 2) {\n        final t = s[j++];\n        final next = (cnt[t] ?? 0) - 1;\n        if (next == 0) {\n          cnt.remove(t);\n        } else {\n          cnt[t] = next;\n        }\n      }\n\n      final len = i - j + 1;\n      if (len > ans) {\n        ans = len;\n      }\n    }\n\n    return ans;\n  }\n}"
   }
  },
  "tags": [

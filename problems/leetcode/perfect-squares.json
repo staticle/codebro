@@ -1484,6 +1484,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_squares/1]).\n\nnum_squares(0) ->\n    0;\nnum_squares(N) ->\n    Squares = [J * J || J <- lists:seq(1, trunc(math:sqrt(N)))],\n    Dp = lists:foldl(\n        fun(I, D) ->\n            Best = lists:foldl(\n                fun(S, B) when S =< I -> min(B, maps:get(I - S, D) + 1);\n                   (_S, B) -> B\n                end,\n                I,\n                Squares\n            ),\n            D#{I => Best}\n        end,\n        #{0 => 0},\n        lists:seq(1, N)\n    ),\n    maps:get(N, Dp)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic numSquares(int n) {\n    List<int> dp = List<int>.filled(n + 1, n + 1);\n    dp[0] = 0;\n    for (int i = 1; i <= n; i++) {\n      for (int j = 1; j * j <= i; j++) {\n        int candidate = dp[i - j * j] + 1;\n        if (candidate < dp[i]) dp[i] = candidate;\n      }\n    }\n    return dp[n];\n  }\n}"
   }
  },
  "tags": [

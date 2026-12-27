@@ -1678,6 +1678,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([least_ops_express_target/2]).\n\nleast_ops_express_target(X, Target) when X =< 1 ->\n    case Target =< 0 of\n        true -> 0;\n        false -> Target - 1\n    end;\nleast_ops_express_target(_X, Target) when Target =< 0 ->\n    0;\nleast_ops_express_target(X, Target) ->\n    dfs(X, Target).\n\ndfs(X, V) when X >= V ->\n    min(V * 2 - 1, 2 * (X - V));\ndfs(X, V) ->\n    {K, Pk} = find_pow(X, 2, X * X, V),\n    Pm = Pk div X,\n    case Pk - V < V of\n        true ->\n            min(K + dfs(X, Pk - V), K - 1 + dfs(X, V - Pm));\n        false ->\n            K - 1 + dfs(X, V - Pm)\n    end.\n\n%% Smallest K >= 2 with X^K >= V, plus X^K itself.\nfind_pow(X, K, P, V) when P >= V ->\n    {K, P};\nfind_pow(X, K, P, V) ->\n    find_pow(X, K + 1, P * X, V).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int _x = 0;\n  final Map<int, int> _memo = {};\n\n  dynamic leastOpsExpressTarget(int x, int target) {\n    if (target <= 0) return 0;\n    if (x <= 1) return target - 1;\n    _x = x;\n    _memo.clear();\n    return _dfs(target);\n  }\n\n  int _dfs(int v) {\n    if (v <= 0) return 0;\n    if (_x >= v) {\n      final a = v * 2 - 1;\n      final b = 2 * (_x - v);\n      return a < b ? a : b;\n    }\n    final cached = _memo[v];\n    if (cached != null) return cached;\n    var k = 2;\n    var y = _x * _x;\n    while (y < v) {\n      y *= _x;\n      k++;\n    }\n    if (y == v) return k - 1;\n    var ans = k - 1 + _dfs(v - y ~/ _x);\n    if (y - v < v) {\n      final cand = k + _dfs(y - v);\n      if (cand < ans) ans = cand;\n    }\n    _memo[v] = ans;\n    return ans;\n  }\n}\n"
   }
  },
  "tags": [

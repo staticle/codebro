@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([confusing_number_ii/1]).\n\nconfusing_number_ii(N) when N =< 0 ->\n    0;\nconfusing_number_ii(N) ->\n    lists:sum([dfs(D, N) || D <- [1, 6, 8, 9]]).\n\ndfs(X, N) when X > N ->\n    0;\ndfs(X, N) ->\n    Count = case is_confusing(X) of true -> 1; false -> 0 end,\n    Count + lists:sum([dfs(X * 10 + D, N) || D <- [0, 1, 6, 8, 9], X * 10 + D =< N]).\n\nis_confusing(X) ->\n    rotate(X, 0) =/= X.\n\nrotate(0, Acc) -> Acc;\nrotate(X, Acc) -> rotate(X div 10, Acc * 10 + rot_digit(X rem 10)).\n\nrot_digit(0) -> 0;\nrot_digit(1) -> 1;\nrot_digit(6) -> 9;\nrot_digit(8) -> 8;\nrot_digit(9) -> 6.\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic confusingNumberII(int n) {\n    if (n <= 0) return 0;\n    const List<int> digits = <int>[0, 1, 6, 8, 9];\n    const Map<int, int> rotation = <int, int>{\n      0: 0,\n      1: 1,\n      6: 9,\n      8: 8,\n      9: 6,\n    };\n    int count = 0;\n\n    int rotate(int x) {\n      int rotated = 0;\n      while (x > 0) {\n        rotated = rotated * 10 + rotation[x % 10]!;\n        x ~/= 10;\n      }\n      return rotated;\n    }\n\n    void dfs(int x) {\n      if (x > 0 && rotate(x) != x) count++;\n      for (final int digit in digits) {\n        if (x == 0 && digit == 0) continue;\n        if (x > n ~/ 10) continue;\n        final int next = x * 10 + digit;\n        if (next > n) continue;\n        dfs(next);\n      }\n    }\n\n    dfs(0);\n    return count;\n  }\n}\n"
   }
  },
  "tags": [

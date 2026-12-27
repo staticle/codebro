@@ -1683,6 +1683,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([super_egg_drop/2]).\n\nsuper_egg_drop(_K, N) when N =< 0 -> 0;\nsuper_egg_drop(K, _N) when K =< 0 -> 0;\nsuper_egg_drop(K, N) ->\n    KK = min(K, N),\n    Dp = erlang:make_tuple(KK + 1, 0),\n    search(1, Dp, KK, N).\n\n%% With M moves and K eggs, the maximum number of floors that can be\n%% resolved is F(M, K) = sum(C(M, i)) for i = 1..K, built from\n%% F(M, K) = F(M-1, K-1) + F(M-1, K) + 1.\nsearch(M, Dp, K, N) ->\n    New = update(1, K, Dp, erlang:make_tuple(K + 1, 0)),\n    case element(K + 1, New) >= N of\n        true -> M;\n        false -> search(M + 1, New, K, N)\n    end.\n\nupdate(I, K, _Old, New) when I > K ->\n    New;\nupdate(I, K, Old, New) ->\n    V = element(I, Old) + element(I + 1, Old) + 1,\n    update(I + 1, K, Old, setelement(I + 1, New, V)).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic superEggDrop(int k, int n) {\n    if (n <= 0) return 0;\n    if (k <= 0) return 0;\n    if (k == 1) return n;\n    if (k > n) k = n;\n    final dp = List<int>.filled(k + 1, 0);\n    var moves = 0;\n    while (dp[k] < n) {\n      moves++;\n      for (var i = k; i >= 1; i--) {\n        dp[i] = dp[i] + dp[i - 1] + 1;\n      }\n    }\n    return moves;\n  }\n}\n"
   }
  },
  "tags": [

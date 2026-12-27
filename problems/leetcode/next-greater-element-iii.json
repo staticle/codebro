@@ -1483,6 +1483,9 @@
   },
   "elixir": {
    "solution": "defmodule Solution do\n  @max 2_147_483_647\n\n  def next_greater_element(n) do\n    digits = n |> Integer.to_string() |> String.to_charlist()\n\n    case pivot(digits) do\n      nil ->\n        -1\n\n      i ->\n        j = successor(digits, i)\n        digits = swap(digits, i, j)\n        {head, tail} = Enum.split(digits, i + 1)\n        answer = List.to_integer(head ++ Enum.reverse(tail))\n\n        if answer > @max, do: -1, else: answer\n    end\n  end\n\n  defp pivot(digits) do\n    last = length(digits) - 2\n\n    Enum.find(last..0//-1, fn i -> Enum.at(digits, i) < Enum.at(digits, i + 1) end)\n  end\n\n  defp successor(digits, i) do\n    digit = Enum.at(digits, i)\n    last = length(digits) - 1\n\n    Enum.find(last..(i + 1)//-1, fn j -> Enum.at(digits, j) > digit end)\n  end\n\n  defp swap(digits, i, j) do\n    at_i = Enum.at(digits, i)\n    at_j = Enum.at(digits, j)\n\n    digits\n    |> List.replace_at(i, at_j)\n    |> List.replace_at(j, at_i)\n  end\nend\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic nextGreaterElement(int n) {\n    List<int> digits = n.toString().split('').map(int.parse).toList();\n    int len = digits.length;\n    int i = len - 2;\n    while (i >= 0 && digits[i] >= digits[i + 1]) {\n      i--;\n    }\n    if (i < 0) return -1;\n    int j = len - 1;\n    while (digits[j] <= digits[i]) {\n      j--;\n    }\n    int t = digits[i];\n    digits[i] = digits[j];\n    digits[j] = t;\n    int lo = i + 1, hi = len - 1;\n    while (lo < hi) {\n      t = digits[lo];\n      digits[lo] = digits[hi];\n      digits[hi] = t;\n      lo++;\n      hi--;\n    }\n    int result = int.parse(digits.join());\n    return result > 2147483647 ? -1 : result;\n  }\n}"
   }
  },
  "tags": [

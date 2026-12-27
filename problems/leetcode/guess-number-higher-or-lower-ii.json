@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([get_money_amount/1]).\n\nget_money_amount(1) ->\n    0;\nget_money_amount(N) ->\n    Dp = lists:foldl(\n        fun(Len, D) ->\n            lists:foldl(\n                fun(I, D2) ->\n                    J = I + Len - 1,\n                    Best = lists:foldl(\n                        fun(K, B) ->\n                            Cost = K + max(maps:get({I, K - 1}, D2, 0), maps:get({K + 1, J}, D2, 0)),\n                            min(B, Cost)\n                        end,\n                        1000000000,\n                        lists:seq(I, J)\n                    ),\n                    D2#{{I, J} => Best}\n                end,\n                D,\n                lists:seq(1, N - Len + 1)\n            )\n        end,\n        #{},\n        lists:seq(2, N)\n    ),\n    maps:get({1, N}, Dp)."
+  },
+  "dart": {
+   "solution": "class Solution {\n  dynamic getMoneyAmount(int n) {\n    List<List<int>> dp = List.generate(n + 2, (_) => List<int>.filled(n + 2, 0));\n    for (int len = 2; len <= n; len++) {\n      for (int i = 1; i + len - 1 <= n; i++) {\n        int j = i + len - 1;\n        int best = 1 << 30;\n        for (int k = i; k <= j; k++) {\n          int left = dp[i][k - 1];\n          int right = dp[k + 1][j];\n          int cost = k + (left > right ? left : right);\n          if (cost < best) best = cost;\n        }\n        dp[i][j] = best;\n      }\n    }\n    return dp[1][n];\n  }\n}"
   }
  },
  "tags": [
