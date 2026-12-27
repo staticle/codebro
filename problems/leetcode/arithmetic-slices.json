@@ -1479,6 +1479,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_arithmetic_slices/1]).\n\nnumber_of_arithmetic_slices(Nums) ->\n    count(Nums, none, 0, 0).\n\ncount([A, B | Rest], D, Cnt, Ans) ->\n    Diff = B - A,\n    case Diff =:= D of\n        true ->\n            Cnt1 = Cnt + 1,\n            count([B | Rest], D, Cnt1, Ans + Cnt1);\n        false ->\n            count([B | Rest], Diff, 0, Ans)\n    end;\ncount(_Nums, _D, _Cnt, Ans) ->\n    Ans.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def numberOfArithmeticSlices(nums: Array[Int]): Int = {\n    if (nums.length < 3) return 0\n    var count = 0\n    var diff = nums(1) - nums(0)\n    var streak = 2\n    for (i <- 2 until nums.length) {\n      if (nums(i) - nums(i - 1) == diff) {\n        streak += 1\n        if (streak >= 3) count += streak - 2\n      } else {\n        diff = nums(i) - nums(i - 1)\n        streak = 2\n      }\n    }\n    count\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int numberOfArithmeticSlices(List<int> nums) {\n    if (nums.length < 3) return 0;\n    int count = 0;\n    int diff = nums[1] - nums[0];\n    int streak = 2;\n    for (int i = 2; i < nums.length; i++) {\n      if (nums[i] - nums[i - 1] == diff) {\n        streak++;\n        if (streak >= 3) count += streak - 2;\n      } else {\n        diff = nums[i] - nums[i - 1];\n        streak = 2;\n      }\n    }\n    return count;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide arithmetic-slices)\n(define (arithmetic-slices nums)\n  (if (< (length nums) 3)\n      0\n      (let loop ([i 2] [diff (- (list-ref nums 1) (list-ref nums 0))] [streak 2] [count 0])\n        (cond\n          [(= i (length nums)) count]\n          [else\n           (let ([new-diff (- (list-ref nums i) (list-ref nums (- i 1)))])\n             (if (= new-diff diff)\n                 (let ([new-streak (+ streak 1)])\n                   (loop (+ i 1) diff new-streak (+ count (if (>= new-streak 3) (- new-streak 2) 0))))\n                 (loop (+ i 1) new-diff 2 count)))]))))"
   }
  },
  "tags": [

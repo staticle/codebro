@@ -1478,6 +1478,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([can_reorder_doubled/1]).\n\ncan_reorder_doubled(Arr) ->\n    Freq = lists:foldl(\n        fun(X, Acc) -> maps:update_with(X, fun(C) -> C + 1 end, 1, Acc) end,\n        #{},\n        Arr\n    ),\n    case maps:get(0, Freq, 0) rem 2 of\n        0 ->\n            Sorted = lists:sort([{abs(X), X} || X <- maps:keys(Freq)]),\n            check([X || {_, X} <- Sorted], Freq);\n        1 ->\n            false\n    end.\n\ncheck([], _Freq) ->\n    true;\ncheck([X | Rest], Freq) ->\n    Count = maps:get(X, Freq, 0),\n    if\n        Count =:= 0 ->\n            check(Rest, Freq);\n        true ->\n            Doubled = 2 * X,\n            DoubledCount = maps:get(Doubled, Freq, 0),\n            if\n                DoubledCount < Count -> false;\n                true -> check(Rest, maps:put(Doubled, DoubledCount - Count, Freq))\n            end\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def canReorderDoubled(arr: Array[Int]): Boolean = {\n    val count = scala.collection.mutable.Map[Int, Int]().withDefaultValue(0)\n    for (x <- arr) count(x) += 1\n    \n    val sorted = arr.sorted\n    for (x <- sorted) {\n      if (count(x) > 0) {\n        count(x) -= 1\n        val double = x * 2\n        if (count(double) > 0) {\n          count(double) -= 1\n        } else {\n          return false\n        }\n      }\n    }\n    true\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool canReorderDoubled(List<int> arr) {\n    Map<int, int> count = {};\n    for (int x in arr) count[x] = (count[x] ?? 0) + 1;\n    \n    List<int> sorted = List.from(arr)..sort();\n    for (int x in sorted) {\n      if ((count[x] ?? 0) > 0) {\n        count[x] = count[x]! - 1;\n        int double = x * 2;\n        if ((count[double] ?? 0) > 0) {\n          count[double] = count[double]! - 1;\n        } else {\n          return false;\n        }\n      }\n    }\n    return true;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide array-of-doubled-pairs)\n(define (array-of-doubled-pairs arr)\n  (define count (make-hash))\n  (for ([x (in-list arr)])\n    (hash-update! count x + 1 0))\n  \n  (define sorted (sort arr <))\n  (for/and ([x (in-list sorted)])\n    (if (> (hash-ref count x 0) 0)\n        (begin\n          (hash-update! count x - 1)\n          (let ([double (* x 2)])\n            (if (> (hash-ref count double 0) 0)\n                (begin (hash-update! count double - 1) #t)\n                #f)))\n        #t)))"
   }
  },
  "tags": [

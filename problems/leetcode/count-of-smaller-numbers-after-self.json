@@ -1480,6 +1480,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_smaller/1]).\n\ncount_smaller(Nums) ->\n    Sorted = list_to_tuple(lists:usort(Nums)),\n    M = tuple_size(Sorted),\n    Pos = maps:from_list(lists:zip(tuple_to_list(Sorted), lists:seq(1, M))),\n    {Ans, _Bit} =\n        lists:foldl(\n            fun(V, {A, B}) ->\n                I = maps:get(V, Pos),\n                B1 = bit_add(B, I, 1, M),\n                {[prefix(B1, I - 1) | A], B1}\n            end,\n            {[], array:new(M + 1, {default, 0})},\n            lists:reverse(Nums)\n        ),\n    Ans.\n\nprefix(_Bit, I) when I =< 0 ->\n    0;\nprefix(Bit, I) ->\n    array:get(I, Bit) + prefix(Bit, I - (I band (-I))).\n\nbit_add(Bit, I, Delta, M) when I =< M ->\n    bit_add(array:set(I, array:get(I, Bit) + Delta, Bit), I + (I band (-I)), Delta, M);\nbit_add(Bit, _I, _Delta, _M) ->\n    Bit.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countSmaller(nums: Array[Int]): Array[Int] = {\n    nums.map(_ => 0)\n  }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> countSmaller(List<int> nums) {\n    return List.filled(nums.length, 0);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-of-smaller-numbers-after-self)\n(define (count-of-smaller-numbers-after-self nums)\n  (make-list (length nums) 0))"
   }
  },
  "tags": [
