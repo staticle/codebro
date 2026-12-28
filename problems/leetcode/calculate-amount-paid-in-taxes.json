@@ -521,10 +521,10 @@
    "solution": "function calculateTax(brackets: number[][], income: number): number {\n    let ans = 0;\n    let prev = 0;\n    for (const [upper, percent] of brackets) {\n        ans += Math.max(0, Math.min(income, upper) - prev) * percent;\n        prev = upper;\n    }\n    return ans / 100;\n}"
   },
   "elixir": {
-   "solution": "defmodule Solution do\n  def calculate_tax(brackets, income) do\n    {ans, _prev} =\n      Enum.reduce(brackets, {0, 0}, fn [upper, percent], {ans, prev} ->\n        ans = ans + max(0, min(income, upper) - prev) * percent\n        {ans, upper}\n      end)\n\n    ans / 100\n  end\nend\n"
+   "solution": "  def calculate_tax(brackets, income) do\n    {ans, _prev} =\n      Enum.reduce(brackets, {0, 0}, fn [upper, percent], {ans, prev} ->\n        ans = ans + max(0, min(income, upper) - prev) * percent\n        {ans, upper}\n      end)\n\n    ans / 100\n  end"
   },
   "erlang": {
-   "solution": "-module(solution).\n-export([calculate_tax/2]).\n\ncalculate_tax(Brackets, Income) ->\n    {Ans, _Prev} =\n        lists:foldl(\n            fun([Upper, Percent], {A, Prev}) ->\n                {A + max(0, min(Income, Upper) - Prev) * Percent, Upper}\n            end,\n            {0, 0},\n            Brackets\n        ),\n    Ans / 100.\n"
+   "solution": "calculate_tax(Brackets, Income) ->\n    {Ans, _Prev} =\n        lists:foldl(\n            fun([Upper, Percent], {A, Prev}) ->\n                {A + max(0, min(Income, Upper) - Prev) * Percent, Upper}\n            end,\n            {0, 0},\n            Brackets\n        ),\n    Ans / 100.\n"
   },
   "scala": {
    "solution": "object Solution {\n  def calculateTax(brackets: Array[Array[Int]], income: Int): Double = {\n    var ans = 0.0\n    var prev = 0\n    for (b <- brackets) {\n      val upper = b(0)\n      val percent = b(1)\n      ans += math.max(0, math.min(income, upper) - prev) * percent\n      prev = upper\n    }\n    ans / 100.0\n  }\n}\n"
@@ -533,7 +533,7 @@
    "solution": "class Solution {\n  double calculateTax(List<List<int>> brackets, int income) {\n    double ans = 0;\n    int prev = 0;\n    for (final b in brackets) {\n      final upper = b[0];\n      final percent = b[1];\n      final base = income < upper ? income : upper;\n      if (base - prev > 0) ans += (base - prev) * percent;\n      prev = upper;\n    }\n    return ans / 100;\n  }\n}\n"
   },
   "racket": {
-   "solution": "#lang racket\n(define (calculate-tax brackets income)\n  (let loop ([bs brackets] [ans 0] [prev 0])\n    (if (null? bs)\n        (/ ans 100.0)\n        (let ([b (car bs)])\n          (let ([upper (car b)] [percent (cadr b)])\n            (let ([base (min income upper)])\n              (loop (cdr bs)\n                    (+ ans (* (max 0 (- base prev)) percent))\n                    upper)))))))\n"
+   "solution": "(define (calculate-tax brackets income)\n  (let loop ([bs brackets] [ans 0] [prev 0])\n    (if (null? bs)\n        (/ ans 100.0)\n        (let ([b (car bs)])\n          (let ([upper (car b)] [percent (cadr b)])\n            (let ([base (min income upper)])\n              (loop (cdr bs)\n                    (+ ans (* (max 0 (- base prev)) percent))\n                    upper)))))))\n"
   },
   "csharp": {
    "solution": "public class Solution {\n    public double CalculateTax(int[][] brackets, int income) {\n        long ans = 0;\n        int prev = 0;\n        foreach (var b in brackets) {\n            int upper = b[0];\n            int percent = b[1];\n            int taxable = Math.Max(0, Math.Min(income, upper) - prev);\n            ans += (long)taxable * percent;\n            prev = upper;\n        }\n        return ans / 100.0;\n    }\n}"

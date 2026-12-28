@@ -116,7 +116,6 @@ function LoadedWorkspace({
     resetCode,
     addCase,
     updateCase,
-    useSolution,
   } = useWorkspaceActions(problem, cases, layout.setCaseOverrides);
 
   useEffect(() => {
@@ -139,7 +138,6 @@ function LoadedWorkspace({
       solutionLanguage={tabs.solutionLanguage}
       onTabChange={tabs.changeTab}
       onSolutionLanguageChange={tabs.changeSolutionLanguage}
-      onUseSolution={useSolution}
     />
   );
   const codePanel = (

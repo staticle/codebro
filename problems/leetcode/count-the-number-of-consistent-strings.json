@@ -1682,10 +1682,10 @@
    "solution": "class Solution {\n    func countConsistentStrings(allowed: String, words: [String]) -> Int {\n        var s = Set<Character>()\n        for c in allowed {\n            s.insert(c)\n        }\n        var ans = 0\n        for w in words {\n            var consistent = true\n            for c in w {\n                if !s.contains(c) {\n                    consistent = false\n                    break\n                }\n            }\n            if consistent {\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
   },
   "elixir": {
-   "solution": "defmodule Solution do\n  def count_consistent_strings(allowed, words) do\n    allowed_set = allowed |> String.to_charlist() |> MapSet.new()\n\n    Enum.count(words, fn word ->\n      word |> String.to_charlist() |> Enum.all?(&MapSet.member?(allowed_set, &1))\n    end)\n  end\nend\n"
+   "solution": "  def count_consistent_strings(allowed, words) do\n    allowed_set = allowed |> String.to_charlist() |> MapSet.new()\n\n    Enum.count(words, fn word ->\n      word |> String.to_charlist() |> Enum.all?(&MapSet.member?(allowed_set, &1))\n    end)\n  end"
   },
   "erlang": {
-   "solution": "-module(solution).\n-export([count_consistent_strings/2]).\n\ncount_consistent_strings(Allowed, Words) ->\n    Set = maps:from_list([{C, true} || C <- Allowed]),\n    length([W || W <- Words, consistent(W, Set)]).\n\nconsistent([], _Set) ->\n    true;\nconsistent([C | Rest], Set) ->\n    maps:is_key(C, Set) andalso consistent(Rest, Set).\n"
+   "solution": "count_consistent_strings(Allowed, Words) ->\n    Set = maps:from_list([{C, true} || C <- Allowed]),\n    length([W || W <- Words, consistent(W, Set)]).\n\nconsistent([], _Set) ->\n    true;\nconsistent([C | Rest], Set) ->\n    maps:is_key(C, Set) andalso consistent(Rest, Set).\n"
   },
   "scala": {
    "solution": "object Solution {\n  def countConsistentStrings(allowed: String, words: Array[String]): Int = {\n    val s = Array.fill(26)(false)\n    for (c <- allowed) {\n      s(c - 'a') = true\n    }\n\n    var ans = 0\n    for (w <- words) {\n      if (check(w, s)) {\n        ans += 1\n      }\n    }\n    ans\n  }\n\n  private def check(w: String, s: Array[Boolean]): Boolean = {\n    var i = 0\n    while (i < w.length) {\n      if (!s(w.charAt(i) - 'a')) {\n        return false\n      }\n      i += 1\n    }\n    true\n  }\n}"

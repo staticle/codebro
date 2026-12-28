@@ -2,12 +2,11 @@ import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import HistoryIcon from '@mui/icons-material/History';
 import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined';
-import { Box, Button, Chip, Popover, Typography } from '@mui/material';
+import { Box, Chip, Popover, Typography } from '@mui/material';
 import { memo, useEffect, useMemo, useState, type ElementType, type ReactNode } from 'react';
 import { groupLabel } from '../groups';
 import { dueLabel } from '../learn/srs';
@@ -41,7 +40,6 @@ interface ProblemPanelProps {
   solutionLanguage?: string;
   onTabChange(tab: TabId, options?: ChangeOptions): void;
   onSolutionLanguageChange(language: LanguageId, options?: ChangeOptions): void;
-  onUseSolution(language: LanguageId, code: string): void;
 }
 
 const tagChipSx = {
@@ -166,21 +164,19 @@ const solutionChipSx = {
   '&:hover': { backgroundColor: colors.hover, color: colors.text },
 } as const;
 
-/** Published solutions: pick a language, read the code, copy or run it. */
+/** Published solutions: pick a language and read the code. */
 function SolutionsTab({
   problem,
   language,
   solutionLanguage,
   onSolutionLanguageChange,
   solved,
-  onUse,
 }: {
   problem: Problem;
   language: LanguageId;
   solutionLanguage?: string;
   onSolutionLanguageChange(language: LanguageId, options?: ChangeOptions): void;
   solved: boolean;
-  onUse(language: LanguageId, code: string): void;
 }) {
   const entries = useMemo(() => solutionsFor(problem), [problem]);
   // The URL wins when it names a published language; otherwise the editor's
@@ -236,32 +232,6 @@ function SolutionsTab({
       </Box>
       <Box sx={{ flex: 1, minHeight: 0, p: 1.5 }}>
         <SolutionViewer language={current} code={code} />
-      </Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 1,
-          px: 1.5,
-          py: 1.25,
-          borderTop: `1px solid ${colors.border}`,
-        }}
-      >
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={<ContentCopyIcon />}
-          onClick={() => onUse(current, code)}
-          sx={{
-            textTransform: 'none',
-            fontSize: 12.5,
-            color: colors.textSecondary,
-            borderColor: colors.border,
-            '&:hover': { borderColor: colors.textMuted, color: colors.text },
-          }}
-        >
-          Use in editor
-        </Button>
       </Box>
     </Box>
   );
@@ -567,7 +537,6 @@ function TabContent({
   language,
   solutionLanguage,
   onSolutionLanguageChange,
-  onUseSolution,
 }: ProblemPanelProps & { tab: TabId }) {
   if (tab === 'description') {
     return <DescriptionBody key={`description-${problem.id}`} problem={problem} solved={solved} />;
@@ -581,7 +550,6 @@ function TabContent({
         solutionLanguage={solutionLanguage}
         onSolutionLanguageChange={onSolutionLanguageChange}
         solved={solved}
-        onUse={onUseSolution}
       />
     );
   }

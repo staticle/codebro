@@ -675,9 +675,6 @@ test('the solutions tab lists verified languages and copies one into the editor'
     await page.goBack();
     await expect(page).toHaveURL('/problems/solution-fixture/solutions/cpp');
 
-    // Copying it into the editor switches language and buffer.
-    await page.getByRole('button', { name: /Use in editor/ }).click();
-    await expect(page.locator('.cm-content').nth(1)).toContainText('int add(int a, int b)');
   } finally {
     await page.close();
   }

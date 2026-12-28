@@ -152,8 +152,11 @@ IO.puts("${marker}" <> codebro_encoded)`;
  */
 export function buildElixirSetup({ code, functionName, arities }: ElixirSetupInput): string {
   const entry = entryName('elixir', functionName);
+  // Stored solutions carry the entry point alone; the harness synthesizes the
+  // module wrapper so the same source evaluates bare or with its own module.
+  const source = /^\s*defmodule\b/.test(code) ? code : `defmodule Solution do\n${code}\nend`;
   return `Code.compiler_options(ignore_module_conflict: true)
-codebro_source = :base64.decode("${base64(code)}")
+codebro_source = :base64.decode("${base64(source)}")
 
 ${errorTextHelper()}
 

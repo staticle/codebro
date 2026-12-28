@@ -89,7 +89,12 @@ notes:
 
 A solution must define the problem's entry point using that language's naming
 convention (`entryName` in `src/engine/driver/signatures.ts`; see the
-[convention table](../sdk/index.md#entry-point)).
+[convention table](../sdk/index.md#entry-point)). A solution carries the entry
+point alone: no `-module`/`-export` attributes, no `defmodule` wrapper and no
+`#lang` line. The Erlang, Elixir and Racket harnesses compile the source into
+a module of their own, synthesizing the wrapper from the driver spec, so a
+stored wrapper would only duplicate what the harness already provides.
+`npm run validate:solutions` rejects solutions that carry one.
 
 Node-typed problems (`TreeNode`/`ListNode` params or returns) have harness
 rules: the Racket prelude already declares the structs (never write `#lang`,

@@ -230,9 +230,21 @@ function caseArgument(arg: unknown, type: ParamSpec['type'] | undefined): string
   return erlangLiteral(arg);
 }
 
+/**
+ * The module wrapper for a solution source. Stored solutions carry the entry
+ * point alone; the harness synthesizes the module declaration and export so
+ * the same source compiles whether it arrives bare or brings its own header.
+ */
+export function wrapErlangModule(source: string, functionName: string, arity: number): string {
+  if (/^-(module|export)\b/.test(source.trimStart())) return source;
+  const entry = entryName('erlang', functionName);
+  return `-module(solution).\n-export([${entry}/${arity}]).\n\n${source}`;
+}
+
 /** The `eval_erlang` expression that compiles and runs one request. */
 export function buildErlangHarnessCall({ source, functionName, cases, returns, params }: HarnessCallOptions): string {
   const entry = entryName('erlang', functionName);
+  source = wrapErlangModule(source, functionName, params?.length ?? 0);
   const casePairs = cases
     .map((testCase) => {
       const args = testCase.args

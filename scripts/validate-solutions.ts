@@ -82,6 +82,17 @@ function racketFindings(code: string, entry: string, slug: string): Finding[] {
   return findings;
 }
 
+/**
+ * The BEAM and Racket harnesses compile the solution into a module of their
+ * own, so a stored solution carries the entry point alone: no `-module` or
+ * `-export` attributes, no `defmodule` wrapper and no `#lang` line.
+ */
+const MODULE_WRAPPER: Partial<Record<LanguageId, RegExp>> = {
+  erlang: /^-(module|export)\b/,
+  elixir: /^\s*defmodule\b/,
+  racket: /^\s*#lang\b/m,
+};
+
 function problemFindings(item: StoredProblem, slug: string): Finding[] {
   const functionName = item.functionName;
   if (!functionName) return [];
@@ -91,6 +102,13 @@ function problemFindings(item: StoredProblem, slug: string): Finding[] {
     if (!code) continue;
     const lang = language as LanguageId;
     const name = entryName(lang, functionName);
+    if (MODULE_WRAPPER[lang]?.test(code)) {
+      findings.push({
+        slug,
+        language,
+        detail: 'carries a module wrapper; the harness synthesizes it from the driver spec',
+      });
+    }
     if (lang === 'racket') {
       findings.push(...racketFindings(code, name, slug));
     } else if (!definesEntry(lang, name).test(code)) {

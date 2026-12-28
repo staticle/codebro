@@ -741,10 +741,10 @@
    "solution": "class Solution {\n    fun flipgame(fronts: List<Int>, backs: List<Int>): Int {\n        val s = mutableSetOf<Int>()\n        for (i in fronts.indices) {\n            if (fronts[i] == backs[i]) {\n                s.add(fronts[i])\n            }\n        }\n        var ans = Int.MAX_VALUE\n        for (v in fronts) {\n            if (v !in s) {\n                ans = minOf(ans, v)\n            }\n        }\n        for (v in backs) {\n            if (v !in s) {\n                ans = minOf(ans, v)\n            }\n        }\n        if (ans == Int.MAX_VALUE) return 0 else ans\n    }\n}"
   },
   "elixir": {
-   "solution": "defmodule Solution do\n  def flipgame(fronts, backs) do\n    same =\n      fronts\n      |> Enum.zip(backs)\n      |> Enum.reduce(MapSet.new(), fn {a, b}, acc ->\n        if a == b, do: MapSet.put(acc, a), else: acc\n      end)\n\n    candidates = Enum.reject(fronts ++ backs, &MapSet.member?(same, &1))\n\n    case candidates do\n      [] -> 0\n      _ -> Enum.min(candidates)\n    end\n  end\nend\n"
+   "solution": "  def flipgame(fronts, backs) do\n    same =\n      fronts\n      |> Enum.zip(backs)\n      |> Enum.reduce(MapSet.new(), fn {a, b}, acc ->\n        if a == b, do: MapSet.put(acc, a), else: acc\n      end)\n\n    candidates = Enum.reject(fronts ++ backs, &MapSet.member?(same, &1))\n\n    case candidates do\n      [] -> 0\n      _ -> Enum.min(candidates)\n    end\n  end"
   },
   "erlang": {
-   "solution": "-module(solution).\n-export([flipgame/2]).\n\nflipgame(Fronts, Backs) ->\n    Same = maps:from_list([{A, true} || {A, B} <- lists:zip(Fronts, Backs), A =:= B]),\n    Candidates = [X || X <- Fronts ++ Backs, not maps:is_key(X, Same)],\n    case Candidates of\n        [] -> 0;\n        _ -> lists:min(Candidates)\n    end.\n"
+   "solution": "flipgame(Fronts, Backs) ->\n    Same = maps:from_list([{A, true} || {A, B} <- lists:zip(Fronts, Backs), A =:= B]),\n    Candidates = [X || X <- Fronts ++ Backs, not maps:is_key(X, Same)],\n    case Candidates of\n        [] -> 0;\n        _ -> lists:min(Candidates)\n    end.\n"
   },
   "scala": {
    "solution": "object Solution {\n  def flipgame(fronts: Array[Int], backs: Array[Int]): Int = {\n    val bad = fronts.zip(backs).collect { case (a, b) if a == b => a }.toSet\n    val r = (fronts ++ backs).filterNot(bad).sorted\n    if (r.isEmpty) 0 else r.head\n  }\n}\n"
@@ -753,7 +753,7 @@
    "solution": "class Solution {\n  int flipgame(List<int> fronts, List<int> backs) {\n    final bad = <int>{};\n    for (int i = 0; i < fronts.length; i++) {\n      if (fronts[i] == backs[i]) bad.add(fronts[i]);\n    }\n    int ans = 0;\n    bool found = false;\n    for (final x in [...fronts, ...backs]) {\n      if (!bad.contains(x) && (!found || x < ans)) { ans = x; found = true; }\n    }\n    return found ? ans : 0;\n  }\n}\n"
   },
   "racket": {
-   "solution": "#lang racket\n(define (flipgame fronts backs)\n  (define bad\n    (for/set ([a (in-list fronts)] [b (in-list backs)] #:when (= a b)) a))\n  (define good\n    (sort (filter (lambda (x) (not (set-member? bad x))) (append fronts backs)) <))\n  (if (null? good) 0 (car good)))\n"
+   "solution": "(define (flipgame fronts backs)\n  (define bad\n    (for/set ([a (in-list fronts)] [b (in-list backs)] #:when (= a b)) a))\n  (define good\n    (sort (filter (lambda (x) (not (set-member? bad x))) (append fronts backs)) <))\n  (if (null? good) 0 (car good)))\n"
   },
   "go": {
    "solution": "func flipgame(fronts []int, backs []int) int {\n\ts := map[int]struct{}{}\n\tfor i, a := range fronts {\n\t\tif a == backs[i] {\n\t\t\ts[a] = struct{}{}\n\t\t}\n\t}\n\tans := 9999\n\tfor _, v := range fronts {\n\t\tif _, ok := s[v]; !ok {\n\t\t\tans = min(ans, v)\n\t\t}\n\t}\n\tfor _, v := range backs {\n\t\tif _, ok := s[v]; !ok {\n\t\t\tans = min(ans, v)\n\t\t}\n\t}\n\treturn ans % 9999\n}"

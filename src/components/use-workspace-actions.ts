@@ -19,8 +19,6 @@ interface WorkspaceActions {
   execute(selected: TestCase[], mode: 'run' | 'submit'): Promise<void>;
   run(): void;
   submit(): void;
-  /** Copies a published solution into the editor without running it. */
-  useSolution(language: LanguageId, code: string): void;
   /** Copies a published solution into the editor and runs it. */
   runSolution(language: LanguageId, code: string): void;
   prevProblem(): void;
@@ -135,16 +133,6 @@ function useRunActions(
   return { execute, run, submit, runCase, runSolution };
 }
 
-/** Copying a published solution into the editor. */
-function useSolutionActions(): Pick<WorkspaceActions, 'useSolution'> {
-  const setLanguageCode = useAppStore((state) => state.setLanguageCode);
-  const useSolution = useCallback(
-    (language: LanguageId, code: string) => setLanguageCode(language, code),
-    [setLanguageCode],
-  );
-  return { useSolution };
-}
-
 /** Moving through the problem list. */
 function useProblemActions(problem: Problem): Pick<WorkspaceActions, 'prevProblem' | 'nextProblem' | 'shuffleProblem'> {
   const openProblem = useOpenProblem();
@@ -200,6 +188,5 @@ export function useWorkspaceActions(
   const runActions = useRunActions(problem, cases);
   const problemActions = useProblemActions(problem);
   const caseActions = useCaseActions(problem, cases, setCaseOverrides);
-  const solutionActions = useSolutionActions();
-  return { ...runActions, ...problemActions, ...caseActions, ...solutionActions };
+  return { ...runActions, ...problemActions, ...caseActions };
 }

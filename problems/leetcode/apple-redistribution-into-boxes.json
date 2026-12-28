@@ -948,16 +948,16 @@
    "solution": "function minimumBoxes(apple: number[], capacity: number[]): number {\n    capacity.sort((a, b) => b - a);\n    let s = apple.reduce((acc, cur) => acc + cur, 0);\n    for (let i = 1; ; ++i) {\n        s -= capacity[i - 1];\n        if (s <= 0) {\n            return i;\n        }\n    }\n}"
   },
   "elixir": {
-   "solution": "defmodule Solution do\n  def minimum_boxes(apple, capacity) do\n    total = Enum.sum(apple)\n\n    capacity\n    |> Enum.sort(:desc)\n    |> Enum.reduce_while({total, 0}, fn size, {remaining, boxes} ->\n      remaining = remaining - size\n\n      if remaining <= 0 do\n        {:halt, {remaining, boxes + 1}}\n      else\n        {:cont, {remaining, boxes + 1}}\n      end\n    end)\n    |> elem(1)\n  end\nend\n"
+   "solution": "  def minimum_boxes(apple, capacity) do\n    total = Enum.sum(apple)\n\n    capacity\n    |> Enum.sort(:desc)\n    |> Enum.reduce_while({total, 0}, fn size, {remaining, boxes} ->\n      remaining = remaining - size\n\n      if remaining <= 0 do\n        {:halt, {remaining, boxes + 1}}\n      else\n        {:cont, {remaining, boxes + 1}}\n      end\n    end)\n    |> elem(1)\n  end"
   },
   "erlang": {
-   "solution": "-module(solution).\n-export([minimum_boxes/2]).\n\nminimum_boxes(Apple, Capacity) ->\n    Sorted = lists:reverse(lists:sort(Capacity)),\n    fill(Sorted, lists:sum(Apple), 0).\n\nfill(_Capacity, Remaining, Boxes) when Remaining =< 0 ->\n    Boxes;\nfill([], _Remaining, Boxes) ->\n    Boxes;\nfill([Size | Rest], Remaining, Boxes) ->\n    fill(Rest, Remaining - Size, Boxes + 1).\n"
+   "solution": "minimum_boxes(Apple, Capacity) ->\n    Sorted = lists:reverse(lists:sort(Capacity)),\n    fill(Sorted, lists:sum(Apple), 0).\n\nfill(_Capacity, Remaining, Boxes) when Remaining =< 0 ->\n    Boxes;\nfill([], _Remaining, Boxes) ->\n    Boxes;\nfill([Size | Rest], Remaining, Boxes) ->\n    fill(Rest, Remaining - Size, Boxes + 1).\n"
   },
   "dart": {
    "solution": "class Solution {\n  int minimumBoxes(List<int> apple, List<int> capacity) {\n    int totalApples = apple.fold(0, (a, b) => a + b);\n    List<int> sortedCapacity = List.from(capacity)..sort((a, b) => b.compareTo(a));\n    int count = 0, remaining = totalApples;\n    for (int cap in sortedCapacity) {\n      remaining -= cap;\n      count++;\n      if (remaining <= 0) break;\n    }\n    return count;\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(define (minimum-boxes apple capacity)\n  (define total-apples (apply + apple))\n  (define sorted-capacity (sort capacity >))\n  \n  (let loop ([caps sorted-capacity] [remaining total-apples] [count 0])\n    (cond\n      [(or (null? caps) (<= remaining 0)) count]\n      [else\n       (loop (cdr caps) (- remaining (car caps)) (+ count 1))]))\n)"
+   "solution": "(define (minimum-boxes apple capacity)\n  (define total-apples (apply + apple))\n  (define sorted-capacity (sort capacity >))\n  \n  (let loop ([caps sorted-capacity] [remaining total-apples] [count 0])\n    (cond\n      [(or (null? caps) (<= remaining 0)) count]\n      [else\n       (loop (cdr caps) (- remaining (car caps)) (+ count 1))]))\n)"
   },
   "cpp": {
    "solution": "class Solution {\npublic:\n    int minimumBoxes(vector<int>& apple, vector<int>& capacity) {\n        sort(capacity.rbegin(), capacity.rend());\n        int s = accumulate(apple.begin(), apple.end(), 0);\n        for (int i = 1;; ++i) {\n            s -= capacity[i - 1];\n            if (s <= 0) {\n                return i;\n            }\n        }\n    }\n};"

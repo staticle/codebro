@@ -210,10 +210,10 @@
    "solution": "class Solution {\n    func isDigitorialPermutation(n: Int) -> Bool {\n        let f: [Int] = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880]\n        var x = 0\n        var y = n\n        while y > 0 {\n            x += f[y % 10]\n            y /= 10\n        }\n        let a = String(x).sorted()\n        let b = String(n).sorted()\n        return a == b\n    }\n}"
   },
   "elixir": {
-   "solution": "defmodule Solution do\n  @fact {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880}\n\n  def is_digitorial_permutation(n) do\n    x = n |> Integer.digits() |> Enum.map(&elem(@fact, &1)) |> Enum.sum()\n    Enum.sort(Integer.digits(x)) == Enum.sort(Integer.digits(n))\n  end\nend\n"
+   "solution": "  @fact {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880}\n\n  def is_digitorial_permutation(n) do\n    x = n |> Integer.digits() |> Enum.map(&elem(@fact, &1)) |> Enum.sum()\n    Enum.sort(Integer.digits(x)) == Enum.sort(Integer.digits(n))\n  end"
   },
   "erlang": {
-   "solution": "-module(solution).\n-export([is_digitorial_permutation/1]).\n\nis_digitorial_permutation(N) ->\n    X = lists:sum([fact(D) || D <- digits(N)]),\n    lists:sort(digits(X)) =:= lists:sort(digits(N)).\n\ndigits(0) -> [0];\ndigits(N) -> digits(N, []).\n\ndigits(0, Acc) -> Acc;\ndigits(N, Acc) -> digits(N div 10, [N rem 10 | Acc]).\n\nfact(0) -> 1;\nfact(1) -> 1;\nfact(2) -> 2;\nfact(3) -> 6;\nfact(4) -> 24;\nfact(5) -> 120;\nfact(6) -> 720;\nfact(7) -> 5040;\nfact(8) -> 40320;\nfact(9) -> 362880.\n"
+   "solution": "is_digitorial_permutation(N) ->\n    X = lists:sum([fact(D) || D <- digits(N)]),\n    lists:sort(digits(X)) =:= lists:sort(digits(N)).\n\ndigits(0) -> [0];\ndigits(N) -> digits(N, []).\n\ndigits(0, Acc) -> Acc;\ndigits(N, Acc) -> digits(N div 10, [N rem 10 | Acc]).\n\nfact(0) -> 1;\nfact(1) -> 1;\nfact(2) -> 2;\nfact(3) -> 6;\nfact(4) -> 24;\nfact(5) -> 120;\nfact(6) -> 720;\nfact(7) -> 5040;\nfact(8) -> 40320;\nfact(9) -> 362880.\n"
   },
   "scala": {
    "solution": "object Solution {\n  def isDigitorialPermutation(n: Int): Boolean = {\n    def fact(x: Int): Int = if (x < 2) 1 else x * fact(x - 1)\n    var x = 0\n    var y = n\n    while (y > 0) { x += fact(y % 10); y /= 10 }\n    x.toString.sorted == n.toString.sorted\n  }\n}\n"
@@ -222,7 +222,7 @@
    "solution": "class Solution {\n  int _fact(int x) => x < 2 ? 1 : x * _fact(x - 1);\n  bool isDigitorialPermutation(int n) {\n    int x = 0, y = n;\n    while (y > 0) { x += _fact(y % 10); y ~/= 10; }\n    final a = x.toString().split('')..sort();\n    final b = n.toString().split('')..sort();\n    return a.join() == b.join();\n  }\n}\n"
   },
   "racket": {
-   "solution": "#lang racket\n(define (is-digitorial-permutation n)\n  (define (fact x) (if (< x 2) 1 (* x (fact (- x 1)))))\n  (define x\n    (for/sum ([d (in-string (number->string n))])\n      (fact (- (char->integer d) 48))))\n  (define sx (sort (string->list (number->string x)) char<?))\n  (define sn (sort (string->list (number->string n)) char<?))\n  (equal? sx sn))\n"
+   "solution": "(define (is-digitorial-permutation n)\n  (define (fact x) (if (< x 2) 1 (* x (fact (- x 1)))))\n  (define x\n    (for/sum ([d (in-string (number->string n))])\n      (fact (- (char->integer d) 48))))\n  (define sx (sort (string->list (number->string x)) char<?))\n  (define sn (sort (string->list (number->string n)) char<?))\n  (equal? sx sn))\n"
   },
   "csharp": {
    "solution": "public class Solution {\n    private static readonly int[] Fact = BuildFact();\n\n    private static int[] BuildFact() {\n        int[] f = new int[10];\n        f[0] = 1;\n        for (int i = 1; i < 10; i++) {\n            f[i] = f[i - 1] * i;\n        }\n        return f;\n    }\n\n    public bool IsDigitorialPermutation(int n) {\n        long sumFact = 0;\n        int y = n;\n        while (y > 0) {\n            sumFact += Fact[y % 10];\n            y /= 10;\n        }\n\n        char[] a = sumFact.ToString().ToCharArray();\n        char[] b = n.ToString().ToCharArray();\n        Array.Sort(a);\n        Array.Sort(b);\n        return a.SequenceEqual(b);\n    }\n}"
