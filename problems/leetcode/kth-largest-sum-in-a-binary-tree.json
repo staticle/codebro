@@ -862,6 +862,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int KthLargestLevelSum(TreeNode root, int k) {\n        var arr = new List<long>();\n        var q = new Queue<TreeNode>();\n        q.Enqueue(root);\n        while (q.Count > 0) {\n            long t = 0;\n            int size = q.Count;\n            for (int i = 0; i < size; ++i) {\n                var node = q.Dequeue();\n                t += node.val;\n                if (node.left != null) {\n                    q.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    q.Enqueue(node.right);\n                }\n            }\n            arr.Add(t);\n        }\n        if (arr.Count < k) {\n            return -1;\n        }\n        arr.Sort((a, b) => b.CompareTo(a));\n        return (int)arr[k - 1];\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def kth_largest_level_sum(root, k) do\n  sums = levels([root])\n\n  if length(sums) < k do\n    -1\n  else\n    sums |> Enum.sort(:desc) |> Enum.at(k - 1)\n  end\nend\n\ndefp levels([]), do: []\n\ndefp levels(queue) do\n  {sum, next} =\n    Enum.reduce(queue, {0, []}, fn node, {s, acc} ->\n      acc = if is_map(node[:left]), do: [node[:left] | acc], else: acc\n      acc = if is_map(node[:right]), do: [node[:right] | acc], else: acc\n      {s + node[:val], acc}\n    end)\n\n  [sum | levels(Enum.reverse(next))]\nend\n"
+  },
+  "erlang": {
+   "solution": "kth_largest_level_sum(Root, K) ->\n    Sums = levels([Root]),\n    case length(Sums) < K of\n        true -> -1;\n        false -> lists:nth(K, lists:sort(fun(A, B) -> A >= B end, Sums))\n    end.\n\nlevels([]) -> [];\nlevels(Queue) ->\n    {Sum, Next} = lists:foldl(fun(Node, {S, Acc}) ->\n        Acc1 = case maps:get(left, Node) of\n            nil -> Acc;\n            L -> [L | Acc]\n        end,\n        Acc2 = case maps:get(right, Node) of\n            nil -> Acc1;\n            R -> [R | Acc1]\n        end,\n        {S + maps:get(val, Node), Acc2}\n    end, {0, []}, Queue),\n    [Sum | levels(lists:reverse(Next))].\n"
   }
  },
  "tags": [

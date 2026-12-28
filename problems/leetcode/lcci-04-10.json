@@ -1651,6 +1651,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool CheckSubTree(TreeNode t1, TreeNode t2) {\n        if (t2 == null) {\n            return true;\n        }\n        if (t1 == null) {\n            return false;\n        }\n        Stack<TreeNode> stack = new Stack<TreeNode>();\n        stack.Push(t1);\n        while (stack.Count > 0) {\n            TreeNode node = stack.Pop();\n            if (node.val == t2.val && IsSameTree(node, t2)) {\n                return true;\n            }\n            if (node.right != null) {\n                stack.Push(node.right);\n            }\n            if (node.left != null) {\n                stack.Push(node.left);\n            }\n        }\n        return false;\n    }\n\n    private bool IsSameTree(TreeNode a, TreeNode b) {\n        Stack<(TreeNode, TreeNode)> pairs = new Stack<(TreeNode, TreeNode)>();\n        pairs.Push((a, b));\n        while (pairs.Count > 0) {\n            var (n1, n2) = pairs.Pop();\n            if (n1 == null && n2 == null) {\n                continue;\n            }\n            if (n1 == null || n2 == null || n1.val != n2.val) {\n                return false;\n            }\n            pairs.Push((n1.left, n2.left));\n            pairs.Push((n1.right, n2.right));\n        }\n        return true;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def check_sub_tree(t1, t2) do\n  cond do\n    t2 == nil -> true\n    t1 == nil -> false\n    same?(t1, t2) -> true\n    true -> check_sub_tree(t1[:left], t2) or check_sub_tree(t1[:right], t2)\n  end\nend\n\ndefp same?(nil, nil), do: true\ndefp same?(nil, _), do: false\ndefp same?(_, nil), do: false\n\ndefp same?(a, b) do\n  a[:val] == b[:val] and same?(a[:left], b[:left]) and same?(a[:right], b[:right])\nend\n"
+  },
+  "erlang": {
+   "solution": "check_sub_tree(T1, T2) when T2 =:= nil -> true;\ncheck_sub_tree(nil, _T2) -> false;\ncheck_sub_tree(T1, T2) ->\n    case same(T1, T2) of\n        true -> true;\n        false ->\n            check_sub_tree(maps:get(left, T1), T2) orelse\n                check_sub_tree(maps:get(right, T1), T2)\n    end.\n\nsame(nil, nil) -> true;\nsame(nil, _) -> false;\nsame(_, nil) -> false;\nsame(A, B) ->\n    maps:get(val, A) =:= maps:get(val, B) andalso\n        same(maps:get(left, A), maps:get(left, B)) andalso\n        same(maps:get(right, A), maps:get(right, B)).\n"
   }
  },
  "tags": [

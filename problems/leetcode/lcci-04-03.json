@@ -1434,6 +1434,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun listOfDepth(tree: TreeNode?): List<ListNode?> {\n        val ans = mutableListOf<ListNode?>()\n        val q = ArrayDeque<TreeNode>()\n        if (tree != null) q.addLast(tree)\n        while (q.isNotEmpty()) {\n            val dummy = ListNode(0)\n            var cur = dummy\n            val size = q.size\n            for (k in 0 until size) {\n                val node = q.removeFirst()\n                cur.next = ListNode(node.`val`)\n                cur = cur.next!!\n                node.left?.let { q.addLast(it) }\n                node.right?.let { q.addLast(it) }\n            }\n            ans.add(dummy.next)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def list_of_depth(tree) do\n  levels([tree])\nend\n\ndefp levels([]), do: []\n\ndefp levels(queue) do\n  {row, next} =\n    Enum.reduce(queue, {[], []}, fn node, {r, acc} ->\n      acc = if is_map(node[:left]), do: [node[:left] | acc], else: acc\n      acc = if is_map(node[:right]), do: [node[:right] | acc], else: acc\n      {[node[:val] | r], acc}\n    end)\n\n  [Enum.reverse(row) | levels(Enum.reverse(next))]\nend\n"
   }
  },
  "tags": [

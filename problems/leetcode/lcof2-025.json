@@ -1031,6 +1031,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public ListNode AddTwoNumbers(ListNode l1, ListNode l2) {\n        Stack<int> s1 = new Stack<int>();\n        Stack<int> s2 = new Stack<int>();\n        while (l1 != null) {\n            s1.Push(l1.val);\n            l1 = l1.next;\n        }\n        while (l2 != null) {\n            s2.Push(l2.val);\n            l2 = l2.next;\n        }\n\n        int carry = 0;\n        ListNode dummy = new ListNode();\n        while (s1.Count > 0 || s2.Count > 0 || carry != 0) {\n            int sum = carry;\n            if (s1.Count > 0) {\n                sum += s1.Pop();\n            }\n            if (s2.Count > 0) {\n                sum += s2.Pop();\n            }\n            ListNode node = new ListNode(sum % 10, dummy.next);\n            dummy.next = node;\n            carry = sum / 10;\n        }\n        return dummy.next;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def add_two_numbers(l1, l2) do\n  a = l1 |> to_values() |> Enum.reverse()\n  b = l2 |> to_values() |> Enum.reverse()\n  add_lists(a, b, 0, []) |> build()\nend\n\ndefp to_values(nil), do: []\ndefp to_values(node), do: [node[:val] | to_values(node[:next])]\n\ndefp add_lists([], [], 0, acc), do: acc\n\ndefp add_lists(a, b, carry, acc) do\n  {x, a} = case a do [h | t] -> {h, t}; [] -> {0, []} end\n  {y, b} = case b do [h | t] -> {h, t}; [] -> {0, []} end\n  s = x + y + carry\n  add_lists(a, b, div(s, 10), [rem(s, 10) | acc])\nend\n\ndefp build([]), do: nil\ndefp build([v | rest]), do: %{val: v, next: build(rest)}\n"
   }
  },
  "tags": [

@@ -1654,6 +1654,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private readonly List<int> nums = new List<int>();\n\n    public int KthLargestPerfectSubtree(TreeNode root, int k) {\n        nums.Clear();\n        Dfs(root);\n        if (nums.Count < k) {\n            return -1;\n        }\n        nums.Sort((a, b) => b.CompareTo(a));\n        return nums[k - 1];\n    }\n\n    private int Dfs(TreeNode node) {\n        if (node == null) {\n            return 0;\n        }\n        int l = Dfs(node.left);\n        int r = Dfs(node.right);\n        if (l < 0 || l != r) {\n            return -1;\n        }\n        int cnt = l + r + 1;\n        nums.Add(cnt);\n        return cnt;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def kth_largest_perfect_subtree(root, k) do\n  {_, sizes} = walk(root)\n\n  if length(sizes) < k do\n    -1\n  else\n    sizes |> Enum.sort(:desc) |> Enum.at(k - 1)\n  end\nend\n\ndefp walk(nil), do: {0, []}\n\ndefp walk(node) do\n  {l, ls} = walk(node[:left])\n  {r, rs} = walk(node[:right])\n\n  if l >= 0 and l == r do\n    {l + r + 1, [l + r + 1 | ls ++ rs]}\n  else\n    {-1, ls ++ rs}\n  end\nend\n"
+  },
+  "erlang": {
+   "solution": "kth_largest_perfect_subtree(Root, K) ->\n    {_, Sizes} = walk(Root),\n    case length(Sizes) < K of\n        true -> -1;\n        false -> lists:nth(K, lists:sort(fun(A, B) -> A >= B end, Sizes))\n    end.\n\nwalk(nil) -> {0, []};\nwalk(Node) ->\n    {L, Ls} = walk(maps:get(left, Node)),\n    {R, Rs} = walk(maps:get(right, Node)),\n    case L >= 0 andalso L =:= R of\n        true -> {L + R + 1, [L + R + 1 | Ls ++ Rs]};\n        false -> {-1, Ls ++ Rs}\n    end.\n"
   }
  },
  "tags": [

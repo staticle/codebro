@@ -1635,6 +1635,9 @@
   },
   "php": {
    "solution": "<?php\nfunction maxAliveYear($birth, $death) {\n    $base = 1900;\n    $d = array_fill(0, 102, 0);\n    for ($i = 0; $i < count($birth); ++$i) {\n        $a = $birth[$i] - $base;\n        $b = $death[$i] - $base;\n        ++$d[$a];\n        --$d[$b + 1];\n    }\n    $s = 0;\n    $mx = 0;\n    $ans = 0;\n    for ($i = 0; $i < count($d); ++$i) {\n        $s += $d[$i];\n        if ($mx < $s) {\n            $mx = $s;\n            $ans = $base + $i;\n        }\n    }\n    return $ans;\n}"
+  },
+  "elixir": {
+   "solution": "def max_alive_year(birth, death) do\n  deltas =\n    Enum.zip(birth, death)\n    |> Enum.reduce(%{}, fn {b, d}, acc ->\n      acc\n      |> Map.update(b - 1900, 1, &(&1 + 1))\n      |> Map.update(d - 1900 + 1, -1, &(&1 - 1))\n    end)\n\n  {_, best, _} =\n    Enum.reduce(0..101, {0, 0, 1900}, fn i, {cur, mx, ans} ->\n      cur = cur + Map.get(deltas, i, 0)\n      if cur > mx, do: {cur, cur, 1900 + i}, else: {cur, mx, ans}\n    end)\n\n  best\nend\n"
   }
  },
  "tags": [

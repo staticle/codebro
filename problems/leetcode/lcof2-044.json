@@ -1452,6 +1452,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] LargestValues(TreeNode root) {\n        if (root == null) {\n            return Array.Empty<int>();\n        }\n        var ans = new List<int>();\n        var q = new Queue<TreeNode>();\n        q.Enqueue(root);\n        while (q.Count > 0) {\n            int t = int.MinValue;\n            int n = q.Count;\n            for (int i = 0; i < n; i++) {\n                TreeNode node = q.Dequeue();\n                if (node.val > t) {\n                    t = node.val;\n                }\n                if (node.left != null) {\n                    q.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    q.Enqueue(node.right);\n                }\n            }\n            ans.Add(t);\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def largest_values(nil), do: []\ndef largest_values(root), do: levels([root])\n\ndefp levels([]), do: []\n\ndefp levels([first | _] = queue) do\n  {mx, next} =\n    Enum.reduce(queue, {first[:val], []}, fn node, {m, acc} ->\n      acc = if is_map(node[:left]), do: [node[:left] | acc], else: acc\n      acc = if is_map(node[:right]), do: [node[:right] | acc], else: acc\n      {max(m, node[:val]), acc}\n    end)\n\n  [mx | levels(Enum.reverse(next))]\nend\n"
   }
  },
  "tags": [
