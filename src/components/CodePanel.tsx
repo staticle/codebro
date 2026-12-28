@@ -59,7 +59,7 @@ import { languageExtensions, usesAnchoredFoldGutter } from '../codemirror/langua
 import { clearServerDiagnostics, lspExtension, syntaxLinting } from '../codemirror/lsp';
 import { signatureLocks } from '../codemirror/signature-lock';
 import { driverSpecFor } from '../engine/driver';
-import { editorDocument, type DriverSections } from '../engine/driver-source';
+import { debugsCodeAlone, editorDocument, type DriverSections } from '../engine/driver-source';
 import type { LanguageClient } from '../engine/lsp/client';
 import { releaseWorkerServers, WORKER_SERVERS } from '../engine/lsp/worker';
 import { LANGUAGES } from '../languages';
@@ -1093,7 +1093,20 @@ function CodePanel(props: CodePanelProps) {
     setCursor,
     breakpoints,
     breakpointErrors,
-    (line) => toggleBreakpoint(props.language, line),
+    (line) => {
+      // A code-only debuggee never runs the preview driver: a dot on a driver
+      // line would map onto a line the debugger does not execute.
+      if (debugsCodeAlone(props.language)) {
+        const view = editorRef.current;
+        const layout = view?.state.field(lockLayoutField, false);
+        if (view && layout) {
+          const first = view.state.doc.lineAt(layout.userFrom).number;
+          const last = view.state.doc.lineAt(Math.max(layout.userFrom, layout.userTo - 1)).number;
+          if (line < first || line > last) return;
+        }
+      }
+      toggleBreakpoint(props.language, line);
+    },
     pausedLine,
     debugActive,
     // The settings compartment is seeded once from the persisted state; the

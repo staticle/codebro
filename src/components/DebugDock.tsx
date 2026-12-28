@@ -41,7 +41,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { supportsVariableExpansion, type DapClientOptions } from '../engine/dap';
-import { programText } from '../engine/driver-source';
+import { debugsCodeAlone, driverLineOffset, programText } from '../engine/driver-source';
 import { LANGUAGE_BY_ID } from '../languages';
 import { useAppStore } from '../state/store';
 import { useDriverPreview } from './use-driver-preview';
@@ -190,23 +190,41 @@ interface DebugSession {
   reportError(message: string): void;
   client: DebugClient | null;
   file: string;
+  /** Editor lines the debuggee's lines lag by (BEAM preview drivers). */
+  lineOffset: number;
   run: RunAction;
   restart(): Promise<void>;
+}
+
+/** Shifts a session state's line coordinates from the debuggee into the editor's. */
+function shiftSessionLines(state: DebugSessionState, offset: number): DebugSessionState {
+  return {
+    ...state,
+    frames: state.frames.map((frame) => ({ ...frame, line: frame.line + offset })),
+    breakpoints: state.breakpoints.map((breakpoint) => ({ ...breakpoint, line: breakpoint.line + offset })),
+  };
 }
 
 function useDebugConnection(options: DebugSessionOptions): {
   client: DebugClient | null;
   state: DebugSessionState;
   file: string;
+  lineOffset: number;
 } {
   const { open, problem, language, code } = options;
   const [state, setState] = useState<DebugSessionState>(EMPTY_STATE);
   const [client, setClient] = useState<DebugClient | null>(null);
   // The debuggee is the same document the editor shows: generated imports and
   // driver included, so a breakpoint anywhere in it - driver code too - hits.
+  // The BEAM languages are the exception: their debuggee is the code alone,
+  // so their editor lines carry the driver prefix as an offset.
   const sections = useDriverPreview(language, problem, code);
   const source = useMemo(
     () => programText(sections, code, language),
+    [sections, code, language],
+  );
+  const lineOffset = useMemo(
+    () => (debugsCodeAlone(language) ? driverLineOffset(sections, code, language) : 0),
     [sections, code, language],
   );
   const codeRef = useRef(source);
@@ -240,8 +258,10 @@ function useDebugConnection(options: DebugSessionOptions): {
         return;
       }
       setClient(session);
-      setState(session.state());
-      unsubscribe = session.subscribe(setState);
+      const publish = (next: DebugSessionState) =>
+        setState(lineOffset === 0 ? next : shiftSessionLines(next, lineOffset));
+      publish(session.state());
+      unsubscribe = session.subscribe(publish);
       // Load the runtime now, while the user is still reading the dock: the
       // connect below then only pays for the program's own compile.
       session.prewarm();
@@ -251,9 +271,9 @@ function useDebugConnection(options: DebugSessionOptions): {
       unsubscribe?.();
       void session?.disconnect().catch(() => undefined);
     };
-  }, [open, language, file, problem]);
+  }, [open, language, file, problem, lineOffset]);
 
-  return { client, state, file };
+  return { client, state, file, lineOffset };
 }
 
 function useDebugSession(options: DebugSessionOptions): DebugSession {
@@ -296,6 +316,7 @@ function useDebugSession(options: DebugSessionOptions): DebugSession {
     reportError,
     client: connection.client,
     file: connection.file,
+    lineOffset: connection.lineOffset,
     run,
     restart,
   };
@@ -303,6 +324,8 @@ function useDebugSession(options: DebugSessionOptions): DebugSession {
 
 interface BreakpointList {
   breakpoints: Breakpoint[];
+  /** The same list in debuggee coordinates, for the client. */
+  sent: Breakpoint[];
   lineInput: string;
   setLineInput(value: string): void;
   add(): void;
@@ -316,13 +339,15 @@ const EMPTY_LINES: readonly number[] = [];
  * The editor's gutter and the dock's breakpoint panel are two views of one
  * list: the store's per-language breakpoints. A dot clicked in the gutter is
  * therefore already set when the debugger connects, and a line added here
- * shows up in the editor.
+ * shows up in the editor. The store speaks editor lines; the client gets them
+ * shifted into the debuggee's coordinates for the BEAM languages.
  */
 function useBreakpoints(
   client: DebugClient | null,
   file: string,
   language: LanguageId,
   status: DebugStatus,
+  lineOffset: number,
   onError: (message: string) => void,
 ): BreakpointList {
   const lines = useAppStore((state) => state.breakpoints[language] ?? EMPTY_LINES);
@@ -332,11 +357,20 @@ function useBreakpoints(
     () => lines.map((line) => ({ file, line })),
     [file, lines],
   );
+  const sent = useMemo<Breakpoint[]>(
+    () =>
+      lineOffset === 0
+        ? breakpoints
+        : breakpoints
+            .map((breakpoint) => ({ ...breakpoint, line: breakpoint.line - lineOffset }))
+            .filter((breakpoint) => breakpoint.line > 0),
+    [breakpoints, lineOffset],
+  );
 
   useEffect(() => {
     if (!client) return;
-    void client.setBreakpoints(file, breakpoints).catch((error: unknown) => onError(errorMessage(error)));
-  }, [client, file, breakpoints, onError]);
+    void client.setBreakpoints(file, sent).catch((error: unknown) => onError(errorMessage(error)));
+  }, [client, file, sent, onError]);
 
   // While the program runs, the worker is blocked inside the runtime and a
   // breakpoint edit queues behind it. At the next stop the mailbox is served,
@@ -344,8 +378,8 @@ function useBreakpoints(
   const paused = status === 'paused';
   useEffect(() => {
     if (!client || !paused) return;
-    void client.setBreakpoints(file, breakpoints).catch((error: unknown) => onError(errorMessage(error)));
-  }, [client, file, breakpoints, onError, paused]);
+    void client.setBreakpoints(file, sent).catch((error: unknown) => onError(errorMessage(error)));
+  }, [client, file, sent, onError, paused]);
 
   const add = useCallback(() => {
     const line = Number.parseInt(lineInput, 10);
@@ -360,7 +394,7 @@ function useBreakpoints(
     [language, toggleBreakpoint],
   );
 
-  return { breakpoints, lineInput, setLineInput, add, remove };
+  return { breakpoints, sent, lineInput, setLineInput, add, remove };
 }
 
 interface WatchList {
@@ -1262,6 +1296,7 @@ function DebugDock({ open, problem, language, onClose }: DebugDockProps) {
     session.file,
     language,
     session.state.status,
+    session.lineOffset,
     session.reportError,
   );
   const watches = useWatches(session.client, session.state.status, session.state.frames);

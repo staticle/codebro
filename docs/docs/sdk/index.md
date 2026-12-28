@@ -103,6 +103,12 @@ same spec, so the signature a problem shows, locks and calls can never drift
 apart. A custom problem or a different entry point only needs a different
 `DriverSpec`.
 
+The same spec feeds the editor's driver preview: the generated harness shows
+as read-only text around the solution in every language
+(`driverSectionsFor` in `src/engine/driver-source.ts`). Languages whose
+generated program does not embed the user's code verbatim compose that
+preview from their real harness scripts and run code-only for debugging.
+
 The canonical name stays LeetCode's camelCase (`twoSum`);
 `entryName(language, functionName)` spells it the way each language's ecosystem
 does, and every harness calls that spelling:

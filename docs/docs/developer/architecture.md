@@ -18,7 +18,7 @@ production build is fully static.
 | `src/engine/driver/` | the shared [driver SDK](../sdk/index.md): type schema, stdin codec, value coercion, literals, signatures and `DriverSpec` |
 | `src/engine/dap/` | [DAP](../debugging/dap.md) client and wasm-hosted debug backends (`backends/`, registry in `worker/registry.ts`) |
 | `src/engine/lsp/` | [LSP](../debugging/lsp.md) servers in Web Workers, registered in `worker.ts` (`WORKER_SERVERS`) and dispatched by `start.ts` |
-| `src/codemirror/` | editor modes, the `DriverSpec`-driven read-only lock, LSP glue (diagnostics, completion, hover, go-to-definition) |
+| `src/codemirror/` | editor modes, the `DriverSpec`-driven read-only lock (content lines and every gutter tinted from one range set), LSP glue (diagnostics, completion, hover, go-to-definition) |
 | `src/components/` | UI shell: problem panel, editor, resizable panes, debugger dock, knowledge-base panes |
 | `src/state/` | zustand stores persisted to localStorage (editor contents, settings, progress) |
 | `src/languages.ts` | language metadata and starter templates |
@@ -32,7 +32,8 @@ production build is fully static.
 1. `scripts/ingest-problems.mjs` validates and normalizes `problems/*.json` into
    `src/data/problems/`: an eager index (`index.generated.ts`) and one chunk per
    problem loaded on selection.
-2. The editor reads the problem's `DriverSpec` to render and lock the starter.
+2. The editor reads the problem's `DriverSpec` to render and lock the starter
+   and to show the generated driver as read-only text around the solution.
 3. Running generates a driver from the SDK and executes it on the language's
    wasm runtime in a worker (`src/engine/fast/`).
 4. The debugger dock and LSP panel speak DAP/LSP to per-language workers.
@@ -41,6 +42,19 @@ Elixir and Erlang are the one special case in the fast engine: they execute a
 cooked Popcorn OTP bundle. The Mix eval app in `beam-bundle/` is built by
 `scripts/build-beam-bundle.sh` into `public/wasm/beam-otp` and booted through
 `src/engine/fast/beam-runtime.ts`.
+
+## Driver preview and code-only debuggees
+
+The editor's driver preview (`driverSectionsFor`) is built from the same
+harness builders the workers compile, so what it shows is exactly what runs.
+Languages whose generated program does not embed the user's code verbatim -
+the BEAM runtimes eval harness scripts against the module, and Racket splices
+the code into a module without its `#lang` line - get a preview composed around
+the code from those real scripts. For them the debugger and the workers run
+the code alone (`debugsCodeAlone` in `src/engine/driver-source.ts`): the editor
+document is display-only, the dock maps editor lines through the driver prefix
+offset (`driverLineOffset`), and breakpoint dots on preview driver lines are
+not set there.
 
 ## Invariants
 

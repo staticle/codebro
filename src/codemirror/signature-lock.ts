@@ -289,21 +289,22 @@ function bodySpan(language: LanguageId, code: string, spec: DriverSpec): LockSpa
   return null;
 }
 
-/** Line-based spans for languages whose bodies are not brace blocks. */
-function declarationSpans(language: LanguageId, code: string, functionName: string): LockSpan[] {
+/**
+ * End offset of the entry point's declaration line: the signature region of
+ * the languages without a body matcher is one contiguous read-only range from
+ * the imports up to it, so the blank lines between declarations inside the
+ * region stay locked instead of becoming editable holes.
+ */
+function declarationRegionEnd(language: LanguageId, code: string, functionName: string): number {
   const pattern = DECLARATION_LINES[language];
-  const spans: LockSpan[] = [];
+  if (!pattern) return -1;
+  let end = -1;
   let offset = 0;
   for (const line of code.split('\n')) {
-    const text = line.trim();
-    const isPythonEntry =
-      (language === 'python' || language === 'python3') && text.includes(functionName);
-    if (pattern?.test(line) || isPythonEntry) {
-      spans.push({ from: offset, to: offset + line.length });
-    }
+    if (pattern.test(line) && line.includes(functionName)) end = offset + line.length;
     offset += line.length + 1;
   }
-  return spans;
+  return end;
 }
 
 function merge(spans: LockSpan[]): LockSpan[] {
@@ -337,7 +338,7 @@ export function signatureLocks(
       { from: body.to, to: code.length },
     ]);
   }
-  const declarations = declarationSpans(language, code, entryPointFor(language, spec).name);
-  if (!declarations.length) return [];
-  return merge([{ from: importsEnd, to: declarations[0].from }, ...declarations]);
+  const regionEnd = declarationRegionEnd(language, code, entryPointFor(language, spec).name);
+  if (regionEnd < 0) return [];
+  return [{ from: importsEnd, to: regionEnd }];
 }

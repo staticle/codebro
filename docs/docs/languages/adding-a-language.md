@@ -60,6 +60,14 @@ worker shell owns sequencing. See
   `int <name>Size` companion, a matrix by `int* <name>ColSize`, and an array
   return adds `int* returnSize`.
 - **Erlang** variables are capitalized (`nums` → `Nums`).
+- **Editor preview and debuggee**: `driverSectionsFor`
+  (`src/engine/driver-source.ts`) composes the read-only driver preview from
+  the same harness builders the workers compile. Languages whose generated
+  program does not embed the user's code verbatim - eval-script runtimes
+  (Elixir, Erlang) and spliced modules (Racket) - get a preview composed
+  around the code and are registered as code-only debuggees
+  (`debugsCodeAlone`): debugger and workers run the code alone, and the dock
+  maps editor lines through the driver prefix offset.
 
 ## 7. Prove it
 

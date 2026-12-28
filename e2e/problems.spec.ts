@@ -11,6 +11,7 @@ import { entryPointFor } from '../src/engine/driver/signatures';
 import { chunkCases, parallelWorkers } from '../src/engine/fast/parallel';
 import { parseStdinArgs } from '../src/engine/driver/stdin';
 import { functionTemplate } from '../src/engine/driver/templates';
+import { signatureLocks } from '../src/codemirror/signature-lock';
 import { arrayDepth, driverSpecFor, paramSpecs, type ValueType } from '../src/engine/driver/types';
 import type { LanguageId, Problem, TestCase } from '../src/types';
 
@@ -605,6 +606,23 @@ test('entry points follow each language naming convention', () => {
   expect(functionTemplate('racket', spec)).toContain('(define (two-sum ');
   expect(functionTemplate('erlang', spec)).toContain('two_sum(');
   expect(functionTemplate('java', spec)).toContain('twoSum(');
+});
+
+test('the signature lock covers the blank lines between Erlang declarations', () => {
+  const problem = { ...problemWith([['nums', 'int[]'], ['target', 'int']], 'int[]'), functionName: 'twoSum' };
+  const spec = driverSpecFor(problem);
+  // The Erlang starter separates its declarations with blank lines; they sit
+  // inside the read-only signature region, not in an editable gap.
+  const code = functionTemplate('erlang', spec);
+  const locks = signatureLocks('erlang', code, spec);
+  const lines = code.split('\n');
+  const marker = lines.findIndex((line) => line.includes('write code below'));
+  let offset = 0;
+  for (let index = 0; index < marker; index += 1) {
+    const to = offset + lines[index].length;
+    expect(locks.some((span) => span.from <= offset && span.to >= to)).toBe(true);
+    offset = to + 1;
+  }
 });
 
 test('case chunks keep order and worker counts are capped', () => {

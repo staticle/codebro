@@ -53,6 +53,13 @@ requests (`workspace/configuration`, `client/registerCapability`,
 the server with backoff retries. The status dot is green only while a live
 client is attached; a pending retry shows the last error in its tooltip.
 
+The BEAM servers receive the editor document like everything else. The Erlang
+preview document is not a single module (harness module, solution module and
+the run call), so the BEAM worker analyzes the learner's writable span for
+Erlang - sent beside the document as `codebroEditable` - and shifts the
+findings back into editor coordinates; the Elixir scripts compose into one
+parseable buffer, so that one analyzes whole.
+
 ## Current servers
 
 | Language | Server |

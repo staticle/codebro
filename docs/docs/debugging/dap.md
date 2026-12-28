@@ -52,6 +52,17 @@ Shared building blocks: `backends/javascript/` (instrumenter and probe runtime,
 reused by Kotlin), `backends/cpp/` (LLDB/WAMR transport, also used by the Scala
 proof) and `backends/rust/` / `backends/swift/` (WASI file-system hosts).
 
+## Debuggee source
+
+For most languages the debuggee is the editor document itself - the generated
+driver included - so a breakpoint can sit on a driver line. Elixir, Erlang and
+Racket are the exception: their debuggee is the user's code alone (the editor
+document is a read-only preview composed from the same harness scripts), and
+the dock translates stored editor lines through the driver prefix offset when
+sending breakpoints and translates stopped lines back. Because the debuggee
+never runs the preview driver, breakpoint dots on its lines are not set for
+those languages.
+
 ## Adding a debugger
 
 1. Add a backend under `src/engine/dap/backends/<language>/` implementing

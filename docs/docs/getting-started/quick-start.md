@@ -56,7 +56,8 @@ Unknown paths redirect to `/problemset/`.
 
 1. Selecting a problem lazy-loads its chunk (statement, cases, solutions).
 2. The editor shows a starter generated from the problem's `DriverSpec`, with
-   the entry-point signature locked read-only.
+   the entry-point signature locked read-only, and the generated driver as
+   read-only text around the solution in every language.
 3. Running generates a driver: typed arguments rendered as language literals,
    the harness appended, then compiled and executed on the language's wasm
    runtime in a worker (`src/engine/fast/`).

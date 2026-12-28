@@ -43,6 +43,7 @@ import {
   handleWorkerRequest,
   logMessage,
   publishEmptyDiagnostics,
+  readEditableRange,
   readOpenDocument,
   workerTransport,
 } from './worker-server';
@@ -57,6 +58,8 @@ interface OpenDocument {
   languageId: string;
   text: string;
   version: number;
+  /** The learner's writable span, when the editor sent it. */
+  editable?: { from: number; to: number };
 }
 
 const transport = workerTransport('beam-worker');
@@ -103,15 +106,44 @@ function publish(target: OpenDocument, diagnostics: Diagnostic[]): void {
   transport.notify('textDocument/publishDiagnostics', params);
 }
 
+/** The lines before `offset`: where a text slice starts in the full document. */
+function lineCountBefore(text: string, offset: number): number {
+  let lines = 0;
+  for (let index = 0; index < offset; index += 1) {
+    if (text[index] === '\n') lines += 1;
+  }
+  return lines;
+}
+
+function shiftDiagnosticLines(diagnostics: Diagnostic[], offset: number): Diagnostic[] {
+  if (!offset) return diagnostics;
+  return diagnostics.map((diagnostic) => ({
+    ...diagnostic,
+    range: {
+      start: { ...diagnostic.range.start, line: diagnostic.range.start.line + offset },
+      end: { ...diagnostic.range.end, line: diagnostic.range.end.line + offset },
+    },
+  }));
+}
+
 async function analyzeOnce(): Promise<void> {
   const target = document;
   if (!target) return;
   const version = target.version;
   try {
-    const found = await runtime.analyze(languageOf(target), target.text);
+    const language = languageOf(target);
+    // The Erlang preview document is not one module: the harness module and
+    // the run call surround the user's module, and the linter would reject
+    // the concatenation. Analyze the learner's span - it starts at a line
+    // boundary - and shift the findings back into editor coordinates. The
+    // Elixir scripts compose into one parseable buffer, so it analyzes whole.
+    const span = language === 'erlang' ? target.editable : undefined;
+    const text = span ? target.text.slice(span.from, span.to) : target.text;
+    const lineOffset = span ? lineCountBefore(target.text, span.from) : 0;
+    const found = await runtime.analyze(language, text);
     // A newer edit (or a close) owns the editor now; this result is stale.
     if (document !== target || document.version !== version) return;
-    publish(target, found.map(toLspDiagnostic));
+    publish(target, shiftDiagnosticLines(found.map(toLspDiagnostic), lineOffset));
   } catch (error) {
     if (document !== target || document.version !== version) return;
     log(ERROR, `The BEAM analysis did not finish: ${errorMessage(error)}`);
@@ -156,6 +188,7 @@ function openDocument(params: unknown): void {
   document = {
     ...read,
     languageId: typeof languageId === 'string' ? languageId : 'elixir',
+    editable: readEditableRange(params),
   };
   requestAnalysis();
 }

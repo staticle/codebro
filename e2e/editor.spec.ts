@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './fixtures';
 import { seedProblems } from './problems';
+import { LANGUAGES } from '../src/languages';
 
 /**
  * The editor's partial read-only layout, driven through the real app.
@@ -37,6 +38,34 @@ const PHP = [
   '    // your code here',
   '',
   '}',
+  '',
+].join('\n');
+
+/** The BEAM languages eval their driver scripts; the preview composes them. */
+const ELIXIR = [
+  'defmodule Solution do',
+  '  def two_sum(nums, target) do',
+  '    body-marker',
+  '  end',
+  'end',
+  '',
+].join('\n');
+
+const ERLANG = [
+  '-module(solution).',
+  '-export([two_sum/2]).',
+  '',
+  'two_sum(Nums, Target) ->',
+  '    body-marker.',
+  '',
+].join('\n');
+
+/** Racket's starter carries the `#lang` line; the driver splices around it. */
+const RACKET = [
+  '#lang racket',
+  '',
+  '(define (two-sum nums target)',
+  '  body-marker)',
   '',
 ].join('\n');
 
@@ -229,6 +258,76 @@ test('the PHP open tag is read-only', async ({ workerContext }) => {
   }
 });
 
+test('the Elixir BEAM driver surrounds the solution as read-only text', async ({
+  workerContext,
+}) => {
+  const page = await workerContext.newPage();
+  try {
+    // The setup script compiles the module above the solution; the per-case
+    // runner calls it below. Both are the scripts the worker evals, shown
+    // read-only like every other language's driver. The editor opens on the
+    // solution, so the driver's boundary lines around it are rendered.
+    await seed(page, ELIXIR, 'elixir');
+    await page.goto('/problems/two-sum');
+    await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, 'IO.puts("__CODEBRO_SETUP__"')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, 'IO.puts("__CODEBRO_SETUP__"')).toHaveClass(/cm-locked/);
+    await expect(lineWith(page, 'codebro_case_id')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, 'codebro_case_id')).toHaveClass(/cm-locked/);
+    // The body between the driver blocks stays editable; the module header
+    // and entry line are signature locks, locked like every language's.
+    await expect(lineWith(page, 'body-marker')).not.toHaveClass(/cm-locked/);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the Erlang harness module and run call surround the solution', async ({ workerContext }) => {
+  const page = await workerContext.newPage();
+  try {
+    await seed(page, ERLANG, 'erlang');
+    await page.goto('/problems/two-sum');
+    await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
+    // The harness module closes right above the solution; the run call the
+    // worker evals sits right below it.
+    await expect(lineWith(page, "handle_io(_) -> {{error, enotsup}, []}.")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(lineWith(page, "handle_io(_) -> {{error, enotsup}, []}.")).toHaveClass(
+      /cm-locked/,
+    );
+    await expect(lineWith(page, 'codebro_fast_harness:run(')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, 'codebro_fast_harness:run(')).toHaveClass(/cm-locked/);
+    // The body stays editable; the module header and function head are
+    // signature locks, locked like every language's.
+    await expect(lineWith(page, 'body-marker.')).not.toHaveClass(/cm-locked/);
+  } finally {
+    await page.close();
+  }
+});
+
+test('the Racket driver loads even though the buffer carries the #lang line', async ({
+  workerContext,
+}) => {
+  const page = await workerContext.newPage();
+  try {
+    // The driver splices the program into its own module without the `#lang`
+    // line, so the split must find the stripped variant of the buffer.
+    await seed(page, RACKET, 'racket');
+    await page.goto('/problems/two-sum');
+    await expect(page.locator('.cm-content')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, "[else '()]))")).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, "[else '()]))")).toHaveClass(/cm-locked/);
+    await expect(lineWith(page, '(require json)')).toBeVisible({ timeout: 30_000 });
+    await expect(lineWith(page, '(require json)')).toHaveClass(/cm-locked/);
+    // The body stays editable; the `#lang` line and define head are signature
+    // locks, locked like every language's.
+    await expect(lineWith(page, 'body-marker')).not.toHaveClass(/cm-locked/);
+  } finally {
+    await page.close();
+  }
+});
+
 test('a blank line at the start of a locked span tints its gutter too', async ({
   workerContext,
 }) => {
@@ -352,35 +451,30 @@ test('a locked run without fold chevrons tints the fold gutter', async ({ worker
     const scroller = page.locator('.cm-scroller').first();
     await scroller.evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await page.waitForTimeout(300);
-    // The closing delimiters lock a run the sparse fold gutter has no child
-    // for: the band is painted on the gutter's own background as gradient
-    // stops, so the stops decide what a line sees.
+    // The closing delimiters lock a run the sparse fold gutter has no chevron
+    // for: the gutter marker renders an element for every locked line, and
+    // the element carries the lock tint like the content line does.
     const rows = await page.evaluate(() => {
       const editor = document.querySelector('.cm-editor');
       const fold = editor?.querySelector('.cm-foldGutter');
       if (!editor || !fold) return null;
-      const foldRect = fold.getBoundingClientRect();
-      const stops = [...getComputedStyle(fold).backgroundImage.matchAll(/(rgba?\([^)]*\))\s+([-\d.]+)px/g)]
-        .map((match) => ({ color: match[1], pos: parseFloat(match[2]) }));
-      const tintedAt = (y: number): boolean => {
-        for (let i = 0; i + 1 < stops.length; i++) {
-          if (stops[i].pos <= y && y < stops[i + 1].pos) return !/^rgba\(0, 0, 0, 0\)$/.test(stops[i].color);
-        }
-        return false;
-      };
       return [...editor.querySelectorAll('.cm-content > .cm-line')]
         .map((line) => {
           const rect = line.getBoundingClientRect();
           const mid = rect.top + rect.height / 2;
+          const kid = [...fold.children].find((child) => {
+            const cr = child.getBoundingClientRect();
+            return cr.height && cr.top <= mid && mid <= cr.bottom;
+          });
           return {
             text: line.textContent ?? '',
             locked: line.classList.contains('cm-locked'),
             visible: rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight,
-            tinted: tintedAt(mid - foldRect.top),
-            hasChild: [...fold.children].some((child) => {
-              const cr = child.getBoundingClientRect();
-              return cr.height && cr.top <= mid && mid <= cr.bottom;
-            }),
+            hasChild: Boolean(kid),
+            tinted: kid
+              ? kid.classList.contains('cm-locked') &&
+                !/^rgba\(0, 0, 0, 0\)$/.test(getComputedStyle(kid).backgroundColor)
+              : false,
           };
         })
         .filter((row) => row.visible);
@@ -390,12 +484,11 @@ test('a locked run without fold chevrons tints the fold gutter', async ({ worker
     expect(closers.length).toBe(2);
     for (const closer of closers) {
       expect(closer.locked).toBe(true);
-      expect(closer.hasChild).toBe(false);
+      expect(closer.hasChild).toBe(true);
       expect(closer.tinted, `closing brace "${closer.text}" untinted`).toBe(true);
     }
     // The editable body between the signature and the closers stays white,
-    // and a locked run that does have chevrons keeps its child's tint only -
-    // a gradient band under it would double the fade.
+    // and a locked run that has chevrons tints its child like any other.
     for (const row of rows!) {
       if (row.text.includes('your code here') || row.text.includes('Array(0, 0)')) {
         expect(row.locked).toBe(false);
@@ -403,7 +496,7 @@ test('a locked run without fold chevrons tints the fold gutter', async ({ worker
       }
       if (row.text.startsWith('object Solution')) {
         expect(row.hasChild).toBe(true);
-        expect(row.tinted).toBe(false);
+        expect(row.tinted).toBe(true);
       }
     }
   } finally {
@@ -707,6 +800,64 @@ test('the app opens the problemset page, then the first ingested problem', async
     // The problem list opens on the ingested set.
     await page.getByRole('button', { name: 'Problem List' }).click();
     await expect(page.getByText(/0\/\d+ Solved/)).toBeVisible();
+  } finally {
+    await page.close();
+  }
+});
+
+/** Every language: the document's first line is inside a locked span. */
+const FIRST_LINE_LOCKED = LANGUAGES.map(({ id, label }) => ({ id, label }));
+
+test('a locked line keeps its tint in every gutter while it is the active line', async ({
+  workerContext,
+}) => {
+  test.setTimeout(5 * 60_000);
+  const page = await workerContext.newPage();
+  try {
+    await seed(page, 'scala', SCALA);
+    await page.goto('/problems/two-sum');
+    // The regression: a locked line that becomes the active line lost the
+    // read-only tint in the gutters, the sparse fold gutter included. Every
+    // language's first document line sits in a locked span, so putting the
+    // cursor there exercises the active-locked-line case for all of them.
+    for (const language of FIRST_LINE_LOCKED) {
+      await page.getByRole('combobox', { name: 'Programming language' }).click();
+      await page.getByRole('option', { name: language.label, exact: true }).click();
+      await page.keyboard.press('Control+Home');
+      const line = page.locator('.cm-content .cm-line').first();
+      await expect(line).toHaveClass(/cm-locked/, { timeout: 30_000 });
+      const tints = await page.evaluate(() => {
+        const editor = document.querySelector('.cm-editor');
+        const content = editor?.querySelector('.cm-content .cm-line');
+        const rect = content?.getBoundingClientRect();
+        if (!editor || !content || !rect) return null;
+        const mid = rect.top + rect.height / 2;
+        const gutterTint = (name: string): string => {
+          const gutter = [...editor.querySelectorAll('.cm-gutter')].find((element) =>
+            element.classList.contains(name),
+          );
+          const kid = gutter
+            ? [...gutter.children].find((child) => {
+                const cr = child.getBoundingClientRect();
+                return cr.height > 0 && cr.top <= mid && mid <= cr.bottom;
+              })
+            : undefined;
+          return kid
+            ? `${kid.className}|${getComputedStyle(kid).backgroundColor}`
+            : 'missing|transparent';
+        };
+        return {
+          content: `${content.className}|${getComputedStyle(content).backgroundColor}`,
+          numbers: gutterTint('cm-lineNumbers'),
+          fold: gutterTint('cm-foldGutter'),
+        };
+      });
+      expect(tints, `${language.id} first line`).not.toBeNull();
+      for (const [gutter, tint] of Object.entries(tints!)) {
+        expect(tint, `${language.id} ${gutter}`).toContain('cm-locked');
+        expect(tint, `${language.id} ${gutter}`).not.toContain('rgba(0, 0, 0, 0)');
+      }
+    }
   } finally {
     await page.close();
   }

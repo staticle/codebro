@@ -31,7 +31,8 @@ function previewCases(problem: Problem): HarnessCase[] {
  * The forms the user's source takes inside a generated program. Most harnesses
  * embed it verbatim; the ones that normalize it (Java drops `package` and
  * `public`, Kotlin renames a user `main`, PHP opens the tag, Erlang terminates
- * the form) list the rewritten text too, so the split still finds it.
+ * the form, Racket drops the `#lang` line) list the rewritten text too, so the
+ * split still finds it.
  */
 function embeddedVariants(language: LanguageId, code: string): string[] {
   const trimmed = code.trim();
@@ -68,6 +69,11 @@ function embeddedVariants(language: LanguageId, code: string): string[] {
   }
   if (language === 'erlang' && !/\.\s*$/.test(trimmed)) {
     variants.push(`${trimmed}\n.`);
+  }
+  if (language === 'racket') {
+    // The driver splices the program into its own module, so the embedded
+    // text is the code without the `#lang` line.
+    variants.push(trimmed.replace(/^\s*#lang[^\n]*\n?/, '').trim());
   }
   return [...new Set(variants)].filter(Boolean);
 }
@@ -207,13 +213,41 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
       functionName: problem.functionName,
       cases,
     }),
-  elixir: async ({ code, problem }) =>
-    (await import('./fast/elixir-harness')).buildElixirSetup({
+  // The BEAM runtimes eval their driver scripts against the user's module
+  // inside the VM, so neither script contains the code verbatim. The preview
+  // composes the real scripts around it: the setup script (Elixir) or the
+  // harness module (Erlang) above, the per-case call below.
+  elixir: async ({ code, problem, cases }) => {
+    const harness = await import('./fast/elixir-harness');
+    const spec = driverSpecFor(problem);
+    const setup = harness.buildElixirSetup({
       code,
       functionName: problem.functionName,
       arities: [problem.params.length],
-    }),
-  erlang: async () => (await import('./fast/erlang-harness')).ERLANG_HARNESS_SOURCE,
+    });
+    const testCase = cases[0] ?? { caseId: 'preview', args: [] };
+    const run = harness.buildElixirCase({
+      testCase,
+      functionName: problem.functionName,
+      modules: [],
+      returns: spec.returns,
+      params: spec.params,
+    });
+    return `${setup}\n${code}\n${run}`;
+  },
+  erlang: async ({ code, problem, cases }) => {
+    const harness = await import('./fast/erlang-harness');
+    const spec = driverSpecFor(problem);
+    const testCase = cases[0] ?? { caseId: 'preview', args: [] };
+    const call = harness.buildErlangHarnessCall({
+      source: harness.normalizeErlangSource(code),
+      functionName: problem.functionName,
+      cases: [testCase],
+      returns: spec.returns,
+      params: spec.params,
+    });
+    return `${harness.ERLANG_HARNESS_SOURCE}\n${code}\n${call}\n`;
+  },
   racket: async ({ code, problem, cases }) =>
     (await import('./fast/racket-harness')).racketProgram(
       {
@@ -229,8 +263,7 @@ const LOADERS: Record<LanguageId, DriverLoader> = {
 /**
  * The generated program split around the solution: `before` is the driver the
  * editor shows above the code, `after` the part that has to run after it.
- * Returns null when the language's driver is external (Erlang, Elixir) or its
- * program does not embed the code at all.
+ * Returns null when the program does not embed the code at all.
  */
 export async function driverSectionsFor(
   language: LanguageId,
@@ -397,6 +430,42 @@ export function editorDocument(
 }
 
 /**
+ * Languages whose driver document is a preview only: the BEAM runtimes eval
+ * their harness scripts against the user's module inside the VM, and Racket's
+ * driver splices the code into a module that cannot carry the `#lang` line.
+ * Neither debugger nor workers run the composed document - they work from the
+ * code alone, exactly as before the preview existed.
+ */
+const CODE_ONLY_PROGRAM: ReadonlySet<LanguageId> = new Set<LanguageId>([
+  'elixir',
+  'erlang',
+  'racket',
+]);
+
+/** True when the debugger runs the code alone, not the editor document. */
+export function debugsCodeAlone(language: LanguageId): boolean {
+  return CODE_ONLY_PROGRAM.has(language);
+}
+
+/**
+ * The editor lines the generated driver adds above the solution. For a
+ * code-only language the debugger's lines lag the editor's by exactly this
+ * many, so breakpoints and stopped lines need the offset applied.
+ */
+export function driverLineOffset(
+  sections: DriverSections | null,
+  code: string,
+  language: LanguageId,
+): number {
+  const { doc, userFrom } = editorDocument(sections, code, language);
+  let lines = 0;
+  for (let index = 0; index < userFrom; index += 1) {
+    if (doc[index] === '\n') lines += 1;
+  }
+  return lines;
+}
+
+/**
  * The program the debugger and the runtimes execute: the editor document plus
  * the hidden invocation a script language needs after the solution.
  */
@@ -405,6 +474,7 @@ export function programText(
   code: string,
   language: LanguageId,
 ): string {
+  if (CODE_ONLY_PROGRAM.has(language)) return code;
   const { doc } = editorDocument(sections, code, language);
   const after = sections?.after ?? '';
   return hiddenSuffix(language) && after ? `${doc}\n\n${after}` : doc;
