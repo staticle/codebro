@@ -101,6 +101,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_awesome/1]).\n\nlongest_awesome(S) ->\n    {Ans, _St, _D} =\n        lists:foldl(\n            fun(I, {Ans0, St, D}) ->\n                V = lists:nth(I + 1, S) - 48,\n                St1 = bxor(St, 1 bsl V),\n                D1 =\n                    case maps:is_key(St1, D) of\n                        true -> D;\n                        false -> maps:put(St1, I, D)\n                    end,\n                Ans1 = max(Ans0, I - maps:get(St1, D1)),\n                Ans2 =\n                    lists:foldl(\n                        fun(K, Acc) ->\n                            case maps:find(bxor(St1, 1 bsl K), D1) of\n                                {ok, Idx} -> max(Acc, I - Idx);\n                                error -> Acc\n                            end\n                        end,\n                        Ans1,\n                        lists:seq(0, 9)\n                    ),\n                {Ans2, St1, D1}\n            end,\n            {1, 0, #{0 => -1}},\n            lists:seq(0, length(S) - 1)\n        ),\n    Ans.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestAwesome(string s) {\n        int[] d = new int[1024];\n        Array.Fill(d, -1);\n        d[0] = 0;\n        int st = 0, ans = 1;\n        for (int i = 1; i <= s.Length; i++) {\n            int v = s[i - 1] - '0';\n            st ^= 1 << v;\n            if (d[st] >= 0) {\n                ans = Math.Max(ans, i - d[st]);\n            } else {\n                d[st] = i;\n            }\n            for (v = 0; v < 10; v++) {\n                int prev = d[st ^ (1 << v)];\n                if (prev >= 0) {\n                    ans = Math.Max(ans, i - prev);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

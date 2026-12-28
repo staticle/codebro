@@ -1470,6 +1470,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([minimum_length_encoding/1]).\n\nminimum_length_encoding(Words) ->\n    Reversed = lists:usort([lists:reverse(W) || W <- Words]),\n    Prefixes = maps:from_keys(lists:append([proper_prefixes(R) || R <- Reversed]), true),\n    lists:sum([length(R) + 1 || R <- Reversed, not maps:is_key(R, Prefixes)]).\n\nproper_prefixes(Word) ->\n    [lists:sublist(Word, Len) || Len <- lists:seq(1, length(Word) - 1)].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private sealed class TrieNode {\n        public readonly TrieNode[] Children = new TrieNode[26];\n    }\n\n    public int MinimumLengthEncoding(string[] words) {\n        TrieNode root = new TrieNode();\n        foreach (string w in words) {\n            TrieNode cur = root;\n            for (int i = w.Length - 1; i >= 0; i--) {\n                int idx = w[i] - 'a';\n                if (cur.Children[idx] == null) {\n                    cur.Children[idx] = new TrieNode();\n                }\n                cur = cur.Children[idx];\n            }\n        }\n\n        int total = 0;\n        Stack<(TrieNode node, int depth)> stack = new Stack<(TrieNode, int)>();\n        stack.Push((root, 1));\n\n        while (stack.Count > 0) {\n            var (node, depth) = stack.Pop();\n            bool hasChild = false;\n            for (int i = 0; i < 26; i++) {\n                if (node.Children[i] != null) {\n                    hasChild = true;\n                    stack.Push((node.Children[i], depth + 1));\n                }\n            }\n            if (!hasChild && node != root) {\n                total += depth;\n            }\n        }\n\n        return total;\n    }\n}"
   }
  },
  "tags": [

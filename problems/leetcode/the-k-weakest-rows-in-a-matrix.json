@@ -1159,6 +1159,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun kWeakestRows(mat: List<List<Int>>, k: Int): List<Int> {\n        val m = mat.size\n        val n = mat[0].size\n        val res = IntArray(m)\n        for (i in 0 until m) {\n            val row = mat[i]\n            var left = 0\n            var right = n\n            while (left < right) {\n                val mid = (left + right) / 2\n                if (row[mid] == 0) {\n                    right = mid\n                } else {\n                    left = mid + 1\n                }\n            }\n            res[i] = left\n        }\n        val idx = (0 until m).toMutableList()\n        idx.sortBy { res[it] }\n        return idx.take(k)\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int search(vector<int>& m) {\n        int l = 0;\n        int h = m.size() - 1;\n        while (l <= h) {\n            int mid = l + (h - l) / 2;\n            if (m[mid] == 0)\n                h = mid - 1;\n            else\n                l = mid + 1;\n        }\n        return l;\n    }\n\n    vector<int> kWeakestRows(vector<vector<int>>& mat, int k) {\n        vector<pair<int, int>> p;\n        vector<int> res;\n        for (int i = 0; i < mat.size(); i++) {\n            int count = search(mat[i]);\n            p.push_back({count, i});\n        }\n        sort(p.begin(), p.end());\n        for (int i = 0; i < k; i++) {\n            res.push_back(p[i].second);\n        }\n        return res;\n    }\n};"
   }
  },
  "tags": [

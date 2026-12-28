@@ -1472,6 +1472,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func smallestSubsequence(s: String) -> String {\n        let chars = Array(s)\n        var last = [Character: Int]()\n        for (i, c) in chars.enumerated() {\n            last[c] = i\n        }\n        var stk = [Character]()\n        var vis = Set<Character>()\n        for (i, c) in chars.enumerated() {\n            if vis.contains(c) {\n                continue\n            }\n            while let top = stk.last, top > c, let lastIdx = last[top], lastIdx > i {\n                stk.removeLast()\n                vis.remove(top)\n            }\n            stk.append(c)\n            vis.insert(c)\n        }\n        return String(stk)\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string SmallestSubsequence(string s) {\n        int[] cnt = new int[26];\n        foreach (char c in s) {\n            ++cnt[c - 'a'];\n        }\n        bool[] vis = new bool[26];\n        char[] cs = new char[s.Length];\n        int top = -1;\n        foreach (char c in s) {\n            int idx = c - 'a';\n            --cnt[idx];\n            if (!vis[idx]) {\n                while (top >= 0 && c < cs[top] && cnt[cs[top] - 'a'] > 0) {\n                    vis[cs[top--] - 'a'] = false;\n                }\n                cs[++top] = c;\n                vis[idx] = true;\n            }\n        }\n        return new string(cs, 0, top + 1);\n    }\n}"
   }
  },
  "tags": [

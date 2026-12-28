@@ -1644,6 +1644,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([word_count/2]).\n\nword_count(StartWords, TargetWords) ->\n    Starts = maps:from_list([{mask(W), true} || W <- StartWords]),\n    length([W || W <- TargetWords, obtainable(W, Starts)]).\n\nobtainable(W, Starts) ->\n    X = mask(W),\n    lists:any(fun(C) -> maps:is_key(X bxor (1 bsl (C - $a)), Starts) end, W).\n\nmask(W) ->\n    lists:foldl(fun(C, Acc) -> Acc bor (1 bsl (C - $a)) end, 0, W).\n"
+  },
+  "typescript": {
+   "solution": "function wordCount(startWords: string[], targetWords: string[]): number {\n    const s = new Set<number>();\n    for (const w of startWords) {\n        let x = 0;\n        for (const c of w) {\n            x ^= 1 << (c.charCodeAt(0) - 97);\n        }\n        s.add(x);\n    }\n    let ans = 0;\n    for (const w of targetWords) {\n        let x = 0;\n        for (const c of w) {\n            x ^= 1 << (c.charCodeAt(0) - 97);\n        }\n        for (const c of w) {\n            if (s.has(x ^ (1 << (c.charCodeAt(0) - 97)))) {\n                ++ans;\n                break;\n            }\n        }\n    }\n    return ans;\n}"
   }
  },
  "tags": [

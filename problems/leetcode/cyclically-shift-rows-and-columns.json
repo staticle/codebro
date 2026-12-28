@@ -282,6 +282,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([cyclic_shift/4]).\n\ncyclic_shift(0, _Grid, _RowShift, _ColShift) ->\n    [];\ncyclic_shift(N, Grid, RowShift, ColShift) ->\n    G = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    RS = list_to_tuple(RowShift),\n    CS = list_to_tuple(ColShift),\n    T = [\n        begin\n            Row = element(I + 1, G),\n            Shift = element(I + 1, RS),\n            RowMap = maps:from_list([{mod(J - Shift, N), element(J + 1, Row)} || J <- lists:seq(0, N - 1)]),\n            [maps:get(J, RowMap) || J <- lists:seq(0, N - 1)]\n        end\n     || I <- lists:seq(0, N - 1)\n    ],\n    Ans = [\n        begin\n            Shift = element(J + 1, CS),\n            Col = [lists:nth(J + 1, lists:nth(I + 1, T)) || I <- lists:seq(0, N - 1)],\n            ColMap = maps:from_list([{mod(I - Shift, N), lists:nth(I + 1, Col)} || I <- lists:seq(0, N - 1)]),\n            [maps:get(I, ColMap) || I <- lists:seq(0, N - 1)]\n        end\n     || J <- lists:seq(0, N - 1)\n    ],\n    [[lists:nth(J + 1, lists:nth(I + 1, Ans)) || J <- lists:seq(0, N - 1)] || I <- lists:seq(0, N - 1)].\n\nmod(A, N) ->\n    ((A rem N) + N) rem N.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] CyclicShift(int n, int[][] grid, int[] rowShift, int[] colShift) {\n        int[][] t = new int[n][];\n        for (int i = 0; i < n; i++) {\n            t[i] = new int[n];\n        }\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                t[i][(j - rowShift[i] + n) % n] = grid[i][j];\n            }\n        }\n\n        int[][] ans = new int[n][];\n        for (int i = 0; i < n; i++) {\n            ans[i] = new int[n];\n        }\n        for (int j = 0; j < n; j++) {\n            for (int i = 0; i < n; i++) {\n                ans[(i - colShift[j] + n) % n][j] = t[i][j];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

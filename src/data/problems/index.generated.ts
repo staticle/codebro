@@ -8528,6 +8528,38 @@ const CHUNK_0: ProblemSummary[] = [
     "returns": "bool"
   },
   {
+    "id": 235,
+    "slug": "lowest-common-ancestor-of-a-binary-search-tree",
+    "title": "Lowest Common Ancestor of a Binary Search Tree",
+    "group": "leetcode",
+    "tags": [
+      "Tree",
+      "Depth-First Search",
+      "Binary Search Tree",
+      "Binary Tree",
+      "Lowest Common Ancestor",
+      "Binary Lifting"
+    ],
+    "category": "Algorithms",
+    "difficulty": "Medium",
+    "functionName": "lowestCommonAncestor",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "p",
+        "type": "TreeNode"
+      },
+      {
+        "name": "q",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "TreeNode"
+  },
+  {
     "id": 238,
     "slug": "product-of-array-except-self",
     "title": "Product of Array Except Self",
@@ -10603,7 +10635,10 @@ const CHUNK_0: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_1: ProblemSummary[] = [
   {
     "id": 313,
     "slug": "super-ugly-number",
@@ -10635,10 +10670,7 @@ const CHUNK_0: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_1: ProblemSummary[] = [
+  },
   {
     "id": 314,
     "slug": "binary-tree-vertical-order-traversal",
@@ -18859,7 +18891,10 @@ const CHUNK_1: ProblemSummary[] = [
       }
     ],
     "returns": "list[float]"
-  },
+  }
+];
+
+const CHUNK_2: ProblemSummary[] = [
   {
     "id": 638,
     "slug": "shopping-offers",
@@ -18901,10 +18936,7 @@ const CHUNK_1: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_2: ProblemSummary[] = [
+  },
   {
     "id": 639,
     "slug": "decode-ways-ii",
@@ -26867,7 +26899,10 @@ const CHUNK_2: ProblemSummary[] = [
       }
     ],
     "returns": "str"
-  },
+  }
+];
+
+const CHUNK_3: ProblemSummary[] = [
   {
     "id": 918,
     "slug": "maximum-sum-circular-subarray",
@@ -26904,10 +26939,7 @@ const CHUNK_2: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_3: ProblemSummary[] = [
+  },
   {
     "id": 920,
     "slug": "number-of-music-playlists",
@@ -34569,7 +34601,10 @@ const CHUNK_3: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_4: ProblemSummary[] = [
   {
     "id": 1219,
     "slug": "path-with-maximum-gold",
@@ -34597,10 +34632,7 @@ const CHUNK_3: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_4: ProblemSummary[] = [
+  },
   {
     "id": 1220,
     "slug": "count-vowels-permutation",
@@ -42110,7 +42142,10 @@ const CHUNK_4: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_5: ProblemSummary[] = [
   {
     "id": 1537,
     "slug": "get-the-maximum-score",
@@ -42144,10 +42179,7 @@ const CHUNK_4: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_5: ProblemSummary[] = [
+  },
   {
     "id": 1539,
     "slug": "kth-missing-positive-number",
@@ -44477,6 +44509,38 @@ const CHUNK_5: ProblemSummary[] = [
       }
     ],
     "returns": "str"
+  },
+  {
+    "id": 1644,
+    "slug": "lowest-common-ancestor-of-a-binary-tree-ii",
+    "title": "Lowest Common Ancestor of a Binary Tree II",
+    "group": "leetcode",
+    "tags": [
+      "Tree",
+      "Depth-First Search",
+      "Binary Tree",
+      "Lowest Common Ancestor",
+      "Binary Lifting"
+    ],
+    "category": "Algorithms",
+    "premium": true,
+    "difficulty": "Medium",
+    "functionName": "lowestCommonAncestor",
+    "params": [
+      {
+        "name": "root",
+        "type": "TreeNode"
+      },
+      {
+        "name": "p",
+        "type": "TreeNode"
+      },
+      {
+        "name": "q",
+        "type": "TreeNode"
+      }
+    ],
+    "returns": "TreeNode"
   },
   {
     "id": 1646,
@@ -49369,7 +49433,10 @@ const CHUNK_5: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_6: ProblemSummary[] = [
   {
     "id": 1851,
     "slug": "minimum-interval-to-include-each-query",
@@ -49430,10 +49497,7 @@ const CHUNK_5: ProblemSummary[] = [
       }
     ],
     "returns": "list[int]"
-  }
-];
-
-const CHUNK_6: ProblemSummary[] = [
+  },
   {
     "id": 1854,
     "slug": "maximum-population-year",
@@ -56648,7 +56712,10 @@ const CHUNK_6: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_7: ProblemSummary[] = [
   {
     "id": 2146,
     "slug": "k-highest-ranked-items-within-a-price-range",
@@ -56712,10 +56779,7 @@ const CHUNK_6: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_7: ProblemSummary[] = [
+  },
   {
     "id": 2148,
     "slug": "count-elements-with-strictly-smaller-and-greater-elements",
@@ -63853,7 +63917,10 @@ const CHUNK_7: ProblemSummary[] = [
       }
     ],
     "returns": "List[int]"
-  },
+  }
+];
+
+const CHUNK_8: ProblemSummary[] = [
   {
     "id": 2434,
     "slug": "using-a-robot-to-print-the-lexicographically-smallest-string",
@@ -63919,10 +63986,7 @@ const CHUNK_7: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_8: ProblemSummary[] = [
+  },
   {
     "id": 2436,
     "slug": "minimum-split-into-subarrays-with-gcd-greater-than-one",
@@ -70968,7 +71032,10 @@ const CHUNK_8: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_9: ProblemSummary[] = [
   {
     "id": 2713,
     "slug": "maximum-strictly-increasing-cells-in-a-matrix",
@@ -71035,10 +71102,7 @@ const CHUNK_8: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_9: ProblemSummary[] = [
+  },
   {
     "id": 2715,
     "slug": "timeout-cancellation",
@@ -78006,7 +78070,10 @@ const CHUNK_9: ProblemSummary[] = [
       }
     ],
     "returns": "List[int]"
-  },
+  }
+];
+
+const CHUNK_10: ProblemSummary[] = [
   {
     "id": 3018,
     "slug": "maximum-number-of-removal-queries-that-can-be-processed-i",
@@ -78056,10 +78123,7 @@ const CHUNK_9: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_10: ProblemSummary[] = [
+  },
   {
     "id": 3020,
     "slug": "find-the-maximum-number-of-elements-in-subset",
@@ -84933,7 +84997,10 @@ const CHUNK_10: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_11: ProblemSummary[] = [
   {
     "id": 3324,
     "slug": "find-the-sequence-of-strings-appeared-on-the-screen",
@@ -84978,10 +85045,7 @@ const CHUNK_10: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_11: ProblemSummary[] = [
+  },
   {
     "id": 3326,
     "slug": "minimum-division-operations-to-make-array-non-decreasing",
@@ -92066,7 +92130,10 @@ const CHUNK_11: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_12: ProblemSummary[] = [
   {
     "id": 3688,
     "slug": "bitwise-or-of-even-numbers-in-an-array",
@@ -92121,10 +92188,7 @@ const CHUNK_11: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_12: ProblemSummary[] = [
+  },
   {
     "id": 3690,
     "slug": "split-and-merge-array-transformation",
@@ -98381,7 +98445,10 @@ const CHUNK_12: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  },
+  }
+];
+
+const CHUNK_13: ProblemSummary[] = [
   {
     "id": 4010,
     "slug": "maximize-pair-strength-using-gcd",
@@ -98435,10 +98502,7 @@ const CHUNK_12: ProblemSummary[] = [
       }
     ],
     "returns": "int"
-  }
-];
-
-const CHUNK_13: ProblemSummary[] = [
+  },
   {
     "id": 4012,
     "slug": "count-of-unfinished-tasks-after-each-shift",
@@ -104025,7 +104089,10 @@ const CHUNK_13: ProblemSummary[] = [
       }
     ],
     "returns": "boolean"
-  },
+  }
+];
+
+const CHUNK_14: ProblemSummary[] = [
   {
     "id": 200059,
     "slug": "lcof2-059",
@@ -104081,10 +104148,7 @@ const CHUNK_13: ProblemSummary[] = [
       }
     ],
     "returns": "list[int]"
-  }
-];
-
-const CHUNK_14: ProblemSummary[] = [
+  },
   {
     "id": 200061,
     "slug": "lcof2-061",
@@ -106072,6 +106136,34 @@ const CHUNK_14: ProblemSummary[] = [
       {
         "name": "ops",
         "type": "list[list[int]]"
+      }
+    ],
+    "returns": "int"
+  },
+  {
+    "id": 300055,
+    "slug": "lcp-55",
+    "title": "Harvesting Fruit",
+    "displayId": "LCP 55",
+    "group": "lcp",
+    "tags": [
+      "Array"
+    ],
+    "category": "LeetCode Cup",
+    "difficulty": "Easy",
+    "functionName": "getMinimumTime",
+    "params": [
+      {
+        "name": "time",
+        "type": "list[int]"
+      },
+      {
+        "name": "fruits",
+        "type": "list[list[int]]"
+      },
+      {
+        "name": "limit",
+        "type": "int"
       }
     ],
     "returns": "int"

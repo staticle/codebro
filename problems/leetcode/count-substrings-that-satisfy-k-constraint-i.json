@@ -851,6 +851,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_k_constraint_substrings/2]).\n\ncount_k_constraint_substrings(S, K) ->\n    T = list_to_tuple(S),\n    count(T, tuple_size(T), K, 0, 0, 0, 0, 0).\n\ncount(_T, N, _K, R, _L, _Z, _O, Acc) when R >= N ->\n    Acc;\ncount(T, N, K, R, L, Z, O, Acc) ->\n    C = element(R + 1, T),\n    Z1 = case C of $0 -> Z + 1; _ -> Z end,\n    O1 = case C of $1 -> O + 1; _ -> O end,\n    {L1, Z2, O2} = shrink(T, L, Z1, O1, K),\n    count(T, N, K, R + 1, L1, Z2, O2, Acc + R - L1 + 1).\n\nshrink(T, L, Z, O, K) when Z > K, O > K ->\n    C = element(L + 1, T),\n    Z1 = case C of $0 -> Z - 1; _ -> Z end,\n    O1 = case C of $1 -> O - 1; _ -> O end,\n    shrink(T, L + 1, Z1, O1, K);\nshrink(_T, L, Z, O, _K) ->\n    {L, Z, O}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountKConstraintSubstrings(string s, int k) {\n        int[] cnt = new int[2];\n        int ans = 0;\n        int l = 0;\n        for (int r = 0; r < s.Length; r++) {\n            cnt[s[r] - '0']++;\n            while (cnt[0] > k && cnt[1] > k) {\n                cnt[s[l] - '0']--;\n                l++;\n            }\n            ans += r - l + 1;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

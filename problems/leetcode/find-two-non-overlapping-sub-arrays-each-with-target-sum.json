@@ -1681,6 +1681,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minSumOfLengths(arr: List<Int>, target: Int): Int {\n        val d = HashMap<Int, Int>()\n        d[0] = 0\n        val n = arr.size\n        val f = IntArray(n + 1)\n        val inf = 1 shl 30\n        f[0] = inf\n        var s = 0\n        var ans = inf\n        for (i in 1..n) {\n            val v = arr[i - 1]\n            s += v\n            f[i] = f[i - 1]\n            if (d.containsKey(s - target)) {\n                val j = d[s - target]!!\n                f[i] = minOf(f[i], i - j)\n                ans = minOf(ans, f[j] + i - j)\n            }\n            d[s] = i\n        }\n        if (ans > n) return -1 else ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinSumOfLengths(int[] arr, int target) {\n        var d = new Dictionary<long, int>();\n        d[0L] = 0;\n        long s = 0L;\n        long t = target;\n        int n = arr.Length;\n        const int inf = 1 << 29;\n        int[] f = new int[n + 1];\n        f[0] = inf;\n        int ans = inf;\n\n        for (int i = 1; i <= n; i++) {\n            s += arr[i - 1];\n            f[i] = f[i - 1];\n            if (d.TryGetValue(s - t, out int j)) {\n                int len = i - j;\n                if (len < f[i]) f[i] = len;\n                long sumLen = (long)f[j] + len;\n                if (sumLen < ans) ans = (int)sumLen;\n            }\n            d[s] = i;\n        }\n\n        return ans > n ? -1 : ans;\n    }\n}"
   }
  },
  "tags": [

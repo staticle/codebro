@@ -1669,6 +1669,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([pair_sums/2]).\n\npair_sums(Nums, Target) ->\n    {Ans, _Counts} =\n        lists:foldl(\n            fun(X, {Ans, Counts}) ->\n                Y = Target - X,\n                case maps:get(Y, Counts, 0) of\n                    0 ->\n                        {Ans, maps:put(X, maps:get(X, Counts, 0) + 1, Counts)};\n                    C ->\n                        {[[X, Y] | Ans], maps:put(Y, C - 1, Counts)}\n                end\n            end,\n            {[], #{}},\n            Nums),\n    lists:reverse(Ans).\n"
+  },
+  "go": {
+   "solution": "func pairSums(nums []int, target int) (ans [][]int) {\n\tcnt := map[int]int{}\n\tfor _, x := range nums {\n\t\ty := target - x\n\t\tif cnt[y] > 0 {\n\t\t\tcnt[y]--\n\t\t\tans = append(ans, []int{x, y})\n\t\t} else {\n\t\t\tcnt[x]++\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] PairSums(int[] nums, int target) {\n        Dictionary<long, int> cnt = new Dictionary<long, int>();\n        List<int[]> ans = new List<int[]>();\n        long t = target;\n        foreach (int num in nums) {\n            long x = num;\n            long y = t - x;\n            if (cnt.TryGetValue(y, out int c) && c > 0) {\n                ans.Add(new int[] { num, (int)y });\n                if (c == 1) {\n                    cnt.Remove(y);\n                } else {\n                    cnt[y] = c - 1;\n                }\n            } else {\n                cnt[x] = cnt.TryGetValue(x, out int cur) ? cur + 1 : 1;\n            }\n        }\n        return ans.ToArray();\n    }\n}"
   }
  },
  "tags": [

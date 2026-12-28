@@ -632,6 +632,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([day_of_the_week/3]).\n\nday_of_the_week(Day, Month, Year) ->\n    Days0 = count_years(1971, Year, 0),\n    Days1 = count_months(1, Month, Year, Days0),\n    Days = Days1 + Day - 1,\n    lists:nth(mod(Days + 5, 7) + 1, week()).\n\nweek() ->\n    [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"].\n\nmod(A, B) ->\n    ((A rem B) + B) rem B.\n\ncount_years(Y, Year, Acc) when Y < Year ->\n    Acc1 = Acc + case leap(Y) of true -> 366; false -> 365 end,\n    count_years(Y + 1, Year, Acc1);\ncount_years(_Y, _Year, Acc) ->\n    Acc.\n\ncount_months(M, Month, _Year, Acc) when M >= Month ->\n    Acc;\ncount_months(M, Month, Year, Acc) ->\n    Extra = case M =:= 2 andalso leap(Year) of true -> 1; false -> 0 end,\n    count_months(M + 1, Month, Year, Acc + month_days(M) + Extra).\n\nmonth_days(1) -> 31;\nmonth_days(2) -> 28;\nmonth_days(3) -> 31;\nmonth_days(4) -> 30;\nmonth_days(5) -> 31;\nmonth_days(6) -> 30;\nmonth_days(7) -> 31;\nmonth_days(8) -> 31;\nmonth_days(9) -> 30;\nmonth_days(10) -> 31;\nmonth_days(11) -> 30;\nmonth_days(12) -> 31.\n\nleap(Y) ->\n    Y rem 4 =:= 0 andalso Y rem 100 =/= 0 orelse Y rem 400 =:= 0.\n"
+  },
+  "ruby": {
+   "solution": "def day_of_the_week(day, month, year)\n  week = [\n    \"Sunday\",\n    \"Monday\",\n    \"Tuesday\",\n    \"Wednesday\",\n    \"Thursday\",\n    \"Friday\",\n    \"Saturday\",\n  ]\n\n  days = 0\n  y = 1971\n  while y < year\n    days += is_leap_year(y) ? 366 : 365\n    y += 1\n  end\n\n  month_days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n  (1...month).each do |m|\n    days += month_days[m - 1]\n    days += 1 if m == 2 && is_leap_year(year)\n  end\n\n  days += day - 1\n\n  week[(days + 5) % 7]\nend\n\ndef is_leap_year(year)\n  (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\nend"
   }
  },
  "tags": [

@@ -1466,6 +1466,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimumCoins(prices: [Int]) -> Int {\n        var prices = prices\n        let n = prices.count\n        var q = [Int]()\n        q.reserveCapacity(n)\n        var head = 0\n        for i in stride(from: n, through: 1, by: -1) {\n            while head < q.count && q[head] > i * 2 + 1 {\n                head += 1\n            }\n            if i <= (n - 1) / 2 {\n                prices[i - 1] += prices[q[head] - 1]\n            }\n            while head < q.count && prices[q[q.count - 1] - 1] >= prices[i - 1] {\n                q.removeLast()\n            }\n            q.append(i)\n        }\n        return prices[0]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinimumCoins(int[] prices) {\n        int n = prices.Length;\n        long[] dp = new long[n];\n        for (int i = 0; i < n; ++i) {\n            dp[i] = prices[i];\n        }\n        LinkedList<int> q = new LinkedList<int>();\n        for (int i = n; i >= 1; --i) {\n            while (q.Count > 0 && q.First.Value > i * 2 + 1) {\n                q.RemoveFirst();\n            }\n            if (i <= (n - 1) / 2 && q.Count > 0) {\n                dp[i - 1] += dp[q.First.Value - 1];\n            }\n            while (q.Count > 0 && dp[q.Last.Value - 1] >= dp[i - 1]) {\n                q.RemoveLast();\n            }\n            q.AddLast(i);\n        }\n        return (int) dp[0];\n    }\n}"
   }
  },
  "tags": [

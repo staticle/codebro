@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_pairs/1]).\n\n-define(MOD, 1000000007).\n\ncount_pairs(Deliciousness) ->\n    Mx = lists:max(Deliciousness) * 2,\n    Powers = powers(Mx, 1, []),\n    {Ans, _} = lists:foldl(\n        fun(D, {Acc, Cnt}) ->\n            Add = lists:foldl(fun(S, A) -> A + maps:get(S - D, Cnt, 0) end, 0, Powers),\n            {(Acc + Add) rem ?MOD, maps:update_with(D, fun(V) -> V + 1 end, 1, Cnt)}\n        end,\n        {0, #{}},\n        Deliciousness\n    ),\n    Ans.\n\npowers(Mx, S, Acc) when S > Mx -> lists:reverse(Acc);\npowers(Mx, S, Acc) -> powers(Mx, S * 2, [S | Acc]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private const long Mod = 1_000_000_007L;\n\n    public int CountPairs(int[] deliciousness) {\n        long mx = 0;\n        foreach (int d in deliciousness) {\n            if (d > mx) {\n                mx = d;\n            }\n        }\n        mx <<= 1;\n        long ans = 0;\n        var freq = new Dictionary<long, long>();\n        foreach (int d in deliciousness) {\n            long val = d;\n            for (long s = 1; s <= mx; s <<= 1) {\n                long need = s - val;\n                if (freq.TryGetValue(need, out long c)) {\n                    ans = (ans + c) % Mod;\n                }\n            }\n            freq[val] = freq.TryGetValue(val, out long cur) ? cur + 1 : 1;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

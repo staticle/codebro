@@ -1267,6 +1267,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([results_array/2]).\n\nresults_array(Queries, K) ->\n    {Ans, _Heap, _Seq} =\n        lists:foldl(\n            fun([X, Y | _], {Acc, Heap, Seq}) ->\n                Dist = abs(X) + abs(Y),\n                Heap1 = gb_sets:add({Dist, Seq}, Heap),\n                Heap2 =\n                    case gb_sets:size(Heap1) > K of\n                        true -> gb_sets:delete(gb_sets:largest(Heap1), Heap1);\n                        false -> Heap1\n                    end,\n                Acc1 =\n                    case gb_sets:size(Heap2) =:= K of\n                        true ->\n                            {D, _} = gb_sets:largest(Heap2),\n                            [D | Acc];\n                        false ->\n                            [-1 | Acc]\n                    end,\n                {Acc1, Heap2, Seq + 1}\n            end,\n            {[], gb_sets:empty(), 0},\n            Queries\n        ),\n    lists:reverse(Ans).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] ResultsArray(int[][] queries, int k) {\n        int n = queries.Length;\n        int[] ans = new int[n];\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n\n        for (int i = 0; i < n; i++) {\n            int dist = Math.Abs(queries[i][0]) + Math.Abs(queries[i][1]);\n            pq.Enqueue(dist, -dist);\n            if (pq.Count > k) {\n                pq.Dequeue();\n            }\n            ans[i] = pq.Count == k ? pq.Peek() : -1;\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

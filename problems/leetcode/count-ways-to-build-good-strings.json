@@ -1375,6 +1375,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_good_strings/4]).\n\n-define(MOD, 1000000007).\n\ncount_good_strings(Low, High, Zero, One) ->\n    Arr0 = array:set(0, 1, array:new(High + 1, [{default, 0}])),\n    Arr = fill(1, High, Zero, One, Arr0),\n    sum(Low, High, Arr, 0).\n\nfill(I, High, _Zero, _One, Arr) when I > High ->\n    Arr;\nfill(I, High, Zero, One, Arr) ->\n    A = case I >= Zero of\n            true -> array:get(I - Zero, Arr);\n            false -> 0\n        end,\n    B = case I >= One of\n            true -> array:get(I - One, Arr);\n            false -> 0\n        end,\n    fill(I + 1, High, Zero, One, array:set(I, (A + B) rem ?MOD, Arr)).\n\nsum(I, High, _Arr, Acc) when I > High ->\n    Acc;\nsum(I, High, Arr, Acc) ->\n    sum(I + 1, High, Arr, (Acc + array:get(I, Arr)) rem ?MOD).\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    const int mod = 1e9 + 7;\n\n    int countGoodStrings(int low, int high, int zero, int one) {\n        vector<int> f(high + 1, -1);\n        function<int(int)> dfs = [&](int i) -> int {\n            if (i > high) return 0;\n            if (f[i] != -1) return f[i];\n            long ans = i >= low && i <= high;\n            ans += dfs(i + zero) + dfs(i + one);\n            ans %= mod;\n            f[i] = ans;\n            return ans;\n        };\n        return dfs(0);\n    }\n};"
+  },
+  "go": {
+   "solution": "func countGoodStrings(low int, high int, zero int, one int) int {\n\tf := make([]int, high+1)\n\tfor i := range f {\n\t\tf[i] = -1\n\t}\n\tconst mod int = 1e9 + 7\n\tvar dfs func(i int) int\n\tdfs = func(i int) int {\n\t\tif i > high {\n\t\t\treturn 0\n\t\t}\n\t\tif f[i] != -1 {\n\t\t\treturn f[i]\n\t\t}\n\t\tans := 0\n\t\tif i >= low && i <= high {\n\t\t\tans++\n\t\t}\n\t\tans += dfs(i+zero) + dfs(i+one)\n\t\tans %= mod\n\t\tf[i] = ans\n\t\treturn ans\n\t}\n\treturn dfs(0)\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountGoodStrings(int low, int high, int zero, int one) {\n        const int mod = 1_000_000_007;\n        long[] dp = new long[high + 1];\n        long ans = 0;\n        for (int i = high; i >= 0; --i) {\n            long cur = (i >= low && i <= high) ? 1 : 0;\n            if (i + zero <= high) {\n                cur = (cur + dp[i + zero]) % mod;\n            }\n            if (i + one <= high) {\n                cur = (cur + dp[i + one]) % mod;\n            }\n            dp[i] = cur;\n        }\n        ans = dp[0] % mod;\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

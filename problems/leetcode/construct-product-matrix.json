@@ -1478,6 +1478,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([construct_product_matrix/1]).\n\nconstruct_product_matrix(Grid) ->\n    M = length(hd(Grid)),\n    Vals = lists:append(Grid),\n    Suffix = suffix(lists:reverse(Vals), 1, []),\n    {ResRev, _Pre} = prefix(Vals, Suffix, 1, []),\n    chunk(lists:reverse(ResRev), M).\n\nsuffix([], _Acc, Out) ->\n    Out;\nsuffix([X | Rest], Acc, Out) ->\n    suffix(Rest, (Acc * X) rem 12345, [Acc | Out]).\n\nprefix([], [], Pre, Out) ->\n    {Out, Pre};\nprefix([X | Xs], [S | Ss], Pre, Out) ->\n    prefix(Xs, Ss, (Pre * X) rem 12345, [(Pre * S) rem 12345 | Out]).\n\nchunk(L, M) ->\n    chunk(L, M, []).\n\nchunk([], _M, Acc) ->\n    lists:reverse(Acc);\nchunk(L, M, Acc) ->\n    {Row, Rest} = take(L, M, []),\n    chunk(Rest, M, [Row | Acc]).\n\ntake(Rest, 0, Acc) ->\n    {lists:reverse(Acc), Rest};\ntake([X | Rest], N, Acc) ->\n    take(Rest, N - 1, [X | Acc]).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def constructProductMatrix(grid: Array[Array[Int]]): Array[Array[Int]] = {\n    val mod = 12345\n    val n = grid.length\n    val m = grid(0).length\n    val p = Array.ofDim[Int](n, m)\n\n    var suf = 1L\n    var i = n - 1\n    while (i >= 0) {\n      var j = m - 1\n      while (j >= 0) {\n        p(i)(j) = suf.toInt\n        suf = suf * grid(i)(j) % mod\n        j -= 1\n      }\n      i -= 1\n    }\n\n    var pre = 1L\n    i = 0\n    while (i < n) {\n      var j = 0\n      while (j < m) {\n        p(i)(j) = (p(i)(j) * pre % mod).toInt\n        pre = pre * grid(i)(j) % mod\n        j += 1\n      }\n      i += 1\n    }\n\n    p\n  }\n}"
   }
  },
  "tags": [

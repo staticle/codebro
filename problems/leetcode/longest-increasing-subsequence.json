@@ -1502,6 +1502,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([length_of_lis/1]).\n\nlength_of_lis(Nums) ->\n    N = length(Nums),\n    Tails0 = array:new(max(N, 1), {default, 0}),\n    {Len, _} =\n        lists:foldl(\n            fun(X, {Len0, T}) ->\n                I = lower_bound(T, 0, Len0 - 1, X),\n                {max(Len0, I + 1), array:set(I, X, T)}\n            end,\n            {0, Tails0},\n            Nums\n        ),\n    Len.\n\nlower_bound(_T, Lo, Hi, _X) when Lo > Hi ->\n    Lo;\nlower_bound(T, Lo, Hi, X) ->\n    Mid = (Lo + Hi) div 2,\n    case array:get(Mid, T) >= X of\n        true -> lower_bound(T, Lo, Mid - 1, X);\n        false -> lower_bound(T, Mid + 1, Hi, X)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LengthOfLIS(int[] nums) {\n        int n = nums.Length;\n        int[] f = new int[n];\n        Array.Fill(f, 1);\n        int ans = 1;\n        for (int i = 1; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (nums[j] < nums[i]) {\n                    f[i] = Math.Max(f[i], f[j] + 1);\n                }\n            }\n            ans = Math.Max(ans, f[i]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

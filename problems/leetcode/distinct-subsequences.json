@@ -1689,6 +1689,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_distinct/2]).\n\nnum_distinct(S, T) ->\n    N = length(T),\n    TT = list_to_tuple(T),\n    Js = lists:seq(N, 1, -1),\n    Dp =\n        lists:foldl(\n            fun(C, Dp) ->\n                lists:foldl(\n                    fun(J, Dp) ->\n                        case element(J, TT) of\n                            C ->\n                                Prev = maps:get(J - 1, Dp, 0),\n                                maps:put(J, maps:get(J, Dp, 0) + Prev, Dp);\n                            _ ->\n                                Dp\n                        end\n                    end, Dp, Js)\n            end, #{0 => 1}, S),\n    maps:get(N, Dp, 0).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumDistinct(string s, string t) {\n        int m = s.Length, n = t.Length;\n        int[,] f = new int[m + 1, n + 1];\n        for (int i = 0; i <= m; ++i) {\n            f[i, 0] = 1;\n        }\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= n; ++j) {\n                f[i, j] = f[i - 1, j];\n                if (s[i - 1] == t[j - 1]) {\n                    f[i, j] += f[i - 1, j - 1];\n                }\n            }\n        }\n        return f[m, n];\n    }\n}"
   }
  },
  "tags": [

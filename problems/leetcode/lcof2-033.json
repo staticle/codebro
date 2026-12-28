@@ -1454,6 +1454,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([group_anagrams/1]).\n\ngroup_anagrams(Strs) ->\n    {Groups, Order} = lists:foldl(fun group_one/2, {#{}, []}, Strs),\n    [[word_out(Word) || Word <- lists:reverse(maps:get(Key, Groups))] || Key <- lists:reverse(Order)].\n\ngroup_one(Word, {Groups, Order}) ->\n    Key = lists:sort(Word),\n    case maps:find(Key, Groups) of\n        {ok, Words} -> {maps:put(Key, [Word | Words], Groups), Order};\n        error -> {maps:put(Key, [Word], Groups), [Key | Order]}\n    end.\n\n%% The harness decodes an empty charlist as [], not \"\", so an empty word is\n%% returned as an empty binary.\nword_out([]) -> <<>>;\nword_out(Word) -> Word.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[][] GroupAnagrams(string[] strs) {\n        var map = new Dictionary<string, List<string>>();\n        foreach (string s in strs) {\n            char[] chars = s.ToCharArray();\n            Array.Sort(chars);\n            string key = new string(chars);\n            if (!map.TryGetValue(key, out List<string> group)) {\n                group = new List<string>();\n                map[key] = group;\n            }\n            group.Add(s);\n        }\n        var result = new string[map.Count][];\n        int idx = 0;\n        foreach (var group in map.Values) {\n            result[idx++] = group.ToArray();\n        }\n        return result;\n    }\n}"
   }
  },
  "tags": [

@@ -1474,6 +1474,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_consistent/1]).\n\ncount_consistent(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Acc) ->\n            X0 = element(I + 1, T),\n            {Acc1, _, _} =\n                lists:foldl(\n                    fun(J, {A, X, Y}) ->\n                        V = element(J + 1, T),\n                        X1 = X band V,\n                        Y1 = min(Y, V),\n                        case X1 =:= Y1 of\n                            true -> {A + 1, X1, Y1};\n                            false -> {A, X1, Y1}\n                        end\n                    end,\n                    {Acc, X0, X0},\n                    lists:seq(I, N - 1)),\n            Acc1\n        end,\n        0,\n        lists:seq(0, N - 1)).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountConsistent(int[] nums) {\n        int n = nums.Length;\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            int x = nums[i];\n            int y = x;\n            for (int j = i; j < n; j++) {\n                x &= nums[j];\n                y = Math.Min(y, nums[j]);\n                if (x == y) {\n                    ans++;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [],

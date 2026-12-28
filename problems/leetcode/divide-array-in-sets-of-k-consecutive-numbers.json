@@ -1685,6 +1685,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_possible_divide/2]).\n\nis_possible_divide(Nums, K) ->\n    case length(Nums) rem K of\n        0 ->\n            Cnt =\n                lists:foldl(\n                    fun(N, Acc) -> maps:update_with(N, fun(C) -> C + 1 end, 1, Acc) end,\n                    #{},\n                    Nums\n                ),\n            Keys = lists:sort(maps:keys(Cnt)),\n            case take_all(Keys, Cnt, K) of\n                {ok, _} -> true;\n                error -> false\n            end;\n        _ ->\n            false\n    end.\n\ntake_all([], Cnt, _K) ->\n    {ok, Cnt};\ntake_all([X | Rest], Cnt, K) ->\n    case maps:get(X, Cnt, 0) of\n        0 ->\n            take_all(Rest, Cnt, K);\n        N ->\n            case take(Cnt, X, K, N) of\n                {ok, Cnt2} -> take_all(Rest, Cnt2, K);\n                error -> error\n            end\n    end.\n\ntake(Cnt, _X, 0, _N) ->\n    {ok, Cnt};\ntake(Cnt, X, K, N) ->\n    case maps:get(X, Cnt, 0) of\n        V when V >= N -> take(maps:put(X, V - N, Cnt), X + 1, K - 1, N);\n        _ -> error\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool IsPossibleDivide(int[] nums, int k) {\n        if (nums.Length % k != 0) {\n            return false;\n        }\n        Array.Sort(nums);\n        Dictionary<int, int> cnt = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.GetValueOrDefault(x, 0) + 1;\n        }\n        foreach (int x in nums) {\n            if (cnt.GetValueOrDefault(x, 0) > 0) {\n                for (int y = x; y < x + k; ++y) {\n                    int nextCount = cnt.GetValueOrDefault(y, 0) - 1;\n                    if (nextCount < 0) {\n                        return false;\n                    }\n                    cnt[y] = nextCount;\n                }\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

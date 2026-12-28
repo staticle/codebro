@@ -1524,6 +1524,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([ways_to_distribute/2]).\n\n-define(MOD, 1000000007).\n\nways_to_distribute(N, K) ->\n    Row0 = list_to_tuple([1 | lists:duplicate(K, 0)]),\n    Row = distribute(N, K, Row0),\n    element(K + 1, Row).\n\ndistribute(0, _K, Row) ->\n    Row;\ndistribute(N, K, Row) ->\n    Next = [0 | [((element(J + 1, Row) * J) + element(J, Row)) rem ?MOD\n                  || J <- lists:seq(1, K)]],\n    distribute(N - 1, K, list_to_tuple(Next)).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int WaysToDistribute(int n, int k) {\n        const long mod = 1000000007L;\n        long[,] f = new long[n + 1, k + 1];\n        f[0, 0] = 1;\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 1; j <= k; ++j) {\n                f[i, j] = (f[i - 1, j] * j % mod + f[i - 1, j - 1]) % mod;\n            }\n        }\n        return (int)f[n, k];\n    }\n}"
   }
  },
  "tags": [

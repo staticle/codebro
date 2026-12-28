@@ -999,6 +999,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_pairs/2]).\n\ncount_pairs(Nums1, Nums2) ->\n    T = list_to_tuple(lists:sort([A - B || {A, B} <- lists:zip(Nums1, Nums2)])),\n    walk(T, 0, tuple_size(T) - 1, 0).\n\nwalk(_T, L, R, Ans) when L >= R ->\n    Ans;\nwalk(T, L, R, Ans) ->\n    L1 = advance(T, L, R),\n    walk(T, L1, R - 1, Ans + R - L1).\n\nadvance(T, L, R) when L < R ->\n    case element(L + 1, T) + element(R + 1, T) =< 0 of\n        true -> advance(T, L + 1, R);\n        false -> L\n    end;\nadvance(_T, L, _R) ->\n    L.\n"
+  },
+  "go": {
+   "solution": "func countPairs(nums1 []int, nums2 []int) (ans int64) {\n\tn := len(nums1)\n\tnums := make([]int, n)\n\tfor i, x := range nums1 {\n\t\tnums[i] = x - nums2[i]\n\t}\n\tsort.Ints(nums)\n\tl, r := 0, n-1\n\tfor l < r {\n\t\tfor l < r && nums[l]+nums[r] <= 0 {\n\t\t\tl++\n\t\t}\n\t\tans += int64(r - l)\n\t\tr--\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function countPairs(nums1: number[], nums2: number[]): number {\n    const n = nums1.length;\n    const nums: number[] = [];\n    for (let i = 0; i < n; ++i) {\n        nums.push(nums1[i] - nums2[i]);\n    }\n    nums.sort((a, b) => a - b);\n    let ans = 0;\n    let [l, r] = [0, n - 1];\n    while (l < r) {\n        while (l < r && nums[l] + nums[r] <= 0) {\n            ++l;\n        }\n        ans += r - l;\n        --r;\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public long CountPairs(int[] nums1, int[] nums2) {\n        int n = nums1.Length;\n        int[] nums = new int[n];\n        for (int i = 0; i < n; ++i) {\n            nums[i] = nums1[i] - nums2[i];\n        }\n        Array.Sort(nums);\n        int l = 0, r = n - 1;\n        long ans = 0;\n        while (l < r) {\n            while (l < r && nums[l] + nums[r] <= 0) {\n                ++l;\n            }\n            ans += r - l;\n            --r;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

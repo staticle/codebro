@@ -1614,6 +1614,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxPrice(items: List<List<Int>>, capacity: Int): Double {\n        val sorted = items.sortedWith { a, b ->\n            val lhs = a[1].toLong() * b[0]\n            val rhs = a[0].toLong() * b[1]\n            lhs.compareTo(rhs)\n        }\n        var ans = 0.0\n        var rem = capacity\n        for (e in sorted) {\n            val p = e[0]\n            val w = e[1]\n            val v = minOf(w, rem)\n            ans += v.toDouble() / w * p\n            rem -= v\n            if (rem == 0) break\n        }\n        if (rem > 0) return -1.0 else ans\n    }\n}"
+  },
+  "c": {
+   "solution": "static int cmpItemsByRatio(const void* a, const void* b) {\n    const int* itemA = *(const int* const*)a;\n    const int* itemB = *(const int* const*)b;\n    long long left = (long long)itemA[1] * (long long)itemB[0];\n    long long right = (long long)itemA[0] * (long long)itemB[1];\n    if (left < right) {\n        return -1;\n    }\n    if (left > right) {\n        return 1;\n    }\n    return 0;\n}\n\ndouble maxPrice(int** items, int itemsSize, int* itemsColSize, int capacity) {\n    (void)itemsColSize;\n    qsort(items, (size_t)itemsSize, sizeof(int*), cmpItemsByRatio);\n    long long rem = capacity;\n    double ans = 0.0;\n    for (int i = 0; i < itemsSize; ++i) {\n        long long p = items[i][0];\n        long long w = items[i][1];\n        long long take = w < rem ? w : rem;\n        ans += ((double)take / (double)w) * (double)p;\n        rem -= take;\n        if (rem == 0) {\n            break;\n        }\n    }\n    return rem > 0 ? -1.0 : ans;\n}"
   }
  },
  "tags": [

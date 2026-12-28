@@ -1673,6 +1673,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([beautiful_bouquet/2]).\n\nbeautiful_bouquet(Flowers, Cnt) ->\n    Arr = list_to_tuple(Flowers),\n    loop(Arr, 0, tuple_size(Arr), 0, 0, #{}, Cnt).\n\nloop(_Arr, I, N, _J, Ans, _D, _Cnt) when I >= N ->\n    Ans;\nloop(Arr, I, N, J, Ans, D, Cnt) ->\n    X = element(I + 1, Arr),\n    D1 = maps:put(X, maps:get(X, D, 0) + 1, D),\n    {J1, D2} = shrink(Arr, J, D1, X, Cnt),\n    loop(Arr, I + 1, N, J1, (Ans + I - J1 + 1) rem 1000000007, D2, Cnt).\n\nshrink(Arr, J, D, X, Cnt) ->\n    case maps:get(X, D) > Cnt of\n        true ->\n            Y = element(J + 1, Arr),\n            shrink(Arr, J + 1, maps:put(Y, maps:get(Y, D) - 1, D), X, Cnt);\n        false ->\n            {J, D}\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int BeautifulBouquet(int[] flowers, int cnt) {\n        int mx = 0;\n        foreach (int x in flowers) {\n            if (x > mx) {\n                mx = x;\n            }\n        }\n        int[] d = new int[mx + 1];\n        long ans = 0;\n        const int mod = 1000000007;\n        for (int i = 0, j = 0; i < flowers.Length; ++i) {\n            ++d[flowers[i]];\n            while (d[flowers[i]] > cnt) {\n                --d[flowers[j++]];\n            }\n            ans = (ans + i - j + 1) % mod;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1471,6 +1471,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var s: [Int] = []\n    private var f: [[Int?]] = []\n    private var n: Int = 0\n\n    func stoneGameII(piles: [Int]) -> Int {\n        n = piles.count\n        s = [Int](repeating: 0, count: n + 1)\n        f = [[Int?]](repeating: [Int?](repeating: nil, count: n + 1), count: n)\n        for i in 0..<n {\n            s[i + 1] = s[i] + piles[i]\n        }\n        return dfs(0, 1)\n    }\n\n    private func dfs(_ i: Int, _ m: Int) -> Int {\n        if m * 2 >= n - i {\n            return s[n] - s[i]\n        }\n        if let cached = f[i][m] {\n            return cached\n        }\n        var res = 0\n        for x in 1...(m * 2) {\n            res = max(res, s[n] - s[i] - dfs(i + x, max(m, x)))\n        }\n        f[i][m] = res\n        return res\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int StoneGameII(int[] piles) {\n        int n = piles.Length;\n        int[] suffix = new int[n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            suffix[i] = suffix[i + 1] + piles[i];\n        }\n\n        int[,] dp = new int[n + 1, n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            for (int m = 1; m <= n; m++) {\n                if (2 * m >= n - i) {\n                    dp[i, m] = suffix[i];\n                } else {\n                    int best = 0;\n                    int maxTake = Math.Min(2 * m, n - i);\n                    for (int x = 1; x <= maxTake; x++) {\n                        int nextM = Math.Min(n, Math.Max(m, x));\n                        int cand = suffix[i] - dp[i + x, nextM];\n                        if (cand > best) {\n                            best = cand;\n                        }\n                    }\n                    dp[i, m] = best;\n                }\n            }\n        }\n        return dp[0, 1];\n    }\n}"
   }
  },
  "tags": [

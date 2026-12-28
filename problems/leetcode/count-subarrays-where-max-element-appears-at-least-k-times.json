@@ -1684,6 +1684,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_subarrays/2]).\n\ncount_subarrays(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    Mx = lists:max(Nums),\n    loop(0, 0, 0, 0, T, N, Mx, K).\n\nloop(I, _J, _Cnt, Ans, _T, N, _Mx, _K) when I =:= N ->\n    Ans;\nloop(I, J0, Cnt0, Ans, T, N, Mx, K) ->\n    {J, Cnt} = expand(J0, Cnt0, T, N, Mx, K),\n    case Cnt < K of\n        true ->\n            Ans;\n        false ->\n            Cnt1 = case element(I + 1, T) =:= Mx of\n                       true -> Cnt - 1;\n                       false -> Cnt\n                   end,\n            loop(I + 1, J, Cnt1, Ans + (N - J + 1), T, N, Mx, K)\n    end.\n\nexpand(J, Cnt, _T, N, _Mx, K) when J >= N; Cnt >= K ->\n    {J, Cnt};\nexpand(J, Cnt, T, N, Mx, K) ->\n    Cnt1 = case element(J + 1, T) =:= Mx of\n               true -> Cnt + 1;\n               false -> Cnt\n           end,\n    expand(J + 1, Cnt1, T, N, Mx, K).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountSubarrays(int[] nums, int k) {\n        int mx = 0;\n        foreach (int x in nums) {\n            if (x > mx) {\n                mx = x;\n            }\n        }\n        int n = nums.Length;\n        long ans = 0;\n        int cnt = 0, j = 0;\n        foreach (int x in nums) {\n            while (j < n && cnt < k) {\n                cnt += nums[j++] == mx ? 1 : 0;\n            }\n            if (cnt < k) {\n                break;\n            }\n            ans += n - j + 1;\n            cnt -= x == mx ? 1 : 0;\n        }\n        return (int) ans;\n    }\n}"
   }
  },
  "tags": [

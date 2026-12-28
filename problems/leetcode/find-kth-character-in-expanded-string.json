@@ -1668,6 +1668,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([kth_character/2]).\n\nkth_character(S, K) ->\n    walk(split_words(S), K).\n\nsplit_words(S) ->\n    split_words(S, [], []).\n\nsplit_words([], [], Acc) ->\n    lists:reverse(Acc);\nsplit_words([], Cur, Acc) ->\n    lists:reverse([lists:reverse(Cur) | Acc]);\nsplit_words([$\\s | T], Cur, Acc) ->\n    split_words(T, [], [lists:reverse(Cur) | Acc]);\nsplit_words([C | T], Cur, Acc) ->\n    split_words(T, [C | Cur], Acc).\n\nwalk([], _) ->\n    [];\nwalk([W | Ws], K) ->\n    L = length(W),\n    M = (L * (L + 1)) div 2,\n    if\n        K == M ->\n            \" \";\n        K > M ->\n            walk(Ws, K - M - 1);\n        true ->\n            nth(W, K, 0)\n    end.\n\nnth([C | _], K, Cur) when K < Cur + 1 ->\n    [C];\nnth([_C | Rest], K, Cur) ->\n    nth(Rest, K, Cur + 1)."
+  },
+  "go": {
+   "solution": "func kthCharacter(s string, k int64) byte {\n\tfor _, w := range strings.Split(s, \" \") {\n\t\tm := (1 + int64(len(w))) * int64(len(w)) / 2\n\t\tif k == m {\n\t\t\treturn ' '\n\t\t}\n\t\tif k > m {\n\t\t\tk -= m + 1\n\t\t} else {\n\t\t\tvar cur int64\n\t\t\tfor i := 0; ; i++ {\n\t\t\t\tcur += int64(i + 1)\n\t\t\t\tif k < cur {\n\t\t\t\t\treturn w[i]\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn ' '\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string KthCharacter(string s, int k) {\n        long rem = k;\n        string[] words = s.Split(' ');\n        foreach (string w in words) {\n            long len = w.Length;\n            long m = (1L + len) * len / 2L;\n            if (rem == m) {\n                return \" \";\n            }\n            if (rem > m) {\n                rem -= m + 1L;\n            } else {\n                long cur = 0;\n                for (int i = 0; i < w.Length; i++) {\n                    cur += i + 1;\n                    if (rem < cur) {\n                        return w[i].ToString();\n                    }\n                }\n            }\n        }\n        return \" \";\n    }\n}"
   }
  },
  "tags": [

@@ -1470,6 +1470,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimumOperations(nums: [Int]) -> Int {\n        let a = f(nums, 0)\n        let b = f(nums, 1)\n        let n = nums.count\n        if a.0 != b.0 {\n            return n - (a.1 + b.1)\n        }\n        return n - max(a.1 + b.3, a.3 + b.1)\n    }\n\n    private func f(_ nums: [Int], _ start: Int) -> (Int, Int, Int, Int) {\n        var k1 = 0, k2 = 0\n        var cnt = [Int: Int]()\n        var i = start\n        while i < nums.count {\n            cnt[nums[i], default: 0] += 1\n            i += 2\n        }\n        for (k, v) in cnt {\n            if (cnt[k1] ?? 0) < v {\n                k2 = k1\n                k1 = k\n            } else if (cnt[k2] ?? 0) < v {\n                k2 = k\n            }\n        }\n        return (k1, cnt[k1] ?? 0, k2, cnt[k2] ?? 0)\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinimumOperations(int[] nums) {\n        int[] a = TopTwo(nums, 0);\n        int[] b = TopTwo(nums, 1);\n        int n = nums.Length;\n        if (a[0] != b[0]) {\n            return n - (a[1] + b[1]);\n        }\n        return n - Math.Max(a[1] + b[3], a[3] + b[1]);\n    }\n\n    private int[] TopTwo(int[] nums, int start) {\n        int k1 = 0, k2 = 0;\n        var cnt = new Dictionary<int, int>();\n        for (int i = start; i < nums.Length; i += 2) {\n            cnt[nums[i]] = cnt.GetValueOrDefault(nums[i], 0) + 1;\n        }\n        foreach (var e in cnt) {\n            int k = e.Key, v = e.Value;\n            if (cnt.GetValueOrDefault(k1, 0) < v) {\n                k2 = k1;\n                k1 = k;\n            } else if (cnt.GetValueOrDefault(k2, 0) < v) {\n                k2 = k;\n            }\n        }\n        return new int[] { k1, cnt.GetValueOrDefault(k1, 0), k2, cnt.GetValueOrDefault(k2, 0) };\n    }\n}"
   }
  },
  "tags": [

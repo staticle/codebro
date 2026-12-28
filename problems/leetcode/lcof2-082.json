@@ -1663,6 +1663,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([combination_sum2/2]).\n\ncombination_sum2(Candidates, Target) ->\n    lists:reverse(loop(lists:sort(Candidates), Target, [], [])).\n\nloop(_Rest, Remaining, _Path, Acc) when Remaining < 0 ->\n    Acc;\nloop(_Rest, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\nloop([], _Remaining, _Path, Acc) ->\n    Acc;\nloop([C | Rest], Remaining, Path, Acc) ->\n    Acc1 = loop(Rest, Remaining - C, [C | Path], Acc),\n    loop(drop_equal(Rest, C), Remaining, Path, Acc1).\n\ndrop_equal([H | T], C) when H =:= C ->\n    drop_equal(T, C);\ndrop_equal(List, _C) ->\n    List.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> candidates;\n    vector<vector<int>> ans;\n    vector<int> t;\n    int target;\n\n    vector<vector<int>> combinationSum2(vector<int>& candidates, int target) {\n        sort(candidates.begin(), candidates.end());\n        this->candidates = candidates;\n        this->target = target;\n        vector<int> t;\n        dfs(0, 0, t);\n        return ans;\n    }\n\n    void dfs(int u, int s, vector<int>& t) {\n        if (s > target) return;\n        if (s == target) {\n            ans.push_back(t);\n            return;\n        }\n        for (int i = u; i < candidates.size(); ++i) {\n            if (i > u && candidates[i] == candidates[i - 1]) continue;\n            t.push_back(candidates[i]);\n            dfs(i + 1, s + candidates[i], t);\n            t.pop_back();\n        }\n    }\n};"
+  },
+  "go": {
+   "solution": "func combinationSum2(candidates []int, target int) [][]int {\n\tvar ans [][]int\n\tvar t []int\n\tsort.Ints(candidates)\n\tvar dfs func(u, s int, t []int)\n\tdfs = func(u, s int, t []int) {\n\t\tif s > target {\n\t\t\treturn\n\t\t}\n\t\tif s == target {\n\t\t\tans = append(ans, slices.Clone(t))\n\t\t\treturn\n\t\t}\n\t\tfor i := u; i < len(candidates); i++ {\n\t\t\tif i > u && candidates[i] == candidates[i-1] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tt = append(t, candidates[i])\n\t\t\tdfs(i+1, s+candidates[i], t)\n\t\t\tt = t[:len(t)-1]\n\t\t}\n\t}\n\n\tdfs(0, 0, t)\n\treturn ans\n}"
   }
  },
  "tags": [

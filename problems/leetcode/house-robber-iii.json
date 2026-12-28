@@ -1462,6 +1462,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func rob(_ root: TreeNode?) -> Int {\n        func dfs(_ node: TreeNode?) -> (Int, Int) {\n            guard let node = node else {\n                return (0, 0)\n            }\n            let (la, lb) = dfs(node.left)\n            let (ra, rb) = dfs(node.right)\n            return (node.val + lb + rb, Swift.max(la, lb) + Swift.max(ra, rb))\n        }\n        let (a, b) = dfs(root)\n        return Swift.max(a, b)\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution\n{\n    public int Rob(TreeNode root)\n    {\n        if (root == null)\n        {\n            return 0;\n        }\n\n        var stack = new Stack<TreeNode>();\n        var dp = new Dictionary<TreeNode, (int rob, int notRob)>();\n        TreeNode curr = root;\n        TreeNode last = null;\n\n        while (curr != null || stack.Count > 0)\n        {\n            while (curr != null)\n            {\n                stack.Push(curr);\n                curr = curr.left;\n            }\n\n            TreeNode peek = stack.Peek();\n            if (peek.right != null && last != peek.right)\n            {\n                curr = peek.right;\n            }\n            else\n            {\n                stack.Pop();\n                var (lRob, lNotRob) = peek.left != null ? dp[peek.left] : (0, 0);\n                var (rRob, rNotRob) = peek.right != null ? dp[peek.right] : (0, 0);\n\n                int robVal = peek.val + lNotRob + rNotRob;\n                int notRobVal = Math.Max(lRob, lNotRob) + Math.Max(rRob, rNotRob);\n                dp[peek] = (robVal, notRobVal);\n                last = peek;\n            }\n        }\n\n        var rootDp = dp[root];\n        return Math.Max(rootDp.rob, rootDp.notRob);\n    }\n}"
   }
  },
  "tags": [

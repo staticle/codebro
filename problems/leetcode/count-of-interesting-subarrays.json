@@ -1886,6 +1886,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_interesting_subarrays/3]).\n\ncount_interesting_subarrays(Nums, Modulo, K) ->\n    {Ans, _S, _Cnt} =\n        lists:foldl(\n            fun(X, {Ans, S, Cnt}) ->\n                S1 = case X rem Modulo of\n                         K -> S + 1;\n                         _ -> S\n                     end,\n                Ans1 = Ans + maps:get(mod_pos(S1 - K, Modulo), Cnt, 0),\n                Cnt1 = maps:update_with(mod_pos(S1, Modulo), fun(V) -> V + 1 end, 1, Cnt),\n                {Ans1, S1, Cnt1}\n            end,\n            {0, 0, #{0 => 1}},\n            Nums),\n    Ans.\n\nmod_pos(X, M) ->\n    ((X rem M) + M) rem M.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public long CountInterestingSubarrays(int[] nums, int modulo, int k) {\n        var cnt = new Dictionary<int, long>();\n        cnt[0] = 1;\n        long ans = 0;\n        long s = 0;\n        foreach (int x in nums) {\n            if (x % modulo == k) {\n                ++s;\n            }\n            int rem = (int) (s % modulo);\n            int target = (rem - k + modulo) % modulo;\n            if (cnt.TryGetValue(target, out long ways)) {\n                ans += ways;\n            }\n            cnt[rem] = cnt.GetValueOrDefault(rem, 0) + 1;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

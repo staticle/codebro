@@ -1476,6 +1476,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([can_partition_grid/1]).\n\ncan_partition_grid(Grid) ->\n    Total = lists:sum([lists:sum(Row) || Row <- Grid]),\n    case Total rem 2 of\n        1 ->\n            false;\n        0 ->\n            RowSums = [lists:sum(Row) || Row <- Grid],\n            ColSums = col_sums(Grid),\n            prefix_ok(RowSums, Total, 0) orelse prefix_ok(ColSums, Total, 0)\n    end.\n\ncol_sums([First | Rest]) ->\n    lists:foldl(fun(Row, Acc) -> add_rows(Row, Acc) end, First, Rest).\n\nadd_rows(Row, Acc) ->\n    add_rows(Row, Acc, []).\n\nadd_rows([], [], Out) ->\n    lists:reverse(Out);\nadd_rows([X | Xs], [Y | Ys], Out) ->\n    add_rows(Xs, Ys, [X + Y | Out]).\n\nprefix_ok([_Last], _Total, _Pre) ->\n    false;\nprefix_ok([X | Rest], Total, Pre) ->\n    Pre1 = Pre + X,\n    Pre1 * 2 =:= Total orelse prefix_ok(Rest, Total, Pre1);\nprefix_ok([], _Total, _Pre) ->\n    false.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool CanPartitionGrid(int[][] grid) {\n        long s = 0;\n        foreach (var row in grid) {\n            foreach (int x in row) {\n                s += x;\n            }\n        }\n        if ((s & 1L) != 0) {\n            return false;\n        }\n        int m = grid.Length;\n        int n = grid[0].Length;\n        long pre = 0;\n        for (int i = 0; i < m; i++) {\n            foreach (int x in grid[i]) {\n                pre += x;\n            }\n            if (pre * 2 == s && i < m - 1) {\n                return true;\n            }\n        }\n        pre = 0;\n        for (int j = 0; j < n; j++) {\n            for (int i = 0; i < m; i++) {\n                pre += grid[i][j];\n            }\n            if (pre * 2 == s && j < n - 1) {\n                return true;\n            }\n        }\n        return false;\n    }\n}"
   }
  },
  "tags": [

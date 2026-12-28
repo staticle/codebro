@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_cut/1]).\n\nmin_cut(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    F = setelement(1, erlang:make_tuple(N + 1, 0), -1),\n    loop(0, N, T, F, {true}).\n\nloop(J, N, _T, F, _G) when J >= N ->\n    element(N + 1, F);\nloop(J, N, T, F, G) ->\n    C = element(J + 1, T),\n    {G1, Best} = column(J, J, T, C, G, F, N + 1, []),\n    loop(J + 1, N, T, setelement(J + 2, F, Best), G1).\n\ncolumn(J, I, T, C, G, F, Best, Acc) when I >= 0 ->\n    Pal = element(I + 1, T) =:= C andalso (J - I < 2 orelse element(I + 2, G)),\n    Best1 =\n        case Pal of\n            true -> min(Best, element(I + 1, F) + 1);\n            false -> Best\n        end,\n    column(J, I - 1, T, C, G, F, Best1, [Pal | Acc]);\ncolumn(_J, _I, _T, _C, _G, _F, Best, Acc) ->\n    {list_to_tuple(Acc), Best}.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minCut(s: String): Int = {\n    val n = s.length\n    val g = Array.fill(n, n)(true)\n\n    for (i <- n - 1 to 0 by -1) {\n      for (j <- i + 1 until n) {\n        g(i)(j) = s.charAt(i) == s.charAt(j) && g(i + 1)(j - 1)\n      }\n    }\n\n    val f = Array.tabulate(n)(i => i)\n    for (i <- 1 until n) {\n      for (j <- 0 to i) {\n        if (g(j)(i)) {\n          f(i) = math.min(f(i), if (j > 0) 1 + f(j - 1) else 0)\n        }\n      }\n    }\n\n    f(n - 1)\n  }\n}"
   }
  },
  "tags": [

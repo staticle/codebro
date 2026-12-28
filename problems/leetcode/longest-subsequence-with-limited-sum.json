@@ -1676,6 +1676,12 @@
   },
   "javascript": {
    "solution": "// LeetCode JS environment shim: the lodash helpers this solution uses.\nconst _ = {\n  sortedIndex: (a, v) => __cbLowerBound(a, (x) => x < v),\n  sortedLastIndex: (a, v) => __cbLowerBound(a, (x) => x <= v),\n  sortedIndexBy: (a, v, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    const val = f(v);\n    return __cbLowerBound(a, (x) => f(x) < val);\n  },\n  sortBy: (a, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    return a.map((x, i) => [f(x), i, x]).sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1])).map((t) => t[2]);\n  },\n  sortedUniq: (a) => a.filter((x, i) => i === 0 || x !== a[i - 1]),\n};\nfunction __cbLowerBound(a, below) {\n  let lo = 0;\n  let hi = a.length;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (below(a[m])) lo = m + 1;\n    else hi = m;\n  }\n  return lo;\n}\n\n/**\n * @param {number[]} nums\n * @param {number[]} queries\n * @return {number[]}\n */\nvar answerQueries = function (nums, queries) {\n    nums.sort((a, b) => a - b);\n    for (let i = 1; i < nums.length; i++) {\n        nums[i] += nums[i - 1];\n    }\n    return queries.map(q => _.sortedIndex(nums, q + 1));\n};"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn answer_queries(mut nums: Vec<i32>, queries: Vec<i32>) -> Vec<i32> {\n        nums.sort();\n\n        for i in 1..nums.len() {\n            nums[i] += nums[i - 1];\n        }\n\n        queries\n            .iter()\n            .map(|&q| match nums.binary_search(&q) {\n                Ok(idx) => idx as i32 + 1,\n                Err(idx) => idx as i32,\n            })\n            .collect()\n    }\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def answerQueries(nums: Array[Int], queries: Array[Int]): Array[Int] = {\n    scala.util.Sorting.quickSort(nums)\n    for (i <- 1 until nums.length) {\n      nums(i) += nums(i - 1)\n    }\n    val ans = new Array[Int](queries.length)\n    var i = 0\n    while (i < queries.length) {\n      var left = 0\n      var right = nums.length\n      while (left < right) {\n        val mid = left + (right - left) / 2\n        if (nums(mid) <= queries(i)) left = mid + 1 else right = mid\n      }\n      ans(i) = left\n      i += 1\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

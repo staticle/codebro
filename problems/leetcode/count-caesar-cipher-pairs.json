@@ -1471,6 +1471,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_pairs/1]).\n\ncount_pairs(Words) ->\n    Counts =\n        lists:foldl(\n            fun(Word, Acc) ->\n                Key = canon(Word),\n                maps:put(Key, maps:get(Key, Acc, 0) + 1, Acc)\n            end,\n            #{},\n            Words\n        ),\n    maps:fold(fun(_Key, Count, Acc) -> Acc + Count * (Count - 1) div 2 end, 0, Counts).\n\ncanon([First | Rest]) ->\n    Shift = $z - First,\n    [$z | [((C - $a) + Shift) rem 26 + $a || C <- Rest]].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountPairs(string[] words) {\n        var cnt = new Dictionary<string, long>();\n        foreach (string s in words) {\n            char[] t = s.ToCharArray();\n            int shift = 'z' - t[0];\n            for (int i = 1; i < t.Length; i++) {\n                t[i] = (char)('a' + (t[i] - 'a' + shift) % 26);\n            }\n            t[0] = 'z';\n            string key = new string(t);\n            cnt[key] = cnt.GetValueOrDefault(key, 0L) + 1L;\n        }\n        long ans = 0;\n        foreach (long v in cnt.Values) {\n            ans += v * (v - 1) / 2;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

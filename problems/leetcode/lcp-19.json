@@ -1470,6 +1470,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([minimum_operations/1]).\n\nminimum_operations([First | Rest]) ->\n    F0 = case First of\n        $y -> 1;\n        _ -> 0\n    end,\n    {_, _, F2} = lists:foldl(fun step/2, {F0, 1000000000, 1000000000}, Rest),\n    F2.\n\nstep($r, {F0, F1, F2}) ->\n    {F0, min(F0, F1) + 1, min(F2, F1)};\nstep($y, {F0, F1, F2}) ->\n    {F0 + 1, min(F0, F1), min(F2, F1) + 1}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinimumOperations(string leaves) {\n        int n = leaves.Length;\n        const int inf = 1 << 30;\n        int[][] f = new int[n][];\n        for (int i = 0; i < n; ++i) {\n            f[i] = new int[3];\n            for (int j = 0; j < 3; ++j) {\n                f[i][j] = inf;\n            }\n        }\n        f[0][0] = leaves[0] == 'r' ? 0 : 1;\n        for (int i = 1; i < n; ++i) {\n            if (leaves[i] == 'r') {\n                f[i][0] = f[i - 1][0];\n                f[i][1] = Math.Min(f[i - 1][0], f[i - 1][1]) + 1;\n                f[i][2] = Math.Min(f[i - 1][2], f[i - 1][1]);\n            } else {\n                f[i][0] = f[i - 1][0] + 1;\n                f[i][1] = Math.Min(f[i - 1][0], f[i - 1][1]);\n                f[i][2] = Math.Min(f[i - 1][2], f[i - 1][1]) + 1;\n            }\n        }\n        return f[n - 1][2];\n    }\n}"
   }
  },
  "tags": [

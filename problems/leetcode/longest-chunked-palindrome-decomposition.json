@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_decomposition/1]).\n\nlongest_decomposition(Text) ->\n    T = list_to_tuple(Text),\n    loop(T, 0, length(Text) - 1, 0).\n\nloop(_T, I, J, Ans) when I > J ->\n    Ans;\nloop(T, I, J, Ans) ->\n    case find(T, I, J, 1) of\n        {ok, K} -> loop(T, I + K, J - K, Ans + 2);\n        none -> Ans + 1\n    end.\n\nfind(T, I, J, K) when I + K - 1 < J - K + 1 ->\n    case eq(T, I, J - K + 1, K) of\n        true -> {ok, K};\n        false -> find(T, I, J, K + 1)\n    end;\nfind(_T, _I, _J, _K) ->\n    none.\n\neq(_T, _A, _B, 0) ->\n    true;\neq(T, A, B, K) ->\n    case element(A + 1, T) =:= element(B + 1, T) of\n        true -> eq(T, A + 1, B + 1, K - 1);\n        false -> false\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestDecomposition(string text) {\n        int ans = 0;\n        for (int i = 0, j = text.Length - 1; i <= j;) {\n            bool ok = false;\n            for (int k = 1; i + k - 1 < j - k + 1; ++k) {\n                if (Check(text, i, j - k + 1, k)) {\n                    ans += 2;\n                    i += k;\n                    j -= k;\n                    ok = true;\n                    break;\n                }\n            }\n            if (!ok) {\n                ++ans;\n                break;\n            }\n        }\n        return ans;\n    }\n\n    private bool Check(string s, int i, int j, int k) {\n        while (k-- > 0) {\n            if (s[i++] != s[j++]) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

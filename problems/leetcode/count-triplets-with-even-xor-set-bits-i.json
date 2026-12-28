@@ -1879,6 +1879,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([triplet_count/3]).\n\ntriplet_count(A, B, C) ->\n    {E1, O1} = counts(A),\n    {E2, O2} = counts(B),\n    {E3, O3} = counts(C),\n    E1 * E2 * E3 + E1 * O2 * O3 + O1 * E2 * O3 + O1 * O2 * E3.\n\ncounts(List) ->\n    lists:foldl(\n        fun(X, {E, O}) ->\n            case parity(X) of\n                0 -> {E + 1, O};\n                _ -> {E, O + 1}\n            end\n        end,\n        {0, 0},\n        List).\n\nparity(0) ->\n    0;\nparity(X) ->\n    (X band 1) bxor parity(X bsr 1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int PopCount(int x) {\n        int count = 0;\n        while (x > 0) {\n            x &= x - 1;\n            count++;\n        }\n        return count;\n    }\n\n    public int TripletCount(int[] a, int[] b, int[] c) {\n        int[] cnt1 = new int[2];\n        int[] cnt2 = new int[2];\n        int[] cnt3 = new int[2];\n        foreach (int x in a) {\n            cnt1[PopCount(x) & 1]++;\n        }\n        foreach (int x in b) {\n            cnt2[PopCount(x) & 1]++;\n        }\n        foreach (int x in c) {\n            cnt3[PopCount(x) & 1]++;\n        }\n        int ans = 0;\n        for (int i = 0; i < 2; i++) {\n            for (int j = 0; j < 2; j++) {\n                for (int k = 0; k < 2; k++) {\n                    if (((i + j + k) & 1) == 0) {\n                        ans += cnt1[i] * cnt2[j] * cnt3[k];\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1017,6 +1017,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([decrypt/2]).\n\ndecrypt(Code, K) ->\n    N = length(Code),\n    T = list_to_tuple(Code),\n    case K of\n        0 ->\n            lists:duplicate(N, 0);\n        _ ->\n            [window_sum(T, I, K, N) || I <- lists:seq(0, N - 1)]\n    end.\n\nwindow_sum(_T, _I, 0, _N) ->\n    0;\nwindow_sum(T, I, K, N) when K > 0 ->\n    lists:sum([element(((I + J) rem N) + 1, T) || J <- lists:seq(1, K)]);\nwindow_sum(T, I, K, N) ->\n    lists:sum([element((((I + J) rem N) + N) rem N + 1, T) || J <- lists:seq(K, -1)]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] Decrypt(int[] code, int k) {\n        int n = code.Length;\n        int[] ans = new int[n];\n        if (k == 0) {\n            return ans;\n        }\n        for (int i = 0; i < n; i++) {\n            long sum = 0;\n            if (k > 0) {\n                for (int step = 1; step <= k; step++) {\n                    sum += code[(i + step) % n];\n                }\n            } else {\n                for (int step = 1; step <= -k; step++) {\n                    sum += code[((i - step) % n + n) % n];\n                }\n            }\n            ans[i] = (int)sum;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

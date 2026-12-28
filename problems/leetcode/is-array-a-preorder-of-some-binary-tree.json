@@ -1427,6 +1427,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_preorder/1]).\n\nis_preorder(Nodes) ->\n    Ids = list_to_tuple([I || [I, _P] <- Nodes]),\n    N = tuple_size(Ids),\n    Children =\n        lists:foldl(\n            fun([I, P], G) ->\n                Cs = maps:get(P, G, []),\n                maps:put(P, [I | Cs], G)\n            end,\n            #{},\n            Nodes\n        ),\n    walk([element(1, Ids)], 0, N, Ids, Children).\n\nwalk([], K, N, _Ids, _Children) ->\n    K =:= N;\nwalk([X | Stack], K, N, Ids, Children) ->\n    case K < N andalso element(K + 1, Ids) =:= X of\n        true ->\n            walk(lists:reverse(maps:get(X, Children, [])) ++ Stack, K + 1, N, Ids, Children);\n        false ->\n            false\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool IsPreorder(int[][] nodes) {\n        var g = new Dictionary<int, List<int>>();\n        foreach (var node in nodes) {\n            int id = node[0];\n            int parentId = node[1];\n            if (!g.TryGetValue(parentId, out var children)) {\n                children = new List<int>();\n                g[parentId] = children;\n            }\n            children.Add(id);\n        }\n\n        int k = 0;\n        var stack = new Stack<int>();\n        stack.Push(nodes[0][0]);\n\n        while (stack.Count > 0) {\n            int curr = stack.Pop();\n            if (k >= nodes.Length || curr != nodes[k][0]) {\n                return false;\n            }\n            k++;\n            if (g.TryGetValue(curr, out var children)) {\n                for (int i = children.Count - 1; i >= 0; i--) {\n                    stack.Push(children[i]);\n                }\n            }\n        }\n\n        return k == nodes.Length;\n    }\n}"
   }
  },
  "tags": [

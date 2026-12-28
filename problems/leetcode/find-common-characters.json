@@ -1309,6 +1309,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([common_chars/1]).\n\ncommon_chars([First | Rest]) ->\n    Common = lists:foldl(fun(Word, Acc) -> min_counts(Acc, count(Word)) end, count(First), Rest),\n    build(First, Common, []).\n\ncount(Word) ->\n    lists:foldl(\n        fun(C, T) ->\n            I = C - $a + 1,\n            setelement(I, T, element(I, T) + 1)\n        end,\n        erlang:make_tuple(26, 0),\n        Word\n    ).\n\nmin_counts(A, B) ->\n    list_to_tuple([min(element(I, A), element(I, B)) || I <- lists:seq(1, 26)]).\n\nbuild([], _Common, Acc) ->\n    lists:reverse(Acc);\nbuild([C | Rest], Common, Acc) ->\n    I = C - $a + 1,\n    case element(I, Common) of\n        0 -> build(Rest, Common, Acc);\n        N -> build(Rest, setelement(I, Common, N - 1), [[C] | Acc])\n    end.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> commonChars(vector<string>& words) {\n        vector<int> cnt(26, 20000);\n        for (const auto& w : words) {\n            vector<int> t(26, 0);\n            for (char c : w) {\n                ++t[c - 'a'];\n            }\n            for (int i = 0; i < 26; ++i) {\n                cnt[i] = min(cnt[i], t[i]);\n            }\n        }\n        vector<string> ans;\n        for (int i = 0; i < 26; ++i) {\n            for (int j = 0; j < cnt[i]; ++j) {\n                ans.push_back(string(1, 'a' + i));\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function commonChars(words: string[]): string[] {\n    const cnt = Array(26).fill(20000);\n    const aCode = 'a'.charCodeAt(0);\n    for (const w of words) {\n        const t = Array(26).fill(0);\n        for (const c of w) {\n            t[c.charCodeAt(0) - aCode]++;\n        }\n        for (let i = 0; i < 26; i++) {\n            cnt[i] = Math.min(cnt[i], t[i]);\n        }\n    }\n    const ans: string[] = [];\n    for (let i = 0; i < 26; i++) {\n        cnt[i] && ans.push(...String.fromCharCode(i + aCode).repeat(cnt[i]));\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[] CommonChars(string[] words) {\n        int[] cnt = new int[26];\n        Array.Fill(cnt, 20000);\n        foreach (string w in words) {\n            int[] t = new int[26];\n            for (int i = 0; i < w.Length; ++i) {\n                ++t[w[i] - 'a'];\n            }\n            for (int i = 0; i < 26; ++i) {\n                cnt[i] = Math.Min(cnt[i], t[i]);\n            }\n        }\n        List<string> ans = new List<string>();\n        for (int i = 0; i < 26; ++i) {\n            string ch = ((char)('a' + i)).ToString();\n            for (int k = 0; k < cnt[i]; ++k) {\n                ans.Add(ch);\n            }\n        }\n        return ans.ToArray();\n    }\n}"
   }
  },
  "tags": [

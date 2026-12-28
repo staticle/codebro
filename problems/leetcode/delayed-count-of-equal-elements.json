@@ -1677,6 +1677,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([delayed_count/2]).\n\ndelayed_count(Nums, K) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    Start = N - K - 2,\n    Indices =\n        case Start >= 0 of\n            true -> lists:seq(Start, 0, -1);\n            false -> []\n        end,\n    {_, Ans} =\n        lists:foldl(\n            fun(I, {Cnt, Acc}) ->\n                V = element(I + K + 2, T),\n                Cnt1 = maps:put(V, maps:get(V, Cnt, 0) + 1, Cnt),\n                {Cnt1, setelement(I + 1, Acc, maps:get(element(I + 1, T), Cnt1, 0))}\n            end,\n            {#{}, list_to_tuple(lists:duplicate(N, 0))},\n            Indices\n        ),\n    tuple_to_list(Ans).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] DelayedCount(int[] nums, int k) {\n        int n = nums.Length;\n        var cnt = new Dictionary<int, int>();\n        int[] ans = new int[n];\n        for (int i = n - k - 2; i >= 0; i--) {\n            int val = nums[i + k + 1];\n            cnt[val] = cnt.TryGetValue(val, out int c) ? c + 1 : 1;\n            ans[i] = cnt.TryGetValue(nums[i], out int cur) ? cur : 0;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

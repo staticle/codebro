@@ -1518,6 +1518,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([valid_tree/2]).\n\nvalid_tree(N, Edges) ->\n    case union_all(Edges, N, #{}, #{}) of\n        cycle -> false;\n        Count -> Count =:= 1\n    end.\n\nunion_all([], Count, _Parent, _Size) ->\n    Count;\nunion_all([[A, B] | Rest], Count, Parent, Size) ->\n    RA = find(Parent, A),\n    RB = find(Parent, B),\n    case RA =:= RB of\n        true ->\n            cycle;\n        false ->\n            SA = maps:get(RA, Size, 1),\n            SB = maps:get(RB, Size, 1),\n            case SA < SB of\n                true ->\n                    union_all(Rest, Count - 1, maps:put(RA, RB, Parent), maps:put(RB, SA + SB, Size));\n                false ->\n                    union_all(Rest, Count - 1, maps:put(RB, RA, Parent), maps:put(RA, SA + SB, Size))\n            end\n    end.\n\nfind(Parent, X) ->\n    case maps:find(X, Parent) of\n        error -> X;\n        {ok, P} -> find(Parent, P)\n    end.\n"
+  },
+  "typescript": {
+   "solution": "/**\n * @param {number} n\n * @param {number[][]} edges\n * @return {boolean}\n */\nvar validTree = function (n, edges) {\n    const p = Array.from({ length: n }, (_, i) => i);\n    const find = x => {\n        if (p[x] !== x) {\n            p[x] = find(p[x]);\n        }\n        return p[x];\n    };\n    for (const [a, b] of edges) {\n        const pa = find(a);\n        const pb = find(b);\n        if (pa === pb) {\n            return false;\n        }\n        p[pa] = pb;\n        --n;\n    }\n    return n === 1;\n};"
   }
  },
  "tags": [

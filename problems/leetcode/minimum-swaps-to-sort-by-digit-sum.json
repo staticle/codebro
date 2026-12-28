@@ -1478,6 +1478,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minSwaps(nums: [Int]) -> Int {\n        func f(_ x: Int) -> Int {\n            var x = x\n            var s = 0\n            while x > 0 {\n                s += x % 10\n                x /= 10\n            }\n            return s\n        }\n\n        let n = nums.count\n        var arr = nums.map { (f($0), $0) }\n        arr.sort { a, b in\n            if a.0 != b.0 { return a.0 < b.0 }\n            return a.1 < b.1\n        }\n        var d = [Int: Int]()\n        d.reserveCapacity(n)\n        for i in 0..<n {\n            d[arr[i].1] = i\n        }\n        var vis = [Bool](repeating: false, count: n)\n        var ans = n\n        for i in 0..<n {\n            if !vis[i] {\n                ans -= 1\n                var j = i\n                while !vis[j] {\n                    vis[j] = true\n                    j = d[nums[j]]!\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minSwaps(nums: Array[Int]): Int = {\n    def f(x0: Int): Int = {\n      var x = x0\n      var s = 0\n      while (x != 0) {\n        s += x % 10\n        x /= 10\n      }\n      s\n    }\n\n    val n = nums.length\n    val arr = nums.map(x => (f(x), x)).sortWith { (a, b) =>\n      if (a._1 != b._1) a._1 < b._1 else a._2 < b._2\n    }\n\n    val d = scala.collection.mutable.HashMap.empty[Int, Int]\n    var i = 0\n    while (i < n) {\n      d(arr(i)._2) = i\n      i += 1\n    }\n\n    val vis = Array.fill(n)(false)\n    var ans = n\n    i = 0\n    while (i < n) {\n      if (!vis(i)) {\n        ans -= 1\n        var j = i\n        while (!vis(j)) {\n          vis(j) = true\n          j = d(nums(j))\n        }\n      }\n      i += 1\n    }\n\n    ans\n  }\n}"
   }
  },
  "tags": [

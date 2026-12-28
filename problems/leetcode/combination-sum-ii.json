@@ -1688,6 +1688,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([combination_sum2/2]).\n\ncombination_sum2(Candidates, Target) ->\n    lists:reverse(dfs(lists:sort(Candidates), Target, [], [])).\n\ndfs(_Candidates, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\ndfs([], _Remaining, _Path, Acc) ->\n    Acc;\ndfs([C | _], Remaining, _Path, Acc) when C > Remaining ->\n    Acc;\ndfs([C | Rest], Remaining, Path, Acc) ->\n    Acc1 = dfs(Rest, Remaining - C, [C | Path], Acc),\n    dfs(drop_equal(Rest, C), Remaining, Path, Acc1).\n\ndrop_equal([H | Rest], C) when H =:= C ->\n    drop_equal(Rest, C);\ndrop_equal(List, _C) ->\n    List.\n"
+  },
+  "go": {
+   "solution": "func combinationSum2(candidates []int, target int) (ans [][]int) {\n\tsort.Ints(candidates)\n\tt := []int{}\n\tvar dfs func(i, s int)\n\tdfs = func(i, s int) {\n\t\tif s == 0 {\n\t\t\tans = append(ans, slices.Clone(t))\n\t\t\treturn\n\t\t}\n\t\tif i >= len(candidates) || s < candidates[i] {\n\t\t\treturn\n\t\t}\n\t\tfor j := i; j < len(candidates); j++ {\n\t\t\tif j > i && candidates[j] == candidates[j-1] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tt = append(t, candidates[j])\n\t\t\tdfs(j+1, s-candidates[j])\n\t\t\tt = t[:len(t)-1]\n\t\t}\n\t}\n\tdfs(0, target)\n\treturn\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def combinationSum2(candidates: Array[Int], target: Int): Array[Array[Int]] = {\n    scala.util.Sorting.quickSort(candidates)\n    val ans = new scala.collection.mutable.ArrayBuffer[Array[Int]]()\n    val t = new scala.collection.mutable.ArrayBuffer[Int]()\n\n    def dfs(i: Int, s: Int): Unit = {\n      if (s == 0) {\n        ans += t.toArray\n        return\n      }\n      if (i >= candidates.length || s < candidates(i)) {\n        return\n      }\n      var j = i\n      while (j < candidates.length && candidates(j) <= s) {\n        if (j == i || candidates(j) != candidates(j - 1)) {\n          t += candidates(j)\n          dfs(j + 1, s - candidates(j))\n          t.remove(t.length - 1)\n        }\n        j += 1\n      }\n    }\n\n    dfs(0, target)\n    ans.toArray\n  }\n}"
   }
  },
  "tags": [

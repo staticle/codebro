@@ -1688,6 +1688,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_result/2]).\n\nmax_result(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    M0 = #{0 => {0, element(1, T)}},\n    loop(1, N, K, T, M0, 0, 1, element(1, T)).\n\nloop(I, N, _K, _T, _M, _Head, _Tail, Last) when I >= N ->\n    Last;\nloop(I, N, K, T, M, Head, Tail, _Last) ->\n    {M1, Head1} = drop_old(M, Head, Tail, I, K),\n    {_J, Front} = maps:get(Head1, M1),\n    Fi = element(I + 1, T) + Front,\n    {M2, Tail2} = push_back(M1, Head1, Tail, {I, Fi}),\n    loop(I + 1, N, K, T, M2, Head1, Tail2, Fi).\n\ndrop_old(M, Head, Tail, I, K) when Head < Tail ->\n    case element(1, maps:get(Head, M)) < I - K of\n        true -> drop_old(maps:remove(Head, M), Head + 1, Tail, I, K);\n        false -> {M, Head}\n    end;\ndrop_old(M, Head, _Tail, _I, _K) ->\n    {M, Head}.\n\npush_back(M, Head, Tail, Item) when Head < Tail ->\n    case element(2, maps:get(Tail - 1, M)) =< element(2, Item) of\n        true -> push_back(maps:remove(Tail - 1, M), Head, Tail - 1, Item);\n        false -> {maps:put(Tail, Item, M), Tail + 1}\n    end;\npush_back(M, _Head, Tail, Item) ->\n    {maps:put(Tail, Item, M), Tail + 1}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxResult(int[] nums, int k) {\n        int n = nums.Length;\n        long[] f = new long[n];\n        LinkedList<int> q = new LinkedList<int>();\n        q.AddLast(0);\n        for (int i = 0; i < n; ++i) {\n            if (i - q.First.Value > k) {\n                q.RemoveFirst();\n            }\n            f[i] = nums[i] + f[q.First.Value];\n            while (q.Count > 0 && f[q.Last.Value] <= f[i]) {\n                q.RemoveLast();\n            }\n            q.AddLast(i);\n        }\n        return (int)f[n - 1];\n    }\n}"
   }
  },
  "tags": [

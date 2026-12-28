@@ -1482,6 +1482,12 @@
   },
   "dart": {
    "solution": "class Solution {\n  String removeDuplicateLetters(String s) {\n    final int n = s.length;\n    final List<int> last = List<int>.filled(26, -1);\n    final int aCode = 'a'.codeUnitAt(0);\n\n    for (int i = 0; i < n; i++) {\n      last[s.codeUnitAt(i) - aCode] = i;\n    }\n\n    final List<String> stk = <String>[];\n    int mask = 0;\n\n    for (int i = 0; i < n; i++) {\n      final String c = s[i];\n      final int idx = s.codeUnitAt(i) - aCode;\n      final int bit = 1 << idx;\n\n      if ((mask & bit) != 0) {\n        continue;\n      }\n\n      while (stk.isNotEmpty) {\n        final String top = stk.last;\n        final int topIdx = top.codeUnitAt(0) - aCode;\n        if (top.compareTo(c) > 0 && last[topIdx] > i) {\n          stk.removeLast();\n          mask ^= (1 << topIdx);\n        } else {\n          break;\n        }\n      }\n\n      stk.add(c);\n      mask |= bit;\n    }\n\n    return stk.join();\n  }\n}"
+  },
+  "typescript": {
+   "solution": "function removeDuplicateLetters(s: string): string {\n    const n = s.length;\n    const last = new Array<number>(26).fill(-1);\n    for (let i = 0; i < n; i++) {\n        last[s.charCodeAt(i) - 97] = i;\n    }\n\n    const stk: string[] = [];\n    let mask = 0;\n\n    for (let i = 0; i < n; i++) {\n        const c = s[i];\n        const bit = 1 << (s.charCodeAt(i) - 97);\n        if ((mask & bit) !== 0) {\n            continue;\n        }\n        while (\n            stk.length > 0 &&\n            stk[stk.length - 1] > c &&\n            last[stk[stk.length - 1].charCodeAt(0) - 97] > i\n        ) {\n            const top = stk.pop()!;\n            mask ^= 1 << (top.charCodeAt(0) - 97);\n        }\n        stk.push(c);\n        mask |= bit;\n    }\n\n    return stk.join(\"\");\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def removeDuplicateLetters(s: String): String = {\n    val n = s.length\n    val last = Array.fill(26)(-1)\n    for (i <- 0 until n) {\n      last(s.charAt(i) - 'a') = i\n    }\n\n    val stk = scala.collection.mutable.ListBuffer.empty[Char]\n    var mask = 0\n\n    for (i <- 0 until n) {\n      val c = s.charAt(i)\n      val bit = 1 << (c - 'a')\n      if ((mask & bit) == 0) {\n        while (stk.nonEmpty && stk.last > c && last(stk.last - 'a') > i) {\n          val removed = stk.remove(stk.length - 1)\n          mask ^= (1 << (removed - 'a'))\n        }\n        stk += c\n        mask |= bit\n      }\n    }\n\n    stk.mkString\n  }\n}"
   }
  },
  "tags": [

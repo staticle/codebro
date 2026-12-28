@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([maximum_number_of_string_pairs/1]).\n\nmaximum_number_of_string_pairs(Words) ->\n    {Pairs, _Counts} =\n        lists:foldl(\n            fun(Word, {Pairs0, Counts}) ->\n                Rev = lists:reverse(Word),\n                {Pairs0 + maps:get(Rev, Counts, 0),\n                 maps:update_with(Word, fun(V) -> V + 1 end, 1, Counts)}\n            end,\n            {0, #{}},\n            Words\n        ),\n    Pairs."
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaximumNumberOfStringPairs(string[] words) {\n        var cnt = new Dictionary<int, int>();\n        int ans = 0;\n        foreach (string w in words) {\n            int a = w[0] - 'a';\n            int b = w[1] - 'a';\n            int revKey = (b << 5) | a;\n            int key = (a << 5) | b;\n            if (cnt.TryGetValue(revKey, out int found)) {\n                ans += found;\n            }\n            cnt[key] = cnt.TryGetValue(key, out int cur) ? cur + 1 : 1;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1871,6 +1871,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  bool isCousins(TreeNode? root, int x, int y) {\n    int dx = -1, dy = -1;\n    TreeNode? px, py;\n    void walk(TreeNode? node, int depth, TreeNode? parent) {\n      if (node == null) return;\n      if (node.val == x) { dx = depth; px = parent; }\n      if (node.val == y) { dy = depth; py = parent; }\n      walk(node.left, depth + 1, node);\n      walk(node.right, depth + 1, node);\n    }\n    walk(root, 1, null);\n    return dx != -1 && dy != -1 && dx == dy && px != py;\n  }\n}\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool IsCousins(TreeNode root, int x, int y) {\n        Queue<(TreeNode node, TreeNode parent)> q = new Queue<(TreeNode, TreeNode)>();\n        q.Enqueue((root, null));\n        int depth = 0;\n        int d1 = -1;\n        int d2 = -1;\n        TreeNode p1 = null;\n        TreeNode p2 = null;\n\n        while (q.Count > 0) {\n            int size = q.Count;\n            for (int i = 0; i < size; i++) {\n                (TreeNode node, TreeNode parent) = q.Dequeue();\n                if (node.val == x) {\n                    d1 = depth;\n                    p1 = parent;\n                } else if (node.val == y) {\n                    d2 = depth;\n                    p2 = parent;\n                }\n                if (node.left != null) {\n                    q.Enqueue((node.left, node));\n                }\n                if (node.right != null) {\n                    q.Enqueue((node.right, node));\n                }\n            }\n            if (d1 != -1 || d2 != -1) {\n                break;\n            }\n            depth++;\n        }\n\n        return d1 != -1 && d1 == d2 && p1 != p2;\n    }\n}"
   }
  },
  "tags": [

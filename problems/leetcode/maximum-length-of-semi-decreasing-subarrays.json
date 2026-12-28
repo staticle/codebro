@@ -1471,6 +1471,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSubarrayLength(nums: [Int]) -> Int {\n        var d = [Int: [Int]]()\n        for (i, x) in nums.enumerated() {\n            d[x, default: []].append(i)\n        }\n        var ans = 0\n        var k = Int.max\n        for x in d.keys.sorted(by: >) {\n            let indices = d[x]!\n            ans = max(ans, indices.last! - k + 1)\n            k = min(k, indices.first!)\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxSubarrayLength(int[] nums) {\n        var d = new SortedDictionary<int, List<int>>(Comparer<int>.Create((a, b) => b.CompareTo(a)));\n        for (int i = 0; i < nums.Length; ++i) {\n            if (!d.TryGetValue(nums[i], out var list)) {\n                list = new List<int>();\n                d[nums[i]] = list;\n            }\n            list.Add(i);\n        }\n        int ans = 0, k = int.MaxValue;\n        foreach (var idx in d.Values) {\n            if (k != int.MaxValue) {\n                int len = idx[idx.Count - 1] - k + 1;\n                if (len > ans) {\n                    ans = len;\n                }\n            }\n            if (idx[0] < k) {\n                k = idx[0];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

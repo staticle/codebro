@@ -722,6 +722,18 @@
   },
   "javascript": {
    "solution": "function replaceNonCoprimes(nums) {\n    const gcd = (a, b) => {\n        if (b === 0) {\n            return a;\n        }\n        return gcd(b, a % b);\n    };\n    const stk = [];\n    for (let x of nums) {\n        stk.push(x);\n        while (stk.length > 1) {\n            x = stk.at(-1);\n            const y = stk.at(-2);\n            const g = gcd(x, y);\n            if (g === 1) {\n                break;\n            }\n            stk.pop();\n            stk.pop();\n            stk.push(((x * y) / g) | 0);\n        }\n    }\n    return stk;\n}"
+  },
+  "java": {
+   "solution": "class Solution {\r\n    public List<Integer> replaceNonCoprimes(int[] nums) {\r\n        List<Integer> stk = new ArrayList<>();\r\n        for (int x : nums) {\r\n            stk.add(x);\r\n            while (stk.size() > 1) {\r\n                x = stk.get(stk.size() - 1);\r\n                int y = stk.get(stk.size() - 2);\r\n                int g = gcd(x, y);\r\n                if (g == 1) {\r\n                    break;\r\n                }\r\n                stk.remove(stk.size() - 1);\r\n                stk.set(stk.size() - 1, (int) ((long) x * y / g));\r\n            }\r\n        }\r\n        return stk;\r\n    }\r\n\r\n    private int gcd(int a, int b) {\r\n        if (b == 0) {\r\n            return a;\r\n        }\r\n        return gcd(b, a % b);\r\n    }\r\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\r\npublic:\r\n    vector<int> replaceNonCoprimes(vector<int>& nums) {\r\n        vector<int> stk;\r\n        for (int x : nums) {\r\n            stk.push_back(x);\r\n            while (stk.size() > 1) {\r\n                x = stk.back();\r\n                int y = stk[stk.size() - 2];\r\n                int g = __gcd(x, y);\r\n                if (g == 1) {\r\n                    break;\r\n                }\r\n                stk.pop_back();\r\n                stk.back() = 1LL * x * y / g;\r\n            }\r\n        }\r\n        return stk;\r\n    }\r\n};"
+  },
+  "go": {
+   "solution": "func replaceNonCoprimes(nums []int) []int {\r\n\tstk := []int{}\r\n\tfor _, x := range nums {\r\n\t\tstk = append(stk, x)\r\n\t\tfor len(stk) > 1 {\r\n\t\t\tx = stk[len(stk)-1]\r\n\t\t\ty := stk[len(stk)-2]\r\n\t\t\tg := gcd(x, y)\r\n\t\t\tif g == 1 {\r\n\t\t\t\tbreak\r\n\t\t\t}\r\n\t\t\tstk = stk[:len(stk)-1]\r\n\t\t\tstk[len(stk)-1] = x * y / g\r\n\t\t}\r\n\t}\r\n\treturn stk\r\n}\r\n\r\nfunc gcd(a, b int) int {\r\n\tif b == 0 {\r\n\t\treturn a\r\n\t}\r\n\treturn gcd(b, a%b)\r\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn replace_non_coprimes(nums: Vec<i32>) -> Vec<i32> {\n        fn gcd(mut a: i64, mut b: i64) -> i64 {\n            while b != 0 {\n                let t = a % b;\n                a = b;\n                b = t;\n            }\n            a\n        }\n\n        let mut stk: Vec<i64> = Vec::new();\n        for x in nums {\n            stk.push(x as i64);\n            while stk.len() > 1 {\n                let x = *stk.last().unwrap();\n                let y = stk[stk.len() - 2];\n                let g = gcd(x, y);\n                if g == 1 {\n                    break;\n                }\n                stk.pop();\n                let last = stk.last_mut().unwrap();\n                *last = x / g * y;\n            }\n        }\n\n        stk.into_iter().map(|v| v as i32).collect()\n    }\n}"
   }
  },
  "tags": [

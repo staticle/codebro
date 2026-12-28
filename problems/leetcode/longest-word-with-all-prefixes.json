@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_word/1]).\n\nlongest_word(Words) ->\n    Set = maps:from_list([{W, true} || W <- Words]),\n    Sorted = [W || {_Len, W} <- lists:sort([{-length(W), W} || W <- Words])],\n    case [W || W <- Sorted, all_prefixes(W, Set)] of\n        [Best | _] -> Best;\n        [] -> <<>>\n    end.\n\nall_prefixes(W, Set) ->\n    all_prefixes(W, [], Set).\n\nall_prefixes([], _Prefix, _Set) ->\n    true;\nall_prefixes([C | Rest], Prefix, Set) ->\n    P = Prefix ++ [C],\n    maps:is_key(P, Set) andalso all_prefixes(Rest, P, Set).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  private class Trie {\n    val children = Array.fill[Trie](26)(null)\n    var isEnd: Boolean = false\n\n    def insert(w: String): Unit = {\n      var node: Trie = this\n      var i = 0\n      while (i < w.length) {\n        val idx = w.charAt(i) - 'a'\n        if (node.children(idx) == null) {\n          node.children(idx) = new Trie()\n        }\n        node = node.children(idx)\n        i += 1\n      }\n      node.isEnd = true\n    }\n\n    def search(w: String): Boolean = {\n      var node: Trie = this\n      var i = 0\n      while (i < w.length) {\n        val idx = w.charAt(i) - 'a'\n        node = node.children(idx)\n        if (!node.isEnd) return false\n        i += 1\n      }\n      true\n    }\n  }\n\n  def longestWord(words: Array[String]): String = {\n    val trie = new Trie()\n    for (w <- words) {\n      trie.insert(w)\n    }\n\n    var ans = \"\"\n    for (w <- words) {\n      if ((w.length > ans.length || (w.length == ans.length && w.compareTo(ans) < 0)) && trie.search(w)) {\n        ans = w\n      }\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

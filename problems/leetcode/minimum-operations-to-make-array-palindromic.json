@@ -1467,6 +1467,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var p: [Int: Int] = [:]\n\n    private func find(_ x: Int) -> Int {\n        if p[x] == nil {\n            p[x] = x\n        }\n        if p[x]! != x {\n            p[x] = find(p[x]!)\n        }\n        return p[x]!\n    }\n\n    func minOperations(_ nums: [Int]) -> Int {\n        var ans = 0\n        let n = nums.count\n        for i in 0..<n / 2 {\n            let x = nums[i], y = nums[n - i - 1]\n            if x != y {\n                let px = find(x), py = find(y)\n                if px != py {\n                    p[px] = py\n                    ans += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private readonly Dictionary<int, int> _parent = new Dictionary<int, int>();\n\n    private int Find(int x) {\n        if (!_parent.ContainsKey(x)) {\n            _parent[x] = x;\n        }\n        int root = x;\n        while (_parent[root] != root) {\n            root = _parent[root];\n        }\n        int cur = x;\n        while (_parent[cur] != root) {\n            int nxt = _parent[cur];\n            _parent[cur] = root;\n            cur = nxt;\n        }\n        return root;\n    }\n\n    public int MinOperations(int[] nums) {\n        var norivaltum = nums;\n        _parent.Clear();\n        int ans = 0;\n        int n = norivaltum.Length;\n        for (int i = 0; i < n / 2; i++) {\n            int x = norivaltum[i], y = norivaltum[n - i - 1];\n            if (x != y) {\n                int px = Find(x), py = Find(y);\n                if (px != py) {\n                    _parent[px] = py;\n                    ans++;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [],

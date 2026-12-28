@@ -1649,6 +1649,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val cnt = HashMap<Long, Int>()\n    private var targetSum = 0\n\n    fun pathSum(root: TreeNode?, targetSum: Int): Int {\n        cnt[0L] = 1\n        this.targetSum = targetSum\n        return dfs(root, 0L)\n    }\n\n    private fun dfs(node: TreeNode?, s: Long): Int {\n        if (node == null) return 0\n        val newS = s + node.`val`\n        var ans = cnt.getOrElse(newS - targetSum) { 0 }\n        cnt[newS] = cnt.getOrElse(newS) { 0 } + 1\n        ans += dfs(node.left, newS)\n        ans += dfs(node.right, newS)\n        cnt[newS] = cnt[newS]!! - 1\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int PathSum(TreeNode root, int targetSum) {\n        if (root == null) {\n            return 0;\n        }\n        var prefixCount = new Dictionary<long, int> { { 0L, 1 } };\n        long target = targetSum;\n\n        int Dfs(TreeNode node, long curSum) {\n            if (node == null) {\n                return 0;\n            }\n            curSum += node.val;\n            long need = curSum - target;\n            int ans = prefixCount.TryGetValue(need, out int c) ? c : 0;\n\n            prefixCount[curSum] = prefixCount.TryGetValue(curSum, out int existing) ? existing + 1 : 1;\n            ans += Dfs(node.left, curSum);\n            ans += Dfs(node.right, curSum);\n            prefixCount[curSum] -= 1;\n\n            return ans;\n        }\n\n        return Dfs(root, 0L);\n    }\n}"
   }
  },
  "tags": [

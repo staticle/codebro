@@ -867,6 +867,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_substrings/2]).\n\nnumber_of_substrings(S, K) ->\n    T = list_to_tuple(S),\n    loop(T, tuple_size(T), K, 0, 0, #{}, 0).\n\nloop(_T, N, _K, I, _L, _Cnt, Ans) when I >= N ->\n    Ans;\nloop(T, N, K, I, L, Cnt, Ans) ->\n    C = element(I + 1, T),\n    Cnt1 = maps:update_with(C, fun(X) -> X + 1 end, 1, Cnt),\n    {L1, Cnt2} = shrink(T, K, C, L, Cnt1),\n    loop(T, N, K, I + 1, L1, Cnt2, Ans + L1).\n\nshrink(T, K, C, L, Cnt) ->\n    case maps:get(C, Cnt) >= K of\n        true ->\n            Ch = element(L + 1, T),\n            shrink(T, K, C, L + 1, maps:update_with(Ch, fun(X) -> X - 1 end, Cnt));\n        false ->\n            {L, Cnt}\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfSubstrings(string s, int k) {\n        int[] cnt = new int[26];\n        long ans = 0;\n        int l = 0;\n        for (int r = 0; r < s.Length; ++r) {\n            int c = s[r] - 'a';\n            ++cnt[c];\n            while (cnt[c] >= k) {\n                --cnt[s[l] - 'a'];\n                l++;\n            }\n            ans += l;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

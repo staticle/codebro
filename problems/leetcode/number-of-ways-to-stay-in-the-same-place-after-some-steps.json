@@ -1683,6 +1683,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int numWays(int steps, int arrLen) {\n    const mod = 1000000007;\n    if (steps < 0 || arrLen <= 0) return 0;\n    if (steps == 0) return 1;\n    var maxPos = arrLen - 1;\n    final half = steps ~/ 2;\n    if (half < maxPos) maxPos = half;\n    if (maxPos < 0) maxPos = 0;\n    var dp = List<int>.filled(maxPos + 1, 0);\n    dp[0] = 1;\n    for (var s = 0; s < steps; s++) {\n      final next = List<int>.filled(maxPos + 1, 0);\n      for (var p = 0; p <= maxPos; p++) {\n        var v = dp[p];\n        if (p > 0) v = (v + dp[p - 1]) % mod;\n        if (p < maxPos) v = (v + dp[p + 1]) % mod;\n        next[p] = v;\n      }\n      dp = next;\n    }\n    return dp[0];\n  }\n}\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumWays(int steps, int arrLen) {\n        const long mod = 1_000_000_007L;\n        int maxPos = Math.Min(arrLen - 1, steps);\n        long[] dp = new long[maxPos + 1];\n        dp[0] = 1;\n        for (int step = 1; step <= steps; ++step) {\n            long[] next = new long[maxPos + 1];\n            int bound = Math.Min(maxPos, step);\n            for (int i = 0; i <= bound; ++i) {\n                long ways = dp[i];\n                if (i - 1 >= 0) {\n                    ways += dp[i - 1];\n                }\n                if (i + 1 <= maxPos) {\n                    ways += dp[i + 1];\n                }\n                next[i] = ways % mod;\n            }\n            dp = next;\n        }\n        return (int)dp[0];\n    }\n}"
   }
  },
  "tags": [

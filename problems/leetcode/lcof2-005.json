@@ -1478,6 +1478,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_product/1]).\n\nmax_product(Words) ->\n    Masks =\n        lists:foldl(\n            fun(W, Acc) ->\n                M = mask(W, 0),\n                Len = length(W),\n                case maps:find(M, Acc) of\n                    {ok, L} -> maps:put(M, max(L, Len), Acc);\n                    error -> maps:put(M, Len, Acc)\n                end\n            end,\n            #{},\n            Words\n        ),\n    best(maps:to_list(Masks), 0).\n\nmask([], M) ->\n    M;\nmask([C | T], M) ->\n    mask(T, M bor (1 bsl (C - $a))).\n\nbest([], Acc) ->\n    Acc;\nbest([{M, L} | Rest], Acc) ->\n    Acc1 =\n        lists:foldl(\n            fun({M2, L2}, B) ->\n                case M band M2 of\n                    0 -> max(B, L * L2);\n                    _ -> B\n                end\n            end,\n            Acc,\n            Rest\n        ),\n    best(Rest, Acc1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxProduct(string[] words) {\n        int n = words.Length;\n        int[] mask = new int[n];\n        for (int i = 0; i < n; ++i) {\n            foreach (char c in words[i]) {\n                mask[i] |= 1 << (c - 'a');\n            }\n        }\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            for (int j = i + 1; j < n; ++j) {\n                if ((mask[i] & mask[j]) == 0) {\n                    ans = Math.Max(ans, words[i].Length * words[j].Length);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

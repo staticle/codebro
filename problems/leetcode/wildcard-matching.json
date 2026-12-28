@@ -1697,6 +1697,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [[Bool?]]!\n    private var sArr: [Character]!\n    private var pArr: [Character]!\n    private var m: Int!\n    private var n: Int!\n\n    func isMatch(_ s: String, _ p: String) -> Bool {\n        sArr = Array(s)\n        pArr = Array(p)\n        m = sArr.count\n        n = pArr.count\n        f = Array(repeating: Array(repeating: nil, count: n), count: m)\n        return dfs(0, 0)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Bool {\n        if i >= m {\n            return j >= n || (pArr[j] == \"*\" && dfs(i, j + 1))\n        }\n        if j >= n {\n            return false\n        }\n        if let cached = f[i][j] {\n            return cached\n        }\n        var result: Bool\n        if pArr[j] == \"*\" {\n            result = dfs(i + 1, j) || dfs(i + 1, j + 1) || dfs(i, j + 1)\n        } else {\n            result = (pArr[j] == \"?\" || sArr[i] == pArr[j]) && dfs(i + 1, j + 1)\n        }\n        f[i][j] = result\n        return result\n    }\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def isMatch(s: String, p: String): Boolean = {\n    val m = s.length\n    val n = p.length\n    val dp = Array.fill(m + 1, n + 1)(false)\n    dp(0)(0) = true\n\n    var j = 1\n    while (j <= n) {\n      if (p.charAt(j - 1) == '*') {\n        dp(0)(j) = dp(0)(j - 1)\n      }\n      j += 1\n    }\n\n    var i = 1\n    while (i <= m) {\n      j = 1\n      while (j <= n) {\n        if (p.charAt(j - 1) == '*') {\n          dp(i)(j) = dp(i - 1)(j) || dp(i)(j - 1)\n        } else if (p.charAt(j - 1) == '?' || s.charAt(i - 1) == p.charAt(j - 1)) {\n          dp(i)(j) = dp(i - 1)(j - 1)\n        }\n        j += 1\n      }\n      i += 1\n    }\n\n    dp(m)(n)\n  }\n}"
   }
  },
  "tags": [

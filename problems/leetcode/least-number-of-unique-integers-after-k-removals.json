@@ -1684,6 +1684,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_least_num_of_unique_ints/2]).\n\nfind_least_num_of_unique_ints(Arr, K) ->\n    Counts = lists:foldl(\n        fun(X, Acc) -> maps:put(X, maps:get(X, Acc, 0) + 1, Acc) end,\n        #{},\n        Arr\n    ),\n    Freqs = lists:sort(maps:values(Counts)),\n    consume(Freqs, K, 0, length(Freqs)).\n\nconsume([], _K, _I, _Total) ->\n    0;\nconsume([V | Rest], K, I, Total) ->\n    K1 = K - V,\n    case K1 < 0 of\n        true -> Total - I;\n        false -> consume(Rest, K1, I + 1, Total)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindLeastNumOfUniqueInts(int[] arr, int k) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int x in arr) {\n            cnt[x] = cnt.TryGetValue(x, out int c) ? c + 1 : 1;\n        }\n        var freqs = new List<int>(cnt.Values);\n        freqs.Sort();\n        int m = freqs.Count;\n        for (int i = 0; i < m; i++) {\n            k -= freqs[i];\n            if (k < 0) {\n                return m - i;\n            }\n        }\n        return 0;\n    }\n}"
   }
  },
  "tags": [

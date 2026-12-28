@@ -1473,6 +1473,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_wpi/1]).\n\nlongest_wpi(Hours) ->\n    go(Hours, 0, 0, #{}, 0).\n\ngo([], _I, _S, _Pos, Ans) ->\n    Ans;\ngo([H | Rest], I, S, Pos, Ans) ->\n    S1 = S + (case H > 8 of true -> 1; false -> -1 end),\n    Ans1 =\n        case S1 > 0 of\n            true ->\n                max(Ans, I + 1);\n            false ->\n                case maps:find(S1 - 1, Pos) of\n                    {ok, J} -> max(Ans, I - J);\n                    error -> Ans\n                end\n        end,\n    Pos1 =\n        case maps:is_key(S1, Pos) of\n            true -> Pos;\n            false -> maps:put(S1, I, Pos)\n        end,\n    go(Rest, I + 1, S1, Pos1, Ans1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestWPI(int[] hours) {\n        int ans = 0, s = 0;\n        var pos = new Dictionary<int, int>();\n        for (int i = 0; i < hours.Length; ++i) {\n            s += hours[i] > 8 ? 1 : -1;\n            if (s > 0) {\n                ans = i + 1;\n            } else if (pos.TryGetValue(s - 1, out int idx)) {\n                ans = Math.Max(ans, i - idx);\n            }\n            if (!pos.ContainsKey(s)) {\n                pos[s] = i;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

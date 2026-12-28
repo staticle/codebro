@@ -1408,6 +1408,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_vals_from_labels/4]).\n\nlargest_vals_from_labels(Values, Labels, NumWanted, UseLimit) ->\n    Pairs = lists:reverse(lists:sort(zip(Values, Labels))),\n    take(Pairs, NumWanted, UseLimit, #{}, 0, 0).\n\nzip([X | Xs], [Y | Ys]) -> [{X, Y} | zip(Xs, Ys)];\nzip(_, _) -> [].\n\ntake([], _NumWanted, _UseLimit, _Used, _Count, Sum) ->\n    Sum;\ntake([{V, L} | Rest], NumWanted, UseLimit, Used, Count, Sum) ->\n    Taken = maps:get(L, Used, 0),\n    case Taken < UseLimit of\n        true ->\n            Count1 = Count + 1,\n            Used1 = maps:put(L, Taken + 1, Used),\n            case Count1 =:= NumWanted of\n                true -> Sum + V;\n                false -> take(Rest, NumWanted, UseLimit, Used1, Count1, Sum + V)\n            end;\n        false ->\n            take(Rest, NumWanted, UseLimit, Used, Count, Sum)\n    end.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int largestValsFromLabels(vector<int>& values, vector<int>& labels, int numWanted, int useLimit) {\n        int n = values.size();\n        vector<pair<int, int>> pairs(n);\n        for (int i = 0; i < n; ++i) {\n            pairs[i] = {-values[i], labels[i]};\n        }\n        sort(pairs.begin(), pairs.end());\n        unordered_map<int, int> cnt;\n        int ans = 0, num = 0;\n        for (int i = 0; i < n && num < numWanted; ++i) {\n            int v = -pairs[i].first, l = pairs[i].second;\n            if (cnt[l] < useLimit) {\n                ++cnt[l];\n                ++num;\n                ans += v;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function largestValsFromLabels(\n    values: number[],\n    labels: number[],\n    numWanted: number,\n    useLimit: number,\n): number {\n    const n = values.length;\n    const pairs = new Array(n);\n    for (let i = 0; i < n; ++i) {\n        pairs[i] = [values[i], labels[i]];\n    }\n    pairs.sort((a, b) => b[0] - a[0]);\n    const cnt: Map<number, number> = new Map();\n    let ans = 0;\n    for (let i = 0, num = 0; i < n && num < numWanted; ++i) {\n        const [v, l] = pairs[i];\n        if ((cnt.get(l) || 0) < useLimit) {\n            cnt.set(l, (cnt.get(l) || 0) + 1);\n            ++num;\n            ans += v;\n        }\n    }\n    return ans;\n}"
   }
  },
  "tags": [

@@ -1468,6 +1468,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private static let MX = 1_000_001\n    private static let LPF: [Int] = {\n        var lpf = [Int](repeating: 0, count: Solution.MX + 1)\n        for i in 2...Solution.MX {\n            if lpf[i] == 0 {\n                var j = i\n                while j <= Solution.MX {\n                    if lpf[j] == 0 {\n                        lpf[j] = i\n                    }\n                    j += i\n                }\n            }\n        }\n        return lpf\n    }()\n\n    func minOperations(_ nums: [Int]) -> Int {\n        var nums = nums\n        let lpf = Solution.LPF\n        var ans = 0\n        for i in stride(from: nums.count - 2, through: 0, by: -1) {\n            if nums[i] > nums[i + 1] {\n                nums[i] = lpf[nums[i]]\n                if nums[i] > nums[i + 1] {\n                    return -1\n                }\n                ans += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private static readonly int MX = 1_000_001;\n    private static readonly int[] LPF = BuildLpf();\n\n    private static int[] BuildLpf() {\n        int[] lpf = new int[MX + 1];\n        for (int i = 2; i <= MX; ++i) {\n            if (lpf[i] == 0) {\n                for (int j = i; j <= MX; j += i) {\n                    if (lpf[j] == 0) {\n                        lpf[j] = i;\n                    }\n                }\n            }\n        }\n        return lpf;\n    }\n\n    public int MinOperations(int[] nums) {\n        int ans = 0;\n        for (int i = nums.Length - 2; i >= 0; i--) {\n            if (nums[i] > nums[i + 1]) {\n                nums[i] = LPF[nums[i]];\n                if (nums[i] > nums[i + 1]) {\n                    return -1;\n                }\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

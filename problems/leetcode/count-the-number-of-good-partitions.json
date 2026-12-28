@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_good_partitions/1]).\n\n-define(MOD, 1000000007).\n\nnumber_of_good_partitions(Nums) ->\n    Indexed = lists:zip(Nums, lists:seq(0, length(Nums) - 1)),\n    Last = lists:foldl(fun({X, I}, Acc) -> maps:put(X, I, Acc) end, #{}, Indexed),\n    {_J, K} = lists:foldl(\n        fun({X, I}, {J, K}) ->\n            J1 = max(J, maps:get(X, Last)),\n            case I =:= J1 of\n                true -> {J1, K + 1};\n                false -> {J1, K}\n            end\n        end,\n        {-1, 0},\n        Indexed),\n    mod_pow(2, K - 1).\n\nmod_pow(_Base, 0) ->\n    1;\nmod_pow(Base, Exp) ->\n    Half = mod_pow(Base, Exp div 2),\n    Sq = (Half * Half) rem ?MOD,\n    case Exp rem 2 of\n        0 -> Sq;\n        _ -> (Sq * Base) rem ?MOD\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfGoodPartitions(int[] nums) {\n        Dictionary<int, int> last = new Dictionary<int, int>();\n        int n = nums.Length;\n        for (int i = 0; i < n; ++i) {\n            last[nums[i]] = i;\n        }\n        const int mod = 1_000_000_007;\n        int j = -1;\n        int k = 0;\n        for (int i = 0; i < n; ++i) {\n            j = Math.Max(j, last[nums[i]]);\n            if (i == j) {\n                ++k;\n            }\n        }\n        return Qpow(2, k - 1, mod);\n    }\n\n    private int Qpow(long a, long n, int mod) {\n        long ans = 1;\n        a %= mod;\n        for (; n > 0; n >>= 1) {\n            if ((n & 1) == 1) {\n                ans = ans * a % mod;\n            }\n            a = a * a % mod;\n        }\n        return (int) ans;\n    }\n}"
   }
  },
  "tags": [

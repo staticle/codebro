@@ -1478,6 +1478,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_value/1]).\n\nmax_value([]) ->\n    [];\nmax_value([H | T] = Nums) ->\n    Pre = scan_max(H, T),\n    {AnsRev, _} =\n        lists:foldl(\n            fun({P, X}, {Acc, Suf}) ->\n                A =\n                    case Suf of\n                        none -> P;\n                        S when P > S -> hd(Acc);\n                        _ -> P\n                    end,\n                Suf2 =\n                    case Suf of\n                        none -> X;\n                        S2 -> min(S2, X)\n                    end,\n                {[A | Acc], Suf2}\n            end,\n            {[], none},\n            lists:zip(lists:reverse(Pre), lists:reverse(Nums))\n        ),\n    lists:reverse(AnsRev).\n\nscan_max(Acc, []) ->\n    [Acc];\nscan_max(Acc, [X | Rest]) ->\n    [Acc | scan_max(max(Acc, X), Rest)].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] MaxValue(int[] nums) {\n        int n = nums.Length;\n        int[] ans = new int[n];\n        int[] preMax = new int[n];\n        preMax[0] = nums[0];\n        for (int i = 1; i < n; i++) {\n            preMax[i] = Math.Max(preMax[i - 1], nums[i]);\n        }\n        int sufMin = int.MaxValue;\n        for (int i = n - 1; i >= 0; i--) {\n            ans[i] = preMax[i] > sufMin ? ans[i + 1] : preMax[i];\n            sufMin = Math.Min(sufMin, nums[i]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

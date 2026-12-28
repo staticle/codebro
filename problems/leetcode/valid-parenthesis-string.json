@@ -1490,6 +1490,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func checkValidString(s: String) -> Bool {\n        let chars = Array(s)\n        let n = chars.count\n        var dp = [[Bool]](repeating: [Bool](repeating: false, count: n), count: n)\n        for i in 0..<n {\n            dp[i][i] = chars[i] == \"*\"\n        }\n        for i in stride(from: n - 2, through: 0, by: -1) {\n            for j in (i + 1)..<n {\n                let a = chars[i], b = chars[j]\n                dp[i][j] = (a == \"(\" || a == \"*\") && (b == \"*\" || b == \")\")\n                    && (i + 1 == j || dp[i + 1][j - 1])\n                var k = i\n                while k < j && !dp[i][j] {\n                    dp[i][j] = dp[i][k] && dp[k + 1][j]\n                    k += 1\n                }\n            }\n        }\n        return dp[0][n - 1]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool CheckValidString(string s) {\n        int low = 0;\n        int high = 0;\n        foreach (char c in s) {\n            if (c == '(') {\n                low++;\n                high++;\n            } else if (c == ')') {\n                low--;\n                high--;\n            } else {\n                low--;\n                high++;\n            }\n            if (high < 0) {\n                return false;\n            }\n            if (low < 0) {\n                low = 0;\n            }\n        }\n        return low == 0;\n    }\n}"
   }
  },
  "tags": [

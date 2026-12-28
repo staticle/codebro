@@ -330,6 +330,18 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([element_in_nums/2]).\n\nelement_in_nums(Nums, Queries) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    [answer(Time, Index, N, T) || [Time, Index] <- Queries].\n\nanswer(Time0, Index, N, T) ->\n    Time = Time0 mod (2 * N),\n    if\n        Time < N, Index < N - Time -> element(Index + Time + 1, T);\n        Time > N, Index < Time - N -> element(Index + 1, T);\n        true -> -1\n    end.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<int> elementInNums(vector<int>& nums, vector<vector<int>>& queries) {\n        int n = nums.size(), m = queries.size();\n        vector<int> ans(m, -1);\n        for (int j = 0; j < m; ++j) {\n            int t = queries[j][0], i = queries[j][1];\n            t %= (n * 2);\n            if (t < n && i < n - t) {\n                ans[j] = nums[i + t];\n            } else if (t > n && i < t - n) {\n                ans[j] = nums[i];\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func elementInNums(nums []int, queries [][]int) []int {\n\tn, m := len(nums), len(queries)\n\tans := make([]int, m)\n\tfor j, q := range queries {\n\t\tt, i := q[0], q[1]\n\t\tt %= (n * 2)\n\t\tans[j] = -1\n\t\tif t < n && i < n-t {\n\t\t\tans[j] = nums[i+t]\n\t\t} else if t > n && i < t-n {\n\t\t\tans[j] = nums[i]\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function elementInNums(nums: number[], queries: number[][]): number[] {\n    const n = nums.length;\n    const m = queries.length;\n    const ans: number[] = Array(m).fill(-1);\n    for (let j = 0; j < m; ++j) {\n        let [t, i] = queries[j];\n        t %= 2 * n;\n        if (t < n && i < n - t) {\n            ans[j] = nums[i + t];\n        } else if (t >= n && i < t - n) {\n            ans[j] = nums[i];\n        }\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] ElementInNums(int[] nums, int[][] queries) {\n        int n = nums.Length;\n        int m = queries.Length;\n        int[] ans = new int[m];\n        for (int j = 0; j < m; j++) {\n            ans[j] = -1;\n            int t = queries[j][0] % (2 * n);\n            int idx = queries[j][1];\n            if (t < n && idx < n - t) {\n                ans[j] = nums[idx + t];\n            } else if (t > n && idx < t - n) {\n                ans[j] = nums[idx];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1000,12 +1000,6 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([get_hint/2]).\n\nget_hint(Secret, Guess) ->\n    {Bulls, C1, C2} = zip_count(Secret, Guess, 0, #{}, #{}),\n    Cows = maps:fold(fun(C, N, Acc) -> Acc + min(N, maps:get(C, C2, 0)) end, 0, C1),\n    integer_to_list(Bulls) ++ \"A\" ++ integer_to_list(Cows) ++ \"B\".\n\nzip_count([], _, Bulls, M1, M2) ->\n    {Bulls, M1, M2};\nzip_count(_, [], Bulls, M1, M2) ->\n    {Bulls, M1, M2};\nzip_count([A | S], [A | G], Bulls, M1, M2) ->\n    zip_count(S, G, Bulls + 1, M1, M2);\nzip_count([A | S], [B | G], Bulls, M1, M2) ->\n    zip_count(\n        S,\n        G,\n        Bulls,\n        maps:put(A, maps:get(A, M1, 0) + 1, M1),\n        maps:put(B, maps:get(B, M2, 0) + 1, M2)\n    ).\n"
-  },
-  "scala": {
-   "solution": "object Solution {\n  def getHint(secret: String, guess: String): String = {\n    val c1 = scala.collection.mutable.Map[Char, Int]()\n    val c2 = scala.collection.mutable.Map[Char, Int]()\n    var x = 0\n    for (i <- secret.indices) {\n      if (secret(i) == guess(i)) x += 1\n      else {\n        c1(secret(i)) = c1.getOrElse(secret(i), 0) + 1\n        c2(guess(i)) = c2.getOrElse(guess(i), 0) + 1\n      }\n    }\n    val y = c1.toSeq.map((ch, v) => math.min(v, c2.getOrElse(ch, 0))).sum\n    s\"$x\" + \"A\" + s\"$y\" + \"B\"\n  }\n}\n"
-  },
-  "racket": {
-   "solution": "#lang racket\n(define (get-hint secret guess)\n  (define n (string-length secret))\n  (define c1 (make-hash))\n  (define c2 (make-hash))\n  (define x (for/sum ([i (in-range n)])\n              (if (char=? (string-ref secret i) (string-ref guess i)) 1 0)))\n  (for ([i (in-range n)])\n    (unless (char=? (string-ref secret i) (string-ref guess i))\n      (hash-update c1 (string-ref secret i) add1 0)\n      (hash-update c2 (string-ref guess i) add1 0)))\n  (define y (for/sum ([(c v) (in-hash c1)]) (min v (hash-ref c2 c 0))))\n  (string-append (number->string x) \"A\" (number->string y) \"B\"))\n"
   }
  },
  "tags": [

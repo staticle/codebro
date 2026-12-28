@@ -1464,6 +1464,9 @@
   },
   "c": {
    "solution": "static int maxSizeLinear(const int* nums, int m, int n) {\n    int cols = n + 1;\n    int* f = (int*)calloc((size_t)(m + 1) * (size_t)cols, sizeof(int));\n    if (!f) {\n        return 0;\n    }\n\n    for (int i = 1; i <= m; ++i) {\n        for (int j = 1; j <= n; ++j) {\n            int skip = f[(i - 1) * cols + j];\n            int prev = (i >= 2) ? f[(i - 2) * cols + (j - 1)] : 0;\n            int take = prev + nums[i - 1];\n            f[i * cols + j] = (skip > take) ? skip : take;\n        }\n    }\n\n    int ans = f[m * cols + n];\n    free(f);\n    return ans;\n}\n\nint maxSizeSlices(int* slices, int slicesSize) {\n    int n = slicesSize / 3;\n    int m = slicesSize - 1;\n    int a = maxSizeLinear(slices + 1, m, n);\n    int b = maxSizeLinear(slices, m, n);\n    return (a > b) ? a : b;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int n;\n\n    public int MaxSizeSlices(int[] slices) {\n        n = slices.Length / 3;\n        int[] nums1 = new int[slices.Length - 1];\n        Array.Copy(slices, 1, nums1, 0, nums1.Length);\n        int a = G(nums1);\n        int[] nums2 = new int[slices.Length - 1];\n        Array.Copy(slices, 0, nums2, 0, nums2.Length);\n        int b = G(nums2);\n        return Math.Max(a, b);\n    }\n\n    private int G(int[] nums) {\n        int m = nums.Length;\n        int[,] f = new int[m + 1, n + 1];\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= n; ++j) {\n                int take = (i >= 2 ? f[i - 2, j - 1] : 0) + nums[i - 1];\n                f[i, j] = Math.Max(f[i - 1, j], take);\n            }\n        }\n        return f[m, n];\n    }\n}"
   }
  },
  "tags": [

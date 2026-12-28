@@ -800,6 +800,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_of_unplaced_fruits/2]).\n\nnum_of_unplaced_fruits(Fruits, Baskets) ->\n    BT = list_to_tuple(Baskets),\n    N = tuple_size(BT),\n    {Ans, _Used} =\n        lists:foldl(\n            fun(X, {A, Used}) ->\n                case find_basket(BT, N, X, Used, 0) of\n                    none -> {A, Used};\n                    I -> {A - 1, [I | Used]}\n                end\n            end,\n            {length(Fruits), []},\n            Fruits\n        ),\n    Ans.\n\nfind_basket(_BT, N, _X, _Used, I) when I >= N ->\n    none;\nfind_basket(BT, N, X, Used, I) ->\n    case element(I + 1, BT) >= X andalso not lists:member(I, Used) of\n        true -> I;\n        false -> find_basket(BT, N, X, Used, I + 1)\n    end.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int numOfUnplacedFruits(vector<int>& fruits, vector<int>& baskets) {\n        int n = fruits.size();\n        vector<bool> vis(n);\n        int ans = n;\n        for (int x : fruits) {\n            for (int i = 0; i < n; ++i) {\n                if (baskets[i] >= x && !vis[i]) {\n                    vis[i] = true;\n                    --ans;\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumOfUnplacedFruits(int[] fruits, int[] baskets) {\n        int n = fruits.Length;\n        bool[] vis = new bool[n];\n        int ans = n;\n        for (int idx = 0; idx < n; idx++) {\n            int x = fruits[idx];\n            for (int i = 0; i < n; i++) {\n                if (baskets[i] >= x && !vis[i]) {\n                    vis[i] = true;\n                    ans--;\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

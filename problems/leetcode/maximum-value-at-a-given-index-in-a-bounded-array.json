@@ -1835,6 +1835,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxValue(n: Int, index: Int, maxSum: Int) -> Int {\n        func sum(_ x: Int, _ cnt: Int) -> Int {\n            return x >= cnt ? (x + x - cnt + 1) * cnt / 2 : (x + 1) * x / 2 + cnt - x\n        }\n        var left = 1, right = maxSum\n        while left < right {\n            let mid = (left + right + 1) >> 1\n            if sum(mid - 1, index) + sum(mid, n - index) <= maxSum {\n                left = mid\n            } else {\n                right = mid - 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "go": {
+   "solution": "func maxValue(n int, index int, maxSum int) int {\n\tsum := func(x, cnt int) int {\n\t\tif x >= cnt {\n\t\t\treturn (x + x - cnt + 1) * cnt / 2\n\t\t}\n\t\treturn (x+1)*x/2 + cnt - x\n\t}\n\treturn sort.Search(maxSum, func(x int) bool {\n\t\tx++\n\t\treturn sum(x-1, index)+sum(x, n-index) > maxSum\n\t})\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxValue(int n, int index, int maxSum) {\n        long left = 1;\n        long right = maxSum;\n\n        while (left < right) {\n            long mid = left + (right - left + 1) / 2;\n            long total = SideSum(mid - 1, index) + SideSum(mid, n - index);\n            if (total <= maxSum) {\n                left = mid;\n            } else {\n                right = mid - 1;\n            }\n        }\n\n        return (int)left;\n    }\n\n    private long SideSum(long peak, long count) {\n        if (count <= 0) {\n            return 0;\n        }\n        if (peak >= count) {\n            return (peak + peak - count + 1) * count / 2;\n        }\n        return (peak + 1) * peak / 2 + (count - peak);\n    }\n}"
   }
  },
  "tags": [

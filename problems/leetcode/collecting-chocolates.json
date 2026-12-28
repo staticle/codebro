@@ -1679,6 +1679,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_cost/2]).\n\nmin_cost(Nums, X) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    loop(0, T, T, N, X, none).\n\nloop(J, _State, _T, N, _X, Best) when J >= N ->\n    Best;\nloop(J, State, T, N, X, Best0) ->\n    Cost = X * J + lists:sum(tuple_to_list(State)),\n    Best = case Best0 of none -> Cost; _ -> min(Best0, Cost) end,\n    Next = list_to_tuple([\n        min(element(I + 1, State), element(((I - (J + 1)) rem N + N) rem N + 1, T))\n        || I <- lists:seq(0, N - 1)\n    ]),\n    loop(J + 1, Next, T, N, X, Best).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinCost(int[] nums, int x) {\n        int n = nums.Length;\n        long[] minForShift = new long[n];\n        for (int i = 0; i < n; i++) {\n            minForShift[i] = nums[i];\n        }\n\n        long ans = long.MaxValue;\n        long shiftCost = x;\n\n        for (int k = 0; k < n; k++) {\n            if (k > 0) {\n                for (int i = 0; i < n; i++) {\n                    int prevIdx = (i - k % n + n) % n;\n                    if (nums[prevIdx] < minForShift[i]) {\n                        minForShift[i] = nums[prevIdx];\n                    }\n                }\n            }\n            long sum = k * shiftCost;\n            for (int i = 0; i < n; i++) {\n                sum += minForShift[i];\n            }\n            if (sum < ans) {\n                ans = sum;\n            }\n        }\n\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

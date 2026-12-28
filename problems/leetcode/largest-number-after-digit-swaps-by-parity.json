@@ -1478,6 +1478,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_integer/1]).\n\nlargest_integer(Num) ->\n    Digits = digits(Num, []),\n    Odds = lists:reverse(lists:sort([D || D <- Digits, D rem 2 =:= 1])),\n    Evens = lists:reverse(lists:sort([D || D <- Digits, D rem 2 =:= 0])),\n    build(Digits, Odds, Evens, 0).\n\ndigits(0, Acc) ->\n    Acc;\ndigits(N, Acc) ->\n    digits(N div 10, [N rem 10 | Acc]).\n\nbuild([], _Odds, _Evens, Acc) ->\n    Acc;\nbuild([D | Rest], Odds, Evens, Acc) ->\n    case D rem 2 of\n        1 ->\n            [O | Os] = Odds,\n            build(Rest, Os, Evens, Acc * 10 + O);\n        0 ->\n            [E | Es] = Evens,\n            build(Rest, Odds, Es, Acc * 10 + E)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LargestInteger(int num) {\n        char[] s = num.ToString().ToCharArray();\n        int[] cnt = new int[10];\n        foreach (char c in s) {\n            cnt[c - '0']++;\n        }\n        int[] idx = { 8, 9 };\n        int ans = 0;\n        foreach (char c in s) {\n            int x = c - '0';\n            while (cnt[idx[x & 1]] == 0) {\n                idx[x & 1] -= 2;\n            }\n            ans = ans * 10 + idx[x & 1];\n            cnt[idx[x & 1]]--;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

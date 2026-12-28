@@ -1882,6 +1882,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([moving_count/3]).\n\nmoving_count(M, N, K) ->\n    walk([{0, 0}], #{}, M, N, K, 0).\n\nwalk([], _Seen, _M, _N, _K, Count) ->\n    Count;\nwalk([{I, J} | Rest], Seen, M, N, K, Count) ->\n    case I >= M orelse J >= N orelse digit_sum(I) + digit_sum(J) > K orelse maps:is_key({I, J}, Seen) of\n        true ->\n            walk(Rest, Seen, M, N, K, Count);\n        false ->\n            walk([{I + 1, J}, {I, J + 1} | Rest], Seen#{{I, J} => true}, M, N, K, Count + 1)\n    end.\n\ndigit_sum(X) ->\n    digit_sum(X, 0).\n\ndigit_sum(0, Acc) ->\n    Acc;\ndigit_sum(X, Acc) ->\n    digit_sum(X div 10, Acc + X rem 10).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def movingCount(m: Int, n: Int, k: Int): Int = {\n    def digitSum(x: Int): Int = x / 10 + x % 10\n\n    val vis = Array.ofDim[Boolean](m, n)\n    val stack = scala.collection.mutable.Stack[(Int, Int)]()\n    stack.push((0, 0))\n    var count = 0\n\n    while (stack.nonEmpty) {\n      val (i, j) = stack.pop()\n      if (i < m && j < n && !vis(i)(j) && digitSum(i) + digitSum(j) <= k) {\n        vis(i)(j) = true\n        count += 1\n        stack.push((i + 1, j))\n        stack.push((i, j + 1))\n      }\n    }\n\n    count\n  }\n}"
   }
  },
  "tags": [],

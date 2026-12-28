@@ -85,6 +85,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minSpeedOnTime(dist: [Int], hour: Double) -> Int {\n        func check(_ v: Int) -> Bool {\n            var s = 0.0\n            let n = dist.count\n            for i in 0..<n {\n                let t = Double(dist[i]) / Double(v)\n                s += (i == n - 1) ? t : t.rounded(.up)\n            }\n            return s <= hour\n        }\n\n        if dist.count > Int(hour.rounded(.up)) {\n            return -1\n        }\n\n        let m = 10_000_001\n        var l = 1, r = m\n        while l < r {\n            let mid = (l + r) >> 1\n            if check(mid) {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l > 10_000_000 ? -1 : l\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinSpeedOnTime(int[] dist, double hour) {\n        if (dist.Length > Math.Ceiling(hour)) {\n            return -1;\n        }\n        const int m = 10000000;\n        int l = 1, r = m + 1;\n        while (l < r) {\n            int mid = l + ((r - l) >> 1);\n            if (Check(dist, mid, hour)) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l > m ? -1 : l;\n    }\n\n    private bool Check(int[] dist, int v, double hour) {\n        double s = 0;\n        int n = dist.Length;\n        for (int i = 0; i < n; ++i) {\n            double t = (double)dist[i] / v;\n            s += i == n - 1 ? t : Math.Ceiling(t);\n        }\n        return s <= hour;\n    }\n}"
+  },
+  "kotlin": {
+   "solution": "class Solution {\n    fun minSpeedOnTime(dist: List<Int>, hour: Double): Int {\n        val n = dist.size\n        if (n - 1 >= hour) {\n            return -1\n        }\n\n        fun hoursAt(speed: Int): Double {\n            var total = 0.0\n            for (i in 0 until n - 1) {\n                total += ((dist[i] + speed - 1) / speed).toInt()\n            }\n            total += dist[n - 1].toDouble() / speed\n            return total\n        }\n\n        var low = 1\n        var high = 10_000_000\n        while (low < high) {\n            val middle = (low + high) / 2\n            if (hoursAt(middle) <= hour) {\n                high = middle\n            } else {\n                low = middle + 1\n            }\n        }\n        return low\n    }\n}"
   }
  },
  "tags": [

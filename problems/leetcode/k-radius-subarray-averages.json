@@ -1687,6 +1687,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([get_averages/2]).\n\nget_averages(Nums, K) ->\n    N = length(Nums),\n    T = list_to_tuple(Nums),\n    W = 2 * K + 1,\n    {AnsT, _Sum} =\n        lists:foldl(\n            fun(I, {A, S0}) ->\n                S1 = S0 + element(I + 1, T),\n                S =\n                    case I >= W of\n                        true -> S1 - element(I - W + 1, T);\n                        false -> S1\n                    end,\n                A2 =\n                    case I >= W - 1 of\n                        true -> setelement(I - K + 1, A, S div W);\n                        false -> A\n                    end,\n                {A2, S}\n            end,\n            {list_to_tuple(lists:duplicate(N, -1)), 0},\n            lists:seq(0, N - 1)\n        ),\n    tuple_to_list(AnsT).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] GetAverages(int[] nums, int k) {\n        int n = nums.Length;\n        int[] ans = new int[n];\n        Array.Fill(ans, -1);\n        long s = 0;\n        for (int i = 0; i < n; i++) {\n            s += nums[i];\n            if (i >= k * 2) {\n                ans[i - k] = (int) (s / (k * 2 + 1));\n                s -= nums[i - k * 2];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

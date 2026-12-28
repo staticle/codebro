@@ -1123,6 +1123,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_trapezoids/1]).\n\ncount_trapezoids(Points) ->\n    Counts = lists:foldl(\n        fun([_X, Y | _], Acc) -> maps:update_with(Y, fun(V) -> V + 1 end, 1, Acc) end,\n        #{},\n        Points\n    ),\n    {Ans, _S} = maps:fold(\n        fun(_Y, V, {A, S}) ->\n            T = V * (V - 1) div 2,\n            {(A + S * T) rem 1000000007, (S + T) rem 1000000007}\n        end,\n        {0, 0},\n        Counts\n    ),\n    Ans.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountTrapezoids(int[][] points) {\n        const long mod = 1_000_000_007L;\n        var cnt = new Dictionary<int, long>();\n        foreach (int[] p in points) {\n            int y = p[1];\n            cnt[y] = cnt.GetValueOrDefault(y, 0L) + 1L;\n        }\n\n        long ans = 0;\n        long s = 0;\n        foreach (long v in cnt.Values) {\n            long t = v * (v - 1) / 2;\n            ans = (ans + (s % mod) * (t % mod)) % mod;\n            s += t;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

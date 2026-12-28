@@ -1508,6 +1508,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_consecutive/1]).\n\nlongest_consecutive(Nums) ->\n    Set = maps:from_list([{Value, true} || Value <- Nums]),\n    lists:foldl(\n        fun(Value, Best) ->\n            case maps:is_key(Value - 1, Set) of\n                true -> Best;\n                false -> max(Best, streak(Set, Value, 0))\n            end\n        end,\n        0,\n        Nums).\n\nstreak(Set, Value, Run) ->\n    case maps:is_key(Value, Set) of\n        true -> streak(Set, Value + 1, Run + 1);\n        false -> Run\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestConsecutive(int[] nums) {\n        HashSet<int> s = new HashSet<int>(nums);\n        int ans = 0;\n        Dictionary<int, int> d = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            int y = x;\n            while (s.Contains(y)) {\n                s.Remove(y++);\n            }\n            int nextLen = d.TryGetValue(y, out int val) ? val : 0;\n            d[x] = nextLen + y - x;\n            ans = Math.Max(ans, d[x]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

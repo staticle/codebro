@@ -175,6 +175,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([solve_n_queens/1]).\n\nsolve_n_queens(N) when N < 0 ->\n    [];\nsolve_n_queens(N) ->\n    lists:reverse(dfs(0, N, [], [], [], [], [])).\n\ndfs(I, N, _Cols, _Dg, _Udg, Rows, Acc) when I =:= N ->\n    [lists:reverse(Rows) | Acc];\ndfs(I, N, Cols, Dg, Udg, Rows, Acc) ->\n    lists:foldl(\n        fun(J, A) ->\n            Attacked = lists:member(J, Cols) orelse\n                lists:member(I + J, Dg) orelse\n                lists:member(N - I + J, Udg),\n            case Attacked of\n                true ->\n                    A;\n                false ->\n                    Row = lists:duplicate(J, $.) ++ [$Q | lists:duplicate(N - J - 1, $.)],\n                    dfs(I + 1, N, [J | Cols], [I + J | Dg], [N - I + J | Udg], [Row | Rows], A)\n            end\n        end,\n        Acc,\n        lists:seq(0, N - 1)\n    ).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def solveNQueens(n: Int): Array[Array[String]] = {\n    val ans = scala.collection.mutable.ArrayBuffer[Array[String]]()\n    val g = Array.fill(n, n)(\".\")\n    val col = Array.fill(n)(0)\n    val dg = Array.fill(n << 1)(0)\n    val udg = Array.fill(n << 1)(0)\n\n    def dfs(i: Int): Unit = {\n      if (i == n) {\n        val board = Array.ofDim[String](n)\n        var r = 0\n        while (r < n) {\n          board(r) = g(r).mkString(\"\")\n          r += 1\n        }\n        ans += board\n      } else {\n        var j = 0\n        while (j < n) {\n          if (col(j) + dg(i + j) + udg(n - i + j) == 0) {\n            g(i)(j) = \"Q\"\n            col(j) = 1\n            dg(i + j) = 1\n            udg(n - i + j) = 1\n\n            dfs(i + 1)\n\n            col(j) = 0\n            dg(i + j) = 0\n            udg(n - i + j) = 0\n            g(i)(j) = \".\"\n          }\n          j += 1\n        }\n      }\n    }\n\n    dfs(0)\n    ans.toArray\n  }\n}"
   }
  },
  "tags": [

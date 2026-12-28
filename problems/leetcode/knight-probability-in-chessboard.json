@@ -196,6 +196,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([knight_probability/4]).\n\nknight_probability(N, K, Row, Column) ->\n    Prev = maps:from_list([{{I, J}, 1.0} || I <- lists:seq(0, N - 1), J <- lists:seq(0, N - 1)]),\n    maps:get({Row, Column}, advance(Prev, N, K)).\n\nadvance(Prev, _N, 0) ->\n    Prev;\nadvance(Prev, N, K) ->\n    Cur = maps:from_list([\n        {{I, J}, probability(Prev, N, I, J, moves(), 0.0)}\n        || I <- lists:seq(0, N - 1), J <- lists:seq(0, N - 1)\n    ]),\n    advance(Cur, N, K - 1).\n\nmoves() ->\n    [{-2, -1}, {-1, 2}, {2, 1}, {1, -2}, {-2, 1}, {1, 2}, {2, -1}, {-1, -2}].\n\nprobability(_Prev, _N, _I, _J, [], Acc) ->\n    Acc;\nprobability(Prev, N, I, J, [{A, B} | Rest], Acc) ->\n    X = I + A,\n    Y = J + B,\n    Acc1 =\n        case X >= 0 andalso X < N andalso Y >= 0 andalso Y < N of\n            true -> Acc + maps:get({X, Y}, Prev) / 8;\n            false -> Acc\n        end,\n    probability(Prev, N, I, J, Rest, Acc1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public double KnightProbability(int n, int k, int row, int column) {\n        double[,,] f = new double[k + 1, n, n];\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                f[0, i, j] = 1.0;\n            }\n        }\n        int[] dirs = { -2, -1, 2, 1, -2, 1, 2, -1, -2 };\n        for (int h = 1; h <= k; ++h) {\n            for (int i = 0; i < n; ++i) {\n                for (int j = 0; j < n; ++j) {\n                    for (int p = 0; p < 8; ++p) {\n                        int x = i + dirs[p], y = j + dirs[p + 1];\n                        if (x >= 0 && x < n && y >= 0 && y < n) {\n                            f[h, i, j] += f[h - 1, x, y] / 8.0;\n                        }\n                    }\n                }\n            }\n        }\n        return f[k, row, column];\n    }\n}"
   }
  },
  "tags": [

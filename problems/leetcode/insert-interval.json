@@ -1686,6 +1686,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func insert(_ intervals: [[Int]], _ newInterval: [Int]) -> [[Int]] {\n        var all = intervals\n        all.append(newInterval)\n        all.sort { $0[0] < $1[0] }\n        var ans = [[Int]]()\n        ans.append(all[0])\n        for i in 1..<all.count {\n            let s = all[i][0], e = all[i][1]\n            if ans[ans.count - 1][1] < s {\n                ans.append([s, e])\n            } else {\n                ans[ans.count - 1][1] = max(ans[ans.count - 1][1], e)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def insert(intervals: Array[Array[Int]], newInterval: Array[Int]): Array[Array[Int]] = {\n    val newIntervals = new Array[Array[Int]](intervals.length + 1)\n    var i = 0\n    while (i < intervals.length) {\n      newIntervals(i) = intervals(i)\n      i += 1\n    }\n    newIntervals(intervals.length) = newInterval\n    merge(newIntervals)\n  }\n\n  private def merge(intervals: Array[Array[Int]]): Array[Array[Int]] = {\n    scala.util.Sorting.stableSort(intervals, (a: Array[Int], b: Array[Int]) => a(0) < b(0))\n\n    val ans = new scala.collection.mutable.ArrayBuffer[Array[Int]]()\n    ans += intervals(0)\n    var i = 1\n    while (i < intervals.length) {\n      val s = intervals(i)(0)\n      val e = intervals(i)(1)\n      val last = ans(ans.length - 1)\n      if (last(1) < s) {\n        ans += intervals(i)\n      } else {\n        last(1) = math.max(last(1), e)\n      }\n      i += 1\n    }\n    ans.toArray\n  }\n}"
   }
  },
  "tags": [

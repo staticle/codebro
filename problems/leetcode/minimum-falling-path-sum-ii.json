@@ -685,6 +685,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minFallingPathSum(grid: [[Int]]) -> Int {\n        let n = grid.count\n        var f = [Int](repeating: 0, count: n)\n        for row in grid {\n            var g = row\n            for i in 0..<n {\n                var t = Int.max\n                for j in 0..<n {\n                    if j != i {\n                        t = min(t, f[j])\n                    }\n                }\n                g[i] += (t == Int.max ? 0 : t)\n            }\n            f = g\n        }\n        return f.min()!\n    }\n}"
+  },
+  "typescript": {
+   "solution": "function minFallingPathSum(grid: number[][]): number {\n    const n = grid.length;\n    const f: number[] = Array(n).fill(0);\n    for (const row of grid) {\n        const g = [...row];\n        for (let i = 0; i < n; ++i) {\n            let t = Infinity;\n            for (let j = 0; j < n; ++j) {\n                if (j !== i) {\n                    t = Math.min(t, f[j]);\n                }\n            }\n            g[i] += t === Infinity ? 0 : t;\n        }\n        f.splice(0, n, ...g);\n    }\n    return Math.min(...f);\n}"
+  },
+  "c": {
+   "solution": "int minFallingPathSum(int** grid, int gridSize, int* gridColSize) {\n    (void)gridColSize;\n    int n = gridSize;\n    long long* f = (long long*)calloc((size_t)n, sizeof(long long));\n    long long* g = (long long*)malloc((size_t)n * sizeof(long long));\n    const long long inf = (1LL << 60);\n\n    for (int r = 0; r < n; ++r) {\n        for (int i = 0; i < n; ++i) {\n            long long t = inf;\n            for (int j = 0; j < n; ++j) {\n                if (j != i && f[j] < t) {\n                    t = f[j];\n                }\n            }\n            long long prev = (r == 0 || t == inf) ? 0LL : t;\n            g[i] = (long long)grid[r][i] + prev;\n        }\n        for (int i = 0; i < n; ++i) {\n            f[i] = g[i];\n        }\n    }\n\n    long long ans = f[0];\n    for (int i = 1; i < n; ++i) {\n        if (f[i] < ans) {\n            ans = f[i];\n        }\n    }\n\n    free(f);\n    free(g);\n    return (int)ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinFallingPathSum(int[][] grid) {\n        int n = grid.Length;\n        int[] f = new int[n];\n        const int inf = 1 << 30;\n        foreach (var row in grid) {\n            int[] g = (int[])row.Clone();\n            for (int i = 0; i < n; ++i) {\n                int t = inf;\n                for (int j = 0; j < n; ++j) {\n                    if (j != i) {\n                        t = Math.Min(t, f[j]);\n                    }\n                }\n                g[i] += (t == inf ? 0 : t);\n            }\n            f = g;\n        }\n        return f.Min();\n    }\n}"
   }
  },
  "tags": [

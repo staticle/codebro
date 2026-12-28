@@ -1677,6 +1677,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([distribute_cookies/2]).\n\ndistribute_cookies(Cookies, K) ->\n    Sorted = lists:reverse(lists:sort(Cookies)),\n    dfs(Sorted, list_to_tuple(lists:duplicate(K, 0)), lists:sum(Sorted)).\n\ndfs([], Counts, Best) ->\n    case Best < lists:max(tuple_to_list(Counts)) of\n        true -> Best;\n        false -> lists:max(tuple_to_list(Counts))\n    end;\ndfs([C | Rest], Counts, Best) ->\n    K = tuple_size(Counts),\n    lists:foldl(\n        fun(J, B) ->\n            Cur = element(J + 1, Counts),\n            Prev = case J of\n                0 -> -1;\n                _ -> element(J, Counts)\n            end,\n            case Cur + C >= B orelse (J > 0 andalso Cur =:= Prev) of\n                true -> B;\n                false -> dfs(Rest, setelement(J + 1, Counts, Cur + C), B)\n            end\n        end,\n        Best,\n        lists:seq(0, K - 1)\n    ).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int[] cookies;\n    private int[] cnt;\n    private int k;\n    private int n;\n    private int ans = 1 << 30;\n\n    public int DistributeCookies(int[] cookies, int k) {\n        n = cookies.Length;\n        cnt = new int[k];\n        Array.Sort(cookies);\n        this.cookies = cookies;\n        this.k = k;\n        Dfs(n - 1);\n        return ans;\n    }\n\n    private void Dfs(int i) {\n        if (i < 0) {\n            int cur = 0;\n            foreach (int v in cnt) {\n                cur = Math.Max(cur, v);\n            }\n            ans = cur;\n            return;\n        }\n        for (int j = 0; j < k; ++j) {\n            if (cnt[j] + cookies[i] >= ans || (j > 0 && cnt[j] == cnt[j - 1])) {\n                continue;\n            }\n            cnt[j] += cookies[i];\n            Dfs(i - 1);\n            cnt[j] -= cookies[i];\n        }\n    }\n}"
   }
  },
  "tags": [

@@ -1464,6 +1464,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxScore(grid: [[Int]]) -> Int {\n        let m = grid.count\n        var mx = 0\n        var g = [[Bool]](repeating: [Bool](repeating: false, count: m), count: 101)\n        for i in 0..<m {\n            for x in grid[i] {\n                g[x][i] = true\n                mx = max(mx, x)\n            }\n        }\n        var f = [[Int]](repeating: [Int](repeating: 0, count: 1 << m), count: mx + 1)\n        for i in 1...mx {\n            for j in 0..<(1 << m) {\n                f[i][j] = f[i - 1][j]\n                for k in 0..<m {\n                    if g[i][k] && (j >> k & 1) == 1 {\n                        f[i][j] = max(f[i][j], f[i - 1][j ^ (1 << k)] + i)\n                    }\n                }\n            }\n        }\n        return f[mx][(1 << m) - 1]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxScore(int[][] grid) {\n        int m = grid.Length;\n        int mx = 0;\n        bool[,] g = new bool[101, m];\n        for (int i = 0; i < m; i++) {\n            foreach (int x in grid[i]) {\n                g[x, i] = true;\n                if (x > mx) {\n                    mx = x;\n                }\n            }\n        }\n\n        int states = 1 << m;\n        int[,] f = new int[mx + 1, states];\n        for (int i = 1; i <= mx; i++) {\n            for (int j = 0; j < states; j++) {\n                f[i, j] = f[i - 1, j];\n                for (int k = 0; k < m; k++) {\n                    if (g[i, k] && ((j >> k) & 1) == 1) {\n                        int candidate = f[i - 1, j ^ (1 << k)] + i;\n                        if (candidate > f[i, j]) {\n                            f[i, j] = candidate;\n                        }\n                    }\n                }\n            }\n        }\n\n        return f[mx, states - 1];\n    }\n}"
   }
  },
  "tags": [

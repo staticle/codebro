@@ -295,6 +295,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([sequence_reconstruction/2]).\n\nsequence_reconstruction(Nums, Sequences) ->\n    N = length(Nums),\n    {G, Indeg} = lists:foldl(fun pairs/2, {#{}, #{}}, Sequences),\n    Q = [I || I <- lists:seq(0, N - 1), maps:get(I, Indeg, 0) =:= 0],\n    walk(Q, G, Indeg).\n\npairs([A, B | Rest], {G, D}) ->\n    G1 = maps:put(A - 1, [B - 1 | maps:get(A - 1, G, [])], G),\n    D1 = maps:put(B - 1, maps:get(B - 1, D, 0) + 1, D),\n    pairs([B | Rest], {G1, D1});\npairs(_, Acc) ->\n    Acc.\n\nwalk([I], G, D) ->\n    {Q, D1} =\n        lists:foldl(\n            fun(J, {Qa, Da}) ->\n                Dj = maps:get(J, Da) - 1,\n                Qb = case Dj of 0 -> [J | Qa]; _ -> Qa end,\n                {Qb, maps:put(J, Dj, Da)}\n            end,\n            {[], D},\n            maps:get(I, G, [])\n        ),\n    walk(Q, G, D1);\nwalk(Q, _G, _D) ->\n    Q =:= [].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool SequenceReconstruction(int[] nums, int[][] sequences) {\n        int n = nums.Length;\n        int[] indeg = new int[n];\n        List<int>[] g = new List<int>[n];\n        for (int i = 0; i < n; i++) {\n            g[i] = new List<int>();\n        }\n        foreach (var seq in sequences) {\n            for (int i = 1; i < seq.Length; i++) {\n                int a = seq[i - 1] - 1;\n                int b = seq[i] - 1;\n                g[a].Add(b);\n                indeg[b]++;\n            }\n        }\n        var q = new Queue<int>();\n        for (int i = 0; i < n; i++) {\n            if (indeg[i] == 0) {\n                q.Enqueue(i);\n            }\n        }\n        while (q.Count == 1) {\n            int i = q.Dequeue();\n            foreach (int j in g[i]) {\n                if (--indeg[j] == 0) {\n                    q.Enqueue(j);\n                }\n            }\n        }\n        return q.Count == 0;\n    }\n}"
   }
  },
  "tags": [

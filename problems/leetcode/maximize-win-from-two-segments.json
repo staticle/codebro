@@ -1670,6 +1670,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maximizeWin(prizePositions: List<Int>, k: Int): Int {\n        val n = prizePositions.size\n        val f = IntArray(n + 1)\n        var ans = 0\n        for (i in 1..n) {\n            val x = prizePositions[i - 1]\n            val j = search(prizePositions, x - k)\n            ans = maxOf(ans, f[j] + i - j)\n            f[i] = maxOf(f[i - 1], i - j)\n        }\n        return ans\n    }\n\n    private fun search(nums: List<Int>, x: Int): Int {\n        var left = 0\n        var right = nums.size\n        while (left < right) {\n            val mid = (left + right) / 2\n            if (nums[mid] >= x) {\n                right = mid\n            } else {\n                left = mid + 1\n            }\n        }\n        return left\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaximizeWin(int[] prizePositions, int k) {\n        int n = prizePositions.Length;\n        int[] f = new int[n + 1];\n        int ans = 0;\n        long kLong = k;\n        for (int i = 1; i <= n; i++) {\n            long target = (long)prizePositions[i - 1] - kLong;\n            int j = LowerBound(prizePositions, target);\n            int curWin = i - j;\n            if (f[j] + curWin > ans) {\n                ans = f[j] + curWin;\n            }\n            f[i] = Math.Max(f[i - 1], curWin);\n        }\n        return ans;\n    }\n\n    private int LowerBound(int[] nums, long target) {\n        int left = 0;\n        int right = nums.Length;\n        while (left < right) {\n            int mid = left + ((right - left) >> 1);\n            if (nums[mid] >= target) {\n                right = mid;\n            } else {\n                left = mid + 1;\n            }\n        }\n        return left;\n    }\n}"
   }
  },
  "tags": [

@@ -1306,6 +1306,18 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [Int]!\n    private var s: [Int]!\n    private var n: Int = 0\n\n    func stoneGameVIII(stones: [Int]) -> Int {\n        n = stones.count\n        var arr = stones\n        for i in 1..<n {\n            arr[i] += arr[i - 1]\n        }\n        s = arr\n        f = Array(repeating: Int.min, count: n)\n        return dfs(1)\n    }\n\n    private func dfs(_ i: Int) -> Int {\n        if i >= n - 1 {\n            return s[i]\n        }\n        if f[i] != Int.min {\n            return f[i]\n        }\n        let next = dfs(i + 1)\n        f[i] = max(next, s[i] - next)\n        return f[i]\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int stoneGameVIII(vector<int>& stones) {\n        int n = stones.size();\n        for (int i = 1; i < n; ++i) {\n            stones[i] += stones[i - 1];\n        }\n        int f[n];\n        memset(f, -1, sizeof(f));\n        function<int(int)> dfs = [&](int i) -> int {\n            if (i >= n - 1) {\n                return stones[i];\n            }\n            if (f[i] == -1) {\n                f[i] = max(dfs(i + 1), stones[i] - dfs(i + 1));\n            }\n            return f[i];\n        };\n        return dfs(1);\n    }\n};"
+  },
+  "go": {
+   "solution": "func stoneGameVIII(stones []int) int {\n\tn := len(stones)\n\tf := make([]int, n)\n\tfor i := range f {\n\t\tf[i] = -1\n\t}\n\tfor i := 1; i < n; i++ {\n\t\tstones[i] += stones[i-1]\n\t}\n\tvar dfs func(int) int\n\tdfs = func(i int) int {\n\t\tif i >= n-1 {\n\t\t\treturn stones[i]\n\t\t}\n\t\tif f[i] == -1 {\n\t\t\tf[i] = max(dfs(i+1), stones[i]-dfs(i+1))\n\t\t}\n\t\treturn f[i]\n\t}\n\treturn dfs(1)\n}"
+  },
+  "typescript": {
+   "solution": "function stoneGameVIII(stones: number[]): number {\n    const n = stones.length;\n    const f: number[] = Array(n).fill(-1);\n    for (let i = 1; i < n; ++i) {\n        stones[i] += stones[i - 1];\n    }\n    const dfs = (i: number): number => {\n        if (i >= n - 1) {\n            return stones[i];\n        }\n        if (f[i] === -1) {\n            f[i] = Math.max(dfs(i + 1), stones[i] - dfs(i + 1));\n        }\n        return f[i];\n    };\n    return dfs(1);\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int StoneGameVIII(int[] stones) {\n        int n = stones.Length;\n        long[] prefix = new long[n];\n        prefix[0] = stones[0];\n        for (int i = 1; i < n; i++) {\n            prefix[i] = prefix[i - 1] + stones[i];\n        }\n\n        long dp = prefix[n - 1];\n        for (int i = n - 2; i >= 1; i--) {\n            long take = prefix[i] - dp;\n            if (take > dp) {\n                dp = take;\n            }\n        }\n\n        return (int)dp;\n    }\n}"
   }
  },
  "tags": [

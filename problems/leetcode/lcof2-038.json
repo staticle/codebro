@@ -1475,6 +1475,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([daily_temperatures/1]).\n\ndaily_temperatures(Temperatures) ->\n    N = length(Temperatures),\n    {Ans, _Stk, _I} =\n        lists:foldl(\n            fun(T, {Ans0, Stk0, I}) ->\n                Stk = pop_cooler(Stk0, T),\n                A =\n                    case Stk of\n                        [] -> 0;\n                        [{_, J} | _] -> J - I\n                    end,\n                {[A | Ans0], [{T, I} | Stk], I - 1}\n            end,\n            {[], [], N - 1},\n            lists:reverse(Temperatures)\n        ),\n    Ans.\n\npop_cooler([{V, _} | Rest], T) when V =< T ->\n    pop_cooler(Rest, T);\npop_cooler(Stk, _T) ->\n    Stk.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def dailyTemperatures(temperatures: Array[Int]): Array[Int] = {\n    val n = temperatures.length\n    val ans = Array.fill(n)(0)\n    val stk = scala.collection.mutable.ArrayBuffer[Int]()\n    for (i <- 0 until n) {\n      while (stk.nonEmpty && temperatures(stk.last) < temperatures(i)) {\n        val j = stk.remove(stk.length - 1)\n        ans(j) = i - j\n      }\n      stk.append(i)\n    }\n    ans\n  }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] DailyTemperatures(int[] temperatures) {\n        int n = temperatures.Length;\n        int[] ans = new int[n];\n        Stack<int> stk = new Stack<int>();\n        for (int i = 0; i < n; ++i) {\n            while (stk.Count > 0 && temperatures[stk.Peek()] < temperatures[i]) {\n                int j = stk.Pop();\n                ans[j] = i - j;\n            }\n            stk.Push(i);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1465,6 +1465,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSubarray(nums: [Int]) -> Int {\n        let mx = nums.max() ?? 0\n        var cntS = [Int](repeating: 0, count: (mx << 1) | 1)\n        var cntD = [Int](repeating: 0, count: mx + 1)\n        var ans = 0\n        var l = 0\n\n        for r in 0..<nums.count {\n            let x = nums[r]\n            while cntS[x] > 0 || cntD[x] > 0 {\n                let y = nums[l]\n                l += 1\n                for i in l..<r {\n                    let z = nums[i]\n                    cntS[y + z] -= 1\n                    cntD[abs(y - z)] -= 1\n                }\n            }\n\n            for i in l..<r {\n                let y = nums[i]\n                cntS[x + y] += 1\n                cntD[abs(x - y)] += 1\n            }\n\n            ans = max(ans, r - l + 1)\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxSubarray(int[] nums) {\n        int mx = 0;\n        foreach (int x in nums) {\n            if (x > mx) {\n                mx = x;\n            }\n        }\n\n        int[] cntS = new int[(mx << 1) | 1];\n        int[] cntD = new int[mx + 1];\n        int ans = 0;\n        int l = 0;\n\n        for (int r = 0; r < nums.Length; r++) {\n            int x = nums[r];\n            while (cntS[x] > 0 || cntD[x] > 0) {\n                int y = nums[l++];\n                for (int i = l; i < r; i++) {\n                    int z = nums[i];\n                    cntS[y + z]--;\n                    cntD[Math.Abs(y - z)]--;\n                }\n            }\n\n            for (int i = l; i < r; i++) {\n                int y = nums[i];\n                cntS[x + y]++;\n                cntD[Math.Abs(x - y)]++;\n            }\n\n            int len = r - l + 1;\n            if (len > ans) {\n                ans = len;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

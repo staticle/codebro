@@ -1693,6 +1693,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([lexicographically_smallest_array/2]).\n\nlexicographically_smallest_array(Nums, Limit) ->\n    Pairs = lists:sort(lists:zip(Nums, lists:seq(0, length(Nums) - 1))),\n    Assigned =\n        lists:flatmap(\n            fun(Group) ->\n                Idx = lists:sort([I || {_, I} <- Group]),\n                Vals = [V || {V, _} <- Group],\n                lists:zip(Idx, Vals)\n            end,\n            groups(Pairs, Limit)\n        ),\n    [V || {_, V} <- lists:sort(Assigned)].\n\ngroups([], _Limit) ->\n    [];\ngroups([{V, I} | Rest], Limit) ->\n    {Group, Rest1} = collect(Rest, V, Limit, [{V, I}]),\n    [Group | groups(Rest1, Limit)].\n\ncollect([{V, _} = Pair | Rest], Prev, Limit, Acc) when V - Prev =< Limit ->\n    collect(Rest, V, Limit, [Pair | Acc]);\ncollect(Rest, _Prev, _Limit, Acc) ->\n    {lists:reverse(Acc), Rest}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] LexicographicallySmallestArray(int[] nums, int limit) {\n        int n = nums.Length;\n        int[] idx = new int[n];\n        for (int i = 0; i < n; ++i) {\n            idx[i] = i;\n        }\n        Array.Sort(idx, (a, b) => nums[a].CompareTo(nums[b]));\n        int[] ans = new int[n];\n        long longLimit = limit;\n        for (int i = 0; i < n;) {\n            int j = i + 1;\n            while (j < n && (long)nums[idx[j]] - nums[idx[j - 1]] <= longLimit) {\n                ++j;\n            }\n            int len = j - i;\n            int[] pos = new int[len];\n            for (int k = 0; k < len; ++k) {\n                pos[k] = idx[i + k];\n            }\n            Array.Sort(pos);\n            for (int k = 0; k < len; ++k) {\n                ans[pos[k]] = nums[idx[i + k]];\n            }\n            i = j;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

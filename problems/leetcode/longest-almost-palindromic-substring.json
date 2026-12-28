@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([almost_palindromic/1]).\n\nalmost_palindromic(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Ans) ->\n            Ans1 = expand(T, N, I + 1, I + 1, Ans),\n            expand(T, N, I + 1, I + 2, Ans1)\n        end,\n        0,\n        lists:seq(0, N - 1)\n    ).\n\nexpand(_T, N, _L, _R, Ans) when Ans >= N ->\n    Ans;\nexpand(T, N, L, R, Ans) ->\n    {L1, R1} = match(T, N, L, R),\n    {L2, R2} = match(T, N, L1 - 1, R1),\n    {L3, R3} = match(T, N, L1, R1 + 1),\n    max(Ans, min(N, max(R2 - L2 - 1, R3 - L3 - 1))).\n\nmatch(T, N, L, R) when L >= 1, R =< N ->\n    case element(T, L) =:= element(T, R) of\n        true -> match(T, N, L - 1, R + 1);\n        false -> {L, R}\n    end;\nmatch(_T, _N, L, R) ->\n    {L, R}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int n;\n    private string s;\n\n    public int AlmostPalindromic(string s) {\n        this.n = s.Length;\n        this.s = s;\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            ans = Math.Max(ans, Expand(i, i));\n            ans = Math.Max(ans, Expand(i, i + 1));\n        }\n        return ans;\n    }\n\n    private int Expand(int l, int r) {\n        while (l >= 0 && r < n && s[l] == s[r]) {\n            l--;\n            r++;\n        }\n\n        int l1 = l - 1, r1 = r;\n        int l2 = l, r2 = r + 1;\n\n        while (l1 >= 0 && r1 < n && s[l1] == s[r1]) {\n            l1--;\n            r1++;\n        }\n        while (l2 >= 0 && r2 < n && s[l2] == s[r2]) {\n            l2--;\n            r2++;\n        }\n\n        return Math.Min(n, Math.Max(r1 - l1 - 1, r2 - l2 - 1));\n    }\n}"
   }
  },
  "tags": [

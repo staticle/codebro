@@ -1679,6 +1679,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([kth_smallest_subarray_sum/2]).\n\nkth_smallest_subarray_sum(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    search(T, N, lists:min(Nums), lists:sum(Nums), K).\n\nsearch(_T, _N, Lo, Hi, _K) when Lo >= Hi ->\n    Lo;\nsearch(T, N, Lo, Hi, K) ->\n    Mid = (Lo + Hi) div 2,\n    case count(T, N, Mid) >= K of\n        true -> search(T, N, Lo, Mid, K);\n        false -> search(T, N, Mid + 1, Hi, K)\n    end.\n\n%% Number of non-empty subarrays with sum =< S, by sliding window.\ncount(T, N, S) ->\n    count(T, N, S, 0, 0, 0, 0).\n\ncount(_T, N, _S, I, _J, _Total, Cnt) when I >= N ->\n    Cnt;\ncount(T, N, S, I, J, Total, Cnt) ->\n    {J1, Total1} = shrink(T, S, J, Total + element(I + 1, T)),\n    count(T, N, S, I + 1, J1, Total1, Cnt + I - J1 + 1).\n\nshrink(T, S, J, Total) when Total > S ->\n    shrink(T, S, J + 1, Total - element(J + 1, T));\nshrink(_T, _S, J, Total) ->\n    {J, Total}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int KthSmallestSubarraySum(int[] nums, int k) {\n        long l = 1L << 30;\n        long r = 0;\n        foreach (int x in nums) {\n            if (x < l) {\n                l = x;\n            }\n            r += x;\n        }\n        long targetK = k;\n        while (l < r) {\n            long mid = l + ((r - l) >> 1);\n            if (CountSubarraysAtMost(nums, mid) >= targetK) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return (int)l;\n    }\n\n    private long CountSubarraysAtMost(int[] nums, long s) {\n        long t = 0;\n        long cnt = 0;\n        int j = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            t += nums[i];\n            while (t > s) {\n                t -= nums[j++];\n            }\n            cnt += i - j + 1;\n        }\n        return cnt;\n    }\n}"
   }
  },
  "tags": [

@@ -1196,6 +1196,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_mismatched_segments/2]).\n\nfind_mismatched_segments(S1, S2) ->\n    scan(S1, S2, 0, length(S1), []).\n\nscan(_S1, _S2, I, N, Acc) when I >= N ->\n    lists:reverse(Acc);\nscan(S1, S2, I, N, Acc) ->\n    case lists:nth(I + 1, S1) =:= lists:nth(I + 1, S2) of\n        true ->\n            scan(S1, S2, I + 1, N, Acc);\n        false ->\n            J = run_end(S1, S2, I, N),\n            Len = J - I,\n            scan(S1, S2, J, N, [[lists:sublist(S1, I + 1, Len), lists:sublist(S2, I + 1, Len)] | Acc])\n    end.\n\nrun_end(S1, S2, J, N) when J < N ->\n    case lists:nth(J + 1, S1) =:= lists:nth(J + 1, S2) of\n        true -> J;\n        false -> run_end(S1, S2, J + 1, N)\n    end;\nrun_end(_S1, _S2, J, _N) ->\n    J."
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[][] FindMismatchedSegments(string s1, string s2) {\n        int n = s1.Length;\n        List<string[]> ans = new List<string[]>();\n        for (int i = 0; i < n;) {\n            if (s1[i] == s2[i]) {\n                ++i;\n                continue;\n            }\n            int j = i + 1;\n            while (j < n && s1[j] != s2[j]) {\n                ++j;\n            }\n            ans.Add(new string[] { s1.Substring(i, j - i), s2.Substring(i, j - i) });\n            i = j;\n        }\n        return ans.ToArray();\n    }\n}"
   }
  },
  "tags": [

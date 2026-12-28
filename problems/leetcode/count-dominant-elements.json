@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_dominant_elements/1]).\n\ncount_dominant_elements(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Acc) ->\n            case dominant(T, I, N) of\n                true -> Acc + 1;\n                false -> Acc\n            end\n        end,\n        0,\n        lists:seq(0, N - 1)\n    ).\n\ndominant(T, I, N) ->\n    X = element(I + 1, T),\n    Left = case I > 0 of\n        true -> element(I, T);\n        false -> none\n    end,\n    Right = case I < N - 1 of\n        true -> element(I + 2, T);\n        false -> none\n    end,\n    case {Left, Right} of\n        {none, none} -> true;\n        {L, none} -> X >= L;\n        {none, R} -> X >= R;\n        {L, R} -> 2 * X >= L + R\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountDominantElements(int[] nums) {\n        int ans = 0;\n        for (int i = 0; i < nums.Length; i++) {\n            long s = 0;\n            int cnt = 0;\n            if (i > 0) {\n                s += nums[i - 1];\n                cnt++;\n            }\n            if (i < nums.Length - 1) {\n                s += nums[i + 1];\n                cnt++;\n            }\n            if (cnt == 0 || (long)nums[i] * cnt >= s) {\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [],

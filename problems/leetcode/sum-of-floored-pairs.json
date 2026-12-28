@@ -1465,6 +1465,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func sumOfFlooredPairs(nums: [Int]) -> Int {\n        let mod = 1_000_000_007\n        var mx = 0\n        for x in nums {\n            mx = max(mx, x)\n        }\n        var cnt = [Int](repeating: 0, count: mx + 1)\n        for x in nums {\n            cnt[x] += 1\n        }\n        var s = [Int](repeating: 0, count: mx + 1)\n        for i in 1...mx {\n            s[i] = s[i - 1] + cnt[i]\n        }\n        var ans = 0\n        for y in 1...mx {\n            if cnt[y] > 0 {\n                var d = 1\n                while d * y <= mx {\n                    let hi = min(mx, d * y + y - 1)\n                    ans = (ans + cnt[y] * d % mod * ((s[hi] - s[d * y - 1]) % mod + mod) % mod) % mod\n                    d += 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int SumOfFlooredPairs(int[] nums) {\n        const int mod = 1_000_000_007;\n        int mx = 0;\n        foreach (int x in nums) {\n            if (x > mx) {\n                mx = x;\n            }\n        }\n        int[] cnt = new int[mx + 1];\n        int[] s = new int[mx + 1];\n        foreach (int x in nums) {\n            ++cnt[x];\n        }\n        for (int i = 1; i <= mx; ++i) {\n            s[i] = s[i - 1] + cnt[i];\n        }\n        long ans = 0;\n        for (int y = 1; y <= mx; ++y) {\n            if (cnt[y] > 0) {\n                for (int d = 1; d * y <= mx; ++d) {\n                    int right = Math.Min(mx, d * y + y - 1);\n                    long countInRange = s[right] - s[d * y - 1];\n                    ans += (long) cnt[y] * d * countInRange;\n                    ans %= mod;\n                }\n            }\n        }\n        return (int) ans;\n    }\n}"
   }
  },
  "tags": [

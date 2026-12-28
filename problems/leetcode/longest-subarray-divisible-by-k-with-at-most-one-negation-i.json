@@ -1684,6 +1684,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_subarray/2]).\n\nlongest_subarray(Nums, K) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    Base = best(T, K, -1, N),\n    lists:foldl(fun(I, Ans) -> max(Ans, best(T, K, I, N)) end, Base, lists:seq(0, N - 1)).\n\nbest(T, K, Neg, N) ->\n    {_D, _S, Res} =\n        lists:foldl(\n            fun(I, {D, S, Res0}) ->\n                X0 = element(I + 1, T),\n                X =\n                    case I =:= Neg of\n                        true -> -X0;\n                        false -> X0\n                    end,\n                S1 = mod_(S + X, K),\n                case maps:find(S1, D) of\n                    {ok, First} ->\n                        {D, S1, max(Res0, I - First)};\n                    error ->\n                        {maps:put(S1, I, D), S1, Res0}\n                end\n            end,\n            {#{0 => -1}, 0, 0},\n            lists:seq(0, N - 1)\n        ),\n    Res.\n\nmod_(X, K) ->\n    ((X rem K) + K) rem K.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestSubarray(int[] nums, int k) {\n        int ans = F(nums, k);\n        for (int i = 0; i < nums.Length; ++i) {\n            nums[i] = -nums[i];\n            ans = Math.Max(ans, F(nums, k));\n            nums[i] = -nums[i];\n        }\n        return ans;\n    }\n\n    private int F(int[] nums, int k) {\n        var d = new Dictionary<int, int>();\n        d[0] = -1;\n        long s = 0;\n        int res = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            s = ((s + nums[i]) % k + k) % k;\n            int rem = (int)s;\n            if (d.TryGetValue(rem, out int prevIdx)) {\n                res = Math.Max(res, i - prevIdx);\n            } else {\n                d[rem] = i;\n            }\n        }\n        return res;\n    }\n}"
   }
  },
  "tags": [

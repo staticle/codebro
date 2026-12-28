@@ -186,6 +186,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_number_of_families/2]).\n\nmax_number_of_families(N, ReservedSeats) ->\n    Rows = lists:foldl(\n        fun([Row, Seat], Acc) ->\n            Bit = 1 bsl (10 - Seat),\n            case maps:find(Row, Acc) of\n                {ok, Mask} -> maps:put(Row, Mask bor Bit, Acc);\n                error -> maps:put(Row, Bit, Acc)\n            end\n        end,\n        #{},\n        ReservedSeats\n    ),\n    Base = (N - map_size(Rows)) * 2,\n    Base + maps:fold(\n        fun(_Row, Mask, Sum) -> Sum + count_row(Mask) end,\n        0,\n        Rows\n    ).\n\ncount_row(Mask) ->\n    {_Mask, Count} = lists:foldl(\n        fun(Block, {M, C}) ->\n            case M band Block of\n                0 -> {M bor Block, C + 1};\n                _ -> {M, C}\n            end\n        end,\n        {Mask, 0},\n        [16#1E0, 16#1E, 16#78]\n    ),\n    Count.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int maxNumberOfFamilies(int n, vector<vector<int>>& reservedSeats) {\n        unordered_map<int, int> d;\n        for (auto& e : reservedSeats) {\n            int i = e[0], j = e[1];\n            d[i] |= 1 << (10 - j);\n        }\n        int masks[3] = {0b0111100000, 0b0000011110, 0b0001111000};\n        int ans = (n - d.size()) * 2;\n        for (auto& [_, x] : d) {\n            for (int& mask : masks) {\n                if ((x & mask) == 0) {\n                    x |= mask;\n                    ++ans;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "typescript": {
+   "solution": "function maxNumberOfFamilies(n: number, reservedSeats: number[][]): number {\n    const d: Map<number, number> = new Map();\n    for (const [i, j] of reservedSeats) {\n        d.set(i, (d.get(i) ?? 0) | (1 << (10 - j)));\n    }\n    let ans = (n - d.size) << 1;\n    const masks = [0b0111100000, 0b0000011110, 0b0001111000];\n    for (let [_, x] of d) {\n        for (const mask of masks) {\n            if ((x & mask) === 0) {\n                x |= mask;\n                ++ans;\n            }\n        }\n    }\n    return ans;\n}"
   }
  },
  "tags": [

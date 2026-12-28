@@ -1466,6 +1466,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([last_visited_cell/1]).\n\nlast_visited_cell([First | _] = Grid) ->\n    N = length(First),\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    walk(Rows, tuple_size(Rows), N, 0, 0, #{}).\n\nwalk(Rows, M, N, R, C, Vis) ->\n    Vis1 = Vis#{R * N + C => true},\n    {Nr, Nc} =\n        case element(C + 1, element(R + 1, Rows)) of\n            \"L\" -> {R, C - 1};\n            \"R\" -> {R, C + 1};\n            \"U\" -> {R - 1, C};\n            \"D\" -> {R + 1, C};\n            _ -> {R, C}\n        end,\n    Inside = Nr >= 0 andalso Nr < M andalso Nc >= 0 andalso Nc < N,\n    if\n        Inside andalso not is_map_key(Nr * N + Nc, Vis1) ->\n            walk(Rows, M, N, Nr, Nc, Vis1);\n        true ->\n            [R, C]\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] LastVisitedCell(string[][] grid) {\n        int m = grid.Length, n = grid[0].Length;\n        int r = 0, c = 0;\n        bool[,] vis = new bool[m, n];\n        while (true) {\n            int[] cur = new int[] { r, c };\n            vis[r, c] = true;\n            switch (grid[r][c]) {\n                case \"L\":\n                    c--;\n                    break;\n                case \"R\":\n                    c++;\n                    break;\n                case \"U\":\n                    r--;\n                    break;\n                case \"D\":\n                    r++;\n                    break;\n            }\n            if (r >= 0 && r < m && c >= 0 && c < n && !vis[r, c]) {\n                continue;\n            }\n            return cur;\n        }\n    }\n}"
   }
  },
  "tags": [],

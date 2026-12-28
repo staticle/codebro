@@ -1687,6 +1687,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([smallest_distance_pair/2]).\n\nsmallest_distance_pair(Nums, K) ->\n    Sorted = list_to_tuple(lists:sort(Nums)),\n    N = size(Sorted),\n    case N < 2 of\n        true ->\n            0;\n        false ->\n            Hi = element(N, Sorted) - element(1, Sorted),\n            Bs(Sorted, N, K, 0, Hi)\n    end.\n\nBs(_T, _N, _K, Lo, Hi) when Lo >= Hi ->\n    Lo;\nBs(T, N, K, Lo, Hi) ->\n    Mid = Lo + (Hi - Lo) div 2,\n    case Count(T, N, Mid) >= K of\n        true ->\n            Bs(T, N, K, Lo, Mid);\n        false ->\n            Bs(T, N, K, Mid + 1, Hi)\n    end.\n\nCount(T, N, D) ->\n    CountLoop(T, N, D, 0, 1, 0).\n\nCountLoop(_T, N, _D, _L, R, Acc) when R >= N ->\n    Acc;\nCountLoop(T, N, D, L, R, Acc) ->\n    L1 = Skip(T, L, R, D),\n    CountLoop(T, N, D, L1, R + 1, Acc + R - L1).\n\nSkip(T, L, R, D) ->\n    case element(R, T) - element(L, T) > D of\n        true ->\n            Skip(T, L + 1, R, D);\n        false ->\n            L\n    end."
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int SmallestDistancePair(int[] nums, int k) {\n        Array.Sort(nums);\n        int left = 0, right = nums[nums.Length - 1] - nums[0];\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (CountPairs(mid, nums) >= k) {\n                right = mid;\n            } else {\n                left = mid + 1;\n            }\n        }\n        return left;\n    }\n\n    private int CountPairs(int dist, int[] nums) {\n        int cnt = 0;\n        int n = nums.Length;\n        int j = 0;\n        for (int i = 0; i < n; ++i) {\n            while (j < n && nums[j] - nums[i] <= dist) {\n                ++j;\n            }\n            cnt += j - i - 1;\n        }\n        return cnt;\n    }\n}"
   }
  },
  "tags": [

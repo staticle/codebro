@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([smaller_numbers_than_current/1]).\n\nsmaller_numbers_than_current(Nums) ->\n    Freq = lists:foldl(\n        fun(X, Acc) -> maps:update_with(X, fun(C) -> C + 1 end, 1, Acc) end,\n        #{},\n        Nums\n    ),\n    {Less, _Below} =\n        lists:foldl(\n            fun(X, {Acc, Below}) ->\n                {Acc#{X => Below}, Below + maps:get(X, Freq)}\n            end,\n            {#{}, 0},\n            lists:sort(maps:keys(Freq))\n        ),\n    [maps:get(X, Less) || X <- Nums].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] SmallerNumbersThanCurrent(int[] nums) {\n        int[] arr = (int[])nums.Clone();\n        Array.Sort(arr);\n        int[] ans = new int[nums.Length];\n        for (int i = 0; i < nums.Length; i++) {\n            ans[i] = LowerBound(arr, nums[i]);\n        }\n        return ans;\n    }\n\n    private int LowerBound(int[] arr, int x) {\n        int l = 0, r = arr.Length;\n        while (l < r) {\n            int mid = l + (r - l) / 2;\n            if (arr[mid] >= x) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    }\n}"
   }
  },
  "tags": [

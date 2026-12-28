@@ -1184,6 +1184,12 @@
   },
   "typescript": {
    "solution": "function minimumCosts(regular: number[], express: number[], expressCost: number): number[] {\n    const n = regular.length;\n    const f: number[] = new Array(n + 1).fill(0);\n    const g: number[] = new Array(n + 1).fill(0);\n    g[0] = 1 << 30;\n    const cost: number[] = new Array(n).fill(0);\n    for (let i = 1; i <= n; ++i) {\n        const [a, b] = [regular[i - 1], express[i - 1]];\n        f[i] = Math.min(f[i - 1] + a, g[i - 1] + a);\n        g[i] = Math.min(f[i - 1] + expressCost + b, g[i - 1] + b);\n        cost[i - 1] = Math.min(f[i], g[i]);\n    }\n    return cost;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn minimum_costs(regular: Vec<i32>, express: Vec<i32>, express_cost: i32) -> Vec<i32> {\n        let n = regular.len();\n        let mut f = vec![0i64; n + 1];\n        let mut g = vec![i64::MAX / 4; n + 1];\n        let mut cost = vec![0i32; n];\n\n        for i in 1..=n {\n            let a = regular[i - 1] as i64;\n            let b = express[i - 1] as i64;\n            f[i] = (f[i - 1] + a).min(g[i - 1] + a);\n            g[i] = (f[i - 1] + express_cost as i64 + b).min(g[i - 1] + b);\n            cost[i - 1] = f[i].min(g[i]) as i32;\n        }\n\n        cost\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction minimumCosts($regular, $express, $expressCost) {\n    $n = count($regular);\n    $f = array_fill(0, $n + 1, 0);\n    $g = array_fill(0, $n + 1, 1 << 30);\n    $cost = array_fill(0, $n, 0);\n\n    for ($i = 1; $i <= $n; ++$i) {\n        $a = $regular[$i - 1];\n        $b = $express[$i - 1];\n        $f[$i] = min($f[$i - 1] + $a, $g[$i - 1] + $a);\n        $g[$i] = min($f[$i - 1] + $expressCost + $b, $g[$i - 1] + $b);\n        $cost[$i - 1] = min($f[$i], $g[$i]);\n    }\n\n    return $cost;\n}"
   }
  },
  "tags": [

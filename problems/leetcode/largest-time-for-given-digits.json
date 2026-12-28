@@ -1464,6 +1464,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_time_from_digits/1]).\n\nlargest_time_from_digits(Arr) ->\n    find(23, 59, counts(Arr)).\n\ncounts(L) ->\n    lists:foldl(fun(X, M) -> maps:update_with(X, fun(V) -> V + 1 end, 1, M) end, #{}, L).\n\nfind(H, _M, _Cnt) when H < 0 ->\n    \"\";\nfind(H, M, Cnt) when M < 0 ->\n    find(H - 1, 59, Cnt);\nfind(H, M, Cnt) ->\n    T = counts([H div 10, H rem 10, M div 10, M rem 10]),\n    case T =:= Cnt of\n        true -> pad(H) ++ \":\" ++ pad(M);\n        false -> find(H, M - 1, Cnt)\n    end.\n\npad(X) when X < 10 ->\n    [$0, X + $0];\npad(X) ->\n    integer_to_list(X).\n"
+  },
+  "go": {
+   "solution": "func largestTimeFromDigits(arr []int) string {\n\tvar cnt [10]int\n\tfor _, v := range arr {\n\t\tcnt[v] += 1\n\t}\n\tfor h := 23; h >= 0; h-- {\n\t\tfor m := 59; m >= 0; m-- {\n\t\t\tvar t [10]int\n\t\t\tt[h/10] += 1\n\t\t\tt[h%10] += 1\n\t\t\tt[m/10] += 1\n\t\t\tt[m%10] += 1\n\t\t\tif cnt == t {\n\t\t\t\treturn fmt.Sprintf(\"%02d:%02d\", h, m)\n\t\t\t}\n\t\t}\n\t}\n\treturn \"\"\n}"
+  },
+  "typescript": {
+   "solution": "function largestTimeFromDigits(arr: number[]): string {\n    const cnt = new Array<number>(10).fill(0);\n    for (const v of arr) {\n        cnt[v] += 1;\n    }\n    for (let h = 23; h >= 0; h--) {\n        for (let m = 59; m >= 0; m--) {\n            const t = new Array<number>(10).fill(0);\n            t[Math.floor(h / 10)] += 1;\n            t[h % 10] += 1;\n            t[Math.floor(m / 10)] += 1;\n            t[m % 10] += 1;\n            let same = true;\n            for (let d = 0; d < 10; d++) {\n                if (cnt[d] !== t[d]) {\n                    same = false;\n                    break;\n                }\n            }\n            if (same) {\n                return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;\n            }\n        }\n    }\n    return '';\n}"
   }
  },
  "tags": [

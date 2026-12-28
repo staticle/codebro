@@ -1680,6 +1680,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numSubmatrixSumTarget(matrix: List<List<Int>>, target: Int): Int {\n        val m = matrix.size\n        val n = matrix[0].size\n        var ans = 0\n        for (i in 0 until m) {\n            val col = IntArray(n)\n            for (j in i until m) {\n                for (k in 0 until n) {\n                    col[k] += matrix[j][k]\n                }\n                ans += f(col, target)\n            }\n        }\n        return ans\n    }\n\n    private fun f(nums: IntArray, target: Int): Int {\n        val d = HashMap<Int, Int>()\n        d[0] = 1\n        var s = 0\n        var cnt = 0\n        for (x in nums) {\n            s += x\n            cnt += d.getOrElse(s - target) { 0 }\n            d[s] = d.getOrElse(s) { 0 } + 1\n        }\n        return cnt\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumSubmatrixSumTarget(int[][] matrix, int target) {\n        int m = matrix.Length;\n        int n = matrix[0].Length;\n        int ans = 0;\n        long targetLong = target;\n        for (int i = 0; i < m; ++i) {\n            long[] col = new long[n];\n            for (int j = i; j < m; ++j) {\n                for (int k = 0; k < n; ++k) {\n                    col[k] += matrix[j][k];\n                }\n                ans += CountSubarrays(col, targetLong);\n            }\n        }\n        return ans;\n    }\n\n    private int CountSubarrays(long[] nums, long target) {\n        Dictionary<long, int> d = new Dictionary<long, int>();\n        d[0L] = 1;\n        long s = 0L;\n        int cnt = 0;\n        foreach (long x in nums) {\n            s += x;\n            if (d.TryGetValue(s - target, out int found)) {\n                cnt += found;\n            }\n            d[s] = d.TryGetValue(s, out int cur) ? cur + 1 : 1;\n        }\n        return cnt;\n    }\n}"
   }
  },
  "tags": [

@@ -1454,6 +1454,15 @@
   },
   "dart": {
    "solution": "class Solution {\n  List<int> search(int movie) {\n    return <int>[];\n  }\n}"
+  },
+  "rust": {
+   "solution": "use std::cmp::Ordering;\nuse std::collections::{BTreeMap, BTreeSet, HashMap};\n\nstruct MovieRentingSystem {\n    available: HashMap<i32, BTreeSet<(i32, i32)>>,\n    price_map: HashMap<i64, i32>,\n    rented: BTreeSet<(i32, i32, i32)>,\n}\n\nimpl MovieRentingSystem {\n    fn new(_n: i32, entries: Vec<Vec<i32>>) -> Self {\n        let mut available: HashMap<i32, BTreeSet<(i32, i32)>> = HashMap::new();\n        let mut price_map: HashMap<i64, i32> = HashMap::new();\n\n        for entry in entries {\n            let shop = entry[0];\n            let movie = entry[1];\n            let price = entry[2];\n\n            available\n                .entry(movie)\n                .or_insert_with(BTreeSet::new)\n                .insert((price, shop));\n            price_map.insert(Self::f(shop, movie), price);\n        }\n\n        Self {\n            available,\n            price_map,\n            rented: BTreeSet::new(),\n        }\n    }\n\n    fn search(&self, movie: i32) -> Vec<i32> {\n        let mut res = Vec::new();\n        if let Some(set) = self.available.get(&movie) {\n            for &(_, shop) in set.iter().take(5) {\n                res.push(shop);\n            }\n        }\n        res\n    }\n\n    fn rent(&mut self, shop: i32, movie: i32) {\n        if let Some(&price) = self.price_map.get(&Self::f(shop, movie)) {\n            if let Some(set) = self.available.get_mut(&movie) {\n                set.remove(&(price, shop));\n            }\n            self.rented.insert((price, shop, movie));\n        }\n    }\n\n    fn drop(&mut self, shop: i32, movie: i32) {\n        if let Some(&price) = self.price_map.get(&Self::f(shop, movie)) {\n            self.rented.remove(&(price, shop, movie));\n            self.available\n                .entry(movie)\n                .or_insert_with(BTreeSet::new)\n                .insert((price, shop));\n        }\n    }\n\n    fn report(&self) -> Vec<Vec<i32>> {\n        let mut res = Vec::new();\n        for &(price, shop, movie) in self.rented.iter().take(5) {\n            res.push(vec![shop, movie]);\n        }\n        res\n    }\n\n    fn f(shop: i32, movie: i32) -> i64 {\n        ((shop as i64) << 30) | (movie as i64)\n    }\n}\n\nimpl Solution {\n    pub fn search(movie: i32) -> Vec<i32> {\n        let _ = movie;\n        Vec::new()\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction search($movie) {\n    return [];\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def search(movie: Int): Array[Int] = {\n    Array.empty[Int]\n  }\n}"
   }
  },
  "tags": [

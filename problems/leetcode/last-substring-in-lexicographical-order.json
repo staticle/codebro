@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([last_substring/1]).\n\nlast_substring(S) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    {I, _J, _K} = loop(T, N, 0, 1, 0),\n    lists:nthtail(I, S).\n\nloop(_T, N, I, J, K) when J + K >= N ->\n    {I, J, K};\nloop(T, N, I, J, K) ->\n    A = element(I + K + 1, T),\n    B = element(J + K + 1, T),\n    if\n        A =:= B ->\n            loop(T, N, I, J, K + 1);\n        A < B ->\n            I2 = I + K + 1,\n            J2 = case I2 >= J of true -> I2 + 1; false -> J end,\n            loop(T, N, I2, J2, 0);\n        true ->\n            loop(T, N, I, J + K + 1, 0)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string LastSubstring(string s) {\n        int n = s.Length;\n        int i = 0;\n        for (int j = 1, k = 0; j + k < n;) {\n            int d = s[i + k] - s[j + k];\n            if (d == 0) {\n                ++k;\n            } else if (d < 0) {\n                i += k + 1;\n                k = 0;\n                if (i >= j) {\n                    j = i + 1;\n                }\n            } else {\n                j += k + 1;\n                k = 0;\n            }\n        }\n        return s.Substring(i);\n    }\n}"
   }
  },
  "tags": [

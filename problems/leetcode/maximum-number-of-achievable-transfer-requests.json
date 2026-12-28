@@ -99,6 +99,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximumRequests(n: Int, requests: [[Int]]) -> Int {\n        let m = requests.count\n        \n        func check(_ mask: Int) -> Bool {\n            var cnt = [Int](repeating: 0, count: n)\n            for i in 0..<m {\n                if (mask >> i) & 1 == 1 {\n                    cnt[requests[i][0]] -= 1\n                    cnt[requests[i][1]] += 1\n                }\n            }\n            return cnt.allSatisfy { $0 == 0 }\n        }\n        \n        var ans = 0\n        for mask in 0..<(1 << m) {\n            let cnt = mask.nonzeroBitCount\n            if ans < cnt && check(mask) {\n                ans = cnt\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "go": {
+   "solution": "func maximumRequests(n int, requests [][]int) (ans int) {\n\tm := len(requests)\n\tcheck := func(mask int) bool {\n\t\tcnt := make([]int, n)\n\t\tfor i, r := range requests {\n\t\t\tif mask>>i&1 == 1 {\n\t\t\t\tf, t := r[0], r[1]\n\t\t\t\tcnt[f]--\n\t\t\t\tcnt[t]++\n\t\t\t}\n\t\t}\n\t\tfor _, v := range cnt {\n\t\t\tif v != 0 {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t\treturn true\n\t}\n\tfor mask := 0; mask < 1<<m; mask++ {\n\t\tcnt := bits.OnesCount(uint(mask))\n\t\tif ans < cnt && check(mask) {\n\t\t\tans = cnt\n\t\t}\n\t}\n\treturn\n}"
   }
  },
  "tags": [

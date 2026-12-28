@@ -1485,6 +1485,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_submatrix/1]).\n\nlargest_submatrix([First | Rest]) ->\n    {_Prev, Best} =\n        lists:foldl(\n            fun(Row, {Prev, B}) ->\n                Cur = lists:zipwith(fun(X, P) -> if X =:= 1 -> P + 1; true -> 0 end end, Row, Prev),\n                {Cur, max(B, row_best(Cur))}\n            end,\n            {First, row_best(First)},\n            Rest\n        ),\n    Best.\n\nrow_best(Row) ->\n    row_best(lists:reverse(lists:sort(Row)), 1, 0).\n\nrow_best([], _J, Best) ->\n    Best;\nrow_best([H | T], J, Best) ->\n    row_best(T, J + 1, max(Best, H * J)).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def largestSubmatrix(matrix: Array[Array[Int]]): Int = {\n    val m = matrix.length\n    val n = matrix(0).length\n\n    for (i <- 1 until m) {\n      for (j <- 0 until n) {\n        if (matrix(i)(j) == 1) {\n          matrix(i)(j) = matrix(i - 1)(j) + 1\n        }\n      }\n    }\n\n    var ans = 0\n    for (row <- matrix) {\n      scala.util.Sorting.quickSort(row)\n      var j = n - 1\n      var k = 1\n      while (j >= 0 && row(j) > 0) {\n        val area = row(j) * k\n        if (area > ans) ans = area\n        j -= 1\n        k += 1\n      }\n    }\n\n    ans\n  }\n}"
   }
  },
  "tags": [

@@ -1454,6 +1454,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  String smallestFromLeaf(TreeNode? root) {\n    final start = root;\n    if (start == null) {\n      return \"\";\n    }\n    var ans = String.fromCharCode(\"z\".codeUnitAt(0) + 1);\n    final stack = <(TreeNode, String)>[(start, \"\")];\n\n    while (stack.isNotEmpty) {\n      final (node, suffix) = stack.removeLast();\n      final ch = String.fromCharCode(\"a\".codeUnitAt(0) + node.val);\n      final nextSuffix = ch + suffix;\n\n      final left = node.left;\n      final right = node.right;\n      if (left == null && right == null) {\n        if (nextSuffix.compareTo(ans) < 0) {\n          ans = nextSuffix;\n        }\n      }\n      if (right != null) {\n        stack.add((right, nextSuffix));\n      }\n      if (left != null) {\n        stack.add((left, nextSuffix));\n      }\n    }\n\n    return ans;\n  }\n}"
+  },
+  "cpp": {
+   "solution": "\nclass Solution {\npublic:\n    string ans = \"\";\n\n    string smallestFromLeaf(TreeNode* root) {\n        string path = \"\";\n        dfs(root, path);\n        return ans;\n    }\n\n    void dfs(TreeNode* root, string& path) {\n        if (!root) return;\n        path += 'a' + root->val;\n        if (!root->left && !root->right) {\n            string t = path;\n            reverse(t.begin(), t.end());\n            if (ans == \"\" || t < ans) ans = t;\n        }\n        dfs(root->left, path);\n        dfs(root->right, path);\n        path.pop_back();\n    }\n};"
   }
  },
  "tags": [

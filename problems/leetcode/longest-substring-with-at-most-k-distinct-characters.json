@@ -1691,6 +1691,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([length_of_longest_substring_k_distinct/2]).\n\nlength_of_longest_substring_k_distinct(S, K) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    {_, Left} = lists:foldl(\n        fun(I, {Cnt, L}) ->\n            C = element(I + 1, T),\n            Cnt2 = maps:update_with(C, fun(V) -> V + 1 end, 1, Cnt),\n            case map_size(Cnt2) > K of\n                true ->\n                    D = element(L + 1, T),\n                    V = maps:get(D, Cnt2) - 1,\n                    Cnt3 = case V of\n                        0 -> maps:remove(D, Cnt2);\n                        _ -> maps:put(D, V, Cnt2)\n                    end,\n                    {Cnt3, L + 1};\n                false ->\n                    {Cnt2, L}\n            end\n        end,\n        {#{}, 0},\n        lists:seq(0, N - 1)\n    ),\n    N - Left.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LengthOfLongestSubstringKDistinct(string s, int k) {\n        var cnt = new Dictionary<char, int>();\n        int l = 0;\n        foreach (char c in s) {\n            cnt[c] = cnt.GetValueOrDefault(c, 0) + 1;\n            if (cnt.Count > k) {\n                char leftChar = s[l];\n                cnt[leftChar]--;\n                if (cnt[leftChar] == 0) {\n                    cnt.Remove(leftChar);\n                }\n                ++l;\n            }\n        }\n        return s.Length - l;\n    }\n}"
   }
  },
  "tags": [

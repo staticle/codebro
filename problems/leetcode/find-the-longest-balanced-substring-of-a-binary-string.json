@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_the_longest_balanced_substring/1]).\n\nfind_the_longest_balanced_substring(S) ->\n    N = length(S),\n    A = list_to_tuple(S),\n    lists:foldl(fun(I, Ans) ->\n        lists:foldl(fun(J, Acc) ->\n            case balanced(A, I, J) of\n                true -> erlang:max(Acc, J - I + 1);\n                false -> Acc\n            end\n        end, Ans, lists:seq(I + 1, N - 1))\n    end, 0, lists:seq(0, N - 1)).\n\nbalanced(A, I, J) ->\n    case count_ones(A, I, J, 0) of\n        C when is_integer(C) -> C * 2 =:= J - I + 1;\n        bad -> false\n    end.\n\ncount_ones(_A, I, J, C) when I > J -> C;\ncount_ones(A, I, J, C) ->\n    case element(I + 1, A) of\n        $1 -> count_ones(A, I + 1, J, C + 1);\n        _ -> case C of\n                 0 -> count_ones(A, I + 1, J, C);\n                 _ -> bad\n             end\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindTheLongestBalancedSubstring(string s) {\n        int n = s.Length;\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            for (int j = i + 1; j < n; ++j) {\n                if (Check(s, i, j)) {\n                    int len = j - i + 1;\n                    if (len > ans) {\n                        ans = len;\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n\n    private bool Check(string s, int i, int j) {\n        int cnt = 0;\n        for (int k = i; k <= j; ++k) {\n            if (s[k] == '1') {\n                ++cnt;\n            } else if (cnt > 0) {\n                return false;\n            }\n        }\n        return cnt * 2 == j - i + 1;\n    }\n}"
   }
  },
  "tags": [

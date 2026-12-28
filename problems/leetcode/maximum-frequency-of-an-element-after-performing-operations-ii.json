@@ -1708,6 +1708,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxFrequency(int[] nums, int k, int numOperations) {\n        var cnt = new Dictionary<int, int>();\n        var d = new SortedDictionary<int, int>();\n\n        foreach (var x in nums) {\n            if (!cnt.ContainsKey(x)) {\n                cnt[x] = 0;\n            }\n            cnt[x]++;\n\n            if (!d.ContainsKey(x)) {\n                d[x] = 0;\n            }\n            if (!d.ContainsKey(x - k)) {\n                d[x - k] = 0;\n            }\n            if (!d.ContainsKey(x + k + 1)) {\n                d[x + k + 1] = 0;\n            }\n\n            d[x - k] += 1;\n            d[x + k + 1] -= 1;\n        }\n\n        int ans = 0, s = 0;\n        foreach (var kvp in d) {\n            int x = kvp.Key, t = kvp.Value;\n            s += t;\n            int cur = Math.Min(s, (cnt.ContainsKey(x) ? cnt[x] : 0) + numOperations);\n            ans = Math.Max(ans, cur);\n        }\n\n        return ans;\n    }\n}"
+  },
+  "scala": {
+   "solution": "import scala.collection.mutable\n\nobject Solution {\n  def maxFrequency(nums: Array[Int], k: Int, numOperations: Int): Int = {\n    val cnt = mutable.HashMap.empty[Int, Int]\n    val d = mutable.TreeMap.empty[Int, Int]\n\n    for (x <- nums) {\n      cnt.update(x, cnt.getOrElse(x, 0) + 1)\n      if (!d.contains(x)) d.update(x, 0)\n      d.update(x - k, d.getOrElse(x - k, 0) + 1)\n      d.update(x + k + 1, d.getOrElse(x + k + 1, 0) - 1)\n    }\n\n    var ans = 0\n    var s = 0\n    for ((x, t) <- d) {\n      s += t\n      ans = math.max(ans, math.min(s, cnt.getOrElse(x, 0) + numOperations))\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

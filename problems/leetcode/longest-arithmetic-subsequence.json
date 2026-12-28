@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_arith_seq_length/1]).\n\nlongest_arith_seq_length(Nums) ->\n    Lo = lists:min(Nums) - lists:max(Nums),\n    Hi = lists:max(Nums) - lists:min(Nums),\n    lists:foldl(\n        fun(Diff, Ans) ->\n            {_Best, Ans1} = lists:foldl(\n                fun(X, {Best, A}) ->\n                    V = maps:get(X - Diff, Best, 0) + 1,\n                    {maps:put(X, V, Best), max(A, V)}\n                end,\n                {#{}, Ans},\n                Nums),\n            Ans1\n        end,\n        1,\n        lists:seq(Lo, Hi)).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestArithSeqLength(int[] nums) {\n        int n = nums.Length;\n        int ans = 0;\n        var f = new int[n, 1001];\n        for (int i = 1; i < n; i++) {\n            for (int k = 0; k < i; k++) {\n                int diffIdx = nums[i] - nums[k] + 500;\n                int prev = f[k, diffIdx];\n                int curr = prev == 0 ? 2 : prev + 1;\n                if (curr > f[i, diffIdx]) {\n                    f[i, diffIdx] = curr;\n                }\n                if (f[i, diffIdx] > ans) {\n                    ans = f[i, diffIdx];\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

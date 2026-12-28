@@ -431,6 +431,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_pairs/2]).\n\ncount_pairs(Coordinates, K) ->\n    {Ans, _Cnt} =\n        lists:foldl(\n            fun([X2, Y2], {Ans0, Cnt}) ->\n                Add =\n                    lists:foldl(\n                        fun(A, Acc) ->\n                            B = K - A,\n                            Acc + maps:get({A bxor X2, B bxor Y2}, Cnt, 0)\n                        end,\n                        0,\n                        lists:seq(0, K)\n                    ),\n                {Ans0 + Add, inc({X2, Y2}, Cnt)}\n            end,\n            {0, #{}},\n            Coordinates\n        ),\n    Ans.\n\ninc(Key, Map) ->\n    maps:put(Key, maps:get(Key, Map, 0) + 1, Map).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountPairs(int[][] coordinates, int k) {\n        var cnt = new Dictionary<(int, int), int>();\n        long ans = 0;\n\n        foreach (var c in coordinates) {\n            int x2 = c[0];\n            int y2 = c[1];\n            for (int a = 0; a <= k; a++) {\n                int b = k - a;\n                int x1 = a ^ x2;\n                int y1 = b ^ y2;\n                if (cnt.TryGetValue((x1, y1), out int freq)) {\n                    ans += freq;\n                }\n            }\n            var key = (x2, y2);\n            cnt[key] = cnt.TryGetValue(key, out int cur) ? cur + 1 : 1;\n        }\n\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1485,6 +1485,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_palindrome/1]).\n\nlongest_palindrome(Words) ->\n    Counts = count(Words, #{}),\n    {Pairs, Odd} =\n        maps:fold(\n            fun(Key, V, Acc) -> two_letter(Counts, Key, V, Acc) end,\n            {0, false},\n            Counts),\n    case Odd of\n        true -> Pairs + 2;\n        false -> Pairs\n    end.\n\ncount([], Counts) ->\n    Counts;\ncount([[A, B] | Rest], Counts) ->\n    count(Rest, maps:put({A, B}, maps:get({A, B}, Counts, 0) + 1, Counts)).\n\ntwo_letter(_Counts, {A, A}, V, {Pairs, Odd}) ->\n    {Pairs + (V div 2) * 4, Odd or (V rem 2 =:= 1)};\ntwo_letter(Counts, {A, B}, V, {Pairs, Odd}) when A < B ->\n    {Pairs + min(V, maps:get({B, A}, Counts, 0)) * 4, Odd};\ntwo_letter(_Counts, _Key, _V, Acc) ->\n    Acc.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestPalindrome(string[] words) {\n        var cnt = new Dictionary<string, int>();\n        foreach (var w in words) {\n            cnt[w] = cnt.GetValueOrDefault(w, 0) + 1;\n        }\n        int ans = 0, x = 0;\n        foreach (var kvp in cnt) {\n            string k = kvp.Key;\n            int v = kvp.Value;\n            string rk = new string(new char[] { k[1], k[0] });\n            if (k[0] == k[1]) {\n                x += v & 1;\n                ans += (v / 2) * 4;\n            } else if (string.CompareOrdinal(k, rk) < 0 && cnt.TryGetValue(rk, out int rv)) {\n                ans += Math.Min(v, rv) * 4;\n            }\n        }\n        if (x > 0) {\n            ans += 2;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

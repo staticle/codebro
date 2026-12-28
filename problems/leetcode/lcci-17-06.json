@@ -1451,6 +1451,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of2s_in_range/1]).\n\nnumber_of2s_in_range(N) ->\n    count(N, 1, 0).\n\ncount(N, P, Acc) when N < P ->\n    Acc;\ncount(N, P, Acc) ->\n    Higher = N div (P * 10),\n    Cur = (N div P) rem 10,\n    Lower = N rem P,\n    Add =\n        if\n            Cur > 2 -> (Higher + 1) * P;\n            Cur =:= 2 -> Higher * P + Lower + 1;\n            true -> Higher * P\n        end,\n    count(N, P * 10, Acc + Add).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int[] a = new int[12];\n    private int[,] dp = new int[12, 12];\n\n    public int NumberOf2sInRange(int n) {\n        int len = 0;\n        while (n > 0) {\n            a[++len] = n % 10;\n            n /= 10;\n        }\n        for (int i = 0; i < 12; i++) {\n            for (int j = 0; j < 12; j++) {\n                dp[i, j] = -1;\n            }\n        }\n        return Dfs(len, 0, true);\n    }\n\n    private int Dfs(int pos, int cnt, bool limit) {\n        if (pos <= 0) {\n            return cnt;\n        }\n        if (!limit && dp[pos, cnt] != -1) {\n            return dp[pos, cnt];\n        }\n        int up = limit ? a[pos] : 9;\n        int ans = 0;\n        for (int i = 0; i <= up; i++) {\n            ans += Dfs(pos - 1, cnt + (i == 2 ? 1 : 0), limit && i == up);\n        }\n        if (!limit) {\n            dp[pos, cnt] = ans;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

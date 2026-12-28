@@ -88,6 +88,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([add_binary/2]).\n\nadd_binary(A, B) ->\n    add(lists:reverse(A), lists:reverse(B), 0, []).\n\nadd([], [], 0, Acc) ->\n    Acc;\nadd(X, Y, Carry, Acc) ->\n    {C, XR} = pop(X),\n    {D, YR} = pop(Y),\n    Total = C + D + Carry,\n    add(XR, YR, Total div 2, [Total rem 2 + $0 | Acc]).\n\npop([]) -> {0, []};\npop([C | Rest]) -> {C - $0, Rest}.\n"
+  },
+  "ruby": {
+   "solution": "def add_binary(a, b)\n  ans = []\n  i = a.length - 1\n  j = b.length - 1\n  carry = 0\n\n  while i >= 0 || j >= 0 || carry > 0\n    carry += (i >= 0 ? a.getbyte(i) - 48 : 0)\n    carry += (j >= 0 ? b.getbyte(j) - 48 : 0)\n    ans << (carry % 2).to_s\n    carry /= 2\n    i -= 1\n    j -= 1\n  end\n\n  ans.reverse.join\nend"
+  },
+  "c": {
+   "solution": "char* addBinary(char* a, char* b) {\n    int lenA = (int)strlen(a);\n    int lenB = (int)strlen(b);\n    int cap = (lenA > lenB ? lenA : lenB) + 2;\n    char* buf = (char*)malloc((size_t)cap);\n    if (buf == NULL) {\n        return NULL;\n    }\n    int i = lenA - 1;\n    int j = lenB - 1;\n    int carry = 0;\n    int idx = 0;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        int sum = carry;\n        if (i >= 0) {\n            sum += a[i] - '0';\n            --i;\n        }\n        if (j >= 0) {\n            sum += b[j] - '0';\n            --j;\n        }\n        buf[idx++] = (char)('0' + (sum & 1));\n        carry = sum >> 1;\n    }\n    buf[idx] = '\\0';\n    for (int l = 0, r = idx - 1; l < r; ++l, --r) {\n        char tmp = buf[l];\n        buf[l] = buf[r];\n        buf[r] = tmp;\n    }\n    return buf;\n}"
   }
  },
  "tags": [

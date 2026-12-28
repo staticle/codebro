@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([image_smoother/1]).\n\nimage_smoother(Img) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Img]),\n    M = tuple_size(Rows),\n    N = tuple_size(element(1, Rows)),\n    [[cell(Rows, I, J, M, N) || J <- lists:seq(0, N - 1)] || I <- lists:seq(0, M - 1)].\n\ncell(Rows, I, J, M, N) ->\n    {S, C} =\n        lists:foldl(\n            fun(X, {S0, C0}) ->\n                lists:foldl(\n                    fun(Y, {S1, C1}) ->\n                        {S1 + element(Y + 1, element(X + 1, Rows)), C1 + 1}\n                    end,\n                    {S0, C0},\n                    lists:seq(max(J - 1, 0), min(J + 1, N - 1))\n                )\n            end,\n            {0, 0},\n            lists:seq(max(I - 1, 0), min(I + 1, M - 1))\n        ),\n    S div C.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] ImageSmoother(int[][] img) {\n        int m = img.Length;\n        int n = img[0].Length;\n        int[][] ans = new int[m][];\n        for (int i = 0; i < m; i++) {\n            ans[i] = new int[n];\n            for (int j = 0; j < n; j++) {\n                long sum = 0;\n                int cnt = 0;\n                for (int x = i - 1; x <= i + 1; x++) {\n                    for (int y = j - 1; y <= j + 1; y++) {\n                        if (x >= 0 && x < m && y >= 0 && y < n) {\n                            sum += img[x][y];\n                            cnt++;\n                        }\n                    }\n                }\n                ans[i][j] = (int)(sum / cnt);\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

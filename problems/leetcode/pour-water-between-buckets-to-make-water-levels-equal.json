@@ -1587,6 +1587,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func equalizeWater(buckets: [Int], loss: Int) -> Double {\n        func check(_ v: Double) -> Bool {\n            var a = 0.0\n            var b = 0.0\n            for x in buckets {\n                let dx = Double(x)\n                if dx > v {\n                    a += dx - v\n                } else {\n                    b += (v - dx) * 100.0 / Double(100 - loss)\n                }\n            }\n            return a >= b\n        }\n\n        var l = 0.0\n        var r = Double(buckets.max() ?? 0)\n        while r - l > 1e-5 {\n            let mid = (l + r) / 2.0\n            if check(mid) {\n                l = mid\n            } else {\n                r = mid\n            }\n        }\n        return l\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public double EqualizeWater(int[] buckets, int loss) {\n        double l = 0.0, r = 0.0;\n        foreach (int b in buckets) {\n            if (b > r) {\n                r = b;\n            }\n        }\n        while (r - l > 1e-5) {\n            double mid = (l + r) / 2.0;\n            if (Check(buckets, loss, mid)) {\n                l = mid;\n            } else {\n                r = mid;\n            }\n        }\n        return l;\n    }\n\n    private bool Check(int[] buckets, int loss, double v) {\n        double surplus = 0.0;\n        double neededBeforeLoss = 0.0;\n        double factor = 100.0 / (100.0 - loss);\n        foreach (int x in buckets) {\n            if (x > v) {\n                surplus += x - v;\n            } else {\n                neededBeforeLoss += (v - x) * factor;\n            }\n        }\n        return surplus >= neededBeforeLoss;\n    }\n}"
   }
  },
  "tags": [

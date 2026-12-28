@@ -1669,6 +1669,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([respace/2]).\n\nrespace(Dictionary, Sentence) ->\n    Trie = lists:foldl(fun insert/2, #{}, Dictionary),\n    N = length(Sentence),\n    Tup = list_to_tuple(Sentence),\n    Dp = loop(1, N, Trie, Tup, #{0 => 0}),\n    maps:get(N, Dp).\n\nloop(I, N, _Trie, _Tup, Dp) when I > N ->\n    Dp;\nloop(I, N, Trie, Tup, Dp) ->\n    Best0 = maps:get(I - 1, Dp) + 1,\n    Best = walk(Trie, Tup, I - 1, Dp, Best0),\n    loop(I + 1, N, Trie, Tup, maps:put(I, Best, Dp)).\n\ninsert(Word, Trie) ->\n    insert_rev(lists:reverse(Word), Trie).\n\ninsert_rev([], Node) ->\n    maps:put(done, true, Node);\ninsert_rev([C | Rest], Node) ->\n    Child = insert_rev(Rest, maps:get(C, Node, #{})),\n    maps:put(C, Child, Node).\n\nwalk(_Node, _Tup, J, _Dp, Best) when J < 0 ->\n    Best;\nwalk(Node, Tup, J, Dp, Best) ->\n    case maps:get(element(J + 1, Tup), Node, none) of\n        none ->\n            Best;\n        Child ->\n            Best1 =\n                case maps:is_key(done, Child) of\n                    true -> min(Best, maps:get(J, Dp));\n                    false -> Best\n                end,\n            walk(Child, Tup, J - 1, Dp, Best1)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int Respace(string[] dictionary, string sentence) {\n        var dict = new HashSet<string>(dictionary);\n        int n = sentence.Length;\n        int[] dp = new int[n + 1];\n        for (int i = 1; i <= n; i++) {\n            dp[i] = dp[i - 1] + 1;\n            for (int j = 0; j < i; j++) {\n                if (dict.Contains(sentence.Substring(j, i - j))) {\n                    dp[i] = Math.Min(dp[i], dp[j]);\n                }\n            }\n        }\n        return dp[n];\n    }\n}"
   }
  },
  "tags": [

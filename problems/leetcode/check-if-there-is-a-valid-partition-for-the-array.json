@@ -1472,6 +1472,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([valid_partition/1]).\n\nvalid_partition(Nums) ->\n    T = list_to_tuple(Nums),\n    walk(T, tuple_size(T), 1, false, false, true).\n\nwalk(_T, N, I, _D0, _D1, D2) when I > N ->\n    D2;\nwalk(T, N, I, D0, D1, D2) ->\n    A = element(I, T),\n    Cur =\n        (I >= 2 andalso A =:= element(I - 1, T) andalso D1)\n        orelse\n        (I >= 3 andalso\n            (((A =:= element(I - 1, T)) andalso (A =:= element(I - 2, T)))\n                orelse\n                ((A - element(I - 1, T) =:= 1) andalso (element(I - 1, T) - element(I - 2, T) =:= 1)))\n            andalso D0),\n    walk(T, N, I + 1, D1, D2, Cur).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool ValidPartition(int[] nums) {\n        int n = nums.Length;\n        var dp = new bool[n + 1];\n        dp[0] = true;\n\n        for (int i = 2; i <= n; i++) {\n            if (nums[i - 1] == nums[i - 2] && dp[i - 2]) {\n                dp[i] = true;\n            }\n            if (i >= 3 && dp[i - 3]) {\n                bool allEqual = nums[i - 1] == nums[i - 2] && nums[i - 2] == nums[i - 3];\n                bool consecutive = nums[i - 1] - nums[i - 2] == 1 && nums[i - 2] - nums[i - 3] == 1;\n                if (allEqual || consecutive) {\n                    dp[i] = true;\n                }\n            }\n        }\n\n        return dp[n];\n    }\n}"
   }
  },
  "tags": [

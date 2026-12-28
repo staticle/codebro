@@ -1774,6 +1774,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_disappeared_numbers/3]).\n\nfind_disappeared_numbers(Nums, Lower, Upper) ->\n    ranges(lists:usort(Nums), Lower, Upper, Lower - 1, []).\n\nranges([], _Lower, Upper, Prev, Acc) ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) when X < Lower ->\n    ranges(Rest, Lower, Upper, Prev, Acc);\nranges([X | _Rest], _Lower, Upper, Prev, Acc) when X > Upper ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) ->\n    case X - Prev > 1 of\n        true -> ranges(Rest, Lower, Upper, X, [[Prev + 1, X - 1] | Acc]);\n        false -> ranges(Rest, Lower, Upper, X, Acc)\n    end.\n\nfinish(Upper, Prev, Acc) when Prev < Upper ->\n    lists:reverse([[Prev + 1, Upper] | Acc]);\nfinish(_Upper, _Prev, Acc) ->\n    lists:reverse(Acc).\n"
+  },
+  "go": {
+   "solution": "func findDisappearedNumbers(nums []int, lower int, upper int) (ans [][]int) {\n\tsort.Ints(nums)\n\tprev := lower - 1\n\tfor _, x := range nums {\n\t\tif x < lower || x > upper {\n\t\t\tcontinue\n\t\t}\n\t\tif x-prev > 1 {\n\t\t\tans = append(ans, []int{prev + 1, x - 1})\n\t\t}\n\t\tprev = x\n\t}\n\tif prev < upper {\n\t\tans = append(ans, []int{prev + 1, upper})\n\t}\n\treturn\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] FindDisappearedNumbers(int[] nums, int lower, int upper) {\n        Array.Sort(nums);\n        List<int[]> ans = new List<int[]>();\n        long prev = (long) lower - 1;\n\n        foreach (int x in nums) {\n            if (x < lower || x > upper) {\n                continue;\n            }\n            if ((long) x - prev > 1) {\n                ans.Add(new int[] { (int) (prev + 1), x - 1 });\n            }\n            prev = x;\n        }\n\n        if (prev < upper) {\n            ans.Add(new int[] { (int) (prev + 1), upper });\n        }\n\n        return ans.ToArray();\n    }\n}"
   }
  },
  "tags": [

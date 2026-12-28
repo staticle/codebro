@@ -1675,6 +1675,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([one_edit_away/2]).\n\none_edit_away(First, Second) ->\n    case length(First) - length(Second) of\n        0 -> one_replace(First, Second);\n        1 -> one_insert(First, Second);\n        -1 -> one_insert(Second, First);\n        _ -> false\n    end.\n\none_replace([], []) ->\n    true;\none_replace([X | Xs], [Y | Ys]) ->\n    case X =:= Y of\n        true -> one_replace(Xs, Ys);\n        false -> Xs =:= Ys\n    end.\n\none_insert([X | Xs], [Y | Ys]) ->\n    case X =:= Y of\n        true -> one_insert(Xs, Ys);\n        false -> Xs =:= [Y | Ys]\n    end;\none_insert([_], []) ->\n    true.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def oneEditAway(first: String, second: String): Boolean = {\n    val m = first.length\n    val n = second.length\n    if (m < n) {\n      oneEditAway(second, first)\n    } else if (m - n > 1) {\n      false\n    } else {\n      var cnt = 0\n      if (m == n) {\n        var i = 0\n        while (i < n) {\n          if (first.charAt(i) != second.charAt(i)) {\n            cnt += 1\n            if (cnt > 1) return false\n          }\n          i += 1\n        }\n        true\n      } else {\n        var i = 0\n        var j = 0\n        while (i < m) {\n          if (j == n || (j < n && first.charAt(i) != second.charAt(j))) {\n            cnt += 1\n          } else {\n            j += 1\n          }\n          i += 1\n        }\n        cnt < 2\n      }\n    }\n  }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool OneEditAway(string first, string second) {\n        int m = first.Length;\n        int n = second.Length;\n        if (m < n) {\n            return OneEditAway(second, first);\n        }\n        if (m - n > 1) {\n            return false;\n        }\n        if (m == n) {\n            int diff = 0;\n            for (int i = 0; i < n; ++i) {\n                if (first[i] != second[i] && ++diff > 1) {\n                    return false;\n                }\n            }\n            return true;\n        }\n        int cnt = 0;\n        for (int i = 0, j = 0; i < m; ++i) {\n            if (j == n || first[i] != second[j]) {\n                if (++cnt > 1) {\n                    return false;\n                }\n            } else {\n                ++j;\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

@@ -1476,6 +1476,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_prefix/1]).\n\nlongest_prefix(S) ->\n    B = list_to_binary(S),\n    Len = prefix_value(B, byte_size(B)),\n    case Len of\n        0 -> <<>>;\n        _ -> binary_to_list(binary:part(B, 0, Len))\n    end.\n\nprefix_value(_B, N) when N =< 1 ->\n    0;\nprefix_value(B, N) ->\n    {K, _Pi} =\n        lists:foldl(\n            fun(I, {K0, P0}) ->\n                K1 = fallback(B, I, K0, P0),\n                K2 = case binary:at(B, I) =:= binary:at(B, K1) of\n                         true -> K1 + 1;\n                         false -> K1\n                     end,\n                {K2, maps:put(I, K2, P0)}\n            end,\n            {0, #{0 => 0}},\n            lists:seq(1, N - 1)\n        ),\n    K.\n\nfallback(_B, _I, 0, _Pi) ->\n    0;\nfallback(B, I, K, Pi) ->\n    case binary:at(B, I) =:= binary:at(B, K) of\n        true -> K;\n        false -> fallback(B, I, maps:get(K - 1, Pi), Pi)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private long[] p;\n    private long[] h;\n\n    public string LongestPrefix(string s) {\n        int baseVal = 131;\n        int n = s.Length;\n        p = new long[n + 10];\n        h = new long[n + 10];\n        p[0] = 1;\n        unchecked {\n            for (int i = 0; i < n; ++i) {\n                p[i + 1] = p[i] * baseVal;\n                h[i + 1] = h[i] * baseVal + s[i];\n            }\n            for (int l = n - 1; l > 0; --l) {\n                if (Get(1, l) == Get(n - l + 1, n)) {\n                    return s.Substring(0, l);\n                }\n            }\n        }\n        return \"\";\n    }\n\n    private long Get(int l, int r) {\n        unchecked {\n            return h[r] - h[l - 1] * p[r - l + 1];\n        }\n    }\n}"
   }
  },
  "tags": [

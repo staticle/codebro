@@ -2079,6 +2079,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minCostSetTime(startAt: Int, moveCost: Int, pushCost: Int, targetSeconds: Int) -> Int {\n        func f(_ m: Int, _ s: Int) -> Int {\n            if m < 0 || m > 99 || s < 0 || s > 99 {\n                return Int.max\n            }\n            let arr = [m / 10, m % 10, s / 10, s % 10]\n            var i = 0\n            while i < 4 && arr[i] == 0 {\n                i += 1\n            }\n            var t = 0\n            var prev = startAt\n            for j in i..<4 {\n                if arr[j] != prev {\n                    t += moveCost\n                }\n                t += pushCost\n                prev = arr[j]\n            }\n            return t\n        }\n        let m = targetSeconds / 60\n        let s = targetSeconds % 60\n        return min(f(m, s), f(m - 1, s + 60))\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinCostSetTime(int startAt, int moveCost, int pushCost, int targetSeconds) {\n        int m = targetSeconds / 60;\n        int s = targetSeconds % 60;\n        long c1 = Cost(m, s, startAt, moveCost, pushCost);\n        long c2 = Cost(m - 1, s + 60, startAt, moveCost, pushCost);\n        return (int)Math.Min(c1, c2);\n    }\n\n    private long Cost(int m, int s, int prev, int moveCost, int pushCost) {\n        if (m < 0 || m > 99 || s < 0 || s > 99) {\n            return long.MaxValue;\n        }\n        int[] arr = new int[] { m / 10, m % 10, s / 10, s % 10 };\n        int i = 0;\n        while (i < 4 && arr[i] == 0) {\n            ++i;\n        }\n        long t = 0;\n        for (; i < 4; ++i) {\n            if (arr[i] != prev) {\n                t += moveCost;\n            }\n            t += pushCost;\n            prev = arr[i];\n        }\n        return t;\n    }\n}"
   }
  },
  "tags": [

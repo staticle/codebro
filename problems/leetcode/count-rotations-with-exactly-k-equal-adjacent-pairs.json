@@ -1676,6 +1676,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_rotations/2]).\n\ncount_rotations(S, K) ->\n    T = list_to_tuple(S),\n    N = tuple_size(T),\n    Score = count_pairs(T, 1, N - 1, 0),\n    Ans = case Score =:= K of\n        true -> 1;\n        false -> 0\n    end,\n    rotate(N, 2 * N - 2, T, N, K, Score, Ans).\n\ncount_pairs(_T, J, Last, Acc) when J > Last ->\n    Acc;\ncount_pairs(T, J, Last, Acc) ->\n    Acc1 = case element(J, T) =:= element(J + 1, T) of\n        true -> Acc + 1;\n        false -> Acc\n    end,\n    count_pairs(T, J + 1, Last, Acc1).\n\nrotate(I, Last, _T, _N, _K, _Score, Ans) when I > Last ->\n    Ans;\nrotate(I, Last, T, N, K, Score, Ans) ->\n    A = element(I rem N + 1, T),\n    B = element((I - 1) rem N + 1, T),\n    C = element((I + 1) rem N + 1, T),\n    Score1 = Score + bool_to_int(A =:= B) - bool_to_int(A =:= C),\n    Ans1 = case Score1 =:= K of\n        true -> Ans + 1;\n        false -> Ans\n    end,\n    rotate(I + 1, Last, T, N, K, Score1, Ans1).\n\nbool_to_int(true) -> 1;\nbool_to_int(false) -> 0.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountRotations(string s, int k) {\n        int n = s.Length;\n        int score = 0;\n\n        for (int i = 0; i < n - 1; i++) {\n            score += s[i] == s[i + 1] ? 1 : 0;\n        }\n\n        int ans = score == k ? 1 : 0;\n\n        for (int i = n; i < n * 2 - 1; i++) {\n            score += s[i % n] == s[(i - 1) % n] ? 1 : 0;\n            score -= s[i % n] == s[(i + 1) % n] ? 1 : 0;\n            ans += score == k ? 1 : 0;\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

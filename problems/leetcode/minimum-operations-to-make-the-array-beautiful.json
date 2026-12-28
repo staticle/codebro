@@ -838,6 +838,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minOperations(nums: [Int]) -> Int {\n        var f: [Int: Int] = [nums[0]: 0]\n        \n        for i in 1..<nums.count {\n            let x = nums[i]\n            var g: [Int: Int] = [:]\n            \n            for (pre, s) in f {\n                var cur = ((x + pre - 1) / pre) * pre\n                while cur <= 100 {\n                    let val = s + (cur - x)\n                    if let existing = g[cur] {\n                        if existing > val {\n                            g[cur] = val\n                        }\n                    } else {\n                        g[cur] = val\n                    }\n                    cur += pre\n                }\n            }\n            f = g\n        }\n        \n        return f.values.min()!\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinOperations(int[] nums) {\n        var f = new Dictionary<int, int>();\n        f[nums[0]] = 0;\n\n        for (int i = 1; i < nums.Length; i++) {\n            int x = nums[i];\n            var g = new Dictionary<int, int>();\n\n            foreach (var entry in f) {\n                int pre = entry.Key;\n                int s = entry.Value;\n\n                int cur = (x + pre - 1) / pre * pre;\n                while (cur <= 100) {\n                    int val = s + (cur - x);\n                    if (!g.TryGetValue(cur, out int existing) || existing > val) {\n                        g[cur] = val;\n                    }\n                    cur += pre;\n                }\n            }\n            f = g;\n        }\n\n        int ans = int.MaxValue;\n        foreach (int v in f.Values) {\n            ans = Math.Min(ans, v);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

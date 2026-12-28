@@ -1485,6 +1485,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([final_prices/1]).\n\nfinal_prices(Prices) ->\n    {Reversed, _Stack} = lists:foldl(\n        fun(X, {Acc, Stk}) ->\n            Stk1 = drop_while(Stk, X),\n            Price = case Stk1 of\n                [Top | _] -> X - Top;\n                [] -> X\n            end,\n            {[Price | Acc], [X | Stk1]}\n        end,\n        {[], []},\n        lists:reverse(Prices)),\n    lists:reverse(Reversed).\n\ndrop_while([Top | Rest], X) when Top > X ->\n    drop_while(Rest, X);\ndrop_while(Stk, _X) ->\n    Stk.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def finalPrices(prices: Array[Int]): Array[Int] = {\n    val stk = scala.collection.mutable.ArrayBuffer[Int]()\n    for (i <- prices.indices.reverse) {\n      val x = prices(i)\n      while (stk.nonEmpty && stk.last > x) {\n        stk.remove(stk.length - 1)\n      }\n      if (stk.nonEmpty) {\n        prices(i) -= stk.last\n      }\n      stk.append(x)\n    }\n    prices\n  }\n}"
   }
  },
  "tags": [

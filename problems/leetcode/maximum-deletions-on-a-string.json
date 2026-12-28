@@ -1468,6 +1468,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n: Int = 0\n    private var f: IntArray = IntArray(0)\n    private var g: Array<IntArray> = arrayOf()\n\n    fun deleteString(s: String): Int {\n        n = s.length\n        f = IntArray(n) { -1 }\n        g = Array(n + 1) { IntArray(n + 1) }\n        for (i in n - 1 downTo 0) {\n            for (j in i + 1 until n) {\n                if (s[i] == s[j]) {\n                    g[i][j] = g[i + 1][j + 1] + 1\n                }\n            }\n        }\n        return dfs(s, 0)\n    }\n\n    private fun dfs(s: String, i: Int): Int {\n        if (i == n) {\n            return 0\n        }\n        if (f[i] != -1) {\n            return f[i]\n        }\n        f[i] = 1\n        for (j in 1..(n - i) / 2) {\n            if (g[i][i + j] >= j) {\n                f[i] = maxOf(f[i], 1 + dfs(s, i + j))\n            }\n        }\n        return f[i]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int DeleteString(string s) {\n        int n = s.Length;\n        int[,] g = new int[n + 1, n + 1];\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = i + 1; j < n; ++j) {\n                if (s[i] == s[j]) {\n                    g[i, j] = g[i + 1, j + 1] + 1;\n                }\n            }\n        }\n        int[] dp = new int[n];\n        for (int i = n - 1; i >= 0; --i) {\n            dp[i] = 1;\n            for (int j = 1; j <= (n - i) / 2; ++j) {\n                if (g[i, i + j] >= j) {\n                    dp[i] = Math.Max(dp[i], 1 + dp[i + j]);\n                }\n            }\n        }\n        return dp[0];\n    }\n}"
   }
  },
  "tags": [

@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([entity_parser/1]).\n\nentity_parser(Text) ->\n    lists:reverse(parse(Text, [])).\n\nparse([], Acc) ->\n    Acc;\nparse([$& | Rest], Acc) ->\n    case entity(Rest) of\n        {Char, Rest1} -> parse(Rest1, [Char | Acc]);\n        none -> parse(Rest, [$& | Acc])\n    end;\nparse([Char | Rest], Acc) ->\n    parse(Rest, [Char | Acc]).\n\nentity([$q, $u, $o, $t, $; | Rest]) -> {$\", Rest};\nentity([$a, $p, $o, $s, $; | Rest]) -> {$', Rest};\nentity([$a, $m, $p, $; | Rest]) -> {$&, Rest};\nentity([$g, $t, $; | Rest]) -> {$>, Rest};\nentity([$l, $t, $; | Rest]) -> {$<, Rest};\nentity([$f, $r, $a, $s, $l, $; | Rest]) -> {$/, Rest};\nentity(_) -> none.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string EntityParser(string text) {\n        var entities = new Dictionary<string, char> {\n            { \"&quot;\", '\"' },\n            { \"&apos;\", '\\'' },\n            { \"&amp;\", '&' },\n            { \"&gt;\", '>' },\n            { \"&lt;\", '<' },\n            { \"&frasl;\", '/' }\n        };\n\n        var sb = new StringBuilder(text.Length);\n        int i = 0;\n        int n = text.Length;\n\n        while (i < n) {\n            bool matched = false;\n            for (int len = 1; len <= 7 && i + len <= n; len++) {\n                string sub = text.Substring(i, len);\n                if (entities.TryGetValue(sub, out char replacement)) {\n                    sb.Append(replacement);\n                    i += len;\n                    matched = true;\n                    break;\n                }\n            }\n            if (!matched) {\n                sb.Append(text[i]);\n                i++;\n            }\n        }\n\n        return sb.ToString();\n    }\n}"
   }
  },
  "tags": [

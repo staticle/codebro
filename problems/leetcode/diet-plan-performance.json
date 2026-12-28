@@ -2092,6 +2092,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([diet_plan_performance/4]).\n\ndiet_plan_performance(Calories, K, Lower, Upper) ->\n    {Window, Rest} = lists:split(K, Calories),\n    loop(Calories, Rest, lists:sum(Window), Lower, Upper, 0).\n\nloop(Out, Inc, Window, Lower, Upper, Acc) ->\n    Acc1 = Acc + points(Window, Lower, Upper),\n    case Inc of\n        [X | Inc1] ->\n            [H | Out1] = Out,\n            loop(Out1, Inc1, Window - H + X, Lower, Upper, Acc1);\n        [] ->\n            Acc1\n    end.\n\npoints(T, Lower, _Upper) when T < Lower -> -1;\npoints(T, _Lower, Upper) when T > Upper -> 1;\npoints(_T, _Lower, _Upper) -> 0.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int DietPlanPerformance(int[] calories, int k, int lower, int upper) {\n        int n = calories.Length;\n        long[] prefix = new long[n + 1];\n        for (int i = 0; i < n; i++) {\n            prefix[i + 1] = prefix[i] + calories[i];\n        }\n        int points = 0;\n        for (int i = 0; i <= n - k; i++) {\n            long sum = prefix[i + k] - prefix[i];\n            if (sum < lower) {\n                points--;\n            } else if (sum > upper) {\n                points++;\n            }\n        }\n        return points;\n    }\n}"
   }
  },
  "tags": [

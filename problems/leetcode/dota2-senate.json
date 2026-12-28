@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([predict_party_victory/1]).\n\npredict_party_victory(Senate) ->\n    N = length(Senate),\n    {R, D} = lists:foldl(\n        fun({C, I}, {Rq, Dq}) ->\n            case C of\n                $R -> {queue:in(I, Rq), Dq};\n                $D -> {Rq, queue:in(I, Dq)}\n            end\n        end,\n        {queue:new(), queue:new()},\n        lists:zip(Senate, lists:seq(0, N - 1))\n    ),\n    duel(R, D, N).\n\nduel(R, D, N) ->\n    case {queue:out(R), queue:out(D)} of\n        {{empty, _}, _} ->\n            \"Dire\";\n        {_, {empty, _}} ->\n            \"Radiant\";\n        {{{value, Ri}, R1}, {{value, Di}, D1}} ->\n            case Ri < Di of\n                true -> duel(queue:in(Ri + N, R1), D1, N);\n                false -> duel(R1, queue:in(Di + N, D1), N)\n            end\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string PredictPartyVictory(string senate) {\n        int n = senate.Length;\n        Queue<int> qr = new Queue<int>();\n        Queue<int> qd = new Queue<int>();\n        for (int i = 0; i < n; ++i) {\n            if (senate[i] == 'R') {\n                qr.Enqueue(i);\n            } else {\n                qd.Enqueue(i);\n            }\n        }\n        while (qr.Count > 0 && qd.Count > 0) {\n            int rIdx = qr.Dequeue();\n            int dIdx = qd.Dequeue();\n            if (rIdx < dIdx) {\n                qr.Enqueue(rIdx + n);\n            } else {\n                qd.Enqueue(dIdx + n);\n            }\n        }\n        return qr.Count > 0 ? \"Radiant\" : \"Dire\";\n    }\n}"
   }
  },
  "tags": [

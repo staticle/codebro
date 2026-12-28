@@ -202,6 +202,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([evaluate/2]).\n\nevaluate(S, Knowledge) ->\n    Dict = maps:from_list([{K, V} || [K, V] <- Knowledge]),\n    lists:reverse(scan(S, Dict, [])).\n\nscan([], _Dict, Acc) ->\n    Acc;\nscan([$( | Rest], Dict, Acc) ->\n    {Key, After} = take_key(Rest, []),\n    Value = maps:get(Key, Dict, \"?\"),\n    scan(After, Dict, lists:reverse(Value) ++ Acc);\nscan([C | Rest], Dict, Acc) ->\n    scan(Rest, Dict, [C | Acc]).\n\ntake_key([$) | Rest], Key) ->\n    {lists:reverse(Key), Rest};\ntake_key([C | Rest], Key) ->\n    take_key(Rest, [C | Key]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string Evaluate(string s, string[][] knowledge) {\n        Dictionary<string, string> d = new Dictionary<string, string>(knowledge.Length);\n        foreach (var e in knowledge) {\n            d[e[0]] = e[1];\n        }\n        StringBuilder ans = new StringBuilder();\n        for (int i = 0; i < s.Length; ++i) {\n            if (s[i] == '(') {\n                int j = s.IndexOf(')', i + 1);\n                string key = s.Substring(i + 1, j - i - 1);\n                ans.Append(d.TryGetValue(key, out string val) ? val : \"?\");\n                i = j;\n            } else {\n                ans.Append(s[i]);\n            }\n        }\n        return ans.ToString();\n    }\n}"
   }
  },
  "tags": [

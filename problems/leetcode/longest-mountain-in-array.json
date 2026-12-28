@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_mountain/1]).\n\nlongest_mountain(Arr) ->\n    {_, _, _, Best} = climb(Arr, none, 0, 0, 0),\n    Best.\n\nclimb([], _Prev, _Up, _Down, Best) ->\n    {none, 0, 0, Best};\nclimb([X | Rest], none, _Up, _Down, Best) ->\n    climb(Rest, X, 0, 0, Best);\nclimb([X | Rest], Prev, Up, Down, Best) when X > Prev ->\n    Up1 =\n        case Down > 0 of\n            true -> 1;\n            false -> Up + 1\n        end,\n    climb(Rest, X, Up1, 0, Best);\nclimb([X | Rest], Prev, Up, Down, Best) when X < Prev, Up > 0 ->\n    D = Down + 1,\n    climb(Rest, X, Up, D, max(Best, Up + D + 1));\nclimb([X | Rest], _Prev, _Up, _Down, Best) ->\n    climb(Rest, X, 0, 0, Best).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestMountain(int[] arr) {\n        int n = arr.Length;\n        int[] f = new int[n];\n        int[] g = new int[n];\n        Array.Fill(f, 1);\n        Array.Fill(g, 1);\n        for (int i = 1; i < n; ++i) {\n            if (arr[i] > arr[i - 1]) {\n                f[i] = f[i - 1] + 1;\n            }\n        }\n        int ans = 0;\n        for (int i = n - 2; i >= 0; --i) {\n            if (arr[i] > arr[i + 1]) {\n                g[i] = g[i + 1] + 1;\n                if (f[i] > 1) {\n                    ans = Math.Max(ans, f[i] + g[i] - 1);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

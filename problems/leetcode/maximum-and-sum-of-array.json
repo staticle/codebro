@@ -1673,6 +1673,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maximumANDSum(nums: List<Int>, numSlots: Int): Int {\n        val n = nums.size\n        val m = numSlots shl 1\n        val f = IntArray(1 shl m)\n        var ans = 0\n        for (i in 0 until (1 shl m)) {\n            val cnt = (i).countOneBits()\n            if (cnt > n) continue\n            for (j in 0 until m) {\n                if ((i shr j) and 1 == 1) {\n                    f[i] = maxOf(f[i], f[i xor (1 shl j)] + (nums[cnt - 1] and (j / 2 + 1)))\n                }\n            }\n            ans = maxOf(ans, f[i])\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaximumANDSum(int[] nums, int numSlots) {\n        int n = nums.Length;\n        int m = numSlots << 1;\n        int[] f = new int[1 << m];\n        int ans = 0;\n        for (int i = 0; i < (1 << m); ++i) {\n            int cnt = 0;\n            for (int x = i; x > 0; x >>= 1) {\n                cnt += x & 1;\n            }\n            if (cnt > n) {\n                continue;\n            }\n            for (int j = 0; j < m; ++j) {\n                if (((i >> j) & 1) == 1) {\n                    int val = f[i ^ (1 << j)] + (nums[cnt - 1] & (j / 2 + 1));\n                    if (val > f[i]) {\n                        f[i] = val;\n                    }\n                }\n            }\n            if (f[i] > ans) {\n                ans = f[i];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

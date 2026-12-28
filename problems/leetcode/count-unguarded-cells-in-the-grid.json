@@ -116,6 +116,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_unguarded/4]).\n\ncount_unguarded(M, N, Guards, Walls) ->\n    Blocked = lists:foldl(\n        fun([R, C], Acc) -> maps:put(R * N + C, 2, Acc) end,\n        #{},\n        Guards ++ Walls\n    ),\n    Seen = lists:foldl(\n        fun([R, C], Acc) ->\n            lists:foldl(\n                fun({Dr, Dc}, A) -> walk(A, R + Dr, C + Dc, Dr, Dc, M, N) end,\n                Acc,\n                [{-1, 0}, {1, 0}, {0, -1}, {0, 1}]\n            )\n        end,\n        Blocked,\n        Guards\n    ),\n    M * N - maps:size(Seen).\n\nwalk(Acc, R, C, Dr, Dc, M, N) when R >= 0, R < M, C >= 0, C < N ->\n    Key = R * N + C,\n    case maps:get(Key, Acc, 0) of\n        2 -> Acc;\n        _ -> walk(maps:put(Key, 1, Acc), R + Dr, C + Dc, Dr, Dc, M, N)\n    end;\nwalk(Acc, _R, _C, _Dr, _Dc, _M, _N) ->\n    Acc.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countUnguarded(m: Int, n: Int, guards: Array[Array[Int]], walls: Array[Array[Int]]): Int = {\n    val g = Array.ofDim[Int](m, n)\n\n    for (e <- guards) {\n      g(e(0))(e(1)) = 2\n    }\n    for (e <- walls) {\n      g(e(0))(e(1)) = 2\n    }\n\n    val dirs = Array(-1, 0, 1, 0, -1)\n    for (e <- guards) {\n      var k = 0\n      while (k < 4) {\n        var x = e(0)\n        var y = e(1)\n        val a = dirs(k)\n        val b = dirs(k + 1)\n        while (\n          x + a >= 0 && x + a < m &&\n          y + b >= 0 && y + b < n &&\n          g(x + a)(y + b) < 2\n        ) {\n          x += a\n          y += b\n          g(x)(y) = 1\n        }\n        k += 1\n      }\n    }\n\n    var ans = 0\n    var i = 0\n    while (i < m) {\n      var j = 0\n      while (j < n) {\n        if (g(i)(j) == 0) ans += 1\n        j += 1\n      }\n      i += 1\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

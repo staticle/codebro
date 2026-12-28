@@ -1471,6 +1471,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([max_difference/1]).\n\nmax_difference(Nums) ->\n    {_Nxt, F1, _F2} = fold(lists:reverse(Nums), none, 0, 0),\n    F1.\n\nfold([], Nxt, F1, F2) ->\n    {Nxt, F1, F2};\nfold([X | T], Nxt, F1, F2) ->\n    One =\n        case X rem 3 of\n            0 -> X - F1;\n            _ -> X + F1\n        end,\n    Two =\n        case Nxt of\n            none ->\n                One;\n            Y ->\n                S = X + Y,\n                case S rem 3 of\n                    0 -> S - F2;\n                    _ -> S + F2\n                end\n        end,\n    fold(T, X, max(One, Two), F1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxDifference(int[] nums) {\n        int n = nums.Length;\n        long[] dp = new long[n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            long x = nums[i];\n            long res = x % 3 == 0 ? x - dp[i + 1] : x + dp[i + 1];\n            if (i + 1 < n) {\n                long s = x + nums[i + 1];\n                long t = s % 3 == 0 ? s - dp[i + 2] : s + dp[i + 2];\n                if (t > res) {\n                    res = t;\n                }\n            }\n            dp[i] = res;\n        }\n        return (int)dp[0];\n    }\n}"
   }
  },
  "tags": [],

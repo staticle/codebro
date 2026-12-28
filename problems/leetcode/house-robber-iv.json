@@ -1676,6 +1676,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_capability/2]).\n\nmin_capability(Nums, K) ->\n    search(Nums, K, 0, lists:max(Nums)).\n\nsearch(_Nums, _K, Lo, Hi) when Lo >= Hi ->\n    Lo;\nsearch(Nums, K, Lo, Hi) ->\n    Mid = (Lo + Hi) div 2,\n    case feasible(Nums, K, Mid) of\n        true -> search(Nums, K, Lo, Mid);\n        false -> search(Nums, K, Mid + 1, Hi)\n    end.\n\nfeasible(Nums, K, X) ->\n    count(Nums, X, false, 0) >= K.\n\ncount([], _X, _Taken, Cnt) ->\n    Cnt;\ncount([Num | Rest], X, Taken, Cnt) ->\n    case Num > X orelse Taken of\n        true -> count(Rest, X, false, Cnt);\n        false -> count(Rest, X, true, Cnt + 1)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinCapability(int[] nums, int k) {\n        int lo = 0, hi = 0;\n        foreach (int x in nums) {\n            if (x > hi) {\n                hi = x;\n            }\n        }\n        while (lo < hi) {\n            int mid = lo + ((hi - lo) >> 1);\n            if (CanRobAtLeast(nums, mid, k)) {\n                hi = mid;\n            } else {\n                lo = mid + 1;\n            }\n        }\n        return lo;\n    }\n\n    private bool CanRobAtLeast(int[] nums, int cap, int k) {\n        int cnt = 0;\n        int lastIdx = -2;\n        for (int i = 0; i < nums.Length; i++) {\n            if (nums[i] <= cap && i != lastIdx + 1) {\n                cnt++;\n                lastIdx = i;\n                if (cnt >= k) {\n                    return true;\n                }\n            }\n        }\n        return cnt >= k;\n    }\n}"
   }
  },
  "tags": [

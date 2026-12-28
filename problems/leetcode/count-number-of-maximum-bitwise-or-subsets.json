@@ -1481,6 +1481,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_max_or_subsets/1]).\n\ncount_max_or_subsets(Nums) ->\n    Dp = lists:foldl(fun step/2, #{0 => 1}, Nums),\n    maps:get(lists:max(maps:keys(Dp)), Dp).\n\nstep(X, Dp) ->\n    maps:fold(\n        fun(Or, Count, Acc) ->\n            maps:update_with(Or bor X, fun(V) -> V + Count end, Count, Acc)\n        end,\n        Dp,\n        Dp).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountMaxOrSubsets(int[] nums) {\n        int mx = 0;\n        foreach (int x in nums) {\n            mx |= x;\n        }\n        int n = nums.Length;\n        int total = 1 << n;\n        int ans = 0;\n        for (int mask = 1; mask < total; ++mask) {\n            int cur = 0;\n            for (int i = 0; i < n; ++i) {\n                if ((mask & (1 << i)) != 0) {\n                    cur |= nums[i];\n                }\n            }\n            if (cur == mx) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

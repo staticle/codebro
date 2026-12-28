@@ -1473,6 +1473,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfWays(corridor: String) -> Int {\n        let mod = 1_000_000_007\n        let s = Array(corridor)\n        let n = s.count\n        var f = Array(repeating: Array(repeating: 0, count: 3), count: n + 1)\n        f[n][2] = 1\n        for i in stride(from: n - 1, through: 0, by: -1) {\n            for k in 0..<3 {\n                var newK = k + (s[i] == \"S\" ? 1 : 0)\n                if newK > 2 {\n                    f[i][k] = 0\n                    continue\n                }\n                var ans = f[i + 1][newK]\n                if newK == 2 {\n                    ans = (ans + f[i + 1][0]) % mod\n                }\n                f[i][k] = ans\n            }\n        }\n        return f[0][0]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfWays(string corridor) {\n        const int mod = 1_000_000_007;\n        int n = corridor.Length;\n        var dp = new int[n + 1, 3];\n        dp[n, 2] = 1;\n\n        for (int i = n - 1; i >= 0; i--) {\n            int add = corridor[i] == 'S' ? 1 : 0;\n            for (int k = 0; k <= 2; k++) {\n                int nk = k + add;\n                if (nk > 2) {\n                    dp[i, k] = 0;\n                } else {\n                    int ways = dp[i + 1, nk];\n                    if (nk == 2) {\n                        ways = (ways + dp[i + 1, 0]) % mod;\n                    }\n                    dp[i, k] = ways;\n                }\n            }\n        }\n\n        return dp[0, 0];\n    }\n}"
   }
  },
  "tags": [

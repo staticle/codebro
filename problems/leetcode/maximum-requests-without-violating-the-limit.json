@@ -418,6 +418,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxRequests(_ requests: [[Int]], _ k: Int, _ window: Int) -> Int {\n        var g = [Int: [Int]]()\n        for r in requests {\n            let u = r[0], t = r[1]\n            if g[u] == nil {\n                g[u] = [t]\n            } else {\n                g[u]!.append(t)\n            }\n        }\n        var ans = requests.count\n        for (_, var ts) in g {\n            ts.sort()\n            var kept = [Int]()\n            var head = 0\n            for t in ts {\n                while head < kept.count && t - kept[head] > window {\n                    head += 1\n                }\n                if kept.count - head < k {\n                    kept.append(t)\n                } else {\n                    ans -= 1\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaxRequests(int[][] requests, int k, int window) {\n        var g = new Dictionary<int, List<int>>();\n        foreach (var r in requests) {\n            int u = r[0];\n            int t = r[1];\n            if (!g.TryGetValue(u, out var list)) {\n                list = new List<int>();\n                g[u] = list;\n            }\n            list.Add(t);\n        }\n\n        int ans = requests.Length;\n        var kept = new LinkedList<int>();\n\n        foreach (var ts in g.Values) {\n            ts.Sort();\n            kept.Clear();\n            foreach (int t in ts) {\n                while (kept.Count > 0 && t - kept.First.Value > window) {\n                    kept.RemoveFirst();\n                }\n                if (kept.Count < k) {\n                    kept.AddLast(t);\n                } else {\n                    ans--;\n                }\n            }\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

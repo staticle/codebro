@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_beautiful_substring/1]).\n\nlongest_beautiful_substring(Word) ->\n    scan(runs(Word, []), 0).\n\nruns([], Acc) ->\n    lists:reverse(Acc);\nruns([C | Rest], Acc) ->\n    {N, Rest2} = count(C, Rest, 1),\n    runs(Rest2, [{C, N} | Acc]).\n\ncount(_C, [], N) ->\n    {N, []};\ncount(C, [C | Rest], N) ->\n    count(C, Rest, N + 1);\ncount(_C, Rest, N) ->\n    {N, Rest}.\n\nscan([{$a, A}, {$e, E}, {$i, I}, {$o, O}, {$u, U} | Rest], Best) ->\n    Sum = A + E + I + O + U,\n    scan([{$e, E}, {$i, I}, {$o, O}, {$u, U} | Rest], if Sum > Best -> Sum; true -> Best end);\nscan([_ | Rest], Best) ->\n    scan(Rest, Best);\nscan([], Best) ->\n    Best.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestBeautifulSubstring(string word) {\n        int n = word.Length;\n        var runs = new List<(char ch, int len)>();\n        int i = 0;\n        while (i < n) {\n            int j = i;\n            while (j < n && word[j] == word[i]) {\n                ++j;\n            }\n            runs.Add((word[i], j - i));\n            i = j;\n        }\n        int ans = 0;\n        for (int k = 0; k + 4 < runs.Count; ++k) {\n            if (runs[k].ch == 'a' &&\n                runs[k + 1].ch == 'e' &&\n                runs[k + 2].ch == 'i' &&\n                runs[k + 3].ch == 'o' &&\n                runs[k + 4].ch == 'u') {\n                int total = runs[k].len + runs[k + 1].len + runs[k + 2].len + runs[k + 3].len + runs[k + 4].len;\n                if (total > ans) {\n                    ans = total;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

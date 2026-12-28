@@ -1681,6 +1681,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([can_split_array/2]).\n\ncan_split_array([_], _M) ->\n    true;\ncan_split_array([_, _], _M) ->\n    true;\ncan_split_array([A, B | Rest], M) ->\n    A + B >= M orelse adjacent(Rest, B, M).\n\nadjacent([], _Prev, _M) ->\n    false;\nadjacent([C | Rest], Prev, M) ->\n    Prev + C >= M orelse adjacent(Rest, C, M).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool CanSplitArray(int[] nums, int m) {\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 0; i < n; ++i) {\n            s[i + 1] = s[i] + nums[i];\n        }\n\n        bool[,] dp = new bool[n, n];\n        for (int i = 0; i < n; ++i) {\n            dp[i, i] = true;\n        }\n\n        for (int len = 2; len <= n; ++len) {\n            for (int i = 0; i + len - 1 < n; ++i) {\n                int j = i + len - 1;\n                for (int k = i; k < j; ++k) {\n                    bool leftGood = (k == i) || (s[k + 1] - s[i] >= m);\n                    bool rightGood = (k == j - 1) || (s[j + 1] - s[k + 1] >= m);\n                    if (leftGood && rightGood && dp[i, k] && dp[k + 1, j]) {\n                        dp[i, j] = true;\n                        break;\n                    }\n                }\n            }\n        }\n\n        return dp[0, n - 1];\n    }\n}"
   }
  },
  "tags": [

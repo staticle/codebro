@@ -558,6 +558,12 @@
   },
   "typescript": {
    "solution": "function minPathCost(grid: number[][], moveCost: number[][]): number {\n    const m = grid.length;\n    const n = grid[0].length;\n    const f = grid[0];\n    for (let i = 1; i < m; ++i) {\n        const g: number[] = Array(n).fill(Infinity);\n        for (let j = 0; j < n; ++j) {\n            for (let k = 0; k < n; ++k) {\n                g[j] = Math.min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n            }\n        }\n        f.splice(0, n, ...g);\n    }\n    return Math.min(...f);\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn min_path_cost(grid: Vec<Vec<i32>>, move_cost: Vec<Vec<i32>>) -> i32 {\n        let m = grid.len();\n        let n = grid[0].len();\n        let mut f = grid[0].clone();\n\n        for i in 1..m {\n            let mut g: Vec<i32> = vec![i32::MAX; n];\n            for j in 0..n {\n                for k in 0..n {\n                    g[j] = g[j].min(f[k] + move_cost[grid[i - 1][k] as usize][j] + grid[i][j]);\n                }\n            }\n            f.copy_from_slice(&g);\n        }\n\n        f.iter().cloned().min().unwrap_or(0)\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinPathCost(int[][] grid, int[][] moveCost) {\n        int m = grid.Length, n = grid[0].Length;\n        int[] f = grid[0];\n        const int inf = 1 << 30;\n        for (int i = 1; i < m; ++i) {\n            int[] g = new int[n];\n            Array.Fill(g, inf);\n            for (int j = 0; j < n; ++j) {\n                for (int k = 0; k < n; ++k) {\n                    g[j] = Math.Min(g[j], f[k] + moveCost[grid[i - 1][k]][j] + grid[i][j]);\n                }\n            }\n            f = g;\n        }\n        int ans = inf;\n        foreach (int v in f) {\n            ans = Math.Min(ans, v);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

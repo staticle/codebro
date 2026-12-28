@@ -1684,6 +1684,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([combination_sum3/2]).\n\ncombination_sum3(K, N) ->\n    lists:reverse(dfs(1, K, N, [], [])).\n\ndfs(_I, 0, 0, Path, Acc) ->\n    [lists:reverse(Path) | Acc];\ndfs(I, K, S, Path, Acc) when I =< 9, K > 0, S >= I ->\n    Acc1 = dfs(I + 1, K - 1, S - I, [I | Path], Acc),\n    dfs(I + 1, K, S, Path, Acc1);\ndfs(_I, _K, _S, _Path, Acc) ->\n    Acc.\n"
+  },
+  "go": {
+   "solution": "func combinationSum3(k int, n int) (ans [][]int) {\n\tt := []int{}\n\tvar dfs func(i, s int)\n\tdfs = func(i, s int) {\n\t\tif s == 0 {\n\t\t\tif len(t) == k {\n\t\t\t\tans = append(ans, slices.Clone(t))\n\t\t\t}\n\t\t\treturn\n\t\t}\n\t\tif i > 9 || i > s || len(t) >= k {\n\t\t\treturn\n\t\t}\n\t\tt = append(t, i)\n\t\tdfs(i+1, s-i)\n\t\tt = t[:len(t)-1]\n\t\tdfs(i+1, s)\n\t}\n\tdfs(1, n)\n\treturn\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def combinationSum3(k: Int, n: Int): Array[Array[Int]] = {\n    val ans = scala.collection.mutable.ArrayBuffer[Array[Int]]()\n    val t = scala.collection.mutable.ArrayBuffer[Int]()\n\n    def dfs(i: Int, s: Int): Unit = {\n      if (s == 0) {\n        if (t.length == k) {\n          ans += t.toArray\n        }\n        return\n      }\n      if (i > 9 || i > s || t.length >= k) {\n        return\n      }\n      t += i\n      dfs(i + 1, s - i)\n      t.remove(t.length - 1)\n      dfs(i + 1, s)\n    }\n\n    dfs(1, n)\n    ans.toArray\n  }\n}"
   }
  },
  "tags": [

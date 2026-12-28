@@ -1444,6 +1444,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func undefinedToNull(obj: Any) -> Any {\n        if var dict = obj as? [String: Any] {\n            for key in dict.keys {\n                if let val = dict[key] {\n                    dict[key] = undefinedToNull(obj: val)\n                }\n            }\n            return dict\n        }\n        if var arr = obj as? [Any] {\n            for i in 0..<arr.count {\n                arr[i] = undefinedToNull(obj: arr[i])\n            }\n            return arr\n        }\n        return obj\n    }\n}"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def undefined_to_null(self, obj):\n        # JSON has no `undefined`: the decoded value already carries `null`\n        # wherever the reference sees undefined, so this is the identity.\n        if isinstance(obj, list):\n            for index, item in enumerate(obj):\n                obj[index] = self.undefined_to_null(item)\n            return obj\n        if isinstance(obj, dict):\n            for key, item in obj.items():\n                obj[key] = self.undefined_to_null(item)\n            return obj\n        return obj\n"
+  },
+  "python": {
+   "solution": "class Solution:\n    def undefined_to_null(self, obj):\n        # JSON has no `undefined`: the decoded value already carries `null`\n        # wherever the reference sees undefined, so this is the identity.\n        if isinstance(obj, list):\n            for index, item in enumerate(obj):\n                obj[index] = self.undefined_to_null(item)\n            return obj\n        if isinstance(obj, dict):\n            for key, item in obj.items():\n                obj[key] = self.undefined_to_null(item)\n            return obj\n        return obj\n"
+  },
+  "ruby": {
+   "solution": "def undefined_to_null(obj)\n  case obj\n  when Hash\n    ans = {}\n    obj.each { |key, value| ans[key] = undefined_to_null(value) }\n    ans\n  when Array\n    obj.map { |item| undefined_to_null(item) }\n  else\n    obj\n  end\nend\n"
   }
  },
  "tags": [],

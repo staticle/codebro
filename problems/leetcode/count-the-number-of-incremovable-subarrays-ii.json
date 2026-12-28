@@ -1481,6 +1481,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([incremovable_subarray_count/1]).\n\nincremovable_subarray_count(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    I = prefix(T, 0, N),\n    case I == N - 1 of\n        true ->\n            N * (N + 1) div 2;\n        false ->\n            count(T, I, N - 1, I + 2)\n    end.\n\nprefix(T, I, N) ->\n    case I + 1 < N andalso element(I + 1, T) < element(I + 2, T) of\n        true -> prefix(T, I + 1, N);\n        false -> I\n    end.\n\ncount(_T, _I, 0, Ans) ->\n    Ans;\ncount(T, I0, J, Ans0) ->\n    I = shrink(T, I0, J),\n    Ans = Ans0 + I + 2,\n    case element(J, T) >= element(J + 1, T) of\n        true -> Ans;\n        false -> count(T, I, J - 1, Ans)\n    end.\n\nshrink(_T, I, _J) when I < 0 ->\n    I;\nshrink(T, I, J) ->\n    case element(I + 1, T) >= element(J + 1, T) of\n        true -> shrink(T, I - 1, J);\n        false -> I\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public long IncremovableSubarrayCount(int[] nums) {\n        int i = 0, n = nums.Length;\n        while (i + 1 < n && nums[i] < nums[i + 1]) {\n            ++i;\n        }\n        if (i == n - 1) {\n            return (long) n * (n + 1) / 2;\n        }\n        long ans = i + 2;\n        for (int j = n - 1; j > 0; --j) {\n            while (i >= 0 && nums[i] >= nums[j]) {\n                --i;\n            }\n            ans += i + 2;\n            if (nums[j - 1] >= nums[j]) {\n                break;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

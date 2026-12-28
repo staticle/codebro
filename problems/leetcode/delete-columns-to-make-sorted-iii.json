@@ -788,6 +788,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_deletion_size/1]).\n\nmin_deletion_size(Strs) ->\n    Rows = [list_to_tuple(S) || S <- Strs],\n    M = tuple_size(hd(Rows)),\n    Fs = widths(Rows, 1, M, []),\n    M - lists:max([0 | [F || {_J, F} <- Fs]]).\n\nwidths(_Rows, J, M, Acc) when J > M ->\n    Acc;\nwidths(Rows, J, M, Acc) ->\n    Best = lists:max([0 | [F || {J0, F} <- Acc, le_all(Rows, J0, J)]]),\n    widths(Rows, J + 1, M, [{J, Best + 1} | Acc]).\n\nle_all(Rows, J0, J) ->\n    lists:all(fun(R) -> char_at(R, J0) =< char_at(R, J) end, Rows).\n\nchar_at(R, J) when J =< tuple_size(R) ->\n    element(J, R);\nchar_at(_R, _J) ->\n    undefined.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinDeletionSize(string[] strs) {\n        int n = strs[0].Length;\n        int[] f = new int[n];\n        Array.Fill(f, 1);\n        int maxKeep = 1;\n        for (int i = 1; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                bool ok = true;\n                for (int r = 0; r < strs.Length; r++) {\n                    if (strs[r][j] > strs[r][i]) {\n                        ok = false;\n                        break;\n                    }\n                }\n                if (ok && f[j] + 1 > f[i]) {\n                    f[i] = f[j] + 1;\n                }\n            }\n            if (f[i] > maxKeep) {\n                maxKeep = f[i];\n            }\n        }\n        return n - maxKeep;\n    }\n}"
   }
  },
  "tags": [

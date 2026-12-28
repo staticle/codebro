@@ -1685,6 +1685,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([length_of_longest_subsequence/2]).\n\nlength_of_longest_subsequence(Nums, Target) ->\n    Dp0 = list_to_tuple([0 | lists:duplicate(Target, -1)]),\n    Dp = lists:foldl(fun(X, Acc) -> update(Acc, X, Target) end, Dp0, Nums),\n    case element(Target + 1, Dp) of\n        Best when Best > 0 -> Best;\n        _ -> -1\n    end.\n\nupdate(Dp, X, Target) when X =< Target ->\n    fill(Dp, Target, X);\nupdate(Dp, _X, _Target) ->\n    Dp.\n\nfill(Dp, J, X) when J >= X ->\n    Prev = element(J - X + 1, Dp),\n    Cur = element(J + 1, Dp),\n    Dp1 =\n        case Prev >= 0 andalso Prev + 1 > Cur of\n            true -> setelement(J + 1, Dp, Prev + 1);\n            false -> Dp\n        end,\n    fill(Dp1, J - 1, X);\nfill(Dp, _J, _X) ->\n    Dp.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LengthOfLongestSubsequence(int[] nums, int target) {\n        int n = nums.Length;\n        int[][] f = new int[n + 1][];\n        const int inf = 1 << 30;\n        for (int i = 0; i <= n; ++i) {\n            f[i] = new int[target + 1];\n            Array.Fill(f[i], -inf);\n        }\n        f[0][0] = 0;\n        for (int i = 1; i <= n; ++i) {\n            int x = nums[i - 1];\n            for (int j = 0; j <= target; ++j) {\n                f[i][j] = f[i - 1][j];\n                if (j >= x) {\n                    f[i][j] = Math.Max(f[i][j], f[i - 1][j - x] + 1);\n                }\n            }\n        }\n        return f[n][target] <= 0 ? -1 : f[n][target];\n    }\n}"
   }
  },
  "tags": [

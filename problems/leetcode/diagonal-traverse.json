@@ -1485,6 +1485,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_diagonal_order/1]).\n\nfind_diagonal_order(Mat) ->\n    M = length(Mat),\n    N = length(hd(Mat)),\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Mat]),\n    lists:append([diagonal(Rows, K, N, M) || K <- lists:seq(0, M + N - 2)]).\n\ndiagonal(Rows, K, N, M) ->\n    I0 = case K < N of true -> 0; false -> K - N + 1 end,\n    J0 = case K < N of true -> K; false -> N - 1 end,\n    Desc = walk(Rows, I0, J0, M, []),\n    case K rem 2 of\n        0 -> Desc;\n        1 -> lists:reverse(Desc)\n    end.\n\nwalk(_Rows, I, J, M, Acc) when I >= M; J < 0 ->\n    Acc;\nwalk(Rows, I, J, M, Acc) ->\n    walk(Rows, I + 1, J - 1, M, [element(J + 1, element(I + 1, Rows)) | Acc]).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def findDiagonalOrder(mat: Array[Array[Int]]): Array[Int] = {\n    val m = mat.length\n    val n = mat(0).length\n    val ans = new Array[Int](m * n)\n    var idx = 0\n    val t = new scala.collection.mutable.ArrayBuffer[Int]()\n\n    for (k <- 0 until (m + n - 1)) {\n      var i = if (k < n) 0 else k - n + 1\n      var j = if (k < n) k else n - 1\n\n      while (i < m && j >= 0) {\n        t += mat(i)(j)\n        i += 1\n        j -= 1\n      }\n\n      if (k % 2 == 0) {\n        var left = 0\n        var right = t.length - 1\n        while (left < right) {\n          val tmp = t(left)\n          t(left) = t(right)\n          t(right) = tmp\n          left += 1\n          right -= 1\n        }\n      }\n\n      for (v <- t) {\n        ans(idx) = v\n        idx += 1\n      }\n      t.clear()\n    }\n\n    ans\n  }\n}"
   }
  },
  "tags": [

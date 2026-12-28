@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_tile_possibilities/1]).\n\nnum_tile_possibilities(Tiles) ->\n    Counts = lists:foldl(\n        fun(C, M) -> maps:put(C, maps:get(C, M, 0) + 1, M) end,\n        #{},\n        Tiles\n    ),\n    dfs(Counts).\n\ndfs(Counts) ->\n    maps:fold(\n        fun(_C, 0, Acc) ->\n                Acc;\n           (C, _K, Acc) ->\n                Acc + 1 + dfs(maps:put(C, maps:get(C, Counts) - 1, Counts))\n        end,\n        0,\n        Counts\n    ).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumTilePossibilities(string tiles) {\n        int[] cnt = new int[26];\n        foreach (char c in tiles) {\n            ++cnt[c - 'A'];\n        }\n        return Dfs(cnt);\n    }\n\n    private int Dfs(int[] cnt) {\n        int res = 0;\n        for (int i = 0; i < cnt.Length; ++i) {\n            if (cnt[i] > 0) {\n                ++res;\n                --cnt[i];\n                res += Dfs(cnt);\n                ++cnt[i];\n            }\n        }\n        return res;\n    }\n}"
   }
  },
  "tags": [

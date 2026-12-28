@@ -777,6 +777,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([complete_prime/1]).\n\ncomplete_prime(Num) ->\n    Digits = integer_to_list(Num),\n    prefixes_prime(Digits, 0) andalso suffixes_prime(lists:reverse(Digits), 0, 1).\n\nprefixes_prime([], _Prefix) ->\n    true;\nprefixes_prime([Digit | Rest], Prefix) ->\n    Next = Prefix * 10 + (Digit - $0),\n    is_prime(Next) andalso prefixes_prime(Rest, Next).\n\nsuffixes_prime([], _Suffix, _Place) ->\n    true;\nsuffixes_prime([Digit | Rest], Suffix, Place) ->\n    Next = (Digit - $0) * Place + Suffix,\n    is_prime(Next) andalso suffixes_prime(Rest, Next, Place * 10).\n\nis_prime(Value) when Value < 2 ->\n    false;\nis_prime(Value) ->\n    not divisible(Value, 2).\n\ndivisible(Value, Divisor) when Divisor * Divisor > Value ->\n    false;\ndivisible(Value, Divisor) ->\n    Value rem Divisor =:= 0 orelse divisible(Value, Divisor + 1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool CompletePrime(int num) {\n        string s = num.ToString();\n        int x = 0;\n        for (int i = 0; i < s.Length; ++i) {\n            x = x * 10 + (s[i] - '0');\n            if (!IsPrime(x)) {\n                return false;\n            }\n        }\n\n        x = 0;\n        long p = 1;\n        for (int i = s.Length - 1; i >= 0; --i) {\n            x = (int)(p * (s[i] - '0') + x);\n            p *= 10;\n            if (!IsPrime(x)) {\n                return false;\n            }\n        }\n\n        return true;\n    }\n\n    private bool IsPrime(int x) {\n        if (x < 2) {\n            return false;\n        }\n        for (long i = 2; i * i <= x; ++i) {\n            if (x % i == 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

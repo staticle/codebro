@@ -1683,6 +1683,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([closest_to_target/2]).\n\nclosest_to_target([First | _] = Arr, Target) ->\n    {Answer, _Values} =\n        lists:foldl(\n            fun(X, {Ans, Values}) ->\n                NewValues = lists:usort([X band Y || Y <- Values] ++ [X]),\n                Best = lists:min([abs(Y - Target) || Y <- NewValues]),\n                {min(Ans, Best), NewValues}\n            end,\n            {abs(First - Target), [First]},\n            Arr\n        ),\n    Answer.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int ClosestToTarget(int[] arr, int target) {\n        int ans = Math.Abs(arr[0] - target);\n        var pre = new HashSet<int> { arr[0] };\n        foreach (int x in arr) {\n            var cur = new HashSet<int>();\n            foreach (int y in pre) {\n                cur.Add(x & y);\n            }\n            cur.Add(x);\n            foreach (int y in cur) {\n                ans = Math.Min(ans, Math.Abs(y - target));\n            }\n            pre = cur;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

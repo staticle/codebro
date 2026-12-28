@@ -1678,6 +1678,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun prisonAfterNDays(cells: IntArray, n: Int): IntArray {\n        var c = cells.copyOf()\n        var k = n\n        val seen = IntArray(256) { -1 }\n        while (k > 0) {\n            var key = 0\n            for (i in 0 until 8) key = key or (c[i] shl i)\n            if (seen[key] >= 0) {\n                k %= seen[key] - k\n                break\n            }\n            seen[key] = k\n            c = step(c)\n            k--\n        }\n        while (k > 0) {\n            c = step(c)\n            k--\n        }\n        return c\n    }\n\n    private fun step(c: IntArray): IntArray {\n        val next = IntArray(8)\n        for (i in 1 until 7) next[i] = if (c[i - 1] == c[i + 1]) 1 else 0\n        return next\n    }\n}\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def prisonAfterNDays(cells: Array[Int], n: Int): Array[Int] = {\n    def step(a: Array[Int]): Array[Int] = {\n      val next = Array.fill(8)(0)\n      var i = 1\n      while (i < 7) {\n        next(i) = if (a(i - 1) == a(i + 1)) 1 else 0\n        i += 1\n      }\n      next\n    }\n\n    var c = cells.clone()\n    var k = n\n    val seen = Array.fill(256)(-1)\n    var cycled = false\n    while (k > 0 && !cycled) {\n      var key = 0\n      var i = 0\n      while (i < 8) {\n        key |= c(i) << i\n        i += 1\n      }\n      if (seen(key) >= 0) {\n        k %= seen(key) - k\n        cycled = true\n      } else {\n        seen(key) = k\n        c = step(c)\n        k -= 1\n      }\n    }\n    while (k > 0) {\n      c = step(c)\n      k -= 1\n    }\n    c\n  }\n}\n"
   }
  },
  "tags": [

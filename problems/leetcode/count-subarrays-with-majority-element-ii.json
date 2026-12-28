@@ -1683,6 +1683,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_majority_subarrays/2]).\n\ncount_majority_subarrays(Nums, Target) ->\n    count(Nums, Target, 0, 0, #{0 => 1}, 0).\n\ncount([], _Target, _S, _Less, _Freq, Ans) ->\n    Ans;\ncount([X | Rest], Target, S, Less, Freq, Ans) ->\n    {S1, Less1} =\n        case X =:= Target of\n            true ->\n                S0 = S + 1,\n                {S0, Less + maps:get(S0 - 1, Freq, 0)};\n            false ->\n                S0 = S - 1,\n                {S0, Less - maps:get(S0, Freq, 0)}\n        end,\n    Freq1 = maps:update_with(S1, fun(C) -> C + 1 end, 1, Freq),\n    count(Rest, Target, S1, Less1, Freq1, Ans + Less1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private class BinaryIndexedTree {\n        private readonly int n;\n        private readonly int[] c;\n\n        public BinaryIndexedTree(int n) {\n            this.n = n;\n            this.c = new int[n + 1];\n        }\n\n        public void Update(int x, int delta) {\n            for (; x <= n; x += x & -x) {\n                c[x] += delta;\n            }\n        }\n\n        public int Query(int x) {\n            int s = 0;\n            for (; x > 0; x -= x & -x) {\n                s += c[x];\n            }\n            return s;\n        }\n    }\n\n    public int CountMajoritySubarrays(int[] nums, int target) {\n        int n = nums.Length;\n        BinaryIndexedTree tree = new BinaryIndexedTree(2 * n + 1);\n        int s = n + 1;\n        tree.Update(s, 1);\n        long ans = 0;\n        for (int i = 0; i < n; i++) {\n            s += (nums[i] == target) ? 1 : -1;\n            ans += tree.Query(s - 1);\n            tree.Update(s, 1);\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

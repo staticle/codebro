@@ -1393,6 +1393,9 @@
   },
   "elixir": {
    "solution": "defmodule Solution do\n  def generate_abbreviations(word) do\n    w = String.to_charlist(word)\n    t = List.to_tuple(w)\n    n = length(w)\n    memo = build(0, n, t, %{})\n    memo |> Map.fetch!(0) |> Enum.map(&List.to_string/1)\n  end\n\n  defp build(i, n, _t, memo) when i >= n, do: Map.put(memo, n, [[]])\n\n  defp build(i, n, t, memo) do\n    memo = build(i + 1, n, t, memo)\n    Map.put(memo, i, make(i, n, t, memo))\n  end\n\n  defp make(i, n, t, memo) do\n    keep = for s <- lookup(i + 1, n, memo), do: [elem(t, i) | s]\n\n    abbrev =\n      for j <- (i + 1)..n,\n          s <- lookup(j + 1, n, memo) do\n        num = Integer.to_string(j - i) |> String.to_charlist()\n        mid = if j < n, do: [elem(t, j)], else: []\n        num ++ mid ++ s\n      end\n\n    keep ++ abbrev\n  end\n\n  defp lookup(k, n, _memo) when k >= n, do: [[]]\n  defp lookup(k, _n, memo), do: Map.fetch!(memo, k)\nend\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private string word;\n    private int n;\n\n    public string[] GenerateAbbreviations(string word) {\n        this.word = word;\n        n = word.Length;\n        return Dfs(0).ToArray();\n    }\n\n    private List<string> Dfs(int i) {\n        if (i >= n) {\n            return new List<string> { \"\" };\n        }\n        List<string> ans = new List<string>();\n        foreach (string s in Dfs(i + 1)) {\n            ans.Add(word[i] + s);\n        }\n        for (int j = i + 1; j <= n; ++j) {\n            foreach (string s in Dfs(j + 1)) {\n                string mid = j < n ? word[j].ToString() : \"\";\n                ans.Add((j - i).ToString() + mid + s);\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

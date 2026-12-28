@@ -802,6 +802,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([group_anagrams/1]).\n\ngroup_anagrams(Strs) ->\n    {Order, Groups} =\n        lists:foldl(\n            fun(Word, {Order0, Groups0}) ->\n                Key = lists:sort(Word),\n                case maps:find(Key, Groups0) of\n                    {ok, Words} -> {Order0, maps:put(Key, [Word | Words], Groups0)};\n                    error -> {[Key | Order0], maps:put(Key, [Word], Groups0)}\n                end\n            end,\n            {[], #{}},\n            Strs\n        ),\n    [lists:reverse(maps:get(Key, Groups)) || Key <- lists:reverse(Order)].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[][] GroupAnagrams(string[] strs) {\n        var d = new Dictionary<string, List<string>>();\n        foreach (string s in strs) {\n            char[] t = s.ToCharArray();\n            Array.Sort(t);\n            string k = new string(t);\n            if (!d.TryGetValue(k, out List<string> group)) {\n                group = new List<string>();\n                d[k] = group;\n            }\n            group.Add(s);\n        }\n        return d.Values.Select(group => group.ToArray()).ToArray();\n    }\n}"
   }
  },
  "tags": [

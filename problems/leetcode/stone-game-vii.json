@@ -1463,6 +1463,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var s: [Int] = []\n    private var f: [[Int?]] = []\n\n    func stoneGameVII(_ stones: [Int]) -> Int {\n        let n = stones.count\n        s = [Int](repeating: 0, count: n + 1)\n        f = [[Int?]](repeating: [Int?](repeating: nil, count: n), count: n)\n        for i in 0..<n {\n            s[i + 1] = s[i] + stones[i]\n        }\n        return dfs(0, n - 1)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Int {\n        if i > j { return 0 }\n        if let cached = f[i][j] { return cached }\n        let a = s[j + 1] - s[i + 1] - dfs(i + 1, j)\n        let b = s[j] - s[i] - dfs(i, j - 1)\n        let result = max(a, b)\n        f[i][j] = result\n        return result\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int StoneGameVII(int[] stones) {\n        int n = stones.Length;\n        int[] s = new int[n + 1];\n        for (int i = 0; i < n; ++i) {\n            s[i + 1] = s[i] + stones[i];\n        }\n        int[,] f = new int[n, n];\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = i + 1; j < n; ++j) {\n                int takeLeft = (s[j + 1] - s[i + 1]) - f[i + 1, j];\n                int takeRight = (s[j] - s[i]) - f[i, j - 1];\n                f[i, j] = Math.Max(takeLeft, takeRight);\n            }\n        }\n        return f[0, n - 1];\n    }\n}"
   }
  },
  "tags": [

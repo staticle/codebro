@@ -1683,6 +1683,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minSubarray(nums: List<Int>, p: Int): Int {\n        var k = 0\n        for (x in nums) {\n            k = (k + x) % p\n        }\n        if (k == 0) return 0\n        val last = HashMap<Int, Int>()\n        last[0] = -1\n        val n = nums.size\n        var ans = n\n        var cur = 0\n        for (i in nums.indices) {\n            cur = (cur + nums[i]) % p\n            val target = (cur - k + p) % p\n            if (last.containsKey(target)) {\n                ans = minOf(ans, i - last[target]!!)\n            }\n            last[cur] = i\n        }\n        if (ans == n) return -1 else ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinSubarray(int[] nums, int p) {\n        long totalRem = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            totalRem = (totalRem + nums[i]) % p;\n        }\n        int targetRem = (int)totalRem;\n        if (targetRem == 0) return 0;\n\n        var lastIndex = new Dictionary<int, int>();\n        lastIndex[0] = -1;\n\n        int n = nums.Length;\n        int bestLen = n;\n        long prefixSum = 0;\n\n        for (int i = 0; i < n; ++i) {\n            prefixSum = (prefixSum + nums[i]) % p;\n            int curRem = (int)prefixSum;\n            int need = (curRem - targetRem + p) % p;\n            if (lastIndex.TryGetValue(need, out int prevIdx)) {\n                int len = i - prevIdx;\n                if (len < bestLen) {\n                    bestLen = len;\n                }\n            }\n            lastIndex[curRem] = i;\n        }\n\n        return bestLen == n ? -1 : bestLen;\n    }\n}"
   }
  },
  "tags": [

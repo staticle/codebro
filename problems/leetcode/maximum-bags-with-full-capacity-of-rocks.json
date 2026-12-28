@@ -645,6 +645,21 @@
   },
   "typescript": {
    "solution": "function maximumBags(capacity: number[], rocks: number[], additionalRocks: number): number {\n    const n = rocks.length;\n    for (let i = 0; i < n; ++i) {\n        capacity[i] -= rocks[i];\n    }\n    capacity.sort((a, b) => a - b);\n    for (let i = 0; i < n; ++i) {\n        additionalRocks -= capacity[i];\n        if (additionalRocks < 0) {\n            return i;\n        }\n    }\n    return n;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn maximum_bags(mut capacity: Vec<i32>, rocks: Vec<i32>, mut additional_rocks: i32) -> i32 {\n        for i in 0..rocks.len() {\n            capacity[i] -= rocks[i];\n        }\n        capacity.sort();\n        for i in 0..capacity.len() {\n            additional_rocks -= capacity[i];\n            if additional_rocks < 0 {\n                return i as i32;\n            }\n        }\n        capacity.len() as i32\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction maximumBags($capacity, $rocks, $additionalRocks) {\n    $n = count($rocks);\n    for ($i = 0; $i < $n; ++$i) {\n        $capacity[$i] -= $rocks[$i];\n    }\n    sort($capacity);\n    for ($i = 0; $i < $n; ++$i) {\n        $additionalRocks -= $capacity[$i];\n        if ($additionalRocks < 0) {\n            return $i;\n        }\n    }\n    return $n;\n}"
+  },
+  "ruby": {
+   "solution": "def maximum_bags(capacity, rocks, additionalRocks)\n  n = rocks.length\n  for i in 0...n\n    capacity[i] -= rocks[i]\n  end\n  capacity.sort!\n  for i in 0...n\n    additionalRocks -= capacity[i]\n    if additionalRocks < 0\n      return i\n    end\n  end\n  return n\nend"
+  },
+  "c": {
+   "solution": "static int cmpDiffAsc(const void* a, const void* b) {\n    int x = *(const int*)a;\n    int y = *(const int*)b;\n    return (x > y) - (x < y);\n}\n\nint maximumBags(int* capacity, int capacitySize, int* rocks, int rocksSize, int additionalRocks) {\n    int n = capacitySize < rocksSize ? capacitySize : rocksSize;\n    int* needed = (int*)malloc((size_t)n * sizeof(int));\n    if (needed == NULL) {\n        return 0;\n    }\n    for (int i = 0; i < n; ++i) {\n        needed[i] = capacity[i] - rocks[i];\n    }\n    qsort(needed, (size_t)n, sizeof(int), cmpDiffAsc);\n    long long remaining = (long long)additionalRocks;\n    int fullBags = 0;\n    for (int i = 0; i < n; ++i) {\n        remaining -= (long long)needed[i];\n        if (remaining < 0) {\n            break;\n        }\n        ++fullBags;\n    }\n    free(needed);\n    return fullBags;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MaximumBags(int[] capacity, int[] rocks, int additionalRocks) {\n        int n = rocks.Length;\n        int[] needed = new int[n];\n        for (int i = 0; i < n; i++) {\n            needed[i] = capacity[i] - rocks[i];\n        }\n        Array.Sort(needed);\n        long remaining = additionalRocks;\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            if (remaining >= needed[i]) {\n                remaining -= needed[i];\n                ans++;\n            } else {\n                break;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

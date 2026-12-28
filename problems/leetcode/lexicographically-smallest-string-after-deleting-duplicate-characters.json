@@ -1474,6 +1474,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([lex_smallest_after_deletion/1]).\n\nlex_smallest_after_deletion(S) ->\n    Cnt0 = counts(S, #{}),\n    {Stk, Cnt} = push(S, Cnt0, []),\n    lists:reverse(trim(Stk, Cnt)).\n\ncounts([], M) ->\n    M;\ncounts([C | T], M) ->\n    counts(T, maps:update_with(C, fun(V) -> V + 1 end, 1, M)).\n\npush([], Cnt, Stk) ->\n    {Stk, Cnt};\npush([C | Rest], Cnt, Stk) ->\n    {Stk1, Cnt1} = pop(Stk, Cnt, C),\n    push(Rest, Cnt1, [C | Stk1]).\n\npop([H | T] = Stk, Cnt, C) ->\n    case H > C andalso maps:get(H, Cnt) > 1 of\n        true -> pop(T, maps:update_with(H, fun(V) -> V - 1 end, 0, Cnt), C);\n        false -> {Stk, Cnt}\n    end;\npop([], Cnt, _C) ->\n    {[], Cnt}.\n\ntrim([H | T] = Stk, Cnt) ->\n    case maps:get(H, Cnt) > 1 of\n        true -> trim(T, maps:update_with(H, fun(V) -> V - 1 end, 0, Cnt));\n        false -> Stk\n    end;\ntrim([], _Cnt) ->\n    [].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string LexSmallestAfterDeletion(string s) {\n        int[] cnt = new int[26];\n        foreach (char c in s) {\n            cnt[c - 'a']++;\n        }\n\n        StringBuilder stk = new StringBuilder();\n        foreach (char c in s) {\n            while (stk.Length > 0 && stk[stk.Length - 1] > c && cnt[stk[stk.Length - 1] - 'a'] > 1) {\n                cnt[stk[stk.Length - 1] - 'a']--;\n                stk.Length--;\n            }\n            stk.Append(c);\n        }\n\n        while (stk.Length > 0 && cnt[stk[stk.Length - 1] - 'a'] > 1) {\n            cnt[stk[stk.Length - 1] - 'a']--;\n            stk.Length--;\n        }\n\n        return stk.ToString();\n    }\n}"
   }
  },
  "tags": [

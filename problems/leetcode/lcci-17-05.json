@@ -1468,6 +1468,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_longest_subarray/1]).\n\nfind_longest_subarray(Array) ->\n    scan(Array, 0, #{0 => -1}, 0, 0, 0, Array).\n\nscan([], _I, _Seen, _Sum, Len, Start, Array) ->\n    lists:sublist(lists:nthtail(Start, Array), Len);\nscan([X | Rest], I, Seen, Sum0, Len, Start, Array) ->\n    Sum = case letter(X) of\n        true -> Sum0 + 1;\n        false -> Sum0 - 1\n    end,\n    case maps:find(Sum, Seen) of\n        {ok, J} ->\n            case I - J > Len of\n                true -> scan(Rest, I + 1, Seen, Sum, I - J, J + 1, Array);\n                false -> scan(Rest, I + 1, Seen, Sum, Len, Start, Array)\n            end;\n        error ->\n            scan(Rest, I + 1, maps:put(Sum, I, Seen), Sum, Len, Start, Array)\n    end.\n\nletter([]) ->\n    false;\nletter(X) ->\n    lists:all(fun ascii_letter/1, X).\n\nascii_letter(C) ->\n    (C >= $a andalso C =< $z) orelse (C >= $A andalso C =< $Z).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[] FindLongestSubarray(string[] array) {\n        Dictionary<int, int> vis = new Dictionary<int, int> { { 0, -1 } };\n        int s = 0, mx = 0, k = 0;\n        for (int i = 0; i < array.Length; ++i) {\n            s += char.IsLetter(array[i][0]) ? 1 : -1;\n            if (vis.TryGetValue(s, out int j)) {\n                if (mx < i - j) {\n                    mx = i - j;\n                    k = j + 1;\n                }\n            } else {\n                vis[s] = i;\n            }\n        }\n        string[] ans = new string[mx];\n        Array.Copy(array, k, ans, 0, mx);\n        return ans;\n    }\n}"
   }
  },
  "tags": [

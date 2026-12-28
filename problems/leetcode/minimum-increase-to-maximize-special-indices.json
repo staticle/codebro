@@ -1474,6 +1474,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var nums: [Int]!\n    private var n: Int!\n    private var memo: [[Int64]]!\n\n    func minIncrease(_ nums: [Int]) -> Int {\n        self.nums = nums\n        self.n = nums.count\n        memo = Array(repeating: Array(repeating: -1, count: 2), count: n)\n        return Int(dfs(1, n & 1 ^ 1))\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Int64 {\n        if i >= n - 1 {\n            return 0\n        }\n        if memo[i][j] >= 0 {\n            return memo[i][j]\n        }\n        let cost = max(0, max(nums[i - 1], nums[i + 1]) + 1 - nums[i])\n        var ans = Int64(cost) + dfs(i + 2, j)\n        if j > 0 {\n            ans = min(ans, dfs(i + 1, 0))\n        }\n        memo[i][j] = ans\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinIncrease(int[] nums) {\n        int n = nums.Length;\n        if (n < 3) {\n            return 0;\n        }\n        int initialParity = (n & 1) ^ 1;\n        long[,] memo = new long[n, 2];\n        for (int i = 0; i < n; i++) {\n            memo[i, 0] = -1;\n            memo[i, 1] = -1;\n        }\n\n        for (int i = n - 1; i >= 1; i--) {\n            for (int j = 0; j <= 1; j++) {\n                if (i >= n - 1) {\n                    memo[i, j] = 0;\n                    continue;\n                }\n                long cost = Math.Max(0L, (long)Math.Max(nums[i - 1], nums[i + 1]) + 1L - nums[i]);\n                long nextSameParity = (i + 2 >= n - 1) ? 0L : memo[i + 2, j];\n                long ans = cost + nextSameParity;\n                if (j > 0) {\n                    long nextFlipParity = (i + 1 >= n - 1) ? 0L : memo[i + 1, 0];\n                    ans = Math.Min(ans, nextFlipParity);\n                }\n                memo[i, j] = ans;\n            }\n        }\n\n        return (int)memo[1, initialParity];\n    }\n}"
   }
  },
  "tags": [

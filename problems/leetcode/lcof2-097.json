@@ -1674,6 +1674,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_distinct/2]).\n\nnum_distinct(S, T) ->\n    TT = list_to_tuple(T),\n    N = tuple_size(TT),\n    Dp0 = setelement(1, list_to_tuple(lists:duplicate(N + 1, 0)), 1),\n    Dp = lists:foldl(fun(C, D) -> match_down(TT, N, C, D) end, Dp0, S),\n    element(N + 1, Dp).\n\nmatch_down(_TT, 0, _C, Dp) ->\n    Dp;\nmatch_down(TT, J, C, Dp) ->\n    Dp1 =\n        case element(J, TT) =:= C of\n            true -> setelement(J + 1, Dp, element(J + 1, Dp) + element(J, Dp));\n            false -> Dp\n        end,\n    match_down(TT, J - 1, C, Dp1).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumDistinct(string s, string t) {\n        int m = s.Length, n = t.Length;\n        long[,] f = new long[m + 1, n + 1];\n        for (int i = 0; i <= m; i++) {\n            f[i, 0] = 1;\n        }\n        for (int i = 1; i <= m; i++) {\n            for (int j = 1; j <= n; j++) {\n                f[i, j] = f[i - 1, j];\n                if (s[i - 1] == t[j - 1]) {\n                    f[i, j] += f[i - 1, j - 1];\n                }\n            }\n        }\n        return (int)f[m, n];\n    }\n}"
   }
  },
  "tags": [

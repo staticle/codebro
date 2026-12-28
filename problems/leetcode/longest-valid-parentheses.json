@@ -1503,6 +1503,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_valid_parentheses/1]).\n\nlongest_valid_parentheses(S) ->\n    go(S, 0, [-1], 0).\n\ngo([], _I, _Stk, Ans) ->\n    Ans;\ngo([$( | Rest], I, Stk, Ans) ->\n    go(Rest, I + 1, [I | Stk], Ans);\ngo([$) | Rest], I, [_ | Tail], Ans) ->\n    case Tail of\n        [] -> go(Rest, I + 1, [I], Ans);\n        [Top | _] -> go(Rest, I + 1, Tail, max(Ans, I - Top))\n    end.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def longestValidParentheses(s: String): Int = {\n    val n = s.length\n    val f = Array.fill(n + 1)(0)\n    var ans = 0\n    var i = 2\n    while (i <= n) {\n      if (s.charAt(i - 1) == ')') {\n        if (s.charAt(i - 2) == '(') {\n          f(i) = f(i - 2) + 2\n        } else {\n          val j = i - f(i - 1) - 1\n          if (j > 0 && s.charAt(j - 1) == '(') {\n            f(i) = f(i - 1) + 2 + f(j - 1)\n          }\n        }\n        ans = math.max(ans, f(i))\n      }\n      i += 1\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

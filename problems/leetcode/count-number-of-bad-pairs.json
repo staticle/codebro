@@ -1475,6 +1475,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_bad_pairs/1]).\n\ncount_bad_pairs(Nums) ->\n    count(Nums, 0, 0, #{}).\n\ncount([], _I, Ans, _Cnt) ->\n    Ans;\ncount([X | Rest], I, Ans, Cnt) ->\n    Key = I - X,\n    C = maps:get(Key, Cnt, 0),\n    count(Rest, I + 1, Ans + I - C, maps:put(Key, C + 1, Cnt)).\n"
+  },
+  "rust": {
+   "solution": "use std::collections::HashMap;\n\nimpl Solution {\n    pub fn count_bad_pairs(nums: Vec<i32>) -> i64 {\n        let mut cnt: HashMap<i32, i64> = HashMap::new();\n        let mut ans: i64 = 0;\n        for (i, &num) in nums.iter().enumerate() {\n            let x = i as i32 - num;\n            let count = *cnt.get(&x).unwrap_or(&0);\n            ans += i as i64 - count;\n            *cnt.entry(x).or_insert(0) += 1;\n        }\n        ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountBadPairs(int[] nums) {\n        var cnt = new Dictionary<long, long>();\n        long ans = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            long key = (long)i - nums[i];\n            cnt.TryGetValue(key, out long seen);\n            ans += i - seen;\n            cnt[key] = seen + 1;\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

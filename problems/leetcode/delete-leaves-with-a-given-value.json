@@ -1658,6 +1658,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func removeLeafNodes(_ root: TreeNode?, _ target: Int) -> TreeNode? {\n        if root == nil {\n            return nil\n        }\n        root!.left = removeLeafNodes(root!.left, target)\n        root!.right = removeLeafNodes(root!.right, target)\n        if root!.left == nil && root!.right == nil && root!.val == target {\n            return nil\n        }\n        return root\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public TreeNode RemoveLeafNodes(TreeNode root, int target) {\n        if (root == null) {\n            return null;\n        }\n\n        Stack<(TreeNode node, bool visited)> stack = new Stack<(TreeNode, bool)>();\n        Dictionary<TreeNode, TreeNode> cleaned = new Dictionary<TreeNode, TreeNode>();\n        stack.Push((root, false));\n\n        while (stack.Count > 0) {\n            var (node, visited) = stack.Pop();\n            if (node == null) {\n                continue;\n            }\n            if (!visited) {\n                stack.Push((node, true));\n                if (node.right != null) {\n                    stack.Push((node.right, false));\n                }\n                if (node.left != null) {\n                    stack.Push((node.left, false));\n                }\n            } else {\n                node.left = node.left != null && cleaned.TryGetValue(node.left, out var leftRes) ? leftRes : null;\n                node.right = node.right != null && cleaned.TryGetValue(node.right, out var rightRes) ? rightRes : null;\n                if (node.left == null && node.right == null && node.val == target) {\n                    cleaned[node] = null;\n                } else {\n                    cleaned[node] = node;\n                }\n            }\n        }\n\n        return cleaned.TryGetValue(root, out var rootRes) ? rootRes : null;\n    }\n}"
   }
  },
  "tags": [

@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([last_stone_weight/1]).\n\nlast_stone_weight(Stones) ->\n    case smash(lists:reverse(lists:sort(Stones))) of\n        [] -> 0;\n        [X | _] -> X\n    end.\n\nsmash([]) ->\n    [];\nsmash([X]) ->\n    [X];\nsmash([X, Y | Rest]) when X =:= Y ->\n    smash(Rest);\nsmash([X, Y | Rest]) ->\n    smash(lists:reverse(lists:sort([X - Y | Rest]))).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LastStoneWeight(int[] stones) {\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n        foreach (int x in stones) {\n            pq.Enqueue(x, -x);\n        }\n        while (pq.Count > 1) {\n            int y = pq.Dequeue();\n            int x = pq.Dequeue();\n            if (x != y) {\n                int diff = y - x;\n                pq.Enqueue(diff, -diff);\n            }\n        }\n        return pq.Count == 0 ? 0 : pq.Dequeue();\n    }\n}"
   }
  },
  "tags": [

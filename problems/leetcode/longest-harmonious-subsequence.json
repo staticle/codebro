@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_lhs/1]).\n\nfind_lhs(Nums) ->\n    Counts = lists:foldl(\n        fun(X, M) ->\n            case maps:find(X, M) of\n                {ok, C} -> maps:put(X, C + 1, M);\n                error -> maps:put(X, 1, M)\n            end\n        end,\n        #{},\n        Nums\n    ),\n    maps:fold(\n        fun(X, C, Best) ->\n            case maps:find(X + 1, Counts) of\n                {ok, C2} -> max(Best, C + C2);\n                error -> Best\n            end\n        end,\n        0,\n        Counts\n    ).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindLHS(int[] nums) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.TryGetValue(x, out int c) ? c + 1 : 1;\n        }\n        int ans = 0;\n        foreach (var kvp in cnt) {\n            int x = kvp.Key;\n            int c = kvp.Value;\n            if (x < int.MaxValue && cnt.TryGetValue(x + 1, out int nextCount)) {\n                int len = c + nextCount;\n                if (len > ans) {\n                    ans = len;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -104,6 +104,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_transformable/2]).\n\nis_transformable(S, T) ->\n    Pos = build(S, 0, maps:from_list([{D, queue:new()} || D <- lists:seq(0, 9)])),\n    walk(T, Pos).\n\nbuild([], _I, Pos) ->\n    Pos;\nbuild([C | Rest], I, Pos) ->\n    D = C - $0,\n    build(Rest, I + 1, maps:put(D, queue:in(I, maps:get(D, Pos)), Pos)).\n\nwalk([], _Pos) ->\n    true;\nwalk([C | Rest], Pos) ->\n    X = C - $0,\n    Q = maps:get(X, Pos),\n    case queue:is_empty(Q) of\n        true ->\n            false;\n        false ->\n            H = queue:head(Q),\n            case blocked(0, X, H, Pos) of\n                true -> false;\n                false -> walk(Rest, maps:put(X, queue:drop(Q), Pos))\n            end\n    end.\n\nblocked(I, X, _H, _Pos) when I >= X ->\n    false;\nblocked(I, X, H, Pos) ->\n    Q = maps:get(I, Pos),\n    case (not queue:is_empty(Q)) andalso queue:head(Q) < H of\n        true -> true;\n        false -> blocked(I + 1, X, H, Pos)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool IsTransformable(string s, string t) {\n        var pos = new Queue<int>[10];\n        for (int d = 0; d < 10; ++d) {\n            pos[d] = new Queue<int>();\n        }\n        for (int i = 0; i < s.Length; ++i) {\n            pos[s[i] - '0'].Enqueue(i);\n        }\n        for (int i = 0; i < t.Length; ++i) {\n            int x = t[i] - '0';\n            if (pos[x].Count == 0) {\n                return false;\n            }\n            int idxX = pos[x].Peek();\n            for (int j = 0; j < x; ++j) {\n                if (pos[j].Count > 0 && pos[j].Peek() < idxX) {\n                    return false;\n                }\n            }\n            pos[x].Dequeue();\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

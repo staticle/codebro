@@ -1694,6 +1694,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_radius/2]).\n\nfind_radius(Houses, Heaters) ->\n    radius(lists:sort(Houses), lists:sort(Heaters), 0).\n\nradius([], _Heaters, Best) ->\n    Best;\nradius([H | Rest], [X | Xs] = Heaters, Best) ->\n    case Xs =/= [] andalso abs(hd(Xs) - H) =< abs(X - H) of\n        true -> radius([H | Rest], Xs, Best);\n        false -> radius(Rest, Heaters, max(Best, abs(X - H)))\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindRadius(int[] houses, int[] heaters) {\n        Array.Sort(houses);\n        Array.Sort(heaters);\n        int left = 0, right = (int) 1e9;\n        while (left < right) {\n            int mid = left + ((right - left) >> 1);\n            if (Check(houses, heaters, mid)) {\n                right = mid;\n            } else {\n                left = mid + 1;\n            }\n        }\n        return left;\n    }\n\n    private bool Check(int[] houses, int[] heaters, int r) {\n        int m = houses.Length, n = heaters.Length;\n        int i = 0, j = 0;\n        while (i < m) {\n            if (j >= n) {\n                return false;\n            }\n            long mi = (long) heaters[j] - r;\n            long mx = (long) heaters[j] + r;\n            if (houses[i] < mi) {\n                return false;\n            }\n            if (houses[i] > mx) {\n                ++j;\n            } else {\n                ++i;\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

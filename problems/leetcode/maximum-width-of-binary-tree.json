@@ -1460,6 +1460,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func widthOfBinaryTree(root: TreeNode?) -> Int {\n        guard let rootNode = root else {\n            return 0\n        }\n        var ans = 0\n        var queue: [(TreeNode, Int)] = [(rootNode, 1)]\n        while !queue.isEmpty {\n            let count = queue.count\n            if let firstIdx = queue.first?.1, let lastIdx = queue.last?.1 {\n                let width = lastIdx - firstIdx + 1\n                if width > ans {\n                    ans = width\n                }\n            }\n            var nextQueue: [(TreeNode, Int)] = []\n            nextQueue.reserveCapacity(count * 2)\n            for idx in 0..<count {\n                let (node, i) = queue[idx]\n                if let left = node.left {\n                    nextQueue.append((left, i &* 2))\n                }\n                if let right = node.right {\n                    nextQueue.append((right, i &* 2 &+ 1))\n                }\n            }\n            queue = nextQueue\n        }\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "import scala.collection.mutable\n\nobject Solution {\n  def widthOfBinaryTree(root: TreeNode): Int = {\n    if (root == null) return 0\n    val q = mutable.ArrayDeque[(TreeNode, Int)]()\n    q.append((root, 1))\n    var ans = 0\n    while (q.nonEmpty) {\n      val width = q.last._2 - q.head._2 + 1\n      if (width > ans) {\n        ans = width\n      }\n      val n = q.size\n      var k = 0\n      while (k < n) {\n        val (node, i) = q.removeHead()\n        if (node.left != null) {\n          q.append((node.left, i << 1))\n        }\n        if (node.right != null) {\n          q.append((node.right, (i << 1) | 1))\n        }\n        k += 1\n      }\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

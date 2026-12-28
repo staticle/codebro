@@ -1772,6 +1772,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    private func check(_ t: Int, nums: [Int], x: Int, y: Int) -> Bool {\n        var cnt: Int64 = 0\n        for v in nums {\n            let ty = Int64(t) * Int64(y)\n            if Int64(v) > ty {\n                let diff = Int64(v) - ty\n                cnt += (diff + Int64(x) - Int64(y) - 1) / Int64(x - y)\n            }\n        }\n        return cnt <= Int64(t)\n    }\n\n    func minOperations(nums: [Int], x: Int, y: Int) -> Int {\n        var l = 0\n        var r = 0\n        for v in nums {\n            r = max(r, v)\n        }\n        while l < r {\n            let mid = l + (r - l) / 2\n            if check(mid, nums: nums, x: x, y: y) {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int minOperations(vector<int>& nums, int x, int y) {\n        int l = 0, r = *max_element(nums.begin(), nums.end());\n        auto check = [&](int t) {\n            long long cnt = 0;\n            for (int v : nums) {\n                if (v > 1LL * t * y) {\n                    cnt += (v - 1LL * t * y + x - y - 1) / (x - y);\n                }\n            }\n            return cnt <= t;\n        };\n        while (l < r) {\n            int mid = (l + r) >> 1;\n            if (check(mid)) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    }\n};"
+  },
+  "go": {
+   "solution": "func minOperations(nums []int, x int, y int) int {\n\tcheck := func(t int) bool {\n\t\tcnt := 0\n\t\tfor _, v := range nums {\n\t\t\tif v > t*y {\n\t\t\t\tcnt += (v - t*y + x - y - 1) / (x - y)\n\t\t\t}\n\t\t}\n\t\treturn cnt <= t\n\t}\n\n\tl, r := 0, slices.Max(nums)\n\tfor l < r {\n\t\tmid := (l + r) >> 1\n\t\tif check(mid) {\n\t\t\tr = mid\n\t\t} else {\n\t\t\tl = mid + 1\n\t\t}\n\t}\n\treturn l\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinOperations(int[] nums, int x, int y) {\n        int l = 0, r = 0;\n        foreach (int v in nums) {\n            if (v > r) {\n                r = v;\n            }\n        }\n        while (l < r) {\n            int mid = l + ((r - l) >> 1);\n            if (Check(nums, x, y, mid)) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    }\n\n    private bool Check(int[] nums, int x, int y, int t) {\n        long cnt = 0;\n        long ty = (long)t * y;\n        long diff = (long)x - y;\n        foreach (int v in nums) {\n            if (v > ty) {\n                cnt += (v - ty + diff - 1) / diff;\n            }\n        }\n        return cnt <= t;\n    }\n}"
   }
  },
  "tags": [

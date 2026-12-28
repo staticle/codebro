@@ -1880,6 +1880,12 @@
   },
   "javascript": {
    "solution": "// LeetCode JS environment shim: the lodash helpers this solution uses.\nconst _ = {\n  sortedIndex: (a, v) => __cbLowerBound(a, (x) => x < v),\n  sortedLastIndex: (a, v) => __cbLowerBound(a, (x) => x <= v),\n  sortedIndexBy: (a, v, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    const val = f(v);\n    return __cbLowerBound(a, (x) => f(x) < val);\n  },\n  sortBy: (a, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    return a.map((x, i) => [f(x), i, x]).sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1])).map((t) => t[2]);\n  },\n  sortedUniq: (a) => a.filter((x, i) => i === 0 || x !== a[i - 1]),\n};\nfunction __cbLowerBound(a, below) {\n  let lo = 0;\n  let hi = a.length;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (below(a[m])) lo = m + 1;\n    else hi = m;\n  }\n  return lo;\n}\n\nfunction successfulPairs(spells, potions, success) {\n    potions.sort((a, b) => a - b);\n    const m = potions.length;\n    const ans = [];\n    for (const v of spells) {\n        const targetPotion = success / v;\n        const idx = _.sortedIndexBy(potions, targetPotion, p => p);\n        ans.push(m - idx);\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn successful_pairs(spells: Vec<i32>, mut potions: Vec<i32>, success: i64) -> Vec<i32> {\n        potions.sort();\n        let m = potions.len();\n        let mut ans = Vec::with_capacity(spells.len());\n\n        for &v in &spells {\n            let target = (success + v as i64 - 1) / v as i64;\n            let idx = potions.partition_point(|&p| (p as i64) < target);\n            ans.push((m - idx) as i32);\n        }\n\n        ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] SuccessfulPairs(int[] spells, int[] potions, int success) {\n        Array.Sort(potions);\n        int n = spells.Length;\n        int m = potions.Length;\n        int[] ans = new int[n];\n        long target = success;\n\n        for (int i = 0; i < n; i++) {\n            long spell = spells[i];\n            int left = 0;\n            int right = m;\n            while (left < right) {\n                int mid = left + (right - left) / 2;\n                if (spell * potions[mid] >= target) {\n                    right = mid;\n                } else {\n                    left = mid + 1;\n                }\n            }\n            ans[i] = m - left;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

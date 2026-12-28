@@ -1273,6 +1273,18 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_kth_bit/2]).\n\nfind_kth_bit(N, K) ->\n    case Dfs(N, K) of\n        0 -> \"0\";\n        1 -> \"1\"\n    end.\n\nDfs(_N, 1) ->\n    0;\nDfs(N, K) when (K band (K - 1)) =:= 0 ->\n    1;\nDfs(N, K) ->\n    M = 1 bsl N,\n    case (K * 2) < (M - 1) of\n        true ->\n            Dfs(N - 1, K);\n        false ->\n            1 bxor Dfs(N - 1, (M - K))\n    end."
+  },
+  "go": {
+   "solution": "func findKthBit(n int, k int) byte {\n\tvar dfs func(n, k int) int\n\tdfs = func(n, k int) int {\n\t\tif k == 1 {\n\t\t\treturn 0\n\t\t}\n\t\tif k&(k-1) == 0 {\n\t\t\treturn 1\n\t\t}\n\t\tm := 1 << n\n\t\tif k*2 < m-1 {\n\t\t\treturn dfs(n-1, k)\n\t\t}\n\t\treturn dfs(n-1, m-k) ^ 1\n\t}\n\treturn byte('0' + dfs(n, k))\n}"
+  },
+  "ruby": {
+   "solution": "def find_kth_bit(n, k)\n  dfs = lambda do |level, pos|\n    return 0 if pos == 1\n    return 1 if (pos & (pos - 1)) == 0\n\n    m = 1 << level\n    if pos * 2 < m - 1\n      dfs.call(level - 1, pos)\n    else\n      dfs.call(level - 1, m - pos) ^ 1\n    end\n  end\n\n  dfs.call(n, k).to_s\nend"
+  },
+  "c": {
+   "solution": "static int dfs_bit(int n, int k) {\n    if (k == 1) {\n        return 0;\n    }\n    if ((k & (k - 1)) == 0) {\n        return 1;\n    }\n    int m = 1 << n;\n    if (k * 2 < m - 1) {\n        return dfs_bit(n - 1, k);\n    }\n    return dfs_bit(n - 1, m - k) ^ 1;\n}\n\nchar* findKthBit(int n, int k) {\n    char* res = (char*)malloc(2);\n    if (!res) {\n        return NULL;\n    }\n    res[0] = (char)('0' + dfs_bit(n, k));\n    res[1] = '\\0';\n    return res;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string FindKthBit(int n, int k) {\n        bool flip = false;\n        for (int i = n; i > 1; i--) {\n            int len = (1 << i) - 1;\n            int mid = 1 << (i - 1);\n            if (k == mid) {\n                char bit = flip ? '0' : '1';\n                return bit.ToString();\n            }\n            if (k > mid) {\n                k = len - k + 1;\n                flip = !flip;\n            }\n        }\n        char ans = flip ? '1' : '0';\n        return ans.ToString();\n    }\n}"
   }
  },
  "tags": [

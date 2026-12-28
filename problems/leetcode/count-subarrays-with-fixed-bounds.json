@@ -1892,6 +1892,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_subarrays/3]).\n\ncount_subarrays(Nums, MinK, MaxK) ->\n    Indexed = lists:zip(Nums, lists:seq(0, length(Nums) - 1)),\n    {Ans, _, _, _} =\n        lists:foldl(\n            fun({V, I}, {A, J1, J2, Bound}) ->\n                Bound1 =\n                    case V < MinK orelse V > MaxK of\n                        true -> I;\n                        false -> Bound\n                    end,\n                J1a =\n                    case V =:= MinK of\n                        true -> I;\n                        false -> J1\n                    end,\n                J2a =\n                    case V =:= MaxK of\n                        true -> I;\n                        false -> J2\n                    end,\n                {A + max(0, min(J1a, J2a) - Bound1), J1a, J2a, Bound1}\n            end,\n            {0, -1, -1, -1},\n            Indexed\n        ),\n    Ans.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countSubarrays(nums: Array[Int], minK: Int, maxK: Int): Int = {\n    var j1 = -1\n    var j2 = -1\n    var k = -1\n    var ans = 0\n    var i = 0\n    while (i < nums.length) {\n      val v = nums(i)\n      if (v < minK || v > maxK) {\n        k = i\n      }\n      if (v == minK) {\n        j1 = i\n      }\n      if (v == maxK) {\n        j2 = i\n      }\n      ans += math.max(0, math.min(j1, j2) - k)\n      i += 1\n    }\n    ans\n  }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountSubarrays(int[] nums, int minK, int maxK) {\n        long ans = 0;\n        int j1 = -1, j2 = -1, k = -1;\n        for (int i = 0; i < nums.Length; ++i) {\n            if (nums[i] < minK || nums[i] > maxK) {\n                k = i;\n            }\n            if (nums[i] == minK) {\n                j1 = i;\n            }\n            if (nums[i] == maxK) {\n                j2 = i;\n            }\n            ans += Math.Max(0, Math.Min(j1, j2) - k);\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

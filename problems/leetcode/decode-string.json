@@ -1516,6 +1516,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([decode_string/1]).\n\ndecode_string(S) -> loop(S, 0, [], []).\n\nloop([], _Num, Res, _Stack) -> Res;\nloop([C | Rest], Num, Res, Stack) when C >= $0, C =< $9 ->\n    loop(Rest, Num * 10 + (C - $0), Res, Stack);\nloop([$[ | Rest], Num, Res, Stack) ->\n    loop(Rest, 0, [], [{Num, Res} | Stack]);\nloop([$] | Rest], _Num, Res, [{K, Prev} | Stack]) ->\n    loop(Rest, 0, Prev ++ lists:duplicate(K, Res), Stack);\nloop([C | Rest], Num, Res, Stack) ->\n    loop(Rest, Num, Res ++ [C], Stack).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string DecodeString(string s) {\n        Stack<int> s1 = new Stack<int>();\n        Stack<string> s2 = new Stack<string>();\n        int num = 0;\n        string res = \"\";\n        foreach (char c in s) {\n            if (c >= '0' && c <= '9') {\n                num = num * 10 + (c - '0');\n            } else if (c == '[') {\n                s1.Push(num);\n                s2.Push(res);\n                num = 0;\n                res = \"\";\n            } else if (c == ']') {\n                int repeat = s1.Pop();\n                StringBuilder t = new StringBuilder(res.Length * repeat);\n                for (int i = 0; i < repeat; ++i) {\n                    t.Append(res);\n                }\n                res = s2.Pop() + t.ToString();\n            } else {\n                res += c;\n            }\n        }\n        return res;\n    }\n}"
   }
  },
  "tags": [

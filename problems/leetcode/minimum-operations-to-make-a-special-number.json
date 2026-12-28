@@ -1471,6 +1471,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var f: Array<Array<Int?>>\n    private lateinit var num: String\n    private var n: Int = 0\n\n    fun minimumOperations(num: String): Int {\n        this.num = num\n        n = num.length\n        f = Array(n) { arrayOfNulls<Int>(25) }\n        return dfs(0, 0)\n    }\n\n    private fun dfs(i: Int, k: Int): Int {\n        if (i == n) {\n            if (k == 0) return 0 else n\n        }\n        if (f[i][k] != null) return f[i][k]!!\n        var ans = dfs(i + 1, k) + 1\n        ans = minOf(ans, dfs(i + 1, (k * 10 + (num[i] - '0')) % 25))\n        f[i][k] = ans\n        return ans\n    }\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minimumOperations(num: String): Int = {\n    val n = num.length\n    val inf = n + 1\n    var dp = Array.fill(25)(inf)\n    dp(0) = 0\n\n    var i = 0\n    while (i < n) {\n      val digit = num.charAt(i) - '0'\n      val next = Array.fill(25)(inf)\n      var k = 0\n      while (k < 25) {\n        if (dp(k) < inf) {\n          next(k) = math.min(next(k), dp(k) + 1)\n          val nk = (k * 10 + digit) % 25\n          next(nk) = math.min(next(nk), dp(k))\n        }\n        k += 1\n      }\n      dp = next\n      i += 1\n    }\n\n    val keepAll = dp(0)\n    math.min(keepAll, n)\n  }\n}"
   }
  },
  "tags": [

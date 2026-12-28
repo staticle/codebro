@@ -1653,6 +1653,12 @@
   },
   "javascript": {
    "solution": "// LeetCode JS environment shim: the lodash helpers this solution uses.\nconst _ = {\n  sortedIndex: (a, v) => __cbLowerBound(a, (x) => x < v),\n  sortedLastIndex: (a, v) => __cbLowerBound(a, (x) => x <= v),\n  sortedIndexBy: (a, v, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    const val = f(v);\n    return __cbLowerBound(a, (x) => f(x) < val);\n  },\n  sortBy: (a, fn) => {\n    const f = typeof fn === 'function' ? fn : (x) => x[fn];\n    return a.map((x, i) => [f(x), i, x]).sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : p[1] - q[1])).map((t) => t[2]);\n  },\n  sortedUniq: (a) => a.filter((x, i) => i === 0 || x !== a[i - 1]),\n};\nfunction __cbLowerBound(a, below) {\n  let lo = 0;\n  let hi = a.length;\n  while (lo < hi) {\n    const m = (lo + hi) >> 1;\n    if (below(a[m])) lo = m + 1;\n    else hi = m;\n  }\n  return lo;\n}\n\n/**\n * @param {number[][]} matrix\n * @param {number} target\n * @return {boolean}\n */\nvar searchMatrix = function (matrix, target) {\n    const n = matrix[0].length;\n    for (const row of matrix) {\n        const j = _.sortedIndex(row, target);\n        if (j < n && row[j] == target) {\n            return true;\n        }\n    }\n    return false;\n};"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    bool searchMatrix(vector<vector<int>>& matrix, int target) {\n        for (auto& row : matrix) {\n            int j = lower_bound(row.begin(), row.end(), target) - row.begin();\n            if (j < matrix[0].size() && row[j] == target) {\n                return true;\n            }\n        }\n        return false;\n    }\n};"
+  },
+  "go": {
+   "solution": "func searchMatrix(matrix [][]int, target int) bool {\n\tfor _, row := range matrix {\n\t\tj := sort.SearchInts(row, target)\n\t\tif j < len(matrix[0]) && row[j] == target {\n\t\t\treturn true\n\t\t}\n\t}\n\treturn false\n}"
   }
  },
  "tags": [

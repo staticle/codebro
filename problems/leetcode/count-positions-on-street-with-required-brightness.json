@@ -144,6 +144,30 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([meet_requirement/3]).\n\nmeet_requirement(N, Lights, Requirement) ->\n    D = lists:foldl(\n        fun([P, R], Acc) ->\n            I = max(0, P - R),\n            J = min(N - 1, P + R),\n            case I =< J of\n                true ->\n                    Acc1 = maps:update_with(I, fun(V) -> V + 1 end, 1, Acc),\n                    maps:update_with(J + 1, fun(V) -> V - 1 end, -1, Acc1);\n                false ->\n                    Acc\n            end\n        end,\n        #{},\n        Lights\n    ),\n    scan(lists:zip(Requirement, lists:seq(0, N - 1)), D, 0, 0).\n\nscan([], _D, _Brightness, Count) ->\n    Count;\nscan([{Req, Pos} | Rest], D, Brightness, Count) ->\n    B = Brightness + maps:get(Pos, D, 0),\n    C = case B >= Req of\n        true -> Count + 1;\n        false -> Count\n    end,\n    scan(Rest, D, B, C).\n"
+  },
+  "java": {
+   "solution": "class Solution {\n    public int meetRequirement(int n, int[][] lights, int[] requirement) {\n        int[] d = new int[n + 1];\n        for (int[] e : lights) {\n            int i = Math.max(0, e[0] - e[1]);\n            int j = Math.min(n - 1, e[0] + e[1]);\n            ++d[i];\n            --d[j + 1];\n        }\n        int s = 0;\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            s += d[i];\n            if (s >= requirement[i]) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int meetRequirement(int n, vector<vector<int>>& lights, vector<int>& requirement) {\n        vector<int> d(n + 1);\n        for (const auto& e : lights) {\n            int i = max(0, e[0] - e[1]), j = min(n - 1, e[0] + e[1]);\n            ++d[i];\n            --d[j + 1];\n        }\n        int s = 0, ans = 0;\n        for (int i = 0; i < n; ++i) {\n            s += d[i];\n            if (s >= requirement[i]) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func meetRequirement(n int, lights [][]int, requirement []int) (ans int) {\n\td := make([]int, n+1)\n\tfor _, e := range lights {\n\t\ti, j := max(0, e[0]-e[1]), min(n-1, e[0]+e[1])\n\t\td[i]++\n\t\td[j+1]--\n\t}\n\ts := 0\n\tfor i, r := range requirement {\n\t\ts += d[i]\n\t\tif s >= r {\n\t\t\tans++\n\t\t}\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function meetRequirement(n: number, lights: number[][], requirement: number[]): number {\n    const d: number[] = Array(n + 1).fill(0);\n    for (const [p, r] of lights) {\n        const [i, j] = [Math.max(0, p - r), Math.min(n - 1, p + r)];\n        ++d[i];\n        --d[j + 1];\n    }\n    let [ans, s] = [0, 0];\n    for (let i = 0; i < n; ++i) {\n        s += d[i];\n        if (s >= requirement[i]) {\n            ++ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "javascript": {
+   "solution": "function meetRequirement(n, lights, requirement) {\n    const d = Array(n + 1).fill(0);\n    for (const [p, r] of lights) {\n        const [i, j] = [Math.max(0, p - r), Math.min(n - 1, p + r)];\n        ++d[i];\n        --d[j + 1];\n    }\n    let [ans, s] = [0, 0];\n    for (let i = 0; i < n; ++i) {\n        s += d[i];\n        if (s >= requirement[i]) {\n            ++ans;\n        }\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn meet_requirement(n: i32, lights: Vec<Vec<i32>>, requirement: Vec<i32>) -> i32 {\n        let n = n as usize;\n        let mut diff = vec![0i32; n + 1];\n\n        for e in lights.iter() {\n            let p = e[0];\n            let r = e[1];\n            let left = (p - r).max(0) as usize;\n            let right = (p + r).min((n - 1) as i32) as usize;\n            diff[left] += 1;\n            diff[right + 1] -= 1;\n        }\n\n        let mut brightness = 0i32;\n        let mut ans = 0i32;\n        for i in 0..n {\n            brightness += diff[i];\n            if brightness >= requirement[i] {\n                ans += 1;\n            }\n        }\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction meetRequirement($n, $lights, $requirement) {\n    $d = array_fill(0, $n + 1, 0);\n\n    foreach ($lights as $e) {\n        $i = max(0, $e[0] - $e[1]);\n        $j = min($n - 1, $e[0] + $e[1]);\n        ++$d[$i];\n        --$d[$j + 1];\n    }\n\n    $s = 0;\n    $ans = 0;\n    for ($i = 0; $i < $n; ++$i) {\n        $s += $d[$i];\n        if ($s >= $requirement[$i]) {\n            ++$ans;\n        }\n    }\n\n    return $ans;\n}"
+  },
+  "c": {
+   "solution": "int meetRequirement(int n, int** lights, int lightsSize, int* lightsColSize, int* requirement, int requirementSize) {\n    (void)lightsColSize;\n    (void)requirementSize;\n    long long* d = (long long*)calloc((size_t)n + 1, sizeof(long long));\n    if (!d) {\n        return 0;\n    }\n\n    for (int k = 0; k < lightsSize; ++k) {\n        long long p = lights[k][0];\n        long long r = lights[k][1];\n        long long i = p - r;\n        if (i < 0) {\n            i = 0;\n        }\n        long long j = p + r;\n        if (j > n - 1) {\n            j = n - 1;\n        }\n        d[i] += 1;\n        d[j + 1] -= 1;\n    }\n\n    long long s = 0;\n    int ans = 0;\n    for (int i = 0; i < n; ++i) {\n        s += d[i];\n        if (s >= (long long)requirement[i]) {\n            ++ans;\n        }\n    }\n\n    free(d);\n    return ans;\n}"
   }
  },
  "tags": [

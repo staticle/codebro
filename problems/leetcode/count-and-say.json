@@ -289,6 +289,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_and_say/1]).\n\ncount_and_say(1) ->\n    \"1\";\ncount_and_say(N) ->\n    rle(count_and_say(N - 1)).\n\nrle(S) ->\n    lists:append([run_text(R) || R <- lists:reverse(runs(S, []))]).\n\nruns([], Acc) ->\n    Acc;\nruns([H | T], Acc) ->\n    {Same, Rest} = lists:splitwith(fun(X) -> X =:= H end, T),\n    runs(Rest, [{length(Same) + 1, H} | Acc]).\n\nrun_text({Count, Char}) ->\n    integer_to_list(Count) ++ [Char].\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countAndSay(n: Int): String = {\n    var s = \"1\"\n    var remaining = n\n    while (remaining > 1) {\n      val t = new StringBuilder()\n      var i = 0\n      while (i < s.length) {\n        var j = i\n        while (j < s.length && s.charAt(j) == s.charAt(i)) {\n          j += 1\n        }\n        t.append((j - i).toString)\n        t.append(s.charAt(i))\n        i = j\n      }\n      s = t.toString\n      remaining -= 1\n    }\n    s\n  }\n}"
+  },
+  "ruby": {
+   "solution": "def count_and_say(n)\n  s = '1'\n  (n - 1).times do\n    i = 0\n    t = []\n    while i < s.length\n      j = i\n      while j < s.length && s[j] == s[i]\n        j += 1\n      end\n      t << (j - i).to_s\n      t << s[i]\n      i = j\n    end\n    s = t.join\n  end\n  s\nend"
+  },
+  "c": {
+   "solution": "char* countAndSay(int n) {\n    char* s = (char*)malloc(2);\n    s[0] = '1';\n    s[1] = '\\0';\n    for (int step = 1; step < n; ++step) {\n        int len = (int)strlen(s);\n        char* t = (char*)malloc((size_t)len * 2 + 1);\n        int pos = 0;\n        int i = 0;\n        while (i < len) {\n            int j = i;\n            while (j < len && s[j] == s[i]) {\n                ++j;\n            }\n            int cnt = j - i;\n            pos += sprintf(t + pos, \"%d%c\", cnt, s[i]);\n            i = j;\n        }\n        t[pos] = '\\0';\n        free(s);\n        s = t;\n    }\n    return s;\n}"
   }
  },
  "tags": [

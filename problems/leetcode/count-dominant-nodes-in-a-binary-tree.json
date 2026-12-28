@@ -1445,6 +1445,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var ans = 0\n\n    fun countDominantNodes(root: TreeNode?): Int {\n        ans = 0\n        dfs(root)\n        return ans\n    }\n\n    private fun dfs(node: TreeNode?): Int {\n        if (node == null) {\n            return Int.MIN_VALUE\n        }\n        val l = dfs(node.left)\n        val r = dfs(node.right)\n        val mx = maxOf(maxOf(l, r), node.`val`)\n        if (mx == node.`val`) {\n            ans++\n        }\n        return mx\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountDominantNodes(TreeNode root) {\n        if (root == null) {\n            return 0;\n        }\n        int ans = 0;\n        Stack<(TreeNode node, bool visited)> stack = new Stack<(TreeNode, bool)>();\n        Dictionary<TreeNode, int> maxVal = new Dictionary<TreeNode, int>();\n        stack.Push((root, false));\n\n        while (stack.Count > 0) {\n            var (node, visited) = stack.Pop();\n            if (node == null) {\n                continue;\n            }\n            if (!visited) {\n                stack.Push((node, true));\n                if (node.right != null) {\n                    stack.Push((node.right, false));\n                }\n                if (node.left != null) {\n                    stack.Push((node.left, false));\n                }\n            } else {\n                int mx = node.val;\n                if (node.left != null && maxVal[node.left] > mx) {\n                    mx = maxVal[node.left];\n                }\n                if (node.right != null && maxVal[node.right] > mx) {\n                    mx = maxVal[node.right];\n                }\n                maxVal[node] = mx;\n                if (mx == node.val) {\n                    ++ans;\n                }\n            }\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

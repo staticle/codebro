@@ -1650,6 +1650,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxValue(root: TreeNode?, k: Int): Int {\n        fun dfs(node: TreeNode?): IntArray {\n            val ans = IntArray(k + 1)\n            if (node == null) return ans\n            val l = dfs(node.left)\n            val r = dfs(node.right)\n            ans[0] = l.max() + r.max()\n            for (i in 0 until k) {\n                for (j in 0 until k - i) {\n                    ans[i + j + 1] = maxOf(ans[i + j + 1], node.`val` + l[i] + r[j])\n                }\n            }\n            return ans\n        }\n        return dfs(root).max()\n    }\n}"
+  },
+  "csharp": {
+   "solution": "\npublic class Solution {\n    private int k;\n\n    public int MaxValue(TreeNode root, int k) {\n        this.k = k;\n        int[] res = Dfs(root);\n        int ans = 0;\n        foreach (int v in res) {\n            if (v > ans) {\n                ans = v;\n            }\n        }\n        return ans;\n    }\n\n    private int[] Dfs(TreeNode root) {\n        int[] ans = new int[k + 1];\n        if (root == null) {\n            return ans;\n        }\n        int[] l = Dfs(root.left);\n        int[] r = Dfs(root.right);\n        int maxL = 0;\n        foreach (int v in l) {\n            if (v > maxL) {\n                maxL = v;\n            }\n        }\n        int maxR = 0;\n        foreach (int v in r) {\n            if (v > maxR) {\n                maxR = v;\n            }\n        }\n        ans[0] = maxL + maxR;\n        for (int i = 0; i < k; ++i) {\n            for (int j = 0; j < k - i; ++j) {\n                int candidate = root.val + l[i] + r[j];\n                if (candidate > ans[i + j + 1]) {\n                    ans[i + j + 1] = candidate;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

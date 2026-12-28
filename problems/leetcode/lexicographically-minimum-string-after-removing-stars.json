@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([clear_stars/1]).\n\nclear_stars(S) ->\n    Stacks = list_to_tuple(lists:duplicate(26, [])),\n    {_Stacks, Deleted} = consume(S, 0, Stacks, #{}),\n    case build(S, 0, Deleted, []) of\n        [] -> <<>>;\n        Result -> Result\n    end.\n\nconsume([], _I, Stacks, Deleted) ->\n    {Stacks, Deleted};\nconsume([$* | Rest], I, Stacks, Deleted) ->\n    {Idx, Stacks1} = pop_min(Stacks, 1),\n    consume(Rest, I + 1, Stacks1, maps:put(Idx, true, Deleted));\nconsume([C | Rest], I, Stacks, Deleted) ->\n    Slot = C - $a + 1,\n    Stack = element(Slot, Stacks),\n    consume(Rest, I + 1, setelement(Slot, Stacks, [I | Stack]), Deleted).\n\npop_min(Stacks, J) ->\n    case element(J, Stacks) of\n        [] -> pop_min(Stacks, J + 1);\n        [Idx | Tail] -> {Idx, setelement(J, Stacks, Tail)}\n    end.\n\nbuild([], _I, _Deleted, Acc) ->\n    lists:reverse(Acc);\nbuild([$* | Rest], I, Deleted, Acc) ->\n    build(Rest, I + 1, Deleted, Acc);\nbuild([C | Rest], I, Deleted, Acc) ->\n    case maps:is_key(I, Deleted) of\n        true -> build(Rest, I + 1, Deleted, Acc);\n        false -> build(Rest, I + 1, Deleted, [C | Acc])\n    end.\n"
+  },
+  "scala": {
+   "solution": "import scala.collection.mutable.ArrayStack\n\nobject Solution {\n  def clearStars(s: String): String = {\n    val g = Array.fill(26)(ArrayStack[Int]())\n    val n = s.length\n    val rem = Array.fill(n)(false)\n\n    for (i <- 0 until n) {\n      val c = s.charAt(i)\n      if (c == '*') {\n        rem(i) = true\n        var j = 0\n        while (j < 26 && g(j).isEmpty) {\n          j += 1\n        }\n        if (j < 26) {\n          rem(g(j).pop()) = true\n        }\n      } else {\n        g(c - 'a').push(i)\n      }\n    }\n\n    val sb = new StringBuilder\n    for (i <- 0 until n) {\n      if (!rem(i)) {\n        sb.append(s.charAt(i))\n      }\n    }\n    sb.toString\n  }\n}"
   }
  },
  "tags": [

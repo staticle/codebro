@@ -77,6 +77,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([cutting_rope/1]).\n\ncutting_rope(N) when N < 4 ->\n    N - 1;\ncutting_rope(N) ->\n    Mod = 1000000007,\n    Q = N div 3,\n    case N rem 3 of\n        0 -> pow_mod(3, Q, Mod);\n        1 -> (pow_mod(3, Q - 1, Mod) * 4) rem Mod;\n        _ -> (pow_mod(3, Q, Mod) * 2) rem Mod\n    end.\n\npow_mod(Base, Exp, Mod) ->\n    pow_mod(Base, Exp, Mod, 1).\n\npow_mod(_Base, 0, _Mod, Acc) ->\n    Acc;\npow_mod(Base, Exp, Mod, Acc) ->\n    Acc1 = case Exp rem 2 of\n               1 -> (Acc * Base) rem Mod;\n               0 -> Acc\n           end,\n    pow_mod((Base * Base) rem Mod, Exp div 2, Mod, Acc1).\n"
+  },
+  "typescript": {
+   "solution": "/**\n * @param {number} n\n * @return {number}\n */\nvar cuttingRope = function (n) {\n    if (n < 4) {\n        return n - 1;\n    }\n    const mod = 1e9 + 7;\n    const qpow = (a, n) => {\n        let ans = 1;\n        for (; n; n >>= 1) {\n            if (n & 1) {\n                ans = Number((BigInt(ans) * BigInt(a)) % BigInt(mod));\n            }\n            a = Number((BigInt(a) * BigInt(a)) % BigInt(mod));\n        }\n        return ans;\n    };\n    const k = Math.floor(n / 3);\n    if (n % 3 === 0) {\n        return qpow(3, k);\n    }\n    if (n % 3 === 1) {\n        return (4 * qpow(3, k - 1)) % mod;\n    }\n    return (2 * qpow(3, k)) % mod;\n};"
+  },
+  "scala": {
+   "solution": "object Solution {\n  private val mod: Long = 1000000007L\n\n  def cuttingRope(n: Int): Int = {\n    if (n < 4) {\n      n - 1\n    } else if (n % 3 == 0) {\n      qpow(3L, n / 3)\n    } else if (n % 3 == 1) {\n      (4L * qpow(3L, n / 3 - 1) % mod).toInt\n    } else {\n      (2L * qpow(3L, n / 3) % mod).toInt\n    }\n  }\n\n  private def qpow(a0: Long, n0: Int): Int = {\n    var a = a0\n    var n = n0\n    var ans = 1L\n    while (n > 0) {\n      if ((n & 1) == 1) {\n        ans = ans * a % mod\n      }\n      a = a * a % mod\n      n >>= 1\n    }\n    ans.toInt\n  }\n}"
   }
  },
  "tags": [

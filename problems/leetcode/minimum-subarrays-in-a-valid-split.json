@@ -1468,6 +1468,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n: Int = 0\n    private lateinit var f: IntArray\n    private lateinit var nums: IntArray\n    private val inf = 0x3f3f3f3f\n\n    fun validSubarraySplit(nums: List<Int>): Int {\n        this.n = nums.size\n        this.nums = IntArray(this.n) { nums[it] }\n        f = IntArray(this.n)\n        val ans = dfs(0)\n        if (ans < inf) return ans else -1\n    }\n\n    private fun dfs(i: Int): Int {\n        if (i >= n) return 0\n        if (f[i] > 0) return f[i]\n        var ans = inf\n        for (j in i until n) {\n            if (gcd(nums[i], nums[j]) > 1) {\n                ans = minOf(ans, 1 + dfs(j + 1))\n            }\n        }\n        f[i] = ans\n        return ans\n    }\n\n    private fun gcd(a: Int, b: Int): Int {\n        var x = a\n        var y = b\n        while (y != 0) {\n            val temp = y\n            y = x % y\n            x = temp\n        }\n        return x\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int ValidSubarraySplit(int[] nums) {\n        int n = nums.Length;\n        const int inf = 0x3f3f3f3f;\n        int[] dp = new int[n + 1];\n        Array.Fill(dp, inf);\n        dp[n] = 0;\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = i; j < n; ++j) {\n                if (Gcd(nums[i], nums[j]) > 1 && dp[j + 1] < inf) {\n                    dp[i] = Math.Min(dp[i], 1 + dp[j + 1]);\n                }\n            }\n        }\n        return dp[0] < inf ? dp[0] : -1;\n    }\n\n    private int Gcd(int a, int b) {\n        while (b != 0) {\n            int t = a % b;\n            a = b;\n            b = t;\n        }\n        return a;\n    }\n}"
   }
  },
  "tags": [

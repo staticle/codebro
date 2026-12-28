@@ -1472,6 +1472,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([get_distances/1]).\n\nget_distances(Arr) ->\n    Indexed = lists:zip(Arr, lists:seq(0, length(Arr) - 1)),\n    Left = contributions(Indexed),\n    Right = lists:reverse(contributions(lists:reverse(Indexed))),\n    lists:zipwith(fun(L, R) -> L - R end, Left, Right).\n\ncontributions(Indexed) ->\n    {_Counts, _Sums, Acc} =\n        lists:foldl(\n            fun({X, I}, {Counts, Sums, Acc}) ->\n                C = maps:get(X, Counts, 0),\n                S = maps:get(X, Sums, 0),\n                {maps:put(X, C + 1, Counts), maps:put(X, S + I, Sums), [C * I - S | Acc]}\n            end,\n            {#{}, #{}, []},\n            Indexed\n        ),\n    lists:reverse(Acc).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] GetDistances(int[] arr) {\n        var d = new Dictionary<int, List<int>>();\n        int n = arr.Length;\n        for (int i = 0; i < n; ++i) {\n            if (!d.ContainsKey(arr[i])) {\n                d[arr[i]] = new List<int>();\n            }\n            d[arr[i]].Add(i);\n        }\n        var ans = new int[n];\n        foreach (var v in d.Values) {\n            int m = v.Count;\n            long val = 0;\n            foreach (int e in v) {\n                val += e;\n            }\n            val -= 1L * m * v[0];\n            for (int i = 0; i < m; ++i) {\n                long delta = i >= 1 ? (long)v[i] - v[i - 1] : 0;\n                val += 1L * i * delta - 1L * (m - i) * delta;\n                ans[v[i]] = (int)val;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

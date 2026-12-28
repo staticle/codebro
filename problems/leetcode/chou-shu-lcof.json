@@ -97,6 +97,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([nth_ugly_number/1]).\n\nnth_ugly_number(N) ->\n    build(N, #{1 => 1}, 2, 1, 1, 1).\n\nbuild(N, Ugly, Idx, _P2, _P3, _P5) when Idx > N ->\n    maps:get(N, Ugly);\nbuild(N, Ugly, Idx, P2, P3, P5) ->\n    V2 = 2 * maps:get(P2, Ugly),\n    V3 = 3 * maps:get(P3, Ugly),\n    V5 = 5 * maps:get(P5, Ugly),\n    Next = min(V2, min(V3, V5)),\n    build(\n        N,\n        maps:put(Idx, Next, Ugly),\n        Idx + 1,\n        bump(V2, Next, P2),\n        bump(V3, Next, P3),\n        bump(V5, Next, P5)\n    ).\n\nbump(Value, Value, Pointer) -> Pointer + 1;\nbump(_Value, _Next, Pointer) -> Pointer.\n"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number} n\n * @return {number}\n */\nvar nthUglyNumber = function (n) {\n    let dp = [1];\n    let p2 = 0,\n        p3 = 0,\n        p5 = 0;\n    for (let i = 1; i < n; ++i) {\n        const next2 = dp[p2] * 2,\n            next3 = dp[p3] * 3,\n            next5 = dp[p5] * 5;\n        dp[i] = Math.min(next2, Math.min(next3, next5));\n        if (dp[i] == next2) ++p2;\n        if (dp[i] == next3) ++p3;\n        if (dp[i] == next5) ++p5;\n        dp.push(dp[i]);\n    }\n    return dp[n - 1];\n};"
+  },
+  "typescript": {
+   "solution": "/**\n * @param {number} n\n * @return {number}\n */\nvar nthUglyNumber = function (n) {\n    let dp = [1];\n    let p2 = 0,\n        p3 = 0,\n        p5 = 0;\n    for (let i = 1; i < n; ++i) {\n        const next2 = dp[p2] * 2,\n            next3 = dp[p3] * 3,\n            next5 = dp[p5] * 5;\n        dp[i] = Math.min(next2, Math.min(next3, next5));\n        if (dp[i] == next2) ++p2;\n        if (dp[i] == next3) ++p3;\n        if (dp[i] == next5) ++p5;\n        dp.push(dp[i]);\n    }\n    return dp[n - 1];\n};"
   }
  },
  "tags": [

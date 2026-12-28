@@ -241,6 +241,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([kth_character/2]).\n\nkth_character(K, Operations) ->\n    {N, I} = double({1, 0}, K),\n    D = descend(N, I, K, 0, Operations),\n    [97 + D rem 26].\n\ndouble({N, I}, K) when N < K ->\n    double({N * 2, I + 1}, K);\ndouble(Pair, _K) ->\n    Pair.\n\ndescend(1, _I, _K, D, _Ops) ->\n    D;\ndescend(N, I, K, D, Ops) ->\n    Half = N div 2,\n    {K2, D2} =\n        case K > Half of\n            true -> {K - Half, D + lists:nth(I, Ops)};\n            false -> {K, D}\n        end,\n    descend(Half, I - 1, K2, D2, Ops).\n"
+  },
+  "go": {
+   "solution": "func kthCharacter(k int64, operations []int) byte {\r\n\tn := int64(1)\r\n\ti := 0\r\n\tfor n < k {\r\n\t\tn *= 2\r\n\t\ti++\r\n\t}\r\n\td := 0\r\n\tfor n > 1 {\r\n\t\tif k > n/2 {\r\n\t\t\tk -= n / 2\r\n\t\t\td += operations[i-1]\r\n\t\t}\r\n\t\tn /= 2\r\n\t\ti--\r\n\t}\r\n\treturn byte('a' + (d % 26))\r\n}"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def kthCharacter(k: Int, operations: Array[Int]): String = {\n    var n: Long = 1L\n    var i = 0\n    val target = k.toLong\n    while (n < target) {\n      n *= 2L\n      i += 1\n    }\n\n    var pos = target\n    var d = 0\n    while (n > 1L) {\n      if (pos > n / 2L) {\n        pos -= n / 2L\n        d += operations(i - 1)\n      }\n      n /= 2L\n      i -= 1\n    }\n\n    (('a' + (d % 26)).toChar).toString\n  }\n}"
   }
  },
  "tags": [

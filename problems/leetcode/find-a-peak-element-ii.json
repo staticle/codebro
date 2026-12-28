@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_peak_grid/1]).\n\nfind_peak_grid(Mat) ->\n    Rows = list_to_tuple(Mat),\n    I = search(Rows, 0, tuple_size(Rows) - 1),\n    [I, max_index(element(I + 1, Rows))].\n\nsearch(_Rows, L, R) when L >= R ->\n    L;\nsearch(Rows, L, R) ->\n    Mid = (L + R) div 2,\n    Row = element(Mid + 1, Rows),\n    J = max_index(Row),\n    Above = lists:nth(J + 1, Row),\n    Below = lists:nth(J + 1, element(Mid + 2, Rows)),\n    case Above > Below of\n        true -> search(Rows, L, Mid);\n        false -> search(Rows, Mid + 1, R)\n    end.\n\nmax_index(Row) ->\n    max_index(Row, 0, -1, 0).\n\nmax_index([], _I, _Best, BestIndex) ->\n    BestIndex;\nmax_index([Value | Rest], I, Best, BestIndex) ->\n    case Value > Best of\n        true -> max_index(Rest, I + 1, Value, I);\n        false -> max_index(Rest, I + 1, Best, BestIndex)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] FindPeakGrid(int[][] mat) {\n        int l = 0, r = mat.Length - 1;\n        while (l < r) {\n            int mid = (l + r) >> 1;\n            int j = MaxPos(mat[mid]);\n            if (mat[mid][j] > mat[mid + 1][j]) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return new int[] { l, MaxPos(mat[l]) };\n    }\n\n    private int MaxPos(int[] arr) {\n        int j = 0;\n        for (int i = 1; i < arr.Length; ++i) {\n            if (arr[j] < arr[i]) {\n                j = i;\n            }\n        }\n        return j;\n    }\n}"
   }
  },
  "tags": [

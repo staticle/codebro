@@ -472,6 +472,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun substringXorQueries(s: String, queries: List<List<Int>>): List<List<Int>> {\n        val d = HashMap<Int, IntArray>()\n        val n = s.length\n        for (i in 0 until n) {\n            var x = 0\n            var j = 0\n            while (j < 32 && i + j < n) {\n                x = (x shl 1) or (s[i + j] - '0')\n                if (!d.containsKey(x)) {\n                    d[x] = intArrayOf(i, i + j)\n                }\n                if (x == 0) {\n                    break\n                }\n                j++\n            }\n        }\n        return queries.map { (first, second) ->\n            d.getOrElse(first xor second) { intArrayOf(-1, -1) }.toList()\n        }\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] SubstringXorQueries(string s, int[][] queries) {\n        var d = new Dictionary<int, int[]>();\n        int n = s.Length;\n        for (int i = 0; i < n; ++i) {\n            int x = 0;\n            for (int j = 0; j < 32 && i + j < n; ++j) {\n                x = (x << 1) | (s[i + j] - '0');\n                if (!d.ContainsKey(x)) {\n                    d[x] = new int[] { i, i + j };\n                }\n                if (x == 0) {\n                    break;\n                }\n            }\n        }\n        int m = queries.Length;\n        int[][] ans = new int[m][];\n        for (int i = 0; i < m; ++i) {\n            int val = queries[i][0] ^ queries[i][1];\n            ans[i] = d.TryGetValue(val, out var range) ? range : new int[] { -1, -1 };\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

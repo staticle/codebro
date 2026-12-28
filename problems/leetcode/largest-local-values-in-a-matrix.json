@@ -696,6 +696,18 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_local/1]).\n\nlargest_local(Grid) ->\n    N = length(Grid),\n    case N < 3 of\n        true ->\n            [];\n        false ->\n            G = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n            [[window_max(G, I, J) || J <- lists:seq(0, N - 3)] || I <- lists:seq(0, N - 3)]\n    end.\n\nwindow_max(G, I, J) ->\n    lists:max([element(Y + 1, element(X + 1, G)) || X <- lists:seq(I, I + 2), Y <- lists:seq(J, J + 2)]).\n"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn largest_local(grid: Vec<Vec<i32>>) -> Vec<Vec<i32>> {\n        let n = grid.len();\n        let mut ans = vec![vec![0; n - 2]; n - 2];\n\n        for i in 0..n - 2 {\n            for j in 0..n - 2 {\n                for x in i..=i + 2 {\n                    for y in j..=j + 2 {\n                        ans[i][j] = ans[i][j].max(grid[x][y]);\n                    }\n                }\n            }\n        }\n\n        ans\n    }\n}"
+  },
+  "php": {
+   "solution": "<?php\nfunction largestLocal($grid) {\n    $n = count($grid);\n    $ans = array_fill(0, $n - 2, null);\n    for ($i = 0; $i < $n - 2; ++$i) {\n        $ans[$i] = array_fill(0, $n - 2, 0);\n    }\n\n    for ($i = 0; $i < $n - 2; ++$i) {\n        for ($j = 0; $j < $n - 2; ++$j) {\n            for ($x = $i; $x <= $i + 2; ++$x) {\n                for ($y = $j; $y <= $j + 2; ++$y) {\n                    $ans[$i][$j] = max($ans[$i][$j], $grid[$x][$y]);\n                }\n            }\n        }\n    }\n    return $ans;\n}"
+  },
+  "ruby": {
+   "solution": "def largest_local(grid)\n  n = grid.length\n  ans = Array.new(n - 2) { Array.new(n - 2, 0) }\n\n  (0...(n - 2)).each do |i|\n    (0...(n - 2)).each do |j|\n      (i..(i + 2)).each do |x|\n        (j..(j + 2)).each do |y|\n          ans[i][j] = [ans[i][j], grid[x][y]].max\n        end\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] LargestLocal(int[][] grid) {\n        int n = grid.Length;\n        int size = n - 2;\n        var ans = new int[size][];\n        for (int i = 0; i < size; i++) {\n            ans[i] = new int[size];\n            for (int j = 0; j < size; j++) {\n                int maxVal = 0;\n                for (int x = i; x < i + 3; x++) {\n                    for (int y = j; y < j + 3; y++) {\n                        if (grid[x][y] > maxVal) {\n                            maxVal = grid[x][y];\n                        }\n                    }\n                }\n                ans[i][j] = maxVal;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

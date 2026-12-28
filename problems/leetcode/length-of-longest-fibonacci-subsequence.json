@@ -1456,6 +1456,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([len_longest_fib_subseq/1]).\n\nlen_longest_fib_subseq(Arr) ->\n    T = list_to_tuple(Arr),\n    N = tuple_size(T),\n    Index = index_map(Arr, 0, #{}),\n    loop_i(T, Index, 2, N, #{}, 0).\n\nindex_map([], _I, M) -> M;\nindex_map([V | Rest], I, M) -> index_map(Rest, I + 1, maps:put(V, I, M)).\n\nloop_i(_T, _Index, I, N, _Dp, Ans) when I >= N ->\n    Ans;\nloop_i(T, Index, I, N, Dp0, Ans0) ->\n    {Dp, Ans} = loop_j(T, Index, I, 1, I - 1, Dp0, Ans0),\n    loop_i(T, Index, I + 1, N, Dp, Ans).\n\nloop_j(_T, _Index, _I, J, MaxJ, Dp, Ans) when J > MaxJ ->\n    {Dp, Ans};\nloop_j(T, Index, I, J, MaxJ, Dp0, Ans0) ->\n    Diff = element(I + 1, T) - element(J + 1, T),\n    case maps:find(Diff, Index) of\n        {ok, K} when K < J ->\n            Len = maps:get({K, J}, Dp0, 2) + 1,\n            loop_j(T, Index, I, J + 1, MaxJ, maps:put({J, I}, Len, Dp0), max(Ans0, Len));\n        _ ->\n            loop_j(T, Index, I, J + 1, MaxJ, Dp0, Ans0)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LenLongestFibSubseq(int[] arr) {\n        int n = arr.Length;\n        int[][] f = new int[n][];\n        var d = new Dictionary<int, int>(n);\n        for (int i = 0; i < n; ++i) {\n            d[arr[i]] = i;\n            f[i] = new int[n];\n            for (int j = 0; j < i; ++j) {\n                f[i][j] = 2;\n            }\n        }\n        int ans = 0;\n        for (int i = 2; i < n; ++i) {\n            for (int j = 1; j < i; ++j) {\n                int t = arr[i] - arr[j];\n                if (d.TryGetValue(t, out int k) && k < j) {\n                    f[i][j] = Math.Max(f[i][j], f[j][k] + 1);\n                    ans = Math.Max(ans, f[i][j]);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

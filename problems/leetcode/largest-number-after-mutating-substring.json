@@ -99,6 +99,15 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([maximum_number/2]).\n\nmaximum_number(Num, Change) ->\n    Ch = list_to_tuple(Change),\n    {Digits, _} = lists:mapfoldl(\n        fun(C, State) ->\n            D = C - $0,\n            N = element(D + 1, Ch),\n            case State of\n                before ->\n                    case N > D of\n                        true -> {N, inside};\n                        false -> {D, before}\n                    end;\n                inside ->\n                    case N >= D of\n                        true -> {N, inside};\n                        false -> {D, done}\n                    end;\n                done ->\n                    {D, done}\n            end\n        end,\n        before,\n        Num\n    ),\n    [D + $0 || D <- Digits].\n"
+  },
+  "ruby": {
+   "solution": "def maximum_number(num, change)\n  s = num.chars\n  changed = false\n\n  s.each_with_index do |c, i|\n    d = change[c.ord - 48].to_s\n    break if changed && d < c\n\n    if d > c\n      changed = true\n      s[i] = d\n    end\n  end\n\n  s.join\nend"
+  },
+  "c": {
+   "solution": "char* maximumNumber(char* num, int* change, int changeSize) {\n    (void)changeSize;\n    size_t len = strlen(num);\n    char* res = (char*)malloc(len + 1);\n    if (!res) {\n        return NULL;\n    }\n    memcpy(res, num, len + 1);\n\n    bool changed = false;\n    for (size_t i = 0; i < len; ++i) {\n        char mapped = (char)(change[res[i] - '0'] + '0');\n        if (changed && mapped < res[i]) {\n            break;\n        }\n        if (mapped > res[i]) {\n            changed = true;\n            res[i] = mapped;\n        }\n    }\n    return res;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string MaximumNumber(string num, int[] change) {\n        char[] s = num.ToCharArray();\n        bool changed = false;\n        for (int i = 0; i < s.Length; ++i) {\n            char d = (char)(change[s[i] - '0'] + '0');\n            if (changed && d < s[i]) {\n                break;\n            }\n            if (d > s[i]) {\n                changed = true;\n                s[i] = d;\n            }\n        }\n        return new string(s);\n    }\n}"
   }
  },
  "tags": [

@@ -1673,6 +1673,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minimizeTheDifference(mat: List<List<Int>>, target: Int): Int {\n        var f = booleanArrayOf(true)\n        for (row in mat) {\n            val mx = row.maxOf { it }\n            val g = BooleanArray(f.size + mx)\n            for (x in row) {\n                for (j in x until f.size + x) {\n                    g[j] = g[j] or f[j - x]\n                }\n            }\n            f = g\n        }\n        var ans = Int.MAX_VALUE\n        for (j in f.indices) {\n            if (f[j]) {\n                ans = minOf(ans, kotlin.math.abs(j - target))\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinimizeTheDifference(int[][] mat, int target) {\n        var dp = new bool[] { true };\n        foreach (var row in mat) {\n            int maxVal = 0;\n            foreach (int x in row) {\n                if (x > maxVal) maxVal = x;\n            }\n            var next = new bool[dp.Length + maxVal];\n            foreach (int x in row) {\n                for (int j = x; j < dp.Length + x; j++) {\n                    if (dp[j - x]) {\n                        next[j] = true;\n                    }\n                }\n            }\n            dp = next;\n        }\n\n        int ans = int.MaxValue;\n        for (int sum = 0; sum < dp.Length; sum++) {\n            if (dp[sum]) {\n                int diff = Math.Abs(sum - target);\n                if (diff < ans) {\n                    ans = diff;\n                }\n            }\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1443,6 +1443,18 @@
   },
   "elixir": {
    "solution": "defmodule Solution do\n  def compact_object(obj) when is_map(obj) do\n    Enum.reduce(obj, %{}, fn {key, value}, acc ->\n      compacted = compact_object(value)\n      if truthy?(compacted), do: Map.put(acc, key, compacted), else: acc\n    end)\n  end\n\n  def compact_object(obj) when is_list(obj) do\n    obj |> Enum.map(&compact_object/1) |> Enum.filter(&truthy?/1)\n  end\n\n  def compact_object(obj), do: obj\n\n  defp truthy?(value), do: not (value in [nil, false] or value == 0 or value == \"\")\nend\n"
+  },
+  "python3": {
+   "solution": "class Solution:\n    def compact_object(self, obj):\n        if isinstance(obj, list):\n            return [self.compact_object(item) for item in obj if self.truthy(item)]\n        if isinstance(obj, dict):\n            return {\n                key: self.compact_object(value)\n                for key, value in obj.items()\n                if self.truthy(value)\n            }\n        return obj\n\n    def truthy(self, value):\n        # Boolean(value) in JavaScript: [] and {} are truthy, unlike Python.\n        if value is None or value is False:\n            return False\n        if isinstance(value, (int, float)) and not isinstance(value, bool):\n            return value != 0 and value == value\n        if isinstance(value, str):\n            return value != \"\"\n        return True\n"
+  },
+  "python": {
+   "solution": "class Solution:\n    def compact_object(self, obj):\n        if isinstance(obj, list):\n            return [self.compact_object(item) for item in obj if self.truthy(item)]\n        if isinstance(obj, dict):\n            return {\n                key: self.compact_object(value)\n                for key, value in obj.items()\n                if self.truthy(value)\n            }\n        return obj\n\n    def truthy(self, value):\n        # Boolean(value) in JavaScript: [] and {} are truthy, unlike Python.\n        if value is None or value is False:\n            return False\n        if isinstance(value, (int, float)) and not isinstance(value, bool):\n            return value != 0 and value == value\n        if isinstance(value, str):\n            return value != \"\"\n        return True\n"
+  },
+  "ruby": {
+   "solution": "def compact_object(obj)\n  case obj\n  when Array\n    obj.select { |item| json_truthy(item) }.map { |item| compact_object(item) }\n  when Hash\n    ans = {}\n    obj.each do |key, value|\n      ans[key] = compact_object(value) if json_truthy(value)\n    end\n    ans\n  else\n    obj\n  end\nend\n\n# JavaScript's Boolean(): only nil, false, 0, NaN and \"\" are falsy.\ndef json_truthy(value)\n  case value\n  when nil, false then false\n  when Numeric then !(value.is_a?(Float) && value.nan?) && value != 0\n  when String then !value.empty?\n  else true\n  end\nend\n"
+  },
+  "go": {
+   "solution": "func compactObject(obj any) any {\n\tswitch value := obj.(type) {\n\tcase []any:\n\t\titems := make([]any, 0, len(value))\n\t\tfor _, item := range value {\n\t\t\tif compactTruthy(item) {\n\t\t\t\titems = append(items, compactObject(item))\n\t\t\t}\n\t\t}\n\t\treturn items\n\tcase map[string]any:\n\t\tresult := make(map[string]any, len(value))\n\t\tfor key, item := range value {\n\t\t\tif compactTruthy(item) {\n\t\t\t\tresult[key] = compactObject(item)\n\t\t\t}\n\t\t}\n\t\treturn result\n\t}\n\treturn obj\n}\n\nfunc compactTruthy(value any) bool {\n\tswitch typed := value.(type) {\n\tcase nil:\n\t\treturn false\n\tcase bool:\n\t\treturn typed\n\tcase float64:\n\t\treturn typed != 0 && !math.IsNaN(typed)\n\tcase string:\n\t\treturn typed != \"\"\n\t}\n\treturn true\n}\n"
   }
  },
  "tags": [],

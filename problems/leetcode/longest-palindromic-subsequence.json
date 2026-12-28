@@ -1487,6 +1487,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_palindrome_subseq/1]).\n\nlongest_palindrome_subseq(S) ->\n    Reversed = lists:reverse(S),\n    {Longer, Shorter} =\n        case length(S) >= length(Reversed) of\n            true -> {S, Reversed};\n            false -> {Reversed, S}\n        end,\n    Columns = length(Shorter),\n    EmptyRow = erlang:make_tuple(Columns + 1, 0),\n    Row = lists:foldl(\n        fun(Char, Previous) ->\n            {Values, _Left, _Column} = lists:foldl(\n                fun(Other, {Acc, Left, Column}) ->\n                    Diagonal = element(Column - 1, Previous),\n                    Up = element(Column, Previous),\n                    Value =\n                        case Char =:= Other of\n                            true -> Diagonal + 1;\n                            false -> max(Up, Left)\n                        end,\n                    {[Value | Acc], Value, Column + 1}\n                end,\n                {[], 0, 1},\n                Shorter),\n            list_to_tuple([0 | lists:reverse(Values)])\n        end,\n        EmptyRow,\n        Longer),\n    element(Columns + 1, Row).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestPalindromeSubseq(string s) {\n        int n = s.Length;\n        int[][] f = new int[n][];\n        for (int i = 0; i < n; ++i) {\n            f[i] = new int[n];\n            f[i][i] = 1;\n        }\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = i + 1; j < n; ++j) {\n                if (s[i] == s[j]) {\n                    f[i][j] = f[i + 1][j - 1] + 2;\n                } else {\n                    f[i][j] = Math.Max(f[i + 1][j], f[i][j - 1]);\n                }\n            }\n        }\n        return f[0][n - 1];\n    }\n}"
   }
  },
  "tags": [

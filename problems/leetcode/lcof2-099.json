@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_path_sum/1]).\n\nmin_path_sum([First | Rest]) ->\n    lists:last(lists:foldl(fun(Row, Prev) -> step(Row, Prev) end, accumulate(First), Rest)).\n\naccumulate([H | T]) ->\n    {Rev, _} =\n        lists:foldl(\n            fun(X, {Acc, Sum}) ->\n                V = Sum + X,\n                {[V | Acc], V}\n            end,\n            {[H], H},\n            T\n        ),\n    lists:reverse(Rev).\n\nstep([H | T], [PH | PT]) ->\n    First = PH + H,\n    {Rev, _} =\n        lists:foldl(\n            fun({X, P}, {Acc, Left}) ->\n                V = min(Left, P) + X,\n                {[V | Acc], V}\n            end,\n            {[First], First},\n            lists:zip(T, PT)\n        ),\n    lists:reverse(Rev).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def minPathSum(grid: Array[Array[Int]]): Int = {\n    val m = grid.length\n    val n = grid(0).length\n    val dp = Array.ofDim[Int](m, n)\n    dp(0)(0) = grid(0)(0)\n    for (i <- 1 until m) {\n      dp(i)(0) = dp(i - 1)(0) + grid(i)(0)\n    }\n    for (j <- 1 until n) {\n      dp(0)(j) = dp(0)(j - 1) + grid(0)(j)\n    }\n    for (i <- 1 until m) {\n      for (j <- 1 until n) {\n        dp(i)(j) = math.min(dp(i - 1)(j), dp(i)(j - 1)) + grid(i)(j)\n      }\n    }\n    dp(m - 1)(n - 1)\n  }\n}"
   }
  },
  "tags": [

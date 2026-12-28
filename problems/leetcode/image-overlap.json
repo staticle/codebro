@@ -411,6 +411,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_overlap/2]).\n\nlargest_overlap(Img1, Img2) ->\n    N = length(Img1),\n    Ones1 = ones(Img1, N),\n    Ones2 = ones(Img2, N),\n    Counts =\n        lists:foldl(\n            fun({I, J}, Acc) ->\n                lists:foldl(\n                    fun({H, K}, Acc2) ->\n                        maps:update_with({I - H, J - K}, fun(V) -> V + 1 end, 1, Acc2)\n                    end,\n                    Acc,\n                    Ones2\n                )\n            end,\n            #{},\n            Ones1\n        ),\n    case maps:values(Counts) of\n        [] -> 0;\n        Values -> lists:max(Values)\n    end.\n\nones(Img, N) ->\n    index_rows(lists:sublist(Img, N), 0).\n\nindex_rows([], _I) ->\n    [];\nindex_rows([Row | Rest], I) ->\n    index_cols(lists:sublist(Row, N), I, 0) ++ index_rows(Rest, I + 1).\n\nindex_cols([], _I, _J) ->\n    [];\nindex_cols([1 | Rest], I, J) ->\n    [{I, J} | index_cols(Rest, I, J + 1)];\nindex_cols([_ | Rest], I, J) ->\n    index_cols(Rest, I, J + 1).\n"
+  },
+  "go": {
+   "solution": "func largestOverlap(img1 [][]int, img2 [][]int) (ans int) {\n\ttype pair struct{ x, y int }\n\tcnt := map[pair]int{}\n\tfor i, row1 := range img1 {\n\t\tfor j, x1 := range row1 {\n\t\t\tif x1 == 1 {\n\t\t\t\tfor h, row2 := range img2 {\n\t\t\t\t\tfor k, x2 := range row2 {\n\t\t\t\t\t\tif x2 == 1 {\n\t\t\t\t\t\t\tt := pair{i - h, j - k}\n\t\t\t\t\t\t\tcnt[t]++\n\t\t\t\t\t\t\tans = max(ans, cnt[t])\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treturn\n}"
   }
  },
  "tags": [

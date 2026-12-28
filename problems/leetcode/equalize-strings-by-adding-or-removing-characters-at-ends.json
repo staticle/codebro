@@ -1681,6 +1681,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_operations/2]).\n\nmin_operations(Initial, Target) ->\n    M = length(Initial),\n    N = length(Target),\n    Prev0 = lists:duplicate(N + 1, 0),\n    {_Prev, Mx} =\n        lists:foldl(\n            fun(A, {Prev, MxAcc}) ->\n                {Rev, Mx1} =\n                    lists:foldl(\n                        fun({B, Diag}, {Acc, Mx2}) ->\n                            V = case B =:= A of\n                                    true -> Diag + 1;\n                                    false -> 0\n                                end,\n                            {[V | Acc], max(Mx2, V)}\n                        end,\n                        {[], MxAcc},\n                        lists:zip(Target, Prev)\n                    ),\n                {[0 | lists:reverse(Rev)], Mx1}\n            end,\n            {Prev0, 0},\n            Initial\n        ),\n    M + N - 2 * Mx.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinOperations(string initial, string target) {\n        int m = initial.Length, n = target.Length;\n        int[,] f = new int[m + 1, n + 1];\n        int mx = 0;\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= n; ++j) {\n                if (initial[i - 1] == target[j - 1]) {\n                    f[i, j] = f[i - 1, j - 1] + 1;\n                    if (f[i, j] > mx) {\n                        mx = f[i, j];\n                    }\n                }\n            }\n        }\n        return m + n - 2 * mx;\n    }\n}"
   }
  },
  "tags": [

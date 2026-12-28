@@ -982,6 +982,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func matrixSumQueries(_ n: Int, _ queries: [[Int]]) -> Int {\n        var row = Set<Int>()\n        var col = Set<Int>()\n        var ans = 0\n        for i in stride(from: queries.count - 1, through: 0, by: -1) {\n            let t = queries[i][0], idx = queries[i][1], v = queries[i][2]\n            if t == 0 {\n                if !row.contains(idx) {\n                    ans += v * (n - col.count)\n                    row.insert(idx)\n                }\n            } else {\n                if !col.contains(idx) {\n                    ans += v * (n - row.count)\n                    col.insert(idx)\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "c": {
+   "solution": "int matrixSumQueries(int n, int** queries, int queriesSize, int* queriesColSize) {\n    (void)queriesColSize;\n    unsigned char* rowSeen = (unsigned char*)calloc((size_t)n, sizeof(unsigned char));\n    unsigned char* colSeen = (unsigned char*)calloc((size_t)n, sizeof(unsigned char));\n    int rowCount = 0;\n    int colCount = 0;\n    long long ans = 0;\n\n    for (int k = queriesSize - 1; k >= 0; --k) {\n        int type = queries[k][0];\n        int index = queries[k][1];\n        int val = queries[k][2];\n\n        if (type == 0) {\n            if (!rowSeen[index]) {\n                rowSeen[index] = 1;\n                ++rowCount;\n                ans += (long long)val * (n - colCount);\n            }\n        } else {\n            if (!colSeen[index]) {\n                colSeen[index] = 1;\n                ++colCount;\n                ans += (long long)val * (n - rowCount);\n            }\n        }\n    }\n\n    free(rowSeen);\n    free(colSeen);\n    return (int)ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public long MatrixSumQueries(int n, int[][] queries) {\n        HashSet<int> row = new HashSet<int>();\n        HashSet<int> col = new HashSet<int>();\n        long ans = 0;\n        for (int k = queries.Length - 1; k >= 0; --k) {\n            var q = queries[k];\n            int t = q[0], i = q[1], v = q[2];\n            if (t == 0) {\n                if (row.Add(i)) {\n                    ans += 1L * v * (n - col.Count);\n                }\n            } else {\n                if (col.Add(i)) {\n                    ans += 1L * v * (n - row.Count);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

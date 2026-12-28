@@ -1476,6 +1476,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([distinct_difference_array/1]).\n\ndistinct_difference_array(Nums) ->\n    Suffix = suffix_array(lists:reverse(Nums), sets:new(), []),\n    Indexed = lists:zip(Nums, lists:seq(0, length(Nums) - 1)),\n    {_, Acc} =\n        lists:foldl(\n            fun({X, I}, {Seen, Acc}) ->\n                Seen1 = sets:add_element(X, Seen),\n                {Seen1, [sets:size(Seen1) - lists:nth(I + 2, Suffix) | Acc]}\n            end,\n            {sets:new(), []},\n            Indexed\n        ),\n    lists:reverse(Acc).\n\nsuffix_array([], _Set, Acc) ->\n    Acc ++ [0];\nsuffix_array([H | T], Set, Acc) ->\n    Set1 = sets:add_element(H, Set),\n    suffix_array(T, Set1, [sets:size(Set1) | Acc]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] DistinctDifferenceArray(int[] nums) {\n        int n = nums.Length;\n        int[] suf = new int[n + 1];\n        var s = new HashSet<int>();\n        for (int i = n - 1; i >= 0; --i) {\n            s.Add(nums[i]);\n            suf[i] = s.Count;\n        }\n        s.Clear();\n        int[] ans = new int[n];\n        for (int i = 0; i < n; ++i) {\n            s.Add(nums[i]);\n            ans[i] = s.Count - suf[i + 1];\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

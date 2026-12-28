@@ -1487,6 +1487,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_subarray/1]).\n\nlongest_subarray(Nums) ->\n    N = length(Nums),\n    LT = list_to_tuple(left_list(Nums, 0, [0])),\n    RT = list_to_tuple(right_list(lists:reverse(Nums), 0, []) ++ [0]),\n    lists:max([element(I + 1, LT) + element(I + 2, RT) || I <- lists:seq(0, N - 1)]).\n\nleft_list([], _Cur, Acc) ->\n    lists:reverse(Acc);\nleft_list([X | Rest], Cur, Acc) ->\n    Cur1 =\n        case X of\n            1 -> Cur + 1;\n            _ -> 0\n        end,\n    left_list(Rest, Cur1, [Cur1 | Acc]).\n\nright_list([], _Cur, Acc) ->\n    Acc;\nright_list([X | Rest], Cur, Acc) ->\n    R =\n        case X of\n            1 -> Cur + 1;\n            _ -> 0\n        end,\n    right_list(Rest, R, [R | Acc]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestSubarray(int[] nums) {\n        int n = nums.Length;\n        int[] left = new int[n + 1];\n        int[] right = new int[n + 1];\n\n        for (int i = 1; i <= n; ++i) {\n            if (nums[i - 1] == 1) {\n                left[i] = left[i - 1] + 1;\n            }\n        }\n\n        for (int i = n - 1; i >= 0; --i) {\n            if (nums[i] == 1) {\n                right[i] = right[i + 1] + 1;\n            }\n        }\n\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            ans = Math.Max(ans, left[i] + right[i + 1]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

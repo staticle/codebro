@@ -1679,6 +1679,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_quadruples/2]).\n\ncount_quadruples(First, Second) ->\n    Last = last_positions(Second, 0, #{}),\n    scan(First, 0, Last, none, 0).\n\nlast_positions([], _I, Acc) ->\n    Acc;\nlast_positions([C | Rest], I, Acc) ->\n    last_positions(Rest, I + 1, maps:put(C, I, Acc)).\n\nscan([], _I, _Last, _Mi, Ans) ->\n    Ans;\nscan([C | Rest], I, Last, Mi, Ans) ->\n    case maps:find(C, Last) of\n        error ->\n            scan(Rest, I + 1, Last, Mi, Ans);\n        {ok, J} ->\n            T = I - J,\n            if\n                Mi =:= none; T < Mi -> scan(Rest, I + 1, Last, T, 1);\n                T =:= Mi -> scan(Rest, I + 1, Last, Mi, Ans + 1);\n                true -> scan(Rest, I + 1, Last, Mi, Ans)\n            end\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountQuadruples(string firstString, string secondString) {\n        int[] last = new int[26];\n        for (int i = 0; i < secondString.Length; ++i) {\n            last[secondString[i] - 'a'] = i + 1;\n        }\n        int ans = 0, mi = 1 << 30;\n        for (int i = 0; i < firstString.Length; ++i) {\n            int j = last[firstString[i] - 'a'];\n            if (j > 0) {\n                int t = i - j;\n                if (mi > t) {\n                    mi = t;\n                    ans = 1;\n                } else if (mi == t) {\n                    ++ans;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

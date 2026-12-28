@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_special_substrings/1]).\n\nnumber_of_special_substrings(S) ->\n    T = list_to_tuple(S),\n    loop(T, tuple_size(T), 0, 0, #{}, 0).\n\nloop(_T, N, I, _J, _Cnt, Ans) when I >= N ->\n    Ans;\nloop(T, N, I, J, Cnt, Ans) ->\n    C = element(I + 1, T),\n    Cnt1 = maps:update_with(C, fun(X) -> X + 1 end, 1, Cnt),\n    {J1, Cnt2} = shrink(T, C, J, Cnt1),\n    loop(T, N, I + 1, J1, Cnt2, Ans + I - J1 + 1).\n\nshrink(T, C, J, Cnt) ->\n    case maps:get(C, Cnt) > 1 of\n        true ->\n            Ch = element(J + 1, T),\n            shrink(T, C, J + 1, maps:update_with(Ch, fun(X) -> X - 1 end, Cnt));\n        false ->\n            {J, Cnt}\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfSpecialSubstrings(string s) {\n        int n = s.Length;\n        int ans = 0;\n        int[] cnt = new int[26];\n        for (int i = 0, j = 0; i < n; i++) {\n            int idx = s[i] - 'a';\n            cnt[idx]++;\n            while (cnt[idx] > 1) {\n                cnt[s[j] - 'a']--;\n                j++;\n            }\n            ans += i - j + 1;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

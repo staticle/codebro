@@ -1677,6 +1677,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([min_extra_char/2]).\n\nmin_extra_char(S, Dictionary) ->\n    Words = maps:from_list([{list_to_binary(W), true} || W <- Dictionary]),\n    Sb = list_to_binary(S),\n    N = byte_size(Sb),\n    F = lists:foldl(\n        fun(I, Acc) ->\n            Best = lists:foldl(\n                fun(J, A) ->\n                    case maps:is_key(binary:part(Sb, J, I - J), Words) andalso maps:get(J, Acc) < A of\n                        true -> maps:get(J, Acc);\n                        false -> A\n                    end\n                end,\n                maps:get(I - 1, Acc) + 1,\n                lists:seq(0, I - 1)\n            ),\n            maps:put(I, Best, Acc)\n        end,\n        #{0 => 0},\n        lists:seq(1, N)\n    ),\n    maps:get(N, F).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MinExtraChar(string s, string[] dictionary) {\n        HashSet<string> ss = new HashSet<string>(dictionary);\n        int n = s.Length;\n        int[] f = new int[n + 1];\n        for (int i = 1; i <= n; ++i) {\n            f[i] = f[i - 1] + 1;\n            for (int j = 0; j < i; ++j) {\n                if (ss.Contains(s.Substring(j, i - j)) && f[j] < f[i]) {\n                    f[i] = f[j];\n                }\n            }\n        }\n        return f[n];\n    }\n}"
   }
  },
  "tags": [

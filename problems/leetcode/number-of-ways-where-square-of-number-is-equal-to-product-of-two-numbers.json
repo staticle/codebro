@@ -1675,6 +1675,9 @@
   },
   "typescript": {
    "solution": "function numTriplets(nums1: number[], nums2: number[]): number {\n    const cnt1 = count(nums1);\n    const cnt2 = count(nums2);\n    return cal(cnt1, nums2) + cal(cnt2, nums1);\n}\n\nfunction count(nums: number[]): Map<number, number> {\n    const cnt: Map<number, number> = new Map();\n    for (let j = 0; j < nums.length; ++j) {\n        for (let k = j + 1; k < nums.length; ++k) {\n            const x = nums[j] * nums[k];\n            cnt.set(x, (cnt.get(x) || 0) + 1);\n        }\n    }\n    return cnt;\n}\n\nfunction cal(cnt: Map<number, number>, nums: number[]): number {\n    return nums.reduce((acc, x) => acc + (cnt.get(x * x) || 0), 0);\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumTriplets(int[] nums1, int[] nums2) {\n        return CountTriplets(nums1, nums2) + CountTriplets(nums2, nums1);\n    }\n\n    private int CountTriplets(int[] squaresSource, int[] pairsSource) {\n        var prodCount = new Dictionary<long, int>();\n        int m = pairsSource.Length;\n        for (int j = 0; j < m; ++j) {\n            long pj = pairsSource[j];\n            for (int k = j + 1; k < m; ++k) {\n                long prod = pj * pairsSource[k];\n                if (prodCount.TryGetValue(prod, out int c)) {\n                    prodCount[prod] = c + 1;\n                } else {\n                    prodCount[prod] = 1;\n                }\n            }\n        }\n\n        int total = 0;\n        for (int i = 0; i < squaresSource.Length; ++i) {\n            long x = squaresSource[i];\n            long sq = x * x;\n            if (prodCount.TryGetValue(sq, out int c)) {\n                total += c;\n            }\n        }\n        return total;\n    }\n}"
   }
  },
  "tags": [

@@ -1469,6 +1469,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([calculate/1]).\n\ncalculate(S) ->\n    {Stack, X, Sign} =\n        lists:foldl(\n            fun(C, {Stack, X, Sign}) ->\n                if\n                    C >= $0, C =< $9 -> {Stack, X * 10 + (C - $0), Sign};\n                    C =:= $+; C =:= $-; C =:= $*; C =:= $/ -> {apply_op(Sign, X, Stack), 0, C};\n                    true -> {Stack, X, Sign}\n                end\n            end,\n            {[], 0, $+},\n            S),\n    lists:sum(apply_op(Sign, X, Stack)).\n\napply_op($+, X, Stack) -> [X | Stack];\napply_op($-, X, Stack) -> [-X | Stack];\napply_op($*, X, [Head | Tail]) -> [Head * X | Tail];\napply_op($/, X, [Head | Tail]) -> [Head div X | Tail].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int Calculate(string s) {\n        int n = s.Length;\n        long x = 0;\n        char sign = '+';\n        var stk = new Stack<long>();\n        for (int i = 0; i < n; i++) {\n            char c = s[i];\n            if (char.IsDigit(c)) {\n                x = x * 10 + (c - '0');\n            }\n            if (i == n - 1 || (!char.IsDigit(c) && c != ' ')) {\n                switch (sign) {\n                    case '+':\n                        stk.Push(x);\n                        break;\n                    case '-':\n                        stk.Push(-x);\n                        break;\n                    case '*':\n                        stk.Push(stk.Pop() * x);\n                        break;\n                    case '/':\n                        stk.Push(stk.Pop() / x);\n                        break;\n                }\n                x = 0;\n                sign = c;\n            }\n        }\n        long ans = 0;\n        while (stk.Count > 0) {\n            ans += stk.Pop();\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

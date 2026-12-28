@@ -1077,6 +1077,21 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([earliest_full_bloom/2]).\n\nearliest_full_bloom(PlantTime, GrowTime) ->\n    Pairs = lists:sort(\n        fun({_, Grow1}, {_, Grow2}) -> Grow1 >= Grow2 end,\n        lists:zip(PlantTime, GrowTime)\n    ),\n    {_Time, Answer} =\n        lists:foldl(\n            fun({Plant, Grow}, {Time, Answer}) ->\n                Time1 = Time + Plant,\n                {Time1, max(Answer, Time1 + Grow)}\n            end,\n            {0, 0},\n            Pairs\n        ),\n    Answer.\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int earliestFullBloom(vector<int>& plantTime, vector<int>& growTime) {\n        int n = plantTime.size();\n        vector<int> idx(n);\n        iota(idx.begin(), idx.end(), 0);\n        sort(idx.begin(), idx.end(), [&](int i, int j) { return growTime[j] < growTime[i]; });\n        int ans = 0, t = 0;\n        for (int i : idx) {\n            t += plantTime[i];\n            ans = max(ans, t + growTime[i]);\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func earliestFullBloom(plantTime []int, growTime []int) (ans int) {\n\tn := len(plantTime)\n\tidx := make([]int, n)\n\tfor i := range idx {\n\t\tidx[i] = i\n\t}\n\tsort.Slice(idx, func(i, j int) bool { return growTime[idx[j]] < growTime[idx[i]] })\n\tt := 0\n\tfor _, i := range idx {\n\t\tt += plantTime[i]\n\t\tans = max(ans, t+growTime[i])\n\t}\n\treturn\n}"
+  },
+  "typescript": {
+   "solution": "function earliestFullBloom(plantTime: number[], growTime: number[]): number {\n    const n = plantTime.length;\n    const idx: number[] = Array.from({ length: n }, (_, i) => i);\n    idx.sort((i, j) => growTime[j] - growTime[i]);\n    let [ans, t] = [0, 0];\n    for (const i of idx) {\n        t += plantTime[i];\n        ans = Math.max(ans, t + growTime[i]);\n    }\n    return ans;\n}"
+  },
+  "rust": {
+   "solution": "impl Solution {\n    pub fn earliest_full_bloom(plant_time: Vec<i32>, grow_time: Vec<i32>) -> i32 {\n        let mut idx: Vec<usize> = (0..plant_time.len()).collect();\n        idx.sort_by_key(|&i| -&grow_time[i]);\n        let mut ans = 0;\n        let mut t = 0;\n        for &i in &idx {\n            t += plant_time[i];\n            ans = ans.max(t + grow_time[i]);\n        }\n        ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int EarliestFullBloom(int[] plantTime, int[] growTime) {\n        int n = plantTime.Length;\n        int[] idx = new int[n];\n        for (int i = 0; i < n; ++i) {\n            idx[i] = i;\n        }\n        Array.Sort(idx, (a, b) => growTime[b].CompareTo(growTime[a]));\n        int ans = 0, t = 0;\n        foreach (int i in idx) {\n            t += plantTime[i];\n            ans = Math.Max(ans, t + growTime[i]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -122,6 +122,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([special_grid/1]).\n\nspecial_grid(N) ->\n    build(1 bsl N, 0).\n\nbuild(1, Base) ->\n    [[Base]];\nbuild(K, Base) ->\n    H = K div 2,\n    Area = H * H,\n    Tr = build(H, Base),\n    Br = build(H, Base + Area),\n    Bl = build(H, Base + 2 * Area),\n    Tl = build(H, Base + 3 * Area),\n    Top = [L ++ R || {L, R} <- lists:zip(Tl, Tr)],\n    Bottom = [L ++ R || {L, R} <- lists:zip(Bl, Br)],\n    Top ++ Bottom.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] SpecialGrid(int n) {\n        int m = 1 << n;\n        var ans = new int[m][];\n        for (int i = 0; i < m; i++) {\n            ans[i] = new int[m];\n        }\n        int val = 0;\n        var stack = new Stack<(int x, int y, int k)>();\n        stack.Push((0, m - 1, m));\n        while (stack.Count > 0) {\n            var (x, y, k) = stack.Pop();\n            if (k == 1) {\n                ans[x][y] = val++;\n                continue;\n            }\n            int h = k / 2;\n            stack.Push((x, y - h, h));\n            stack.Push((x + h, y - h, h));\n            stack.Push((x + h, y, h));\n            stack.Push((x, y, h));\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([number_of_special_chars/1]).\n\nnumber_of_special_chars(Word) ->\n    {First, Last} = scan(Word, 0, #{}, #{}),\n    length([A || A <- lists:seq($a, $z),\n                  maps:is_key(A, Last),\n                  maps:is_key(A - 32, First),\n                  maps:get(A, Last) < maps:get(A - 32, First)]).\n\nscan([], _I, First, Last) ->\n    {First, Last};\nscan([C | Rest], I, First, Last) ->\n    First2 = case maps:is_key(C, First) of\n        true -> First;\n        false -> maps:put(C, I, First)\n    end,\n    scan(Rest, I + 1, First2, maps:put(C, I, Last)).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfSpecialChars(string word) {\n        int[] lastLower = new int[26];\n        int[] firstUpper = new int[26];\n        Array.Fill(lastLower, -1);\n        Array.Fill(firstUpper, int.MaxValue);\n\n        for (int i = 0; i < word.Length; i++) {\n            char c = word[i];\n            if (c >= 'a' && c <= 'z') {\n                lastLower[c - 'a'] = i;\n            } else if (c >= 'A' && c <= 'Z') {\n                int idx = c - 'A';\n                if (i < firstUpper[idx]) {\n                    firstUpper[idx] = i;\n                }\n            }\n        }\n\n        int ans = 0;\n        for (int i = 0; i < 26; i++) {\n            if (lastLower[i] != -1 && firstUpper[i] != int.MaxValue && lastLower[i] < firstUpper[i]) {\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

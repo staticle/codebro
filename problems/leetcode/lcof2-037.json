@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([asteroid_collision/1]).\n\nasteroid_collision(Asteroids) ->\n    lists:reverse(lists:foldl(fun step/2, [], Asteroids)).\n\nstep(X, Stk) when X > 0 ->\n    [X | Stk];\nstep(X, Stk) ->\n    Size = -X,\n    Stk1 = pop_smaller(Stk, Size),\n    case Stk1 of\n        [H | T] when H =:= Size -> T;\n        [H | _] when H >= 0 -> Stk1;\n        _ -> [X | Stk1]\n    end.\n\npop_smaller([H | T], Size) when H > 0, H < Size ->\n    pop_smaller(T, Size);\npop_smaller(Stk, _Size) ->\n    Stk.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def asteroidCollision(asteroids: Array[Int]): Array[Int] = {\n    val stk = scala.collection.mutable.ArrayBuffer[Int]()\n    for (x <- asteroids) {\n      if (x > 0) {\n        stk.append(x)\n      } else {\n        while (stk.nonEmpty && stk.last > 0 && stk.last < -x) {\n          stk.remove(stk.length - 1)\n        }\n        if (stk.nonEmpty && stk.last == -x) {\n          stk.remove(stk.length - 1)\n        } else if (stk.isEmpty || stk.last < 0) {\n          stk.append(x)\n        }\n      }\n    }\n    stk.toArray\n  }\n}"
   }
  },
  "tags": [

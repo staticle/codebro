@@ -1694,6 +1694,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([change/2]).\n\nchange(Amount, Coins) ->\n    Dp0 = array:set(0, 1, array:new(Amount + 1, {default, 0})),\n    Dp = lists:foldl(\n        fun(Coin, D) ->\n            case Coin =< Amount of\n                true ->\n                    lists:foldl(\n                        fun(J, D2) ->\n                            array:set(J, array:get(J, D2) + array:get(J - Coin, D2), D2)\n                        end,\n                        D,\n                        lists:seq(Coin, Amount)\n                    );\n                false ->\n                    D\n            end\n        end,\n        Dp0,\n        Coins\n    ),\n    array:get(Amount, Dp).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int Change(int amount, int[] coins) {\n        int m = coins.Length, n = amount;\n        int[][] f = new int[m + 1][];\n        for (int i = 0; i <= m; ++i) {\n            f[i] = new int[n + 1];\n        }\n        f[0][0] = 1;\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 0; j <= n; ++j) {\n                f[i][j] = f[i - 1][j];\n                if (j >= coins[i - 1]) {\n                    f[i][j] += f[i][j - coins[i - 1]];\n                }\n            }\n        }\n        return f[m][n];\n    }\n}"
   }
  },
  "tags": [

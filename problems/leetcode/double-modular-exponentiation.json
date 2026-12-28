@@ -92,6 +92,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([get_good_indices/2]).\n\nget_good_indices(Variables, Target) ->\n    {Rev, _} = lists:foldl(\n        fun([A, B, C, M], {Acc, I}) ->\n            case pow_mod(pow_mod(A, B, 10), C, M) of\n                Target -> {[I | Acc], I + 1};\n                _ -> {Acc, I + 1}\n            end\n        end,\n        {[], 0},\n        Variables\n    ),\n    lists:reverse(Rev).\n\npow_mod(Base, Exp, Mod) ->\n    pow_mod(Base rem Mod, Exp, Mod, 1 rem Mod).\n\npow_mod(_B, 0, _Mod, Acc) ->\n    Acc;\npow_mod(B, E, Mod, Acc) when E rem 2 =:= 1 ->\n    pow_mod((B * B) rem Mod, E div 2, Mod, (Acc * B) rem Mod);\npow_mod(B, E, Mod, Acc) ->\n    pow_mod((B * B) rem Mod, E div 2, Mod, Acc).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] GetGoodIndices(int[][] variables, int target) {\n        List<int> ans = new List<int>();\n        for (int i = 0; i < variables.Length; ++i) {\n            int[] e = variables[i];\n            int a = e[0], b = e[1], c = e[2], m = e[3];\n            if (Qpow(Qpow(a, b, 10), c, m) == target) {\n                ans.Add(i);\n            }\n        }\n        return ans.ToArray();\n    }\n\n    private int Qpow(long a, int n, int mod) {\n        long ans = 1;\n        a %= mod;\n        for (; n > 0; n >>= 1) {\n            if ((n & 1) == 1) {\n                ans = ans * a % mod;\n            }\n            a = a * a % mod;\n        }\n        return (int) (ans % mod);\n    }\n}"
   }
  },
  "tags": [

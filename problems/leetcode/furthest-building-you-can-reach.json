@@ -388,6 +388,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([furthest_building/3]).\n\nfurthest_building(Heights, Bricks, Ladders) ->\n    Pairs = lists:zip(Heights, tl(Heights)),\n    case walk(Pairs, 0, Bricks, Ladders, gb_sets:empty(), 0) of\n        {failed, I} -> I;\n        _ -> length(Heights) - 1\n    end.\n\nwalk([], _I, _Br, _Lad, _Set, _Cnt) ->\n    done;\nwalk([{A, B} | Rest], I, Br, Lad, Set, Cnt) ->\n    D = B - A,\n    if\n        D =< 0 ->\n            walk(Rest, I + 1, Br, Lad, Set, Cnt);\n        true ->\n            Set1 = gb_sets:add({D, I}, Set),\n            if\n                Cnt + 1 > Lad ->\n                    Smallest = gb_sets:smallest(Set1),\n                    Set2 = gb_sets:delete(Smallest, Set1),\n                    Br1 = Br - element(1, Smallest),\n                    if\n                        Br1 < 0 -> {failed, I};\n                        true -> walk(Rest, I + 1, Br1, Lad, Set2, Cnt)\n                    end;\n                true ->\n                    walk(Rest, I + 1, Br, Lad, Set1, Cnt + 1)\n            end\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FurthestBuilding(int[] heights, int bricks, int ladders) {\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n        int n = heights.Length;\n        for (int i = 0; i < n - 1; ++i) {\n            int a = heights[i], b = heights[i + 1];\n            int d = b - a;\n            if (d > 0) {\n                pq.Enqueue(d, d);\n                if (pq.Count > ladders) {\n                    bricks -= pq.Dequeue();\n                    if (bricks < 0) {\n                        return i;\n                    }\n                }\n            }\n        }\n        return n - 1;\n    }\n}"
   }
  },
  "tags": [

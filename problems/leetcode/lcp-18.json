@@ -1878,6 +1878,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([breakfast_number/3]).\n\nbreakfast_number(Staple, Drinks, X) ->\n    D = list_to_tuple(lists:sort(Drinks)),\n    N = tuple_size(D),\n    lists:foldl(\n        fun(S, Acc) ->\n            Remain = X - S,\n            case Remain >= element(1, D) of\n                true -> (Acc + upper_bound(D, N, Remain)) rem 1000000007;\n                false -> Acc\n            end\n        end,\n        0,\n        Staple\n    ).\n\nupper_bound(D, N, Value) ->\n    ub(D, 0, N - 1, Value).\n\nub(_D, Lo, Hi, _Value) when Lo >= Hi ->\n    Lo + 1;\nub(D, Lo, Hi, Value) ->\n    Mid = (Lo + Hi + 1) div 2,\n    case element(Mid + 1, D) =< Value of\n        true -> ub(D, Mid, Hi, Value);\n        false -> ub(D, Lo, Mid - 1, Value)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int BreakfastNumber(int[] staple, int[] drinks, int x) {\n        const int MOD = 1000000007;\n        long res = 0;\n        int n = drinks.Length;\n        Array.Sort(drinks);\n\n        foreach (int s in staple) {\n            long remain = (long)x - s;\n            if (remain >= drinks[0]) {\n                int left = 0;\n                int right = n - 1;\n                while (left < right) {\n                    int mid = left + (right - left + 1) / 2;\n                    if (drinks[mid] <= remain) {\n                        left = mid;\n                    } else {\n                        right = mid - 1;\n                    }\n                }\n                res = (res + left + 1) % MOD;\n            }\n        }\n\n        return (int)res;\n    }\n}"
   }
  },
  "tags": [

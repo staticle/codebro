@@ -85,6 +85,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_min_difference/1]).\n\nfind_min_difference(TimePoints) ->\n    case length(TimePoints) > 1440 of\n        true ->\n            0;\n        false ->\n            Minutes = lists:sort([to_minutes(Time) || Time <- TimePoints]),\n            [First | _] = Minutes,\n            min_gap(Minutes ++ [First + 1440])\n    end.\n\nto_minutes([H1, H2, $:, M1, M2]) ->\n    list_to_integer([H1, H2]) * 60 + list_to_integer([M1, M2]).\n\nmin_gap([A, B]) ->\n    B - A;\nmin_gap([A, B | Rest]) ->\n    min(B - A, min_gap([B | Rest])).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int FindMinDifference(string[] timePoints) {\n        if (timePoints.Length > 1440) {\n            return 0;\n        }\n        int n = timePoints.Length;\n        int[] nums = new int[n + 1];\n        for (int i = 0; i < n; ++i) {\n            string[] t = timePoints[i].Split(':');\n            nums[i] = int.Parse(t[0]) * 60 + int.Parse(t[1]);\n        }\n        Array.Sort(nums, 0, n);\n        nums[n] = nums[0] + 1440;\n        int ans = 1 << 30;\n        for (int i = 1; i <= n; ++i) {\n            ans = Math.Min(ans, nums[i] - nums[i - 1]);\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

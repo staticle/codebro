@@ -1465,6 +1465,18 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([smallest_number/1]).\n\nsmallest_number(Pattern) ->\n    loop(0, length(Pattern), Pattern, [], []).\n\nloop(I, N, Pattern, Stack, Acc) when I < N ->\n    Stack1 = [I + 1 | Stack],\n    case lists:nth(I + 1, Pattern) of\n        $I -> loop(I + 1, N, Pattern, [], flush(Stack1, Acc));\n        _ -> loop(I + 1, N, Pattern, Stack1, Acc)\n    end;\nloop(N, N, _Pattern, Stack, Acc) ->\n    lists:reverse(flush([N + 1 | Stack], Acc)).\n\nflush([], Acc) ->\n    Acc;\nflush([Digit | Rest], Acc) ->\n    flush(Rest, [Digit | Acc]).\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    string ans = \"\";\n    string pattern;\n    vector<bool> vis;\n    string t = \"\";\n\n    string smallestNumber(string pattern) {\n        this->pattern = pattern;\n        vis.assign(10, false);\n        dfs(0);\n        return ans;\n    }\n\n    void dfs(int u) {\n        if (ans != \"\") return;\n        if (u == pattern.size() + 1) {\n            ans = t;\n            return;\n        }\n        for (int i = 1; i < 10; ++i) {\n            if (!vis[i]) {\n                if (u && pattern[u - 1] == 'I' && t.back() - '0' >= i) continue;\n                if (u && pattern[u - 1] == 'D' && t.back() - '0' <= i) continue;\n                vis[i] = true;\n                t += to_string(i);\n                dfs(u + 1);\n                t.pop_back();\n                vis[i] = false;\n            }\n        }\n    }\n};"
+  },
+  "ruby": {
+   "solution": "def smallest_number(pattern)\n  vis = Array.new(10, false)\n  t = []\n  ans = nil\n\n  dfs = nil\n  dfs = lambda do |u|\n    return unless ans.nil?\n\n    if u == pattern.length + 1\n      ans = t.join\n      return\n    end\n\n    (1..9).each do |i|\n      next if vis[i]\n\n      if u > 0 && pattern[u - 1] == 'I' && t[u - 1].to_i >= i\n        next\n      end\n      if u > 0 && pattern[u - 1] == 'D' && t[u - 1].to_i <= i\n        next\n      end\n\n      vis[i] = true\n      t << i.to_s\n      dfs.call(u + 1)\n      t.pop\n      vis[i] = false\n    end\n  end\n\n  dfs.call(0)\n  ans\nend"
+  },
+  "c": {
+   "solution": "static void reverseRange(char* s, int left, int right) {\n    while (left < right) {\n        char tmp = s[left];\n        s[left] = s[right];\n        s[right] = tmp;\n        ++left;\n        --right;\n    }\n}\n\nchar* smallestNumber(char* pattern) {\n    int n = (int)strlen(pattern);\n    char* res = (char*)malloc((size_t)(n + 2) * sizeof(char));\n    int start = 0;\n\n    for (int i = 0; i <= n; ++i) {\n        res[i] = (char)('1' + i);\n        if (i == n || pattern[i] == 'I') {\n            reverseRange(res, start, i);\n            start = i + 1;\n        }\n    }\n\n    res[n + 1] = '\\0';\n    return res;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string SmallestNumber(string pattern) {\n        int n = pattern.Length;\n        var sb = new StringBuilder(n + 1);\n        var stack = new Stack<int>();\n\n        for (int i = 0; i <= n; i++) {\n            stack.Push(i + 1);\n            if (i == n || pattern[i] == 'I') {\n                while (stack.Count > 0) {\n                    sb.Append(stack.Pop());\n                }\n            }\n        }\n\n        return sb.ToString();\n    }\n}"
   }
  },
  "tags": [

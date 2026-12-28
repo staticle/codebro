@@ -1467,6 +1467,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([difference_of_distinct_values/1]).\n\ndifference_of_distinct_values(Grid) ->\n    M = length(Grid),\n    N = length(hd(Grid)),\n    T = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    [[abs(count_above_left(T, I, J, #{}) - count_below_right(T, I, J, M, N, #{}))\n      || J <- lists:seq(0, N - 1)]\n     || I <- lists:seq(0, M - 1)].\n\ncount_above_left(_T, 0, _J, Seen) ->\n    maps:size(Seen);\ncount_above_left(_T, _I, 0, Seen) ->\n    maps:size(Seen);\ncount_above_left(T, I, J, Seen) ->\n    V = element(J, element(I, T)),\n    count_above_left(T, I - 1, J - 1, Seen#{V => true}).\n\ncount_below_right(_T, I, J, M, N, Seen) when I + 1 >= M; J + 1 >= N ->\n    maps:size(Seen);\ncount_below_right(T, I, J, M, N, Seen) ->\n    V = element(J + 2, element(I + 2, T)),\n    count_below_right(T, I + 1, J + 1, M, N, Seen#{V => true}).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] DifferenceOfDistinctValues(int[][] grid) {\n        int m = grid.Length, n = grid[0].Length;\n        int[][] ans = new int[m][];\n        for (int i = 0; i < m; ++i) {\n            ans[i] = new int[n];\n            for (int j = 0; j < n; ++j) {\n                int x = i, y = j;\n                HashSet<int> s = new HashSet<int>();\n                while (x > 0 && y > 0) {\n                    s.Add(grid[--x][--y]);\n                }\n                int tl = s.Count;\n                x = i;\n                y = j;\n                s.Clear();\n                while (x < m - 1 && y < n - 1) {\n                    s.Add(grid[++x][++y]);\n                }\n                int br = s.Count;\n                ans[i][j] = Math.Abs(tl - br);\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

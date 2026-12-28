@@ -760,6 +760,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func equalSubstring(s: String, t: String, maxCost: Int) -> Int {\n        let sArr = Array(s)\n        let tArr = Array(t)\n        let n = sArr.count\n        \n        var f = [Int](repeating: 0, count: n + 1)\n        for i in 0..<n {\n            let x = abs(Int(sArr[i].asciiValue!) - Int(tArr[i].asciiValue!))\n            f[i + 1] = f[i] + x\n        }\n        \n        func check(_ x: Int) -> Bool {\n            if x == 0 { return true }\n            for i in 0...(n - x) {\n                let j = i + x - 1\n                if f[j + 1] - f[i] <= maxCost {\n                    return true\n                }\n            }\n            return false\n        }\n        \n        var l = 0, r = n\n        while l < r {\n            let mid = (l + r + 1) >> 1\n            if check(mid) {\n                l = mid\n            } else {\n                r = mid - 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int EqualSubstring(string s, string t, int maxCost) {\n        int n = s.Length;\n        int[] f = new int[n + 1];\n        for (int i = 0; i < n; ++i) {\n            int cost = Math.Abs(s[i] - t[i]);\n            f[i + 1] = f[i] + cost;\n        }\n\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = l + ((r - l + 1) >> 1);\n            if (CanAchieve(f, n, mid, maxCost)) {\n                l = mid;\n            } else {\n                r = mid - 1;\n            }\n        }\n        return l;\n    }\n\n    private bool CanAchieve(int[] f, int n, int len, int maxCost) {\n        if (len == 0) {\n            return true;\n        }\n        for (int i = 0; i + len - 1 < n; ++i) {\n            int j = i + len - 1;\n            if (f[j + 1] - f[i] <= maxCost) {\n                return true;\n            }\n        }\n        return false;\n    }\n}"
   }
  },
  "tags": [

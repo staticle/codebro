@@ -1474,6 +1474,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_texts/1]).\n\ncount_texts(Keys) ->\n    go(Keys, 1).\n\ngo([], Acc) ->\n    Acc;\ngo([C | Rest], Acc) ->\n    {M, Tail} = run(Rest, C, 1),\n    K = case C =:= $7 orelse C =:= $9 of true -> 4; false -> 3 end,\n    W = ways(M, K, [1 | lists:duplicate(K - 1, 0)]),\n    go(Tail, (Acc * W) rem 1000000007).\n\nrun([C | Rest], C, M) ->\n    run(Rest, C, M + 1);\nrun(Bin, _C, M) ->\n    {M, Bin}.\n\nways(0, _K, [Head | _]) ->\n    Head;\nways(M, K, Window) ->\n    Next = lists:sum(lists:sublist(Window, K)) rem 1000000007,\n    ways(M - 1, K, [Next | Window]).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountTexts(string pressedKeys) {\n        const int mod = 1_000_000_007;\n        int n = pressedKeys.Length;\n        long[] f = new long[n + 1];\n        long[] g = new long[n + 1];\n        f[0] = g[0] = 1;\n\n        for (int i = 1; i <= n; i++) {\n            f[i] = f[i - 1];\n            if (i >= 2) f[i] = (f[i] + f[i - 2]) % mod;\n            if (i >= 3) f[i] = (f[i] + f[i - 3]) % mod;\n\n            g[i] = g[i - 1];\n            if (i >= 2) g[i] = (g[i] + g[i - 2]) % mod;\n            if (i >= 3) g[i] = (g[i] + g[i - 3]) % mod;\n            if (i >= 4) g[i] = (g[i] + g[i - 4]) % mod;\n        }\n\n        long ans = 1;\n        int idx = 0;\n        while (idx < n) {\n            char c = pressedKeys[idx];\n            int j = idx;\n            while (j + 1 < n && pressedKeys[j + 1] == c) {\n                j++;\n            }\n            int cnt = j - idx + 1;\n            long ways = (c == '7' || c == '9') ? g[cnt] : f[cnt];\n            ans = (ans * ways) % mod;\n            idx = j + 1;\n        }\n\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

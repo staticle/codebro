@@ -1876,6 +1876,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_disappeared_numbers/3]).\n\nfind_disappeared_numbers(Nums, Lower, Upper) ->\n    ranges(lists:usort(Nums), Lower, Upper, Lower - 1, []).\n\nranges([], _Lower, Upper, Prev, Acc) ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) when X < Lower ->\n    ranges(Rest, Lower, Upper, Prev, Acc);\nranges([X | _Rest], _Lower, Upper, Prev, Acc) when X > Upper ->\n    finish(Upper, Prev, Acc);\nranges([X | Rest], Lower, Upper, Prev, Acc) ->\n    case X - Prev > 1 of\n        true -> ranges(Rest, Lower, Upper, X, [[Prev + 1, X - 1] | Acc]);\n        false -> ranges(Rest, Lower, Upper, X, Acc)\n    end.\n\nfinish(Upper, Prev, Acc) when Prev < Upper ->\n    lists:reverse([[Prev + 1, Upper] | Acc]);\nfinish(_Upper, _Prev, Acc) ->\n    lists:reverse(Acc).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[][] FindDisappearedNumbers(int[] nums, int lower, int upper) {\n        Array.Sort(nums);\n        int l = LowerBound(nums, lower);\n        int r = LowerBound(nums, upper + 1);\n        List<int[]> ans = new List<int[]>();\n        long pre = lower;\n        for (int i = l; i < r; i++) {\n            long cur = nums[i];\n            if (pre < cur) {\n                ans.Add(new int[] { (int)pre, (int)(cur - 1) });\n            }\n            pre = cur + 1;\n        }\n        if (pre <= upper) {\n            ans.Add(new int[] { (int)pre, upper });\n        }\n        return ans.ToArray();\n    }\n\n    private int LowerBound(int[] nums, long target) {\n        int l = 0, r = nums.Length;\n        while (l < r) {\n            int mid = l + (r - l) / 2;\n            if (nums[mid] < target) {\n                l = mid + 1;\n            } else {\n                r = mid;\n            }\n        }\n        return l;\n    }\n}"
   }
  },
  "tags": [

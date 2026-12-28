@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_special_integers/1]).\n\ncount_special_integers(Nums) ->\n    Groups = group(Nums, 0, #{}),\n    maps:fold(fun(_X, Positions, Acc) -> Acc + special(Positions) end, 0, Groups).\n\ngroup([], _Index, Groups) ->\n    Groups;\ngroup([X | Rest], Index, Groups) ->\n    group(Rest, Index + 1, maps:update_with(X, fun(Positions) -> [Index | Positions] end, [Index], Groups)).\n\nspecial([C, B, A]) ->\n    case B - A =:= C - B of\n        true -> 1;\n        false -> 0\n    end;\nspecial(_) ->\n    0.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountSpecialIntegers(int[] nums) {\n        Dictionary<int, List<int>> g = new Dictionary<int, List<int>>();\n        for (int i = 0; i < nums.Length; i++) {\n            if (!g.TryGetValue(nums[i], out List<int> list)) {\n                list = new List<int>();\n                g[nums[i]] = list;\n            }\n            list.Add(i);\n        }\n\n        int ans = 0;\n        foreach (List<int> pos in g.Values) {\n            if (pos.Count == 3 && (long)pos[0] + pos[2] == (long)pos[1] * 2) {\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

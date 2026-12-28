@@ -1485,6 +1485,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_squares/1]).\n\ncount_squares(Matrix) ->\n    {Ans, _} =\n        lists:foldl(\n            fun(Row, {A, Prev}) ->\n                {RowSum, CurrRev} = row(Row, Prev, 0, 0, []),\n                {A + RowSum, list_to_tuple(lists:reverse(CurrRev))}\n            end,\n            {0, {}},\n            Matrix),\n    Ans.\n\nrow([], _Prev, _J, Sum, Curr) ->\n    {Sum, Curr};\nrow([V | Rest], Prev, J, Sum, Curr) ->\n    Left =\n        case Curr of\n            [L | _] -> L;\n            [] -> 0\n        end,\n    Val =\n        if\n            V =:= 0 -> 0;\n            J =:= 0 -> 1;\n            tuple_size(Prev) =:= 0 -> 1;\n            true -> dp(Prev, J, Left)\n        end,\n    row(Rest, Prev, J + 1, Sum + Val, [Val | Curr]).\n\ndp(Prev, J, Left) ->\n    min(min(element(J + 1, Prev), element(J, Prev)), Left) + 1.\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def countSquares(matrix: Array[Array[Int]]): Int = {\n    val m = matrix.length\n    val n = matrix(0).length\n    val f = Array.ofDim[Int](m, n)\n    var ans = 0\n    var i = 0\n    while (i < m) {\n      var j = 0\n      while (j < n) {\n        if (matrix(i)(j) != 0) {\n          if (i == 0 || j == 0) {\n            f(i)(j) = 1\n          } else {\n            f(i)(j) = math.min(f(i - 1)(j - 1), math.min(f(i - 1)(j), f(i)(j - 1))) + 1\n          }\n          ans += f(i)(j)\n        }\n        j += 1\n      }\n      i += 1\n    }\n    ans\n  }\n}"
   }
  },
  "tags": [

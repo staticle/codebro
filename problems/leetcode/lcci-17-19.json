@@ -1468,6 +1468,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([missing_two/1]).\n\nmissing_two(Nums) ->\n    N = length(Nums) + 2,\n    X =\n        lists:foldl(\n            fun(I, Acc) -> Acc bxor I end,\n            lists:foldl(fun(V, Acc) -> Acc bxor V end, 0, Nums),\n            lists:seq(1, N)\n        ),\n    Diff = X band (-X),\n    A0 =\n        lists:foldl(\n            fun(V, Acc) ->\n                case V band Diff of\n                    0 -> Acc;\n                    _ -> Acc bxor V\n                end\n            end,\n            0,\n            Nums\n        ),\n    A1 =\n        lists:foldl(\n            fun(I, Acc) ->\n                case I band Diff of\n                    0 -> Acc;\n                    _ -> Acc bxor I\n                end\n            end,\n            A0,\n            lists:seq(1, N)\n        ),\n    [A1, X bxor A1].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] MissingTwo(int[] nums) {\n        int n = nums.Length + 2;\n        int xor = 0;\n        foreach (int v in nums) {\n            xor ^= v;\n        }\n        for (int i = 1; i <= n; i++) {\n            xor ^= i;\n        }\n        int diff = xor & (-xor);\n        int a = 0;\n        foreach (int v in nums) {\n            if ((v & diff) != 0) {\n                a ^= v;\n            }\n        }\n        for (int i = 1; i <= n; i++) {\n            if ((i & diff) != 0) {\n                a ^= i;\n            }\n        }\n        int b = xor ^ a;\n        return new int[] { a, b };\n    }\n}"
   }
  },
  "tags": [

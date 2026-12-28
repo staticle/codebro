@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([can_be_valid/2]).\n\ncan_be_valid(S, Locked) ->\n    N = length(S),\n    case N rem 2 of\n        1 ->\n            false;\n        0 ->\n            ST = list_to_tuple(S),\n            LT = list_to_tuple(Locked),\n            forward(ST, LT, N, 0, 0) andalso backward(ST, LT, N - 1, 0)\n    end.\n\nforward(_S, _L, N, I, _X) when I >= N ->\n    true;\nforward(S, L, N, I, X) ->\n    C = element(I + 1, S),\n    Lc = locked_at(L, I),\n    if\n        C =:= $(; Lc =:= $0 -> forward(S, L, N, I + 1, X + 1);\n        X > 0 -> forward(S, L, N, I + 1, X - 1);\n        true -> false\n    end.\n\nbackward(_S, _L, I, _X) when I < 0 ->\n    true;\nbackward(S, L, I, X) ->\n    C = element(I + 1, S),\n    Lc = locked_at(L, I),\n    if\n        C =:= $); Lc =:= $0 -> backward(S, L, I - 1, X + 1);\n        X > 0 -> backward(S, L, I - 1, X - 1);\n        true -> false\n    end.\n\nlocked_at(L, I) ->\n    case I < tuple_size(L) of\n        true -> element(I + 1, L);\n        false -> $0\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public bool CanBeValid(string s, string locked) {\n        int n = s.Length;\n        if ((n & 1) == 1) {\n            return false;\n        }\n        int balance = 0;\n        for (int i = 0; i < n; i++) {\n            if (s[i] == '(' || locked[i] == '0') {\n                balance++;\n            } else if (balance > 0) {\n                balance--;\n            } else {\n                return false;\n            }\n        }\n        balance = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            if (s[i] == ')' || locked[i] == '0') {\n                balance++;\n            } else if (balance > 0) {\n                balance--;\n            } else {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
   }
  },
  "tags": [

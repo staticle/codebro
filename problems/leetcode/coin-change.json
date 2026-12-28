@@ -1713,6 +1713,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([coin_change/2]).\n\ncoin_change(Coins, Amount) ->\n    Inf = Amount + 1,\n    Dp0 = array:set(0, 0, array:new(Amount + 1, {default, Inf})),\n    Dp = lists:foldl(\n        fun(Coin, D) ->\n            case Coin =< Amount of\n                true ->\n                    lists:foldl(\n                        fun(J, D2) ->\n                            Cand = array:get(J - Coin, D2) + 1,\n                            Cur = array:get(J, D2),\n                            case Cand < Cur of\n                                true -> array:set(J, Cand, D2);\n                                false -> D2\n                            end\n                        end,\n                        D,\n                        lists:seq(Coin, Amount)\n                    );\n                false ->\n                    D\n            end\n        end,\n        Dp0,\n        Coins\n    ),\n    Ans = array:get(Amount, Dp),\n    case Ans >= Inf of\n        true -> -1;\n        false -> Ans\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CoinChange(int[] coins, int amount) {\n        const int inf = 1 << 30;\n        int m = coins.Length;\n        int n = amount;\n        int[][] f = new int[m + 1][];\n        for (int i = 0; i <= m; ++i) {\n            f[i] = new int[n + 1];\n            Array.Fill(f[i], inf);\n        }\n        f[0][0] = 0;\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 0; j <= n; ++j) {\n                f[i][j] = f[i - 1][j];\n                if (j >= coins[i - 1]) {\n                    f[i][j] = Math.Min(f[i][j], f[i][j - coins[i - 1]] + 1);\n                }\n            }\n        }\n        return f[m][n] >= inf ? -1 : f[m][n];\n    }\n}"
   }
  },
  "tags": [

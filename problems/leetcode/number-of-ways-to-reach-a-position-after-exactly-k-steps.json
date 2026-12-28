@@ -1838,6 +1838,9 @@
   },
   "typescript": {
    "solution": "function numberOfWays(startPos: number, endPos: number, k: number): number {\n    const mod = 10 ** 9 + 7;\n    const f = new Array(k + 1).fill(0).map(() => new Array(k + 1).fill(-1));\n    const dfs = (i: number, j: number): number => {\n        if (i > j || j < 0) {\n            return 0;\n        }\n        if (j === 0) {\n            return i === 0 ? 1 : 0;\n        }\n        if (f[i][j] !== -1) {\n            return f[i][j];\n        }\n        f[i][j] = dfs(i + 1, j - 1) + dfs(Math.abs(i - 1), j - 1);\n        f[i][j] %= mod;\n        return f[i][j];\n    };\n    return dfs(Math.abs(startPos - endPos), k);\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfWays(int startPos, int endPos, int k) {\n        const int mod = 1_000_000_007;\n        int dist = Math.Abs(startPos - endPos);\n        if (dist > k || ((k - dist) & 1) != 0) {\n            return 0;\n        }\n        int rightSteps = dist + (k - dist) / 2;\n        long[] c = new long[rightSteps + 1];\n        c[0] = 1;\n        for (int i = 1; i <= k; ++i) {\n            int maxJ = Math.Min(i, rightSteps);\n            for (int j = maxJ; j >= 1; --j) {\n                c[j] += c[j - 1];\n                if (c[j] >= mod) {\n                    c[j] -= mod;\n                }\n            }\n        }\n        return (int)c[rightSteps];\n    }\n}"
   }
  },
  "tags": [

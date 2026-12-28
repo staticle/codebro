@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([maximum_length/1]).\n\nmaximum_length(S) ->\n    bs(runs(S), 0, length(S)).\n\nruns(S) ->\n    rev_runs(S, []).\n\nrev_runs([C | Rest], Acc) ->\n    {Len, Rest1} = run_len(Rest, C, 1),\n    rev_runs(Rest1, [{C, Len} | Acc]);\nrev_runs([], Acc) ->\n    lists:reverse(Acc).\n\nrun_len([C | Rest], C, N) ->\n    run_len(Rest, C, N + 1);\nrun_len(Rest, _C, N) ->\n    {N, Rest}.\n\nbs(Runs, L, R) when L < R ->\n    Mid = (L + R + 1) div 2,\n    case check(Runs, Mid) of\n        true -> bs(Runs, Mid, R);\n        false -> bs(Runs, L, Mid - 1)\n    end;\nbs(_Runs, L, _R) ->\n    case L of\n        0 -> -1;\n        _ -> L\n    end.\n\ncheck(Runs, X) ->\n    Cnt =\n        lists:foldl(\n            fun({C, Len}, Acc) ->\n                Add = max(0, Len - X + 1),\n                maps:update_with(C, fun(V) -> V + Add end, Add, Acc)\n            end,\n            #{},\n            Runs\n        ),\n    lists:any(fun({_C, V}) -> V >= 3 end, maps:to_list(Cnt)).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private string s;\n    private int n;\n\n    public int MaximumLength(string s) {\n        this.s = s;\n        n = s.Length;\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = (l + r + 1) >> 1;\n            if (Check(mid)) {\n                l = mid;\n            } else {\n                r = mid - 1;\n            }\n        }\n        return l == 0 ? -1 : l;\n    }\n\n    private bool Check(int x) {\n        int[] cnt = new int[26];\n        for (int i = 0; i < n;) {\n            int j = i + 1;\n            while (j < n && s[j] == s[i]) {\n                j++;\n            }\n            int k = s[i] - 'a';\n            cnt[k] += Math.Max(0, j - i - x + 1);\n            if (cnt[k] >= 3) {\n                return true;\n            }\n            i = j;\n        }\n        return false;\n    }\n}"
   }
  },
  "tags": [

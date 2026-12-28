@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_repeating_substring/1]).\n\nlongest_repeating_substring(S) ->\n    Chars = list_to_tuple(S),\n    N = tuple_size(Chars),\n    case N < 2 of\n        true ->\n            0;\n        false ->\n            {Ans, _Prev} = lists:foldl(\n                fun(I, {Ans0, Prev}) ->\n                    {RowAcc, Ans1} = lists:foldl(\n                        fun(J, {Acc, A}) ->\n                            case element(I + 1, Chars) =:= element(J + 1, Chars) of\n                                true ->\n                                    PrevValue =\n                                        case J of\n                                            0 -> 0;\n                                            _ -> element(J, Prev)\n                                        end,\n                                    V = 1 + PrevValue,\n                                    {[V | Acc], max(A, V)};\n                                false ->\n                                    {[0 | Acc], A}\n                            end\n                        end,\n                        {[], Ans0},\n                        lists:seq(0, I - 1)),\n                    {Ans1, list_to_tuple(lists:reverse(RowAcc))}\n                end,\n                {0, {}},\n                lists:seq(1, N - 1)),\n            Ans\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestRepeatingSubstring(string s) {\n        int n = s.Length;\n        int[,] f = new int[n, n];\n        int ans = 0;\n        for (int i = 1; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (s[i] == s[j]) {\n                    f[i, j] = 1 + (j > 0 ? f[i - 1, j - 1] : 0);\n                    ans = Math.Max(ans, f[i, j]);\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

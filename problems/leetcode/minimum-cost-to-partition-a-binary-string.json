@@ -1875,6 +1875,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var pre: IntArray\n    private var encCost: Int = 0\n    private var flatCost: Int = 0\n\n    fun minCost(s: String, encCost: Int, flatCost: Int): Int {\n        val n = s.length\n        this.encCost = encCost\n        this.flatCost = flatCost\n\n        pre = IntArray(n + 1)\n        for (i in 1..n) {\n            pre[i] = pre[i - 1] + (s[i - 1] - '0')\n        }\n\n        return dfs(0, n)\n    }\n\n    private fun dfs(l: Int, r: Int): Int {\n        val x = pre[r] - pre[l]\n        var res = if (x != 0) (r - l) * x * encCost else flatCost\n\n        if ((r - l) % 2 == 0) {\n            val m = (l + r) / 2\n            res = minOf(res, dfs(l, m) + dfs(m, r))\n        }\n\n        return res\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int[] pre;\n    private long encCost;\n    private long flatCost;\n\n    public int MinCost(string s, int encCost, int flatCost) {\n        int n = s.Length;\n        this.encCost = encCost;\n        this.flatCost = flatCost;\n\n        pre = new int[n + 1];\n        for (int i = 1; i <= n; i++) {\n            pre[i] = pre[i - 1] + (s[i - 1] - '0');\n        }\n\n        return (int)Dfs(0, n);\n    }\n\n    private long Dfs(int l, int r) {\n        long x = pre[r] - pre[l];\n        long res = x != 0 ? (long)(r - l) * x * encCost : flatCost;\n\n        if (((r - l) & 1) == 0) {\n            int m = l + ((r - l) >> 1);\n            long splitCost = Dfs(l, m) + Dfs(m, r);\n            if (splitCost < res) {\n                res = splitCost;\n            }\n        }\n\n        return res;\n    }\n}"
   }
  },
  "tags": [

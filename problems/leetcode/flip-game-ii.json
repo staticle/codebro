@@ -96,6 +96,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  bool canWin(String currentState) {\n    final int n = currentState.length;\n    BigInt initMask = BigInt.zero;\n    for (int i = 0; i < n; i++) {\n      if (currentState[i] == '+') {\n        initMask |= (BigInt.one << i);\n      }\n    }\n\n    final Map<BigInt, bool> memo = {};\n\n    bool dfs(BigInt mask) {\n      final bool? cached = memo[mask];\n      if (cached != null) {\n        return cached;\n      }\n      for (int i = 0; i < n - 1; i++) {\n        final BigInt b1 = BigInt.one << i;\n        final BigInt b2 = BigInt.one << (i + 1);\n        if ((mask & b1) == BigInt.zero || (mask & b2) == BigInt.zero) {\n          continue;\n        }\n        if (!dfs(mask ^ b1 ^ b2)) {\n          memo[mask] = true;\n          return true;\n        }\n      }\n      memo[mask] = false;\n      return false;\n    }\n\n    return dfs(initMask);\n  }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private int n;\n    private Dictionary<long, bool> memo = new Dictionary<long, bool>();\n\n    public bool CanWin(string currentState) {\n        n = currentState.Length;\n        memo.Clear();\n        long mask = 0L;\n        for (int i = 0; i < n; i++) {\n            if (currentState[i] == '+') {\n                mask |= 1L << i;\n            }\n        }\n        return Dfs(mask);\n    }\n\n    private bool Dfs(long mask) {\n        if (memo.TryGetValue(mask, out bool cached)) {\n            return cached;\n        }\n        for (int i = 0; i < n - 1; i++) {\n            long b1 = 1L << i;\n            long b2 = 1L << (i + 1);\n            if ((mask & b1) == 0L || (mask & b2) == 0L) {\n                continue;\n            }\n            if (!Dfs(mask ^ b1 ^ b2)) {\n                memo[mask] = true;\n                return true;\n            }\n        }\n        memo[mask] = false;\n        return false;\n    }\n}"
   }
  },
  "tags": [

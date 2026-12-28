@@ -1468,6 +1468,18 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_words/1]).\n\nfind_words(Words) ->\n    R1 = sets:from_list(\"qwertyuiop\"),\n    R2 = sets:from_list(\"asdfghjkl\"),\n    R3 = sets:from_list(\"zxcvbnm\"),\n    [W || W <- Words, single_row(lower(W), R1, R2, R3)].\n\nlower(Word) ->\n    [lower_char(C) || C <- Word].\n\nlower_char(C) when C >= $A, C =< $Z -> C + 32;\nlower_char(C) -> C.\n\nsingle_row([], _R1, _R2, _R3) ->\n    true;\nsingle_row([C | Rest], R1, R2, R3) ->\n    case sets:is_element(C, R1) of\n        true ->\n            all_in(Rest, R1);\n        false ->\n            case sets:is_element(C, R2) of\n                true -> all_in(Rest, R2);\n                false -> all_in(Rest, R3)\n            end\n    end.\n\nall_in([], _Set) ->\n    true;\nall_in([C | Rest], Set) ->\n    sets:is_element(C, Set) andalso all_in(Rest, Set).\n"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    vector<string> findWords(vector<string> words) {\n        vector<string> rows = {\"qwertyuiop\", \"asdfghjkl\", \"zxcvbnm\"};\n        vector<string> ans;\n        for (const string& word : words) {\n            string lower = word;\n            for (char& c : lower) {\n                if (c >= 'A' && c <= 'Z') {\n                    c = static_cast<char>(c - 'A' + 'a');\n                }\n            }\n            for (const string& row : rows) {\n                bool ok = true;\n                for (char c : lower) {\n                    if (row.find(c) == string::npos) {\n                        ok = false;\n                        break;\n                    }\n                }\n                if (ok) {\n                    ans.push_back(word);\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n};"
+  },
+  "go": {
+   "solution": "func findWords(words []string) []string {\n\trows := []string{\"qwertyuiop\", \"asdfghjkl\", \"zxcvbnm\"}\n\tans := []string{}\n\tfor _, word := range words {\n\t\tlower := strings.ToLower(word)\n\t\tfor _, row := range rows {\n\t\t\tok := true\n\t\t\tfor _, c := range lower {\n\t\t\t\tif !strings.ContainsRune(row, c) {\n\t\t\t\t\tok = false\n\t\t\t\t\tbreak\n\t\t\t\t}\n\t\t\t}\n\t\t\tif ok {\n\t\t\t\tans = append(ans, word)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\treturn ans\n}"
+  },
+  "typescript": {
+   "solution": "function findWords(words: string[]): string[] {\n    const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];\n    const ans: string[] = [];\n    for (const word of words) {\n        const lower = word.toLowerCase();\n        for (const row of rows) {\n            let ok = true;\n            for (const ch of lower) {\n                if (!row.includes(ch)) {\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok) {\n                ans.push(word);\n                break;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string[] FindWords(string[] words) {\n        string[] rows = { \"qwertyuiop\", \"asdfghjkl\", \"zxcvbnm\" };\n        var ans = new List<string>();\n        foreach (string word in words) {\n            string lower = word.ToLowerInvariant();\n            foreach (string row in rows) {\n                bool ok = true;\n                foreach (char c in lower) {\n                    if (row.IndexOf(c) < 0) {\n                        ok = false;\n                        break;\n                    }\n                }\n                if (ok) {\n                    ans.Add(word);\n                    break;\n                }\n            }\n        }\n        return ans.ToArray();\n    }\n}"
   }
  },
  "tags": [

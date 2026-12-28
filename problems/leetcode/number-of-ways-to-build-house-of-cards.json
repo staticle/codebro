@@ -1471,6 +1471,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var memo: [[Int]] = []\n\n    func houseOfCards(n: Int) -> Int {\n        memo = Array(repeating: Array(repeating: -1, count: n / 3 + 2), count: n + 1)\n        return dfs(n, 0)\n    }\n\n    private func dfs(_ n: Int, _ k: Int) -> Int {\n        let x = 3 * k + 2\n        if x > n { return 0 }\n        if x == n { return 1 }\n        if memo[n][k] != -1 { return memo[n][k] }\n        memo[n][k] = dfs(n - x, k + 1) + dfs(n, k + 1)\n        return memo[n][k]\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int HouseOfCards(int n) {\n        int maxK = n / 3 + 1;\n        int[,] f = new int[n + 1, maxK + 1];\n        for (int rem = 0; rem <= n; ++rem) {\n            for (int k = maxK; k >= 0; --k) {\n                int x = 3 * k + 2;\n                if (x > rem) {\n                    f[rem, k] = 0;\n                } else if (x == rem) {\n                    f[rem, k] = 1;\n                } else {\n                    int take = (k + 1 <= maxK) ? f[rem - x, k + 1] : 0;\n                    int skip = (k + 1 <= maxK) ? f[rem, k + 1] : 0;\n                    f[rem, k] = take + skip;\n                }\n            }\n        }\n        return f[n, 0];\n    }\n}"
   }
  },
  "tags": [

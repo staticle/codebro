@@ -1675,6 +1675,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([longest_valid_substring/2]).\n\nlongest_valid_substring(Word, Forbidden) ->\n    Set = maps:from_list([{F, true} || F <- Forbidden]),\n    T = list_to_tuple(Word),\n    scan(T, tuple_size(T), Set, 0, 0, 0).\n\nscan(_T, N, _Set, J, _I, Ans) when J >= N ->\n    Ans;\nscan(T, N, Set, J, I, Ans) ->\n    Low = max(J - 10, I - 1),\n    I1 = check(T, Set, J, Low, [], I),\n    scan(T, N, Set, J + 1, I1, max(Ans, J - I1 + 1)).\n\ncheck(_T, _Set, K, Low, _Acc, I) when K =< Low ->\n    I;\ncheck(T, Set, K, Low, Acc, I) ->\n    Sub = [element(K + 1, T) | Acc],\n    case maps:is_key(Sub, Set) of\n        true -> K + 1;\n        false -> check(T, Set, K - 1, Low, Sub, I)\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int LongestValidSubstring(string word, string[] forbidden) {\n        var s = new HashSet<string>(forbidden);\n        int ans = 0;\n        int n = word.Length;\n        int i = 0;\n        for (int j = 0; j < n; ++j) {\n            int minK = Math.Max(j - 10, i - 1);\n            for (int k = j; k > minK; --k) {\n                if (s.Contains(word.Substring(k, j - k + 1))) {\n                    i = k + 1;\n                    break;\n                }\n            }\n            int len = j - i + 1;\n            if (len > ans) {\n                ans = len;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

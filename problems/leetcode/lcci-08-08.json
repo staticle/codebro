@@ -1133,6 +1133,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([permutation/1]).\n\npermutation(S) ->\n    Chars = list_to_tuple(lists:sort(S)),\n    N = tuple_size(Chars),\n    Vis = erlang:make_tuple(N, false),\n    lists:reverse(dfs(0, N, Chars, Vis, [], [])).\n\ndfs(I, N, _Chars, _Vis, Prefix, Acc) when I >= N ->\n    [lists:reverse(Prefix) | Acc];\ndfs(I, N, Chars, Vis, Prefix, Acc) ->\n    lists:foldl(\n        fun(J, A) ->\n            C = element(J + 1, Chars),\n            Skip = element(J + 1, Vis) orelse\n                (J > 0 andalso C =:= element(J, Chars) andalso not element(J, Vis)),\n            case Skip of\n                true -> A;\n                false -> dfs(I + 1, N, Chars, setelement(J + 1, Vis, true), [C | Prefix], A)\n            end\n        end,\n        Acc,\n        lists:seq(0, N - 1)\n    ).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private char[] _s;\n    private char[] _t;\n    private bool[] _vis;\n    private List<string> _ans;\n\n    public string[] Permutation(string S) {\n        int n = S.Length;\n        _s = S.ToCharArray();\n        Array.Sort(_s);\n        _t = new char[n];\n        _vis = new bool[n];\n        _ans = new List<string>();\n        Dfs(0);\n        return _ans.ToArray();\n    }\n\n    private void Dfs(int i) {\n        if (i >= _s.Length) {\n            _ans.Add(new string(_t));\n            return;\n        }\n        for (int j = 0; j < _s.Length; ++j) {\n            if (!_vis[j] && (j == 0 || _s[j] != _s[j - 1] || _vis[j - 1])) {\n                _vis[j] = true;\n                _t[i] = _s[j];\n                Dfs(i + 1);\n                _vis[j] = false;\n            }\n        }\n    }\n}"
   }
  },
  "tags": [

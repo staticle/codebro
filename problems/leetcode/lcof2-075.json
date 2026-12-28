@@ -1636,6 +1636,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([relative_sort_array/2]).\n\nrelative_sort_array(Arr1, Arr2) ->\n    Pos = position_map(Arr2, 0, #{}),\n    [X || {_, X} <- lists:keysort(1, [{key(X, Pos), X} || X <- Arr1])].\n\nposition_map([], _I, Pos) ->\n    Pos;\nposition_map([X | Rest], I, Pos) ->\n    position_map(Rest, I + 1, maps:put(X, I, Pos)).\n\nkey(X, Pos) ->\n    case maps:find(X, Pos) of\n        {ok, I} -> I;\n        error -> 1000 + X\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] RelativeSortArray(int[] arr1, int[] arr2) {\n        var pos = new Dictionary<int, int>(arr2.Length);\n        for (int i = 0; i < arr2.Length; i++) {\n            pos[arr2[i]] = i;\n        }\n\n        int baseOffset = arr2.Length;\n        Array.Sort(arr1, (a, b) => {\n            int rankA = pos.TryGetValue(a, out int idxA) ? idxA : baseOffset + a;\n            int rankB = pos.TryGetValue(b, out int idxB) ? idxB : baseOffset + b;\n            return rankA.CompareTo(rankB);\n        });\n\n        return arr1;\n    }\n}"
   }
  },
  "tags": [

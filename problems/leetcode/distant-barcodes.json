@@ -1474,6 +1474,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([rearrange_barcodes/1]).\n\nrearrange_barcodes(Barcodes) ->\n    Freq = lists:foldl(\n        fun(X, Acc) -> maps:put(X, maps:get(X, Acc, 0) + 1, Acc) end,\n        #{},\n        Barcodes\n    ),\n    Decorated = [{-Count, Value} || {Value, Count} <- maps:to_list(Freq)],\n    Values = [Value || {_, Value} <- lists:keysort(1, Decorated)],\n    Half = (length(Values) + 1) div 2,\n    {First, Second} = lists:split(Half, Values),\n    weave(First, Second).\n\nweave([], _Second) -> [];\nweave([A | Rest], []) -> [A | weave(Rest, [])];\nweave([A | Rest], [B | Rest2]) -> [A, B | weave(Rest, Rest2)].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int[] RearrangeBarcodes(int[] barcodes) {\n        int n = barcodes.Length;\n        int[] t = new int[n];\n        int mx = 0;\n        for (int i = 0; i < n; ++i) {\n            t[i] = barcodes[i];\n            mx = Math.Max(mx, barcodes[i]);\n        }\n        int[] cnt = new int[mx + 1];\n        foreach (int x in barcodes) {\n            ++cnt[x];\n        }\n        Array.Sort(t, (a, b) => cnt[a] == cnt[b] ? a - b : cnt[b] - cnt[a]);\n        int[] ans = new int[n];\n        for (int k = 0, j = 0; k < 2; ++k) {\n            for (int i = k; i < n; i += 2) {\n                ans[i] = t[j++];\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

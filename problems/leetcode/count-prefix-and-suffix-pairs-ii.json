@@ -1482,6 +1482,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_prefix_suffix_pairs/1]).\n\ncount_prefix_suffix_pairs(Words) ->\n    {_Next, _Trans, _Cnt, Ans} = lists:foldl(fun insert/2, {1, #{}, #{}, 0}, Words),\n    Ans.\n\ninsert(W, {Next, Trans, Cnt, Ans}) ->\n    Pairs = lists:zip(W, lists:reverse(W)),\n    {Node, Next1, Trans1, Cnt1, Ans1} =\n        lists:foldl(\n            fun(Pair, {Node, N, T, C, A}) ->\n                Key = {Node, Pair},\n                {Child, N1, T1} =\n                    case maps:find(Key, T) of\n                        {ok, Ch} -> {Ch, N, T};\n                        error -> {N, N + 1, maps:put(Key, N, T)}\n                    end,\n                A1 = A + maps:get(Child, C, 0),\n                {Child, N1, T1, C, A1}\n            end,\n            {0, Next, Trans, Cnt, Ans},\n            Pairs\n        ),\n    {Next1, Trans1, maps:put(Node, maps:get(Node, Cnt1, 0) + 1, Cnt1), Ans1}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    private sealed class TrieNode {\n        public Dictionary<int, TrieNode> Children = new Dictionary<int, TrieNode>();\n        public long Cnt;\n    }\n\n    public int CountPrefixSuffixPairs(string[] words) {\n        long ans = 0;\n        TrieNode root = new TrieNode();\n\n        foreach (string s in words) {\n            TrieNode node = root;\n            int len = s.Length;\n            for (int i = 0; i < len; i++) {\n                int pairKey = (s[i] << 8) | s[len - 1 - i];\n                if (!node.Children.TryGetValue(pairKey, out TrieNode next)) {\n                    next = new TrieNode();\n                    node.Children[pairKey] = next;\n                }\n                node = next;\n                ans += node.Cnt;\n            }\n            node.Cnt++;\n        }\n\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

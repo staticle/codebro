@@ -1897,6 +1897,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([is_interleave/3]).\n\nis_interleave(S1, S2, S3) ->\n    case length(S1) + length(S2) =:= length(S3) of\n        false ->\n            false;\n        true ->\n            Row0 = first_row(S2, S3),\n            {Row, _I} = lists:foldl(\n                fun(Ch, {Row, I}) ->\n                    {next_row(Row, S2, lists:nthtail(I, S3), Ch), I + 1}\n                end,\n                {Row0, 0},\n                S1),\n            lists:last(Row)\n    end.\n\nfirst_row(C2, C3) ->\n    {_Left, Acc} = lists:foldl(\n        fun({T, K}, {Left, Acc}) ->\n            Cur = Left andalso T =:= K,\n            {Cur, [Cur | Acc]}\n        end,\n        {true, [true]},\n        lists:zip(C2, C3)),\n    lists:reverse(Acc).\n\nnext_row([P | PrevRest], C2, [K | C3Rest], C1) ->\n    Left = P andalso C1 =:= K,\n    [Left | next_cells(PrevRest, C2, C3Rest, C1, Left)].\n\nnext_cells([P | PrevRest], [T | C2Rest], [K | C3Rest], C1, Left) ->\n    Cur = (P andalso C1 =:= K) orelse (Left andalso T =:= K),\n    [Cur | next_cells(PrevRest, C2Rest, C3Rest, C1, Cur)];\nnext_cells(_Prev, _C2, _C3, _C1, Left) ->\n    [Left].\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def isInterleave(s1: String, s2: String, s3: String): Boolean = {\n    val m = s1.length\n    val n = s2.length\n    if (m + n != s3.length) return false\n\n    val dp = Array.fill(n + 1)(false)\n    dp(0) = true\n\n    for (i <- 0 to m) {\n      if (i > 0) {\n        dp(0) = dp(0) && s1.charAt(i - 1) == s3.charAt(i - 1)\n      }\n\n      for (j <- 1 to n) {\n        val fromS1 = i > 0 && dp(j) && s1.charAt(i - 1) == s3.charAt(i + j - 1)\n        val fromS2 = j > 0 && dp(j - 1) && s2.charAt(j - 1) == s3.charAt(i + j - 1)\n        dp(j) = fromS1 || fromS2\n      }\n    }\n\n    dp(n)\n  }\n}"
   }
  },
  "tags": [

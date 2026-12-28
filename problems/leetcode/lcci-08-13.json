@@ -695,6 +695,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([pile_box/1]).\n\npile_box(Box) ->\n    Tagged = [{key(B), B} || B <- Box],\n    Sorted = [B || {_, B} <- lists:keysort(1, Tagged)],\n    {Best, _Acc} =\n        lists:foldl(\n            fun(B, {Best0, Acc}) ->\n                D = lists:nth(2, B),\n                H = lists:nth(3, B),\n                Cur =\n                    lists:foldl(\n                        fun({D0, H0, V0}, M) ->\n                            case D0 < D andalso H0 < H of\n                                true -> mx(M, V0 + H);\n                                false -> M\n                            end\n                        end,\n                        H,\n                        Acc\n                    ),\n                {mx(Best0, Cur), [{D, H, Cur} | Acc]}\n            end,\n            {0, []},\n            Sorted\n        ),\n    Best.\n\nkey(B) ->\n    {hd(B), -lists:nth(2, B)}.\n\nmx(A, B) ->\n    case A > B of\n        true -> A;\n        false -> B\n    end.\n"
+  },
+  "typescript": {
+   "solution": "function pileBox(box: number[][]): number {\n    box.sort((a, b) => (a[0] === b[0] ? b[1] - a[1] : a[0] - b[0]));\n    const n = box.length;\n    const f: number[] = new Array(n).fill(0);\n    let ans: number = 0;\n    for (let i = 0; i < n; ++i) {\n        for (let j = 0; j < i; ++j) {\n            if (box[j][1] < box[i][1] && box[j][2] < box[i][2]) {\n                f[i] = Math.max(f[i], f[j]);\n            }\n        }\n        f[i] += box[i][2];\n        ans = Math.max(ans, f[i]);\n    }\n    return ans;\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int PileBox(int[][] box) {\n        Array.Sort(box, (a, b) => a[0] == b[0] ? b[1].CompareTo(a[1]) : a[0].CompareTo(b[0]));\n        int n = box.Length;\n        long[] f = new long[n];\n        long ans = 0;\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (box[j][1] < box[i][1] && box[j][2] < box[i][2]) {\n                    if (f[j] > f[i]) {\n                        f[i] = f[j];\n                    }\n                }\n            }\n            f[i] += box[i][2];\n            if (f[i] > ans) {\n                ans = f[i];\n            }\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

@@ -926,6 +926,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([find_anagrams/2]).\n\nfind_anagrams(S, P) ->\n    N = length(S),\n    M = length(P),\n    case N < M of\n        true ->\n            [];\n        false ->\n            T = list_to_tuple(S),\n            Target = count(P, erlang:make_tuple(26, 0)),\n            Win = count(lists:sublist(S, M), erlang:make_tuple(26, 0)),\n            slide(T, N, M, Target, Win, M, [])\n    end.\n\ncount([], Acc) ->\n    Acc;\ncount([C | Rest], Acc) ->\n    I = C - $a + 1,\n    count(Rest, setelement(I, Acc, element(I, Acc) + 1)).\n\nslide(_T, N, _M, _Target, _Win, I, Acc) when I > N ->\n    lists:reverse(Acc);\nslide(T, N, M, Target, Win, I, Acc) ->\n    Acc2 =\n        case Win =:= Target of\n            true -> [I - M | Acc];\n            false -> Acc\n        end,\n    case I < N of\n        true ->\n            Out = element(I - M + 1, T),\n            In = element(I + 1, T),\n            Win2 = bump(bump(Win, Out, -1), In, 1),\n            slide(T, N, M, Target, Win2, I + 1, Acc2);\n        false ->\n            lists:reverse(Acc2)\n    end.\n\nbump(Win, C, Delta) ->\n    I = C - $a + 1,\n    setelement(I, Win, element(I, Win) + Delta).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def findAnagrams(s: String, p: String): Array[Int] = {\n    val m = s.length\n    val n = p.length\n    val ans = scala.collection.mutable.ArrayBuffer[Int]()\n    if (m < n) {\n      return ans.toArray\n    }\n\n    val cnt1 = Array.fill(26)(0)\n    for (i <- 0 until n) {\n      cnt1(p.charAt(i) - 'a') += 1\n    }\n\n    val cnt2 = Array.fill(26)(0)\n    for (i <- 0 until n - 1) {\n      cnt2(s.charAt(i) - 'a') += 1\n    }\n\n    var i = n - 1\n    while (i < m) {\n      cnt2(s.charAt(i) - 'a') += 1\n      if (cnt1.sameElements(cnt2)) {\n        ans += (i - n + 1)\n      }\n      cnt2(s.charAt(i - n + 1) - 'a') -= 1\n      i += 1\n    }\n\n    ans.toArray\n  }\n}"
   }
  },
  "tags": [

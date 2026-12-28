@@ -900,6 +900,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_subarray_product_less_than_k/2]).\n\nnum_subarray_product_less_than_k(Nums, K) ->\n    T = list_to_tuple(Nums),\n    count(T, tuple_size(T), K, 0, 0, 1, 0).\n\ncount(_T, N, _K, _I, J, _Prod, Ans) when J >= N ->\n    Ans;\ncount(T, N, K, I, J, Prod, Ans) ->\n    {I1, P1} = shrink(T, K, I, J, Prod * element(J + 1, T)),\n    count(T, N, K, I1, J + 1, P1, Ans + (J - I1 + 1)).\n\nshrink(T, K, I, J, Prod) when I =< J, Prod >= K ->\n    shrink(T, K, I + 1, J, Prod div element(I + 1, T));\nshrink(_T, _K, I, _J, Prod) ->\n    {I, Prod}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumSubarrayProductLessThanK(int[] nums, int k) {\n        long s = 1;\n        int ans = 0;\n        for (int i = 0, j = 0; j < nums.Length; ++j) {\n            s *= nums[j];\n            while (i <= j && s >= k) {\n                s /= nums[i++];\n            }\n            ans += j - i + 1;\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

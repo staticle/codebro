@@ -1475,6 +1475,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([to_goat_latin/1]).\n\nto_goat_latin(Sentence) ->\n    Words = string:split(Sentence, \" \", all),\n    join(lists:reverse(convert(Words, 1, []))).\n\nconvert([], _I, Acc) ->\n    Acc;\nconvert([W | Rest], I, Acc) ->\n    convert(Rest, I + 1, [latin(W, I) | Acc]).\n\nlatin([C | Rest], I) ->\n    Base =\n        case is_vowel(C) of\n            true -> [C | Rest];\n            false -> Rest ++ [C]\n        end,\n    Base ++ \"ma\" ++ lists:duplicate(I, $a).\n\nis_vowel(C) ->\n    lists:member(C, \"aeiouAEIOU\").\n\njoin([]) ->\n    [];\njoin([W]) ->\n    W;\njoin([W | Rest]) ->\n    W ++ [$\\s | join(Rest)].\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string ToGoatLatin(string sentence) {\n        var vowels = new HashSet<char> { 'a', 'e', 'i', 'o', 'u', 'A', 'E', 'I', 'O', 'U' };\n        string[] words = sentence.Split(' ');\n        var ans = new List<string>(words.Length);\n        for (int i = 0; i < words.Length; ++i) {\n            string word = words[i];\n            var sb = new StringBuilder();\n            if (!vowels.Contains(word[0])) {\n                sb.Append(word.Substring(1));\n                sb.Append(word[0]);\n            } else {\n                sb.Append(word);\n            }\n            sb.Append(\"ma\");\n            sb.Append('a', i + 1);\n            ans.Add(sb.ToString());\n        }\n        return string.Join(\" \", ans);\n    }\n}"
   }
  },
  "tags": [

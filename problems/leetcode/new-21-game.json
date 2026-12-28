@@ -490,6 +490,15 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var f: DoubleArray\n    private var n: Int = 0\n    private var k: Int = 0\n    private var maxPts: Int = 0\n\n    fun new21Game(n: Int, k: Int, maxPts: Int): Double {\n        this.n = n\n        this.k = k\n        this.maxPts = maxPts\n        f = DoubleArray(k)\n        return dfs(0)\n    }\n\n    private fun dfs(i: Int): Double {\n        if (i >= k) {\n            if (i <= n) return 1.0 else 0.0\n        }\n        if (i == k - 1) {\n            return minOf(n - k + 1, maxPts).toDouble() / maxPts\n        }\n        if (f[i] != 0.0) {\n            return f[i]\n        }\n        val result = dfs(i + 1) + (dfs(i + 1) - dfs(i + maxPts + 1)) / maxPts\n        f[i] = result\n        return result\n    }\n}"
+  },
+  "go": {
+   "solution": "func new21Game(n int, k int, maxPts int) float64 {\n\tf := make([]float64, k)\n\tvar dfs func(int) float64\n\tdfs = func(i int) float64 {\n\t\tif i >= k {\n\t\t\tif i <= n {\n\t\t\t\treturn 1\n\t\t\t}\n\t\t\treturn 0\n\t\t}\n\t\tif i == k-1 {\n\t\t\treturn float64(min(n-k+1, maxPts)) / float64(maxPts)\n\t\t}\n\t\tif f[i] > 0 {\n\t\t\treturn f[i]\n\t\t}\n\t\tf[i] = dfs(i+1) + (dfs(i+1)-dfs(i+maxPts+1))/float64(maxPts)\n\t\treturn f[i]\n\t}\n\treturn dfs(0)\n}"
+  },
+  "typescript": {
+   "solution": "function new21Game(n: number, k: number, maxPts: number): number {\n    const f: number[] = Array(k).fill(0);\n    const dfs = (i: number): number => {\n        if (i >= k) {\n            return i <= n ? 1 : 0;\n        }\n        if (i === k - 1) {\n            return Math.min(n - k + 1, maxPts) / maxPts;\n        }\n        if (f[i] !== 0) {\n            return f[i];\n        }\n        return (f[i] = dfs(i + 1) + (dfs(i + 1) - dfs(i + maxPts + 1)) / maxPts);\n    };\n    return dfs(0);\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public double New21Game(int n, int k, int maxPts) {\n        if (k == 0 || n >= k + maxPts - 1) {\n            return 1.0;\n        }\n        var dp = new double[n + 1];\n        dp[0] = 1.0;\n        double windowSum = 1.0;\n        double ans = 0.0;\n\n        for (int i = 1; i <= n; ++i) {\n            dp[i] = windowSum / maxPts;\n            if (i < k) {\n                windowSum += dp[i];\n            } else {\n                ans += dp[i];\n            }\n            if (i - maxPts >= 0) {\n                if (i - maxPts < k) {\n                    windowSum -= dp[i - maxPts];\n                }\n            }\n        }\n\n        return ans;\n    }\n}"
   }
  },
  "tags": [

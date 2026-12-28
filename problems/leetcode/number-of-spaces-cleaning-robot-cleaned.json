@@ -195,6 +195,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var vis: [[Set<Int>]]!\n    private var room: [[Int]]!\n    private var ans: Int = 0\n    private let dirs: [Int] = [0, 1, 0, -1, 0]\n\n    func numberOfCleanRooms(room: [[Int]]) -> Int {\n        let m = room.count\n        let n = room[0].count\n        vis = Array(repeating: Array(repeating: Set<Int>(), count: n), count: m)\n        self.room = room\n        ans = 0\n        dfs(0, 0, 0)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ j: Int, _ k: Int) {\n        let state = k\n        if vis[i][j].contains(state) {\n            return\n        }\n        if room[i][j] == 0 {\n            ans += 1\n        }\n        room[i][j] = -1\n        vis[i][j].insert(state)\n        let x = i + dirs[k]\n        let y = j + dirs[k + 1]\n        if x >= 0 && x < room.count && y >= 0 && y < room[0].count && room[x][y] != 1 {\n            dfs(x, y, k)\n        } else {\n            dfs(i, j, (k + 1) % 4)\n        }\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfCleanRooms(int[][] room) {\n        int m = room.Length;\n        int n = room[0].Length;\n        bool[,,] vis = new bool[m, n, 4];\n        int[] dirs = new int[] { 0, 1, 0, -1, 0 };\n        int i = 0, j = 0, k = 0;\n        int ans = 0;\n        while (!vis[i, j, k]) {\n            if (room[i][j] == 0) {\n                ++ans;\n                room[i][j] = -1;\n            }\n            vis[i, j, k] = true;\n            int x = i + dirs[k];\n            int y = j + dirs[k + 1];\n            if (x >= 0 && x < m && y >= 0 && y < n && room[x][y] != 1) {\n                i = x;\n                j = y;\n            } else {\n                k = (k + 1) % 4;\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

@@ -82,6 +82,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([to_hexspeak/1]).\n\nto_hexspeak(Num) ->\n    Hex = to_hex(list_to_integer(Num), []),\n    case conv(Hex, []) of\n        {ok, Out} -> Out;\n        error -> \"ERROR\"\n    end.\n\nto_hex(0, []) ->\n    \"0\";\nto_hex(0, Acc) ->\n    Acc;\nto_hex(N, Acc) ->\n    D = N rem 16,\n    C = if D < 10 -> $0 + D; true -> $A + D - 10 end,\n    to_hex(N div 16, [C | Acc]).\n\nconv([], Acc) ->\n    {ok, lists:reverse(Acc)};\nconv([$0 | Rest], Acc) ->\n    conv(Rest, [$O | Acc]);\nconv([$1 | Rest], Acc) ->\n    conv(Rest, [$I | Acc]);\nconv([C | Rest], Acc) when C >= $A, C =< $F ->\n    conv(Rest, [C | Acc]);\nconv(_, _) ->\n    error.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string ToHexspeak(string num) {\n        long val = long.Parse(num);\n        string hex = val.ToString(\"X\")\n            .Replace('0', 'O')\n            .Replace('1', 'I');\n        for (int i = 0; i < hex.Length; i++) {\n            char c = hex[i];\n            bool valid = (c >= 'A' && c <= 'F') || c == 'I' || c == 'O';\n            if (!valid) {\n                return \"ERROR\";\n            }\n        }\n        return hex;\n    }\n}"
   }
  },
  "tags": [

@@ -1882,6 +1882,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_distinct/3]).\n\ncount_distinct(Nums, K, P) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    Set = lists:foldl(\n        fun(I, Acc) -> extend(T, N, I, K, P, 0, [], Acc) end,\n        #{},\n        lists:seq(0, N - 1)\n    ),\n    map_size(Set).\n\nextend(_T, N, J, _K, _P, _Cnt, _Rev, Set) when J >= N ->\n    Set;\nextend(T, N, J, K, P, Cnt, Rev, Set) ->\n    X = element(J + 1, T),\n    Cnt1 =\n        case X rem P of\n            0 -> Cnt + 1;\n            _ -> Cnt\n        end,\n    case Cnt1 > K of\n        true ->\n            Set;\n        false ->\n            Rev1 = [X | Rev],\n            extend(T, N, J + 1, K, P, Cnt1, Rev1, maps:put(Rev1, true, Set))\n    end.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountDistinct(int[] nums, int k, int p) {\n        var seen = new HashSet<long>();\n        int n = nums.Length;\n        long base1 = 131, base2 = 13331;\n        long mod1 = 1000000007L, mod2 = 1000000009L;\n        for (int i = 0; i < n; ++i) {\n            long h1 = 0, h2 = 0;\n            int cnt = 0;\n            for (int j = i; j < n; ++j) {\n                if (nums[j] % p == 0) {\n                    ++cnt;\n                }\n                if (cnt > k) {\n                    break;\n                }\n                h1 = (h1 * base1 + nums[j]) % mod1;\n                h2 = (h2 * base2 + nums[j]) % mod2;\n                seen.Add((h1 << 32) | (h2 & 0xFFFFFFFFL));\n            }\n        }\n        return seen.Count;\n    }\n}"
   }
  },
  "tags": [

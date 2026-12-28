@@ -1478,6 +1478,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([num_submat/1]).\n\nnum_submat([First | _] = Mat) ->\n    N = length(First),\n    {_H, Ans} =\n        lists:foldl(\n            fun(Row, {H, A}) ->\n                H1 = update(H, Row),\n                {H1, A + row_total(H1)}\n            end,\n            {lists:duplicate(N, 0), 0},\n            Mat\n        ),\n    Ans.\n\nupdate([], []) ->\n    [];\nupdate([X | Xs], [V | Vs]) ->\n    H = case V of\n        1 -> X + 1;\n        _ -> 0\n    end,\n    [H | update(Xs, Vs)].\n\nrow_total(H) ->\n    {_Stk, _Cur, Total} = lists:foldl(fun step/2, {[], 0, 0}, H),\n    Total.\n\nstep(V, {Stk, Cur, Total}) ->\n    {Stk1, Cur1, Cnt} = pop(Stk, Cur, V, 1),\n    Cur2 = Cur1 + V * Cnt,\n    {[{V, Cnt} | Stk1], Cur2, Total + Cur2}.\n\npop([{X, C} | Rest], Cur, V, Cnt) when X >= V ->\n    pop(Rest, Cur - X * C, V, Cnt + C);\npop(Stk, Cur, _V, Cnt) ->\n    {Stk, Cur, Cnt}.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumSubmat(int[][] mat) {\n        int m = mat.Length;\n        int n = mat[0].Length;\n        int[,] g = new int[m, n];\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                if (mat[i][j] == 1) {\n                    g[i, j] = j == 0 ? 1 : 1 + g[i, j - 1];\n                }\n            }\n        }\n        int ans = 0;\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                int col = int.MaxValue;\n                for (int k = i; k >= 0 && col > 0; --k) {\n                    col = Math.Min(col, g[k, j]);\n                    ans += col;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

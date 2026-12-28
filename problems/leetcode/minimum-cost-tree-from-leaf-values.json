@@ -1469,6 +1469,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var f: [[Int]]?\n    private var g: [[Int]]?\n    private var arr: [Int] = []\n\n    func mctFromLeafValues(arr: [Int]) -> Int {\n        let n = arr.count\n        self.arr = arr\n        f = Array(repeating: Array(repeating: -1, count: n), count: n)\n        g = Array(repeating: Array(repeating: 0, count: n), count: n)\n        for i in stride(from: n - 1, through: 0, by: -1) {\n            g![i][i] = arr[i]\n            for j in (i + 1)..<n {\n                g![i][j] = Swift.max(g![i][j - 1], arr[j])\n            }\n        }\n        return dfs(0, n - 1)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> Int {\n        if i == j {\n            return 0\n        }\n        if f![i][j] != -1 {\n            return f![i][j]\n        }\n        var ans = Int.max\n        for k in i..<j {\n            ans = Swift.min(ans, dfs(i, k) + dfs(k + 1, j) + g![i][k] * g![k + 1][j])\n        }\n        f![i][j] = ans\n        return ans\n    }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int MctFromLeafValues(int[] arr) {\n        int n = arr.Length;\n        int[,] dp = new int[n, n];\n        int[,] mx = new int[n, n];\n\n        for (int i = n - 1; i >= 0; i--) {\n            mx[i, i] = arr[i];\n            for (int j = i + 1; j < n; j++) {\n                mx[i, j] = Math.Max(mx[i, j - 1], arr[j]);\n                int best = int.MaxValue;\n                for (int k = i; k < j; k++) {\n                    long cost = (long)dp[i, k] + dp[k + 1, j] + (long)mx[i, k] * mx[k + 1, j];\n                    if (cost < best) {\n                        best = (int)cost;\n                    }\n                }\n                dp[i, j] = best;\n            }\n        }\n        return dp[0, n - 1];\n    }\n}"
   }
  },
  "tags": [

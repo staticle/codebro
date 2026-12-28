@@ -176,6 +176,15 @@
   },
   "swift": {
    "solution": "class Solution {\n    func numberOfNodes(n: Int, queries: [Int]) -> Int {\n        var tree = [Int](repeating: 0, count: n + 1)\n        var cnt = [Int](repeating: 0, count: n + 1)\n        for q in queries {\n            cnt[q] += 1\n        }\n        for i in 0...n {\n            if cnt[i] % 2 == 1 {\n                dfs(&tree, n: n, i: i)\n            }\n        }\n        var ans = 0\n        for i in 0...n {\n            ans += tree[i]\n        }\n        return ans\n    }\n\n    private func dfs(_ tree: inout [Int], n: Int, i: Int) {\n        if i > n {\n            return\n        }\n        tree[i] ^= 1\n        dfs(&tree, n: n, i: i << 1)\n        dfs(&tree, n: n, i: i << 1 | 1)\n    }\n}"
+  },
+  "cpp": {
+   "solution": "class Solution {\npublic:\n    int numberOfNodes(int n, vector<int>& queries) {\n        vector<int> tree(n + 1);\n        vector<int> cnt(n + 1);\n        for (int v : queries) ++cnt[v];\n        function<void(int)> dfs = [&](int i) {\n            if (i > n) return;\n            tree[i] ^= 1;\n            dfs(i << 1);\n            dfs(i << 1 | 1);\n        };\n        for (int i = 0; i < n + 1; ++i) {\n            if (cnt[i] & 1) {\n                dfs(i);\n            }\n        }\n        return accumulate(tree.begin(), tree.end(), 0);\n    }\n};"
+  },
+  "go": {
+   "solution": "func numberOfNodes(n int, queries []int) int {\n\ttree := make([]int, n+1)\n\tcnt := make([]int, n+1)\n\tfor _, v := range queries {\n\t\tcnt[v]++\n\t}\n\tvar dfs func(int)\n\tdfs = func(i int) {\n\t\tif i > n {\n\t\t\treturn\n\t\t}\n\t\ttree[i] ^= 1\n\t\tdfs(i << 1)\n\t\tdfs(i<<1 | 1)\n\t}\n\tfor i, v := range cnt {\n\t\tif v%2 == 1 {\n\t\t\tdfs(i)\n\t\t}\n\t}\n\tans := 0\n\tfor _, v := range tree {\n\t\tans += v\n\t}\n\treturn ans\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int NumberOfNodes(int n, int[] queries) {\n        int[] tree = new int[n + 1];\n        int[] cnt = new int[n + 1];\n        foreach (int v in queries) {\n            cnt[v]++;\n        }\n        Stack<int> st = new Stack<int>();\n        for (int i = 1; i <= n; i++) {\n            if (cnt[i] % 2 == 1) {\n                st.Push(i);\n                while (st.Count > 0) {\n                    int cur = st.Pop();\n                    if (cur > n) {\n                        continue;\n                    }\n                    tree[cur] ^= 1;\n                    int left = cur << 1;\n                    int right = left | 1;\n                    if (right <= n) {\n                        st.Push(right);\n                    }\n                    if (left <= n) {\n                        st.Push(left);\n                    }\n                }\n            }\n        }\n        int ans = 0;\n        for (int i = 1; i <= n; i++) {\n            ans += tree[i];\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [

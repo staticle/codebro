@@ -86,6 +86,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([decrypt_message/1]).\n\ndecrypt_message(S) ->\n    lists:flatten(lists:join($\\s, [decrypt_token(T) || T <- split_spaces(S)])).\n\nsplit_spaces(S) -> split_spaces(S, [], []).\n\nsplit_spaces([], [], Acc) -> lists:reverse(Acc);\nsplit_spaces([], Cur, Acc) -> lists:reverse([lists:reverse(Cur) | Acc]);\nsplit_spaces([$\\s | Rest], Cur, Acc) -> split_spaces(Rest, [], [lists:reverse(Cur) | Acc]);\nsplit_spaces([C | Rest], Cur, Acc) -> split_spaces(Rest, [C | Cur], Acc).\n\ndecrypt_token(Token) ->\n    {Letters, [$# | KeyChars]} = lists:splitwith(fun(C) -> C =/= $# end, Token),\n    Shift = list_to_integer(KeyChars),\n    [shift_char(C, Shift) || C <- Letters].\n\nshift_char(C, Shift) -> $a + ((C - $a - Shift) rem 26 + 26) rem 26.\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string DecryptMessage(string s) {\n        var ans = new StringBuilder();\n        string[] tokens = s.Split(' ');\n        for (int idx = 0; idx < tokens.Length; idx++) {\n            string w = tokens[idx];\n            int i = w.IndexOf('#');\n            int x = (int)(long.Parse(w.Substring(i + 1)) % 26);\n            for (int j = 0; j < i; j++) {\n                char c = (char)('a' + (w[j] - 'a' - x + 26) % 26);\n                ans.Append(c);\n            }\n            if (idx + 1 < tokens.Length) {\n                ans.Append(' ');\n            }\n        }\n        return ans.ToString();\n    }\n}"
   }
  },
  "tags": [],

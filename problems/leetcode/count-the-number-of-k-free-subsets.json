@@ -1593,6 +1593,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([count_the_num_of_k_free_subsets/2]).\n\ncount_the_num_of_k_free_subsets(Nums, K) ->\n    Groups =\n        lists:foldl(\n            fun(X, Acc) ->\n                R = X rem K,\n                maps:update_with(R, fun(L) -> [X | L] end, [X], Acc)\n            end,\n            #{},\n            lists:sort(Nums)\n        ),\n    maps:fold(\n        fun(_R, RevArr, Ans) -> Ans * group_count(lists:reverse(RevArr), K) end,\n        1,\n        Groups\n    ).\n\ngroup_count([], _K) ->\n    1;\ngroup_count([_], _K) ->\n    2;\ngroup_count([A, B | Rest], K) ->\n    step(Rest, K, A, B, 1, 2).\n\nstep([], K, A, B, F0, F1) ->\n    case B - A =:= K of\n        true -> F0 + F1;\n        false -> 2 * F1\n    end;\nstep([C | Rest], K, A, B, F0, F1) ->\n    F2 =\n        case B - A =:= K of\n            true -> F0 + F1;\n            false -> 2 * F1\n        end,\n    step(Rest, K, B, C, F1, F2).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public int CountTheNumOfKFreeSubsets(int[] nums, int k) {\n        Array.Sort(nums);\n        var g = new Dictionary<int, List<int>>();\n        foreach (int x in nums) {\n            int rem = x % k;\n            if (!g.TryGetValue(rem, out var list)) {\n                list = new List<int>();\n                g[rem] = list;\n            }\n            list.Add(x);\n        }\n        long ans = 1;\n        foreach (var arr in g.Values) {\n            int m = arr.Count;\n            long[] f = new long[m + 1];\n            f[0] = 1;\n            f[1] = 2;\n            for (int i = 2; i <= m; i++) {\n                if (arr[i - 1] - arr[i - 2] == k) {\n                    f[i] = f[i - 1] + f[i - 2];\n                } else {\n                    f[i] = f[i - 1] * 2;\n                }\n            }\n            ans *= f[m];\n        }\n        return (int)ans;\n    }\n}"
   }
  },
  "tags": [

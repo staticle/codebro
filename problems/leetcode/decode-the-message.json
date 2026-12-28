@@ -1682,6 +1682,12 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([decode_message/2]).\n\ndecode_message(Key, Message) ->\n    Map = build_map(Key, $a, #{}),\n    [decode_char(C, Map) || C <- Message].\n\nbuild_map(_Key, Next, Map) when Next > $z -> Map;\nbuild_map([], _Next, Map) -> Map;\nbuild_map([C | Rest], Next, Map) ->\n    case C =:= $\\s orelse maps:is_key(C, Map) of\n        true -> build_map(Rest, Next, Map);\n        false -> build_map(Rest, Next + 1, maps:put(C, Next, Map))\n    end.\n\ndecode_char($\\s, _Map) -> $\\s;\ndecode_char(C, Map) -> maps:get(C, Map).\n"
+  },
+  "scala": {
+   "solution": "object Solution {\n  def decodeMessage(key: String, message: String): String = {\n    val d = Array.fill[Char](128)(0)\n    d(' ') = ' '\n    var j = 0\n    var i = 0\n    while (i < key.length) {\n      val c = key.charAt(i)\n      if (d(c) == 0) {\n        d(c) = ('a' + j).toChar\n        j += 1\n      }\n      i += 1\n    }\n    val ans = message.toCharArray\n    i = 0\n    while (i < ans.length) {\n      ans(i) = d(ans(i))\n      i += 1\n    }\n    String.valueOf(ans)\n  }\n}"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public string DecodeMessage(string key, string message) {\n        char[] d = new char[128];\n        d[' '] = ' ';\n        int j = 0;\n        for (int i = 0; i < key.Length; ++i) {\n            char c = key[i];\n            if (d[c] == 0) {\n                d[c] = (char)('a' + j++);\n            }\n        }\n        char[] ans = message.ToCharArray();\n        for (int i = 0; i < ans.Length; ++i) {\n            ans[i] = d[ans[i]];\n        }\n        return new string(ans);\n    }\n}"
   }
  },
  "tags": [

@@ -489,6 +489,9 @@
   },
   "erlang": {
    "solution": "-module(solution).\n-export([largest_triangle_area/1]).\n\nlargest_triangle_area(Points) when length(Points) < 3 ->\n    0.0;\nlargest_triangle_area(Points) ->\n    T = list_to_tuple(Points),\n    N = tuple_size(T),\n    Indexes = lists:seq(0, N - 1),\n    lists:foldl(\n        fun(I, B1) ->\n            [X1, Y1] = element(I + 1, T),\n            lists:foldl(\n                fun(J, B2) ->\n                    [X2, Y2] = element(J + 1, T),\n                    lists:foldl(\n                        fun(K, B3) ->\n                            [X3, Y3] = element(K + 1, T),\n                            max(B3, abs((X2 - X1) * (Y3 - Y1) - (X3 - X1) * (Y2 - Y1)) / 2)\n                        end,\n                        B2,\n                        Indexes\n                    )\n                end,\n                B1,\n                Indexes\n            )\n        end,\n        0.0,\n        Indexes\n    ).\n"
+  },
+  "csharp": {
+   "solution": "public class Solution {\n    public double LargestTriangleArea(int[][] points) {\n        double ans = 0;\n        foreach (int[] p1 in points) {\n            int x1 = p1[0], y1 = p1[1];\n            foreach (int[] p2 in points) {\n                int x2 = p2[0], y2 = p2[1];\n                foreach (int[] p3 in points) {\n                    int x3 = p3[0], y3 = p3[1];\n                    long u1 = (long)x2 - x1, v1 = (long)y2 - y1;\n                    long u2 = (long)x3 - x1, v2 = (long)y3 - y1;\n                    double t = Math.Abs(u1 * v2 - u2 * v1) / 2.0;\n                    if (t > ans) {\n                        ans = t;\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n}"
   }
  },
  "tags": [
