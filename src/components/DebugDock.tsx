@@ -1287,9 +1287,10 @@ function DebugBody(props: {
 /* ---------------------------------- dock ----------------------------------- */
 
 function DebugDock({ open, problem, language, onClose }: DebugDockProps) {
-  // The debug program is the editor buffer: subscribe narrowly so typing while
-  // the dock is closed re-renders only this component.
-  const code = useProblemCode(problem, language);
+  // The debug program is the editor buffer. Subscribe only while the dock is
+  // open: a closed dock has no session, and typing must not re-render it or
+  // rebuild the driver preview it derives from the buffer.
+  const code = useProblemCode(problem, language, open);
   const session = useDebugSession({ open, problem, language, code });
   const breakpoints = useBreakpoints(
     session.client,

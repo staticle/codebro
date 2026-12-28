@@ -24,7 +24,7 @@ import {
 } from '../engine/lsp/client';
 import type { CompletionItem, Diagnostic, Location, Position } from '../engine/lsp/protocol';
 import { CompletionItemKind, DiagnosticSeverity } from '../engine/lsp/protocol';
-import { lspPopover, renderLspPopover } from './lsp-popover';
+import { renderLspPopover } from './lsp-popover';
 import { renderMarkup } from './markup';
 
 /* ------------------------------- positions -------------------------------- */
@@ -523,6 +523,7 @@ export function lspExtension(client: LanguageClient): Extension {
     hoverTooltipFor(client),
     definitionClick(client),
     definitionKeymap(client),
-    lspPopover(),
+    // The popover styles ship with the editor itself (`createEditor`); adding
+    // them here again would register the same facet values twice.
   ];
 }

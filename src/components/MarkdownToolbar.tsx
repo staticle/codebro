@@ -63,6 +63,31 @@ const linkItem: ToolbarItem = {
   command: addLink,
 };
 
+// Static styles live at module scope: the toolbar re-renders on the preview
+// toggle, and inline `sx` literals would re-serialize through emotion on every
+// one of those renders for no reason.
+const TOOLBAR_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 0.25,
+  px: 0.75,
+  py: 0.25,
+  flexShrink: 0,
+  borderBottom: `1px solid ${colors.borderSubtle}`,
+  backgroundColor: colors.editor,
+} as const;
+const BUTTON_SX = {
+  color: colors.textSecondary,
+  '&:hover': { color: colors.text, backgroundColor: colors.hover },
+} as const;
+const ACTIVE_BUTTON_SX = {
+  color: colors.accent,
+  '&:hover': { color: colors.text, backgroundColor: colors.hover },
+} as const;
+const ICON_SX = { fontSize: 17 } as const;
+const DIVIDER_SX = { mx: 0.5, my: 0.5 } as const;
+const SPACER_SX = { flex: 1 } as const;
+
 function ToolbarButton({
   item,
   run,
@@ -85,12 +110,9 @@ function ToolbarButton({
           aria-label={item.label}
           disabled={disabled}
           onClick={() => run(item.command)}
-          sx={{
-            color: colors.textSecondary,
-            '&:hover': { color: colors.text, backgroundColor: colors.hover },
-          }}
+          sx={BUTTON_SX}
         >
-          <Icon sx={{ fontSize: 17 }} />
+          <Icon sx={ICON_SX} />
         </IconButton>
       </span>
     </Tooltip>
@@ -99,30 +121,17 @@ function ToolbarButton({
 
 export default function MarkdownToolbar({ run, preview, onTogglePreview }: MarkdownToolbarProps) {
   return (
-    <Box
-      role="toolbar"
-      aria-label="Markdown formatting"
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 0.25,
-        px: 0.75,
-        py: 0.25,
-        flexShrink: 0,
-        borderBottom: `1px solid ${colors.borderSubtle}`,
-        backgroundColor: colors.editor,
-      }}
-    >
+    <Box role="toolbar" aria-label="Markdown formatting" sx={TOOLBAR_SX}>
       {inlineItems.map((item) => (
         <ToolbarButton key={item.label} item={item} run={run} disabled={preview} />
       ))}
-      <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
+      <Divider orientation="vertical" flexItem sx={DIVIDER_SX} />
       {blockItems.map((item) => (
         <ToolbarButton key={item.label} item={item} run={run} disabled={preview} />
       ))}
-      <Divider orientation="vertical" flexItem sx={{ mx: 0.5, my: 0.5 }} />
+      <Divider orientation="vertical" flexItem sx={DIVIDER_SX} />
       <ToolbarButton item={linkItem} run={run} disabled={preview} />
-      <Box sx={{ flex: 1 }} />
+      <Box sx={SPACER_SX} />
       <Tooltip
         title={preview ? 'Edit markdown' : 'Preview rendered markdown'}
         placement="top"
@@ -133,12 +142,9 @@ export default function MarkdownToolbar({ run, preview, onTogglePreview }: Markd
           aria-label={preview ? 'Edit' : 'Preview'}
           aria-pressed={preview}
           onClick={onTogglePreview}
-          sx={{
-            color: preview ? colors.accent : colors.textSecondary,
-            '&:hover': { color: colors.text, backgroundColor: colors.hover },
-          }}
+          sx={preview ? ACTIVE_BUTTON_SX : BUTTON_SX}
         >
-          {preview ? <EditIcon sx={{ fontSize: 17 }} /> : <VisibilityIcon sx={{ fontSize: 17 }} />}
+          {preview ? <EditIcon sx={ICON_SX} /> : <VisibilityIcon sx={ICON_SX} />}
         </IconButton>
       </Tooltip>
     </Box>

@@ -97,23 +97,50 @@ export function lockedKindAt(state: EditorState, pos: number): LockKind | null {
 /** Every locked line carries the same marker: read-only is read-only. */
 const lockedLine = Decoration.line({ class: 'cm-locked' });
 
-/** Line decorations for every locked span. */
-function lockedLines(state: EditorState, doc: Text): DecorationSet {
-  const layout = state.field(lockLayoutField, false);
-  if (!layout) return Decoration.none;
-  const builder = new RangeSetBuilder<Decoration>();
-  const seen = new Set<number>();
-  for (const range of mergeRanges(layout.ranges)) {
-    for (let pos = range.from; pos < range.to; ) {
-      const line = doc.lineAt(pos);
-      if (line.from >= range.from && !seen.has(line.from)) {
-        seen.add(line.from);
-        builder.add(line.from, line.from, lockedLine);
-      }
-      if (line.to >= range.to) break;
-      pos = line.to + 1;
+/**
+ * Start of every locked line, walked once per state: the line decorations and
+ * the gutter markers below both derive from it, and both computes run against
+ * the same state in one transaction. The layout's ranges stay sorted, disjoint
+ * and non-empty through `layoutOf` and through position mapping, so the walk
+ * needs no re-merge.
+ */
+const lockedLineCache = new WeakMap<EditorState, readonly number[]>();
+
+/** Pushes the start of every line `range` covers into `starts`. */
+function collectRangeLines(
+  state: EditorState,
+  range: LockedRange,
+  starts: number[],
+  seen: Set<number>,
+): void {
+  for (let pos = range.from; pos < range.to; ) {
+    const line = state.doc.lineAt(pos);
+    if (line.from >= range.from && !seen.has(line.from)) {
+      seen.add(line.from);
+      starts.push(line.from);
     }
+    if (line.to >= range.to) break;
+    pos = line.to + 1;
   }
+}
+
+function lockedLineStarts(state: EditorState): readonly number[] {
+  const cached = lockedLineCache.get(state);
+  if (cached) return cached;
+  const layout = state.field(lockLayoutField, false);
+  const starts: number[] = [];
+  const seen = new Set<number>();
+  for (const range of layout?.ranges ?? []) collectRangeLines(state, range, starts, seen);
+  lockedLineCache.set(state, starts);
+  return starts;
+}
+
+/** Line decorations for every locked span. */
+function lockedLines(state: EditorState): DecorationSet {
+  const starts = lockedLineStarts(state);
+  if (starts.length === 0) return Decoration.none;
+  const builder = new RangeSetBuilder<Decoration>();
+  for (const from of starts) builder.add(from, from, lockedLine);
   return builder.finish();
 }
 
@@ -191,17 +218,10 @@ const lockedGutterMarker = new LockedGutterLine();
 
 /** One marker per locked line, over every gutter of that line. */
 const lockedGutterClasses = gutterLineClass.compute([lockLayoutField], (state) => {
-  const layout = state.field(lockLayoutField, false);
-  if (!layout) return RangeSet.empty;
+  const starts = lockedLineStarts(state);
+  if (starts.length === 0) return RangeSet.empty;
   const builder = new RangeSetBuilder<LockedGutterLine>();
-  for (const range of mergeRanges(layout.ranges)) {
-    for (let pos = range.from; pos < range.to; ) {
-      const line = state.doc.lineAt(pos);
-      if (line.from >= range.from) builder.add(line.from, line.from, lockedGutterMarker);
-      if (line.to >= range.to) break;
-      pos = line.to + 1;
-    }
-  }
+  for (const from of starts) builder.add(from, from, lockedGutterMarker);
   return builder.finish();
 });
 
@@ -228,7 +248,7 @@ export function driverLock(): Extension {
   return [
     lockLayoutField,
     lockEdits,
-    EditorView.decorations.compute([lockLayoutField], (state) => lockedLines(state, state.doc)),
+    EditorView.decorations.compute([lockLayoutField], lockedLines),
     lockedGutterClasses,
     lockTheme,
   ];

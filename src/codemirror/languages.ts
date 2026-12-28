@@ -117,32 +117,56 @@ function tokenEvents(state: EditorState, spec: FoldSpec, names: Set<string>): { 
 
 /** Per-line block deltas counted on the text with string and comment leaves masked out. */
 function delimEvents(state: EditorState, delims: readonly [string, string]): { pos: number; delta: number }[] {
-  const excluded: { from: number; to: number }[] = [];
+  // One masked pass over the text: a brace inside a string or comment never
+  // counts, and the mask costs one fill per masked leaf instead of a per-char
+  // range search.
+  const text = state.doc.toString();
+  const mask = new Uint8Array(text.length);
   syntaxTree(state).iterate({
     enter: (node) => {
-      if (/comment|string/.test(node.name)) excluded.push({ from: node.from, to: node.to });
+      if (/comment|string/.test(node.name)) mask.fill(1, node.from, node.to);
     },
   });
   const [openChar, closeChar] = delims;
   const events: { pos: number; delta: number }[] = [];
-  for (let n = 1; n <= state.doc.lines; n++) {
-    const line = state.doc.line(n);
-    let delta = 0;
-    for (let pos = line.from; pos < line.to; pos++) {
-      if (excluded.some((r) => r.from <= pos && pos < r.to)) continue;
-      const ch = state.sliceDoc(pos, pos + 1);
-      if (ch === openChar) delta++;
-      else if (ch === closeChar) delta--;
+  let delta = 0;
+  let lineFrom = 0;
+  for (let pos = 0; pos < text.length; pos++) {
+    if (text[pos] === '\n') {
+      if (delta) events.push({ pos: lineFrom, delta });
+      delta = 0;
+      lineFrom = pos + 1;
+      continue;
     }
-    if (delta) events.push({ pos: line.from, delta });
+    if (mask[pos]) continue;
+    if (text[pos] === openChar) delta++;
+    else if (text[pos] === closeChar) delta--;
   }
+  if (delta) events.push({ pos: lineFrom, delta });
+  return events;
+}
+
+/**
+ * Fold boundaries for one document version, computed once per syntax tree:
+ * the fold gutter queries every visible line against the same tree, and each
+ * keystroke re-parses only the edited region, so caching on the tree's
+ * identity turns a whole-document walk per visible line into one per version.
+ */
+const foldEventCache = new WeakMap<object, { pos: number; delta: number }[]>();
+
+function foldEventsFor(state: EditorState, spec: FoldSpec, names: Set<string>): { pos: number; delta: number }[] {
+  const tree = syntaxTree(state);
+  const cached = foldEventCache.get(tree);
+  if (cached) return cached;
+  const events = spec.delims ? delimEvents(state, spec.delims) : tokenEvents(state, spec, names);
+  foldEventCache.set(tree, events);
   return events;
 }
 
 function tokenFold(spec: FoldSpec): Extension {
   const names = new Set(spec.names ?? []);
   return foldService.of((state, lineStart) => {
-    const events = spec.delims ? delimEvents(state, spec.delims) : tokenEvents(state, spec, names);
+    const events = foldEventsFor(state, spec, names);
     const queryLine = state.doc.lineAt(lineStart).number;
     const openIdx = events.findIndex((e) => e.delta > 0 && state.doc.lineAt(e.pos).number === queryLine);
     if (openIdx < 0) return null;

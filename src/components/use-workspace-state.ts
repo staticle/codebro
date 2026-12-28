@@ -46,7 +46,11 @@ export function storedCodeFor(problem: Problem, language: LanguageId): string {
  * string selector re-renders its component only when that buffer's text
  * changes. Without a saved draft the starter template stands in.
  */
-export function useProblemCode(problem: Problem, language: LanguageId): string {
-  const stored = useAppStore((state) => state.codeByProblem[problem.id]?.[language]);
+export function useProblemCode(problem: Problem, language: LanguageId, enabled = true): string {
+  // Disabled callers keep a constant selector result, so typing elsewhere never
+  // re-renders them and never re-runs their derived work.
+  const stored = useAppStore((state) =>
+    enabled ? state.codeByProblem[problem.id]?.[language] : undefined,
+  );
   return stored ?? starterFor(problem, language);
 }
