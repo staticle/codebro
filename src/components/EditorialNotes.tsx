@@ -64,11 +64,9 @@ export default function EditorialNotes({ problemSlug }: { problemSlug: string })
       <Markdown
         text={editorial.markdown}
         renderCode={(code, language) => (
-          <ReadOnlyCode
-            code={code}
-            language={language || undefined}
-            lineNumbers={language !== '' && language !== 'text'}
-          />
+          // Editorial samples are read as prose, not edited line by line: the
+          // gutter adds noise without helping the reader.
+          <ReadOnlyCode code={code} language={language || undefined} lineNumbers={false} />
         )}
       />
     </Box>
