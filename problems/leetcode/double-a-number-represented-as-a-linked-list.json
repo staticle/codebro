@@ -1456,6 +1456,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public ListNode DoubleIt(ListNode head) {\n        head = Reverse(head);\n        ListNode dummy = new ListNode();\n        ListNode cur = dummy;\n        int carry = 0;\n        while (head != null) {\n            int x = head.val * 2 + carry;\n            carry = x / 10;\n            cur.next = new ListNode(x % 10);\n            cur = cur.next;\n            head = head.next;\n        }\n        if (carry > 0) {\n            cur.next = new ListNode(carry);\n        }\n        return Reverse(dummy.next);\n    }\n\n    private ListNode Reverse(ListNode head) {\n        ListNode prev = null;\n        ListNode cur = head;\n        while (cur != null) {\n            ListNode next = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = next;\n        }\n        return prev;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def double_it(head) do\n    {digits, _} = mul2(collect_vals(head, []), [], 0)\n    build_list(digits)\n  end\n\n  defp collect_vals(nil, acc), do: acc\n  defp collect_vals(node, acc), do: collect_vals(node.next, [node.val | acc])\n\n  defp mul2([], acc, carry), do: {if(carry > 0, do: [carry | acc], else: acc), carry}\n\n  defp mul2([v | rest], acc, carry) do\n    s = v * 2 + carry\n    mul2(rest, [rem(s, 10) | acc], div(s, 10))\n  end\n\n  defp build_list([]), do: nil\n  defp build_list([v | rest]), do: %{val: v, next: build_list(rest)}"
+  },
+  "erlang": {
+   "solution": "double_it(Head) ->\n    {Digits, _} = mul2(collect_vals(Head, []), [], 0),\n    build_list(Digits).\n\ncollect_vals(nil, Acc) -> Acc;\ncollect_vals(Node, Acc) -> collect_vals(maps:get(next, Node), [maps:get(val, Node) | Acc]).\n\nmul2([], Acc, Carry) -> {case Carry of 0 -> Acc; _ -> [Carry | Acc] end, Carry};\nmul2([V | Rest], Acc, Carry) ->\n    S = V * 2 + Carry,\n    mul2(Rest, [S rem 10 | Acc], S div 10).\n\nbuild_list([]) -> nil;\nbuild_list([V | Rest]) -> #{val => V, next => build_list(Rest)}.\n"
   }
  },
  "tags": [

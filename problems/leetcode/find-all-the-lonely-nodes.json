@@ -1215,6 +1215,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] GetLonelyNodes(TreeNode root) {\n        var ans = new List<int>();\n        if (root == null) {\n            return ans.ToArray();\n        }\n        var stack = new Stack<TreeNode>();\n        stack.Push(root);\n        while (stack.Count > 0) {\n            TreeNode node = stack.Pop();\n            if (node.left == null && node.right != null) {\n                ans.Add(node.right.val);\n            }\n            if (node.right == null && node.left != null) {\n                ans.Add(node.left.val);\n            }\n            if (node.right != null) {\n                stack.Push(node.right);\n            }\n            if (node.left != null) {\n                stack.Push(node.left);\n            }\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def get_lonely_nodes(root), do: collect(root, []) |> Enum.reverse()\n\n  defp collect(nil, acc), do: acc\n\n  defp collect(node, acc) do\n    acc =\n      cond do\n        node.left != nil and node.right == nil -> [node.left.val | acc]\n        node.left == nil and node.right != nil -> [node.right.val | acc]\n        true -> acc\n      end\n\n    acc = collect(node.left, acc)\n    collect(node.right, acc)\n  end"
+  },
+  "erlang": {
+   "solution": "get_lonely_nodes(Root) -> lists:reverse(collect(Root, [])).\n\ncollect(nil, Acc) -> Acc;\ncollect(Node, Acc) ->\n    Acc1 =\n        case {maps:get(left, Node), maps:get(right, Node)} of\n            {L, nil} when L =/= nil -> [maps:get(val, L) | Acc];\n            {nil, R} when R =/= nil -> [maps:get(val, R) | Acc];\n            _ -> Acc\n        end,\n    collect(maps:get(left, Node), collect(maps:get(right, Node), Acc1)).\n"
   }
  },
  "tags": [

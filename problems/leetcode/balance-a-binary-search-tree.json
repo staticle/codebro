@@ -1457,6 +1457,12 @@
   },
   "racket": {
    "solution": "(define (balance-bst root)\n  (define nodes '())\n  \n  (define (inorder node)\n    (when node\n      (inorder (TreeNode-left node))\n      (set! nodes (cons node nodes))\n      (inorder (TreeNode-right node))))\n  \n  (inorder root)\n  (set! nodes (reverse nodes))\n  \n  (define (build-sorted-array start end)\n    (if (> start end)\n        #f\n        (let ([mid (quotient (+ start end) 2)])\n          (let ([node (list-ref nodes mid)])\n            (set-TreeNode-left! node (build-sorted-array start (- mid 1)))\n            (set-TreeNode-right! node (build-sorted-array (+ mid 1) end))\n            node))))\n  \n  (build-sorted-array 0 (- (length nodes) 1)))"
+  },
+  "elixir": {
+   "solution": "  def balance_bst(root), do: build_balanced(inorder_sorted(root, []), 0, size(root) - 1)\n\n  defp inorder_sorted(nil, acc), do: acc\n\n  defp inorder_sorted(node, acc) do\n    acc = inorder_sorted(node.right, acc)\n    acc = [node.val | acc]\n    inorder_sorted(node.left, acc)\n  end\n\n  defp size(nil), do: 0\n  defp size(node), do: 1 + size(node.left) + size(node.right)\n\n  defp build_balanced(_nums, i, j) when i > j, do: nil\n\n  defp build_balanced(nums, i, j) do\n    mid = div(i + j, 2)\n    %{\n      val: Enum.at(nums, mid),\n      left: build_balanced(nums, i, mid - 1),\n      right: build_balanced(nums, mid + 1, j)\n    }\n  end"
+  },
+  "erlang": {
+   "solution": "balance_bst(Root) ->\n    Nums = inorder_sorted(Root, []),\n    build_balanced(Nums, 0, length(Nums) - 1).\n\ninorder_sorted(nil, Acc) -> Acc;\ninorder_sorted(Node, Acc) ->\n    Acc1 = inorder_sorted(maps:get(right, Node), Acc),\n    Acc2 = [maps:get(val, Node) | Acc1],\n    inorder_sorted(maps:get(left, Node), Acc2).\n\nbuild_balanced(_Nums, I, J) when I > J -> nil;\nbuild_balanced(Nums, I, J) ->\n    Mid = (I + J) div 2,\n    #{val => lists:nth(Mid + 1, Nums),\n      left => build_balanced(Nums, I, Mid - 1),\n      right => build_balanced(Nums, Mid + 1, J)}.\n"
   }
  },
  "tags": [

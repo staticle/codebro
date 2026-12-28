@@ -110,6 +110,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int WinningPlayerCount(int n, int[][] pick) {\n        int[,] cnt = new int[n, 11];\n        HashSet<int> s = new HashSet<int>();\n        foreach (var p in pick) {\n            int x = p[0], y = p[1];\n            if (++cnt[x, y] > x) {\n                s.Add(x);\n            }\n        }\n        return s.Count;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def winning_player_count(_n, pick) do\n    pick\n    |> Enum.map(fn [x, y] -> {x, y} end)\n    |> Enum.frequencies()\n    |> Enum.filter(fn {{x, _y}, c} -> c > x end)\n    |> Enum.map(fn {{x, _y}, _c} -> x end)\n    |> Enum.uniq()\n    |> length()\n  end"
+  },
+  "erlang": {
+   "solution": "winning_player_count(_N, Pick) ->\n    Pairs = [list_to_tuple(P) || P <- Pick],\n    Counts =\n        lists:foldl(\n            fun(P, Acc) -> maps:update_with(P, fun(C) -> C + 1 end, 1, Acc) end,\n            #{},\n            Pairs\n        ),\n    Winners = [X || {{X, _Y}, C} <- maps:to_list(Counts), C > X],\n    length(lists:usort(Winners)).\n"
   }
  },
  "tags": [

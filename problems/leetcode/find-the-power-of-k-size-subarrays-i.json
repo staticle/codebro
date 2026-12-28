@@ -1681,6 +1681,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func resultsArray(nums: [Int], k: Int) -> [Int] {\n        let n = nums.count\n        var f = [Int](repeating: 1, count: n)\n        for i in 1..<n {\n            if nums[i] == nums[i - 1] + 1 {\n                f[i] = f[i - 1] + 1\n            }\n        }\n        var ans = [Int]()\n        for i in (k - 1)..<n {\n            ans.append(f[i] >= k ? nums[i] : -1)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def results_array(nums, k) do\n    arr = Enum.to_list(nums)\n    {_, f_rev} =\n      Enum.reduce(Enum.with_index(arr), {{nil, 0}, []}, fn {v, i}, {{pv, pf}, acc} ->\n        fi =\n          if i == 0 do\n            1\n          else\n            if v == pv + 1, do: pf + 1, else: 1\n          end\n\n        {{v, fi}, [fi | acc]}\n      end)\n\n    f = Enum.reverse(f_rev)\n    arr\n    |> Enum.zip(f)\n    |> Enum.with_index()\n    |> Enum.filter(fn {{_v, fi}, i} -> i >= k - 1 and fi >= k end)\n    |> Enum.map(fn {{v, _fi}, _i} -> v end)\n  end"
+  },
+  "erlang": {
+   "solution": "results_array(Nums, K) ->\n    F = compute_f(Nums, nil, 0, 0, []),\n    results(Nums, F, K, 0).\n\ncompute_f([], _PV, _PF, _I, Acc) -> lists:reverse(Acc);\ncompute_f([V | T], PV, PF, I, Acc) ->\n    FI =\n        case I of\n            0 -> 1;\n            _ -> case V - PV of 1 -> PF + 1; _ -> 1 end\n        end,\n    compute_f(T, V, FI, I + 1, [FI | Acc]).\n\nresults([], _F, _K, _I) -> [];\nresults([V | T], [FI | FT], K, I) ->\n    Rest = results(T, FT, K, I + 1),\n    case I >= K - 1 of\n        true -> [if FI >= K, do: V, else: -1 | Rest];\n        false -> Rest\n    end.\n"
   }
  },
  "tags": [

@@ -1470,6 +1470,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public TreeNode PruneTree(TreeNode root) {\n        if (root == null) {\n            return null;\n        }\n        var postOrder = new List<TreeNode>();\n        var parentMap = new Dictionary<TreeNode, TreeNode>();\n        var stack = new Stack<TreeNode>();\n        stack.Push(root);\n        parentMap[root] = null;\n        while (stack.Count > 0) {\n            var node = stack.Pop();\n            postOrder.Add(node);\n            if (node.left != null) {\n                parentMap[node.left] = node;\n                stack.Push(node.left);\n            }\n            if (node.right != null) {\n                parentMap[node.right] = node;\n                stack.Push(node.right);\n            }\n        }\n        for (int i = postOrder.Count - 1; i >= 0; --i) {\n            var node = postOrder[i];\n            if (node.val == 0 && node.left == null && node.right == null) {\n                var parent = parentMap[node];\n                if (parent == null) {\n                    return null;\n                }\n                if (parent.left == node) {\n                    parent.left = null;\n                } else if (parent.right == node) {\n                    parent.right = null;\n                }\n            }\n        }\n        return root;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def prune_tree(root) do\n    case root do\n      nil ->\n        nil\n\n      node ->\n        left = prune_tree(node.left)\n        right = prune_tree(node.right)\n\n        if node.val == 0 and left == nil and right == nil do\n          nil\n        else\n          %{val: node.val, left: left, right: right}\n        end\n    end\n  end"
+  },
+  "erlang": {
+   "solution": "prune_tree(nil) -> nil;\nprune_tree(Node) ->\n    Left = prune_tree(maps:get(left, Node)),\n    Right = prune_tree(maps:get(right, Node)),\n    case maps:get(val, Node) of\n        0 when Left == nil, Right == nil -> nil;\n        _ -> #{val => maps:get(val, Node), left => Left, right => Right}\n    end.\n"
   }
  },
  "tags": [

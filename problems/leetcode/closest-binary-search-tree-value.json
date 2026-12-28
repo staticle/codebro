@@ -1656,6 +1656,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int ClosestValue(TreeNode root, double target) {\n        int ans = root.val;\n        double diff = Math.Abs(root.val - target);\n        TreeNode curr = root;\n\n        while (curr != null) {\n            double nxt = Math.Abs(curr.val - target);\n            if (nxt < diff || (nxt == diff && curr.val < ans)) {\n                diff = nxt;\n                ans = curr.val;\n            }\n            curr = target < curr.val ? curr.left : curr.right;\n        }\n\n        return ans;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def closest_value(root, target), do: dfs(root, target, nil, nil)\n\n  defp dfs(nil, _target, best, _diff), do: best\n\n  defp dfs(node, target, best, diff) do\n    d = abs(target - node.val)\n\n    {best, diff} =\n      if best == nil or d < diff or (d == diff and node.val < best) do\n        {node.val, d}\n      else\n        {best, diff}\n      end\n\n    next = if target < node.val, do: node.left, else: node.right\n    dfs(next, target, best, diff)\n  end"
+  },
+  "erlang": {
+   "solution": "closest_value(Root, Target) -> dfs(Root, Target, none, none).\n\ndfs(nil, _Target, Best, _Diff) -> Best;\ndfs(Node, Target, Best, Diff) ->\n    V = maps:get(val, Node),\n    D = abs(Target - V),\n    {Best1, Diff1} =\n        case Best of\n            none -> {V, D};\n            _ ->\n                case D < Diff orelse (D == Diff andalso V < Best) of\n                    true -> {V, D};\n                    false -> {Best, Diff}\n                end\n        end,\n    Next = case Target < V of true -> maps:get(left, Node); false -> maps:get(right, Node) end,\n    dfs(Next, Target, Best1, Diff1).\n"
   }
  },
  "tags": [

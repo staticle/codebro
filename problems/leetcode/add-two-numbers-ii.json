@@ -1666,6 +1666,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public ListNode AddTwoNumbers(ListNode l1, ListNode l2) {\n        var s1 = new Stack<int>();\n        var s2 = new Stack<int>();\n        for (var curr = l1; curr != null; curr = curr.next) {\n            s1.Push(curr.val);\n        }\n        for (var curr = l2; curr != null; curr = curr.next) {\n            s2.Push(curr.val);\n        }\n\n        ListNode head = null;\n        int carry = 0;\n        while (s1.Count > 0 || s2.Count > 0 || carry != 0) {\n            int sum = (s1.Count > 0 ? s1.Pop() : 0) + (s2.Count > 0 ? s2.Pop() : 0) + carry;\n            carry = sum / 10;\n            head = new ListNode(sum % 10, head);\n        }\n        return head;\n    }\n}"
+  },
+  "erlang": {
+   "solution": "add_two_numbers(L1, L2) ->\n    S1 = collect(L1, []),\n    S2 = collect(L2, []),\n    {Digits, _} = gen([], S1, S2, 0),\n    build_nodes(Digits).\n\ncollect(nil, Acc) -> Acc;\ncollect(N, Acc) -> collect(maps:get(next, N), [maps:get(val, N) | Acc]).\n\ngen(Acc, [], [], 0) -> {Acc, 0};\ngen(Acc, A, B, Carry) ->\n    {X, A1} = pop(A),\n    {Y, B1} = pop(B),\n    S = X + Y + Carry,\n    gen([S rem 10 | Acc], A1, B1, S div 10).\n\npop([]) -> {0, []};\npop([H | T]) -> {H, T}.\n\nbuild_nodes([]) -> nil;\nbuild_nodes([V | Rest]) -> #{val => V, next => build_nodes(Rest)}.\n"
   }
  },
  "tags": [

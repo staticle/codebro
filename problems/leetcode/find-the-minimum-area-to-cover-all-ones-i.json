@@ -1420,6 +1420,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimumArea(grid: [[Int]]) -> Int {\n        let m = grid.count, n = grid[0].count\n        var x1 = m, y1 = n\n        var x2 = 0, y2 = 0\n        for i in 0..<m {\n            for j in 0..<n {\n                if grid[i][j] == 1 {\n                    x1 = min(x1, i)\n                    y1 = min(y1, j)\n                    x2 = max(x2, i)\n                    y2 = max(y2, j)\n                }\n            }\n        }\n        return (x2 - x1 + 1) * (y2 - y1 + 1)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def minimum_area(grid) do\n    pts = for {row, i} <- Enum.with_index(grid), {v, j} <- Enum.with_index(row), v == 1, do: {i, j}\n\n    case pts do\n      [] ->\n        0\n\n      _ ->\n        {xs, ys} = Enum.unzip(pts)\n        (Enum.max(xs) - Enum.min(xs) + 1) * (Enum.max(ys) - Enum.min(ys) + 1)\n    end\n  end"
+  },
+  "erlang": {
+   "solution": "minimum_area(Grid) ->\n    Pts = collect_ones(Grid, 0, []),\n    case Pts of\n        [] -> 0;\n        _ ->\n            {Xs, Ys} = lists:unzip(Pts),\n            (lists:max(Xs) - lists:min(Xs) + 1) * (lists:max(Ys) - lists:min(Ys) + 1)\n    end.\n\ncollect_ones([], _I, Acc) -> Acc;\ncollect_ones([Row | T], I, Acc) -> collect_ones(T, I + 1, collect_row(Row, 0, I, Acc)).\n\ncollect_row([], _J, _I, Acc) -> Acc;\ncollect_row([1 | T], J, I, Acc) -> collect_row(T, J + 1, I, [{I, J} | Acc]);\ncollect_row([_ | T], J, I, Acc) -> collect_row(T, J + 1, I, Acc).\n"
   }
  },
  "tags": [

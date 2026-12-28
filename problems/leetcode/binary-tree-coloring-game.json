@@ -282,6 +282,12 @@
   },
   "dart": {
    "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  bool btreeGameWinningMove(TreeNode? root, int n, int x) {\n    TreeNode? node = dfs(root, x);\n    int l = count(node?.left);\n    int r = count(node?.right);\n    int mx = l > r ? l : r;\n    if (n - l - r - 1 > mx) mx = n - l - r - 1;\n    return mx > n ~/ 2;\n  }\n  TreeNode? dfs(TreeNode? root, int x) {\n    if (root == null || root.val == x) return root;\n    TreeNode? node = dfs(root.left, x);\n    return node == null ? dfs(root.right, x) : node;\n  }\n  int count(TreeNode? root) {\n    if (root == null) return 0;\n    return 1 + count(root.left) + count(root.right);\n  }\n}"
+  },
+  "elixir": {
+   "solution": "  def btree_game_winning_move(root, n, x) do\n    node = find_node(root, x)\n    l = count(node.left)\n    r = count(node.right)\n    max(l, r, n - l - r - 1) > div(n, 2)\n  end\n\n  defp find_node(nil, _x), do: nil\n\n  defp find_node(node, x) do\n    if node.val == x do\n      node\n    else\n      find_node(node.left, x) || find_node(node.right, x)\n    end\n  end\n\n  defp count(nil), do: 0\n  defp count(node), do: 1 + count(node.left) + count(node.right)"
+  },
+  "erlang": {
+   "solution": "btree_game_winning_move(Root, N, X) ->\n    Node = find_node(Root, X),\n    L = count(maps:get(left, Node)),\n    R = count(maps:get(right, Node)),\n    max(L, R, N - L - R - 1) > N div 2.\n\nfind_node(nil, _X) -> nil;\nfind_node(Node, X) ->\n    case maps:get(val, Node) of\n        X -> Node;\n        _ ->\n            case find_node(maps:get(left, Node), X) of\n                nil -> find_node(maps:get(right, Node), X);\n                Found -> Found\n            end\n    end.\n\ncount(nil) -> 0;\ncount(Node) -> 1 + count(maps:get(left, Node)) + count(maps:get(right, Node)).\n"
   }
  },
  "tags": [

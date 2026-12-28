@@ -1463,6 +1463,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindTilt(TreeNode root) {\n        if (root == null) {\n            return 0;\n        }\n        long totalTilt = 0;\n        var sums = new Dictionary<TreeNode, long>();\n        var stack = new Stack<TreeNode>();\n        var post = new List<TreeNode>();\n        stack.Push(root);\n        while (stack.Count > 0) {\n            var node = stack.Pop();\n            post.Add(node);\n            if (node.left != null) {\n                stack.Push(node.left);\n            }\n            if (node.right != null) {\n                stack.Push(node.right);\n            }\n        }\n        for (int i = post.Count - 1; i >= 0; i--) {\n            var node = post[i];\n            long leftSum = node.left != null ? sums[node.left] : 0;\n            long rightSum = node.right != null ? sums[node.right] : 0;\n            totalTilt += Math.Abs(leftSum - rightSum);\n            sums[node] = leftSum + rightSum + node.val;\n        }\n        return (int)totalTilt;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def find_tilt(root) do\n    {t, _} = dfs(root)\n    t\n  end\n\n  defp dfs(nil), do: {0, 0}\n\n  defp dfs(node) do\n    {lt, ls} = dfs(node.left)\n    {rt, rs} = dfs(node.right)\n    sum = ls + rs + node.val\n    {lt + rt + abs(ls - rs), sum}\n  end"
+  },
+  "erlang": {
+   "solution": "find_tilt(Root) ->\n    {T, _} = dfs(Root),\n    T.\n\ndfs(nil) -> {0, 0};\ndfs(Node) ->\n    {LT, LS} = dfs(maps:get(left, Node)),\n    {RT, RS} = dfs(maps:get(right, Node)),\n    Sum = LS + RS + maps:get(val, Node),\n    {LT + RT + abs(LS - RS), Sum}.\n"
   }
  },
  "tags": [

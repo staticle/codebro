@@ -1438,6 +1438,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun levelOrder(root: TreeNode?): List<Int> {\n        val ans = mutableListOf<Int>()\n        if (root == null) return ans\n        val q = ArrayDeque<TreeNode>()\n        q.addLast(root)\n        while (q.isNotEmpty()) {\n            val size = q.size\n            for (i in 0 until size) {\n                val node = q.removeFirst()\n                ans.add(node.`val`)\n                if (node.left != null) q.addLast(node.left!!)\n                if (node.right != null) q.addLast(node.right!!)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def level_order(root) do\n    if root == nil, do: [], else: do_flat([root], []) |> Enum.reverse()\n  end\n\n  defp do_flat([], acc), do: acc\n\n  defp do_flat(level, acc) do\n    {vals, next} =\n      Enum.reduce(level, {[], []}, fn node, {vs, ns} ->\n        ns = if node.left, do: [node.left | ns], else: ns\n        ns = if node.right, do: [node.right | ns], else: ns\n        {[node.val | vs], ns}\n      end)\n\n    do_flat(Enum.reverse(next), vals ++ acc)\n  end"
+  },
+  "erlang": {
+   "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> lists:reverse(do_flat([Root], []))\n    end.\n\ndo_flat([], Acc) -> Acc;\ndo_flat(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_flat(lists:reverse(Next), Vals ++ Acc).\n"
   }
  },
  "tags": [

@@ -1438,6 +1438,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func levelOrder(_ root: TreeNode?) -> [[Int]] {\n        var ans = [[Int]]()\n        guard let root = root else { return ans }\n        var q = [root]\n        while !q.isEmpty {\n            var t = [Int]()\n            let count = q.count\n            for i in 0..<count {\n                let node = q[i]\n                t.append(node.val)\n                if let left = node.left {\n                    q.append(left)\n                }\n                if let right = node.right {\n                    q.append(right)\n                }\n            }\n            q.removeFirst(count)\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def level_order(root) do\n    if root == nil, do: [], else: do_levels([root], [])\n  end\n\n  defp do_levels([], acc), do: Enum.reverse(acc)\n\n  defp do_levels(level, acc) do\n    {vals, next} =\n      Enum.reduce(level, {[], []}, fn node, {vs, ns} ->\n        ns = if node.left, do: [node.left | ns], else: ns\n        ns = if node.right, do: [node.right | ns], else: ns\n        {[node.val | vs], ns}\n      end)\n\n    do_levels(Enum.reverse(next), [Enum.reverse(vals) | acc])\n  end"
+  },
+  "erlang": {
+   "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> do_levels([Root], [])\n    end.\n\ndo_levels([], Acc) -> lists:reverse(Acc);\ndo_levels(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_levels(lists:reverse(Next), [lists:reverse(Vals) | Acc]).\n"
   }
  },
  "tags": [

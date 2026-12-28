@@ -1438,6 +1438,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    func levelOrder(root: TreeNode?) -> [[Int]] {\n        var ans = [[Int]]()\n        guard let root = root else { return ans }\n        var q = [root]\n        while !q.isEmpty {\n            var t = [Int]()\n            let count = q.count\n            for i in 0..<count {\n                let node = q[i]\n                t.append(node.val)\n                if let left = node.left {\n                    q.append(left)\n                }\n                if let right = node.right {\n                    q.append(right)\n                }\n            }\n            q.removeFirst(count)\n            if ans.count % 2 == 1 {\n                t.reverse()\n            }\n            ans.append(t)\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def level_order(root) do\n    if root == nil, do: [], else: do_levels([root], [], 0)\n  end\n\n  defp do_levels([], acc, _i), do: Enum.reverse(acc)\n\n  defp do_levels(level, acc, i) do\n    {vals, next} =\n      Enum.reduce(level, {[], []}, fn node, {vs, ns} ->\n        ns = if node.left, do: [node.left | ns], else: ns\n        ns = if node.right, do: [node.right | ns], else: ns\n        {[node.val | vs], ns}\n      end)\n\n    ordered = Enum.reverse(vals)\n    vals = if rem(i, 2) == 1, do: Enum.reverse(ordered), else: ordered\n    do_levels(Enum.reverse(next), [vals | acc], i + 1)\n  end"
+  },
+  "erlang": {
+   "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> do_levels([Root], [], 0)\n    end.\n\ndo_levels([], Acc, _I) -> lists:reverse(Acc);\ndo_levels(Level, Acc, I) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    Ordered = lists:reverse(Vals),\n    Vals2 = case I rem 2 of\n               1 -> lists:reverse(Ordered);\n               0 -> Ordered\n           end,\n    do_levels(lists:reverse(Next), [Vals2 | Acc], I + 1).\n"
   }
  },
  "tags": [

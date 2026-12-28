@@ -1646,6 +1646,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] GetAllElements(TreeNode root1, TreeNode root2) {\n        List<int> a = new List<int>();\n        List<int> b = new List<int>();\n        Inorder(root1, a);\n        Inorder(root2, b);\n\n        int m = a.Count, n = b.Count;\n        int[] ans = new int[m + n];\n        int i = 0, j = 0, k = 0;\n\n        while (i < m && j < n) {\n            if (a[i] <= b[j]) {\n                ans[k++] = a[i++];\n            } else {\n                ans[k++] = b[j++];\n            }\n        }\n        while (i < m) {\n            ans[k++] = a[i++];\n        }\n        while (j < n) {\n            ans[k++] = b[j++];\n        }\n        return ans;\n    }\n\n    private void Inorder(TreeNode root, List<int> nums) {\n        Stack<TreeNode> stack = new Stack<TreeNode>();\n        TreeNode curr = root;\n        while (curr != null || stack.Count > 0) {\n            while (curr != null) {\n                stack.Push(curr);\n                curr = curr.left;\n            }\n            curr = stack.Pop();\n            nums.Add(curr.val);\n            curr = curr.right;\n        }\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def get_all_elements(root1, root2) do\n    merge(inorder(root1, []), inorder(root2, []))\n  end\n\n  defp inorder(nil, acc), do: acc\n\n  defp inorder(node, acc) do\n    acc = inorder(node.right, acc)\n    acc = [node.val | acc]\n    inorder(node.left, acc)\n  end\n\n  defp merge([], b), do: b\n  defp merge(a, []), do: a\n\n  defp merge([x | ra], [y | rb]) do\n    if x <= y do\n      [x | merge(ra, [y | rb])]\n    else\n      [y | merge([x | ra], rb)]\n    end\n  end"
+  },
+  "erlang": {
+   "solution": "get_all_elements(Root1, Root2) ->\n    merge(inorder(Root1, []), inorder(Root2, [])).\n\ninorder(nil, Acc) -> Acc;\ninorder(Node, Acc) ->\n    Acc1 = inorder(maps:get(right, Node), Acc),\n    Acc2 = [maps:get(val, Node) | Acc1],\n    inorder(maps:get(left, Node), Acc2).\n\nmerge([], B) -> B;\nmerge(A, []) -> A;\nmerge([X | RA], [Y | RB]) when X =< Y -> [X | merge(RA, [Y | RB])];\nmerge([X | RA], [Y | RB]) -> [Y | merge([X | RA], RB)].\n"
   }
  },
  "tags": [

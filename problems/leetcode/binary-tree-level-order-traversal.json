@@ -1463,6 +1463,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[][] LevelOrder(TreeNode root) {\n        var ans = new List<int[]>();\n        if (root == null) {\n            return ans.ToArray();\n        }\n\n        var q = new Queue<TreeNode>();\n        q.Enqueue(root);\n\n        while (q.Count > 0) {\n            int size = q.Count;\n            var level = new int[size];\n            for (int i = 0; i < size; i++) {\n                TreeNode node = q.Dequeue();\n                level[i] = node.val;\n                if (node.left != null) {\n                    q.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    q.Enqueue(node.right);\n                }\n            }\n            ans.Add(level);\n        }\n\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def level_order(root) do\n    if root == nil, do: [], else: do_levels([root], [])\n  end\n\n  defp do_levels([], acc), do: Enum.reverse(acc)\n\n  defp do_levels(level, acc) do\n    {vals, next} =\n      Enum.reduce(level, {[], []}, fn node, {vs, ns} ->\n        ns = if node.left, do: [node.left | ns], else: ns\n        ns = if node.right, do: [node.right | ns], else: ns\n        {[node.val | vs], ns}\n      end)\n\n    do_levels(Enum.reverse(next), [Enum.reverse(vals) | acc])\n  end"
+  },
+  "erlang": {
+   "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> do_levels([Root], [])\n    end.\n\ndo_levels([], Acc) -> lists:reverse(Acc);\ndo_levels(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_levels(lists:reverse(Next), [lists:reverse(Vals) | Acc]).\n"
   }
  },
  "tags": [

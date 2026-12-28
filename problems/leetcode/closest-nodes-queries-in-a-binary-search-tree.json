@@ -1209,6 +1209,12 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var nums: [Int] = []\n\n    func closestNodes(root: TreeNode?, queries: [Int]) -> [[Int]] {\n        dfs(root)\n        var ans: [[Int]] = []\n        for x in queries {\n            let i = lowerBound(nums, x + 1) - 1\n            let j = lowerBound(nums, x)\n            let mi = (i >= 0 && i < nums.count) ? nums[i] : -1\n            let mx = (j >= 0 && j < nums.count) ? nums[j] : -1\n            ans.append([mi, mx])\n        }\n        return ans\n    }\n\n    private func lowerBound(_ arr: [Int], _ target: Int) -> Int {\n        var lo = 0, hi = arr.count\n        while lo < hi {\n            let mid = lo + (hi - lo) / 2\n            if arr[mid] < target {\n                lo = mid + 1\n            } else {\n                hi = mid\n            }\n        }\n        return lo\n    }\n\n    private func dfs(_ node: TreeNode?) {\n        guard let node = node else { return }\n        dfs(node.left)\n        nums.append(node.val)\n        dfs(node.right)\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def closest_nodes(root, queries) do\n    nums = root |> inorder_vals([]) |> Enum.reverse()\n    Enum.map(queries, fn x -> [pred(nums, x), succ(nums, x)] end)\n  end\n\n  defp inorder_vals(nil, acc), do: acc\n\n  defp inorder_vals(node, acc) do\n    acc = inorder_vals(node.right, acc)\n    acc = [node.val | acc]\n    inorder_vals(node.left, acc)\n  end\n\n  defp pred(nums, x), do: nums |> Enum.filter(&(&1 <= x)) |> Enum.max(fn -> -1 end)\n  defp succ(nums, x), do: nums |> Enum.filter(&(&1 >= x)) |> Enum.min(fn -> -1 end)"
+  },
+  "erlang": {
+   "solution": "closest_nodes(Root, Queries) ->\n    Nums = lists:reverse(inorder_vals(Root, [])),\n    [[pred(Nums, X), succ(Nums, X)] || X <- Queries].\n\ninorder_vals(nil, Acc) -> Acc;\ninorder_vals(Node, Acc) ->\n    Acc1 = inorder_vals(maps:get(right, Node), Acc),\n    Acc2 = [maps:get(val, Node) | Acc1],\n    inorder_vals(maps:get(left, Node), Acc2).\n\npred(Nums, X) ->\n    case [V || V <- Nums, V =< X] of\n        [] -> -1;\n        L -> lists:max(L)\n    end.\n\nsucc(Nums, X) ->\n    case [V || V <- Nums, V >= X] of\n        [] -> -1;\n        L -> lists:min(L)\n    end.\n"
   }
  },
  "tags": [

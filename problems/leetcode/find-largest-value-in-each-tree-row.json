@@ -1459,6 +1459,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] LargestValues(TreeNode root) {\n        if (root == null) {\n            return Array.Empty<int>();\n        }\n\n        var ans = new List<int>();\n        var queue = new Queue<TreeNode>();\n        queue.Enqueue(root);\n\n        while (queue.Count > 0) {\n            int size = queue.Count;\n            int rowMax = int.MinValue;\n            for (int i = 0; i < size; i++) {\n                TreeNode node = queue.Dequeue();\n                if (node.val > rowMax) {\n                    rowMax = node.val;\n                }\n                if (node.left != null) {\n                    queue.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    queue.Enqueue(node.right);\n                }\n            }\n            ans.Add(rowMax);\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def largest_values(root) do\n    if root == nil, do: [], else: do_levels([root], []) |> Enum.map(&Enum.max/1)\n  end\n\n  defp do_levels([], acc), do: Enum.reverse(acc)\n\n  defp do_levels(level, acc) do\n    {vals, next} =\n      Enum.reduce(level, {[], []}, fn node, {vs, ns} ->\n        ns = if node.left, do: [node.left | ns], else: ns\n        ns = if node.right, do: [node.right | ns], else: ns\n        {[node.val | vs], ns}\n      end)\n\n    do_levels(Enum.reverse(next), [Enum.reverse(vals) | acc])\n  end"
+  },
+  "erlang": {
+   "solution": "largest_values(Root) ->\n    case Root of\n        nil -> [];\n        _ -> [lists:max(L) || L <- do_levels([Root], [])]\n    end.\n\ndo_levels([], Acc) -> lists:reverse(Acc);\ndo_levels(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_levels(lists:reverse(Next), [lists:reverse(Vals) | Acc]).\n"
   }
  },
  "tags": [

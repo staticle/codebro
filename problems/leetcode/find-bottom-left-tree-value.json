@@ -1450,6 +1450,12 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun findBottomLeftValue(root: TreeNode?): Int {\n        val q = ArrayDeque<TreeNode>()\n        q.addLast(root!!)\n        var ans = 0\n        while (q.isNotEmpty()) {\n            ans = q.first().`val`\n            val size = q.size\n            for (i in 0 until size) {\n                val node = q.removeFirst()\n                node.left?.let { q.addLast(it) }\n                node.right?.let { q.addLast(it) }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def find_bottom_left_value(root) do\n    if root == nil, do: nil, else: do_bfs([root])\n  end\n\n  defp do_bfs([node | _rest]), do: node.val\n\n  defp do_bfs(queue) do\n    next = Enum.flat_map(queue, fn node -> List.wrap(node.left) ++ List.wrap(node.right) end)\n    do_bfs(next)\n  end"
+  },
+  "erlang": {
+   "solution": "find_bottom_left_value(Root) ->\n    case Root of\n        nil -> nil;\n        _ -> do_bfs([Root])\n    end.\n\ndo_bfs([Node | _Rest]) -> maps:get(val, Node);\ndo_bfs(Queue) ->\n    Next = lists:flatten([maybe(maps:get(left, N)) ++ maybe(maps:get(right, N)) || N <- Queue]),\n    do_bfs(Next).\n\nmaybe(nil) -> [];\nmaybe(N) -> [N].\n"
   }
  },
  "tags": [

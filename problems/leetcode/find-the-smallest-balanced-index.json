@@ -1478,6 +1478,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int SmallestBalancedIndex(int[] nums) {\n        long s = 0;\n        foreach (int x in nums) {\n            s += x;\n        }\n\n        long p = 1;\n        for (int i = nums.Length - 1; i >= 0; i--) {\n            s -= nums[i];\n            if (s == p) {\n                return i;\n            }\n            if (p > long.MaxValue / nums[i]) {\n                break;\n            }\n            p *= nums[i];\n            if (p >= s) {\n                break;\n            }\n        }\n\n        return -1;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def smallest_balanced_index(nums) do\n    arr = Enum.to_list(nums)\n    do_scan(arr, Enum.sum(arr), 1, length(arr) - 1)\n  end\n\n  defp do_scan(_arr, _s, _p, i) when i < 0, do: -1\n\n  defp do_scan(arr, s, p, i) do\n    v = Enum.at(arr, i)\n    s = s - v\n\n    cond do\n      s == p -> i\n      p * v >= s -> -1\n      true -> do_scan(arr, s, p * v, i - 1)\n    end\n  end"
+  },
+  "erlang": {
+   "solution": "smallest_balanced_index(Nums) -> do_scan(Nums, lists:sum(Nums), 1, length(Nums) - 1).\n\ndo_scan(_Nums, _S, _P, I) when I < 0 -> -1;\ndo_scan(Nums, S, P, I) ->\n    V = lists:nth(I + 1, Nums),\n    S1 = S - V,\n    case S1 of\n        P -> I;\n        _ -> case P * V >= S1 of true -> -1; false -> do_scan(Nums, S1, P * V, I - 1) end\n    end.\n"
   }
  },
  "tags": [

@@ -1463,6 +1463,12 @@
   },
   "csharp": {
    "solution": "public class Solution\n{\n    public int LongestConsecutive(TreeNode root)\n    {\n        if (root == null)\n        {\n            return 0;\n        }\n\n        int ans = 0;\n        var stack = new Stack<(TreeNode node, int len)>();\n        stack.Push((root, 1));\n\n        while (stack.Count > 0)\n        {\n            var (node, len) = stack.Pop();\n            if (len > ans)\n            {\n                ans = len;\n            }\n\n            if (node.left != null)\n            {\n                int nextLen = node.left.val - node.val == 1 ? len + 1 : 1;\n                stack.Push((node.left, nextLen));\n            }\n\n            if (node.right != null)\n            {\n                int nextLen = node.right.val - node.val == 1 ? len + 1 : 1;\n                stack.Push((node.right, nextLen));\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def longest_consecutive(root) do\n    {ans, _} = dfs(root, 0)\n    ans\n  end\n\n  defp dfs(nil, ans), do: {ans, 0}\n\n  defp dfs(node, ans) do\n    {a1, l} = dfs(node.left, ans)\n    {a2, r} = dfs(node.right, a1)\n    l = if node.left && node.left.val - node.val == 1, do: l + 1, else: 1\n    r = if node.right && node.right.val - node.val == 1, do: r + 1, else: 1\n    t = max(l, r)\n    {max(a2, t), t}\n  end"
+  },
+  "erlang": {
+   "solution": "longest_consecutive(Root) ->\n    {Ans, _} = dfs(Root, 0),\n    Ans.\n\ndfs(nil, Ans) -> {Ans, 0};\ndfs(Node, Ans) ->\n    {A1, L0} = dfs(maps:get(left, Node), Ans),\n    {A2, R0} = dfs(maps:get(right, Node), A1),\n    V = maps:get(val, Node),\n    L =\n        case maps:get(left, Node) of\n            nil -> 1;\n            Ln -> case maps:get(val, Ln) - V of 1 -> L0 + 1; _ -> 1 end\n        end,\n    R =\n        case maps:get(right, Node) of\n            nil -> 1;\n            Rn -> case maps:get(val, Rn) - V of 1 -> R0 + 1; _ -> 1 end\n        end,\n    T = max(L, R),\n    {max(A2, T), T}.\n"
   }
  },
  "tags": [
