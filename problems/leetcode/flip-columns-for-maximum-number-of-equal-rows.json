@@ -1476,6 +1476,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxEqualRowsAfterFlips(int[][] matrix) {\n        Dictionary<string, int> cnt = new Dictionary<string, int>();\n        int ans = 0;\n        int n = matrix[0].Length;\n        foreach (int[] row in matrix) {\n            char[] cs = new char[n];\n            for (int i = 0; i < n; ++i) {\n                cs[i] = (char)('0' + (row[0] ^ row[i]));\n            }\n            string key = new string(cs);\n            int next = cnt.TryGetValue(key, out int cur) ? cur + 1 : 1;\n            cnt[key] = next;\n            if (next > ans) {\n                ans = next;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def max_equal_rows_after_flips(matrix) do\n    matrix |> Enum.map(&normalize_row/1) |> Enum.frequencies() |> Map.values() |> Enum.max()\n  end\n\n  defp normalize_row(row), do: if(hd(row) == 0, do: row, else: Enum.map(row, &(1 - &1)))"
+  },
+  "erlang": {
+   "solution": "max_equal_rows_after_flips(Matrix) ->\n    Counts =\n        lists:foldl(\n            fun(Row, Acc) -> maps:update_with(normalize_row(Row), fun(C) -> C + 1 end, 1, Acc) end,\n            #{},\n            Matrix\n        ),\n    lists:max(maps:values(Counts)).\n\nnormalize_row(Row) ->\n    case Row of\n        [0 | _] -> Row;\n        _ -> [1 - X || X <- Row]\n    end.\n"
   }
  },
  "tags": [

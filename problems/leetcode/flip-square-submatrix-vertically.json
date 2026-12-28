@@ -252,6 +252,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[][] ReverseSubmatrix(int[][] grid, int x, int y, int k) {\n        for (int i = x; i < x + k / 2; i++) {\n            int i2 = x + k - 1 - (i - x);\n            for (int j = y; j < y + k; j++) {\n                int t = grid[i][j];\n                grid[i][j] = grid[i2][j];\n                grid[i2][j] = t;\n            }\n        }\n        return grid;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "  def reverse_submatrix(grid, x, y, k) do\n    grid = Enum.to_list(grid)\n    {before, target} = Enum.split(grid, x)\n    {sub, after_rows} = Enum.split(target, k)\n\n    new_sub =\n      sub\n      |> Enum.with_index()\n      |> Enum.map(fn {row, idx} ->\n        src = Enum.at(sub, k - 1 - idx)\n        {_pre_s, rest_s} = Enum.split(src, y)\n        {seg_s, _post_s} = Enum.split(rest_s, k)\n        {pre_r, rest_r} = Enum.split(row, y)\n        {_seg_r, post_r} = Enum.split(rest_r, k)\n        pre_r ++ seg_s ++ post_r\n      end)\n\n    before ++ new_sub ++ after_rows\n  end"
+  },
+  "erlang": {
+   "solution": "reverse_submatrix(Grid, X, Y, K) ->\n    {Before, Target} = lists:split(X, Grid),\n    {Sub, After} = lists:split(K, Target),\n    Before ++ swap_pairs(Sub, lists:reverse(Sub), Y, K) ++ After.\n\nswap_pairs([], [], _Y, _K) -> [];\nswap_pairs([R1 | T1], [R2 | T2], Y, K) ->\n    {Pre1, Rest1} = lists:split(Y, R1),\n    {_S1, Post1} = lists:split(K, Rest1),\n    {Pre2, Rest2} = lists:split(Y, R2),\n    {S2, _Post2} = lists:split(K, Rest2),\n    [Pre1 ++ S2 ++ Post1 | swap_pairs(T1, T2, Y, K)].\n"
   }
  },
  "tags": [
