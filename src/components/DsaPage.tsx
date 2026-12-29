@@ -189,7 +189,7 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
   const stagePane = (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       <Box sx={{ flex: 1, minHeight: 0 }}>
-        <DsaCanvas objects={state.timeline[state.index]?.objects ?? []} gestures={isMobile} />
+        <DsaCanvas objects={state.timeline[state.index]?.objects ?? []} />
       </Box>
       <PlayerControls state={state} dispatch={dispatch} />
     </Box>

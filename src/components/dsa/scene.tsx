@@ -9,7 +9,7 @@
  * visualisers' tween engine is replaced without adding a dependency.
  */
 import { Box } from '@mui/material';
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type TouchEvent } from 'react';
 import { STAGE_H, STAGE_W } from '../../dsa/steps';
 import type { DsaHighlight, DsaObject } from '../../dsa/types';
 import { colors } from '../../theme';
@@ -68,16 +68,18 @@ interface GestureState {
 /**
  * Scales the logical stage to fit, centred, without distortion.
  *
- * With `gestures` on (mobile), one finger pans the fitted stage and two
- * fingers pinch-zoom it around their midpoint; a double tap resets the view.
- * The gesture transform composes on top of the fit scale, so desktops keep
- * the plain fit behaviour.
+ * One finger pans the fitted stage and two fingers pinch-zoom it around their
+ * midpoint; a mouse or pen drag pans it too, and a double tap or double click
+ * resets the view. The gesture transform composes on top of the fit scale.
  */
-export function Stage({ children, gestures = false }: { children: ReactNode; gestures?: boolean }) {
+export function Stage({ children }: { children: ReactNode }) {
   const host = useRef<HTMLDivElement | null>(null);
   const [fit, setFit] = useState(1);
   const [view, setView] = useState({ zoom: 1, x: 0, y: 0 });
   const gesture = useRef<GestureState | null>(null);
+  // Mouse/pen drag bookkeeping: the last drag position, null when not dragging.
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
   useEffect(() => {
     const element = host.current;
     if (!element) return undefined;
@@ -106,7 +108,6 @@ export function Stage({ children, gestures = false }: { children: ReactNode; ges
   };
 
   const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    if (!gestures) return;
     const state = gesture.current ?? { points: new Map(), distance: 0, lastTap: 0, moved: false, multi: false };
     gesture.current = state;
     if (!state.points.size) {
@@ -149,7 +150,7 @@ export function Stage({ children, gestures = false }: { children: ReactNode; ges
 
   const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
     const state = gesture.current;
-    if (!gestures || !state || !state.points.size) return;
+    if (!state || !state.points.size) return;
     const before = new Map(state.points);
     trackTouches(event, state);
     if (state.points.size >= 2) applyPinch(state);
@@ -158,7 +159,7 @@ export function Stage({ children, gestures = false }: { children: ReactNode; ges
 
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     const state = gesture.current;
-    if (!gestures || !state) return;
+    if (!state) return;
     for (const touch of Array.from(event.changedTouches)) state.points.delete(touch.identifier);
     if (state.points.size < 2) state.distance = 0;
     const lifted = event.changedTouches.length === 1;
@@ -169,15 +170,52 @@ export function Stage({ children, gestures = false }: { children: ReactNode; ges
     }
   };
 
+  // Mouse and pen pan: pointer events filtered away from touch, which the
+  // touch handlers above own. Capture keeps the drag alive outside the host.
+  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch' || event.button !== 0) return;
+    drag.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDragging(true);
+  };
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const from = drag.current;
+    if (!from || event.pointerType === 'touch') return;
+    const dx = event.clientX - from.x;
+    const dy = event.clientY - from.y;
+    drag.current = { x: event.clientX, y: event.clientY };
+    if (dx || dy) setView((view) => ({ ...view, x: view.x + dx, y: view.y + dy }));
+  };
+
+  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch') return;
+    drag.current = null;
+    setDragging(false);
+  };
+
   const scale = fit * view.zoom;
   return (
     <Box
       ref={host}
       data-dsa-stage
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onDoubleClick={() => setView({ zoom: 1, x: 0, y: 0 })}
       onTouchStart={onTouchStart}
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
-      sx={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: gestures ? 'none' : 'auto' }}
+      sx={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        touchAction: 'none',
+        cursor: dragging ? 'grabbing' : 'grab',
+        userSelect: 'none',
+      }}
     >
       <Box
         sx={{

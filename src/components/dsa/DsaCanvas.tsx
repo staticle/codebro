@@ -1,11 +1,11 @@
 /** The single DSA scene renderer: scales the stage and draws one snapshot.
- *  `gestures` turns on mobile pan/pinch-zoom of the fitted stage. */
+ *  The stage pans by drag (touch, mouse or pen) and pinch-zooms on touch. */
 import type { DsaObject } from '../../dsa/types';
 import { SceneObjects, Stage } from './scene';
 
-export function DsaCanvas({ objects, gestures }: { objects: DsaObject[]; gestures?: boolean }) {
+export function DsaCanvas({ objects }: { objects: DsaObject[] }) {
   return (
-    <Stage gestures={gestures}>
+    <Stage>
       <SceneObjects objects={objects} />
     </Stage>
   );
