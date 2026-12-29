@@ -1,6 +1,6 @@
 /** Sorting visualisations over a shared bar scene. */
 import type { DsaObject, DsaSpec, DsaStep } from '../types';
-import { circle, line, rect, siftDown, sortOrder, track, treeXY } from '../steps';
+import { STAGE_W, circle, line, rect, siftDown, sortOrder, track, treeXY } from '../steps';
 
 const X0 = 90;
 const STEP = 62;
@@ -13,13 +13,17 @@ const W = 46;
  * the occurrence index keeps repeated values (counting sort) uniquely keyed.
  */
 function bars(order: number[], tint: number[] = []): DsaObject[] {
+  const min = Math.min(0, ...order);
   const peak = Math.max(1, ...order);
+  const span = Math.max(1, peak - min);
+  const step = Math.min(STEP, (STAGE_W - 2 * X0) / Math.max(1, order.length));
+  const width = Math.min(W, step - 6);
   const seen = new Map<number, number>();
   return order.map((value, pos) => {
     const occurrence = seen.get(value) ?? 0;
     seen.set(value, occurrence + 1);
-    const height = Math.max(8, Math.round((value / peak) * MAXH));
-    return rect(`v${value}-${occurrence}`, X0 + pos * STEP, BASE - height, W, height, {
+    const height = Math.max(8, Math.round(((value - min) / span) * MAXH));
+    return rect(`v${value}-${occurrence}`, X0 + pos * step, BASE - height, width, height, {
       label: String(value),
       highlight: tint.includes(value) ? 'gold' : null,
     });
@@ -217,9 +221,10 @@ export const comparisonSort: DsaSpec = {
 function heapLayout(values: number[]): DsaObject[] {
   const layout: DsaObject[] = [];
   const centres: Array<{ x: number; y: number }> = [];
+  const hGap = Math.min(60, (STAGE_W - 160) / Math.max(1, values.length));
   values.forEach((value, index) => {
     const depth = Math.floor(Math.log2(index + 1));
-    const { x, y } = treeXY(depth, index, { y0: 60, hGap: 60, vGap: 70 });
+    const { x, y } = treeXY(depth, index, { y0: 60, hGap, vGap: 70 });
     // A circle's x/y is its centre; edges run centre to centre.
     const centre = { x: x + 120, y };
     layout.push(circle(`h${index}`, centre.x, centre.y, 22, { label: String(value) }));
@@ -244,16 +249,16 @@ function heapSteps(input: number[], base: DsaObject[]): DsaStep[] {
     t.say(`Sift down index ${start}: ${work.join(' ')}.`);
   }
   t.say(`Max-heap: ${work.join(' ')} — every parent is at least its children.`);
-  const output: number[] = [];
+  const output = new Array<number>(work.length);
   for (let size = work.length; size > 0; size -= 1) {
-    output.push(work[0]);
+    output[size - 1] = work[0];
     work[0] = work[size - 1];
     work.length = size - 1;
     siftDown(work, 0, (a, b) => a > b);
     const layout = heapLayout(work);
-    const tails = bars(output).map((object) => ({ ...object, y: 392, h: Math.min(object.h, 56) }));
+    const tails = bars(output.slice(size)).map((object) => ({ ...object, y: 392, h: Math.min(object.h, 56) }));
     t.replaceAll([...layout, ...tails]);
-    t.say(`Extract max ${output[output.length - 1]}: move the last leaf to the root and sift down.`);
+    t.say(`Extract max ${output[size - 1]}: move the last leaf to the root and sift down.`);
   }
   t.say(`Sorted: ${output.join(' ')}`);
   return t.steps;
@@ -286,23 +291,21 @@ const COUNT_INPUT = [3, 1, 3, 2, 1];
 
 function countingSteps(input: number[], base: DsaObject[]): DsaStep[] {
   const values = sortOrder(input, base, COUNT_INPUT);
-  const max = Math.max(...values);
-  const counts = Array.from({ length: max + 1 }, () => 0);
-  values.forEach((value) => {
-    counts[value] += 1;
-  });
+  const distinct = [...new Set(values)].sort((a, b) => a - b);
+  const counts = new Map<number, number>();
+  values.forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+  const step = Math.min(STEP, (STAGE_W - 2 * X0) / Math.max(1, distinct.length));
+  const width = Math.min(W, step - 6);
   const countBars = () =>
-    counts.map((count, value) =>
-      rect(`k${value}`, X0 + value * STEP, BASE - 40 - count * 60, W, Math.max(6, count * 60), { label: String(count) }),
-    );
+    distinct.map((value, index) => {
+      const count = counts.get(value) ?? 0;
+      return rect(`k${value}`, X0 + index * step, BASE - 40 - count * 60, width, Math.max(6, count * 60), { label: String(count) });
+    });
   const t = track([]);
-  t.say('Count occurrences of each value.');
+  t.say(`Count occurrences of each distinct value in ${values.join(' ')}.`);
   t.replaceAll(countBars());
   t.say('Counting array: how many of each value.');
-  const output: number[] = [];
-  counts.forEach((count, value) => {
-    for (let index = 0; index < count; index += 1) output.push(value);
-  });
+  const output = distinct.flatMap((value) => Array.from({ length: counts.get(value) ?? 0 }, () => value));
   t.replaceAll([...countBars(), ...bars(output).map((object) => ({ ...object, y: 90, h: Math.min(object.h, 60) }))]);
   t.say(`Collect in value order: ${output.join(' ')}`);
   return t.steps;
@@ -355,13 +358,22 @@ const BUCKET_INPUT = [42, 7, 19, 12, 29, 5];
 function bucketSteps(input: number[], base: DsaObject[]): DsaStep[] {
   const values = sortOrder(input, base, BUCKET_INPUT);
   const buckets = 5;
-  const scale = 10;
-  const t = track(bucketColumns(buckets, 90, 160, 90, 80, 40));
-  t.say('Five buckets, each holding a tenth of the range.');
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = hi - lo + 1;
+  const step = Math.min(160, (STAGE_W - 180) / buckets);
+  const width = Math.min(90, step - 12);
+  const columns = () => bucketColumns(buckets, 90, step, width, 80, 40);
+  const cells = (group: number[], index: number) => bucketCells(group, index, 90, step, width, 80, 40);
+  const t = track(columns());
+  t.say(`Five buckets spanning ${lo}..${hi} — bucket index = floor((v − ${lo}) × 5 / ${span}).`);
   const groups: number[][] = Array.from({ length: buckets }, () => []);
-  values.forEach((value) => groups[Math.min(buckets - 1, Math.floor(value / scale))].push(value));
+  values.forEach((value) => {
+    const index = Math.min(buckets - 1, Math.floor(((value - lo) * buckets) / span));
+    groups[index].push(value);
+  });
   groups.forEach((group, index) => {
-    t.replaceAll([...bucketColumns(buckets, 90, 160, 90, 80, 40), ...bucketCells(group, index, 90, 160, 90, 80, 40)]);
+    t.replaceAll([...columns(), ...cells(group, index)]);
     t.say(`Bucket ${index} receives ${group.join(', ') || 'nothing'}.`);
   });
   const sorted = groups.flat().sort((a, b) => a - b);
@@ -395,9 +407,9 @@ export const bucketSort: DsaSpec = {
 const RADIX_INPUT = [170, 45, 75, 90, 802, 24, 2, 66];
 
 function radixSteps(input: number[], base: DsaObject[]): DsaStep[] {
-  const values = sortOrder(input, base, RADIX_INPUT);
+  const values = [...sortOrder(input, base, RADIX_INPUT)];
   const t = track(bucketColumns(10, 60, 88, 64, 80, 40));
-  t.say('LSD radix sort: distribute by each digit, least significant first.');
+  t.say('LSD radix sort: distribute by each digit of the magnitude, least significant first.');
   const pass = (digit: number) => {
     const groups: number[][] = Array.from({ length: 10 }, () => []);
     values.forEach((value) => groups[Math.floor(Math.abs(value) / digit) % 10].push(value));
@@ -406,24 +418,23 @@ function radixSteps(input: number[], base: DsaObject[]): DsaStep[] {
       t.replaceAll([...bucketColumns(10, 60, 88, 64, 80, 40), ...bucketCells(group, index, 60, 88, 64, 80, 40)]);
       t.say(`Digit ${index}: ${group.join(', ')}.`);
     });
-    const collected = groups.flat();
-    values.length = 0;
-    values.push(...collected);
-    t.replaceAll(bars(collected).map((object) => ({ ...object, y: 380, h: Math.min(object.h, 60) })));
-    t.say(`Collect in bucket order: ${collected.join(' ')}`);
+    values.splice(0, values.length, ...groups.flat());
+    t.replaceAll(bars(values).map((object) => ({ ...object, y: 380, h: Math.min(object.h, 60) })));
+    t.say(`Collect in bucket order: ${values.join(' ')}`);
   };
-  // One pass per decimal digit of the largest value; stopping early leaves
-  // wider values unsorted while the caption still claims the array is sorted.
+  // One pass per decimal digit of the largest magnitude; negative keys are
+  // ordered by magnitude and then reversed so the final order is signed.
   const place = (digit: number) =>
     digit === 1 ? 'ones' : digit === 10 ? 'tens' : digit === 100 ? 'hundreds' : digit === 1000 ? 'thousands' : `place ${digit}`;
-  const max = values.length > 0 ? Math.max(...values) : 0;
+  const maxAbs = values.length > 0 ? Math.max(...values.map(Math.abs)) : 0;
   let digit = 1;
-  while (Math.floor(Math.abs(max) / digit) > 0) {
+  while (digit === 1 || Math.floor(maxAbs / digit) > 0) {
     t.say(`Distribute by the ${place(digit)} digit.`);
     pass(digit);
     digit *= 10;
   }
-  t.say(`Sorted: ${values.join(' ')}`);
+  const sorted = [...values.filter((value) => value < 0).reverse(), ...values.filter((value) => value >= 0)];
+  t.say(`Sorted: ${sorted.join(' ')}`);
   return t.steps;
 }
 

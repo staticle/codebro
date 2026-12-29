@@ -45,7 +45,8 @@ function ubcWordHash(word: string): number {
 }
 
 function hashKey(key: HashKey, size: number): number {
-  return typeof key === 'number' ? key % size : ubcWordHash(key) % size;
+  const raw = typeof key === 'number' ? key : ubcWordHash(key);
+  return ((raw % size) + size) % size;
 }
 
 function hashMode(options: DsaOptions): HashMode {
@@ -119,7 +120,7 @@ function openSearchDemo(values: number[], base: DsaObject[], options: DsaOptions
   const target = hashInputs(values, fields, mode, [12])[0];
   const bucket = hashKey(target, SIZE);
   const chain = chainsFrom(base, mode).get(bucket) ?? [];
-  const t = track(chain.length > 0 ? base : [...buckets(), chainCell(bucket, 0, target)]);
+  const t = track(base.length > 0 ? base : buckets());
   t.say(`Search ${target}: hash to bucket ${bucket} and walk the chain.`);
   let found = false;
   for (const [slot, value] of chain.entries()) {
@@ -235,8 +236,10 @@ type ProbeStep = (home: number, attempt: number, value: HashKey) => number;
 
 const LINEAR_STEP: ProbeStep = (home, attempt) => (home + attempt) % TSIZE;
 const QUADRATIC_STEP: ProbeStep = (home, attempt) => (home + attempt * attempt) % TSIZE;
-/** UBC ClosedHash2's secondary hash: a step in 1..7, coprime with the table size. */
-const DOUBLE_STEP: ProbeStep = (home, attempt, value) => (home + attempt * (7 - hashKey(value, 7))) % TSIZE;
+/** Secondary-hash strides coprime with the 10-slot table, so probes visit every slot. */
+const DOUBLE_STRIDES = [1, 3, 7, 9];
+const DOUBLE_STEP: ProbeStep = (home, attempt, value) =>
+  (home + attempt * DOUBLE_STRIDES[hashKey(value, DOUBLE_STRIDES.length)]) % TSIZE;
 
 function closedInsertWith(
   values: number[],
@@ -259,6 +262,10 @@ function closedInsertWith(
     while (keys[probe] !== undefined && keys[probe] !== 'tomb' && attempt < TSIZE) {
       attempt += 1;
       probe = step(home, attempt, value);
+    }
+    if (keys[probe] !== undefined && keys[probe] !== 'tomb') {
+      t.say(`Insert ${value}: no free slot in ${TSIZE} probes — the key is dropped.`);
+      return;
     }
     keys[probe] = value;
     t.replaceAll(closedScene(keys));
@@ -297,7 +304,7 @@ const doubleHashInsertDemo = (values: number[], base: DsaObject[], options: DsaO
     options,
     fields,
     DOUBLE_STEP,
-    'Double hashing: each probe jumps 7 − (value % 7) slots.',
+    'Double hashing: each probe jumps a stride coprime with 10.',
     (value, home, probe) => `Insert ${value}: home slot ${home}, double hashing landed on ${probe}.`,
   );
 
@@ -443,7 +450,7 @@ export const closedHash: DsaSpec = {
     {
       id: 'insert-double',
       label: 'Insert (double hashing)',
-      code: 'probe = (home + i * (7 - v % 7)) % n;',
+      code: 'probe = (home + i * stride(v)) % n;  // stride coprime with n',
       demo: doubleHashInsertDemo,
     },
   ],

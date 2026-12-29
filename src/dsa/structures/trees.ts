@@ -2098,30 +2098,104 @@ export const compressedTrie: DsaSpec = {
 
 const SPLAY_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
 
+const sameShape = (a: BSTNode | undefined, b: BSTNode | undefined): boolean => {
+  if (!a || !b) return a === b;
+  return a.key === b.key && sameShape(a.left, b.left) && sameShape(a.right, b.right);
+};
+
 /**
- * Splay `key` to the root: collect every key, then rebuild the tree inserting
- * the target first so it lands at the root and the rest follow BST order.
- * The in-order sequence is preserved, which is what a splay guarantees.
+ * One rotation lifting the pivot's `side` child above the pivot; returns the
+ * new root. Rotations preserve BST order, so the pivot is found by key.
  */
-function splayKey(root: BSTNode | undefined, key: number): { root: BSTNode | undefined; moved: boolean } {
-  if (!root) return { root: undefined, moved: false };
-  const keys: number[] = [];
-  const collect = (node: BSTNode | undefined) => {
-    if (!node) return;
-    collect(node.left);
-    keys.push(node.key);
-    collect(node.right);
-  };
-  collect(root);
-  if (!keys.includes(key)) return { root, moved: false };
-  // Rebuild with the target first: it becomes the root, the rest keep BST order.
-  let rebuilt: BSTNode | undefined;
-  for (const value of [key, ...keys.filter((value) => value !== key)]) {
-    const { root: grown } = bstInsertKey(rebuilt, value);
-    rebuilt = grown;
+function liftChild(root: BSTNode, pivotKey: number, side: 'left' | 'right'): BSTNode {
+  let pivotParent: BSTNode | undefined;
+  let pivot: BSTNode | undefined = root;
+  while (pivot) {
+    if (pivot.key === pivotKey) break;
+    pivotParent = pivot;
+    pivot = pivotKey < pivot.key ? pivot.left : pivot.right;
   }
-  return { root: rebuilt, moved: true };
+  if (!pivot) return root;
+  const child = side === 'left' ? pivot.left : pivot.right;
+  if (!child) return root;
+  if (side === 'left') {
+    pivot.left = child.right;
+    child.right = pivot;
+  } else {
+    pivot.right = child.left;
+    child.left = pivot;
+  }
+  if (!pivotParent) return child;
+  if (pivotParent.left === pivot) pivotParent.left = child;
+  else pivotParent.right = child;
+  return root;
 }
+
+/**
+ * Splay `key` to the root with real rotations: zig-zig/zig-zag pairs (rotate
+ * at the grandparent, then at the parent) and a final single zig when the
+ * parent is the root. Same in-order sequence, the tree's actual splay shape —
+ * not a rebuilt canonical chain.
+ */
+/** Walk the BST search path for `key`; `path` holds the ancestors, `hit` the node. */
+function searchPath(root: BSTNode, key: number): { path: BSTNode[]; hit: BSTNode } {
+  const path: BSTNode[] = [];
+  let cursor: BSTNode | undefined = root;
+  while (cursor && cursor.key !== key) {
+    path.push(cursor);
+    cursor = key < cursor.key ? cursor.left : cursor.right;
+  }
+  return { path, hit: cursor as BSTNode };
+}
+
+/** One splay step: lift the hit one level pair with the right rotation order. */
+function splayStep(out: BSTNode, path: BSTNode[], hit: BSTNode): BSTNode {
+  const parent = path[path.length - 1];
+  if (path.length === 1) {
+    // Zig: the parent is the root, one rotation lifts the hit.
+    return liftChild(out, parent.key, parent.left === hit ? 'left' : 'right');
+  }
+  const grand = path[path.length - 2];
+  const hitOnLeft = parent.left === hit;
+  const parentOnLeft = grand.left === parent;
+  if (hitOnLeft === parentOnLeft) {
+    // Zig-zig: the grandparent rotation lifts the parent over the
+    // grandparent, then the parent rotation lifts the hit over the parent.
+    const lifted = liftChild(out, grand.key, parentOnLeft ? 'left' : 'right');
+    return liftChild(lifted, parent.key, hitOnLeft ? 'left' : 'right');
+  }
+  // Zig-zag: the parent rotation lifts the hit over the parent, then the
+  // grandparent rotation lifts the parent over the grandparent.
+  const lifted = liftChild(out, parent.key, hitOnLeft ? 'left' : 'right');
+  return liftChild(lifted, grand.key, parentOnLeft ? 'left' : 'right');
+}
+
+function splayKey(root: BSTNode | undefined, key: number): { root: BSTNode | undefined; found: boolean; moved: boolean } {
+  if (!root) return { root: undefined, found: false, moved: false };
+  if (!containsKey(root, key)) return { root, found: false, moved: false };
+  if (root.key === key) return { root: cloneBST(root), found: true, moved: false };
+
+  let out = cloneBST(root);
+  // Each round lifts the hit one level pair; every step strictly reduces the
+  // hit's depth, so this terminates with the hit at the root.
+  for (;;) {
+    const { path, hit } = searchPath(out, key);
+    if (path.length === 0) break; // the hit is the root
+    out = splayStep(out, path, hit);
+  }
+  return { root: out, found: true, moved: !sameShape(root, out) };
+}
+
+function containsKey(node: BSTNode | undefined, key: number): boolean {
+  let cursor = node;
+  while (cursor) {
+    if (cursor.key === key) return true;
+    cursor = key < cursor.key ? cursor.left : cursor.right;
+  }
+  return false;
+}
+
+
 
 function splayInsert(values: number[], base: DsaObject[]): DsaStep[] {
   let existing = nodesFromScene(base);
@@ -2145,17 +2219,23 @@ function splayToRoot(values: number[], base: DsaObject[]): DsaStep[] {
     return t.steps;
   }
   t.say(`Splay(${target}): rotate it to the root.`);
-  const { moved } = splayAndShow(t, existing, target);
-  t.say(moved ? `${target} is root; in-order order is untouched, and recently used keys sit near the top.` : `${target} is already the root.`);
+  const { found, moved } = splayAndShow(t, existing, target);
+  t.say(
+    !found
+      ? `${target} is not in the tree, so there is nothing to splay.`
+      : moved
+        ? `${target} is root; the in-order sequence is untouched, and recently used keys sit near the top.`
+        : `${target} was already the root.`,
+  );
   return t.steps;
 }
 
-/** Splay `target` to the root and repaint, tinting the hit. Reports whether it actually moved. */
-function splayAndShow(t: ReturnType<typeof track>, existing: BSTNode, target: number): { moved: boolean } {
-  const { root, moved } = splayKey(existing, target);
+/** Splay `target` to the root and repaint, tinting the hit. Reports whether it was found and moved. */
+function splayAndShow(t: ReturnType<typeof track>, existing: BSTNode, target: number): { found: boolean; moved: boolean } {
+  const { root, found, moved } = splayKey(existing, target);
   const nodes = flattenTree(root);
   t.replaceAll(btreeScene(nodes.map((node) => ({ ...node, tint: node.key === target ? 'green' : undefined })), layoutFor(nodes)));
-  return { moved };
+  return { found, moved };
 }
 
 /** A lookup descends like a BST search, then splays the hit to the root — the access that defines a splay tree. */
@@ -2167,10 +2247,10 @@ function splaySearch(values: number[], base: DsaObject[]): DsaStep[] {
     return t.steps;
   }
   t.say(`Search ${target}: compare at each node on the way down.`);
-  const { moved } = splayAndShow(t, existing, target);
+  const { found } = splayAndShow(t, existing, target);
   t.say(
-    moved
-      ? `${target} found and splayed to the root — the next access to it is O(1).`
+    found
+      ? `Found ${target} — splayed to the root, so the next access to it is O(1).`
       : `${target} is not in the tree, so there is nothing to splay.`,
   );
   return t.steps;
@@ -2184,11 +2264,12 @@ function splayDelete(values: number[], base: DsaObject[]): DsaStep[] {
     return t.steps;
   }
   t.say(`Delete ${target}: splay it to the root first, so the splice only touches the root.`);
-  const { root, moved } = splayKey(existing, target);
-  if (!root || (!moved && !flattenTree(root).some((node) => node.key === target))) {
+  const { root, found } = splayKey(existing, target);
+  if (!root || !found) {
     t.say(`${target} is not in the splay tree — nothing to delete.`);
     return t.steps;
   }
+  // The splayed root holds the key: drop it and join its two subtrees.
   const left = root.left;
   const right = root.right;
   let newRoot = left;

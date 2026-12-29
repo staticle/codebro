@@ -110,11 +110,12 @@ const stackPopDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
     t.say('The stack is empty — nothing to pop.');
     return t.steps;
   }
+  const top = acc[acc.length - 1];
   t.mark(`s${acc.length - 1}`, { highlight: 'gold' });
-  t.say(`The top element is ${acc[acc.length - 1]}.`);
+  t.say(`The top element is ${top}.`);
   acc.pop();
   t.replaceAll(stackScene(acc, true));
-  t.say('Pop removes the top element.');
+  t.say(`Pop returns ${top}; the stack holds ${acc.length} element${acc.length === 1 ? '' : 's'}.`);
   return t.steps;
 };
 
@@ -317,24 +318,26 @@ const linkedPushDemo = (values: number[], base: DsaObject[]): DsaStep[] =>
     (value) => `Push ${value} — new head points at the old head.`,
   );
 
-/** Shared head-advance demo: highlight the head, then drop it. */
-const linkedAdvanceDemo = (base: DsaObject[], headCaption: string, dropCaption: string): DsaStep[] => {
+/** Shared head-advance demo: highlight the head, then drop it and name the value removed. */
+const linkedAdvanceDemo = (base: DsaObject[], headCaption: string, dropCaption: (value: number, remaining: number) => string): DsaStep[] => {
   const acc = valuesFrom(base);
   const t = track(base);
   if (acc.length === 0) {
     t.say('The list is empty — nothing to advance.');
     return t.steps;
   }
+  const value = acc[0];
   t.mark('n0', { highlight: 'gold' });
   t.say(headCaption);
   acc.shift();
   t.replaceAll(listScene(acc));
-  t.say(dropCaption);
+  t.say(dropCaption(value, acc.length));
   return t.steps;
 };
 
 const linkedPopDemo = (_values: number[], base: DsaObject[]): DsaStep[] =>
-  linkedAdvanceDemo(base, 'The head node is the top.', 'Pop drops the head node.');
+  linkedAdvanceDemo(base, 'The head node is the top.', (value, remaining) =>
+    `Pop returns ${value}; ${remaining} node${remaining === 1 ? '' : 's'} remain.`);
 
 const linkedPeekDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
   const acc = valuesFrom(base);
@@ -389,7 +392,8 @@ const linkedQueueEnqueueDemo = (values: number[], base: DsaObject[]): DsaStep[] 
   );
 
 const linkedQueueDequeueDemo = (_values: number[], base: DsaObject[]): DsaStep[] =>
-  linkedAdvanceDemo(base, 'The head node is the front.', 'Dequeue advances the head past the front node.');
+  linkedAdvanceDemo(base, 'The head node is the front.', (value, remaining) =>
+    `Dequeue returns ${value}; ${remaining} node${remaining === 1 ? '' : 's'} remain.`);
 
 export const queueLinked: DsaSpec = {
   id: 'queue-linked',

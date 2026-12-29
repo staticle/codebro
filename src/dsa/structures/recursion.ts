@@ -1,15 +1,19 @@
 /** Recursion visualisations: call trees, unwinding and backtracking. */
 import type { DsaField, DsaFieldValues, DsaObject, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldText, fieldNumbers } from '../types';
-import { circle, gridRects, line, track } from '../steps';
+import { circle, gridRects, line, STAGE_H, track } from '../steps';
 
 /** A call chain drawn top-down: frames stacked vertically, joined by edges. */
 function callChain(labels: string[], tinted: number[] = [], tint: DsaObject['highlight'] = 'gold'): DsaObject[] {
   const out: DsaObject[] = [];
+  // Fit the chain to the stage: spacing and frame size shrink as the chain
+  // grows, so even a 9-deep word trace stays on the canvas.
+  const spacing = labels.length > 1 ? Math.min(96, Math.floor((STAGE_H - 100) / (labels.length - 1))) : 96;
+  const radius = Math.min(40, Math.max(16, Math.floor(spacing / 2) - 4));
   labels.forEach((label, index) => {
-    const y = 60 + index * 96;
-    if (index > 0) out.push(line(`ce${index}`, 480, y - 56, 480, y - 40));
-    out.push(circle(`cf${index}`, 480, y, 40, { label, highlight: tinted.includes(index) ? tint : null }));
+    const y = 56 + index * spacing;
+    if (index > 0) out.push(line(`ce${index}`, 480, y - spacing + radius, 480, y - radius));
+    out.push(circle(`cf${index}`, 480, y, radius, { label, highlight: tinted.includes(index) ? tint : null }));
   });
   return out;
 }
@@ -145,7 +149,10 @@ const SIZE_FIELD: DsaField = {
 };
 
 function board(size = 4): DsaObject[] {
-  return gridRects(size, size, { x0: 350, y0: 70, cellW: 60, cellH: 60, gap: 6 });
+  // Scale the cells so an 8×8 board still fits the stage height.
+  const gap = 6;
+  const cell = Math.min(60, Math.floor((STAGE_H - 90 - gap * (size - 1)) / size));
+  return gridRects(size, size, { x0: 350, y0: 70, cellW: cell, cellH: cell, gap });
 }
 
 /**

@@ -109,6 +109,36 @@ const MERGE_DEMO = [5, 2];
 const smallestRootNote = (min: HeapNode) =>
   `Remove smallest: ${min.key} is the smallest — min-heaps keep it at the root.`;
 
+/** Build one heap by merging each key as a singleton tree. */
+function buildMerged(keys: number[], merge: Merger): HeapNode | null {
+  let root: HeapNode | null = null;
+  for (const key of keys) root = merge(root, { key, kids: [] });
+  return root;
+}
+
+/** Merge two heaps built from the halves of `values`, falling back to `defaults`. */
+function twoHeapMergeDemo(
+  values: number[],
+  defaults: [number[], number[]],
+  merge: Merger,
+  kind: string,
+): DsaStep[] {
+  const split = Math.ceil(values.length / 2);
+  const [firstKeys, secondKeys] = values.length >= 2
+    ? [values.slice(0, split), values.slice(split)]
+    : defaults;
+  const a = buildMerged(firstKeys, merge);
+  const b = buildMerged(secondKeys, merge);
+  const t = track(forestScene(kidsOf(a, b)));
+  t.say(`Two ${kind} heaps: [${firstKeys.join(', ')}] and [${secondKeys.join(', ')}].`);
+  const merged = merge(a, b);
+  if (merged) {
+    t.replaceAll(forestScene([merged], new Map<HeapNode, DsaHighlight>([[merged, 'green']])));
+    t.say(`Merge: ${merged.key} wins the root; the merge walks the right spine and restores the ${kind} rule.`);
+  }
+  return t.steps;
+}
+
 /** Insert: rebuild the live scene's keys as one heap, then merge each new singleton in. */
 function mergeInsertDemo(
   values: number[],
@@ -199,17 +229,17 @@ function siftDown(arr: number[], i: number, tinted: number[] = []) {
 }
 
 function heapInsert(values: number[], base: DsaObject[]): DsaStep[] {
-  const arr = composeOrder(values, base, [2, 9, 7, 5]);
-  const t = track(heapScene(arr));
-  t.say('Insert each value and sift it up.');
-  const current = composeOrder([], base, []);
-  for (const value of valuesOr(values, [2, 9, 7, 5])) {
+  const current = valuesFrom(base);
+  const t = track(heapScene(current));
+  t.say(current.length > 0 ? `The heap holds ${current.join(', ')}.` : 'The heap is empty.');
+  const input = valuesOr(values, [2, 9, 7, 5]);
+  for (const value of input) {
     const next = [...current, value];
     siftUp(next, next.length - 1);
     current.length = 0;
     current.push(...next);
     t.replaceAll(heapScene(current));
-    t.say(`Insert ${value}: heap order maintained.`);
+    t.say(`Insert ${value}: sift up restores heap order — root is now ${current[0]}.`);
   }
   return t.steps;
 }
@@ -222,7 +252,7 @@ function emptyHeapSteps(action: string): DsaStep[] {
 }
 
 function heapExtract(_values: number[], base: DsaObject[]): DsaStep[] {
-  const arr = composeOrder([], base, [9, 5, 7, 2]);
+  const arr = composeOrder([], base, []);
   if (arr.length === 0) return emptyHeapSteps('extract');
   const t = track(heapScene(arr));
   t.say(`Extract min: the root ${arr[0]} is the minimum.`);
@@ -237,7 +267,7 @@ function heapExtract(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 function heapPeek(_values: number[], base: DsaObject[]): DsaStep[] {
-  const arr = composeOrder([], base, [9, 5, 7, 2]);
+  const arr = composeOrder([], base, []);
   if (arr.length === 0) return emptyHeapSteps('peek');
   const t = track(heapScene(arr));
   t.say('Peek reads the root without removing it.');
@@ -319,34 +349,8 @@ const LEFTIST_EDGES: Array<[number, number]> = [
   [3, 5],
 ];
 
-const MERGED_NODES: Array<[string, number, number, number]> = [
-  ['m0', 9, 500, 90],
-  ['m1', 7, 360, 210],
-  ['m2', 4, 640, 210],
-  ['m3', 3, 280, 330],
-  ['m4', 8, 440, 330],
-  ['m5', 6, 380, 440],
-];
-const MERGED_EDGES: Array<[number, number]> = [
-  [0, 1],
-  [0, 2],
-  [1, 3],
-  [1, 4],
-  [4, 5],
-];
-
-const leftistMerge: DsaStep[] = (() => {
-  const t = track(treeScene(LEFTIST_NODES, LEFTIST_EDGES));
-  t.mark('a0', { highlight: 'gold' });
-  t.mark('b0', { highlight: 'gold' });
-  t.say('Two leftist heaps; merge only walks the right spines, touching O(log n) nodes.');
-  t.replaceAll(treeScene(MERGED_NODES, MERGED_EDGES));
-  t.mark('m0', { highlight: 'green' });
-  t.say('9 wins the root; 7 is absorbed down the right spine.');
-  t.mark('m1', { highlight: 'gold' });
-  t.say('At the root, rank(7) = 2 > rank(4) = 1 breaks the leftist rule, so the 7-subtree swaps to the left.');
-  return t.steps;
-})();
+const leftistMerge = (values: number[]): DsaStep[] =>
+  twoHeapMergeDemo(values, [[9, 4, 6], [7, 3, 8]], mergeLeftist, 'leftist');
 
 function leftistInsert(values: number[], base: DsaObject[]): DsaStep[] {
   return mergeInsertDemo(
@@ -374,7 +378,7 @@ export const leftistHeap: DsaSpec = {
     ['delete-min', 'O(log n)'],
   ],
   operations: [
-    { id: 'merge', label: 'Merge two heaps', code: 'merge(a, b): bigger root wins; swap if rank(left) < rank(right);', demo: () => leftistMerge },
+    { id: 'merge', label: 'Merge two heaps', code: 'merge(a, b): smaller root wins; swap if rank(left) < rank(right);', demo: (values) => leftistMerge(values) },
     { id: 'insert', label: 'Insert values', code: 'insert(v): root = merge(root, singleton(v));', demo: leftistInsert },
     { id: 'remove', label: 'Remove smallest', code: 'removeMin(): merge(root.left, root.right);', demo: leftistRemove },
     { id: 'clear', label: 'Clear heap', code: 'root = null;', demo: dropAllNodes },
@@ -397,19 +401,8 @@ const SKEW_SINGLE: Array<[string, number, number, number]> = [
   ['s1', 7, 580, 150],
 ];
 
-const skewMerge: DsaStep[] = (() => {
-  const t = track(treeScene(SKEW_SINGLE, []));
-  t.say('Two singleton skew heaps, 9 and 7.');
-  t.replaceAll(treeScene([['s1', 7, 480, 150], ['s0', 9, 360, 290]], [[0, 1]]));
-  t.mark('s1', { highlight: 'green' });
-  t.say('7 wins the root; the merge swaps both child slots, so 9 lands on the left with no rank bookkeeping.');
-  t.replaceAll(treeScene([['s1', 7, 480, 150], ['s0', 9, 360, 290], ['s2', 5, 680, 150]], [[0, 1]]));
-  t.say('A third singleton, 5, joins.');
-  t.replaceAll(treeScene([['s2', 5, 480, 120], ['s1', 7, 360, 250], ['s0', 9, 240, 380]], [[0, 1], [1, 2]]));
-  t.mark('s2', { highlight: 'green' });
-  t.say('5 becomes the new root and the heap collapses onto a left spine — the unconditional swap bounds amortised cost at O(log n).');
-  return t.steps;
-})();
+const skewMerge = (values: number[]): DsaStep[] =>
+  twoHeapMergeDemo(values, [[9], [7, 5]], mergeSkew, 'skew');
 
 function skewInsert(values: number[], base: DsaObject[]): DsaStep[] {
   return mergeInsertDemo(
@@ -437,7 +430,7 @@ export const skewHeap: DsaSpec = {
     ['delete-min', 'O(log n) amortised'],
   ],
   operations: [
-    { id: 'merge', label: 'Merge 9, 7, 5', code: 'merge: bigger root wins; then swap(left, right) unconditionally.', demo: () => skewMerge },
+    { id: 'merge', label: 'Merge two heaps', code: 'merge: smaller root wins; then swap(left, right) unconditionally.', demo: (values) => skewMerge(values) },
     { id: 'insert', label: 'Insert values', code: 'insert(v): root = merge(root, singleton(v));', demo: skewInsert },
     { id: 'remove', label: 'Remove smallest', code: 'removeMin(): merge(root.left, root.right);', demo: skewRemove },
     { id: 'clear', label: 'Clear heap', code: 'root = null;', demo: dropAllNodes },
@@ -472,33 +465,63 @@ function fibInsert(values: number[], base: DsaObject[]): DsaStep[] {
   return t.steps;
 }
 
-const fibExtract: DsaStep[] = (() => {
-  const before = [
-    { key: 42, kids: [] },
-    { key: 7, kids: [3, 9] },
-    { key: 19, kids: [] },
-  ];
-  const t = track(fibScene(before, [1]));
-  t.say('Extract-min: the minimum must sit on the root list; here it is 7.');
-  const promoted: HeapNode[] = [3, 9, 19, 42].map((key) => ({ key, kids: [] }));
-  const min = promoted[0];
-  t.replaceAll(forestScene(promoted, new Map<HeapNode, DsaHighlight>([[min, 'gold']])));
-  t.say('Remove 7 and promote its children 3 and 9 — the root list holds four order-0 trees.');
-  const consolidated = binomCascade(promoted);
-  t.replaceAll(forestScene(consolidated, new Map<HeapNode, DsaHighlight>([[consolidated[0], 'gold']])));
-  t.say('Consolidate: 3+9 and 19+42 each link into a B1, then the two B1s merge into one B2 rooted at 3 — the new minimum.');
-  return t.steps;
-})();
+const fibDefaultA = [
+  { key: 42, kids: [] },
+  { key: 7, kids: [3, 9] },
+];
+const fibDefaultB = [
+  { key: 19, kids: [] },
+  { key: 5, kids: [] },
+];
 
-const fibMerge: DsaStep[] = (() => {
-  const t = track(fibScene([{ key: 42, kids: [] }, { key: 7, kids: [3, 9] }]));
-  t.say('Forest A: roots 42 and 7(3, 9).');
-  t.replaceAll(fibScene([{ key: 19, kids: [] }, { key: 5, kids: [] }]));
-  t.say('Forest B: roots 19 and 5 — merging only touches the list headers.');
-  t.replaceAll(fibScene([{ key: 42, kids: [] }, { key: 7, kids: [3, 9] }, { key: 19, kids: [] }, { key: 5, kids: [] }], [0, 1, 2, 3]));
+/** Extract-min from the forest supplied by `values` or the live scene, then consolidate. */
+function fibExtractDemo(values: number[], base: DsaObject[]): DsaStep[] {
+  const fromScene = binomForestFromScene(base);
+  const before: Array<{ key: number; kids: number[] }> = values.length > 0
+    ? values.map((key) => ({ key, kids: [] }))
+    : fromScene.length > 0
+      ? fromScene.map((root) => ({ key: root.key, kids: root.kids.map((kid) => kid.key) }))
+      : fibDefaultA.concat(fibDefaultB);
+  const min = before.reduce((best, root) => (root.key < best.key ? root : best), before[0]);
+  const t = track(fibScene(before));
+  t.say(`Extract-min: the minimum must sit on the root list; here it is ${min.key}.`);
+  const promoted: HeapNode[] = [
+    ...before.filter((root) => root !== min).map((root) => ({ key: root.key, kids: root.kids.map((key) => ({ key, kids: [] })) })),
+    ...min.kids.map((key) => ({ key, kids: [] })),
+  ];
+  t.say(
+    `Remove ${min.key}${min.kids.length > 0 ? ` and promote its child${min.kids.length > 1 ? 'ren' : ''} ${min.kids.join(', ')}` : ''} — the root list holds ${promoted.length} tree${promoted.length === 1 ? '' : 's'}.`,
+  );
+  if (promoted.length === 0) {
+    t.replaceAll(forestScene([]));
+    t.say('It was the only key — the forest is empty.');
+    return t.steps;
+  }
+  const first = promoted.reduce((best, root) => (root.key < best.key ? root : best), promoted[0]);
+  t.replaceAll(forestScene(promoted, new Map<HeapNode, DsaHighlight>([[first, 'gold']])));
+  const consolidated = binomCascade(promoted);
+  const newMin = consolidated.reduce((best, root) => (root.key < best.key ? root : best), consolidated[0]);
+  t.replaceAll(forestScene(consolidated, new Map<HeapNode, DsaHighlight>([[newMin, 'gold']])));
+  t.say(`Consolidate: equal-order roots link until ${consolidated.length} tree${consolidated.length === 1 ? '' : 's'} remain — the new minimum is ${newMin.key}.`);
+  return t.steps;
+}
+
+/** Splice two root lists in O(1): either the typed values or the two default forests. */
+function fibMergeDemo(values: number[]): DsaStep[] {
+  const split = Math.ceil(values.length / 2);
+  const [a, b] = values.length >= 2
+    ? [values.slice(0, split).map((key) => ({ key, kids: [] })), values.slice(split).map((key) => ({ key, kids: [] }))]
+    : [fibDefaultA, fibDefaultB];
+  const describe = (roots: Array<{ key: number; kids: number[] }>) =>
+    roots.map((root) => (root.kids.length > 0 ? `${root.key}(${root.kids.join(', ')})` : String(root.key))).join(', ');
+  const t = track(fibScene(a));
+  t.say(`Forest A: roots ${describe(a)}.`);
+  t.replaceAll(fibScene(b));
+  t.say(`Forest B: roots ${describe(b)} — merging only touches the list headers.`);
+  t.replaceAll(fibScene([...a, ...b], [...a, ...b].map((_root, index) => index)));
   t.say('Merged in O(1): the two root lists are spliced together. Roots stay unordered.');
   return t.steps;
-})();
+}
 
 export const fibHeap: DsaSpec = {
   id: 'fibonacci-heap',
@@ -513,8 +536,8 @@ export const fibHeap: DsaSpec = {
   ],
   operations: [
     { id: 'insert', label: 'Insert', code: 'forest.rootList.push(newTree(v));', demo: fibInsert },
-    { id: 'extract', label: 'Extract min', code: 'min = rootList.min; remove(min); promote(min.children); consolidate();', demo: () => fibExtract },
-    { id: 'merge', label: 'Merge forests', code: 'splice(rootListA, rootListB);', demo: () => fibMerge },
+    { id: 'extract', label: 'Extract min', code: 'min = rootList.min; remove(min); promote(min.children); consolidate();', demo: (values, base) => fibExtractDemo(values, base) },
+    { id: 'merge', label: 'Merge forests', code: 'splice(rootListA, rootListB);', demo: (values) => fibMergeDemo(values) },
     { id: 'clear', label: 'Clear heap', code: 'rootList = null;', demo: fibClear },
   ],
   quiz: [
@@ -542,23 +565,21 @@ const BINOM_PAIR: Array<[string, number, number, number]> = [
   ['b0', 3, 660, 120],
   ['b1', 8, 660, 250],
 ];
-const BINOM_MERGED: Array<[string, number, number, number]> = [
-  ['m0', 3, 480, 100],
-  ['m1', 8, 340, 230],
-  ['m2', 6, 620, 230],
-  ['m3', 9, 620, 360],
-];
-
-const binomMerge: DsaStep[] = (() => {
-  const t = track(treeScene(BINOM_PAIR, [[0, 1], [2, 3]]));
-  t.say('Two order-1 binomial trees, B1(6→9) and B1(3→8). Equal order means they must merge.');
-  t.replaceAll(treeScene(BINOM_MERGED, [[0, 1], [0, 2], [2, 3]]));
-  t.mark('m0', { highlight: 'gold' });
-  t.say('Link: the larger root 6 hangs under the smaller root 3.');
-  t.mark('m1', { highlight: 'gold' });
-  t.say('The demoted child 8 fills the B0 slot: B2 keeps one B1 and one B0 child, 2² = 4 keys.');
+const binomMerge = (values: number[]): DsaStep[] => {
+  const split = Math.ceil(values.length / 2);
+  const [aKeys, bKeys] = values.length >= 2 ? [values.slice(0, split), values.slice(split)] : [[6, 9], [3, 8]];
+  const singletons = (keys: number[]) => keys.map((key) => ({ key, kids: [] as HeapNode[] }));
+  const a = binomCascade(singletons(aKeys));
+  const b = binomCascade(singletons(bKeys));
+  const before = [...a, ...b];
+  const t = track(forestScene(before));
+  t.say(`Two binomial forests: [${aKeys.join(', ')}] and [${bKeys.join(', ')}]. Equal orders link like carries in binary addition.`);
+  const merged = binomCascade(before);
+  const roots = merged.reduce((best, root) => (root.key < best.key ? root : best), merged[0]);
+  t.replaceAll(forestScene(merged, new Map<HeapNode, DsaHighlight>([[roots, 'gold']])));
+  t.say(`Link and cascade: ${merged.length} tree${merged.length === 1 ? '' : 's'} remain, rooted at orders ${merged.map(orderOf).join(', ')} — smallest root is ${roots.key}.`);
   return t.steps;
-})();
+};
 
 /** Insert values one at a time: a B0 singleton, then the carry cascade. */
 function binomInsert(values: number[], base: DsaObject[]): DsaStep[] {
@@ -668,7 +689,7 @@ export const binomialQueue: DsaSpec = {
   ],
   acceptsValues: true,
   operations: [
-    { id: 'merge', label: 'Merge two B1 trees', code: 'link(a, b): bigger root becomes a child of the smaller.', demo: () => binomMerge },
+    { id: 'merge', label: 'Merge two forests', code: 'link(a, b): larger root becomes a child of the smaller; cascade equal orders.', demo: (values) => binomMerge(values) },
     { id: 'insert', label: 'Insert values', code: 'queue = merge(queue, singleton); while (two of same order) merge;', demo: binomInsert },
     { id: 'remove', label: 'Remove smallest', code: 'min = smallest root; remove(min); cascade(min.children);', demo: binomRemove },
     { id: 'clear', label: 'Clear heap', code: 'forest = [];', demo: dropAllNodes },

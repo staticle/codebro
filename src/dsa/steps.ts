@@ -90,6 +90,8 @@ export function valuesFrom(objects: DsaObject[]): number[] {
     .filter((value) => Number.isFinite(value));
 }
 
+
+
 /** The order an operation starts from: the live scene's cells when present, else typed values. */
 export function composeOrder(values: number[], base: DsaObject[], fallback: number[]): number[] {
   const current = valuesFrom(base);

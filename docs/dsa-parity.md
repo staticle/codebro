@@ -170,6 +170,14 @@ does not imply a ✅ on tutorial or quiz.
 | `heap-sort` | `heapLayout` ran edges from the parent's bottom-right corner instead of its centre | this commit |
 | `heap-sort` | the "max-heap" never sifted: extract pushed `work[0]` and shrank, so output was unsorted; now heapifies bottom-up and sifts per extract | this commit |
 | `fibonacci-heap` | the extract demo skipped consolidation, so its caption "deferred" contradicted `code: consolidate()` and the tutorial; the demo now promotes children and runs `binomCascade` | this commit |
+| `sorting` | negative values drew bars below the axis, bucket sort indexed absolute values against a fixed 0–49 range, and radix sort dropped negatives from the "Sorted" output | this commit |
+| `hashing` | negative keys hashed to negative slot indices; double hashing used strides not coprime with the table size (probes could loop); insert into a full table silently corrupted | this commit |
+| `heaps` | merge/extract demos composed from hardcoded scenes instead of the live board; leftist/skew/binomial merges and fibonacci extract now run on the actual scene values | this commit |
+| `linear` | pop/dequeue captions named positions, not the value actually removed | this commit |
+| `trees` | BST duplicate insert created a second node; splay search/delete asserted success regardless of the hit | this commit |
+| `splay` | the rotation walk re-linked hit/parent before rotating the grandparent, which could orphan the hit; the `containsKey` fallback then silently returned the un-splayed tree, so delete removed the wrong root (deleting 50 removed 20). Rewritten as a real zig-zig/zig-zag/zig walk over `liftChild`; delete drops the splayed root; the search caption follows the `Found X —` convention | this commit |
+| `rec-fact`, `rec-reverse` | call chains of 6+ frames drew off-stage (fixed 96px pitch, radius-40 frames vs a 520px stage); spacing and frame radius now scale to fit | this commit |
+| `rec-queens` | the 8×8 board reached y=592 on a 520px stage; cell size now scales to fit | this commit |
 
 ## Standing directive
 
