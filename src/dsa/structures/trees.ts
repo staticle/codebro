@@ -229,9 +229,15 @@ function bstSearchWalk(
   return t.steps;
 }
 
-/** Plain BST insert: walk left/right by key, attach as leaf. Returns the new root and the parent key. */
-function bstInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; parent?: number } {
-  if (!root) return { root: { key }, parent: undefined };
+/**
+ * Plain BST insert: walk left/right by key, attach as leaf. A BST holds
+ * distinct keys (the AVL and red-black inserts refuse duplicates too), so a
+ * key already present is a no-op reported via `inserted: false`. Returns the
+ * new root and the parent key.
+ */
+function bstInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; parent?: number; inserted: boolean } {
+  if (!root) return { root: { key }, parent: undefined, inserted: true };
+  if (containsKey(root, key)) return { root, inserted: false };
   const copy = cloneBST(root);
   let current = copy;
   let parent: BSTNode = copy;
@@ -239,14 +245,14 @@ function bstInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; 
     if (key < current.key) {
       if (!current.left) {
         current.left = { key };
-        return { root: copy, parent: parent.key };
+        return { root: copy, parent: parent.key, inserted: true };
       }
       parent = current;
       current = current.left;
     } else {
       if (!current.right) {
         current.right = { key };
-        return { root: copy, parent: parent.key };
+        return { root: copy, parent: parent.key, inserted: true };
       }
       parent = current;
       current = current.right;
@@ -256,17 +262,37 @@ function bstInsertKey(root: BSTNode | undefined, key: number): { root: BSTNode; 
 
 const BST_LAYOUT = layoutFor([{ key: 0, depth: 0, rank: 0 }, { key: 0, depth: 0, rank: 1 }]);
 
-function bstInsert(values: number[], base: DsaObject[]): DsaStep[] {
-  const { t, existing: seeded } = treeTrack(base, BST_LAYOUT);
-  let existing = seeded;
-  t.say(existing ? 'The tree holds some nodes.' : 'An empty binary search tree.');
-  valuesOr(values, [50, 30, 70, 20, 40]).forEach((value) => {
-    const { root, parent } = bstInsertKey(existing, value);
-    existing = root;
+/**
+ * Insert each value into the live tree, narrating as we go. A key already
+ * present is a no-op; `note` renders the success caption for an inserted
+ * value (the parent it landed under, or a structure-specific aside).
+ */
+function insertValues(
+  t: ReturnType<typeof track>,
+  existing: BSTNode | undefined,
+  values: number[],
+  note: (value: number, parent: number | undefined) => string,
+): void {
+  let current = existing;
+  values.forEach((value) => {
+    const { root, parent, inserted } = bstInsertKey(current, value);
+    if (!inserted) {
+      t.say(`Insert ${value} — already in the tree; a BST holds distinct keys.`);
+      return;
+    }
+    current = root;
     const nodes = flattenTree(root);
     t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
-    t.say(parent !== undefined ? `Insert ${value} — it lands under ${parent}.` : `Insert ${value} — it becomes the root.`);
+    t.say(note(value, parent));
   });
+}
+
+function bstInsert(values: number[], base: DsaObject[]): DsaStep[] {
+  const { t, existing: seeded } = treeTrack(base, BST_LAYOUT);
+  t.say(seeded ? 'The tree holds some nodes.' : 'An empty binary search tree.');
+  insertValues(t, seeded, valuesOr(values, [50, 30, 70, 20, 40]), (value, parent) =>
+    parent !== undefined ? `Insert ${value} — it lands under ${parent}.` : `Insert ${value} — it becomes the root.`,
+  );
   return t.steps;
 }
 
@@ -2198,16 +2224,10 @@ function containsKey(node: BSTNode | undefined, key: number): boolean {
 
 
 function splayInsert(values: number[], base: DsaObject[]): DsaStep[] {
-  let existing = nodesFromScene(base);
+  const existing = nodesFromScene(base);
   const t = track(existing ? base : btreeScene([], SPLAY_LAYOUT));
   t.say(existing ? 'The splay tree holds some nodes.' : 'An empty splay tree.');
-  valuesOr(values, [30, 20, 40, 10]).forEach((value) => {
-    const { root } = bstInsertKey(existing, value);
-    existing = root;
-    const nodes = flattenTree(root);
-    t.replaceAll(btreeScene(nodes, layoutFor(nodes)));
-    t.say(`Insert ${value} — plain BST insert; the splay happens on access.`);
-  });
+  insertValues(t, existing, valuesOr(values, [30, 20, 40, 10]), (value) => `Insert ${value} — plain BST insert; the splay happens on access.`);
   return t.steps;
 }
 
