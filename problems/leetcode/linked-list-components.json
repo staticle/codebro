@@ -860,6 +860,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumComponents(ListNode head, int[] nums) {\n        int ans = 0;\n        var s = new HashSet<int>(nums);\n        while (head != null) {\n            while (head != null && !s.Contains(head.val)) {\n                head = head.next;\n            }\n            if (head != null) {\n                ++ans;\n            }\n            while (head != null && s.Contains(head.val)) {\n                head = head.next;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def num_components(head, nums) do\n  walk(head, MapSet.new(nums), 0)\nend\n\ndefp walk(nil, _set, ans), do: ans\n\ndefp walk(node, set, ans) do\n  case skip_out(node, set) do\n    nil -> ans\n    first -> walk(skip_in(first, set), set, ans + 1)\n  end\nend\n\ndefp skip_out(nil, _set), do: nil\n\ndefp skip_out(node, set) do\n  if MapSet.member?(set, node[:val]), do: node, else: skip_out(node[:next], set)\nend\n\ndefp skip_in(nil, _set), do: nil\n\ndefp skip_in(node, set) do\n  if MapSet.member?(set, node[:val]), do: skip_in(node[:next], set), else: node\nend\n"
+  },
+  "erlang": {
+   "solution": "num_components(Head, Nums) ->\n    walk(Head, sets:from_list(Nums), 0).\n\nwalk(nil, _Set, Ans) -> Ans;\nwalk(Node, Set, Ans) ->\n    case skip_out(Node, Set) of\n        nil -> Ans;\n        First -> walk(skip_in(First, Set), Set, Ans + 1)\n    end.\n\nskip_out(nil, _Set) -> nil;\nskip_out(Node, Set) ->\n    case sets:is_element(maps:get(val, Node), Set) of\n        true -> Node;\n        false -> skip_out(maps:get(next, Node), Set)\n    end.\n\nskip_in(nil, _Set) -> nil;\nskip_in(Node, Set) ->\n    case sets:is_element(maps:get(val, Node), Set) of\n        true -> skip_in(maps:get(next, Node), Set);\n        false -> Node\n    end.\n"
   }
  },
  "tags": [
