@@ -7,8 +7,8 @@ guaranteeing height O(log n).
 
 ## Controls
 
-- **Values** — `Insert & rotate` reads them in order and stops at the first
-  rotation the tree needs; `Search` and `Delete` read the first one.
+- **Values** — `Insert values → rotate` reads them in order and stops at the
+  first rotation the tree needs; `Search` and `Delete` read the first one.
 
 ## Operations
 

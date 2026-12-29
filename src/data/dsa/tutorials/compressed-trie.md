@@ -5,6 +5,12 @@ single-child nodes into one node with a multi-character label. Prefix lookups
 stay proportional to word length, but the node count drops to roughly the
 number of stored words.
 
+## Controls
+
+- **Words** — `Insert words` reads them all in order; `Search prefix` takes the
+  first word as the prefix to match, and `Remove word` unlinks the first typed
+  word the tree actually holds. A blank field falls back to cat car dog.
+
 ## Operations
 
 - **insert** — insert like a trie, then merge any node that has exactly one

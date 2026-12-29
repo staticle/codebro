@@ -21,7 +21,7 @@ const LINEAR_META: readonly DsaSpecMeta[] = [
     id: 'simple-stack',
     title: 'Simple stack',
     category: 'Linear',
-    blurb: 'The UBC visualiser\'s minimal stack: push and pop only, no peek.',
+    blurb: "UBC's SimpleStack page with the full LIFO method set: push, pop, peek, is-empty, size and clear.",
   },
   {
     id: 'queue-array',

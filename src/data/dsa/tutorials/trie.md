@@ -4,6 +4,12 @@ A **trie** (digitally, or prefix tree) stores strings as paths: each edge is
 one character and each node marks a prefix. Words sharing a prefix share the
 path, so lookup cost depends on word length, not on how many words are stored.
 
+## Controls
+
+- **Words** — `Insert words` reads them all in order; `Search prefix` takes the
+  first word as the prefix to walk, and `Remove word` unlinks the first typed
+  word the trie actually holds. A blank field falls back to cat car dog.
+
 ## Operations
 
 - **insert** — walk (creating nodes as needed) one character at a time, then

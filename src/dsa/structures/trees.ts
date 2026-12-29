@@ -434,10 +434,10 @@ export const bst: DsaSpec = {
     ['height', 'O(n) worst'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 50, 30, 70, 20, 40', code: 'root = insert(root, v);', demo: bstInsert },
-    { id: 'search', label: 'Search 40', code: 'node = search(root, 40);', demo: bstSearch },
+    { id: 'insert', label: 'Insert values', code: 'root = insert(root, v);', demo: bstInsert },
+    { id: 'search', label: 'Search value', code: 'node = search(root, key);', demo: bstSearch },
     { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, BST_LAYOUT, 'tree') },
-    { id: 'delete', label: 'Delete 30', code: 'leaf: detach; one child: splice; two: successor takes the key;', demo: bstDelete },
+    { id: 'delete', label: 'Delete value', code: 'leaf: detach; one child: splice; two: successor takes the key;', demo: bstDelete },
   ],
   quiz: [
     {
@@ -605,10 +605,10 @@ export const avl: DsaSpec = {
     ['rotate', 'O(1)'],
   ],
   operations: [
-    { id: 'rotate', label: 'Insert 30, 20, 10 → rotate', code: 'if (balanceFactor(node) === 2) rotateRightAt(node);', demo: avlRotate },
-    { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: avlSearch },
+    { id: 'rotate', label: 'Insert values → rotate', code: 'if (balanceFactor(node) === 2) rotateRightAt(node);', demo: avlRotate },
+    { id: 'search', label: 'Search value', code: 'search(root, key);', demo: avlSearch },
     { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, AVL_LAYOUT, 'tree') },
-    { id: 'delete', label: 'Delete 10', code: 'splice; rotate while |balance| > 1 on the way up;', demo: avlDelete },
+    { id: 'delete', label: 'Delete value', code: 'splice; rotate while |balance| > 1 on the way up;', demo: avlDelete },
   ],
   quiz: [
     {
@@ -1088,10 +1088,10 @@ export const redblack: DsaSpec = {
     ['delete', 'O(log n)'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 10, 20, 30 → fix', code: 'insertAsRed(k); while (parentIsRed) fixUp();', demo: rbInsert },
-    { id: 'search', label: 'Search 30', code: 'search(root, 30);', demo: rbSearch },
+    { id: 'insert', label: 'Insert values → fix', code: 'insertAsRed(k); while (parentIsRed) fixUp();', demo: rbInsert },
+    { id: 'search', label: 'Search value', code: 'search(root, key);', demo: rbSearch },
     { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, RB_LAYOUT, 'tree') },
-    { id: 'delete', label: 'Delete 30', code: 'splice with successor; recolour to keep black-heights;', demo: rbDelete },
+    { id: 'delete', label: 'Delete value', code: 'splice with successor; recolour to keep black-heights;', demo: rbDelete },
   ],
   options: [RB_NULL_GROUP],
   quiz: [
@@ -1646,10 +1646,10 @@ export const btree: DsaSpec = {
     ['split', 'O(1) per node'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'if (node.full) splitAndPromote(node);', demo: btreeInsert },
-    { id: 'search', label: 'Search 30', code: 'search(root, 30); // compare per node, descend', demo: btreeSearch },
+    { id: 'insert', label: 'Insert values', code: 'if (node.full) splitAndPromote(node);', demo: btreeInsert },
+    { id: 'search', label: 'Search value', code: 'search(root, key); // compare per node, descend', demo: btreeSearch },
     { id: 'print', label: 'Print leaves', code: 'walk the leaves left to right;', demo: (_v, base) => slotDumpDemo(base, false, 'tree') },
-    { id: 'delete', label: 'Delete 30', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
+    { id: 'delete', label: 'Delete value', code: 'splice; merge underfull nodes; rebuild separators;', demo: btreeDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node;', demo: btreeClear },
   ],
   options: [B_ORDER_GROUP, B_PREEMPT_GROUP],
@@ -1716,10 +1716,10 @@ export const bplus: DsaSpec = {
     ['range scan', 'O(log n + k)'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 10, 20, 30, 40, 50', code: 'leaf.insert(k); if (leaf.full) splitAndCopyUp(leaf);', demo: bplusInsert },
-    { id: 'search', label: 'Search 30', code: 'leaf = descend(root, 30); // separators only', demo: bplusSearch },
+    { id: 'insert', label: 'Insert values', code: 'leaf.insert(k); if (leaf.full) splitAndCopyUp(leaf);', demo: bplusInsert },
+    { id: 'search', label: 'Search value', code: 'leaf = descend(root, key); // separators only', demo: bplusSearch },
     { id: 'print', label: 'Print leaves', code: 'walk the leaves left to right;', demo: (_v, base) => slotDumpDemo(base, true, 'tree') },
-    { id: 'delete', label: 'Delete 30', code: 'splice the leaf; merge underfull leaves;', demo: bplusDelete },
+    { id: 'delete', label: 'Delete value', code: 'splice the leaf; merge underfull leaves;', demo: bplusDelete },
     { id: 'clear', label: 'Clear tree', code: 'drop every node and the leaf chain;', demo: bplusClear },
   ],
   options: [B_ORDER_GROUP],
@@ -1749,6 +1749,16 @@ interface TNode {
   y: number;
   parent?: string;
   tint?: DsaHighlight;
+}
+
+/** The demo words a blank Words field falls back to, UBC-style. */
+const WORDS_FIELD: DsaField = { id: 'words', label: 'Words', placeholder: 'cat car dog', fallback: 'cat car dog' };
+
+/** The Words field split into words; the fallback applies when it is blank. */
+function wordsOf(fields: DsaFieldValues): string[] {
+  return fieldText(fields, WORDS_FIELD)
+    .split(/[\s,]+/)
+    .filter((word) => word !== '');
 }
 
 /** Trie/radix nodes as letter-labelled circles with parent edges. */
@@ -1849,16 +1859,17 @@ function radixWordsFromScene(objects: DsaObject[]): string[] {
     .filter((word) => word !== '');
 }
 
-/** Insert the demo words one by one, skipping ones already held; rebuild the scene each time. */
+/** Insert the given words one by one, skipping ones already held; rebuild the scene each time. */
 function insertWordsDemo(
   t: ReturnType<typeof track>,
   existing: string[],
   build: (words: string[]) => TNode[],
   radius: number,
+  words: string[],
   caption: (word: string) => string,
 ): void {
   let current = [...existing];
-  for (const word of ['cat', 'car', 'dog']) {
+  for (const word of words) {
     if (current.includes(word)) continue;
     current = [...current, word];
     t.replaceAll(trieScene(build(current), radius));
@@ -1866,34 +1877,48 @@ function insertWordsDemo(
   }
 }
 
-function trieInsert(_values: number[], base: DsaObject[]): DsaStep[] {
+function trieInsert(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
   const existing = trieWordsFromScene(base);
   const t = track(base.length > 0 ? base : trieScene(buildTrie([]), 22));
   t.say(existing.length > 0 ? `The trie holds ${existing.join(', ')}.` : 'An empty trie: just the root.');
-  insertWordsDemo(t, existing, buildTrie, 22, (word) => `Insert "${word}": walk the path and mark the end.`);
+  insertWordsDemo(t, existing, buildTrie, 22, wordsOf(fields), (word) => `Insert "${word}": walk the path and mark the end.`);
   return t.steps;
 }
 
-function trieSearch(_values: number[], base: DsaObject[]): DsaStep[] {
+function trieSearch(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const prefix = wordsOf(fields)[0] ?? '';
   const nodes = buildTrie(trieWordsFromScene(base));
   const t = track(trieScene(nodes, 22));
-  t.say('Prefix search "ca": walk c → a and stop — the walk landed.');
+  // Node ids encode the path one character per segment (`root.c.a.t`), so the
+  // prefix's path is the chain of ids built one character at a time.
+  const pathIds = new Set<string>();
+  let cursor = 'root';
+  for (const ch of prefix) {
+    cursor += `.${ch}`;
+    pathIds.add(cursor);
+  }
+  const onPath = nodes.filter((node) => pathIds.has(node.id));
+  t.say(`Prefix search "${prefix}": walk its characters and see where the walk lands.`);
+  if (onPath.length === 0) {
+    t.say(`"${prefix}" does not prefix any stored word — the walk fell off the trie.`);
+    return t.steps;
+  }
   t.replaceAll(
     trieScene(
-      nodes.map((node) => ({ ...node, tint: node.id === 'root.c' || node.id === 'root.c.a' ? 'gold' : node.tint })),
+      nodes.map((node) => ({ ...node, tint: onPath.some((entry) => entry.id === node.id) ? ('gold' as const) : node.tint })),
       22,
     ),
   );
-  t.say('"ca" prefixes the words that share it; no word-end mark was needed.');
+  t.say(`"${prefix}" prefixes the words that share it; no word-end mark was needed.`);
   return t.steps;
 }
 
-function trieRemove(_values: number[], base: DsaObject[]): DsaStep[] {
+function trieRemove(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
   const existing = trieWordsFromScene(base);
   const t = track(base.length > 0 ? base : trieScene(buildTrie([]), 22));
-  const word = ['car', 'cat', 'dog'].find((candidate) => existing.includes(candidate));
+  const word = wordsOf(fields).find((candidate) => existing.includes(candidate));
   if (!word) {
-    t.say('Remove: the trie holds none of car, cat or dog — nothing to unlink.');
+    t.say('Remove: none of the typed words is in the trie — nothing to unlink.');
     return t.steps;
   }
   const rest = existing.filter((held) => held !== word);
@@ -1906,6 +1931,7 @@ function trieRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 
 export const trie: DsaSpec = {
   ...requireDsaSpecMeta('trie'),
+  fields: [WORDS_FIELD],
   complexity: [
     ['insert', 'O(m)'],
     ['search', 'O(m)'],
@@ -1913,9 +1939,9 @@ export const trie: DsaSpec = {
     ['prefix search', 'O(m)'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert cat, car, dog', code: 'for (const ch of word) node = node.children[ch] ??= new Node();', demo: trieInsert },
-    { id: 'search', label: 'Search prefix "ca"', code: 'walk("ca") lands on a node → prefix exists;', demo: trieSearch },
-    { id: 'remove', label: 'Remove "car"', code: 'walk the word, unmark the end, prune dead nodes;', demo: trieRemove },
+    { id: 'insert', label: 'Insert words', code: 'for (const ch of word) node = node.children[ch] ??= new Node();', demo: trieInsert },
+    { id: 'search', label: 'Search prefix', code: 'walk(prefix) lands on a node → the prefix exists;', demo: trieSearch },
+    { id: 'remove', label: 'Remove word', code: 'walk the word, unmark the end, prune dead nodes;', demo: trieRemove },
   ],
   quiz: [
     {
@@ -2039,21 +2065,29 @@ function buildRadix(words: string[]): TNode[] {
   return nodes;
 }
 
-function radixInsert(_values: number[], base: DsaObject[]): DsaStep[] {
+function radixInsert(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
   const existing = radixWordsFromScene(base);
   const t = track(base.length > 0 ? base : trieScene(buildRadix([]), 26));
   t.say(existing.length > 0 ? `The radix tree holds ${existing.join(', ')}.` : 'An empty radix tree: just the root.');
-  insertWordsDemo(t, existing, buildRadix, 26, (word) => `Insert "${word}": shared prefixes collapse into one node.`);
+  insertWordsDemo(t, existing, buildRadix, 26, wordsOf(fields), (word) => `Insert "${word}": shared prefixes collapse into one node.`);
   return t.steps;
 }
 
-function radixSearch(_values: number[], base: DsaObject[]): DsaStep[] {
-  const nodes = buildRadix(radixWordsFromScene(base));
+function radixSearch(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
+  const prefix = wordsOf(fields)[0] ?? '';
+  const words = radixWordsFromScene(base);
+  const nodes = buildRadix(words);
   const t = track(trieScene(nodes, 26));
-  t.say('Prefix "ca": match the label in a single hop — no per-character descent.');
+  t.say(`Prefix "${prefix}": match it against the node labels in as few hops as the tree has.`);
+  if (!words.some((word) => word.startsWith(prefix))) {
+    t.say(`"${prefix}" does not prefix any stored word — no label matches.`);
+    return t.steps;
+  }
+  // A label on the path either extends past the prefix or is a prefix of it.
+  const onPath = nodes.filter((node) => node.id !== 'root' && (node.label.startsWith(prefix) || prefix.startsWith(node.label)));
   t.replaceAll(
     trieScene(
-      nodes.map((node) => ({ ...node, tint: node.label === 'ca' || node.label.startsWith('ca') ? 'gold' : node.tint })),
+      nodes.map((node) => ({ ...node, tint: onPath.some((entry) => entry.id === node.id) ? ('gold' as const) : node.tint })),
       26,
     ),
   );
@@ -2061,12 +2095,12 @@ function radixSearch(_values: number[], base: DsaObject[]): DsaStep[] {
   return t.steps;
 }
 
-function radixRemove(_values: number[], base: DsaObject[]): DsaStep[] {
+function radixRemove(_values: number[], base: DsaObject[], _options: DsaOptions, fields: DsaFieldValues): DsaStep[] {
   const existing = radixWordsFromScene(base);
   const t = track(base.length > 0 ? base : trieScene(buildRadix([]), 26));
-  const word = ['car', 'cat', 'dog'].find((candidate) => existing.includes(candidate));
+  const word = wordsOf(fields).find((candidate) => existing.includes(candidate));
   if (!word) {
-    t.say('Remove: the radix tree holds none of car, cat or dog — nothing to unlink.');
+    t.say('Remove: none of the typed words is in the radix tree — nothing to unlink.');
     return t.steps;
   }
   const rest = existing.filter((held) => held !== word);
@@ -2079,15 +2113,16 @@ function radixRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 
 export const compressedTrie: DsaSpec = {
   ...requireDsaSpecMeta('compressed-trie'),
+  fields: [WORDS_FIELD],
   complexity: [
     ['insert', 'O(m)'],
     ['search', 'O(m)'],
     ['memory', 'fewer nodes than a trie'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert cat, car, dog', code: 'insert(word); then merge single-child chains;', demo: radixInsert },
-    { id: 'search', label: 'Search prefix "ca"', code: 'match the label "ca" in one hop;', demo: radixSearch },
-    { id: 'remove', label: 'Remove "car"', code: 'unmark the end; merge labels that lose their branch;', demo: radixRemove },
+    { id: 'insert', label: 'Insert words', code: 'insert(word); then merge single-child chains;', demo: radixInsert },
+    { id: 'search', label: 'Search prefix', code: 'match the prefix against labels in one hop;', demo: radixSearch },
+    { id: 'remove', label: 'Remove word', code: 'unmark the end; merge labels that lose their branch;', demo: radixRemove },
   ],
   quiz: [
     {
@@ -2301,11 +2336,11 @@ export const splay: DsaSpec = {
     ['splay', 'O(log n) amortised'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 30, 20, 40, 10', code: 'root = insert(root, v); // plain BST inserts', demo: splayInsert },
-    { id: 'search', label: 'Search 10', code: 'splay(root, 10); // descend, then lift the hit to the root', demo: splaySearch },
+    { id: 'insert', label: 'Insert values', code: 'root = insert(root, v); // plain BST inserts', demo: splayInsert },
+    { id: 'search', label: 'Search value', code: 'splay(root, key); // descend, then lift the hit to the root', demo: splaySearch },
     { id: 'print', label: 'Print in order', code: 'inorder(root); // dump the keys', demo: (_v, base) => traversalDemo(base, SPLAY_LAYOUT, 'tree') },
-    { id: 'splay', label: 'Splay 10 to root', code: 'splay(root, 10); // rotate at parent, then at root', demo: splayToRoot },
-    { id: 'delete', label: 'Delete 10', code: 'splay(root, k); then splice the root out.', demo: splayDelete },
+    { id: 'splay', label: 'Splay value to root', code: 'splay(root, key); // rotate at parent, then at root', demo: splayToRoot },
+    { id: 'delete', label: 'Delete value', code: 'splay(root, key); then splice the root out.', demo: splayDelete },
   ],
   quiz: [
     {

@@ -132,12 +132,6 @@ const stackPeekDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
   return t.steps;
 };
 
-/** The Push/Pop pair shared by the array stack and UBC's simple stack. */
-const STACK_PUSH_POP: DsaSpec['operations'] = [
-  { id: 'push', label: 'Push values', code: 'for v of values: stack.push(v);', demo: stackPushDemo },
-  { id: 'pop', label: 'Pop', code: 'const top = stack.pop();', demo: stackPopDemo },
-];
-
 /** Shared Clear demo: wipe any array-backed collection back to its empty scene. */
 const clearDemoFor = (scene: (values: number[]) => DsaObject[], caption: string) =>
   (_values: number[], base: DsaObject[]): DsaStep[] => {
@@ -152,19 +146,52 @@ const clearDemoFor = (scene: (values: number[]) => DsaObject[], caption: string)
     return t.steps;
   };
 
+/** The Is empty query: read the live count and report it; the scene never changes. */
+const isEmptyDemoFor = (unit: string) =>
+  (_values: number[], base: DsaObject[]): DsaStep[] => {
+    const count = valuesFrom(base).length;
+    const t = track(base);
+    t.say(
+      count === 0
+        ? `The ${unit} is empty — isEmpty returns true.`
+        : `The ${unit} holds ${count} element${count === 1 ? '' : 's'} — isEmpty returns false.`,
+    );
+    return t.steps;
+  };
+
+/** The Size query: read the live count and report it; the scene never changes. */
+const sizeDemoFor = (unit: string) =>
+  (_values: number[], base: DsaObject[]): DsaStep[] => {
+    const count = valuesFrom(base).length;
+    const t = track(base);
+    t.say(`size returns ${count} — the ${unit} holds ${count} element${count === 1 ? '' : 's'}.`);
+    return t.steps;
+  };
+
+/** The full stack method set shared by the array stack and UBC's simple stack. */
+const STACK_OPS: DsaSpec['operations'] = [
+  { id: 'push', label: 'Push values', code: 'for v of values: stack.push(v);', demo: stackPushDemo },
+  { id: 'pop', label: 'Pop', code: 'const top = stack.pop();', demo: stackPopDemo },
+  { id: 'peek', label: 'Peek', code: 'const top = stack.peek();', demo: stackPeekDemo },
+  { id: 'empty', label: 'Is empty', code: 'return stack.length === 0;', demo: isEmptyDemoFor('stack') },
+  { id: 'size', label: 'Size', code: 'return stack.length;', demo: sizeDemoFor('stack') },
+  { id: 'clear', label: 'Clear stack', code: 'stack.clear();', demo: clearDemoFor(stackScene, 'Clear empties the stack.') },
+];
+
+const STACK_COMPLEXITY: DsaSpec['complexity'] = [
+  ['push', 'O(1)'],
+  ['pop', 'O(1)'],
+  ['peek', 'O(1)'],
+  ['is-empty', 'O(1)'],
+  ['size', 'O(1)'],
+  ['clear', 'O(1)'],
+];
+
 export const stackArray: DsaSpec = {
   ...requireDsaSpecMeta('stack-array'),
   acceptsValues: true,
-  complexity: [
-    ['push', 'O(1)'],
-    ['pop', 'O(1)'],
-    ['peek', 'O(1)'],
-  ],
-  operations: [
-    ...STACK_PUSH_POP,
-    { id: 'peek', label: 'Peek', code: 'const top = stack.peek();', demo: stackPeekDemo },
-    { id: 'clear', label: 'Clear stack', code: 'stack.clear();', demo: clearDemoFor(stackScene, 'Clear empties the stack.') },
-  ],
+  complexity: STACK_COMPLEXITY,
+  operations: STACK_OPS,
   quiz: [
     {
       question: 'Which element does pop() return from [42, 7, 19]?',
@@ -176,15 +203,12 @@ export const stackArray: DsaSpec = {
   initial: { objects: stackScene([]), caption: 'Empty stack.', opId: 0 },
 };
 
-/** UBC's SimpleStack.html: the push/pop subset of the array stack. */
+/** UBC's SimpleStack.html: the same LIFO array, with the full method set. */
 const simpleStack: DsaSpec = {
   ...requireDsaSpecMeta('simple-stack'),
   acceptsValues: true,
-  complexity: [
-    ['push', 'O(1)'],
-    ['pop', 'O(1)'],
-  ],
-  operations: STACK_PUSH_POP,
+  complexity: STACK_COMPLEXITY,
+  operations: STACK_OPS,
   quiz: [
     {
       question: 'After Push 1, Push 2, Pop, what is on top?',
@@ -256,6 +280,9 @@ export const queueArray: DsaSpec = {
     ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],
     ['peek', 'O(1)'],
+    ['is-empty', 'O(1)'],
+    ['size', 'O(1)'],
+    ['clear', 'O(1)'],
   ],
   operations: [
     {
@@ -271,6 +298,8 @@ export const queueArray: DsaSpec = {
       demo: queueDequeueDemo,
     },
     { id: 'peek', label: 'Peek', code: 'return array[head];', demo: queuePeekDemo },
+    { id: 'empty', label: 'Is empty', code: 'return head === tail;', demo: isEmptyDemoFor('queue') },
+    { id: 'size', label: 'Size', code: 'return (tail - head + SIZE) % SIZE;', demo: sizeDemoFor('queue') },
     {
       id: 'clear',
       label: 'Clear queue',
@@ -350,12 +379,16 @@ export const stackLinked: DsaSpec = {
     ['push', 'O(1)'],
     ['pop', 'O(1)'],
     ['peek', 'O(1)'],
+    ['is-empty', 'O(1)'],
+    ['size', 'O(1) with a count field'],
     ['clear', 'O(1)'],
   ],
   operations: [
     { id: 'push', label: 'Push values', code: 'for v of values: head = new Node(v, head);', demo: linkedPushDemo },
     { id: 'pop', label: 'Pop', code: 'head = head.next;', demo: linkedPopDemo },
     { id: 'peek', label: 'Peek', code: 'return head.value;', demo: linkedPeekDemo },
+    { id: 'empty', label: 'Is empty', code: 'return head === null;', demo: isEmptyDemoFor('stack') },
+    { id: 'size', label: 'Size', code: 'return size;', demo: sizeDemoFor('stack') },
     { id: 'clear', label: 'Clear stack', code: 'head = null;', demo: clearDemoFor(listScene, 'Clear drops every node; the head pointer is nulled.') },
   ],
   quiz: [
@@ -391,12 +424,16 @@ export const queueLinked: DsaSpec = {
     ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],
     ['peek', 'O(1)'],
+    ['is-empty', 'O(1)'],
+    ['size', 'O(1) with a count field'],
     ['clear', 'O(1)'],
   ],
   operations: [
     { id: 'enqueue', label: 'Enqueue values', code: 'for v of values: tail.next = new Node(v); tail = tail.next;', demo: linkedQueueEnqueueDemo },
     { id: 'dequeue', label: 'Dequeue', code: 'head = head.next;', demo: linkedQueueDequeueDemo },
     { id: 'peek', label: 'Peek', code: 'return head.value;', demo: linkedPeekDemo },
+    { id: 'empty', label: 'Is empty', code: 'return head === null;', demo: isEmptyDemoFor('queue') },
+    { id: 'size', label: 'Size', code: 'return size;', demo: sizeDemoFor('queue') },
     { id: 'clear', label: 'Clear queue', code: 'head = tail = null;', demo: clearDemoFor(listScene, 'Clear drops every node; head and tail are nulled.') },
   ],
   quiz: [

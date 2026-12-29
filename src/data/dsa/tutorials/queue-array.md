@@ -8,8 +8,8 @@ stay distinguishable.
 
 ## Controls
 
-- **Values** — `Enqueue values` reads them all in order; `Dequeue` and `Peek`
-  act on the live ring.
+- **Values** — `Enqueue values` reads them all in order; `Dequeue`, `Peek`,
+  `Is empty` and `Size` act on the live ring.
 
 ## Operations
 
@@ -17,6 +17,8 @@ stay distinguishable.
   caption when the ring is full, i.e. `(tail + 1) % SIZE == head`.
 - **dequeue** — clear the slot at `head` and advance `head`; O(1), no shifting.
 - **peek** — read the slot at `head` without removing it.
+- **is-empty** — report whether `head === tail`; O(1), the pointers say it all.
+- **size** — report the occupied slot count, `(tail - head + SIZE) % SIZE`.
 - **clear** — reset `head` and `tail` to 0 and empty every slot.
 
 The index strip above the row and the head/tail pointers below it mirror UBC's
@@ -29,6 +31,9 @@ own labels; wrap-around is visible because tail returns to slot 0 after 14.
 | enqueue | O(1) |
 | dequeue | O(1) |
 | peek | O(1) |
+| is-empty | O(1) |
+| size | O(1) |
+| clear | O(1) |
 
 A naive array queue shifts every element on dequeue, which is O(n); the ring
 keeps all three O(1).

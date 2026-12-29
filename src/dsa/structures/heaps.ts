@@ -213,6 +213,25 @@ function clearDemo(empty: DsaObject[], base: DsaObject[], unit: string): DsaStep
 const dropAllNodes = (_values: number[], base: DsaObject[]): DsaStep[] => clearDemo([], base, 'node');
 const fibClear = (_values: number[], base: DsaObject[]): DsaStep[] => clearDemo(fibScene([]), base, 'tree or subtree');
 
+/** The Is empty / Size queries over the live heap keys. */
+function heapCountDemo(base: DsaObject[], report: (count: number) => string): DsaStep[] {
+  const t = track(base);
+  t.say(report(valuesFrom(base).length));
+  return t.steps;
+}
+
+const heapIsEmpty = (_values: number[], base: DsaObject[]): DsaStep[] =>
+  heapCountDemo(
+    base,
+    (count) =>
+      count === 0
+        ? 'The heap is empty — isEmpty returns true.'
+        : `The heap holds ${count} key${count === 1 ? '' : 's'} — isEmpty returns false.`,
+  );
+
+const heapSize = (_values: number[], base: DsaObject[]): DsaStep[] =>
+  heapCountDemo(base, (count) => `size returns ${count} — the heap holds ${count} key${count === 1 ? '' : 's'}.`);
+
 /* ------------------------------ binary heap ------------------------------ */
 
 function siftUp(arr: number[], start: number, tinted: number[] = []) {
@@ -305,11 +324,15 @@ export const binaryHeap: DsaSpec = {
     ['insert', 'O(log n)'],
     ['extract-min', 'O(log n)'],
     ['peek', 'O(1)'],
+    ['is-empty', 'O(1)'],
+    ['size', 'O(1)'],
   ],
   operations: [
-    { id: 'insert', label: 'Insert 2, 9, 7, 5', code: 'heap[size++] = v; siftUp(v);', demo: heapInsert },
+    { id: 'insert', label: 'Insert values', code: 'heap[size++] = v; siftUp(v);', demo: heapInsert },
     { id: 'extract', label: 'Extract min', code: 'swap(root, last); size--; siftDown(0);', demo: heapExtract },
     { id: 'peek', label: 'Peek min', code: 'return heap[0];', demo: heapPeek },
+    { id: 'empty', label: 'Is empty', code: 'return size === 0;', demo: heapIsEmpty },
+    { id: 'size', label: 'Size', code: 'return size;', demo: heapSize },
     { id: 'clear', label: 'Clear heap', code: 'heap.length = 0; size = 0;', demo: dropAllNodes },
     { id: 'build', label: 'Build heap from values', code: 'for (let i = size / 2 - 1; i >= 0; i--) siftDown(i);', demo: heapBuild },
   ],
