@@ -188,6 +188,42 @@ export const linearBinarySearch: DsaSpec = {
       answer: 1,
       explanation: 'mid 3 (18), then mid 5 (31), then mid 4 (24): three halvings of a 7-cell range.',
     },
+    {
+      question: 'How many comparisons does the linear scan need to find 24 in the 7-cell list?',
+      options: ['5', '3', '7'],
+      answer: 0,
+      explanation: '24 sits at index 4, so the scan reads cells 0..4 — five comparisons.',
+    },
+    {
+      question: 'What tells the linear scan a sorted target is absent before the end?',
+      options: ['A cell value exceeding the target — the list is sorted, so it can never appear later', 'The scan reaching index 0', 'A duplicate value'],
+      answer: 0,
+      explanation: 'Overshoot proves absence on a sorted list; the demo stops with "not found: overshot".',
+    },
+    {
+      question: 'After probing mid where a[mid] < target, what does binary search do?',
+      options: ['Sets low = mid + 1, discarding the left half', 'Sets high = mid − 1', 'Probes mid again'],
+      answer: 0,
+      explanation: 'Everything up to and including mid is too small, so the live range starts after it.',
+    },
+    {
+      question: 'When does binary search conclude the target is absent?',
+      options: ['When low > high — the live range is empty', 'After n comparisons', 'When mid repeats'],
+      answer: 0,
+      explanation: 'An empty range means every cell was ruled out by a comparison.',
+    },
+    {
+      question: 'Roughly how many comparisons does binary search need on the 18-cell large list?',
+      options: ['About 5 — log2(18) ≈ 4.2', 'About 9', 'About 18'],
+      answer: 0,
+      explanation: 'Each probe halves the range; log2(18) is a little over 4, so five probes cover it.',
+    },
+    {
+      question: 'Why can binary search not run on an unsorted array?',
+      options: ['Halving assumes the middle tells you which side the target can be on', 'It needs random access, which unsorted arrays lack', 'It would loop forever'],
+      answer: 0,
+      explanation: 'Without order, a comparison at mid rules out neither half; the halving logic is unsound.',
+    },
   ],
   initial: { objects: searchScene(SMALL, 24), caption: 'Sorted array; type a target and pick a list size.', opId: 0 },
 };

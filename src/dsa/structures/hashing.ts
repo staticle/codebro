@@ -169,6 +169,36 @@ export const openHash: DsaSpec = {
       explanation:
         "String mode reads the Words field; each word is hashed with UBC's rolling word hash and appended to its bucket chain.",
     },
+    {
+      question: 'With 7 buckets, which bucket does the integer 42 land in?',
+      options: ['Bucket 0', 'Bucket 2', 'Bucket 6'],
+      answer: 0,
+      explanation: 'Integer keys hash by key % size: 42 % 7 = 0.',
+    },
+    {
+      question: 'Inserting 42, 7, 19, 12 into 7 buckets — what ends up in bucket 5?',
+      options: ['19 and 12', '42 and 7', 'Only 19'],
+      answer: 0,
+      explanation: '19 % 7 = 5 and 12 % 7 = 5, so both chain onto bucket 5; 42 and 7 both hit bucket 0.',
+    },
+    {
+      question: 'What does search do in separate chaining?',
+      options: ['Hash to the bucket, then walk the chain comparing keys', 'Scan every bucket in order', 'Binary-search the table'],
+      answer: 0,
+      explanation: 'The hash narrows the walk to one chain; the chain itself is scanned linearly.',
+    },
+    {
+      question: 'What happens to a chain when its key is deleted?',
+      options: ['The node is unlinked and the chain closes up', 'A tombstone marks the slot', 'The bucket is rehashed'],
+      answer: 0,
+      explanation: 'Chaining has no fixed slots, so deletion just splices the node out — no tombstones needed.',
+    },
+    {
+      question: 'Why is chaining insert/search O(1) on average?',
+      options: ['Chains stay short while the load factor is low', 'The table is always sorted', 'Buckets are searched in parallel'],
+      answer: 0,
+      explanation: 'Average chain length is n / buckets; as that ratio stays bounded, walks stay O(1).',
+    },
   ],
   initial: { objects: buckets(), caption: 'Empty hash table.', opId: 0 },
 };
@@ -467,6 +497,36 @@ export const closedHash: DsaSpec = {
       explanation:
         'Characters are folded in right-to-left (h ← h·16 + low byte), with an ELF-style fold of the top bits; the 32-bit result is taken modulo the table size.',
     },
+    {
+      question: 'With 10 slots, where do the default inserts 42, 12, 22 all start?',
+      options: ['Home slot 2 — all three hash to 2 mod 10', 'Home slot 0', 'Scattered across the table'],
+      answer: 0,
+      explanation: '42, 12 and 22 are all ≡ 2 (mod 10), so linear probing places them at slots 2, 3 and 4.',
+    },
+    {
+      question: 'What ends a successful probe walk?',
+      options: ['A slot holding the target', 'An empty slot', 'The table end'],
+      answer: 0,
+      explanation: 'The walk stops at the target; hitting a truly empty slot first means the key was never inserted.',
+    },
+    {
+      question: 'Why does delete leave a tombstone instead of clearing the slot?',
+      options: ['Clearing would break probe sequences of keys placed past it', 'To save memory', 'Tombstones speed up search'],
+      answer: 0,
+      explanation: 'Later keys may have probed through that slot; erasing it would orphan them. Probes walk past × marks.',
+    },
+    {
+      question: 'Where does the i-th quadratic probe sit?',
+      options: ['(home + i × i) mod n', '(home + i) mod n', 'A random slot'],
+      answer: 0,
+      explanation: 'Quadratic probing spreads attempts as i², reducing the primary clustering of linear probing.',
+    },
+    {
+      question: 'Why must a double-hashing stride be coprime with the table size?',
+      options: ['So the probe sequence can visit every slot before repeating', 'So hashes stay unique', 'So the table stays sorted'],
+      answer: 0,
+      explanation: 'A stride sharing a factor with n would cycle through only a fraction of the slots.',
+    },
   ],
   initial: { objects: closedScene([]), caption: 'Empty probe table.', opId: 0 },
 };
@@ -613,6 +673,36 @@ export const closedHashBucket: DsaSpec = {
       answer: 1,
       explanation:
         'The word is hashed with UBC\'s rolling word hash, taken modulo the 11 buckets; the scan order is the same whether the key is a word or a number.',
+    },
+    {
+      question: 'How many slots does the bucketed table have in total?',
+      options: ['40 — 11 buckets of 3 plus a 7-slot overflow', '33', '11'],
+      answer: 0,
+      explanation: '11 × 3 = 33 home slots, then overflow slots 33–39 bring the total to 40.',
+    },
+    {
+      question: 'Which slots does bucket 9 own?',
+      options: ['Slots 27, 28, 29', 'Slots 9, 19, 29', 'Slots 33–39'],
+      answer: 0,
+      explanation: 'Bucket b owns slots 3b to 3b + 2, so bucket 9 covers 27–29.',
+    },
+    {
+      question: 'With 11 buckets, which bucket does the integer 53 hash to?',
+      options: ['Bucket 9', 'Bucket 8', 'Bucket 3'],
+      answer: 0,
+      explanation: '53 % 11 = 9; the demo default inserts include 53 landing in bucket 9.',
+    },
+    {
+      question: 'When does a scan stop looking for a key?',
+      options: ['At the first truly empty slot', 'After checking all 40 slots', 'At the first tombstone'],
+      answer: 0,
+      explanation: 'UBC stops at the first empty slot; tombstones are walked past, empties end the scan.',
+    },
+    {
+      question: 'What does delete mark in this table?',
+      options: ['A tombstone the later scans walk past', 'An empty slot', 'The whole bucket'],
+      answer: 0,
+      explanation: 'Same reasoning as flat open addressing: clearing the slot could orphan keys probed past it.',
     },
   ],
   initial: { objects: cbScene([]), caption: 'Empty bucketed table.', opId: 0 },
