@@ -82,7 +82,7 @@ end`;
           acc
 
         {{:value, node}, rest} ->
-          next = if is_map(node), do: :queue.in(node[:left], :queue.in(node[:right], rest)), else: rest
+          next = if is_map(node), do: :queue.in(node[:right], :queue.in(node[:left], rest)), else: rest
           head = if is_map(node), do: [node[:val] | acc], else: [nil | acc]
           levels.(levels, next, head)
       end

@@ -113,7 +113,7 @@ tree_walk([undefined | Rest], Acc) -> tree_walk(Rest, [undefined | Acc]);
 tree_walk([nil | Rest], Acc) -> tree_walk(Rest, [nil | Acc]);
 tree_walk([#{val := V, left := L, right := R} | Rest], Acc) ->
     tree_walk(Rest ++ [L, R], [V | Acc]).
-tree_trim(List) -> lists:reverse(tree_drop(lists:reverse(List))).
+tree_trim(List) -> lists:reverse(tree_drop(List)).
 tree_drop([undefined | Tail]) -> tree_drop(Tail);
 tree_drop([nil | Tail]) -> tree_drop(Tail);
 tree_drop(Tail) -> Tail.
