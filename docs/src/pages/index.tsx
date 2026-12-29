@@ -1,4 +1,6 @@
 import Layout from '@theme/Layout';
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Link from '@docusaurus/Link';
 import type {ReactNode} from 'react';
 
@@ -58,7 +60,19 @@ export default function Home(): ReactNode {
       description="codebro documentation: quick start, driver SDK, languages, problems, debugging and deployment.">
       <header className="hero hero--primary">
         <div className="container">
-          <h1 className="hero__title">codebro</h1>
+          <h1 className="hero__title">
+            <ThemedImage
+              className="hero__logo"
+              alt=""
+              sources={{
+                light: useBaseUrl('img/favicon.svg'),
+                dark: useBaseUrl('img/favicon-dark.svg'),
+              }}
+              height={44}
+              width={44}
+            />
+            codebro
+          </h1>
           <p className="hero__subtitle">
             An in-browser coding-practice IDE: LeetCode-style problems, a CodeMirror 6 editor,
             19 language runtimes and VSCode-style debugging. Every runtime, language server and
