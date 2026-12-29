@@ -174,7 +174,7 @@ does not imply a ✅ on tutorial or quiz.
 | `hashing` | negative keys hashed to negative slot indices; double hashing used strides not coprime with the table size (probes could loop); insert into a full table silently corrupted | this commit |
 | `heaps` | merge/extract demos composed from hardcoded scenes instead of the live board; leftist/skew/binomial merges and fibonacci extract now run on the actual scene values | this commit |
 | `linear` | pop/dequeue captions named positions, not the value actually removed | this commit |
-| `trees` | BST duplicate insert created a second node; splay search/delete asserted success regardless of the hit | this commit |
+| `trees` | BST/splay insert accepted duplicate keys (the walk sent `key === current.key` right) while `btreeScene` keyed nodes/edges by key value, so re-inserting stacked copies and crossed edges; `bstInsertKey` now refuses a key already present (matching AVL/RB) and both demos share one insert loop | `68d680638` |
 | `splay` | the rotation walk re-linked hit/parent before rotating the grandparent, which could orphan the hit; the `containsKey` fallback then silently returned the un-splayed tree, so delete removed the wrong root (deleting 50 removed 20). Rewritten as a real zig-zig/zig-zag/zig walk over `liftChild`; delete drops the splayed root; the search caption follows the `Found X —` convention | this commit |
 | `rec-fact`, `rec-reverse` | call chains of 6+ frames drew off-stage (fixed 96px pitch, radius-40 frames vs a 520px stage); spacing and frame radius now scale to fit | this commit |
 | `rec-queens` | the 8×8 board reached y=592 on a 520px stage; cell size now scales to fit | this commit |
