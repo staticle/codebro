@@ -1684,6 +1684,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxFrequencyScore(int[] nums, int k) {\n        Array.Sort(nums);\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 1; i <= n; ++i) {\n            s[i] = s[i - 1] + nums[i - 1];\n        }\n        long limit = k;\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = (l + r + 1) >> 1;\n            bool ok = false;\n            for (int i = 0; i <= n - mid; ++i) {\n                int j = i + mid;\n                int midIdx = (i + j) / 2;\n                long x = nums[midIdx];\n                long left = (midIdx - i) * x - (s[midIdx] - s[i]);\n                long right = (s[j] - s[midIdx]) - ((long) (j - midIdx) * x);\n                if (left + right <= limit) {\n                    ok = true;\n                    break;\n                }\n            }\n            if (ok) {\n                l = mid;\n            } else {\n                r = mid - 1;\n            }\n        }\n        return l;\n    }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  int maxFrequencyScore(List<int> nums, int k) {\n    nums.sort();\n    final n = nums.length;\n    final s = List<int>.filled(n + 1, 0);\n    for (var i = 0; i < n; i++) {\n      s[i + 1] = s[i] + nums[i];\n    }\n    var l = 0;\n    var r = n;\n    while (l < r) {\n      final mid = (l + r + 1) >> 1;\n      var ok = false;\n      for (var i = 0; i <= n - mid; i++) {\n        final j = i + mid;\n        final m = (i + j) >> 1;\n        final x = nums[m];\n        final left = (m - i) * x - (s[m] - s[i]);\n        final right = (s[j] - s[m]) - ((j - m) * x);\n        if (left + right <= k) {\n          ok = true;\n          break;\n        }\n      }\n      if (ok) {\n        l = mid;\n      } else {\n        r = mid - 1;\n      }\n    }\n    return l;\n  }\n}\n"
   }
  },
  "tags": [

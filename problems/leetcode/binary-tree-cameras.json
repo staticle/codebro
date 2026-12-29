@@ -1468,6 +1468,12 @@
   },
   "dart": {
    "solution": "class TreeNode { int val; TreeNode? left, right; TreeNode(this.val, [this.left, this.right]); }\nclass Solution {\n  int minCameraCover(TreeNode? root) {\n    List<int> ans = dfs(root);\n    return ans[0] < ans[1] ? ans[0] : ans[1];\n  }\n  List<int> dfs(TreeNode? root) {\n    if (root == null) return [1 << 29, 0, 0];\n    List<int> l = dfs(root.left);\n    List<int> r = dfs(root.right);\n    int mn(int a, int b) => a < b ? a : b;\n    int a = 1 + mn(mn(l[0], l[1]), l[2]) + mn(mn(r[0], r[1]), r[2]);\n    int b = mn(mn(l[0] + r[1], l[1] + r[0]), l[0] + r[0]);\n    int c = l[1] + r[1];\n    return [a, b, c];\n  }\n}"
+  },
+  "elixir": {
+   "solution": "def min_camera_cover(root) do\n  {a, b, _c} = dfs(root)\n  min(a, b)\nend\n\ndefp dfs(nil), do: {1_000_000_000, 0, 0}\n\ndefp dfs(node) do\n  {la, lb, lc} = dfs(node.left)\n  {ra, rb, rc} = dfs(node.right)\n  a = min3(la, lb, lc) + min3(ra, rb, rc) + 1\n  b = min3(la + rb, lb + ra, la + ra)\n  c = lb + rb\n  {a, b, c}\nend\n\ndefp min3(x, y, z), do: min(min(x, y), z)\n"
+  },
+  "erlang": {
+   "solution": "min_camera_cover(Root) ->\n    {A, B, _C} = dfs(Root),\n    erlang:min(A, B).\n\ndfs(nil) -> {1000000000, 0, 0};\ndfs(Node) ->\n    {LA, LB, LC} = dfs(maps:get(left, Node)),\n    {RA, RB, RC} = dfs(maps:get(right, Node)),\n    A = min3(LA, LB, LC) + min3(RA, RB, RC) + 1,\n    B = min3(LA + RB, LB + RA, LA + RA),\n    C = LB + RB,\n    {A, B, C}.\n\nmin3(X, Y, Z) -> erlang:min(X, erlang:min(Y, Z)).\n"
   }
  },
  "tags": [

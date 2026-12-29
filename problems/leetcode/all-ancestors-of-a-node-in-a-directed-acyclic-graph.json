@@ -1679,6 +1679,9 @@
   },
   "erlang": {
    "solution": "get_ancestors(N, Edges) ->\n    G = lists:foldl(\n        fun([U, V], Acc) -> maps:update_with(U, fun(L) -> [V | L] end, [V], Acc) end,\n        #{},\n        Edges),\n    Ans = lists:foldl(\n        fun(S, Acc) -> reach([S], #{S => true}, S, G, Acc) end,\n        #{},\n        lists:seq(0, N - 1)),\n    [lists:reverse(maps:get(I, Ans, [])) || I <- lists:seq(0, N - 1)].\n\nreach([], _Seen, _S, _G, Ans) ->\n    Ans;\nreach([I | Rest], Seen, S, G, Ans) ->\n    {Stack, Seen1, Ans1} =\n        lists:foldl(\n            fun(J, {St, Sn, Ac}) ->\n                case maps:is_key(J, Sn) of\n                    true ->\n                        {St, Sn, Ac};\n                    false ->\n                        {[J | St],\n                         maps:put(J, true, Sn),\n                         maps:update_with(J, fun(L) -> [S | L] end, [S], Ac)}\n                end\n            end,\n            {Rest, Seen, Ans},\n            maps:get(I, G, [])),\n    reach(Stack, Seen1, S, G, Ans1).\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<List<int>> getAncestors(int n, List<List<int>> edges) {\n    final g = <int, List<int>>{};\n    for (final e in edges) {\n      g.putIfAbsent(e[0], () => <int>[]).add(e[1]);\n    }\n    final ans = List<List<int>>.generate(n, (_) => <int>[]);\n    for (var s = 0; s < n; s++) {\n      final queue = <int>[s];\n      final visited = <int>{s};\n      var head = 0;\n      while (head < queue.length) {\n        final u = queue[head];\n        head++;\n        final outs = g[u];\n        if (outs == null) continue;\n        for (final v in outs) {\n          if (!visited.contains(v)) {\n            visited.add(v);\n            queue.add(v);\n            ans[v].add(s);\n          }\n        }\n      }\n    }\n    return ans;\n  }\n}\n"
   }
  },
  "tags": [

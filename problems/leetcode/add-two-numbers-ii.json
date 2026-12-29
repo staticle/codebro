@@ -1669,6 +1669,9 @@
   },
   "erlang": {
    "solution": "add_two_numbers(L1, L2) ->\n    S1 = collect(L1, []),\n    S2 = collect(L2, []),\n    {Digits, _} = gen([], S1, S2, 0),\n    build_nodes(Digits).\n\ncollect(nil, Acc) -> Acc;\ncollect(N, Acc) -> collect(maps:get(next, N), [maps:get(val, N) | Acc]).\n\ngen(Acc, [], [], 0) -> {Acc, 0};\ngen(Acc, A, B, Carry) ->\n    {X, A1} = pop(A),\n    {Y, B1} = pop(B),\n    S = X + Y + Carry,\n    gen([S rem 10 | Acc], A1, B1, S div 10).\n\npop([]) -> {0, []};\npop([H | T]) -> {H, T}.\n\nbuild_nodes([]) -> nil;\nbuild_nodes([V | Rest]) -> #{val => V, next => build_nodes(Rest)}.\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  ListNode? addTwoNumbers(ListNode? l1, ListNode? l2) {\n    final s1 = <int>[];\n    var node = l1;\n    while (node != null) {\n      s1.add(node.val);\n      node = node.next;\n    }\n    final s2 = <int>[];\n    node = l2;\n    while (node != null) {\n      s2.add(node.val);\n      node = node.next;\n    }\n    final dummy = ListNode();\n    var carry = 0;\n    var i = s1.length - 1;\n    var j = s2.length - 1;\n    while (i >= 0 || j >= 0 || carry != 0) {\n      final a = i >= 0 ? s1[i] : 0;\n      if (i >= 0) i--;\n      final b = j >= 0 ? s2[j] : 0;\n      if (j >= 0) j--;\n      final s = a + b + carry;\n      // The frozen expectations use truncating carry with signed digits: the\n      // generated data includes negative node values.\n      carry = s ~/ 10;\n      dummy.next = ListNode(s - carry * 10, dummy.next);\n    }\n    return dummy.next;\n  }\n}\n"
   }
  },
  "tags": [

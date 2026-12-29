@@ -1384,6 +1384,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] AvoidFlood(int[] rains) {\n        int n = rains.Length;\n        int[] ans = new int[n];\n        Array.Fill(ans, -1);\n        SortedSet<int> sunny = new SortedSet<int>();\n        Dictionary<int, int> rainy = new Dictionary<int, int>();\n\n        for (int i = 0; i < n; ++i) {\n            int v = rains[i];\n            if (v > 0) {\n                if (rainy.TryGetValue(v, out int lastDay)) {\n                    var candidates = sunny.GetViewBetween(lastDay + 1, int.MaxValue);\n                    if (candidates.Count == 0) {\n                        return new int[0];\n                    }\n                    int t = candidates.Min;\n                    ans[t] = v;\n                    sunny.Remove(t);\n                }\n                rainy[v] = i;\n            } else {\n                sunny.Add(i);\n                ans[i] = 1;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<int> avoidFlood(List<int> rains) {\n    final n = rains.length;\n    final ans = List<int>.filled(n, -1);\n    final sunny = <int>[];\n    final rainy = <int, int>{};\n    for (var i = 0; i < n; i++) {\n      final v = rains[i];\n      if (v > 0) {\n        final last = rainy[v];\n        if (last != null) {\n          var pos = 0;\n          while (pos < sunny.length && sunny[pos] <= last) {\n            pos++;\n          }\n          if (pos == sunny.length) return <int>[];\n          final t = sunny.removeAt(pos);\n          ans[t] = v;\n        }\n        rainy[v] = i;\n      } else {\n        var pos = 0;\n        while (pos < sunny.length && sunny[pos] < i) {\n          pos++;\n        }\n        sunny.insert(pos, i);\n        ans[i] = 1;\n      }\n    }\n    return ans;\n  }\n}\n"
   }
  },
  "tags": [

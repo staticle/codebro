@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool ValidPartition(int[] nums) {\n        int n = nums.Length;\n        var dp = new bool[n + 1];\n        dp[0] = true;\n\n        for (int i = 2; i <= n; i++) {\n            if (nums[i - 1] == nums[i - 2] && dp[i - 2]) {\n                dp[i] = true;\n            }\n            if (i >= 3 && dp[i - 3]) {\n                bool allEqual = nums[i - 1] == nums[i - 2] && nums[i - 2] == nums[i - 3];\n                bool consecutive = nums[i - 1] - nums[i - 2] == 1 && nums[i - 2] - nums[i - 3] == 1;\n                if (allEqual || consecutive) {\n                    dp[i] = true;\n                }\n            }\n        }\n\n        return dp[n];\n    }\n}"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool validPartition(List<int> nums) {\n    final n = nums.length;\n    final memo = List<int>.filled(n + 1, -1);\n    bool dfs(int i) {\n      if (i >= n) return true;\n      if (memo[i] >= 0) return memo[i] == 1;\n      final a = i + 1 < n && nums[i] == nums[i + 1];\n      final b = i + 2 < n && nums[i] == nums[i + 1] && nums[i + 1] == nums[i + 2];\n      final c = i + 2 < n && nums[i + 1] - nums[i] == 1 && nums[i + 2] - nums[i + 1] == 1;\n      final ok = (a && dfs(i + 2)) || ((b || c) && dfs(i + 3));\n      memo[i] = ok ? 1 : 0;\n      return ok;\n    }\n\n    return dfs(0);\n  }\n}\n"
   }
  },
  "tags": [

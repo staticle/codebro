@@ -1459,6 +1459,12 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public double[] AverageOfLevels(TreeNode root) {\n        var ans = new List<double>();\n        if (root == null) {\n            return ans.ToArray();\n        }\n        var q = new Queue<TreeNode>();\n        q.Enqueue(root);\n        while (q.Count > 0) {\n            int n = q.Count;\n            long sum = 0;\n            for (int i = 0; i < n; i++) {\n                var node = q.Dequeue();\n                sum += node.val;\n                if (node.left != null) {\n                    q.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    q.Enqueue(node.right);\n                }\n            }\n            ans.Add((double)sum / n);\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def average_of_levels(root) do\n  if is_nil(root) do\n    []\n  else\n    do_levels([root], [])\n  end\nend\n\ndefp do_levels([], acc), do: Enum.reverse(acc)\n\ndefp do_levels(queue, acc) do\n  n = length(queue)\n  {level, _rest} = Enum.split(queue, n)\n\n  {sum, child_rev} =\n    Enum.reduce(level, {0, []}, fn node, {s, ch} ->\n      ch = if node.left, do: [node.left | ch], else: ch\n      ch = if node.right, do: [node.right | ch], else: ch\n      {s + node.val, ch}\n    end)\n\n  do_levels(Enum.reverse(child_rev), [sum / n | acc])\nend\n"
+  },
+  "dart": {
+   "solution": "class Solution {\n  List<double> averageOfLevels(TreeNode? root) {\n    final ans = <double>[];\n    if (root == null) return ans;\n    final queue = <TreeNode>[root];\n    var head = 0;\n    while (head < queue.length) {\n      final n = queue.length - head;\n      var s = 0;\n      for (var t = 0; t < n; t++) {\n        final node = queue[head + t];\n        s += node.val;\n        if (node.left != null) queue.add(node.left!);\n        if (node.right != null) queue.add(node.right!);\n      }\n      head += n;\n      ans.add(s / n);\n    }\n    return ans;\n  }\n}\n"
   }
  },
  "tags": [

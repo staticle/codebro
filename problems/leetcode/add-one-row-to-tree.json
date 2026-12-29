@@ -1864,6 +1864,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public TreeNode AddOneRow(TreeNode root, int val, int depth) {\n        if (depth == 1) {\n            return new TreeNode(val, root, null);\n        }\n        var queue = new Queue<(TreeNode node, int d)>();\n        queue.Enqueue((root, 1));\n        while (queue.Count > 0) {\n            var (cur, d) = queue.Dequeue();\n            if (d == depth - 1) {\n                cur.left = new TreeNode(val, cur.left, null);\n                cur.right = new TreeNode(val, null, cur.right);\n            } else if (d < depth - 1) {\n                if (cur.left != null) {\n                    queue.Enqueue((cur.left, d + 1));\n                }\n                if (cur.right != null) {\n                    queue.Enqueue((cur.right, d + 1));\n                }\n            }\n        }\n        return root;\n    }\n}"
+  },
+  "elixir": {
+   "solution": "def add_one_row(root, val, depth) do\n  if depth == 1 do\n    %{val: val, left: root, right: nil}\n  else\n    insert_at(root, val, depth, 1)\n  end\nend\n\ndefp insert_at(nil, _val, _depth, _d), do: nil\n\ndefp insert_at(node, val, depth, d) do\n  if d == depth - 1 do\n    %{\n      val: node.val,\n      left: %{val: val, left: node.left, right: nil},\n      right: %{val: val, left: nil, right: node.right}\n    }\n  else\n    left = insert_at(node.left, val, depth, d + 1)\n    right = insert_at(node.right, val, depth, d + 1)\n    %{node | left: left, right: right}\n  end\nend\n"
   }
  },
  "tags": [

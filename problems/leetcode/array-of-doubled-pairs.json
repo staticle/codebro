@@ -1484,6 +1484,9 @@
   },
   "racket": {
    "solution": "(define (can-reorder-doubled arr)\n  (define count (make-hash))\n  (for ([x (in-list arr)])\n    (hash-update! count x + 1 0))\n  \n  (define sorted (sort arr <))\n  (for/and ([x (in-list sorted)])\n    (if (> (hash-ref count x 0) 0)\n        (begin\n          (hash-update! count x - 1)\n          (let ([double (* x 2)])\n            (if (> (hash-ref count double 0) 0)\n                (begin (hash-update! count double - 1) #t)\n                #f)))\n        #t)))"
+  },
+  "dart": {
+   "solution": "class Solution {\n  bool canReorderDoubled(List<int> arr) {\n    final freq = <int, int>{};\n    for (final x in arr) {\n      freq[x] = (freq[x] ?? 0) + 1;\n    }\n    if ((freq[0] ?? 0).isOdd) return false;\n    final keys = freq.keys.toList()\n      ..sort((a, b) => a.abs() != b.abs() ? a.abs() - b.abs() : a - b);\n    for (final x in keys) {\n      final doubled = x << 1;\n      final have = freq[doubled] ?? 0;\n      final need = freq[x] ?? 0;\n      if (have < need) return false;\n      freq[doubled] = have - need;\n    }\n    return true;\n  }\n}\n"
   }
  },
  "tags": [
