@@ -22,10 +22,13 @@ const ProblemWorkspaceRoute = lazyRouteComponent(
   () => import('./components/ProblemWorkspace'),
   'ProblemWorkspaceRoute',
 );
-const LearnHubPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LearnHubPage');
-const LessonBrowserPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LessonBrowserPage');
-const LessonPage = lazyRouteComponent(() => import('./components/LearnPage'), 'LessonPage');
-const CodeLingoPage = lazyRouteComponent(() => import('./components/LearnPage'), 'CodeLingoPage');
+const LearnHubPage = lazyRouteComponent(() => import('./components/LearnHubPage'), 'LearnHubPage');
+const LessonBrowserPage = lazyRouteComponent(
+  () => import('./components/LessonBrowserPage'),
+  'LessonBrowserPage',
+);
+const LessonPage = lazyRouteComponent(() => import('./components/LessonPage'), 'LessonPage');
+const CodeLingoPage = lazyRouteComponent(() => import('./components/CodeLingoPage'), 'CodeLingoPage');
 const CodeLingoLesson = lazyRouteComponent(
   () => import('./components/CodeLingoLesson'),
   'CodeLingoLessonPage',
@@ -34,8 +37,8 @@ const CodeLingoTrackPage = lazyRouteComponent(
   () => import('./components/CodeLingo'),
   'CodeLingoTrackPage',
 );
-const DsaBrowserPage = lazyRouteComponent(() => import('./components/DsaPage'), 'DsaBrowserPage');
-const DsaWorkspacePage = lazyRouteComponent(() => import('./components/DsaPage'), 'DsaWorkspace');
+const DsaBrowserPage = lazyRouteComponent(() => import('./components/DsaBrowserPage'), 'DsaBrowserPage');
+const DsaWorkspacePage = lazyRouteComponent(() => import('./components/DsaWorkspacePage'), 'DsaWorkspace');
 const NotesPage = lazyRouteComponent(() => import('./components/NotesPage'));
 const BookmarksPage = lazyRouteComponent(() => import('./components/BookmarksPage'));
 

@@ -33,9 +33,3 @@ export const DSA_SPECS: DsaSpec[] = [
   ...SEARCH_SPECS,
   ...TREES_SPECS,
 ];
-
-export const DSA_CATEGORIES: string[] = [...new Set(DSA_SPECS.map((spec) => spec.category))];
-
-export function dsaSpecById(id: string): DsaSpec | undefined {
-  return DSA_SPECS.find((spec) => spec.id === id);
-}

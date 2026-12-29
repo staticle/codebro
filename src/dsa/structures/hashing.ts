@@ -1,4 +1,5 @@
 /** Hash tables: separate chaining and open addressing with linear probing. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldText, optionChoice } from '../types';
 import { rect, textObj, track, valuesOr } from '../steps';
@@ -140,13 +141,10 @@ function openSearchDemo(values: number[], base: DsaObject[], options: DsaOptions
 }
 
 export const openHash: DsaSpec = {
-  id: 'open-hash',
+  ...requireDsaSpecMeta('open-hash'),
   acceptsValues: true,
   options: [HASH_GROUP],
   fields: [WORDS_FIELD],
-  title: 'Open hashing (chaining)',
-  category: 'Hashing',
-  blurb: 'Each bucket holds a chain; collisions append to the chain.',
   complexity: [
     ['insert', 'O(1) average'],
     ['search', 'O(1) average'],
@@ -423,13 +421,10 @@ function openDeleteDemo(values: number[], base: DsaObject[], options: DsaOptions
 }
 
 export const closedHash: DsaSpec = {
-  id: 'closed-hash',
+  ...requireDsaSpecMeta('closed-hash'),
   acceptsValues: true,
   options: [HASH_GROUP],
   fields: [WORDS_FIELD],
-  title: 'Closed hashing (probing)',
-  category: 'Hashing',
-  blurb: 'One key per slot; collisions probe forward until a free slot.',
   complexity: [
     ['insert', 'O(1) average'],
     ['search', 'O(1) average'],
@@ -587,13 +582,10 @@ function cbDeleteDemo(values: number[], base: DsaObject[], options: DsaOptions, 
 }
 
 export const closedHashBucket: DsaSpec = {
-  id: 'closed-hash-bucket',
+  ...requireDsaSpecMeta('closed-hash-bucket'),
   acceptsValues: true,
   options: [HASH_GROUP],
   fields: [WORDS_FIELD],
-  title: 'Closed hashing (buckets)',
-  category: 'Hashing',
-  blurb: "UBC's bucket-scan open addressing: 11 buckets of 3 slots plus overflow.",
   complexity: [
     ['insert', 'O(1) average'],
     ['search', 'O(1) average'],

@@ -23,7 +23,8 @@ import {
 import { EDITOR_FONTS } from '../state/editor-settings';
 import { colors } from '../theme';
 import { lockedKindAt, lockLayoutField } from './driver-lock';
-import { lspPopover, tokenHighlightStyle, tokenPalette } from './lsp-popover';
+import { lspPopover } from './lsp-theme';
+import { tokenHighlightStyle, tokenPalette } from './tokens';
 
 /** Compact theme that matches the app chrome; surfaces follow `data-theme`. */
 const codebroTheme: Extension = [

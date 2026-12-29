@@ -1,7 +1,8 @@
 import { Box } from '@mui/material';
+import { Compartment } from '@codemirror/state';
 import { useEffect, useRef } from 'react';
 import { createEditor } from '../codemirror/editor';
-import { languageExtensions } from '../codemirror/languages';
+import { applyLanguageExtensions } from '../codemirror/languages';
 import { colors } from '../theme';
 import type { LanguageId } from '../types';
 
@@ -16,14 +17,23 @@ export default function SolutionViewer({ language, code }: SolutionViewerProps) 
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host) return undefined;
+    // The grammar loads on demand through a compartment, so this chunk never
+    // carries every language's parser.
+    const languageCompartment = new Compartment();
+    let active = true;
     const view = createEditor(host, {
       doc: code,
-      extensions: languageExtensions(language),
+      extensions: [languageCompartment.of([])],
       readOnly: true,
       gutters: false,
     });
-    return () => view.destroy();
+    // The guard drops a late load when the viewer moved to another solution.
+    applyLanguageExtensions(view, languageCompartment, language, () => active);
+    return () => {
+      active = false;
+      view.destroy();
+    };
   }, [language, code]);
 
   return (

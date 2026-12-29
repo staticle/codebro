@@ -1,4 +1,5 @@
 /** Dynamic programming: memoised Fibonacci, coin change, longest common subsequence and matrix chain multiply. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldNumbers, fieldText, optionChoice } from '../types';
 import { circle, line, listRects, rect, snap, STAGE_H, STAGE_W, textObj, track, valuesOr } from '../steps';
@@ -266,10 +267,7 @@ const fibMemo: DsaStep[] = memoNarrate(FIB_N + 1, 1, fibMemoScene, FIB.map((valu
 });
 
 export const fibSpec: DsaSpec = {
-  id: 'dp-fib',
-  title: 'Fibonacci (memoised DP)',
-  category: 'DP',
-  blurb: 'Store each fib(k) once and the exponential recursion collapses to a linear table fill.',
+  ...requireDsaSpecMeta('dp-fib'),
   complexity: [
     ['time', 'O(n)'],
     ['space', 'O(n)'],
@@ -573,10 +571,7 @@ function greedyChangeDemo(coins: number[], amount: number): DsaStep[] {
 }
 
 export const changeSpec: DsaSpec = {
-  id: 'dp-change',
-  title: 'Coin change (minimum coins)',
-  category: 'DP',
-  blurb: 'Fewest coins to make an amount, filling a 2D table row by row over coin types.',
+  ...requireDsaSpecMeta('dp-change'),
   complexity: [
     ['time', 'O(amount × coins)'],
     ['space', 'O(amount × coins)'],
@@ -853,10 +848,7 @@ function lcsMemoDemo(x: string, y: string): DsaStep[] {
 }
 
 export const lcsSpec: DsaSpec = {
-  id: 'dp-lcs',
-  title: 'Longest common subsequence',
-  category: 'DP',
-  blurb: 'Length of the longest subsequence shared by two strings, via a 2D prefix table.',
+  ...requireDsaSpecMeta('dp-lcs'),
   complexity: [
     ['time', 'O(m × n)'],
     ['space', 'O(m × n)'],
@@ -1129,10 +1121,7 @@ function matrixMemoDemo(values: number[]): DsaStep[] {
 const matrixInitialChain = chainOf([]);
 
 export const matrixSpec: DsaSpec = {
-  id: 'dp-matrix',
-  title: 'Matrix chain multiply',
-  category: 'DP',
-  blurb: 'Least-cost parenthesisation of a matrix chain, by DP over sub-chain products.',
+  ...requireDsaSpecMeta('dp-matrix'),
   acceptsValues: true,
   complexity: [
     ['time', 'O(n³)'],

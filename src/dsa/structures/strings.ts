@@ -5,6 +5,7 @@
  * pattern, Huffman derives symbol frequencies from the characters of its text.
  * The algorithms run for real on whatever is typed, not over a baked demo.
  */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
 import { fieldText } from '../types';
 import { circle, line, rect, textObj, track } from '../steps';
@@ -127,10 +128,7 @@ function bmResetDemo(text: string[], pattern: string[]): DsaStep[] {
 }
 
 export const boyerMoore: DsaSpec = {
-  id: 'boyer-moore',
-  title: 'Boyer-Moore search',
-  category: 'Strings',
-  blurb: 'Compare patterns right to left and skip whole windows on a bad character.',
+  ...requireDsaSpecMeta('boyer-moore'),
   complexity: [
     ['best', 'O(n / m)'],
     ['worst', 'O(n · m)'],
@@ -264,10 +262,7 @@ function kmpResetDemo(text: string[], pattern: string[]): DsaStep[] {
 }
 
 export const kmp: DsaSpec = {
-  id: 'knuth-morris-pratt',
-  title: 'Knuth-Morris-Pratt search',
-  category: 'Strings',
-  blurb: 'Failure function reuses the matched prefix on a mismatch; the text pointer never moves back.',
+  ...requireDsaSpecMeta('knuth-morris-pratt'),
   complexity: [
     ['build π', 'O(m)'],
     ['search', 'O(n + m)'],
@@ -430,10 +425,7 @@ function huffResetDemo(text: string): DsaStep[] {
 }
 
 export const huffman: DsaSpec = {
-  id: 'huffman',
-  title: 'Huffman coding',
-  category: 'Strings',
-  blurb: 'Merge the two lightest trees until one remains; frequent symbols end up with short codes.',
+  ...requireDsaSpecMeta('huffman'),
   complexity: [
     ['build', 'O(n log n)'],
     ['encode', 'O(total length)'],

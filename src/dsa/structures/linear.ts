@@ -1,4 +1,5 @@
 /** Linear structures: array- and linked-list-backed stacks and queues. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
 import { circle, line, rect, textObj, track, valuesFrom, valuesOr } from '../steps';
 
@@ -152,11 +153,8 @@ const clearDemoFor = (scene: (values: number[]) => DsaObject[], caption: string)
   };
 
 export const stackArray: DsaSpec = {
-  id: 'stack-array',
+  ...requireDsaSpecMeta('stack-array'),
   acceptsValues: true,
-  title: 'Stack (array)',
-  category: 'Linear',
-  blurb: 'LIFO last-in-first-out stack backed by a contiguous array.',
   complexity: [
     ['push', 'O(1)'],
     ['pop', 'O(1)'],
@@ -180,11 +178,8 @@ export const stackArray: DsaSpec = {
 
 /** UBC's SimpleStack.html: the push/pop subset of the array stack. */
 const simpleStack: DsaSpec = {
-  id: 'simple-stack',
+  ...requireDsaSpecMeta('simple-stack'),
   acceptsValues: true,
-  title: 'Simple stack',
-  category: 'Linear',
-  blurb: "The UBC visualiser's minimal stack: push and pop only, no peek.",
   complexity: [
     ['push', 'O(1)'],
     ['pop', 'O(1)'],
@@ -255,11 +250,8 @@ const queuePeekDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
 };
 
 export const queueArray: DsaSpec = {
-  id: 'queue-array',
+  ...requireDsaSpecMeta('queue-array'),
   acceptsValues: true,
-  title: 'Queue (array)',
-  category: 'Linear',
-  blurb: 'FIFO queue on a fixed ring buffer: head and tail wrap modulo SIZE, one slot kept empty.',
   complexity: [
     ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],
@@ -352,11 +344,8 @@ const linkedPeekDemo = (_values: number[], base: DsaObject[]): DsaStep[] => {
 };
 
 export const stackLinked: DsaSpec = {
-  id: 'stack-linked',
+  ...requireDsaSpecMeta('stack-linked'),
   acceptsValues: true,
-  title: 'Stack (linked list)',
-  category: 'Linear',
-  blurb: 'LIFO stack backed by a singly linked list; push and pop at the head.',
   complexity: [
     ['push', 'O(1)'],
     ['pop', 'O(1)'],
@@ -396,11 +385,8 @@ const linkedQueueDequeueDemo = (_values: number[], base: DsaObject[]): DsaStep[]
     `Dequeue returns ${value}; ${remaining} node${remaining === 1 ? '' : 's'} remain.`);
 
 export const queueLinked: DsaSpec = {
-  id: 'queue-linked',
+  ...requireDsaSpecMeta('queue-linked'),
   acceptsValues: true,
-  title: 'Queue (linked list)',
-  category: 'Linear',
-  blurb: 'FIFO queue backed by a linked list with head and tail pointers.',
   complexity: [
     ['enqueue', 'O(1)'],
     ['dequeue', 'O(1)'],

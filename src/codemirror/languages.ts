@@ -1,9 +1,4 @@
-import { csharp as csharpSupport, csharpLanguage } from '@exercism/codemirror-lang-csharp';
-import { kotlin as kotlinSupport, kotlinLanguage } from '@fazelstudio/codemirror-lang-kotlin';
-import { scala as scalaSupport, scalaLanguage } from '@fazelstudio/codemirror-lang-scala';
 import {
-  LRLanguage,
-  StreamLanguage,
   codeFolding,
   foldEffect,
   foldable,
@@ -11,73 +6,12 @@ import {
   foldState,
   syntaxTree,
   unfoldEffect,
-  type Language,
 } from '@codemirror/language';
-import { RangeSet, RangeSetBuilder, type EditorState, type Extension } from '@codemirror/state';
+import { RangeSet, RangeSetBuilder, type Compartment, type EditorState, type Extension } from '@codemirror/state';
 import { GutterMarker, ViewPlugin, gutter, type EditorView, type ViewUpdate } from '@codemirror/view';
 import { foldMarker } from './fold-chevron';
-import { cpp, cppLanguage } from '@codemirror/lang-cpp';
-import { go, goLanguage } from '@codemirror/lang-go';
-import { java, javaLanguage } from '@codemirror/lang-java';
-import { javascript, javascriptLanguage, typescriptLanguage } from '@codemirror/lang-javascript';
-import { php, phpLanguage } from '@codemirror/lang-php';
-import { python, pythonLanguage } from '@codemirror/lang-python';
-import { rust, rustLanguage } from '@codemirror/lang-rust';
-import { dart } from '@codemirror/legacy-modes/mode/clike';
-import { erlang } from '@codemirror/legacy-modes/mode/erlang';
-import { ruby } from '@codemirror/legacy-modes/mode/ruby';
-import { scheme } from '@codemirror/legacy-modes/mode/scheme';
-import { swift } from '@codemirror/legacy-modes/mode/swift';
-import { parser as elixirParser } from 'lezer-elixir';
+import { loadLanguage, loadLanguageSupport } from './language-loaders';
 import type { LanguageId } from '../types';
-
-/**
- * The parser behind each language, reused by the editor and by popover syntax
- * highlighting (`markup.ts`). Legacy modes are StreamLanguages.
- */
-const LANGUAGE_OBJECTS: Partial<Record<LanguageId, Language>> = {
-  javascript: javascriptLanguage,
-  typescript: typescriptLanguage,
-  python: pythonLanguage,
-  python3: pythonLanguage,
-  java: javaLanguage,
-  c: cppLanguage,
-  cpp: cppLanguage,
-  go: goLanguage,
-  rust: rustLanguage,
-  php: phpLanguage,
-  ruby: StreamLanguage.define(ruby),
-  elixir: LRLanguage.define({ parser: elixirParser }),
-  csharp: csharpLanguage,
-  kotlin: kotlinLanguage,
-  scala: scalaLanguage,
-  dart: StreamLanguage.define(dart),
-  swift: StreamLanguage.define(swift),
-  erlang: StreamLanguage.define(erlang),
-  racket: StreamLanguage.define(scheme),
-};
-
-/** The parser for a language, or null when codebro has no mode for it. */
-export function languageFor(id: LanguageId): Language | null {
-  return LANGUAGE_OBJECTS[id] ?? null;
-}
-
-/** Rich language support (completion, snippets) where the package provides it. */
-const LANGUAGE_SUPPORT: Partial<Record<LanguageId, () => Extension>> = {
-  javascript: () => javascript(),
-  typescript: () => javascript({ typescript: true }),
-  python: () => python(),
-  python3: () => python(),
-  java: () => java(),
-  c: () => cpp(),
-  cpp: () => cpp(),
-  go: () => go(),
-  rust: () => rust(),
-  php: () => php(),
-  csharp: () => csharpSupport(),
-  kotlin: () => kotlinSupport(),
-  scala: () => scalaSupport(),
-};
 
 /**
  * Folding for the languages whose tree carries no fold nodes: the legacy
@@ -328,12 +262,32 @@ export function usesAnchoredFoldGutter(id: LanguageId): boolean {
   return ANCHORED_FOLD.includes(id);
 }
 
-/** CodeMirror 6 extensions for each supported language. */
-export function languageExtensions(id: LanguageId): Extension[] {
-  const support = LANGUAGE_SUPPORT[id];
-  if (support) return [support(), ...(ANCHORED_FOLD.includes(id) ? [anchoredFoldGutter] : [])];
-  const language = languageFor(id);
+/**
+ * CodeMirror 6 extensions for one language: its parser, its rich support where
+ * the package provides it, and the fold behavior its grammar needs. The grammar
+ * chunks load on demand, so a route only downloads the languages it shows.
+ */
+export async function languageExtensions(id: LanguageId): Promise<Extension[]> {
+  const support = await loadLanguageSupport(id);
+  if (support) return [support, ...(ANCHORED_FOLD.includes(id) ? [anchoredFoldGutter] : [])];
+  const language = await loadLanguage(id);
   if (!language) return [];
   const spec = FOLD_SPECS[id];
   return spec ? [language, tokenFold(spec)] : [language];
+}
+
+/**
+ * Loads a language's extensions into a live editor's compartment once the
+ * grammar chunk arrives. `isCurrent` guards against a late load landing in an
+ * editor that was replaced or destroyed while the chunk was in flight.
+ */
+export function applyLanguageExtensions(
+  view: EditorView,
+  compartment: Compartment,
+  id: LanguageId,
+  isCurrent: () => boolean,
+): void {
+  void languageExtensions(id).then((extensions) => {
+    if (isCurrent()) view.dispatch({ effects: compartment.reconfigure(extensions) });
+  });
 }

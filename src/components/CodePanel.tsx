@@ -55,7 +55,7 @@ import {
   type LockLayout,
   type LockedRange,
 } from '../codemirror/driver-lock';
-import { languageExtensions, usesAnchoredFoldGutter } from '../codemirror/languages';
+import { applyLanguageExtensions, languageExtensions, usesAnchoredFoldGutter } from '../codemirror/languages';
 import { clearServerDiagnostics, lspExtension, syntaxLinting } from '../codemirror/lsp';
 import { signatureLocks } from '../codemirror/signature-lock';
 import { driverSpecFor } from '../engine/driver';
@@ -135,10 +135,10 @@ function writableOffset(code: string): number {
  * Re-indents a user buffer with the language's own indentation rules. It runs
  * on a throwaway state so the locked signature and generated code are not
  * involved: the result replaces the whole buffer through the normal external
- * change path.
+ * change path. The grammar loads on demand, so this is async.
  */
-function formatUserCode(language: LanguageId, code: string): string {
-  const state = EditorState.create({ doc: code, extensions: languageExtensions(language) });
+async function formatUserCode(language: LanguageId, code: string): Promise<string> {
+  const state = EditorState.create({ doc: code, extensions: await languageExtensions(language) });
   const changes = indentRange(state, 0, code.length);
   return changes.empty ? code : changes.apply(state.doc).toString();
 }
@@ -415,12 +415,16 @@ function useCodeEditor(
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    // The grammar chunk loads on demand: the editor paints at once and the
+    // language's parser and support land through the compartment when they
+    // arrive, so an unused language is never in this chunk.
+    const languageCompartment = new Compartment();
     const initial = editorLayout(language, problem, codeRef.current, sectionsRef.current);
     const view = createEditor(host, {
       doc: initial.doc,
       foldGutter: !usesAnchoredFoldGutter(language),
       extensions: [
-        ...languageExtensions(language),
+        languageCompartment.of([]),
         driverLock(),
         // Any line of the program can carry a breakpoint, driver code
         // included: the debugger runs the same document the editor shows.
@@ -443,6 +447,9 @@ function useCodeEditor(
       onCursor: (line, col) => callbacksRef.current.onCursorChange({ line, col }),
     });
     editorRef.current = view;
+    // The guard drops a late load when the language changed or the panel
+    // went away while the chunk was in flight.
+    applyLanguageExtensions(view, languageCompartment, language, () => editorRef.current === view);
     view.dispatch({ annotations: setLockLayout.of(initial.layout) });
     // Open on the writable section instead of the top of the generated driver,
     // so the place to type is on screen however long the driver is.
@@ -1128,15 +1135,18 @@ function CodePanel(props: CodePanelProps) {
 
   /**
    * Formats the whole user buffer, including the signature line, and pushes it
-   * through the store so the editor's external-change path applies it.
+   * through the store so the editor's external-change path applies it. The
+   * grammar may still be loading, so the format lands asynchronously.
    */
   const formatCode = useCallback(() => {
     const view = editorRef.current;
     if (!view) return;
     const current = userTextOf(view.state);
-    const formatted = formatUserCode(props.language, current);
-    if (formatted !== current) props.onChange(formatted);
-  }, [props.language, props.onChange]);
+    void formatUserCode(props.language, current).then((formatted) => {
+      // Skip the result when the panel moved on while the grammar loaded.
+      if (formatted !== current && editorRef.current === view) props.onChange(formatted);
+    });
+  }, [props.language, props.onChange, editorRef]);
 
   return (
     <Box ref={rootRef} sx={ROOT_SX}>

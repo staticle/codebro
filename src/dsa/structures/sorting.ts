@@ -1,4 +1,5 @@
 /** Sorting visualisations over a shared bar scene. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaObject, DsaSpec, DsaStep } from '../types';
 import { STAGE_W, circle, line, rect, siftDown, sortOrder, track, treeXY } from '../steps';
 
@@ -182,11 +183,8 @@ function shellSteps(input: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const comparisonSort: DsaSpec = {
-  id: 'comparison-sort',
+  ...requireDsaSpecMeta('comparison-sort'),
   acceptsValues: true,
-  title: 'Comparison sorts',
-  category: 'Sorting',
-  blurb: 'Six classic sorts over the same bars — bubble, insertion, selection, quick, merge and shell.',
   complexity: [
     ['bubble / insertion / selection', 'O(n²)'],
     ['quick / merge (average)', 'O(n log n)'],
@@ -265,11 +263,8 @@ function heapSteps(input: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const heapSort: DsaSpec = {
-  id: 'heap-sort',
+  ...requireDsaSpecMeta('heap-sort'),
   acceptsValues: true,
-  title: 'Heap sort',
-  category: 'Sorting',
-  blurb: 'Build a max-heap, then repeatedly extract the maximum to the output.',
   complexity: [
     ['best', 'O(n log n)'],
     ['average', 'O(n log n)'],
@@ -312,11 +307,8 @@ function countingSteps(input: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const countingSort: DsaSpec = {
-  id: 'counting-sort',
+  ...requireDsaSpecMeta('counting-sort'),
   acceptsValues: true,
-  title: 'Counting sort',
-  category: 'Sorting',
-  blurb: 'Count each value, then emit the values in ascending order.',
   complexity: [
     ['time', 'O(n + k)'],
     ['space', 'O(k)'],
@@ -383,11 +375,8 @@ function bucketSteps(input: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const bucketSort: DsaSpec = {
-  id: 'bucket-sort',
+  ...requireDsaSpecMeta('bucket-sort'),
   acceptsValues: true,
-  title: 'Bucket sort',
-  category: 'Sorting',
-  blurb: 'Scatter values into buckets, sort each bucket, then concatenate.',
   complexity: [
     ['average', 'O(n)'],
     ['worst', 'O(n²)'],
@@ -439,11 +428,8 @@ function radixSteps(input: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const radixSort: DsaSpec = {
-  id: 'radix-sort',
+  ...requireDsaSpecMeta('radix-sort'),
   acceptsValues: true,
-  title: 'Radix sort (LSD)',
-  category: 'Sorting',
-  blurb: 'Distribute by each digit least-significant first, collecting between passes.',
   complexity: [
     ['time', 'O(d·(n + b))'],
     ['space', 'O(n + b)'],

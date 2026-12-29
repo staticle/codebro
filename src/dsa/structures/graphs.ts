@@ -1,4 +1,5 @@
 /** Graph algorithms: traversal, shortest paths, MST, topological sort, union-find. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { optionChoice } from '../types';
 import { circle, line, rect, textObj, track } from '../steps';
@@ -306,10 +307,7 @@ const bfsTree: DsaStep[] = (() => {
 })();
 
 export const bfsSpec: DsaSpec = {
-  id: 'bfs',
-  title: 'Breadth-first search',
-  category: 'Graphs',
-  blurb: 'Level-order traversal driven by a FIFO queue.',
+  ...requireDsaSpecMeta('bfs'),
   complexity: [
     ['traverse', 'O(V + E)'],
     ['space', 'O(V)'],
@@ -394,10 +392,7 @@ const dfsFromA: DsaStep[] = dfsDemo('A');
 const dfsFromD: DsaStep[] = dfsDemo('D');
 
 export const dfsSpec: DsaSpec = {
-  id: 'dfs',
-  title: 'Depth-first search',
-  category: 'Graphs',
-  blurb: 'Dive along one branch, backtracking at dead ends.',
+  ...requireDsaSpecMeta('dfs'),
   complexity: [
     ['traverse', 'O(V + E)'],
     ['space', 'O(V)'],
@@ -548,10 +543,7 @@ const dijkstraPath: DsaStep[] = (() => {
 })();
 
 export const dijkstraSpec: DsaSpec = {
-  id: 'dijkstra',
-  title: 'Dijkstra shortest path',
-  category: 'Graphs',
-  blurb: 'Greedy single-source shortest paths on non-negative weights.',
+  ...requireDsaSpecMeta('dijkstra'),
   complexity: [
     ['run (binary heap)', 'O((V + E) log V)'],
     ['run (dense scan)', 'O(V²)'],
@@ -641,10 +633,7 @@ const primFromA: DsaStep[] = primDemo('A');
 const primFromD: DsaStep[] = primDemo('D');
 
 export const primSpec: DsaSpec = {
-  id: 'prim',
-  title: 'Prim minimum spanning tree',
-  category: 'Graphs',
-  blurb: 'Grow one tree by repeatedly adding the cheapest cut edge.',
+  ...requireDsaSpecMeta('prim'),
   complexity: [
     ['run (binary heap)', 'O(E log V)'],
     ['run (dense scan)', 'O(V²)'],
@@ -761,10 +750,7 @@ const kruskalRunSteps: DsaStep[] = (() => {
 })();
 
 export const kruskalSpec: DsaSpec = {
-  id: 'kruskal',
-  title: 'Kruskal minimum spanning tree',
-  category: 'Graphs',
-  blurb: 'Sort edges cheapest-first and merge components, skipping cycles.',
+  ...requireDsaSpecMeta('kruskal'),
   complexity: [
     ['sort edges', 'O(E log E)'],
     ['merge passes', 'O(E α(V))'],
@@ -902,10 +888,7 @@ function floydDemo(rounds: string[], done: boolean): DsaStep[] {
 }
 
 export const floydSpec: DsaSpec = {
-  id: 'floyd',
-  title: 'Floyd-Warshall all-pairs',
-  category: 'Graphs',
-  blurb: 'Triple loop over intermediate vertices fills the all-pairs matrix.',
+  ...requireDsaSpecMeta('floyd'),
   complexity: [
     ['run', 'O(V³)'],
     ['space', 'O(V²)'],
@@ -1011,10 +994,7 @@ const topoReverseSteps: DsaStep[] = (() => {
 })();
 
 export const topoDfsSpec: DsaSpec = {
-  id: 'topo-dfs',
-  title: 'Topological sort via DFS',
-  category: 'Graphs',
-  blurb: 'Reverse the DFS finish order of a DAG.',
+  ...requireDsaSpecMeta('topo-dfs'),
   complexity: [
     ['run', 'O(V + E)'],
     ['space', 'O(V)'],
@@ -1112,10 +1092,7 @@ const topoKahnSteps: DsaStep[] = (() => {
 })();
 
 export const topoIndegreeSpec: DsaSpec = {
-  id: 'topo-indegree',
-  title: 'Topological sort via in-degree (Kahn)',
-  category: 'Graphs',
-  blurb: 'Kahn: emit in-degree-0 vertices and decrement their neighbours.',
+  ...requireDsaSpecMeta('topo-indegree'),
   complexity: [
     ['run', 'O(V + E)'],
     ['space', 'O(V)'],
@@ -1184,10 +1161,7 @@ const ccColourSteps: DsaStep[] = (() => {
 })();
 
 export const componentsSpec: DsaSpec = {
-  id: 'connected-components',
-  title: 'Connected components',
-  category: 'Graphs',
-  blurb: 'Flood-fill each unvisited vertex to label a component.',
+  ...requireDsaSpecMeta('connected-components'),
   complexity: [
     ['sweep', 'O(V + E)'],
     ['space', 'O(V)'],
@@ -1510,10 +1484,7 @@ function dsUnionDemo(values: number[], base: DsaObject[], options: DsaOptions): 
 }
 
 export const disjointSetsSpec: DsaSpec = {
-  id: 'disjoint-sets',
-  title: 'Disjoint-set / union-find',
-  category: 'Graphs',
-  blurb: 'Union-find tracks set membership with parent pointers.',
+  ...requireDsaSpecMeta('disjoint-sets'),
   complexity: [
     ['find', 'O(α(V)) amortised'],
     ['union', 'O(α(V)) amortised'],

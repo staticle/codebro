@@ -1,4 +1,5 @@
 /** Priority-queue heaps: binary, leftist, skew, Fibonacci and binomial. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaHighlight, DsaObject, DsaSpec, DsaStep } from '../types';
 import { circle, composeOrder, line, siftDown as siftDownHeap, textObj, track, treeXY, valuesFrom, valuesOr } from '../steps';
 
@@ -298,10 +299,7 @@ function heapBuild(values: number[], _base: DsaObject[]): DsaStep[] {
 }
 
 export const binaryHeap: DsaSpec = {
-  id: 'binary-heap',
-  title: 'Binary heap',
-  category: 'Heaps',
-  blurb: 'Complete binary tree in heap order; insert sifts up, extract sifts down.',
+  ...requireDsaSpecMeta('binary-heap'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
@@ -367,10 +365,7 @@ function leftistRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const leftistHeap: DsaSpec = {
-  id: 'leftist-heap',
-  title: 'Leftist heap',
-  category: 'Heaps',
-  blurb: 'Mergeable heap that keeps the right spine short with leftist ranks.',
+  ...requireDsaSpecMeta('leftist-heap'),
   acceptsValues: true,
   complexity: [
     ['merge', 'O(log n)'],
@@ -419,10 +414,7 @@ function skewRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const skewHeap: DsaSpec = {
-  id: 'skew-heap',
-  title: 'Skew heap',
-  category: 'Heaps',
-  blurb: 'Self-adjusting mergeable heap: every merge swaps both children, no ranks stored.',
+  ...requireDsaSpecMeta('skew-heap'),
   acceptsValues: true,
   complexity: [
     ['merge', 'O(log n) amortised'],
@@ -524,10 +516,7 @@ function fibMergeDemo(values: number[]): DsaStep[] {
 }
 
 export const fibHeap: DsaSpec = {
-  id: 'fibonacci-heap',
-  title: 'Fibonacci heap',
-  category: 'Heaps',
-  blurb: 'Lazy forest of min-heap trees: O(1) insert, deferred consolidation on extract.',
+  ...requireDsaSpecMeta('fibonacci-heap'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(1)'],
@@ -678,10 +667,7 @@ function binomRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const binomialQueue: DsaSpec = {
-  id: 'binomial-queue',
-  title: 'Binomial queue',
-  category: 'Heaps',
-  blurb: 'Forest of binomial trees B0, B1, B2…; merging equal orders cascades like binary addition.',
+  ...requireDsaSpecMeta('binomial-queue'),
   complexity: [
     ['insert', 'O(log n) amortised'],
     ['merge', 'O(log n)'],

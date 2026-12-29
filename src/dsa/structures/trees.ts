@@ -1,4 +1,5 @@
 /** Tree structures: binary search trees, self-balancing variants, B-trees and tries. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldText, optionChoice } from '../types';
 import { circle, line, rect, textObj, track, treeXY, valuesOr, STAGE_W } from '../steps';
@@ -424,10 +425,7 @@ function bstDelete(values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const bst: DsaSpec = {
-  id: 'bst',
-  title: 'Binary search tree',
-  category: 'Trees',
-  blurb: 'Each node keeps smaller keys left and larger keys right.',
+  ...requireDsaSpecMeta('bst'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n) average'],
@@ -598,10 +596,7 @@ function avlDelete(values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const avl: DsaSpec = {
-  id: 'avl',
-  title: 'AVL tree',
-  category: 'Trees',
-  blurb: 'A binary search tree that rotates to keep heights balanced.',
+  ...requireDsaSpecMeta('avl'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
@@ -1085,10 +1080,7 @@ function rbDelete(values: number[], base: DsaObject[], options: DsaOptions): Dsa
 }
 
 export const redblack: DsaSpec = {
-  id: 'redblack',
-  title: 'Red-black tree',
-  category: 'Trees',
-  blurb: 'Coloured nodes plus recolour/rotate fixes keep the tree loose and shallow.',
+  ...requireDsaSpecMeta('redblack'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
@@ -1646,10 +1638,7 @@ function bplusClear(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const btree: DsaSpec = {
-  id: 'btree',
-  title: 'B-tree',
-  category: 'Trees',
-  blurb: 'A balanced multiway tree where nodes split when they overflow.',
+  ...requireDsaSpecMeta('btree'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
@@ -1719,10 +1708,7 @@ function bplusSearch(values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const bplus: DsaSpec = {
-  id: 'bplus',
-  title: 'B+ tree',
-  category: 'Trees',
-  blurb: 'Values live in chained leaves; internal nodes hold separator keys only.',
+  ...requireDsaSpecMeta('bplus'),
   acceptsValues: true,
   complexity: [
     ['insert', 'O(log n)'],
@@ -1919,10 +1905,7 @@ function trieRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const trie: DsaSpec = {
-  id: 'trie',
-  title: 'Trie',
-  category: 'Trees',
-  blurb: 'A tree of characters: each path spells a word prefix.',
+  ...requireDsaSpecMeta('trie'),
   complexity: [
     ['insert', 'O(m)'],
     ['search', 'O(m)'],
@@ -2095,10 +2078,7 @@ function radixRemove(_values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const compressedTrie: DsaSpec = {
-  id: 'compressed-trie',
-  title: 'Compressed (radix) trie',
-  category: 'Trees',
-  blurb: 'A trie with single-child chains collapsed into edge labels.',
+  ...requireDsaSpecMeta('compressed-trie'),
   complexity: [
     ['insert', 'O(m)'],
     ['search', 'O(m)'],
@@ -2312,10 +2292,7 @@ function splayDelete(values: number[], base: DsaObject[]): DsaStep[] {
 }
 
 export const splay: DsaSpec = {
-  id: 'splay',
-  title: 'Splay tree',
-  category: 'Trees',
-  blurb: 'Every access splays the node to the root with rotations.',
+  ...requireDsaSpecMeta('splay'),
   acceptsValues: true,
   complexity: [
     ['search', 'O(log n) amortised'],
@@ -2535,10 +2512,7 @@ function skipRemove(values: number[], base: DsaObject[], _options: DsaOptions, _
 }
 
 export const skipList: DsaSpec = {
-  id: 'skip-list',
-  title: 'Skip list',
-  category: 'Trees',
-  blurb: 'Layered linked lists: top levels hop, bottom level scans.',
+  ...requireDsaSpecMeta('skip-list'),
   complexity: [
     ['insert', 'O(log n) average'],
     ['search', 'O(log n) average'],

@@ -5,6 +5,7 @@
  * radio, and both algorithms run for real — including the not-found branch and
  * the low/mid/high markers UBC draws under the array.
  */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaHighlight, DsaObject, DsaOptionGroup, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldNumbers, optionChoice } from '../types';
 import { STAGE_W, rect, textObj, track } from '../steps';
@@ -151,10 +152,7 @@ function targetOf(fields: DsaFieldValues): number {
 }
 
 export const linearBinarySearch: DsaSpec = {
-  id: 'search',
-  title: 'Linear vs binary search',
-  category: 'Searching',
-  blurb: 'Scan every cell, or halve the range each time — the sorted order buys the halving.',
+  ...requireDsaSpecMeta('search'),
   complexity: [
     ['linear', 'O(n)'],
     ['binary', 'O(log n)'],

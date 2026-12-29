@@ -1,23 +1,22 @@
 /**
- * The DSA visualisations section: a catalogue browser and a per-structure
- * workspace pairing the step player with operations, tutorial and quiz.
+ * The DSA visualisation workspace: one structure's step player, operations,
+ * tutorial and quiz. The structure implementation loads on demand so the
+ * browser and other routes never ship the full catalogue.
  */
-import { Box, Button, TextField, Typography, useMediaQuery } from '@mui/material';
 import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SmartToyIcon from '@mui/icons-material/SmartToy';
+import { Box, Button, CircularProgress, TextField, Typography, useMediaQuery } from '@mui/material';
 import { useNavigate } from '@tanstack/react-router';
 import { Panel, PanelGroup } from 'react-resizable-panels';
-import { useMemo, useState, type ReactNode } from 'react';
-import { DSA_CATEGORIES, DSA_SPECS, dsaSpecById } from '../dsa/catalog';
+import { useEffect, useState, type ReactNode } from 'react';
+import { dsaSpecMeta } from '../dsa/catalog-meta';
+import { loadDsaSpec } from '../dsa/load-spec';
 import { useDsaKeyboard, useDsaPlayer } from '../dsa/player';
 import type { DsaFieldValues, DsaOptions, DsaSpec, DsaStep } from '../dsa/types';
 import { parseNumbers } from '../dsa/types';
 import { colors, theme } from '../theme';
-import dsaHeroArt from '../assets/learn/dsa-hero.png';
-import { BrowserList, EntryRow, HeroBand, HeroText, TopicSearchBar } from './BrowserPage';
-import { LearnShell } from './LearnPage';
 import { DsaCanvas } from './dsa/DsaCanvas';
 import { FieldInputs } from './dsa/FieldInputs';
 import { OptionGroups } from './dsa/OptionGroups';
@@ -26,7 +25,6 @@ import { QuizPanel } from './dsa/QuizPanel';
 import { TutorialPanel } from './dsa/TutorialPanel';
 import MobileWorkspace from './MobileWorkspace';
 import { PaneTabs, type PaneTab } from './PaneTabs';
-import { useListFilters } from './problem-filters';
 import ReadOnlyCode from './ReadOnlyCode';
 import { ResizeHandle } from './SplitLayout';
 import TopBar from './TopBar';
@@ -36,71 +34,6 @@ const WORKSPACE_TABS: readonly PaneTab<'operations' | 'tutorial' | 'quiz'>[] = [
   { id: 'tutorial', label: 'Tutorial', Icon: MenuBookIcon },
   { id: 'quiz', label: 'Quiz', Icon: HelpOutlineIcon },
 ];
-
-function DsaRow({ spec, onOpen }: { spec: DsaSpec; onOpen(): void }) {
-  return (
-    <EntryRow
-      icon={<SmartToyIcon sx={{ fontSize: 16, color: colors.textMuted, flexShrink: 0 }} />}
-      title={spec.title}
-      subtitle={`${spec.category} · ${spec.blurb}`}
-      onOpen={onOpen}
-    />
-  );
-}
-
-function DsaBrowserBody() {
-  const navigate = useNavigate();
-  // The URL's `topic` param names the DSA category pill on this page.
-  const { query, topic: category, update } = useListFilters();
-  const specs = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return DSA_SPECS.filter(
-      (spec) =>
-        (!category || spec.category === category) &&
-        (!term || spec.title.toLowerCase().includes(term) || spec.blurb.toLowerCase().includes(term)),
-    );
-  }, [category, query]);
-  const counts = useMemo(
-    () => DSA_CATEGORIES.map((name) => [name, DSA_SPECS.filter((spec) => spec.category === name).length] as [string, number]),
-    [],
-  );
-
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      <HeroBand image={dsaHeroArt}>
-        <HeroText
-          title="DSA visualisations"
-          tagline={`Step through ${DSA_SPECS.length} structures - stacks, trees, heaps, graphs and sorting - one operation at a time, with tutorials and quizzes.`}
-        />
-      </HeroBand>
-      <TopicSearchBar
-        query={query}
-        onQueryChange={(query) => update({ query })}
-        placeholder="Search structures"
-        topics={counts}
-        active={category}
-        onTopicChange={(label) => update({ topic: label })}
-        allLabel="All"
-      />
-      <Box sx={{ flex: 1, minHeight: 0, px: { xs: 2, sm: 3 }, pb: 2 }}>
-        <BrowserList>
-          {specs.map((spec) => (
-            <DsaRow
-              key={spec.id}
-              spec={spec}
-              onOpen={() => void navigate({ to: '/learning/dsa/$structureId', params: { structureId: spec.id } })}
-            />
-          ))}
-          {specs.length === 0 && (
-            <Typography sx={{ p: 4, textAlign: 'center', fontSize: 12.5, color: colors.textMuted }}>
-              No structures match.
-            </Typography>
-          )}
-        </BrowserList>
-      </Box>
-    </Box>
-  );
-}
 
 type WorkspaceTab = 'operations' | 'tutorial' | 'quiz';
 type MobileTab = 'visualise' | WorkspaceTab;
@@ -231,26 +164,58 @@ function WorkspaceBody({ spec }: { spec: DsaSpec }) {
   );
 }
 
-export function DsaBrowserPage() {
+function WorkspaceFrame({ children }: { children: ReactNode }) {
   return (
-    <LearnShell tab="dsa">
-      <DsaBrowserBody />
-    </LearnShell>
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <TopBar active="learn" />
+      <Box sx={{ flex: 1, minHeight: 0 }}>{children}</Box>
+    </Box>
   );
 }
 
-export function DsaWorkspace({ structureId }: { structureId: string }) {
+function MissingStructure({ structureId }: { structureId: string }) {
   const navigate = useNavigate();
-  const spec = dsaSpecById(structureId);
-  if (!spec) {
-    return (
+  return (
+    <WorkspaceFrame>
       <Box sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-start' }}>
         <Typography variant="h6">No structure with the id "{structureId}".</Typography>
         <Button variant="contained" onClick={() => void navigate({ href: '/learning/dsa' })}>
           Back to structures
         </Button>
       </Box>
+    </WorkspaceFrame>
+  );
+}
+
+export function DsaWorkspace({ structureId }: { structureId: string }) {
+  const meta = dsaSpecMeta(structureId);
+  const [loaded, setLoaded] = useState<{ id: string; spec: DsaSpec | null } | null>(null);
+
+  useEffect(() => {
+    if (!meta) return undefined;
+    let active = true;
+    void loadDsaSpec(structureId)
+      .then((spec) => {
+        if (active) setLoaded({ id: structureId, spec: spec ?? null });
+      })
+      .catch(() => {
+        if (active) setLoaded({ id: structureId, spec: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [structureId, meta]);
+
+  if (!meta) return <MissingStructure structureId={structureId} />;
+  if (loaded?.id !== structureId) {
+    return (
+      <WorkspaceFrame>
+        <Box sx={{ height: '100%', display: 'grid', placeItems: 'center' }}>
+          <CircularProgress size={26} sx={{ color: colors.accent }} aria-label="Loading structure" />
+        </Box>
+      </WorkspaceFrame>
     );
   }
-  return <WorkspaceBody key={spec.id} spec={spec} />;
+  if (!loaded.spec) return <MissingStructure structureId={structureId} />;
+  return <WorkspaceBody key={loaded.spec.id} spec={loaded.spec} />;
 }

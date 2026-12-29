@@ -1,4 +1,5 @@
 /** Recursion visualisations: call trees, unwinding and backtracking. */
+import { requireDsaSpecMeta } from '../catalog-meta';
 import type { DsaField, DsaFieldValues, DsaObject, DsaOptions, DsaSpec, DsaStep } from '../types';
 import { fieldText, fieldNumbers } from '../types';
 import { circle, gridRects, line, STAGE_H, track } from '../steps';
@@ -54,10 +55,7 @@ function factorial(n: number): number {
 }
 
 export const recFact: DsaSpec = {
-  id: 'rec-fact',
-  title: 'Recursive factorial',
-  category: 'Recursion',
-  blurb: 'Each call waits on the next; the base case stops the descent and values unwind.',
+  ...requireDsaSpecMeta('rec-fact'),
   complexity: [
     ['time', 'O(n)'],
     ['stack depth', 'O(n)'],
@@ -110,10 +108,7 @@ function revTrace(raw: string): DsaStep[] {
 }
 
 export const recReverse: DsaSpec = {
-  id: 'rec-reverse',
-  title: 'Recursive reverse',
-  category: 'Recursion',
-  blurb: 'Reverse the tail first, then prepend the head — the result assembles on the way back up.',
+  ...requireDsaSpecMeta('rec-reverse'),
   complexity: [
     ['time', 'O(n)'],
     ['stack depth', 'O(n)'],
@@ -197,10 +192,7 @@ function queensTrace(size: number): DsaStep[] {
 }
 
 export const recQueens: DsaSpec = {
-  id: 'rec-queens',
-  title: 'N-queens backtracking',
-  category: 'Recursion',
-  blurb: 'Place a queen per row, prune clashes immediately and undo on a dead end.',
+  ...requireDsaSpecMeta('rec-queens'),
   complexity: [
     ['time', 'O(n!) worst case'],
     ['space', 'O(n)'],

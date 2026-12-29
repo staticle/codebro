@@ -6,9 +6,7 @@
  * read-only CodeMirror.
  */
 import { Box, Typography, type SxProps, type Theme } from '@mui/material';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { colors } from '../theme';
 
 const MONO = '"JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace';
@@ -121,6 +119,41 @@ function matchImage(text: string, index: number): MarkdownToken | null {
   };
 }
 
+/**
+ * One `$...$` / `$$...$$` span. KaTeX is a third-party bundle only a few
+ * statements ever need, so the renderer and its stylesheet load on demand and
+ * the span fills in when they arrive; a render error falls back to the literal
+ * source, exactly like the synchronous renderer's catch did.
+ */
+function KaTeXSpan({ source, display }: { source: string; display: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let active = true;
+    void Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([{ default: katex }]) => {
+      if (!active || !ref.current) return;
+      try {
+        ref.current.innerHTML = katex.renderToString(source, {
+          displayMode: display,
+          throwOnError: false,
+        });
+      } catch {
+        ref.current.textContent = display ? `$$${source}$$` : `$${source}$`;
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [source, display]);
+  return (
+    <Box
+      component="span"
+      ref={ref}
+      aria-label={source}
+      sx={display ? { display: 'block', my: 1, overflowX: 'auto' } : undefined}
+    />
+  );
+}
+
 /** `$...$` and `$$...$$` render with KaTeX; code spans are matched first. */
 function matchMath(text: string, index: number): MarkdownToken | null {
   if (text[index] !== '$') return null;
@@ -131,21 +164,7 @@ function matchMath(text: string, index: number): MarkdownToken | null {
   if (end <= start) return null;
   const source = text.slice(start, end);
   if (!source.trim()) return null;
-  try {
-    const html = katex.renderToString(source, { displayMode: display, throwOnError: false });
-    return {
-      node: (
-        <Box
-          component="span"
-          dangerouslySetInnerHTML={{ __html: html }}
-          sx={display ? { display: 'block', my: 1, overflowX: 'auto' } : undefined}
-        />
-      ),
-      next: end + marker.length,
-    };
-  } catch {
-    return null;
-  }
+  return { node: <KaTeXSpan source={source} display={display} />, next: end + marker.length };
 }
 
 function matchToken(text: string, index: number): MarkdownToken | null {

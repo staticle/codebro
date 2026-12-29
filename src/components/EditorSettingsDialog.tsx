@@ -16,9 +16,10 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Compartment } from '@codemirror/state';
 import { createReadOnlyEditor } from '../codemirror/editor';
 import { editorSettingsExtension } from '../codemirror/editor-settings';
-import { languageExtensions } from '../codemirror/languages';
+import { applyLanguageExtensions } from '../codemirror/languages';
 import { useEditorSettings, type EditorFontId } from '../state/editor-settings';
 import { colors } from '../theme';
 
@@ -89,13 +90,22 @@ function SettingsPreview() {
   const settings = useEditorSettings();
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host) return undefined;
+    // The Python grammar loads on demand; the preview repaints with it when
+    // the chunk arrives.
+    const languageCompartment = new Compartment();
+    let active = true;
     const view = createReadOnlyEditor(
       host,
       PREVIEW_CODE,
-      [...languageExtensions('python'), ...editorSettingsExtension(settings)],
+      [languageCompartment.of([]), ...editorSettingsExtension(settings)],
     );
-    return () => view.destroy();
+    // The guard drops a late load when a setting changed the preview meanwhile.
+    applyLanguageExtensions(view, languageCompartment, 'python', () => active);
+    return () => {
+      active = false;
+      view.destroy();
+    };
   }, [settings]);
   return (
     <Box
