@@ -39,9 +39,10 @@ const app = (
 // they were rendered for in `data-prerender`; the static host serves them as
 // plain files, no SSR at runtime. Hydrate exactly that document on exactly
 // that route — trailing slashes are the host's business, so compare without
-// them — and render fresh over every fallback document. The router must
-// finish loading (loaders and lazy page chunks included) before the first
-// render either way. The persisted slice is applied after mount by
+// them — and render fresh in every other case, including the clean SPA shell
+// (`dist/index.html`, no `data-prerender`) that hosts use for deep links. The
+// router must finish loading (loaders and lazy page chunks included) before
+// the first render either way. The persisted slice is applied after mount by
 // usePersistedState (src/App.tsx).
 function sameRoute(a: string, b: string): boolean {
   const strip = (value: string): string => (value.length > 1 && value.endsWith('/') ? value.slice(0, -1) : value);

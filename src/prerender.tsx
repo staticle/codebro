@@ -5,10 +5,11 @@
  * the same tree (see `src/main.tsx`), which keeps the layout still and the
  * largest paint early.
  *
- * Only the problemset is prerendered: every other route keeps its client-side
- * render. The browser app hydrates this markup only when the router resolves
- * to the problemset route; any other path renders fresh over it
- * (see `src/main.tsx`).
+ * `/problemset` and the problem statement pages are prerendered: every other
+ * route keeps its client-side render over the clean SPA shell
+ * (`dist/index.html`). The browser app hydrates a prerendered document only
+ * when the router resolves to the route it was rendered for; any route served
+ * the shell renders fresh (see `src/main.tsx`).
  */
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
@@ -19,7 +20,7 @@ import { renderToString } from 'react-dom/server';
 import { createAppRouter } from './router';
 import { theme } from './theme';
 
-interface PrerenderResult {
+export interface PrerenderResult {
   /** The route's markup. */
   html: string;
   /** The critical emotion `<style>` tags for the rendered tree. */

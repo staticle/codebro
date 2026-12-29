@@ -2,16 +2,21 @@
 // Rewrites the built site into statically generated pages — no SSR at runtime,
 // the output is plain files a static host serves:
 //
-//   - the problemset home and every `/problems/<slug>/description` page ship
-//     their markup in the document, so a visit (or a click on a problem row,
-//     which is a plain document link) paints before any JavaScript runs;
-//   - the home keeps emotion's critical styles and the app CSS inlined,
-//     removing the two render-blocking requests; problem pages link the built
-//     CSS file instead of repeating it thousands of times, and inline only
-//     their own critical emotion styles;
-//   - every document records the route it was rendered for in
+//   - the problemset home (`/problemset/index.html`) and every
+//     `/problems/<slug>/description` page ship their markup in the document,
+//     so a visit (or a click on a problem row, which is a plain document link)
+//     paints before any JavaScript runs;
+//   - `dist/index.html` stays the clean Vite SPA shell with an empty `#root`:
+//     static hosts serve it as the SPA fallback for every non-prerendered deep
+//     link (`/learning/...`, `/notes`, ...), and rendering it must not paint
+//     the home page first;
+//   - the prerendered home keeps emotion's critical styles and the app CSS
+//     inlined, removing the two render-blocking requests; problem pages link
+//     the built CSS file instead of repeating it thousands of times, and inline
+//     only their own critical emotion styles;
+//   - every prerendered document records the route it was rendered for in
 //     `data-prerender`; src/main.tsx hydrates exactly that document on exactly
-//     that route and renders fresh over fallback documents;
+//     that route and renders fresh over the clean shell;
 //   - routing otherwise stays with the app router (in-app navigation is
 //     client-side; the route loaders fetch the same data on both sides).
 //
@@ -181,11 +186,13 @@ async function renderHome() {
       );
     }
     const homeDoc = assemble({ marker: '/problemset', ...home, inlineCss: true });
-    writeFileSync(resolve(distDir, 'index.html'), homeDoc);
+    // Keep dist/index.html as Vite emitted it (the clean SPA shell): static
+    // hosts serve it for every deep link that has no prerendered page, so
+    // writing the home markup there would flash the problemset on those routes.
     mkdirSync(resolve(distDir, 'problemset'), { recursive: true });
     writeFileSync(resolve(distDir, 'problemset', 'index.html'), homeDoc);
     console.log(
-      `[prerender] wrote dist/index.html and dist/problemset/index.html ` +
+      `[prerender] wrote dist/problemset/index.html ` +
         `(${(home.html.length / 1024).toFixed(1)} KiB markup, ` +
         `${(home.styleTags.length / 1024).toFixed(1)} KiB critical CSS)`,
     );
