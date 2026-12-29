@@ -2,14 +2,14 @@
 // Rewrites the built site into statically generated pages — no SSR at runtime,
 // the output is plain files a static host serves:
 //
-//   - the problemset home (`/problemset/index.html`) and every
-//     `/problems/<slug>/description` page ship their markup in the document,
-//     so a visit (or a click on a problem row, which is a plain document link)
-//     paints before any JavaScript runs;
+//   - the fixed section pages (`/problemset`, the learn hubs, `/notes`,
+//     `/bookmarks`) and every `/problems/<slug>/description` page ship their
+//     markup in the document, so a visit (or a click on a problem row, which
+//     is a plain document link) paints before any JavaScript runs;
 //   - `dist/index.html` stays the clean Vite SPA shell with an empty `#root`:
 //     static hosts serve it as the SPA fallback for every non-prerendered deep
-//     link (`/learning/...`, `/notes`, ...), and rendering it must not paint
-//     the home page first;
+//     link (a lesson, a DSA structure, a course track, ...), and rendering it
+//     must not paint another page first;
 //   - the prerendered home keeps emotion's critical styles and the app CSS
 //     inlined, removing the two render-blocking requests; problem pages link
 //     the built CSS file instead of repeating it thousands of times, and inline
@@ -51,6 +51,23 @@ const slugs = readdirSync(resolve(root, 'src/data/problems'))
   .map((name) => name.slice(0, -'.json'.length));
 if (slugs.length === 0) fail('src/data/problems has no problem files to prerender.');
 
+/**
+ * The fixed section pages, prerendered so every top-level route paints its
+ * own page before any JavaScript runs; the marker proves the right page
+ * rendered. Deep routes (a lesson, a structure, a track) stay on the clean
+ * shell: they are click destinations whose chunks the page linking to them
+ * already carries, and their bodies load after mount.
+ */
+const FIXED_PAGES = [
+  { path: '/problemset', marker: 'Trending Companies' },
+  { path: '/learning', marker: 'Open visualiser' },
+  { path: '/learning/lessons', marker: 'Lessons' },
+  { path: '/learning/courses', marker: 'DSA Roadmap' },
+  { path: '/learning/dsa', marker: 'Stack (array)' },
+  { path: '/notes', marker: 'Your notes, all in one place.' },
+  { path: '/bookmarks', marker: 'Problems you saved for later.' },
+];
+
 const batchArg = process.argv.find((argument) => argument.startsWith('--batch='));
 
 // The built entry script and the app CSS, taken from the build output.
@@ -83,7 +100,7 @@ if (batchArg) {
   }
   await renderBatch(from, to);
 } else {
-  await renderHome();
+  await renderFixedPages();
   const batches = Math.ceil(slugs.length / BATCH_SIZE);
   // Each batch is a fresh child paying the SSR pipeline's cold start, so the
   // batches run as a small pool instead of one long serial chain: the cold
@@ -164,7 +181,7 @@ async function createRenderServer() {
   return server;
 }
 
-async function renderHome() {
+async function renderFixedPages() {
   const consoleErrors = [];
   const realConsoleError = console.error;
   console.error = (...args) => {
@@ -173,29 +190,31 @@ async function renderHome() {
   const server = await createRenderServer();
   try {
     const mod = await server.ssrLoadModule('/src/prerender.tsx');
-    const home = await mod.prerender('/problemset');
-    // A React warning during the render means the markup diverges from what
-    // the client renders; shipping it would break hydration.
-    const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));
-    if (reactWarnings.length > 0) fail(`problemset render produced React warnings:\n${reactWarnings.join('\n')}`);
-    if (!home.html.includes('codebro') || !home.html.includes('/problems/')) {
-      fail(
-        `prerendered markup is missing the problemset content. ` +
-          `(${home.html.length} chars) captured console.error: ${consoleErrors.join(' | ').slice(0, 500)}\n` +
-          `markup head: ${home.html.slice(0, 300)}`,
+    for (const { path, marker } of FIXED_PAGES) {
+      const page = await mod.prerender(path);
+      // A React warning during the render means the markup diverges from what
+      // the client renders; shipping it would break hydration.
+      const reactWarnings = consoleErrors.filter((message) => message.includes('React.'));
+      if (reactWarnings.length > 0) fail(`${path} render produced React warnings:\n${reactWarnings.join('\n')}`);
+      // The marker proves the page rendered its own content: a redirect or an
+      // empty fallback would ship markup for the wrong route.
+      if (!page.html.includes(marker)) {
+        fail(
+          `prerendered ${path} is missing its marker "${marker}". ` +
+            `(${page.html.length} chars) captured console.error: ${consoleErrors.join(' | ').slice(0, 500)}\n` +
+            `markup head: ${page.html.slice(0, 300)}`,
+        );
+      }
+      const doc = assemble({ marker: path, ...page, inlineCss: true });
+      const dir = resolve(distDir, ...path.split('/').filter(Boolean));
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(resolve(dir, 'index.html'), doc);
+      console.log(
+        `[prerender] wrote dist${path}/index.html ` +
+          `(${(page.html.length / 1024).toFixed(1)} KiB markup, ` +
+          `${(page.styleTags.length / 1024).toFixed(1)} KiB critical CSS)`,
       );
     }
-    const homeDoc = assemble({ marker: '/problemset', ...home, inlineCss: true });
-    // Keep dist/index.html as Vite emitted it (the clean SPA shell): static
-    // hosts serve it for every deep link that has no prerendered page, so
-    // writing the home markup there would flash the problemset on those routes.
-    mkdirSync(resolve(distDir, 'problemset'), { recursive: true });
-    writeFileSync(resolve(distDir, 'problemset', 'index.html'), homeDoc);
-    console.log(
-      `[prerender] wrote dist/problemset/index.html ` +
-        `(${(home.html.length / 1024).toFixed(1)} KiB markup, ` +
-        `${(home.styleTags.length / 1024).toFixed(1)} KiB critical CSS)`,
-    );
   } finally {
     console.error = realConsoleError;
     await server.close();

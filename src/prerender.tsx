@@ -5,11 +5,13 @@
  * the same tree (see `src/main.tsx`), which keeps the layout still and the
  * largest paint early.
  *
- * `/problemset` and the problem statement pages are prerendered: every other
- * route keeps its client-side render over the clean SPA shell
- * (`dist/index.html`). The browser app hydrates a prerendered document only
- * when the router resolves to the route it was rendered for; any route served
- * the shell renders fresh (see `src/main.tsx`).
+ * The fixed section pages (the problemset, the learn hubs, the notes and
+ * bookmarks pages) and the problem statement pages are prerendered: deep
+ * routes (a lesson, a DSA structure, a course track) keep their client-side
+ * render over the clean SPA shell (`dist/index.html`). The browser app
+ * hydrates a prerendered document only when the router resolves to the route
+ * it was rendered for; any route served the shell renders fresh (see
+ * `src/main.tsx`).
  */
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
