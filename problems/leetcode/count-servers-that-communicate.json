@@ -1454,6 +1454,9 @@
   },
   "erlang": {
    "solution": "count_servers(Grid) ->\n    Rows = list_to_tuple([list_to_tuple(Row) || Row <- Grid]),\n    M = tuple_size(Rows),\n    N = tuple_size(element(1, Rows)),\n    RowSums = list_to_tuple([lists:sum(tuple_to_list(element(I, Rows))) || I <- lists:seq(1, M)]),\n    ColSums = list_to_tuple([col_sum(Rows, M, J) || J <- lists:seq(1, N)]),\n    lists:sum([count_row(element(I, Rows), I, RowSums, ColSums, 1, N) || I <- lists:seq(1, M)]).\n\ncol_sum(Rows, M, J) ->\n    lists:sum([element(J, element(I, Rows)) || I <- lists:seq(1, M)]).\n\ncount_row(_Row, _I, _RowSums, _ColSums, J, N) when J > N ->\n    0;\ncount_row(Row, I, RowSums, ColSums, J, N) ->\n    V = element(J, Row),\n    Hit = case V =/= 0 andalso (element(I, RowSums) > 1 orelse element(J, ColSums) > 1) of\n        true -> 1;\n        false -> 0\n    end,\n    Hit + count_row(Row, I, RowSums, ColSums, J + 1, N).\n"
+  },
+  "javascript": {
+   "solution": "function countServers(grid) {\n    const m = grid.length;\n    const n = grid[0].length;\n    const row = new Array(m).fill(0);\n    const col = new Array(n).fill(0);\n    for (let i = 0; i < m; i++) {\n        for (let j = 0; j < n; j++) {\n            row[i] += grid[i][j];\n            col[j] += grid[i][j];\n        }\n    }\n    let ans = 0;\n    for (let i = 0; i < m; i++) {\n        for (let j = 0; j < n; j++) {\n            if (grid[i][j] === 1 && (row[i] > 1 || col[j] > 1)) {\n                ans++;\n            }\n        }\n    }\n    return ans;\n}"
   }
  },
  "tags": [

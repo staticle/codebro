@@ -1109,6 +1109,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var d: Array<IntArray>\n    private lateinit var f: Array<LongArray>\n\n    fun sellingWood(m: Int, n: Int, prices: List<List<Int>>): Int {\n        d = Array(m + 1) { IntArray(n + 1) }\n        f = Array(m + 1) { LongArray(n + 1) { -1L } }\n        for (p in prices) {\n            d[p[0]][p[1]] = p[2]\n        }\n        return dfs(m, n).toInt()\n    }\n\n    private fun dfs(h: Int, w: Int): Long {\n        if (f[h][w] >= 0) return f[h][w]\n        var ans = d[h][w].toLong()\n        for (i in 1..h / 2) {\n            ans = maxOf(ans, dfs(i, w) + dfs(h - i, w))\n        }\n        for (i in 1..w / 2) {\n            ans = maxOf(ans, dfs(h, i) + dfs(h, w - i))\n        }\n        f[h][w] = ans\n        return ans\n    }\n}"
+  },
+  "javascript": {
+   "solution": "function sellingWood(m, n, prices) {\n    const f = Array.from({ length: m + 1 }, () => Array(n + 1).fill(-1));\n    const d = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));\n    for (const [h, w, p] of prices) {\n        d[h][w] = p;\n    }\n    const dfs = (h, w) => {\n        if (f[h][w] !== -1) {\n            return f[h][w];\n        }\n        let ans = d[h][w];\n        for (let i = 1; i <= Math.floor(h / 2); i++) {\n            ans = Math.max(ans, dfs(i, w) + dfs(h - i, w));\n        }\n        for (let i = 1; i <= Math.floor(w / 2); i++) {\n            ans = Math.max(ans, dfs(h, i) + dfs(h, w - i));\n        }\n        return (f[h][w] = ans);\n    };\n    return dfs(m, n);\n}"
   }
  },
  "tags": [

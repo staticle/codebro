@@ -86,6 +86,9 @@
   },
   "ruby": {
    "solution": "def min_score(n, roads)\n  g = Array.new(n + 1) { [] }\n\n  roads.each do |e|\n    a = e[0]\n    b = e[1]\n    w = e[2]\n    g[a] << [b, w]\n    g[b] << [a, w]\n  end\n\n  ans = Float::INFINITY\n  vis = Array.new(n + 1, false)\n\n  stack = [1]\n  vis[1] = true\n  until stack.empty?\n    a = stack.pop\n    g[a].each do |nb|\n      b = nb[0]\n      w = nb[1]\n      ans = w if w < ans\n      unless vis[b]\n        vis[b] = true\n        stack << b\n      end\n    end\n  end\n\n  ans\nend"
+  },
+  "javascript": {
+   "solution": "/**\n * @param {number} n\n * @param {number[][]} roads\n * @return {number}\n */\nvar minScore = function (n, roads) {\n    const g = Array.from({ length: n + 1 }, () => []);\n\n    for (const [a, b, w] of roads) {\n        g[a].push([b, w]);\n        g[b].push([a, w]);\n    }\n\n    const vis = new Array(n + 1).fill(false);\n    let ans = Infinity;\n\n    const dfs = a => {\n        vis[a] = true;\n        for (const [b, w] of g[a]) {\n            ans = Math.min(ans, w);\n            if (!vis[b]) dfs(b);\n        }\n    };\n\n    dfs(1);\n    return ans;\n};"
   }
  },
  "tags": [

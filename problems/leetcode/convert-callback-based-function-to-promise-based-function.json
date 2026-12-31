@@ -1432,6 +1432,12 @@
   },
   "javascript": {
    "solution": "function promisify(fn) {\n    return async function (...args) {\n        return new Promise((resolve, reject) => {\n            fn((data, error) => {\n                if (error) {\n                    reject(error);\n                }\n                else {\n                    resolve(data);\n                }\n            }, ...args);\n        });\n    };\n}\n/**\n * const asyncFunc = promisify(callback => callback(42));\n * asyncFunc().then(console.log); // 42\n */"
+  },
+  "python3": {
+   "solution": "import concurrent.futures\n\n\nclass Solution:\n    def promisify(self, fn):\n        # Without a callable there is nothing to promisify.\n        if not callable(fn):\n            return fn\n\n        def promisified(*args):\n            promise = concurrent.futures.Future()\n\n            def callback(data=None, error=None):\n                if promise.done():\n                    return\n                if error:\n                    promise.set_exception(Exception(error))\n                else:\n                    promise.set_result(data)\n\n            try:\n                fn(callback, *args)\n            except BaseException as raised:\n                if not promise.done():\n                    promise.set_exception(raised)\n            return promise\n\n        return promisified\n"
+  },
+  "python": {
+   "solution": "import concurrent.futures\n\n\nclass Solution:\n    def promisify(self, fn):\n        # Without a callable there is nothing to promisify.\n        if not callable(fn):\n            return fn\n\n        def promisified(*args):\n            promise = concurrent.futures.Future()\n\n            def callback(data=None, error=None):\n                if promise.done():\n                    return\n                if error:\n                    promise.set_exception(Exception(error))\n                else:\n                    promise.set_result(data)\n\n            try:\n                fn(callback, *args)\n            except BaseException as raised:\n                if not promise.done():\n                    promise.set_exception(raised)\n            return promise\n\n        return promisified\n"
   }
  },
  "tags": [],

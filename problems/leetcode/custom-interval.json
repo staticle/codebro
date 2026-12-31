@@ -1842,6 +1842,12 @@
  "languages": {
   "typescript": {
    "solution": "const intervalMap = new Map<number, NodeJS.Timeout>();\n\nfunction customInterval(fn: Function, delay: number, period: number): number {\n    let count = 0;\n    function recursiveTimeout() {\n        intervalMap.set(\n            id,\n            setTimeout(\n                () => {\n                    fn();\n                    count++;\n                    recursiveTimeout();\n                },\n                delay + period * count,\n            ),\n        );\n    }\n\n    const id = Date.now();\n    recursiveTimeout();\n    return id;\n}\n\nfunction customClearInterval(id: number) {\n    if (intervalMap.has(id)) {\n        clearTimeout(intervalMap.get(id)!);\n        intervalMap.delete(id);\n    }\n}"
+  },
+  "python3": {
+   "solution": "import threading\nimport time\n\n_intervals = {}\n\n\nclass Solution:\n    def custom_interval(self, fn, delay, period):\n        count = 0\n        interval_id = int(time.time() * 1000)\n\n        def schedule():\n            timer = threading.Timer(max(delay + period * count, 0), tick)\n            timer.daemon = True\n            _intervals[interval_id] = timer\n            timer.start()\n\n        def tick():\n            nonlocal count\n            try:\n                fn()\n            except Exception:\n                # The reference stops rescheduling once fn throws.\n                _intervals.pop(interval_id, None)\n                return\n            count += 1\n            schedule()\n\n        schedule()\n        return interval_id"
+  },
+  "python": {
+   "solution": "import threading\nimport time\n\n_intervals = {}\n\n\nclass Solution:\n    def custom_interval(self, fn, delay, period):\n        count = 0\n        interval_id = int(time.time() * 1000)\n\n        def schedule():\n            timer = threading.Timer(max(delay + period * count, 0), tick)\n            timer.daemon = True\n            _intervals[interval_id] = timer\n            timer.start()\n\n        def tick():\n            nonlocal count\n            try:\n                fn()\n            except Exception:\n                # The reference stops rescheduling once fn throws.\n                _intervals.pop(interval_id, None)\n                return\n            count += 1\n            schedule()\n\n        schedule()\n        return interval_id"
   }
  },
  "tags": [],

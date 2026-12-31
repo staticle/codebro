@@ -1639,6 +1639,9 @@
   },
   "python": {
    "solution": "class Solution:\n    def min_rotations(self, n: int, s: str) -> int:\n        def dist(a: str, b: str) -> int:\n            d = abs(ord(a) - ord(b))\n            return min(d, 10 - d)\n\n        total = sum(dist(a, b) for a, b in pairwise(s))\n\n        first = s[0]\n        last = s[-1]\n        to_first = dist(\"0\", first)\n        ans = total + dist(\"0\", last)\n\n        for pre, cur in pairwise(s):\n            ans = min(ans, total - dist(pre, cur) + to_first + dist(pre, last))\n\n        return ans"
+  },
+  "javascript": {
+   "solution": "function minRotations(n, s) {\n    let total = 0;\n    for (let i = 1; i < n; ++i) {\n        const diff = Math.abs(s.charCodeAt(i) - s.charCodeAt(i - 1));\n        total += Math.min(diff, 10 - diff);\n    }\n    const first = s[0];\n    const last = s[n - 1];\n    const toFirst = Math.min(first.charCodeAt(0) - 48, 10 - (first.charCodeAt(0) - 48));\n    let ans = total + Math.min(last.charCodeAt(0) - 48, 10 - (last.charCodeAt(0) - 48));\n    for (let i = 1; i < n; ++i) {\n        const pre = s[i - 1];\n        const cur = s[i];\n        const diff = Math.abs(pre.charCodeAt(0) - cur.charCodeAt(0));\n        const edge = Math.min(diff, 10 - diff);\n        const toLastDiff = Math.abs(pre.charCodeAt(0) - last.charCodeAt(0));\n        const toLast = Math.min(toLastDiff, 10 - toLastDiff);\n        ans = Math.min(ans, total - edge + toFirst + toLast);\n    }\n    return ans;\n}"
   }
  },
  "tags": [],

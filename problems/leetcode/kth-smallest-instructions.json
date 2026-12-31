@@ -1433,6 +1433,9 @@
   },
   "erlang": {
    "solution": "kth_smallest_path(Destination, K) ->\n    [V, H] = Destination,\n    lists:reverse(build(H, V, K, [])).\n\nbuild(H, V, _K, Acc) when H + V =< 0 ->\n    Acc;\nbuild(0, V, K, Acc) ->\n    build(0, V - 1, K, [$V | Acc]);\nbuild(H, V, K, Acc) ->\n    X = comb(H + V - 1, H - 1),\n    case K > X of\n        true -> build(H, V - 1, K - X, [$V | Acc]);\n        false -> build(H - 1, V, K, [$H | Acc])\n    end.\n\ncomb(N, K) when K < 0; K > N ->\n    0;\ncomb(N, K) ->\n    fact(N) div (fact(K) * fact(N - K)).\n\nfact(0) -> 1;\nfact(N) -> N * fact(N - 1).\n"
+  },
+  "javascript": {
+   "solution": "var kthSmallestPath = function(destination, k) {\n    let v = destination[0], h = destination[1];\n    const n = v + h;\n    const c = Array.from({ length: n + 1 }, () => new Array(h + 1).fill(0));\n    c[0][0] = 1;\n    for (let i = 1; i <= n; ++i) {\n        c[i][0] = 1;\n        for (let j = 1; j <= h; ++j) {\n            c[i][j] = c[i - 1][j] + c[i - 1][j - 1];\n        }\n    }\n    const ans = [];\n    for (let i = n; i > 0; --i) {\n        if (h === 0) {\n            ans.push('V');\n        } else {\n            const x = c[v + h - 1][h - 1];\n            if (k > x) {\n                ans.push('V');\n                k -= x;\n                --v;\n            } else {\n                ans.push('H');\n                --h;\n            }\n        }\n    }\n    return ans.join('');\n};"
   }
  },
  "tags": [
