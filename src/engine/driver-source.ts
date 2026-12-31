@@ -431,15 +431,16 @@ export function editorDocument(
 
 /**
  * Languages whose driver document is a preview only: the BEAM runtimes eval
- * their harness scripts against the user's module inside the VM, and Racket's
- * driver splices the code into a module that cannot carry the `#lang` line.
- * Neither debugger nor workers run the composed document - they work from the
- * code alone, exactly as before the preview existed.
+ * their harness scripts against the user's module inside the VM. Neither
+ * debugger nor workers run the composed document - they work from the code
+ * alone, exactly as before the preview existed.
+ *
+ * Racket's driver splices the user's code into its own `#lang racket` module,
+ * so its composed document is the real runnable program (see `racketProgram`).
  */
 const CODE_ONLY_PROGRAM: ReadonlySet<LanguageId> = new Set<LanguageId>([
   'elixir',
   'erlang',
-  'racket',
 ]);
 
 /** True when the debugger runs the code alone, not the editor document. */

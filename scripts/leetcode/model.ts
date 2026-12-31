@@ -123,6 +123,9 @@ export const NODE_LANGUAGES: ReadonlySet<LanguageId> = new Set([
   // `#{val =>, next =>}`) and encode returned chains back to array form.
   'elixir',
   'erlang',
+  // Racket's driver prelude defines ListNode/TreeNode structs and converts
+  // hash-chain arguments to structs, matching the other node-capable runtimes.
+  'racket',
 ]);
 
 /** Languages with a doocs solution file we can adapt. */

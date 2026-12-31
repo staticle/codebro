@@ -159,8 +159,10 @@ function programFor(
 ): string {
   const built = BUILDERS[language]({ problem, code, functionName: problem.functionName, cases });
   // The JS/TS worker compiles a function body for `new Function`, not a
-  // standalone document, so the editor layout does not apply to it.
-  if (language === 'javascript' || language === 'typescript') return built;
+  // standalone document, so the editor layout does not apply to it. Racket's
+  // builder already splices the solution into its own `#lang racket` driver,
+  // so re-composing around the `#lang`-bearing source would duplicate it.
+  if (language === 'javascript' || language === 'typescript' || language === 'racket') return built;
   return programDocument(language, built, code);
 }
 

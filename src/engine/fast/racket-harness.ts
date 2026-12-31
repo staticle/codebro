@@ -84,7 +84,10 @@ function argumentExpression(params: ParamSpec[] | undefined, index: number): str
 
 /** Drops the `#lang` line: the program is spliced into the driver's module. */
 function stripLanguageLine(code: string): string {
-  return code.replace(/^\s*#lang[^\n]*\n?/, '');
+  // Strip only the `#lang <id>` declaration itself: generated solutions may
+  // put the first form on the same line, and eating to the newline would drop
+  // the entire program.
+  return code.replace(/^\s*#lang\s+[A-Za-z0-9_/-]+[ \t]*\r?\n?/, '');
 }
 
 /** Racket string literal; JSON escapes are valid Racket string escapes. */
