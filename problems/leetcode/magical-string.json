@@ -1477,7 +1477,7 @@
    "solution": "class Solution {\n  dynamic magicalString(int n) {\n    if (n <= 0) return 0;\n    List<int> s = [1, 2, 2];\n    int i = 2;\n    while (s.length < n) {\n      int next = 3 - s[s.length - 1];\n      for (int k = 0; k < s[i]; k++) {\n        s.add(next);\n      }\n      i++;\n    }\n    int count = 0;\n    for (int k = 0; k < n; k++) {\n      if (s[k] == 1) count++;\n    }\n    return count;\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide magical-string)\n(define (magical-string n)\n  (define v (make-vector (max n 3) 0))\n  (vector-set! v 0 1)\n  (vector-set! v 1 2)\n  (vector-set! v 2 2)\n  (let loop ([i 2] [len 3] [cnt 1])\n    (if (>= len n)\n        (for/sum ([k (in-range n)] #:when (= (vector-ref v k) 1)) 1)\n        (let* ([pre (vector-ref v (sub1 len))]\n               [cur (- 3 pre)]\n               [rep (vector-ref v i)])\n          (for ([t (in-range rep)])\n            (when (< (+ len t) n) (vector-set! v (+ len t) cur)))\n          (loop (add1 i) (+ len rep) (if (= cur 1) (+ cnt rep) cnt))))))\n"
+   "solution": "(define (magical-string n)\n  (define v (make-vector (max n 3) 0))\n  (vector-set! v 0 1)\n  (vector-set! v 1 2)\n  (vector-set! v 2 2)\n  (let loop ([i 2] [len 3] [cnt 1])\n    (if (>= len n)\n        (for/sum ([k (in-range n)] #:when (= (vector-ref v k) 1)) 1)\n        (let* ([pre (vector-ref v (sub1 len))]\n               [cur (- 3 pre)]\n               [rep (vector-ref v i)])\n          (for ([t (in-range rep)])\n            (when (< (+ len t) n) (vector-set! v (+ len t) cur)))\n          (loop (add1 i) (+ len rep) (if (= cur 1) (+ cnt rep) cnt))))))\n"
   }
  },
  "tags": [

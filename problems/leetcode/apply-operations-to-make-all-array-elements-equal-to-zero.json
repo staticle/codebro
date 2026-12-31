@@ -1692,7 +1692,7 @@
    "solution": "public class Solution {\n    public bool CheckArray(int[] nums, int k) {\n        int n = nums.Length;\n        long[] d = new long[n + 1];\n        long s = 0;\n        for (int i = 0; i < n; ++i) {\n            s += d[i];\n            long x = nums[i] + s;\n            if (x == 0) {\n                continue;\n            }\n            if (x < 0 || i + k > n) {\n                return false;\n            }\n            s -= x;\n            d[i + k] += x;\n        }\n        return true;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide check-array)\n\n(define (check-array nums k)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define d (make-vector (+ n 1) 0))\n  (let loop ([i 0] [s 0])\n    (cond\n      [(>= i n) #t]\n      [else\n       (define s2 (+ s (vector-ref d i)))\n       (define x (+ (vector-ref v i) s2))\n       (cond\n         [(= x 0) (loop (+ i 1) s2)]\n         [(or (< x 0) (> (+ i k) n)) #f]\n         [else\n          (vector-set! d (+ i k) (+ (vector-ref d (+ i k)) x))\n          (loop (+ i 1) (- s2 x))])])))\n"
+   "solution": "(define (check-array nums k)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define d (make-vector (+ n 1) 0))\n  (let loop ([i 0] [s 0])\n    (cond\n      [(>= i n) #t]\n      [else\n       (define s2 (+ s (vector-ref d i)))\n       (define x (+ (vector-ref v i) s2))\n       (cond\n         [(= x 0) (loop (+ i 1) s2)]\n         [(or (< x 0) (> (+ i k) n)) #f]\n         [else\n          (vector-set! d (+ i k) (+ (vector-ref d (+ i k)) x))\n          (loop (+ i 1) (- s2 x))])])))\n"
   }
  },
  "tags": [

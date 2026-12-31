@@ -842,7 +842,7 @@
    "solution": "public class Solution {\n    public int MinSetSize(int[] arr) {\n        int mx = 0;\n        foreach (int x in arr) {\n            if (x > mx) mx = x;\n        }\n        int[] cnt = new int[mx + 1];\n        foreach (int x in arr) {\n            cnt[x]++;\n        }\n        Array.Sort(cnt);\n        int ans = 0;\n        int m = 0;\n        for (int i = mx; i >= 0; --i) {\n            if (cnt[i] > 0) {\n                m += cnt[i];\n                ans++;\n                if (m * 2 >= arr.Length) {\n                    return ans;\n                }\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-set-size)\n(define (min-set-size arr)\n  (define cnt (make-hash))\n  (for ([x arr]) (hash-set! cnt x (add1 (hash-ref cnt x 0))))\n  (define vals (sort (hash-values cnt) >))\n  (let loop ((vals vals) (m 0) (ans 0))\n    (if (>= (* m 2) (length arr)) ans\n        (if (null? vals) ans\n            (loop (cdr vals) (+ m (car vals)) (+ ans 1))))))\n"
+   "solution": "(define (min-set-size arr)\n  (define cnt (make-hash))\n  (for ([x arr]) (hash-set! cnt x (add1 (hash-ref cnt x 0))))\n  (define vals (sort (hash-values cnt) >))\n  (let loop ((vals vals) (m 0) (ans 0))\n    (if (>= (* m 2) (length arr)) ans\n        (if (null? vals) ans\n            (loop (cdr vals) (+ m (car vals)) (+ ans 1))))))\n"
   }
  },
  "tags": [

@@ -103,7 +103,7 @@
    "solution": "public class Solution {\n    public int CountPoints(string rings) {\n        int[] mask = new int[10];\n        for (int i = 0; i < rings.Length; i += 2) {\n            char c = rings[i];\n            int rod = rings[i + 1] - '0';\n            int bit = c == 'R' ? 1 : (c == 'G' ? 2 : 4);\n            mask[rod] |= bit;\n        }\n        int ans = 0;\n        foreach (int m in mask) {\n            if (m == 7) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide count-points)\n(define (count-points rings)\n  (define mask (make-vector 10 0))\n  (define chars (string->list rings))\n  (let loop ([i 0])\n    (when (< i (length chars))\n      (define c (list-ref chars i))\n      (define j (- (char->integer (list-ref chars (add1 i))) (char->integer #\\0)))\n      (define bit (cond [(char=? c #\\R) 1] [(char=? c #\\G) 2] [else 4]))\n      (vector-set! mask j (bitwise-ior (vector-ref mask j) bit))\n      (loop (+ i 2))))\n  (for/sum ([m mask]) (if (= m 7) 1 0)))\n"
+   "solution": "(define (count-points rings)\n  (define mask (make-vector 10 0))\n  (define chars (string->list rings))\n  (let loop ([i 0])\n    (when (< i (length chars))\n      (define c (list-ref chars i))\n      (define j (- (char->integer (list-ref chars (add1 i))) (char->integer #\\0)))\n      (define bit (cond [(char=? c #\\R) 1] [(char=? c #\\G) 2] [else 4]))\n      (vector-set! mask j (bitwise-ior (vector-ref mask j) bit))\n      (loop (+ i 2))))\n  (for/sum ([m mask]) (if (= m 7) 1 0)))\n"
   }
  },
  "tags": [

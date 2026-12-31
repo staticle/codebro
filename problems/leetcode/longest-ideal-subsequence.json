@@ -358,7 +358,7 @@
    "solution": "public class Solution {\n    public int LongestIdealString(string s, int k) {\n        var dp = new int[26];\n        int ans = 0;\n\n        foreach (char c in s) {\n            int idx = c - 'a';\n            int lo = Math.Max(0, idx - k);\n            int hi = Math.Min(25, idx + k);\n            int best = 1;\n            for (int j = lo; j <= hi; j++) {\n                if (dp[j] + 1 > best) {\n                    best = dp[j] + 1;\n                }\n            }\n            if (best > dp[idx]) {\n                dp[idx] = best;\n            }\n            if (dp[idx] > ans) {\n                ans = dp[idx];\n            }\n        }\n\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide longest-ideal-string)\n(define (longest-ideal-string s k)\n  (let ([dp (make-vector 26 0)])\n    (for ([c (in-string s)])\n      (let* ([x (- (char->integer c) 97)]\n             [t 0])\n        (for ([i (in-range 26)])\n          (when (<= (abs (- x i)) k)\n            (set! t (max t (add1 (vector-ref dp i))))))\n        (vector-set! dp x (max (vector-ref dp x) t))))\n    (apply max (vector->list dp))))\n"
+   "solution": "(define (longest-ideal-string s k)\n  (let ([dp (make-vector 26 0)])\n    (for ([c (in-string s)])\n      (let* ([x (- (char->integer c) 97)]\n             [t 0])\n        (for ([i (in-range 26)])\n          (when (<= (abs (- x i)) k)\n            (set! t (max t (add1 (vector-ref dp i))))))\n        (vector-set! dp x (max (vector-ref dp x) t))))\n    (apply max (vector->list dp))))\n"
   }
  },
  "tags": [

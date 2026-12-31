@@ -1681,7 +1681,7 @@
    "solution": "distinct_numbers(Nums, K) ->\n    {Window, Rest} = lists:split(K, Nums),\n    Cnt = lists:foldl(\n        fun(X, M) -> maps:put(X, maps:get(X, M, 0) + 1, M) end,\n        #{},\n        Window\n    ),\n    Pairs = lists:zip(Nums, Rest),\n    lists:reverse(slide(Pairs, Cnt, [maps:size(Cnt)])).\n\nslide([], _Cnt, Acc) ->\n    Acc;\nslide([{Out, Inc} | Rest], Cnt, Acc) ->\n    Cnt1 = maps:put(Inc, maps:get(Inc, Cnt, 0) + 1, Cnt),\n    Count = maps:get(Out, Cnt1),\n    Cnt2 =\n        case Count of\n            1 -> maps:remove(Out, Cnt1);\n            _ -> maps:put(Out, Count - 1, Cnt1)\n        end,\n    slide(Rest, Cnt2, [maps:size(Cnt2) | Acc]).\n"
   },
   "racket": {
-   "solution": "#lang racket\n\n(provide distinct-numbers)\n(define (distinct-numbers nums k)\n  (define cnt (make-hash))\n  (for ([x (take nums k)]) (hash-update! cnt x add1 0))\n  (define ans (list (hash-count cnt)))\n  (for ([i (in-range k (length nums))])\n    (hash-update! cnt (list-ref nums i) add1 0)\n    (hash-update! cnt (list-ref nums (- i k)) sub1 0)\n    (when (= (hash-ref cnt (list-ref nums (- i k)) 0) 0)\n      (hash-remove! cnt (list-ref nums (- i k))))\n    (set! ans (append ans (list (hash-count cnt)))))\n  ans)\n"
+   "solution": "(define (distinct-numbers nums k)\n  (define cnt (make-hash))\n  (for ([x (take nums k)]) (hash-update! cnt x add1 0))\n  (define ans (list (hash-count cnt)))\n  (for ([i (in-range k (length nums))])\n    (hash-update! cnt (list-ref nums i) add1 0)\n    (hash-update! cnt (list-ref nums (- i k)) sub1 0)\n    (when (= (hash-ref cnt (list-ref nums (- i k)) 0) 0)\n      (hash-remove! cnt (list-ref nums (- i k))))\n    (set! ans (append ans (list (hash-count cnt)))))\n  ans)\n"
   }
  },
  "tags": [

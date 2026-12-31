@@ -1695,7 +1695,7 @@
    "solution": "object Solution {\n  def minSubArrayLen(target: Int, nums: Array[Int]): Int = {\n    val n = nums.length\n    val s = new Array[Long](n + 1)\n    for (i <- 0 until n) {\n      s(i + 1) = s(i) + nums(i)\n    }\n    var ans = n + 1\n    for (i <- 0 to n) {\n      val j = search(s, s(i) + target)\n      if (j <= n) {\n        ans = math.min(ans, j - i)\n      }\n    }\n    if (ans <= n) ans else 0\n  }\n\n  private def search(nums: Array[Long], x: Long): Int = {\n    var l = 0\n    var r = nums.length\n    while (l < r) {\n      val mid = (l + r) >>> 1\n      if (nums(mid) >= x) {\n        r = mid\n      } else {\n        l = mid + 1\n      }\n    }\n    l\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-sub-array-len)\n\n(define (min-sub-array-len target nums)\n  (define n (length nums))\n  (define arr (list->vector nums))\n  (define ans (+ n 1))\n  (define left 0)\n  (define s 0)\n  (for ([right (in-range n)])\n    (set! s (+ s (vector-ref arr right)))\n    (let loop ()\n      (when (>= s target)\n        (set! ans (min ans (+ (- right left) 1)))\n        (set! s (- s (vector-ref arr left)))\n        (set! left (+ left 1))\n        (loop))))\n  (if (> ans n) 0 ans))\n"
+   "solution": "(define (min-sub-array-len target nums)\n  (define n (length nums))\n  (define arr (list->vector nums))\n  (define ans (+ n 1))\n  (define left 0)\n  (define s 0)\n  (for ([right (in-range n)])\n    (set! s (+ s (vector-ref arr right)))\n    (let loop ()\n      (when (>= s target)\n        (set! ans (min ans (+ (- right left) 1)))\n        (set! s (- s (vector-ref arr left)))\n        (set! left (+ left 1))\n        (loop))))\n  (if (> ans n) 0 ans))\n"
   }
  },
  "tags": [

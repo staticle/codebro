@@ -1472,7 +1472,7 @@
    "solution": "alternating_subarray(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:foldl(\n        fun(I, Ans) ->\n            Len = walk(T, N, I + 1, I, 1),\n            case Len > 1 of\n                true -> max(Ans, Len);\n                false -> Ans\n            end\n        end,\n        -1,\n        lists:seq(0, N - 1)\n    ).\n\nwalk(T, N, J, I, K) when J + 1 < N ->\n    case element(T, J + 2) - element(T, J + 1) =:= K of\n        true -> walk(T, N, J + 1, I, -K);\n        false -> J - I + 1\n    end;\nwalk(_T, _N, J, I, _K) ->\n    J - I + 1.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide alternating-subarray)\n(define (alternating-subarray nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (for/fold ([ans -1]) ([i (in-range n)])\n    (let loop ([j i] [k 1])\n      (if (and (< (add1 j) n) (= (- (vector-ref v (add1 j)) (vector-ref v j)) k))\n          (loop (add1 j) (- k))\n          (if (>= (- j i) 1) (max ans (+ (- j i) 1)) ans)))))\n"
+   "solution": "(define (alternating-subarray nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (for/fold ([ans -1]) ([i (in-range n)])\n    (let loop ([j i] [k 1])\n      (if (and (< (add1 j) n) (= (- (vector-ref v (add1 j)) (vector-ref v j)) k))\n          (loop (add1 j) (- k))\n          (if (>= (- j i) 1) (max ans (+ (- j i) 1)) ans)))))\n"
   }
  },
  "tags": [

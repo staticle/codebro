@@ -1476,7 +1476,7 @@
    "solution": "object Solution {\n  def minimumOperations(num: String): Int = {\n    val n = num.length\n    val inf = n + 1\n    var dp = Array.fill(25)(inf)\n    dp(0) = 0\n\n    var i = 0\n    while (i < n) {\n      val digit = num.charAt(i) - '0'\n      val next = Array.fill(25)(inf)\n      var k = 0\n      while (k < 25) {\n        if (dp(k) < inf) {\n          next(k) = math.min(next(k), dp(k) + 1)\n          val nk = (k * 10 + digit) % 25\n          next(nk) = math.min(next(nk), dp(k))\n        }\n        k += 1\n      }\n      dp = next\n      i += 1\n    }\n\n    val keepAll = dp(0)\n    math.min(keepAll, n)\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide minimum-operations)\n(define (minimum-operations num)\n  (define n (string-length num))\n  (define memo (make-hash))\n  (define (dfs i k)\n    (cond\n      [(= i n) (if (zero? k) 0 n)]\n      [else\n       (hash-ref memo (cons i k)\n         (lambda ()\n           (define r (min (add1 (dfs (add1 i) k))\n                          (dfs (add1 i) (modulo (+ (* k 10) (- (char->integer (string-ref num i)) 48)) 25))))\n           (hash-set! memo (cons i k) r)\n           r))]))\n  (dfs 0 0))"
+   "solution": "(define (minimum-operations num)\n  (define n (string-length num))\n  (define memo (make-hash))\n  (define (dfs i k)\n    (cond\n      [(= i n) (if (zero? k) 0 n)]\n      [else\n       (hash-ref memo (cons i k)\n         (lambda ()\n           (define r (min (add1 (dfs (add1 i) k))\n                          (dfs (add1 i) (modulo (+ (* k 10) (- (char->integer (string-ref num i)) 48)) 25))))\n           (hash-set! memo (cons i k) r)\n           r))]))\n  (dfs 0 0))"
   }
  },
  "tags": [

@@ -1480,7 +1480,7 @@
    "solution": "public class Solution {\n    private const long Mod = 1_000_000_007L;\n\n    public int CountPairs(int[] deliciousness) {\n        long mx = 0;\n        foreach (int d in deliciousness) {\n            if (d > mx) {\n                mx = d;\n            }\n        }\n        mx <<= 1;\n        long ans = 0;\n        var freq = new Dictionary<long, long>();\n        foreach (int d in deliciousness) {\n            long val = d;\n            for (long s = 1; s <= mx; s <<= 1) {\n                long need = s - val;\n                if (freq.TryGetValue(need, out long c)) {\n                    ans = (ans + c) % Mod;\n                }\n            }\n            freq[val] = freq.TryGetValue(val, out long cur) ? cur + 1 : 1;\n        }\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide count-pairs)\n(define MOD 1000000007)\n(define (count-pairs deliciousness)\n  (define mx (* 2 (apply max deliciousness)))\n  (define cnt (make-hash))\n  (for/fold ([ans 0]) ([d (in-list deliciousness)])\n    (let loop ([s 1] [a ans])\n      (if (> s mx)\n          (begin (hash-update! cnt d add1 0) (modulo a MOD))\n          (loop (arithmetic-shift s 1)\n                (+ a (hash-ref cnt (- s d) 0)))))))\n"
+   "solution": "(define MOD 1000000007)\n(define (count-pairs deliciousness)\n  (define mx (* 2 (apply max deliciousness)))\n  (define cnt (make-hash))\n  (for/fold ([ans 0]) ([d (in-list deliciousness)])\n    (let loop ([s 1] [a ans])\n      (if (> s mx)\n          (begin (hash-update! cnt d add1 0) (modulo a MOD))\n          (loop (arithmetic-shift s 1)\n                (+ a (hash-ref cnt (- s d) 0)))))))\n"
   }
  },
  "tags": [

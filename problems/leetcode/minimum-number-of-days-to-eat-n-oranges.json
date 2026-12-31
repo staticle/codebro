@@ -1472,7 +1472,7 @@
    "solution": "public class Solution {\n    private Dictionary<int, int> memo = new Dictionary<int, int>();\n\n    public int MinDays(int n) {\n        return Dfs(n);\n    }\n\n    private int Dfs(int n) {\n        if (n < 2) {\n            return n;\n        }\n        if (memo.TryGetValue(n, out int cached)) {\n            return cached;\n        }\n        int byTwo = (n % 2) + Dfs(n / 2);\n        int byThree = (n % 3) + Dfs(n / 3);\n        int res = 1 + Math.Min(byTwo, byThree);\n        memo[n] = res;\n        return res;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-days)\n(define (min-days n)\n  (define memo (make-hash))\n  (define (dfs x)\n    (if (< x 2) x\n        (hash-ref memo x\n          (lambda ()\n            (define res (+ 1 (min (+ (remainder x 2) (dfs (quotient x 2)))\n                                 (+ (remainder x 3) (dfs (quotient x 3))))))\n            (hash-set! memo x res)\n            res))))\n  (dfs n))\n"
+   "solution": "(define (min-days n)\n  (define memo (make-hash))\n  (define (dfs x)\n    (if (< x 2) x\n        (hash-ref memo x\n          (lambda ()\n            (define res (+ 1 (min (+ (remainder x 2) (dfs (quotient x 2)))\n                                 (+ (remainder x 3) (dfs (quotient x 3))))))\n            (hash-set! memo x res)\n            res))))\n  (dfs n))\n"
   }
  },
  "tags": [

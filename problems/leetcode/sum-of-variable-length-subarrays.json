@@ -1474,7 +1474,7 @@
    "solution": "public class Solution {\n    public int SubarraySum(int[] nums) {\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 1; i <= n; i++) {\n            s[i] = s[i - 1] + nums[i - 1];\n        }\n        long ans = 0;\n        for (int i = 0; i < n; i++) {\n            int start = Math.Max(0, i - nums[i]);\n            ans += s[i + 1] - s[start];\n        }\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide subarray-sum)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (subarray-sum nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define s (make-vector (add1 n) 0))\n  (for ([i (in-range n)])\n    (vector-set! s (add1 i) (+ (vector-ref s i) (vector-ref v i))))\n  (for/sum ([i (in-range n)])\n    (- (vector-ref s (add1 i)) (vector-ref s (max 0 (- i (vector-ref v i)))))))\n\n"
+   "solution": "(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (subarray-sum nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define s (make-vector (add1 n) 0))\n  (for ([i (in-range n)])\n    (vector-set! s (add1 i) (+ (vector-ref s i) (vector-ref v i))))\n  (for/sum ([i (in-range n)])\n    (- (vector-ref s (add1 i)) (vector-ref s (max 0 (- i (vector-ref v i)))))))\n\n"
   }
  },
  "tags": [

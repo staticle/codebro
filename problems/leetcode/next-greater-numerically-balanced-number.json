@@ -1483,7 +1483,7 @@
    "solution": "public class Solution {\n    public int NextBeautifulNumber(int n) {\n        for (int x = n + 1; ; ++x) {\n            int[] cnt = new int[10];\n            for (int y = x; y > 0; y /= 10) {\n                ++cnt[y % 10];\n            }\n            bool ok = true;\n            for (int d = 0; d < 10; ++d) {\n                if (cnt[d] != 0 && cnt[d] != d) {\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok) {\n                return x;\n            }\n        }\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide next-beautiful-number)\n(define (next-beautiful-number n)\n  (let loop ([x (+ n 1)])\n    (define cnt (make-vector 10 0))\n    (let dloop ([y x])\n      (when (> y 0)\n        (vector-set! cnt (modulo y 10) (+ (vector-ref cnt (modulo y 10)) 1))\n        (dloop (quotient y 10))))\n    (define ok #t)\n    (let vloop ([y x])\n      (when (and ok (> y 0))\n        (define d (modulo y 10))\n        (when (not (= d (vector-ref cnt d))) (set! ok #f))\n        (vloop (quotient y 10))))\n    (if ok x (loop (+ x 1)))))\n"
+   "solution": "(define (next-beautiful-number n)\n  (let loop ([x (+ n 1)])\n    (define cnt (make-vector 10 0))\n    (let dloop ([y x])\n      (when (> y 0)\n        (vector-set! cnt (modulo y 10) (+ (vector-ref cnt (modulo y 10)) 1))\n        (dloop (quotient y 10))))\n    (define ok #t)\n    (let vloop ([y x])\n      (when (and ok (> y 0))\n        (define d (modulo y 10))\n        (when (not (= d (vector-ref cnt d))) (set! ok #f))\n        (vloop (quotient y 10))))\n    (if ok x (loop (+ x 1)))))\n"
   }
  },
  "tags": [

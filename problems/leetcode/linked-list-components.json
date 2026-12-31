@@ -868,7 +868,7 @@
    "solution": "num_components(Head, Nums) ->\n    walk(Head, sets:from_list(Nums), 0).\n\nwalk(nil, _Set, Ans) -> Ans;\nwalk(Node, Set, Ans) ->\n    case skip_out(Node, Set) of\n        nil -> Ans;\n        First -> walk(skip_in(First, Set), Set, Ans + 1)\n    end.\n\nskip_out(nil, _Set) -> nil;\nskip_out(Node, Set) ->\n    case sets:is_element(maps:get(val, Node), Set) of\n        true -> Node;\n        false -> skip_out(maps:get(next, Node), Set)\n    end.\n\nskip_in(nil, _Set) -> nil;\nskip_in(Node, Set) ->\n    case sets:is_element(maps:get(val, Node), Set) of\n        true -> skip_in(maps:get(next, Node), Set);\n        false -> Node\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide num-components)\n\n(define (num-components head nums)\n  (define s (list->set nums))\n  (let loop ([cur head] [in-seg? #f] [ans 0])\n    (cond\n      [(not cur) ans]\n      [(set-member? s (ListNode-val cur))\n       (if in-seg?\n           (loop (ListNode-next cur) #t ans)\n           (loop (ListNode-next cur) #t (+ ans 1)))]\n      [else\n       (loop (ListNode-next cur) #f ans)])))\n"
+   "solution": "(define (num-components head nums)\n  (define s (list->set nums))\n  (let loop ([cur head] [in-seg? #f] [ans 0])\n    (cond\n      [(not cur) ans]\n      [(set-member? s (ListNode-val cur))\n       (if in-seg?\n           (loop (ListNode-next cur) #t ans)\n           (loop (ListNode-next cur) #t (+ ans 1)))]\n      [else\n       (loop (ListNode-next cur) #f ans)])))\n"
   }
  },
  "tags": [

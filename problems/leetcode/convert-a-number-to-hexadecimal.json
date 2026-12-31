@@ -1413,7 +1413,7 @@
    "solution": "def to_hex(num)\n  return \"0\" if num == 0\n\n  chars = \"0123456789abcdef\"\n  s = []\n  7.downto(0) do |i|\n    x = (num >> (4 * i)) & 0xF\n    if !s.empty? || x != 0\n      s << chars[x]\n    end\n  end\n  s.join\nend"
   },
   "racket": {
-   "solution": "#lang racket\n(provide to-hex)\n\n(define (to-hex num)\n  (if (= num 0) \"0\"\n      (let ([n (if (< num 0) (+ num (expt 2 32)) num)])\n        (let loop ([i 7] [acc '()] [started #f])\n          (if (< i 0)\n              (list->string (reverse acc))\n              (let ([x (remainder (quotient n (expt 16 i)) 16)])\n                (if (and (not started) (= x 0))\n                    (loop (- i 1) acc #f)\n                    (loop (- i 1)\n                          (cons (integer->char (if (< x 10) (+ 48 x) (+ 87 x))) acc)\n                          #t))))))))\n"
+   "solution": "(define (to-hex num)\n  (if (= num 0) \"0\"\n      (let ([n (if (< num 0) (+ num (expt 2 32)) num)])\n        (let loop ([i 7] [acc '()] [started #f])\n          (if (< i 0)\n              (list->string (reverse acc))\n              (let ([x (remainder (quotient n (expt 16 i)) 16)])\n                (if (and (not started) (= x 0))\n                    (loop (- i 1) acc #f)\n                    (loop (- i 1)\n                          (cons (integer->char (if (< x 10) (+ 48 x) (+ 87 x))) acc)\n                          #t))))))))\n"
   }
  },
  "tags": [

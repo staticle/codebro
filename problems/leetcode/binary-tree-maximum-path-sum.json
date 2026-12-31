@@ -1488,7 +1488,7 @@
    "solution": "max_path_sum(Root) ->\n    {Best, _} = dfs(Root, -1000000000),\n    Best.\n\ndfs(nil, Best) -> {Best, 0};\ndfs(Node, Best) ->\n    {B1, L0} = dfs(maps:get(left, Node), Best),\n    {B2, R0} = dfs(maps:get(right, Node), B1),\n    L = max(0, L0),\n    R = max(0, R0),\n    V = maps:get(val, Node),\n    Cur = V + L + R,\n    {max(B2, Cur), V + max(L, R)}.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide max-path-sum)\n(define (present? x) (and x (not (null? x))))\n(define (max-path-sum root)\n  (define ans (box -1000000))\n  (define (dfs node)\n    (if (not (present? node)) 0\n        (let* ([left (max 0 (dfs (TreeNode-left node)))]\n               [right (max 0 (dfs (TreeNode-right node)))])\n          (set-box! ans (max (unbox ans) (+ (TreeNode-val node) left right)))\n          (+ (TreeNode-val node) (max left right)))))\n  (dfs root)\n  (unbox ans))\n"
+   "solution": "(define (present? x) (and x (not (null? x))))\n(define (max-path-sum root)\n  (define ans (box -1000000))\n  (define (dfs node)\n    (if (not (present? node)) 0\n        (let* ([left (max 0 (dfs (TreeNode-left node)))]\n               [right (max 0 (dfs (TreeNode-right node)))])\n          (set-box! ans (max (unbox ans) (+ (TreeNode-val node) left right)))\n          (+ (TreeNode-val node) (max left right)))))\n  (dfs root)\n  (unbox ans))\n"
   }
  },
  "tags": [

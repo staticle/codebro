@@ -1475,7 +1475,7 @@
    "solution": "public class Solution {\n    public int GcdSum(int[] nums) {\n        int n = nums.Length;\n        int[] prefixGcd = new int[n];\n        int mx = 0;\n\n        for (int i = 0; i < n; i++) {\n            int x = nums[i];\n            if (x > mx) {\n                mx = x;\n            }\n            prefixGcd[i] = Gcd(x, mx);\n        }\n\n        Array.Sort(prefixGcd);\n\n        long ans = 0;\n        for (int i = 0; i < n / 2; i++) {\n            ans += Gcd(prefixGcd[i], prefixGcd[n - i - 1]);\n        }\n\n        return (int)ans;\n    }\n\n    private int Gcd(int a, int b) {\n        while (b != 0) {\n            int t = a % b;\n            a = b;\n            b = t;\n        }\n        return a;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide gcd-sum)\n\n(define (gcd-sum nums)\n  (define n (length nums))\n  (define pg (make-vector n 0))\n  (let loop ([xs nums] [mx 0] [i 0])\n    (unless (null? xs)\n      (define m (max mx (car xs)))\n      (vector-set! pg i (gcd (car xs) m))\n      (loop (cdr xs) m (add1 i))))\n  (define sorted (vector->list (vector-sort pg <)))\n  (define v (list->vector sorted))\n  (for/sum ([i (in-range (quotient n 2))])\n    (gcd (vector-ref v i) (vector-ref v (- n 1 i)))))\n"
+   "solution": "(define (gcd-sum nums)\n  (define n (length nums))\n  (define pg (make-vector n 0))\n  (let loop ([xs nums] [mx 0] [i 0])\n    (unless (null? xs)\n      (define m (max mx (car xs)))\n      (vector-set! pg i (gcd (car xs) m))\n      (loop (cdr xs) m (add1 i))))\n  (define sorted (vector->list (vector-sort pg <)))\n  (define v (list->vector sorted))\n  (for/sum ([i (in-range (quotient n 2))])\n    (gcd (vector-ref v i) (vector-ref v (- n 1 i)))))\n"
   }
  },
  "tags": [

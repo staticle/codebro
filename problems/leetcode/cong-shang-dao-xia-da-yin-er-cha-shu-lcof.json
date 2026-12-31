@@ -1446,7 +1446,7 @@
    "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> lists:reverse(do_flat([Root], []))\n    end.\n\ndo_flat([], Acc) -> Acc;\ndo_flat(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_flat(lists:reverse(Next), Vals ++ Acc).\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide level-order)\n(define (level-order root)\n  (let loop ([q (if root (list root) '())] [levels '()])\n    (if (null? q)\n        (apply append (reverse levels))\n        (let ([nq '()] [vals '()])\n          (for ([nd (in-list q)])\n            (set! vals (cons (TreeNode-val nd) vals))\n            (define l (TreeNode-left nd))\n            (define r (TreeNode-right nd))\n            (when l (set! nq (cons l nq)))\n            (when r (set! nq (cons r nq))))\n          (loop (reverse nq) (cons (reverse vals) levels))))))"
+   "solution": "(define (level-order root)\n  (let loop ([q (if root (list root) '())] [levels '()])\n    (if (null? q)\n        (apply append (reverse levels))\n        (let ([nq '()] [vals '()])\n          (for ([nd (in-list q)])\n            (set! vals (cons (TreeNode-val nd) vals))\n            (define l (TreeNode-left nd))\n            (define r (TreeNode-right nd))\n            (when l (set! nq (cons l nq)))\n            (when r (set! nq (cons r nq))))\n          (loop (reverse nq) (cons (reverse vals) levels))))))"
   }
  },
  "tags": [

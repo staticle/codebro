@@ -1582,7 +1582,7 @@
    "solution": "class Solution {\n    fun lengthOfLongestSubstring(s: String): Int {\n        val last = IntArray(128) { -1 }\n        var start = 0\n        var best = 0\n        for (i in s.indices) {\n            val c = s[i].code\n            if (last[c] >= start) {\n                start = last[c] + 1\n            }\n            last[c] = i\n            best = maxOf(best, i - start + 1)\n        }\n        return best\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide length-of-longest-substring)\n\n(define (length-of-longest-substring s)\n  (define n (string-length s))\n  (let loop ([l 0] [r 0] [cnt (hash)] [ans 0])\n    (if (= r n)\n        ans\n        (let* ([c (string-ref s r)]\n               [cnt2 (hash-set cnt c (+ 1 (hash-ref cnt c 0)))])\n          (let shrink ([l l] [cnt cnt2])\n            (if (> (hash-ref cnt (string-ref s r) 0) 1)\n                (let ([cl (string-ref s l)])\n                  (shrink (+ l 1) (hash-set cnt cl (- (hash-ref cnt cl 0) 1))))\n                (loop l (+ r 1) cnt (max ans (+ (- r l) 1)))))))))\n"
+   "solution": "(define (length-of-longest-substring s)\n  (define n (string-length s))\n  (let loop ([l 0] [r 0] [cnt (hash)] [ans 0])\n    (if (= r n)\n        ans\n        (let* ([c (string-ref s r)]\n               [cnt2 (hash-set cnt c (+ 1 (hash-ref cnt c 0)))])\n          (let shrink ([l l] [cnt cnt2])\n            (if (> (hash-ref cnt (string-ref s r) 0) 1)\n                (let ([cl (string-ref s l)])\n                  (shrink (+ l 1) (hash-set cnt cl (- (hash-ref cnt cl 0) 1))))\n                (loop l (+ r 1) cnt (max ans (+ (- r l) 1)))))))))\n"
   }
  },
  "tags": [

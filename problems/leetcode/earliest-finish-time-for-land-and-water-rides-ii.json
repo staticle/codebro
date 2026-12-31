@@ -2093,7 +2093,7 @@
    "solution": "earliest_finish_time(LandStartTime, LandDuration, WaterStartTime, WaterDuration) ->\n    min(\n        calc(LandStartTime, LandDuration, WaterStartTime, WaterDuration),\n        calc(WaterStartTime, WaterDuration, LandStartTime, LandDuration)\n    ).\n\ncalc(Start1, Duration1, Start2, Duration2) ->\n    MinEnd = lists:min([Start + Duration || {Start, Duration} <- zip(Start1, Duration1)]),\n    lists:min([max(Start, MinEnd) + Duration || {Start, Duration} <- zip(Start2, Duration2)]).\n\nzip([Head1 | Tail1], [Head2 | Tail2]) -> [{Head1, Head2} | zip(Tail1, Tail2)];\nzip(_, _) -> [].\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide earliest-finish-time)\n(define (earliest-finish-time land-start-time land-duration water-start-time water-duration)\n  (define (calc a1 t1 a2 t2)\n    (define min-end (apply min (map + a1 t1)))\n    (apply min (map (lambda (a t) (+ (max min-end a) t)) a2 t2)))\n  (min (calc land-start-time land-duration water-start-time water-duration)\n       (calc water-start-time water-duration land-start-time land-duration)))\n"
+   "solution": "(define (earliest-finish-time land-start-time land-duration water-start-time water-duration)\n  (define (calc a1 t1 a2 t2)\n    (define min-end (apply min (map + a1 t1)))\n    (apply min (map (lambda (a t) (+ (max min-end a) t)) a2 t2)))\n  (min (calc land-start-time land-duration water-start-time water-duration)\n       (calc water-start-time water-duration land-start-time land-duration)))\n"
   }
  },
  "tags": [

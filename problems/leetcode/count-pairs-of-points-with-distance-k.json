@@ -436,7 +436,7 @@
    "solution": "public class Solution {\n    public int CountPairs(int[][] coordinates, int k) {\n        var cnt = new Dictionary<(int, int), int>();\n        long ans = 0;\n\n        foreach (var c in coordinates) {\n            int x2 = c[0];\n            int y2 = c[1];\n            for (int a = 0; a <= k; a++) {\n                int b = k - a;\n                int x1 = a ^ x2;\n                int y1 = b ^ y2;\n                if (cnt.TryGetValue((x1, y1), out int freq)) {\n                    ans += freq;\n                }\n            }\n            var key = (x2, y2);\n            cnt[key] = cnt.TryGetValue(key, out int cur) ? cur + 1 : 1;\n        }\n\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide count-pairs)\n(define (count-pairs coordinates k)\n  (define cnt (make-hash))\n  (let loop ([cs coordinates] [ans 0])\n    (if (null? cs) ans\n        (let* ([p (car cs)] [x2 (car p)] [y2 (cadr p)])\n          (define add\n            (for/sum ([a (in-range (add1 k))])\n              (define b (- k a))\n              (hash-ref cnt (cons (bitwise-xor a x2) (bitwise-xor b y2)) 0)))\n          (hash-update! cnt (cons x2 y2) add1 0)\n          (loop (cdr cs) (+ ans add))))))\n\n"
+   "solution": "(define (count-pairs coordinates k)\n  (define cnt (make-hash))\n  (let loop ([cs coordinates] [ans 0])\n    (if (null? cs) ans\n        (let* ([p (car cs)] [x2 (car p)] [y2 (cadr p)])\n          (define add\n            (for/sum ([a (in-range (add1 k))])\n              (define b (- k a))\n              (hash-ref cnt (cons (bitwise-xor a x2) (bitwise-xor b y2)) 0)))\n          (hash-update! cnt (cons x2 y2) add1 0)\n          (loop (cdr cs) (+ ans add))))))\n\n"
   }
  },
  "tags": [

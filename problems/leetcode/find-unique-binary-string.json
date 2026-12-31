@@ -1485,7 +1485,7 @@
    "solution": "find_different_binary_string(Nums) ->\n    N = length(Nums),\n    Ones = [count_ones(S) || S <- Nums],\n    I = find_missing(Ones, 0, N),\n    lists:duplicate(I, $1) ++ lists:duplicate(N - I, $0).\n\ncount_ones(S) ->\n    lists:foldl(fun(C, Acc) -> if C == $1, do: Acc + 1, else: Acc end, 0, S).\n\nfind_missing(Ones, I, N) ->\n    case lists:member(I, Ones) of\n        true -> if I < N, do: find_missing(Ones, I + 1, N), else: N;\n        false -> I\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide find-different-binary-string)\n(define (find-different-binary-string nums)\n  (define n (length nums))\n  (define mask 0)\n  (for ([x nums])\n    (define cnt (count (lambda (c) (char=? c #\\1)) (string->list x)))\n    (set! mask (bitwise-ior mask (arithmetic-shift 1 cnt))))\n  (let loop ([i 0])\n    (if (zero? (bitwise-and (arithmetic-shift mask (- i)) 1))\n        (string-append (make-string i #\\1) (make-string (- n i) #\\0))\n        (loop (add1 i)))))\n"
+   "solution": "(define (find-different-binary-string nums)\n  (define n (length nums))\n  (define mask 0)\n  (for ([x nums])\n    (define cnt (count (lambda (c) (char=? c #\\1)) (string->list x)))\n    (set! mask (bitwise-ior mask (arithmetic-shift 1 cnt))))\n  (let loop ([i 0])\n    (if (zero? (bitwise-and (arithmetic-shift mask (- i)) 1))\n        (string-append (make-string i #\\1) (make-string (- n i) #\\0))\n        (loop (add1 i)))))\n"
   }
  },
  "tags": [

@@ -1686,7 +1686,7 @@
    "solution": "public class Solution {\n    public int DestroyTargets(int[] nums, int space) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int v in nums) {\n            int r = v % space;\n            cnt[r] = cnt.GetValueOrDefault(r, 0) + 1;\n        }\n        int ans = 0;\n        int mx = 0;\n        foreach (int v in nums) {\n            int t = cnt[v % space];\n            if (t > mx || (t == mx && v < ans)) {\n                ans = v;\n                mx = t;\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide destroy-targets)\n(define (destroy-targets nums space)\n  (define cnt (make-hash))\n  (for ([v nums]) (hash-update! cnt (remainder v space) add1 0))\n  (let loop ([xs nums] [ans 0] [mx 0])\n    (if (null? xs)\n        ans\n        (let* ([v (car xs)]\n               [t (hash-ref cnt (remainder v space))]\n               [update (or (> t mx) (and (= t mx) (< v ans)))])\n          (loop (cdr xs)\n                (if update v ans)\n                (if update t mx))))))\n"
+   "solution": "(define (destroy-targets nums space)\n  (define cnt (make-hash))\n  (for ([v nums]) (hash-update! cnt (remainder v space) add1 0))\n  (let loop ([xs nums] [ans 0] [mx 0])\n    (if (null? xs)\n        ans\n        (let* ([v (car xs)]\n               [t (hash-ref cnt (remainder v space))]\n               [update (or (> t mx) (and (= t mx) (< v ans)))])\n          (loop (cdr xs)\n                (if update v ans)\n                (if update t mx))))))\n"
   }
  },
  "tags": [

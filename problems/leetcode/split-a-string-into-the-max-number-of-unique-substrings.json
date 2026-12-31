@@ -1472,7 +1472,7 @@
    "solution": "function maxUniqueSplit(s: string): number {\n    const n = s.length;\n    const st = new Set<string>();\n    let ans = 0;\n    const dfs = (i: number): void => {\n        if (st.size + n - i <= ans) {\n            return;\n        }\n        if (i >= n) {\n            ans = Math.max(ans, st.size);\n            return;\n        }\n        for (let j = i + 1; j <= n; ++j) {\n            const t = s.slice(i, j);\n            if (!st.has(t)) {\n                st.add(t);\n                dfs(j);\n                st.delete(t);\n            }\n        }\n    };\n    dfs(0);\n    return ans;\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide max-unique-split)\n(define (max-unique-split s)\n  (define n (string-length s))\n  (define used (make-hash))\n  (define best 0)\n  (define (dfs i)\n    (when (<= (+ (hash-count used) (- n i)) best)\n      (void))\n    (if (>= i n)\n        (set! best (max best (hash-count used)))\n        (for ([j (in-range (add1 i) (add1 n))])\n          (define sub (substring s i j))\n          (unless (hash-has-key? used sub)\n            (hash-set! used sub #t)\n            (dfs j)\n            (hash-remove! used sub)))))\n  (dfs 0)\n  best)"
+   "solution": "(define (max-unique-split s)\n  (define n (string-length s))\n  (define used (make-hash))\n  (define best 0)\n  (define (dfs i)\n    (when (<= (+ (hash-count used) (- n i)) best)\n      (void))\n    (if (>= i n)\n        (set! best (max best (hash-count used)))\n        (for ([j (in-range (add1 i) (add1 n))])\n          (define sub (substring s i j))\n          (unless (hash-has-key? used sub)\n            (hash-set! used sub #t)\n            (dfs j)\n            (hash-remove! used sub)))))\n  (dfs 0)\n  best)"
   }
  },
  "tags": [

@@ -1503,7 +1503,7 @@
    "solution": "daily_temperatures(Temperatures) ->\n    T = list_to_tuple(Temperatures),\n    walk(tuple_size(T) - 1, T, [], []).\n\nwalk(I, _T, _Stack, Ans) when I < 0 ->\n    Ans;\nwalk(I, T, Stack0, Ans) ->\n    Cur = element(I + 1, T),\n    Stack = drop(Stack0, Cur, T),\n    Wait =\n        case Stack of\n            [] -> 0;\n            [J | _] -> J - I\n        end,\n    walk(I - 1, T, [I | Stack], [Wait | Ans]).\n\ndrop([J | Rest], Cur, T) ->\n    case element(J + 1, T) =< Cur of\n        true -> drop(Rest, Cur, T);\n        false -> [J | Rest]\n    end;\ndrop([], _Cur, _T) ->\n    [].\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide daily-temperatures)\n(define (daily-temperatures temperatures)\n  (define n (length temperatures))\n  (define ans (make-vector n 0))\n  (define tvec (list->vector temperatures))\n  (define st '())\n  (for ([i (in-range n)])\n    (define cur (vector-ref tvec i))\n    (let loop ()\n      (when (and (not (null? st)) (> cur (vector-ref tvec (car st))))\n        (define j (car st))\n        (set! st (cdr st))\n        (vector-set! ans j (- i j))\n        (loop)))\n    (set! st (cons i st)))\n  (vector->list ans))\n"
+   "solution": "(define (daily-temperatures temperatures)\n  (define n (length temperatures))\n  (define ans (make-vector n 0))\n  (define tvec (list->vector temperatures))\n  (define st '())\n  (for ([i (in-range n)])\n    (define cur (vector-ref tvec i))\n    (let loop ()\n      (when (and (not (null? st)) (> cur (vector-ref tvec (car st))))\n        (define j (car st))\n        (set! st (cdr st))\n        (vector-set! ans j (- i j))\n        (loop)))\n    (set! st (cons i st)))\n  (vector->list ans))\n"
   }
  },
  "tags": [

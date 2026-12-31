@@ -1682,7 +1682,7 @@
    "solution": "object Solution {\n  def minimizeXor(num1: Int, num2: Int): Int = {\n    var cnt = Integer.bitCount(num2)\n    var x = 0\n    var i = 30\n    while (i >= 0 && cnt > 0) {\n      if (((num1 >> i) & 1) == 1) {\n        x |= 1 << i\n        cnt -= 1\n      }\n      i -= 1\n    }\n    i = 0\n    while (cnt > 0) {\n      if (((num1 >> i) & 1) == 0) {\n        x |= 1 << i\n        cnt -= 1\n      }\n      i += 1\n    }\n    x\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide minimize-xor)\n(define (minimize-xor num1 num2)\n  (define cnt (let loop ([x num2] [c 0]) (if (zero? x) c (loop (arithmetic-shift x -1) (+ c (bitwise-and x 1))))))\n  (define x 0)\n  (for ([i (in-range 30 -1 -1)])\n    (when (and (bitwise-bit-set? num1 i) (positive? cnt))\n      (set! x (bitwise-ior x (arithmetic-shift 1 i)))\n      (set! cnt (sub1 cnt))))\n  (for ([i (in-range 0 31)])\n    (when (and (not (bitwise-bit-set? num1 i)) (positive? cnt))\n      (set! x (bitwise-ior x (arithmetic-shift 1 i)))\n      (set! cnt (sub1 cnt))))\n  x)\n"
+   "solution": "(define (minimize-xor num1 num2)\n  (define cnt (let loop ([x num2] [c 0]) (if (zero? x) c (loop (arithmetic-shift x -1) (+ c (bitwise-and x 1))))))\n  (define x 0)\n  (for ([i (in-range 30 -1 -1)])\n    (when (and (bitwise-bit-set? num1 i) (positive? cnt))\n      (set! x (bitwise-ior x (arithmetic-shift 1 i)))\n      (set! cnt (sub1 cnt))))\n  (for ([i (in-range 0 31)])\n    (when (and (not (bitwise-bit-set? num1 i)) (positive? cnt))\n      (set! x (bitwise-ior x (arithmetic-shift 1 i)))\n      (set! cnt (sub1 cnt))))\n  x)\n"
   }
  },
  "tags": [

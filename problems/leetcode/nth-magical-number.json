@@ -1888,7 +1888,7 @@
    "solution": "class Solution {\n  dynamic nthMagicalNumber(int n, int a, int b) {\n    const mod = 1000000007;\n    if (n <= 0) return 0;\n    a = a.abs();\n    b = b.abs();\n    if (a == 0 && b == 0) return 0;\n    if (a == 0) return (b * n) % mod;\n    if (b == 0) return (a * n) % mod;\n    final g = _gcd(a, b);\n    final c = (a ~/ g) * b;\n    var lo = 0;\n    var hi = (a + b) * n;\n    while (lo < hi) {\n      final mid = lo + (hi - lo) ~/ 2;\n      if (mid ~/ a + mid ~/ b - mid ~/ c >= n) {\n        hi = mid;\n      } else {\n        lo = mid + 1;\n      }\n    }\n    return lo % mod;\n  }\n\n  int _gcd(int a, int b) {\n    while (b != 0) {\n      final t = a % b;\n      a = b;\n      b = t;\n    }\n    return a;\n  }\n}\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide nth-magical-number)\n(define MOD 1000000007)\n(define (nth-magical-number n a b)\n  (define c (lcm a b))\n  (define hi (* (+ a b) n))\n  (let loop ([l 1] [r hi])\n    (if (< l r)\n        (let* ([mid (quotient (+ l r) 2)]\n               [cnt (- (+ (quotient mid a) (quotient mid b)) (quotient mid c))])\n          (if (>= cnt n) (loop l mid) (loop (add1 mid) r)))\n        (remainder l MOD))))\n"
+   "solution": "(define MOD 1000000007)\n(define (nth-magical-number n a b)\n  (define c (lcm a b))\n  (define hi (* (+ a b) n))\n  (let loop ([l 1] [r hi])\n    (if (< l r)\n        (let* ([mid (quotient (+ l r) 2)]\n               [cnt (- (+ (quotient mid a) (quotient mid b)) (quotient mid c))])\n          (if (>= cnt n) (loop l mid) (loop (add1 mid) r)))\n        (remainder l MOD))))\n"
   }
  },
  "tags": [

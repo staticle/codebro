@@ -1483,7 +1483,7 @@
    "solution": "public class Solution {\n    public int MinFlipsMonoIncr(string s) {\n        int n = s.Length;\n        int left0 = 0, right0 = 0;\n        for (int i = 0; i < n; i++) {\n            if (s[i] == '0') {\n                right0++;\n            }\n        }\n        int ans = Math.Min(right0, n - right0);\n        for (int i = 1; i <= n; i++) {\n            int x = s[i - 1] == '0' ? 0 : 1;\n            right0 -= x ^ 1;\n            left0 += x ^ 1;\n            ans = Math.Min(ans, i - left0 + right0);\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-flips-mono-incr)\n(define (min-flips-mono-incr s)\n  (define n (string-length s))\n  (define right0 (for/sum ([c (in-string s)]) (if (char=? c #\\0) 1 0)))\n  (define left0 0)\n  (define ans (min right0 (- n right0)))\n  (for ([i (in-range 1 (add1 n))])\n    (let* ([x (if (char=? (string-ref s (sub1 i)) #\\0) 0 1)]\n           [flip (if (= x 0) 1 0)])\n      (set! right0 (- right0 flip))\n      (set! left0 (+ left0 flip))\n      (set! ans (min ans (+ (- i left0) right0)))))\n  ans)\n"
+   "solution": "(define (min-flips-mono-incr s)\n  (define n (string-length s))\n  (define right0 (for/sum ([c (in-string s)]) (if (char=? c #\\0) 1 0)))\n  (define left0 0)\n  (define ans (min right0 (- n right0)))\n  (for ([i (in-range 1 (add1 n))])\n    (let* ([x (if (char=? (string-ref s (sub1 i)) #\\0) 0 1)]\n           [flip (if (= x 0) 1 0)])\n      (set! right0 (- right0 flip))\n      (set! left0 (+ left0 flip))\n      (set! ans (min ans (+ (- i left0) right0)))))\n  ans)\n"
   }
  },
  "tags": [

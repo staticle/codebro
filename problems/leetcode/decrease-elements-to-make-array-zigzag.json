@@ -1479,7 +1479,7 @@
    "solution": "moves_to_make_zigzag(Nums) ->\n    T = list_to_tuple(Nums),\n    N = tuple_size(T),\n    lists:min([cost(T, N, 0, 0), cost(T, N, 1, 0)]).\n\ncost(_T, N, J, Acc) when J >= N ->\n    Acc;\ncost(T, N, J, Acc) ->\n    cost(T, N, J + 2, Acc + need(T, N, J)).\n\nneed(T, N, J) ->\n    D =\n        case J > 0 of\n            true -> lists:max([0, element(J + 1, T) - element(J, T) + 1]);\n            false -> 0\n        end,\n    case J < N - 1 of\n        true -> lists:max([D, element(J + 1, T) - element(J + 2, T) + 1]);\n        false -> D\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide moves-to-make-zigzag)\n(define (moves-to-make-zigzag nums)\n  (define n (length nums))\n  (define ans (make-vector 2 0))\n  (for ([parity (in-range 2)])\n    (let loop ([j parity])\n      (when (< j n)\n        (define d 0)\n        (when (> j 0) (set! d (max d (+ (- (list-ref nums j) (list-ref nums (- j 1))) 1))))\n        (when (< j (- n 1)) (set! d (max d (+ (- (list-ref nums j) (list-ref nums (+ j 1))) 1))))\n        (vector-set! ans parity (+ (vector-ref ans parity) d))\n        (loop (+ j 2)))))\n  (min (vector-ref ans 0) (vector-ref ans 1)))\n"
+   "solution": "(define (moves-to-make-zigzag nums)\n  (define n (length nums))\n  (define ans (make-vector 2 0))\n  (for ([parity (in-range 2)])\n    (let loop ([j parity])\n      (when (< j n)\n        (define d 0)\n        (when (> j 0) (set! d (max d (+ (- (list-ref nums j) (list-ref nums (- j 1))) 1))))\n        (when (< j (- n 1)) (set! d (max d (+ (- (list-ref nums j) (list-ref nums (+ j 1))) 1))))\n        (vector-set! ans parity (+ (vector-ref ans parity) d))\n        (loop (+ j 2)))))\n  (min (vector-ref ans 0) (vector-ref ans 1)))\n"
   }
  },
  "tags": [

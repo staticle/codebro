@@ -1686,7 +1686,7 @@
    "solution": "public class Solution {\n    public int MinOperations(int[][] grid, int x) {\n        int m = grid.Length;\n        int n = grid[0].Length;\n        int[] nums = new int[m * n];\n        int mod = grid[0][0] % x;\n        int idx = 0;\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                int v = grid[i][j];\n                if (v % x != mod) {\n                    return -1;\n                }\n                nums[idx++] = v;\n            }\n        }\n        Array.Sort(nums);\n        int mid = nums[nums.Length >> 1];\n        long ans = 0;\n        foreach (int v in nums) {\n            ans += Math.Abs((long)v - mid) / x;\n        }\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations grid x)\n  (define nums (apply append grid))\n  (define mod (modulo (car nums) x))\n  (if (ormap (lambda (v) (not (= (modulo v x) mod))) nums) -1\n      (let* ([sorted (sort nums <)]\n             [mid (list-ref sorted (quotient (length sorted) 2))]\n             [ans 0])\n        (for ([v sorted]) (set! ans (+ ans (quotient (abs (- v mid)) x))))\n        ans)))\n"
+   "solution": "(define (min-operations grid x)\n  (define nums (apply append grid))\n  (define mod (modulo (car nums) x))\n  (if (ormap (lambda (v) (not (= (modulo v x) mod))) nums) -1\n      (let* ([sorted (sort nums <)]\n             [mid (list-ref sorted (quotient (length sorted) 2))]\n             [ans 0])\n        (for ([v sorted]) (set! ans (+ ans (quotient (abs (- v mid)) x))))\n        ans)))\n"
   }
  },
  "tags": [

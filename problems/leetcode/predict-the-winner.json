@@ -1478,7 +1478,7 @@
    "solution": "public class Solution {\n    public bool PredictTheWinner(int[] nums) {\n        int n = nums.Length;\n        int[,] dp = new int[n, n];\n        for (int i = 0; i < n; ++i) {\n            dp[i, i] = nums[i];\n        }\n        for (int len = 2; len <= n; ++len) {\n            for (int i = 0; i + len - 1 < n; ++i) {\n                int j = i + len - 1;\n                dp[i, j] = Math.Max(nums[i] - dp[i + 1, j], nums[j] - dp[i, j - 1]);\n            }\n        }\n        return dp[0, n - 1] >= 0;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide predict-the-winner)\n\n(define (predict-the-winner nums)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (cond\n      [(> i j) 0]\n      [else\n       (define key (+ (* i 32) j))\n       (cond\n         [(hash-has-key? memo key) (hash-ref memo key)]\n         [else\n          (define res (max (- (vector-ref v i) (dfs (+ i 1) j))\n                           (- (vector-ref v j) (dfs i (- j 1)))))\n          (hash-set! memo key res)\n          res])]))\n  (>= (dfs 0 (- n 1)) 0))\n"
+   "solution": "(define (predict-the-winner nums)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (cond\n      [(> i j) 0]\n      [else\n       (define key (+ (* i 32) j))\n       (cond\n         [(hash-has-key? memo key) (hash-ref memo key)]\n         [else\n          (define res (max (- (vector-ref v i) (dfs (+ i 1) j))\n                           (- (vector-ref v j) (dfs i (- j 1)))))\n          (hash-set! memo key res)\n          res])]))\n  (>= (dfs 0 (- n 1)) 0))\n"
   }
  },
  "tags": [

@@ -1480,7 +1480,7 @@
    "solution": "public class Solution {\n    public int WonderfulSubstrings(string word) {\n        int[] cnt = new int[1 << 10];\n        cnt[0] = 1;\n        long ans = 0;\n        int st = 0;\n        foreach (char c in word) {\n            st ^= 1 << (c - 'a');\n            ans += cnt[st];\n            for (int i = 0; i < 10; ++i) {\n                ans += cnt[st ^ (1 << i)];\n            }\n            ++cnt[st];\n        }\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide wonderful-substrings)\n(define (wonderful-substrings word)\n  (define cnt (make-vector 1024 0))\n  (vector-set! cnt 0 1)\n  (define ans 0)\n  (define st 0)\n  (for ([c (in-string word)])\n    (set! st (bitwise-xor st (arithmetic-shift 1 (- (char->integer c) (char->integer #\\a)))))\n    (set! ans (+ ans (vector-ref cnt st)))\n    (for ([i (in-range 10)])\n      (set! ans (+ ans (vector-ref cnt (bitwise-xor st (arithmetic-shift 1 i))))))\n    (vector-set! cnt st (+ (vector-ref cnt st) 1)))\n  ans)\n"
+   "solution": "(define (wonderful-substrings word)\n  (define cnt (make-vector 1024 0))\n  (vector-set! cnt 0 1)\n  (define ans 0)\n  (define st 0)\n  (for ([c (in-string word)])\n    (set! st (bitwise-xor st (arithmetic-shift 1 (- (char->integer c) (char->integer #\\a)))))\n    (set! ans (+ ans (vector-ref cnt st)))\n    (for ([i (in-range 10)])\n      (set! ans (+ ans (vector-ref cnt (bitwise-xor st (arithmetic-shift 1 i))))))\n    (vector-set! cnt st (+ (vector-ref cnt st) 1)))\n  ans)\n"
   }
  },
  "tags": [

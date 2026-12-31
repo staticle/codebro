@@ -339,7 +339,7 @@
    "solution": "class Solution {\npublic:\n    vector<vector<int>> isConnected;\n    vector<bool> vis;\n    int n;\n\n    int findCircleNum(vector<vector<int>>& isConnected) {\n        n = isConnected.size();\n        vis.resize(n);\n        this->isConnected = isConnected;\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            if (!vis[i]) {\n                dfs(i);\n                ++ans;\n            }\n        }\n        return ans;\n    }\n\n    void dfs(int i) {\n        vis[i] = true;\n        for (int j = 0; j < n; ++j)\n            if (!vis[j] && isConnected[i][j])\n                dfs(j);\n    }\n};"
   },
   "racket": {
-   "solution": "#lang racket\n(provide find-circle-num)\n(define (find-circle-num isConnected)\n  (define n (length isConnected)) (define vis (make-vector n #f))\n  (define g (map list->vector isConnected))\n  (define (dfs i)\n    (vector-set! vis i #t)\n    (for ([j (in-range n)])\n      (when (and (not (vector-ref vis j)) (= (vector-ref (list-ref g i) j) 1)) (dfs j))))\n  (for/fold ([ans 0]) ([i (in-range n)])\n    (if (not (vector-ref vis i)) (begin (dfs i) (add1 ans)) ans)))"
+   "solution": "(define (find-circle-num isConnected)\n  (define n (length isConnected)) (define vis (make-vector n #f))\n  (define g (map list->vector isConnected))\n  (define (dfs i)\n    (vector-set! vis i #t)\n    (for ([j (in-range n)])\n      (when (and (not (vector-ref vis j)) (= (vector-ref (list-ref g i) j) 1)) (dfs j))))\n  (for/fold ([ans 0]) ([i (in-range n)])\n    (if (not (vector-ref vis i)) (begin (dfs i) (add1 ans)) ans)))"
   }
  },
  "tags": [

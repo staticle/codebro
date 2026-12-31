@@ -1471,7 +1471,7 @@
    "solution": "public class Solution {\n    public string FindCommonResponse(string[][] responses) {\n        var cnt = new Dictionary<string, int>();\n        foreach (var ws in responses) {\n            var seen = new HashSet<string>();\n            foreach (var w in ws) {\n                if (seen.Add(w)) {\n                    cnt[w] = cnt.TryGetValue(w, out int c) ? c + 1 : 1;\n                }\n            }\n        }\n        string ans = responses[0][0];\n        foreach (var kv in cnt) {\n            string w = kv.Key;\n            int x = kv.Value;\n            int best = cnt[ans];\n            if (best < x || (best == x && string.CompareOrdinal(w, ans) < 0)) {\n                ans = w;\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide find-common-response)\n(define (find-common-response responses)\n  (define cnt (make-hash))\n  (for ([ws (in-list responses)])\n    (for ([w (in-list (remove-duplicates ws))])\n      (hash-update! cnt w add1 0)))\n  (for/fold ([best (car (car responses))]) ([(w c) (in-hash cnt)])\n    (define bc (hash-ref cnt best 0))\n    (if (or (> c bc) (and (= c bc) (string<? w best))) w best)))"
+   "solution": "(define (find-common-response responses)\n  (define cnt (make-hash))\n  (for ([ws (in-list responses)])\n    (for ([w (in-list (remove-duplicates ws))])\n      (hash-update! cnt w add1 0)))\n  (for/fold ([best (car (car responses))]) ([(w c) (in-hash cnt)])\n    (define bc (hash-ref cnt best 0))\n    (if (or (> c bc) (and (= c bc) (string<? w best))) w best)))"
   }
  },
  "tags": [

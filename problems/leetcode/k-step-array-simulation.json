@@ -1679,7 +1679,7 @@
    "solution": "public class Solution {\n    public int[] SimulateArray(int[] nums, int k) {\n        int[] updated = (int[])nums.Clone();\n        int n = nums.Length;\n        for (int t = 0; t < k; t++) {\n            for (int i = 0; i < n; i++) {\n                if (i > 0 && nums[i] > nums[i - 1]) {\n                    updated[i]++;\n                }\n                if (i < n - 1 && nums[i] <= nums[i + 1]) {\n                    updated[i]--;\n                }\n            }\n            nums = (int[])updated.Clone();\n        }\n        return nums;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide simulate-array)\n\n(define (simulate-array nums k)\n  (let loop ([cur nums] [steps k])\n    (if (= steps 0)\n        cur\n        (let ([n (length cur)]\n              [v (list->vector cur)])\n          (loop\n           (for/list ([x (in-list cur)] [i (in-naturals)])\n             (+ x\n                (if (and (> i 0) (> (vector-ref v i) (vector-ref v (sub1 i)))) 1 0)\n                (if (and (< i (sub1 n)) (<= (vector-ref v i) (vector-ref v (add1 i)))) -1 0)))\n           (sub1 steps))))))\n"
+   "solution": "(define (simulate-array nums k)\n  (let loop ([cur nums] [steps k])\n    (if (= steps 0)\n        cur\n        (let ([n (length cur)]\n              [v (list->vector cur)])\n          (loop\n           (for/list ([x (in-list cur)] [i (in-naturals)])\n             (+ x\n                (if (and (> i 0) (> (vector-ref v i) (vector-ref v (sub1 i)))) 1 0)\n                (if (and (< i (sub1 n)) (<= (vector-ref v i) (vector-ref v (add1 i)))) -1 0)))\n           (sub1 steps))))))\n"
   }
  },
  "tags": [],

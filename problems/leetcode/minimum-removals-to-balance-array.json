@@ -1507,7 +1507,7 @@
    "solution": "class Solution {\n    func minRemoval(nums: [Int], k: Int) -> Int {\n        let sorted = nums.sorted()\n        let n = sorted.count\n        var cnt = 0\n        for i in 0..<n {\n            let limit = sorted[i] * k\n            var lo = i\n            var hi = n\n            while lo < hi {\n                let mid = lo + (hi - lo) / 2\n                if sorted[mid] <= limit {\n                    lo = mid + 1\n                } else {\n                    hi = mid\n                }\n            }\n            cnt = max(cnt, lo - i)\n        }\n        return n - cnt\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-removal)\n(define (min-removal nums k)\n  (define v (list->vector (sort nums <))) (define n (vector-length v))\n  (define (upper x)\n    (let loop ([l 0] [r n])\n      (if (>= l r) r\n          (let ([mid (quotient (+ l r) 2)])\n            (if (<= (vector-ref v mid) x) (loop (add1 mid) r) (loop l mid))))))\n  (- n (for/fold ([mx 0]) ([i (in-range n)])\n          (max mx (- (upper (* k (vector-ref v i))) i)))))"
+   "solution": "(define (min-removal nums k)\n  (define v (list->vector (sort nums <))) (define n (vector-length v))\n  (define (upper x)\n    (let loop ([l 0] [r n])\n      (if (>= l r) r\n          (let ([mid (quotient (+ l r) 2)])\n            (if (<= (vector-ref v mid) x) (loop (add1 mid) r) (loop l mid))))))\n  (- n (for/fold ([mx 0]) ([i (in-range n)])\n          (max mx (- (upper (* k (vector-ref v i))) i)))))"
   }
  },
  "tags": [

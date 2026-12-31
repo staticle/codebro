@@ -1697,7 +1697,7 @@
    "solution": "public class Solution {\n    public bool CheckSubarraySum(int[] nums, int k) {\n        var d = new Dictionary<int, int> { [0] = -1 };\n        long s = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            s = (s + nums[i]) % k;\n            int rem = (int)s;\n            if (!d.ContainsKey(rem)) {\n                d[rem] = i;\n            } else if (i - d[rem] > 1) {\n                return true;\n            }\n        }\n        return false;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide check-subarray-sum)\n\n(define (check-subarray-sum nums k)\n  (define d (make-hash))\n  (hash-set! d 0 -1)\n  (define s 0)\n  (let loop ([i 0] [lst nums] [s 0])\n    (cond\n      [(null? lst) #f]\n      [else\n       (define x (car lst))\n       (define s2 (modulo (+ s x) k))\n       (cond\n         [(not (hash-has-key? d s2))\n          (hash-set! d s2 i)\n          (loop (+ i 1) (cdr lst) s2)]\n         [(> (- i (hash-ref d s2)) 1) #t]\n         [else (loop (+ i 1) (cdr lst) s2)])])))\n"
+   "solution": "(define (check-subarray-sum nums k)\n  (define d (make-hash))\n  (hash-set! d 0 -1)\n  (define s 0)\n  (let loop ([i 0] [lst nums] [s 0])\n    (cond\n      [(null? lst) #f]\n      [else\n       (define x (car lst))\n       (define s2 (modulo (+ s x) k))\n       (cond\n         [(not (hash-has-key? d s2))\n          (hash-set! d s2 i)\n          (loop (+ i 1) (cdr lst) s2)]\n         [(> (- i (hash-ref d s2)) 1) #t]\n         [else (loop (+ i 1) (cdr lst) s2)])])))\n"
   }
  },
  "tags": [

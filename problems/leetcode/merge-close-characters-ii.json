@@ -1680,7 +1680,7 @@
    "solution": "public class Solution {\n    public string MergeCharacters(string s, int k) {\n        Dictionary<char, int> last = new Dictionary<char, int>();\n        StringBuilder ans = new StringBuilder();\n        foreach (char c in s) {\n            int cur = ans.Length;\n            if (last.TryGetValue(c, out int prev) && cur - prev <= k) {\n                continue;\n            }\n            ans.Append(c);\n            last[c] = cur;\n        }\n        return ans.ToString();\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide merge-characters)\n(define (merge-characters s k)\n  (let loop ([cs (string->list s)] [ans '()] [last (make-hash)])\n    (if (null? cs) (list->string (reverse ans))\n        (let* ([c (car cs)] [cur (length ans)]\n               [prev (hash-ref last c #f)])\n          (if (and prev (<= (- cur prev) k))\n              (loop (cdr cs) ans last)\n              (begin (hash-set! last c cur)\n                     (loop (cdr cs) (cons c ans) last)))))))\n"
+   "solution": "(define (merge-characters s k)\n  (let loop ([cs (string->list s)] [ans '()] [last (make-hash)])\n    (if (null? cs) (list->string (reverse ans))\n        (let* ([c (car cs)] [cur (length ans)]\n               [prev (hash-ref last c #f)])\n          (if (and prev (<= (- cur prev) k))\n              (loop (cdr cs) ans last)\n              (begin (hash-set! last c cur)\n                     (loop (cdr cs) (cons c ans) last)))))))\n"
   }
  },
  "tags": [

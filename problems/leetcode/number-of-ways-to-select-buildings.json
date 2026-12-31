@@ -1475,7 +1475,7 @@
    "solution": "public class Solution {\n    public long NumberOfWays(string s) {\n        int n = s.Length;\n        long[] l = new long[2];\n        long[] r = new long[2];\n        for (int i = 0; i < n; ++i) {\n            r[s[i] - '0']++;\n        }\n        long ans = 0;\n        for (int i = 0; i < n; ++i) {\n            int x = s[i] - '0';\n            r[x]--;\n            ans += l[x ^ 1] * r[x ^ 1];\n            l[x]++;\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide number-of-ways)\n(define (number-of-ways s)\n  (define l (vector 0 0))\n  (define r (vector (for/sum ([c (in-string s)] #:when (char=? c #\\0)) 1)\n                    (for/sum ([c (in-string s)] #:when (char=? c #\\1)) 1)))\n  (define ans 0)\n  (for ([c (in-string s)])\n    (define x (if (char=? c #\\0) 0 1)) (define other (- 1 x))\n    (vector-set! r x (sub1 (vector-ref r x)))\n    (set! ans (+ ans (* (vector-ref l other) (vector-ref r other))))\n    (vector-set! l x (add1 (vector-ref l x))))\n  ans)"
+   "solution": "(define (number-of-ways s)\n  (define l (vector 0 0))\n  (define r (vector (for/sum ([c (in-string s)] #:when (char=? c #\\0)) 1)\n                    (for/sum ([c (in-string s)] #:when (char=? c #\\1)) 1)))\n  (define ans 0)\n  (for ([c (in-string s)])\n    (define x (if (char=? c #\\0) 0 1)) (define other (- 1 x))\n    (vector-set! r x (sub1 (vector-ref r x)))\n    (set! ans (+ ans (* (vector-ref l other) (vector-ref r other))))\n    (vector-set! l x (add1 (vector-ref l x))))\n  ans)"
   }
  },
  "tags": [

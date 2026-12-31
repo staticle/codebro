@@ -1678,7 +1678,7 @@
    "solution": "public class Solution {\n    public int PickGifts(int[] gifts, int k) {\n        var pq = new PriorityQueue<int, int>();\n        foreach (int v in gifts) {\n            pq.Enqueue(v, -v);\n        }\n        for (int i = 0; i < k; i++) {\n            int top = pq.Dequeue();\n            int next = (int)Math.Sqrt(top);\n            pq.Enqueue(next, -next);\n        }\n        long ans = 0;\n        while (pq.Count > 0) {\n            ans += pq.Dequeue();\n        }\n        return (int)ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide pick-gifts)\n(define (pick-gifts gifts k)\n  (define v (list->vector gifts))\n  (define (max-index vec)\n    (let loop ([i 1] [mi 0] [mv (vector-ref vec 0)])\n      (if (>= i (vector-length vec))\n          mi\n          (let ([x (vector-ref vec i)])\n            (if (> x mv)\n                (loop (+ i 1) i x)\n                (loop (+ i 1) mi mv))))))\n  (for ([_ (in-range k)])\n    (define idx (max-index v))\n    (vector-set! v idx (integer-sqrt (vector-ref v idx))))\n  (apply + (vector->list v)))\n"
+   "solution": "(define (pick-gifts gifts k)\n  (define v (list->vector gifts))\n  (define (max-index vec)\n    (let loop ([i 1] [mi 0] [mv (vector-ref vec 0)])\n      (if (>= i (vector-length vec))\n          mi\n          (let ([x (vector-ref vec i)])\n            (if (> x mv)\n                (loop (+ i 1) i x)\n                (loop (+ i 1) mi mv))))))\n  (for ([_ (in-range k)])\n    (define idx (max-index v))\n    (vector-set! v idx (integer-sqrt (vector-ref v idx))))\n  (apply + (vector->list v)))\n"
   }
  },
  "tags": [

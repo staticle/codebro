@@ -793,7 +793,7 @@
    "solution": "public class Solution {\n    public int MinDeletionSize(string[] strs) {\n        int n = strs[0].Length;\n        int[] f = new int[n];\n        Array.Fill(f, 1);\n        int maxKeep = 1;\n        for (int i = 1; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                bool ok = true;\n                for (int r = 0; r < strs.Length; r++) {\n                    if (strs[r][j] > strs[r][i]) {\n                        ok = false;\n                        break;\n                    }\n                }\n                if (ok && f[j] + 1 > f[i]) {\n                    f[i] = f[j] + 1;\n                }\n            }\n            if (f[i] > maxKeep) {\n                maxKeep = f[i];\n            }\n        }\n        return n - maxKeep;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-deletion-size)\n(define (min-deletion-size strs)\n  (let* ([n (string-length (car strs))] [f (make-vector n 1)])\n    (for ([i (in-range 1 n)])\n      (for ([j (in-range i)])\n        (let ([ok (for/and ([s strs]) (char<=? (string-ref s j) (string-ref s i)))])\n          (when ok\n            (vector-set! f i (max (vector-ref f i) (+ (vector-ref f j) 1)))))))\n    (- n (apply max (vector->list f)))))\n"
+   "solution": "(define (min-deletion-size strs)\n  (let* ([n (string-length (car strs))] [f (make-vector n 1)])\n    (for ([i (in-range 1 n)])\n      (for ([j (in-range i)])\n        (let ([ok (for/and ([s strs]) (char<=? (string-ref s j) (string-ref s i)))])\n          (when ok\n            (vector-set! f i (max (vector-ref f i) (+ (vector-ref f j) 1)))))))\n    (- n (apply max (vector->list f)))))\n"
   }
  },
  "tags": [

@@ -63,7 +63,7 @@
    "solution": "def first_bad_version(n)\n  l = 1\n  r = n\n  while l < r\n    mid = (l + r) >> 1\n    if isBadVersion(mid)\n      r = mid\n    else\n      l = mid + 1\n    end\n  end\n  l\nend"
   },
   "racket": {
-   "solution": "#lang racket\n(provide first-bad-version)\n\n(define (first-bad-version n)\n  (define (isBadVersion v)\n    (define f\n      (with-handlers ([exn:fail? (lambda (_) #f)])\n        (namespace-variable-value 'isBadVersion #t (lambda () #f))))\n    (cond\n      [(procedure? f) (f v)]\n      [else #f]))\n  (let loop ([l 1] [r n])\n    (if (< l r)\n        (let ([mid (quotient (+ l r) 2)])\n          (if (isBadVersion mid)\n              (loop l mid)\n              (loop (+ mid 1) r)))\n        l)))\n"
+   "solution": "(define (first-bad-version n)\n  (define (isBadVersion v)\n    (define f\n      (with-handlers ([exn:fail? (lambda (_) #f)])\n        (namespace-variable-value 'isBadVersion #t (lambda () #f))))\n    (cond\n      [(procedure? f) (f v)]\n      [else #f]))\n  (let loop ([l 1] [r n])\n    (if (< l r)\n        (let ([mid (quotient (+ l r) 2)])\n          (if (isBadVersion mid)\n              (loop l mid)\n              (loop (+ mid 1) r)))\n        l)))\n"
   }
  },
  "tags": [

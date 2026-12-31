@@ -792,7 +792,7 @@
    "solution": "public class Solution {\n    public int GetLeastFrequentDigit(int n) {\n        int[] cnt = new int[10];\n        for (; n > 0; n /= 10) {\n            cnt[n % 10]++;\n        }\n        int ans = 0;\n        int f = int.MaxValue;\n        for (int x = 0; x < 10; x++) {\n            if (cnt[x] > 0 && cnt[x] < f) {\n                f = cnt[x];\n                ans = x;\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide get-least-frequent-digit)\n(define (get-least-frequent-digit n)\n  (define cnt (make-vector 10 0))\n  (let loop ([x n])\n    (when (> x 0)\n      (vector-set! cnt (modulo x 10) (+ (vector-ref cnt (modulo x 10)) 1))\n      (loop (quotient x 10))))\n  (define ans (box 0))\n  (define f (box (arithmetic-shift 1 30)))\n  (for ([x (in-range 10)])\n    (when (and (> (vector-ref cnt x) 0) (< (vector-ref cnt x) (unbox f)))\n      (set-box! f (vector-ref cnt x))\n      (set-box! ans x)))\n  (unbox ans))\n"
+   "solution": "(define (get-least-frequent-digit n)\n  (define cnt (make-vector 10 0))\n  (let loop ([x n])\n    (when (> x 0)\n      (vector-set! cnt (modulo x 10) (+ (vector-ref cnt (modulo x 10)) 1))\n      (loop (quotient x 10))))\n  (define ans (box 0))\n  (define f (box (arithmetic-shift 1 30)))\n  (for ([x (in-range 10)])\n    (when (and (> (vector-ref cnt x) 0) (< (vector-ref cnt x) (unbox f)))\n      (set-box! f (vector-ref cnt x))\n      (set-box! ans x)))\n  (unbox ans))\n"
   }
  },
  "tags": [

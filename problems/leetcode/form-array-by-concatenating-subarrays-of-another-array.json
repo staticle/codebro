@@ -1686,7 +1686,7 @@
    "solution": "can_choose(Groups, Nums) -> do_choose(Groups, Nums, 0).\n\ndo_choose([], _Nums, _J) -> true;\ndo_choose(_Groups, Nums, J) when J >= length(Nums) -> false;\ndo_choose([G | GS], Nums, J) ->\n    GL = length(G),\n    case lists:sublist(Nums, J + 1, GL) == G of\n        true -> do_choose(GS, Nums, J + GL);\n        false -> do_choose([G | GS], Nums, J + 1)\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide can-choose)\n\n(define (matches? g nums start)\n  (let loop ([k 0])\n    (cond\n      [(= k (length g)) #t]\n      [(not (= (list-ref g k) (list-ref nums (+ start k)))) #f]\n      [else (loop (add1 k))])))\n\n(define (can-choose groups nums)\n  (let ([n (length groups)] [m (length nums)])\n    (let loop ([i 0] [j 0])\n      (cond\n        [(or (= i n) (>= j m)) (= i n)]\n        [else\n         (let ([g (list-ref groups i)])\n           (if (and (<= (+ j (length g)) m) (matches? g nums j))\n               (loop (add1 i) (+ j (length g)))\n               (loop i (add1 j))))]))))\n"
+   "solution": "(define (matches? g nums start)\n  (let loop ([k 0])\n    (cond\n      [(= k (length g)) #t]\n      [(not (= (list-ref g k) (list-ref nums (+ start k)))) #f]\n      [else (loop (add1 k))])))\n\n(define (can-choose groups nums)\n  (let ([n (length groups)] [m (length nums)])\n    (let loop ([i 0] [j 0])\n      (cond\n        [(or (= i n) (>= j m)) (= i n)]\n        [else\n         (let ([g (list-ref groups i)])\n           (if (and (<= (+ j (length g)) m) (matches? g nums j))\n               (loop (add1 i) (+ j (length g)))\n               (loop i (add1 j))))]))))\n"
   }
  },
  "tags": [

@@ -1563,7 +1563,7 @@
    "solution": "public class Solution {\n    private int n;\n\n    public int FindKthNumber(int n, int k) {\n        this.n = n;\n        long curr = 1;\n        --k;\n        while (k > 0) {\n            long cnt = Count(curr);\n            if (k >= cnt) {\n                k -= (int) cnt;\n                ++curr;\n            } else {\n                --k;\n                curr *= 10;\n            }\n        }\n        return (int) curr;\n    }\n\n    private long Count(long curr) {\n        long next = curr + 1;\n        long cnt = 0;\n        while (curr <= n) {\n            cnt += Math.Min((long) n - curr + 1, next - curr);\n            next *= 10;\n            curr *= 10;\n        }\n        return cnt;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide find-kth-number)\n\n(define (find-kth-number n k)\n  (define (count curr)\n    (let loop ([curr curr] [next (+ curr 1)] [total 0])\n      (if (> curr n) total\n          (loop (* curr 10) (* next 10) (+ total (min (- (+ n 1) curr) (- next curr)))))))\n  (let loop ([curr 1] [k (- k 1)])\n    (if (<= k 0) curr\n        (let ([cnt (count curr)])\n          (if (>= k cnt)\n              (loop (+ curr 1) (- k cnt))\n              (loop (* curr 10) (- k 1)))))))\n"
+   "solution": "(define (find-kth-number n k)\n  (define (count curr)\n    (let loop ([curr curr] [next (+ curr 1)] [total 0])\n      (if (> curr n) total\n          (loop (* curr 10) (* next 10) (+ total (min (- (+ n 1) curr) (- next curr)))))))\n  (let loop ([curr 1] [k (- k 1)])\n    (if (<= k 0) curr\n        (let ([cnt (count curr)])\n          (if (>= k cnt)\n              (loop (+ curr 1) (- k cnt))\n              (loop (* curr 10) (- k 1)))))))\n"
   }
  },
  "tags": [

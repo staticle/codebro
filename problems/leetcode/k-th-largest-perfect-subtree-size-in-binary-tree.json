@@ -1662,7 +1662,7 @@
    "solution": "kth_largest_perfect_subtree(Root, K) ->\n    {_, Sizes} = walk(Root),\n    case length(Sizes) < K of\n        true -> -1;\n        false -> lists:nth(K, lists:sort(fun(A, B) -> A >= B end, Sizes))\n    end.\n\nwalk(nil) -> {0, []};\nwalk(Node) ->\n    {L, Ls} = walk(maps:get(left, Node)),\n    {R, Rs} = walk(maps:get(right, Node)),\n    case L >= 0 andalso L =:= R of\n        true -> {L + R + 1, [L + R + 1 | Ls ++ Rs]};\n        false -> {-1, Ls ++ Rs}\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide kth-largest-perfect-subtree)\n(define (kth-largest-perfect-subtree root k)\n  (define nums '())\n  (define (dfs t)\n    (if (not t) 0\n        (let ([l (dfs (TreeNode-left t))] [r (dfs (TreeNode-right t))])\n          (if (or (< l 0) (not (= l r))) -1\n              (let ([cnt (+ l r 1)])\n                (set! nums (cons cnt nums))\n                cnt)))))\n  (dfs root)\n  (if (< (length nums) k) -1\n      (list-ref (sort nums >) (sub1 k))))\n"
+   "solution": "(define (kth-largest-perfect-subtree root k)\n  (define nums '())\n  (define (dfs t)\n    (if (not t) 0\n        (let ([l (dfs (TreeNode-left t))] [r (dfs (TreeNode-right t))])\n          (if (or (< l 0) (not (= l r))) -1\n              (let ([cnt (+ l r 1)])\n                (set! nums (cons cnt nums))\n                cnt)))))\n  (dfs root)\n  (if (< (length nums) k) -1\n      (list-ref (sort nums >) (sub1 k))))\n"
   }
  },
  "tags": [

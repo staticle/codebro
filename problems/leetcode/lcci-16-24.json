@@ -1677,7 +1677,7 @@
    "solution": "public class Solution {\n    public int[][] PairSums(int[] nums, int target) {\n        Dictionary<long, int> cnt = new Dictionary<long, int>();\n        List<int[]> ans = new List<int[]>();\n        long t = target;\n        foreach (int num in nums) {\n            long x = num;\n            long y = t - x;\n            if (cnt.TryGetValue(y, out int c) && c > 0) {\n                ans.Add(new int[] { num, (int)y });\n                if (c == 1) {\n                    cnt.Remove(y);\n                } else {\n                    cnt[y] = c - 1;\n                }\n            } else {\n                cnt[x] = cnt.TryGetValue(x, out int cur) ? cur + 1 : 1;\n            }\n        }\n        return ans.ToArray();\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide pair-sums)\n(define (pair-sums nums target)\n  (define cnt (make-hash))\n  (define ans '())\n  (for ([x nums])\n    (let ([y (- target x)])\n      (if (and (hash-has-key? cnt y) (> (hash-ref cnt y) 0))\n          (begin\n            (set! ans (append ans (list (list x y))))\n            (let ([c (sub1 (hash-ref cnt y))])\n              (if (= c 0) (hash-remove! cnt y) (hash-set! cnt y c))))\n          (hash-set! cnt x (add1 (hash-ref cnt x 0))))))\n  ans)\n"
+   "solution": "(define (pair-sums nums target)\n  (define cnt (make-hash))\n  (define ans '())\n  (for ([x nums])\n    (let ([y (- target x)])\n      (if (and (hash-has-key? cnt y) (> (hash-ref cnt y) 0))\n          (begin\n            (set! ans (append ans (list (list x y))))\n            (let ([c (sub1 (hash-ref cnt y))])\n              (if (= c 0) (hash-remove! cnt y) (hash-set! cnt y c))))\n          (hash-set! cnt x (add1 (hash-ref cnt x 0))))))\n  ans)\n"
   }
  },
  "tags": [

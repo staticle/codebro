@@ -1688,7 +1688,7 @@
    "solution": "class Solution {\n    func maxVowels(s: String, k: Int) -> Int {\n        let chars = Array(s)\n        func isVowel(_ c: Character) -> Bool {\n            return c == \"a\" || c == \"e\" || c == \"i\" || c == \"o\" || c == \"u\"\n        }\n        var cnt = 0\n        for i in 0..<k {\n            if isVowel(chars[i]) { cnt += 1 }\n        }\n        var ans = cnt\n        for i in k..<chars.count {\n            if isVowel(chars[i]) { cnt += 1 }\n            if isVowel(chars[i - k]) { cnt -= 1 }\n            ans = max(ans, cnt)\n        }\n        return ans\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide max-vowels)\n(define (max-vowels s k)\n  (define (is-vowel c) (member c '(#\\a #\\e #\\i #\\o #\\u)))\n  (define n (string-length s))\n  (define cnt (for/sum ([i (in-range k)]) (if (is-vowel (string-ref s i)) 1 0)))\n  (let loop ([i k] [cnt cnt] [ans cnt])\n    (if (>= i n) ans\n        (let* ([new-cnt (+ cnt\n                           (if (is-vowel (string-ref s i)) 1 0)\n                           (if (is-vowel (string-ref s (- i k))) -1 0))])\n          (loop (add1 i) new-cnt (max ans new-cnt))))))\n"
+   "solution": "(define (max-vowels s k)\n  (define (is-vowel c) (member c '(#\\a #\\e #\\i #\\o #\\u)))\n  (define n (string-length s))\n  (define cnt (for/sum ([i (in-range k)]) (if (is-vowel (string-ref s i)) 1 0)))\n  (let loop ([i k] [cnt cnt] [ans cnt])\n    (if (>= i n) ans\n        (let* ([new-cnt (+ cnt\n                           (if (is-vowel (string-ref s i)) 1 0)\n                           (if (is-vowel (string-ref s (- i k))) -1 0))])\n          (loop (add1 i) new-cnt (max ans new-cnt))))))\n"
   }
  },
  "tags": [

@@ -1670,7 +1670,7 @@
    "solution": "is_sub_path(Head, Root) ->\n    case Root of\n        nil -> false;\n        Node ->\n            match_from(Head, Node) orelse\n                is_sub_path(Head, maps:get(left, Node)) orelse\n                is_sub_path(Head, maps:get(right, Node))\n    end.\n\nmatch_from(nil, _Root) -> true;\nmatch_from(_Head, nil) -> false;\nmatch_from(Head, Node) ->\n    case maps:get(val, Head) =:= maps:get(val, Node) of\n        true ->\n            match_from(maps:get(next, Head), maps:get(left, Node)) orelse\n                match_from(maps:get(next, Head), maps:get(right, Node));\n        false -> false\n    end.\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide is-sub-path)\n(define (is-sub-path head root)\n  (define (dfs h r)\n    (cond\n      [(not h) #t]\n      [(not r) #f]\n      [(not (= (ListNode-val h) (TreeNode-val r))) #f]\n      [else (or (dfs (ListNode-next h) (TreeNode-left r))\n                (dfs (ListNode-next h) (TreeNode-right r)))]))\n  (cond\n    [(not root) #f]\n    [else (or (dfs head root)\n              (is-sub-path head (TreeNode-left root))\n              (is-sub-path head (TreeNode-right root)))]))\n"
+   "solution": "(define (is-sub-path head root)\n  (define (dfs h r)\n    (cond\n      [(not h) #t]\n      [(not r) #f]\n      [(not (= (ListNode-val h) (TreeNode-val r))) #f]\n      [else (or (dfs (ListNode-next h) (TreeNode-left r))\n                (dfs (ListNode-next h) (TreeNode-right r)))]))\n  (cond\n    [(not root) #f]\n    [else (or (dfs head root)\n              (is-sub-path head (TreeNode-left root))\n              (is-sub-path head (TreeNode-right root)))]))\n"
   }
  },
  "tags": [

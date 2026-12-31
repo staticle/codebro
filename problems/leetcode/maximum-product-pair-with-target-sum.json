@@ -1677,7 +1677,7 @@
    "solution": "public class Solution {\n    public int[] MaxProductPair(int[] nums, int target) {\n        var pos = new Dictionary<int, int>();\n        long mx = long.MinValue;\n        int[] ans = new int[] { -1, -1 };\n\n        for (int i = 0; i < nums.Length; ++i) {\n            int x = nums[i];\n            int y = target - x;\n            long prod = (long)x * y;\n            if (x != y && prod > mx && pos.TryGetValue(y, out int j)) {\n                mx = prod;\n                ans = x > y ? new int[] { i, j } : new int[] { j, i };\n            }\n            pos[x] = i;\n        }\n\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide max-product-pair)\n(define (max-product-pair nums target)\n  (define pos (make-hash))\n  (define mx (- (expt 2 62)))\n  (define ans '(-1 -1))\n  (for ([x (in-list nums)] [i (in-naturals)])\n    (define y (- target x))\n    (when (and (not (= x y)) (> (* x y) mx) (hash-has-key? pos y))\n      (set! mx (* x y))\n      (set! ans (if (> x y) (list i (hash-ref pos y)) (list (hash-ref pos y) i))))\n    (hash-set! pos x i))\n  ans)\n"
+   "solution": "(define (max-product-pair nums target)\n  (define pos (make-hash))\n  (define mx (- (expt 2 62)))\n  (define ans '(-1 -1))\n  (for ([x (in-list nums)] [i (in-naturals)])\n    (define y (- target x))\n    (when (and (not (= x y)) (> (* x y) mx) (hash-has-key? pos y))\n      (set! mx (* x y))\n      (set! ans (if (> x y) (list i (hash-ref pos y)) (list (hash-ref pos y) i))))\n    (hash-set! pos x i))\n  ans)\n"
   }
  },
  "tags": [],

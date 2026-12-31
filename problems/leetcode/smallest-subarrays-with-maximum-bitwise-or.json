@@ -1478,7 +1478,7 @@
    "solution": "public class Solution {\n    public int[] SmallestSubarrays(int[] nums) {\n        int n = nums.Length;\n        int[] ans = new int[n];\n        int[] f = new int[32];\n        Array.Fill(f, -1);\n        for (int i = n - 1; i >= 0; --i) {\n            int t = 1;\n            for (int j = 0; j < 32; ++j) {\n                if (((nums[i] >> j) & 1) == 1) {\n                    f[j] = i;\n                } else if (f[j] != -1) {\n                    t = Math.Max(t, f[j] - i + 1);\n                }\n            }\n            ans[i] = t;\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide smallest-subarrays)\n(define (smallest-subarrays nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define ans (make-vector n 1))\n  (define f (make-vector 31 -1))\n  (for ([i (in-range (sub1 n) -1 -1)])\n    (define t 1)\n    (define x (vector-ref v i))\n    (for ([j (in-range 31)])\n      (cond\n        [(bitwise-bit-set? x j) (vector-set! f j i)]\n        [(not (= (vector-ref f j) -1))\n         (set! t (max t (+ 1 (- (vector-ref f j) i))))]))\n    (vector-set! ans i t))\n  (vector->list ans))\n"
+   "solution": "(define (smallest-subarrays nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define ans (make-vector n 1))\n  (define f (make-vector 31 -1))\n  (for ([i (in-range (sub1 n) -1 -1)])\n    (define t 1)\n    (define x (vector-ref v i))\n    (for ([j (in-range 31)])\n      (cond\n        [(bitwise-bit-set? x j) (vector-set! f j i)]\n        [(not (= (vector-ref f j) -1))\n         (set! t (max t (+ 1 (- (vector-ref f j) i))))]))\n    (vector-set! ans i t))\n  (vector->list ans))\n"
   }
  },
  "tags": [

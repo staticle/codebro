@@ -1473,7 +1473,7 @@
    "solution": "class Solution {\n    func getFolderNames(_ names: [String]) -> [String] {\n        var d = [String: Int]()\n        var result = names\n        for i in 0..<names.count {\n            if d[names[i]] != nil {\n                var k = d[names[i]]!\n                while d[names[i] + \"(\\(k))\"] != nil {\n                    k += 1\n                }\n                d[names[i]] = k + 1\n                result[i] = names[i] + \"(\\(k))\"\n            }\n            d[result[i]] = 1\n        }\n        return result\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide get-folder-names)\n(define (get-folder-names names)\n  (define d (make-hash))\n  (define out '())\n  (for ([name names])\n    (define cur name)\n    (when (hash-has-key? d name)\n      (define k (hash-ref d name))\n      (let loop ([kk k])\n        (define cand (string-append name \"(\" (number->string kk) \")\"))\n        (if (hash-has-key? d cand) (loop (add1 kk))\n            (begin (hash-set! d name (add1 kk)) (set! cur cand)))))\n    (hash-set! d cur 1)\n    (set! out (cons cur out)))\n  (reverse out))\n"
+   "solution": "(define (get-folder-names names)\n  (define d (make-hash))\n  (define out '())\n  (for ([name names])\n    (define cur name)\n    (when (hash-has-key? d name)\n      (define k (hash-ref d name))\n      (let loop ([kk k])\n        (define cand (string-append name \"(\" (number->string kk) \")\"))\n        (if (hash-has-key? d cand) (loop (add1 kk))\n            (begin (hash-set! d name (add1 kk)) (set! cur cand)))))\n    (hash-set! d cur 1)\n    (set! out (cons cur out)))\n  (reverse out))\n"
   }
  },
  "tags": [

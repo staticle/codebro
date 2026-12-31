@@ -1482,7 +1482,7 @@
    "solution": "public class Solution {\n    public int SumFourDivisors(int[] nums) {\n        int ans = 0;\n        foreach (int x in nums) {\n            ans += F(x);\n        }\n        return ans;\n    }\n\n    private int F(int x) {\n        int cnt = 2;\n        int s = x + 1;\n        for (int i = 2; i <= x / i; ++i) {\n            if (x % i == 0) {\n                ++cnt;\n                s += i;\n                if (i * i != x) {\n                    ++cnt;\n                    s += x / i;\n                }\n            }\n        }\n        return cnt == 4 ? s : 0;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide sum-four-divisors)\n(define (sum-four-divisors nums)\n  (define (f x)\n    (let loop ([i 2] [cnt 2] [s (+ x 1)])\n      (if (> i (quotient x i))\n          (if (= cnt 4) s 0)\n          (if (zero? (remainder x i))\n              (if (= (* i i) x)\n                  (loop (add1 i) (add1 cnt) (+ s i))\n                  (loop (add1 i) (+ cnt 2) (+ s i (quotient x i))))\n              (loop (add1 i) cnt s)))))\n  (for/sum ([x nums]) (f x)))\n"
+   "solution": "(define (sum-four-divisors nums)\n  (define (f x)\n    (let loop ([i 2] [cnt 2] [s (+ x 1)])\n      (if (> i (quotient x i))\n          (if (= cnt 4) s 0)\n          (if (zero? (remainder x i))\n              (if (= (* i i) x)\n                  (loop (add1 i) (add1 cnt) (+ s i))\n                  (loop (add1 i) (+ cnt 2) (+ s i (quotient x i))))\n              (loop (add1 i) cnt s)))))\n  (for/sum ([x nums]) (f x)))\n"
   }
  },
  "tags": [

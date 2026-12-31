@@ -1473,7 +1473,7 @@
    "solution": "reverse_bits(Num) ->\n    Bits = [(Num bsr I) band 1 || I <- lists:seq(0, 31)],\n    {Ans, _J, _Zeros} =\n        lists:foldl(\n            fun({B, I}, {Ans0, J, Zeros}) ->\n                {J1, Zeros1} = shrink(J, Zeros + 1 - B, Bits),\n                {max(Ans0, I - J1 + 1), J1, Zeros1}\n            end,\n            {0, 0, 0},\n            lists:zip(Bits, lists:seq(0, 31))\n        ),\n    Ans.\n\nshrink(J, Zeros, _Bits) when Zeros =< 1 ->\n    {J, Zeros};\nshrink(J, Zeros, Bits) ->\n    shrink(J + 1, Zeros - (1 - lists:nth(J + 1, Bits)), Bits).\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide reverse-bits)\n(define (reverse-bits num)\n  (let loop ([i 0] [cnt 0] [j 0] [ans 0])\n    (if (= i 32) ans\n        (let ([nc (+ cnt (if (bitwise-bit-set? num i) 0 1))])\n          (let wloop ([cnt nc] [j j])\n            (if (> cnt 1)\n                (wloop (- cnt (if (bitwise-bit-set? num j) 0 1)) (add1 j))\n                (loop (add1 i) cnt j (max ans (+ (- i j) 1)))))))))"
+   "solution": "(define (reverse-bits num)\n  (let loop ([i 0] [cnt 0] [j 0] [ans 0])\n    (if (= i 32) ans\n        (let ([nc (+ cnt (if (bitwise-bit-set? num i) 0 1))])\n          (let wloop ([cnt nc] [j j])\n            (if (> cnt 1)\n                (wloop (- cnt (if (bitwise-bit-set? num j) 0 1)) (add1 j))\n                (loop (add1 i) cnt j (max ans (+ (- i j) 1)))))))))"
   }
  },
  "tags": [

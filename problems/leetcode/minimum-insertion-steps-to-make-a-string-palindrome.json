@@ -1481,7 +1481,7 @@
    "solution": "public class Solution {\n    public int MinInsertions(string s) {\n        int n = s.Length;\n        int[] dp = new int[n];\n\n        for (int i = n - 2; i >= 0; i--) {\n            int prevDiag = 0;\n            for (int j = i + 1; j < n; j++) {\n                int temp = dp[j];\n                if (s[i] == s[j]) {\n                    dp[j] = prevDiag;\n                } else {\n                    dp[j] = 1 + Math.Min(dp[j], dp[j - 1]);\n                }\n                prevDiag = temp;\n            }\n        }\n\n        return dp[n - 1];\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-insertions)\n(define (min-insertions s)\n  (define n (string-length s))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (if (>= i j) 0\n        (let ((key (cons i j)))\n          (if (hash-has-key? memo key) (hash-ref memo key)\n              (let ((ans (if (char=? (string-ref s i) (string-ref s j))\n                             (dfs (+ i 1) (- j 1))\n                             (+ 1 (min (dfs (+ i 1) j) (dfs i (- j 1)))))))\n                (hash-set! memo key ans)\n                ans)))))\n  (dfs 0 (- n 1)))\n"
+   "solution": "(define (min-insertions s)\n  (define n (string-length s))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (if (>= i j) 0\n        (let ((key (cons i j)))\n          (if (hash-has-key? memo key) (hash-ref memo key)\n              (let ((ans (if (char=? (string-ref s i) (string-ref s j))\n                             (dfs (+ i 1) (- j 1))\n                             (+ 1 (min (dfs (+ i 1) j) (dfs i (- j 1)))))))\n                (hash-set! memo key ans)\n                ans)))))\n  (dfs 0 (- n 1)))\n"
   }
  },
  "tags": [

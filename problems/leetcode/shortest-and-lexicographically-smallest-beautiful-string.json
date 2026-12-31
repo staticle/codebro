@@ -780,7 +780,7 @@
    "solution": "def shortest_beautiful_substring(s, k)\n  n = s.length\n  ans = \"\"\n\n  (0...n).each do |i|\n    ((i + k)..n).each do |j|\n      t = s[i, j - i]\n      cnt = 0\n      t.each_char do |c|\n        cnt += c == '1' ? 1 : 0\n      end\n\n      if cnt == k && (ans.empty? || j - i < ans.length || (j - i == ans.length && t < ans))\n        ans = t\n      end\n    end\n  end\n\n  ans\nend"
   },
   "racket": {
-   "solution": "#lang racket\n(provide shortest-beautiful-substring)\n(define (shortest-beautiful-substring s k)\n  (define n (string-length s))\n  (define ans #f)\n  (for* ([i (in-range n)] [j (in-range (add1 (+ i k -1)) (add1 n))])\n    (define t (substring s i j))\n    (when (= k (for/sum ([c (in-string t)]) (if (char=? c #\\1) 1 0)))\n      (when (or (not ans)\n                (< (string-length t) (string-length ans))\n                (and (= (string-length t) (string-length ans)) (string<? t ans)))\n        (set! ans t))))\n  (or ans \"\"))\n"
+   "solution": "(define (shortest-beautiful-substring s k)\n  (define n (string-length s))\n  (define ans #f)\n  (for* ([i (in-range n)] [j (in-range (add1 (+ i k -1)) (add1 n))])\n    (define t (substring s i j))\n    (when (= k (for/sum ([c (in-string t)]) (if (char=? c #\\1) 1 0)))\n      (when (or (not ans)\n                (< (string-length t) (string-length ans))\n                (and (= (string-length t) (string-length ans)) (string<? t ans)))\n        (set! ans t))))\n  (or ans \"\"))\n"
   }
  },
  "tags": [

@@ -1474,7 +1474,7 @@
    "solution": "public class Solution {\n    public bool StoneGame(int[] piles) {\n        int n = piles.Length;\n        int[][] f = new int[n][];\n        for (int i = 0; i < n; ++i) {\n            f[i] = new int[n];\n            f[i][i] = piles[i];\n        }\n        for (int len = 2; len <= n; ++len) {\n            for (int i = 0; i + len - 1 < n; ++i) {\n                int j = i + len - 1;\n                f[i][j] = Math.Max(piles[i] - f[i + 1][j], piles[j] - f[i][j - 1]);\n            }\n        }\n        return f[0][n - 1] > 0;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide stone-game)\n(define (stone-game piles)\n  (define v (list->vector piles))\n  (define n (vector-length v))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (if (> i j) 0\n        (let ([key (cons i j)])\n          (or (hash-ref memo key #f)\n              (let ([res (max (- (vector-ref v i) (dfs (add1 i) j))\n                              (- (vector-ref v j) (dfs i (sub1 j))))])\n                (hash-set! memo key res)\n                res)))))\n  (positive? (dfs 0 (sub1 n))))\n"
+   "solution": "(define (stone-game piles)\n  (define v (list->vector piles))\n  (define n (vector-length v))\n  (define memo (make-hash))\n  (define (dfs i j)\n    (if (> i j) 0\n        (let ([key (cons i j)])\n          (or (hash-ref memo key #f)\n              (let ([res (max (- (vector-ref v i) (dfs (add1 i) j))\n                              (- (vector-ref v j) (dfs i (sub1 j))))])\n                (hash-set! memo key res)\n                res)))))\n  (positive? (dfs 0 (sub1 n))))\n"
   }
  },
  "tags": [

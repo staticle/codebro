@@ -1476,7 +1476,7 @@
    "solution": "min_camera_cover(Root) ->\n    {A, B, _C} = dfs(Root),\n    erlang:min(A, B).\n\ndfs(nil) -> {1000000000, 0, 0};\ndfs(Node) ->\n    {LA, LB, LC} = dfs(maps:get(left, Node)),\n    {RA, RB, RC} = dfs(maps:get(right, Node)),\n    A = min3(LA, LB, LC) + min3(RA, RB, RC) + 1,\n    B = min3(LA + RB, LB + RA, LA + RA),\n    C = LB + RB,\n    {A, B, C}.\n\nmin3(X, Y, Z) -> erlang:min(X, erlang:min(Y, Z)).\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide min-camera-cover)\n(define (min-camera-cover root)\n  (define (dfs node)\n    (if (not node) (list (expt 2 29) 0 0)\n        (let* ([l (dfs (TreeNode-left node))] [r (dfs (TreeNode-right node))]\n               [la (car l)] [lb (cadr l)] [lc (caddr l)]\n               [ra (car r)] [rb (cadr r)] [rc (caddr r)]\n               [a (+ 1 (min la lb lc) (min ra rb rc))]\n               [b (min (+ la ra) (+ la rb) (+ lb ra))]\n               [c (+ lb rb)])\n          (list a b c))))\n  (let ([res (dfs root)])\n    (min (car res) (cadr res))))\n"
+   "solution": "(define (min-camera-cover root)\n  (define (dfs node)\n    (if (not node) (list (expt 2 29) 0 0)\n        (let* ([l (dfs (TreeNode-left node))] [r (dfs (TreeNode-right node))]\n               [la (car l)] [lb (cadr l)] [lc (caddr l)]\n               [ra (car r)] [rb (cadr r)] [rc (caddr r)]\n               [a (+ 1 (min la lb lc) (min ra rb rc))]\n               [b (min (+ la ra) (+ la rb) (+ lb ra))]\n               [c (+ lb rb)])\n          (list a b c))))\n  (let ([res (dfs root)])\n    (min (car res) (cadr res))))\n"
   }
  },
  "tags": [

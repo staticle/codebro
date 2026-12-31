@@ -1487,7 +1487,7 @@
    "solution": "public class Solution {\n    public int NumTeams(int[] rating) {\n        int n = rating.Length;\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            int l = 0, r = 0;\n            for (int j = 0; j < i; ++j) {\n                if (rating[j] < rating[i]) {\n                    ++l;\n                }\n            }\n            for (int j = i + 1; j < n; ++j) {\n                if (rating[j] > rating[i]) {\n                    ++r;\n                }\n            }\n            ans += l * r;\n            ans += (i - l) * (n - i - 1 - r);\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide num-teams)\n(define (num-teams rating)\n  (define n (length rating))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (let* ([b (list-ref rating i)]\n           [l (for/sum ([a (take rating i)]) (if (< a b) 1 0))]\n           [r (for/sum ([c (drop rating (add1 i))]) (if (> c b) 1 0))])\n      (set! ans (+ ans (* l r) (* (- i l) (- (- n i 1) r))))))\n  ans)\n"
+   "solution": "(define (num-teams rating)\n  (define n (length rating))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (let* ([b (list-ref rating i)]\n           [l (for/sum ([a (take rating i)]) (if (< a b) 1 0))]\n           [r (for/sum ([c (drop rating (add1 i))]) (if (> c b) 1 0))])\n      (set! ans (+ ans (* l r) (* (- i l) (- (- n i 1) r))))))\n  ans)\n"
   }
  },
  "tags": [

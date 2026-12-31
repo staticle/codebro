@@ -1488,7 +1488,7 @@
    "solution": "public class Solution {\n    public int MaxSumDivThree(int[] nums) {\n        int n = nums.Length;\n        const int inf = 1 << 30;\n        int[,] f = new int[n + 1, 3];\n        f[0, 1] = -inf;\n        f[0, 2] = -inf;\n        for (int i = 1; i <= n; ++i) {\n            int x = nums[i - 1];\n            for (int j = 0; j < 3; ++j) {\n                int prevMod = ((j - x) % 3 + 3) % 3;\n                f[i, j] = Math.Max(f[i - 1, j], f[i - 1, prevMod] + x);\n            }\n        }\n        return f[n, 0];\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide max-sum-div-three)\n(define (max-sum-div-three nums)\n  (define n (length nums))\n  (define NEG (- (expt 2 30)))\n  (define f (for/vector ([_ (+ n 1)]) (vector NEG NEG NEG)))\n  (vector-set! (vector-ref f 0) 0 0)\n  (for ([i (in-range 1 (+ n 1))])\n    (define x (list-ref nums (- i 1)))\n    (for ([j (in-range 3)])\n      (define idx (modulo (- j (modulo x 3)) 3))\n      (define cand (+ (vector-ref (vector-ref f (- i 1)) idx) x))\n      (vector-set! (vector-ref f i) j (max (vector-ref (vector-ref f (- i 1)) j) cand))))\n  (vector-ref (vector-ref f n) 0))\n"
+   "solution": "(define (max-sum-div-three nums)\n  (define n (length nums))\n  (define NEG (- (expt 2 30)))\n  (define f (for/vector ([_ (+ n 1)]) (vector NEG NEG NEG)))\n  (vector-set! (vector-ref f 0) 0 0)\n  (for ([i (in-range 1 (+ n 1))])\n    (define x (list-ref nums (- i 1)))\n    (for ([j (in-range 3)])\n      (define idx (modulo (- j (modulo x 3)) 3))\n      (define cand (+ (vector-ref (vector-ref f (- i 1)) idx) x))\n      (vector-set! (vector-ref f i) j (max (vector-ref (vector-ref f (- i 1)) j) cand))))\n  (vector-ref (vector-ref f n) 0))\n"
   }
  },
  "tags": [

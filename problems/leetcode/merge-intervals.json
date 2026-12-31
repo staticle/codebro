@@ -1575,7 +1575,7 @@
    "solution": "class Solution {\n    func merge(intervals: [[Int]]) -> [[Int]] {\n        let sorted = intervals.sorted { $0[0] != $1[0] ? $0[0] < $1[0] : $0[1] < $1[1] }\n        var ans: [[Int]] = []\n        var st = sorted[0][0], ed = sorted[0][1]\n        for i in 1..<sorted.count {\n            let s = sorted[i][0], e = sorted[i][1]\n            if ed < s {\n                ans.append([st, ed])\n                st = s\n                ed = e\n            } else {\n                ed = max(ed, e)\n            }\n        }\n        ans.append([st, ed])\n        return ans\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide merge)\n\n(define (merge intervals)\n  (if (null? intervals)\n      '()\n      (let* ([sorted (sort intervals < #:key car)]\n             [res (list (list (car (car sorted)) (cadr (car sorted))))])\n        (for ([it (in-list (cdr sorted))])\n          (define last (car res))\n          (define s (car it))\n          (define e (cadr it))\n          (if (<= s (cadr last))\n              (set! res (cons (list (car last) (max (cadr last) e)) (cdr res)))\n              (set! res (cons (list s e) res))))\n        (reverse res))))\n"
+   "solution": "(define (merge intervals)\n  (if (null? intervals)\n      '()\n      (let* ([sorted (sort intervals < #:key car)]\n             [res (list (list (car (car sorted)) (cadr (car sorted))))])\n        (for ([it (in-list (cdr sorted))])\n          (define last (car res))\n          (define s (car it))\n          (define e (cadr it))\n          (if (<= s (cadr last))\n              (set! res (cons (list (car last) (max (cadr last) e)) (cdr res)))\n              (set! res (cons (list s e) res))))\n        (reverse res))))\n"
   }
  },
  "tags": [

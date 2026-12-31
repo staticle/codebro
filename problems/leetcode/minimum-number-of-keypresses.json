@@ -1471,7 +1471,7 @@
    "solution": "public class Solution {\n    public int MinimumKeypresses(string s) {\n        int[] cnt = new int[26];\n        for (int i = 0; i < s.Length; ++i) {\n            ++cnt[s[i] - 'a'];\n        }\n        Array.Sort(cnt);\n        int ans = 0;\n        int presses = 1;\n        for (int i = 1; i <= 26; ++i) {\n            ans += presses * cnt[26 - i];\n            if (i % 9 == 0) {\n                ++presses;\n            }\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide minimum-keypresses)\n(define (minimum-keypresses s)\n  (let ([cnt (make-vector 26 0)])\n    (for ([c (in-string s)])\n      (let ([i (- (char->integer c) (char->integer #\\a))])\n        (vector-set! cnt i (+ (vector-ref cnt i) 1))))\n    (let ([vals (sort (vector->list cnt) >)])\n      (let loop ([i 1] [k 1] [ans 0] [vs vals])\n        (if (null? vs) ans\n            (let* ([x (car vs)]\n                   [k2 (if (= (modulo i 9) 0) (+ k 1) k)])\n              (loop (+ i 1) k2 (+ ans (* k x)) (cdr vs))))))))\n"
+   "solution": "(define (minimum-keypresses s)\n  (let ([cnt (make-vector 26 0)])\n    (for ([c (in-string s)])\n      (let ([i (- (char->integer c) (char->integer #\\a))])\n        (vector-set! cnt i (+ (vector-ref cnt i) 1))))\n    (let ([vals (sort (vector->list cnt) >)])\n      (let loop ([i 1] [k 1] [ans 0] [vs vals])\n        (if (null? vs) ans\n            (let* ([x (car vs)]\n                   [k2 (if (= (modulo i 9) 0) (+ k 1) k)])\n              (loop (+ i 1) k2 (+ ans (* k x)) (cdr vs))))))))\n"
   }
  },
  "tags": [

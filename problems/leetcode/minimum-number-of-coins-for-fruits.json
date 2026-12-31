@@ -1476,7 +1476,7 @@
    "solution": "public class Solution {\n    public int MinimumCoins(int[] prices) {\n        int n = prices.Length;\n        int[] dp = new int[n + 1];\n        for (int i = n; i >= 1; --i) {\n            if (i * 2 >= n) {\n                dp[i] = prices[i - 1];\n            } else {\n                int best = int.MaxValue;\n                int limit = Math.Min(n, i * 2 + 1);\n                for (int j = i + 1; j <= limit; ++j) {\n                    if (dp[j] < best) {\n                        best = dp[j];\n                    }\n                }\n                dp[i] = prices[i - 1] + best;\n            }\n        }\n        return dp[1];\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide minimum-coins)\n(define (minimum-coins prices)\n  (define v (list->vector prices)) (define n (vector-length v))\n  (define memo (make-vector (add1 n) #f))\n  (define (dfs i)\n    (if (>= (* 2 i) n) (vector-ref v (sub1 i))\n        (or (vector-ref memo i)\n            (let ([val (+ (vector-ref v (sub1 i))\n                          (for/fold ([m +inf.0]) ([j (in-range (add1 i) (+ (* 2 i) 2))])\n                            (min m (dfs j))))])\n              (vector-set! memo i val) val))))\n  (dfs 1))"
+   "solution": "(define (minimum-coins prices)\n  (define v (list->vector prices)) (define n (vector-length v))\n  (define memo (make-vector (add1 n) #f))\n  (define (dfs i)\n    (if (>= (* 2 i) n) (vector-ref v (sub1 i))\n        (or (vector-ref memo i)\n            (let ([val (+ (vector-ref v (sub1 i))\n                          (for/fold ([m +inf.0]) ([j (in-range (add1 i) (+ (* 2 i) 2))])\n                            (min m (dfs j))))])\n              (vector-set! memo i val) val))))\n  (dfs 1))"
   }
  },
  "tags": [

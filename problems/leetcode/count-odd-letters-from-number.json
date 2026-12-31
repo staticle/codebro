@@ -1469,7 +1469,7 @@
    "solution": "count_odd_letters(N) ->\n    count(N, 0).\n\ncount(0, Mask) ->\n    popcount(Mask);\ncount(N, Mask) ->\n    count(N div 10, xor_word(word(N rem 10), Mask)).\n\nword(0) -> \"zero\";\nword(1) -> \"one\";\nword(2) -> \"two\";\nword(3) -> \"three\";\nword(4) -> \"four\";\nword(5) -> \"five\";\nword(6) -> \"six\";\nword(7) -> \"seven\";\nword(8) -> \"eight\";\nword(9) -> \"nine\".\n\nxor_word(Word, Mask) ->\n    lists:foldl(fun(C, M) -> M bxor (1 bsl (C - $a)) end, Mask, Word).\n\npopcount(0) -> 0;\npopcount(M) -> 1 + popcount(M band (M - 1)).\n"
   },
   "racket": {
-   "solution": "#lang racket\n(provide count-odd-letters)\n(define (count-odd-letters n)\n  (define words '#(\"zero\" \"one\" \"two\" \"three\" \"four\" \"five\" \"six\" \"seven\" \"eight\" \"nine\"))\n  (define mask 0)\n  (let loop ([v n])\n    (when (> v 0)\n      (define w (vector-ref words (modulo v 10)))\n      (for ([c (in-string w)])\n        (set! mask (bitwise-xor mask (arithmetic-shift 1 (- (char->integer c) 97)))))\n      (loop (quotient v 10))))\n  (for/sum ([b (in-range 26)] #:when (bitwise-bit-set? mask b)) 1))"
+   "solution": "(define (count-odd-letters n)\n  (define words '#(\"zero\" \"one\" \"two\" \"three\" \"four\" \"five\" \"six\" \"seven\" \"eight\" \"nine\"))\n  (define mask 0)\n  (let loop ([v n])\n    (when (> v 0)\n      (define w (vector-ref words (modulo v 10)))\n      (for ([c (in-string w)])\n        (set! mask (bitwise-xor mask (arithmetic-shift 1 (- (char->integer c) 97)))))\n      (loop (quotient v 10))))\n  (for/sum ([b (in-range 26)] #:when (bitwise-bit-set? mask b)) 1))"
   }
  },
  "tags": [

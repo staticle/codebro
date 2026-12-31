@@ -1887,7 +1887,7 @@
    "solution": "object Solution {\n  def movingCount(m: Int, n: Int, k: Int): Int = {\n    def digitSum(x: Int): Int = x / 10 + x % 10\n\n    val vis = Array.ofDim[Boolean](m, n)\n    val stack = scala.collection.mutable.Stack[(Int, Int)]()\n    stack.push((0, 0))\n    var count = 0\n\n    while (stack.nonEmpty) {\n      val (i, j) = stack.pop()\n      if (i < m && j < n && !vis(i)(j) && digitSum(i) + digitSum(j) <= k) {\n        vis(i)(j) = true\n        count += 1\n        stack.push((i + 1, j))\n        stack.push((i, j + 1))\n      }\n    }\n\n    count\n  }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide moving-count)\n(define (moving-count m n k)\n  (define (f x) (+ (quotient x 10) (remainder x 10)))\n  (define vis (make-hash))\n  (define (dfs i j)\n    (if (or (>= i m) (>= j n) (> (+ (f i) (f j)) k)\n            (hash-has-key? vis (cons i j)))\n        0\n        (begin (hash-set! vis (cons i j) #t)\n               (+ 1 (dfs (add1 i) j) (dfs i (add1 j))))))\n  (dfs 0 0))\n"
+   "solution": "(define (moving-count m n k)\n  (define (f x) (+ (quotient x 10) (remainder x 10)))\n  (define vis (make-hash))\n  (define (dfs i j)\n    (if (or (>= i m) (>= j n) (> (+ (f i) (f j)) k)\n            (hash-has-key? vis (cons i j)))\n        0\n        (begin (hash-set! vis (cons i j) #t)\n               (+ 1 (dfs (add1 i) j) (dfs i (add1 j))))))\n  (dfs 0 0))\n"
   }
  },
  "tags": [],

@@ -1513,7 +1513,7 @@
    "solution": "public class Solution {\n    public int LongestConsecutive(int[] nums) {\n        HashSet<int> s = new HashSet<int>(nums);\n        int ans = 0;\n        Dictionary<int, int> d = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            int y = x;\n            while (s.Contains(y)) {\n                s.Remove(y++);\n            }\n            int nextLen = d.TryGetValue(y, out int val) ? val : 0;\n            d[x] = nextLen + y - x;\n            ans = Math.Max(ans, d[x]);\n        }\n        return ans;\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide longest-consecutive)\n\n(define (longest-consecutive nums)\n  (define s (make-hash))\n  (for ([x (in-list nums)])\n    (hash-set! s x #t))\n  (define ans 0)\n  (define d (make-hash))\n  (for ([x (in-list nums)])\n    (define y x)\n    (let loop ()\n      (when (hash-has-key? s y)\n        (hash-remove! s y)\n        (set! y (+ y 1))\n        (loop)))\n    (define len (+ (hash-ref d y 0) (- y x)))\n    (hash-set! d x len)\n    (when (> len ans) (set! ans len)))\n  ans)\n"
+   "solution": "(define (longest-consecutive nums)\n  (define s (make-hash))\n  (for ([x (in-list nums)])\n    (hash-set! s x #t))\n  (define ans 0)\n  (define d (make-hash))\n  (for ([x (in-list nums)])\n    (define y x)\n    (let loop ()\n      (when (hash-has-key? s y)\n        (hash-remove! s y)\n        (set! y (+ y 1))\n        (loop)))\n    (define len (+ (hash-ref d y 0) (- y x)))\n    (hash-set! d x len)\n    (when (> len ans) (set! ans len)))\n  ans)\n"
   }
  },
  "tags": [

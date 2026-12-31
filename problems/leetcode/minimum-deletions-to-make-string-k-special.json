@@ -1679,7 +1679,7 @@
    "solution": "class Solution {\n    func minimumDeletions(word: String, k: Int) -> Int {\n        var freq = [Int](repeating: 0, count: 26)\n        let n = word.count\n        for c in word {\n            freq[Int(c.asciiValue! - Character(\"a\").asciiValue!)] += 1\n        }\n        var nums: [Int] = []\n        for v in freq {\n            if v > 0 {\n                nums.append(v)\n            }\n        }\n        var ans = n\n        for v in 0...n {\n            ans = min(ans, f(v, k, nums))\n        }\n        return ans\n    }\n\n    private func f(_ v: Int, _ k: Int, _ nums: [Int]) -> Int {\n        var ans = 0\n        for x in nums {\n            if x < v {\n                ans += x\n            } else if x > v + k {\n                ans += x - v - k\n            }\n        }\n        return ans\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide minimum-deletions)\n(define (minimum-deletions word k)\n  (define h (make-hash))\n  (for ([c (in-string word)]) (hash-update! h c add1 0))\n  (define nums (hash-values h))\n  (for/fold ([ans (string-length word)]) ([v (in-range (add1 (string-length word)))])\n    (min ans\n         (for/sum ([x (in-list nums)])\n           (cond [(< x v) x]\n                 [(> x (+ v k)) (- x v k)]\n                 [else 0])))))\n"
+   "solution": "(define (minimum-deletions word k)\n  (define h (make-hash))\n  (for ([c (in-string word)]) (hash-update! h c add1 0))\n  (define nums (hash-values h))\n  (for/fold ([ans (string-length word)]) ([v (in-range (add1 (string-length word)))])\n    (min ans\n         (for/sum ([x (in-list nums)])\n           (cond [(< x v) x]\n                 [(> x (+ v k)) (- x v k)]\n                 [else 0])))))\n"
   }
  },
  "tags": [

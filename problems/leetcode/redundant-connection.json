@@ -89,7 +89,7 @@
    "solution": "class Solution {\n    private var p: [Int] = []\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func findRedundantConnection(edges: [[Int]]) -> [Int] {\n        let n = edges.count\n        p = Array(0..<n)\n        for i in 0..<n {\n            let pa = find(edges[i][0] - 1)\n            let pb = find(edges[i][1] - 1)\n            if pa == pb {\n                return edges[i]\n            }\n            p[pa] = pb\n        }\n        return []\n    }\n}"
   },
   "racket": {
-   "solution": "#lang racket\n(provide find-redundant-connection)\n(define (find-redundant-connection edges)\n  (define n (length edges))\n  (define p (build-vector n (lambda (i) i)))\n  (define (find x)\n    (if (= (vector-ref p x) x) x\n        (let ([r (find (vector-ref p x))]) (vector-set! p x r) r)))\n  (let loop ([es edges])\n    (if (null? es) '()\n        (let* ([e (car es)] [a (sub1 (car e))] [b (sub1 (cadr e))]\n               [pa (find a)] [pb (find b)])\n          (if (= pa pb) e (begin (vector-set! p pa pb) (loop (cdr es))))))))\n"
+   "solution": "(define (find-redundant-connection edges)\n  (define n (length edges))\n  (define p (build-vector n (lambda (i) i)))\n  (define (find x)\n    (if (= (vector-ref p x) x) x\n        (let ([r (find (vector-ref p x))]) (vector-set! p x r) r)))\n  (let loop ([es edges])\n    (if (null? es) '()\n        (let* ([e (car es)] [a (sub1 (car e))] [b (sub1 (cadr e))]\n               [pa (find a)] [pb (find b)])\n          (if (= pa pb) e (begin (vector-set! p pa pb) (loop (cdr es))))))))\n"
   }
  },
  "tags": [
