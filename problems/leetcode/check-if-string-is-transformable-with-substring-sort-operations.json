@@ -107,6 +107,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool IsTransformable(string s, string t) {\n        var pos = new Queue<int>[10];\n        for (int d = 0; d < 10; ++d) {\n            pos[d] = new Queue<int>();\n        }\n        for (int i = 0; i < s.Length; ++i) {\n            pos[s[i] - '0'].Enqueue(i);\n        }\n        for (int i = 0; i < t.Length; ++i) {\n            int x = t[i] - '0';\n            if (pos[x].Count == 0) {\n                return false;\n            }\n            int idxX = pos[x].Peek();\n            for (int j = 0; j < x; ++j) {\n                if (pos[j].Count > 0 && pos[j].Peek() < idxX) {\n                    return false;\n                }\n            }\n            pos[x].Dequeue();\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-transformable)\n(define (is-transformable s t)\n  (define pos (for/vector ([d 10]) '()))\n  (for ([c s] [i (in-naturals)])\n    (define d (- (char->integer c) 48))\n    (vector-set! pos d (append (vector-ref pos d) (list i))))\n  (define head (make-vector 10 0))\n  (define ok #t)\n  (for ([c t] #:break (not ok))\n    (define x (- (char->integer c) 48))\n    (define hx (vector-ref head x))\n    (define px (vector-ref pos x))\n    (if (>= hx (length px))\n        (set! ok #f)\n        (let ([cur (list-ref px hx)])\n          (for ([j (in-range 0 x)])\n            (define pj (vector-ref pos j))\n            (define hj (vector-ref head j))\n            (when (and (< hj (length pj)) (< (list-ref pj hj) cur))\n              (set! ok #f)))\n          (unless (not ok)\n            (vector-set! head x (add1 hx))))))\n  ok)\n"
   }
  },
  "tags": [

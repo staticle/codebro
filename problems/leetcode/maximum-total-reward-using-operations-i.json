@@ -1464,6 +1464,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxTotalReward(int[] rewardValues) {\n        Array.Sort(rewardValues);\n        int maxVal = rewardValues[rewardValues.Length - 1];\n        bool[] dp = new bool[maxVal * 2];\n        dp[0] = true;\n\n        int prev = -1;\n        foreach (int v in rewardValues) {\n            if (v == prev) {\n                continue;\n            }\n            prev = v;\n            for (int x = v - 1; x >= 0; x--) {\n                if (dp[x]) {\n                    dp[x + v] = true;\n                }\n            }\n        }\n\n        for (int i = dp.Length - 1; i >= 0; i--) {\n            if (dp[i]) {\n                return i;\n            }\n        }\n        return 0;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-total-reward)\n(define (max-total-reward reward-values)\n  (define v (list->vector (sort reward-values <)))\n  (define n (vector-length v))\n  (define memo (make-hash))\n  ;; x is the current total; only values > x are usable\n  (define (dfs x)\n    (let bsearch ([lo 0] [hi n])\n      (if (>= lo hi)\n          (or (hash-ref memo x #f)\n              (let ([res (for/fold ([best 0]) ([i (in-range lo n)])\n                           (max best (+ (vector-ref v i) (dfs (+ x (vector-ref v i))))))])\n                (hash-set! memo x res)\n                res))\n          (let ([mid (quotient (+ lo hi) 2)])\n            (if (<= (vector-ref v mid) x) (bsearch (add1 mid) hi) (bsearch lo mid))))))\n  (dfs 0))\n"
   }
  },
  "tags": [

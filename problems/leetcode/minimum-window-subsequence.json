@@ -1679,6 +1679,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string MinWindow(string s1, string s2) {\n        int m = s1.Length, n = s2.Length;\n        int[,] f = new int[m + 1, n + 1];\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= n; ++j) {\n                if (s1[i - 1] == s2[j - 1]) {\n                    f[i, j] = j == 1 ? i : f[i - 1, j - 1];\n                } else {\n                    f[i, j] = f[i - 1, j];\n                }\n            }\n        }\n        int p = 0, k = m + 1;\n        for (int i = 1; i <= m; ++i) {\n            if (s1[i - 1] == s2[n - 1] && f[i, n] > 0) {\n                int j = f[i, n] - 1;\n                if (i - j < k) {\n                    k = i - j;\n                    p = j;\n                }\n            }\n        }\n        return k > m ? \"\" : s1.Substring(p, k);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-window)\n(define (min-window s1 s2)\n  (define m (string-length s1)) (define n (string-length s2))\n  (define f (build-vector (add1 m) (lambda (i) (make-vector (add1 n) 0))))\n  (for ([i (in-range 1 (add1 m))])\n    (for ([j (in-range 1 (add1 n))])\n      (if (char=? (string-ref s1 (sub1 i)) (string-ref s2 (sub1 j)))\n          (vector-set! (vector-ref f i) j (if (= j 1) i (vector-ref (vector-ref f (sub1 i)) (sub1 j))))\n          (vector-set! (vector-ref f i) j (vector-ref (vector-ref f (sub1 i)) j)))))\n  (define p 0) (define k (add1 m))\n  (for ([i (in-range 1 (add1 m))])\n    (when (and (char=? (string-ref s1 (sub1 i)) (string-ref s2 (sub1 n))) (> (vector-ref (vector-ref f i) n) 0))\n      (define j (sub1 (vector-ref (vector-ref f i) n)))\n      (when (< (- i j) k) (set! k (- i j)) (set! p j))))\n  (if (> k m) \"\" (substring s1 p (+ p k))))\n"
   }
  },
  "tags": [

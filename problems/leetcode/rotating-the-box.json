@@ -1467,6 +1467,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string[][] RotateTheBox(string[][] boxGrid) {\n        int m = boxGrid.Length, n = boxGrid[0].Length;\n        string[][] ans = new string[n][];\n        for (int i = 0; i < n; ++i) {\n            ans[i] = new string[m];\n        }\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                ans[j][m - i - 1] = boxGrid[i][j];\n            }\n        }\n        for (int j = 0; j < m; ++j) {\n            Queue<int> q = new Queue<int>();\n            for (int i = n - 1; i >= 0; --i) {\n                if (ans[i][j] == \"*\") {\n                    q.Clear();\n                } else if (ans[i][j] == \".\") {\n                    q.Enqueue(i);\n                } else if (q.Count > 0) {\n                    ans[q.Dequeue()][j] = \"#\";\n                    ans[i][j] = \".\";\n                    q.Enqueue(i);\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n\n(provide rotate-the-box)\n(define (rotate-the-box boxGrid)\n  (define m (length boxGrid))\n  (define n (length (car boxGrid)))\n  (define ans (for/vector ([j (in-range n)]) (make-vector m \"\")))\n  (for ([i (in-range m)])\n    (for ([j (in-range n)])\n      (vector-set! (vector-ref ans j) (- m i 1)\n                   (list-ref (list-ref boxGrid i) j))))\n  (for ([j (in-range m)])\n    (define q '())\n    (for ([i (in-range (- n 1) -1 -1)])\n      (define cell (vector-ref (vector-ref ans i) j))\n      (cond\n        [(string=? cell \"*\") (set! q '())]\n        [(string=? cell \".\") (set! q (append q (list i)))]\n        [(not (null? q))\n         (define t (car q))\n         (set! q (cdr q))\n         (vector-set! (vector-ref ans t) j \"#\")\n         (vector-set! (vector-ref ans i) j \".\")\n         (set! q (append q (list i)))])))\n  (for/list ([row ans]) (vector->list row)))\n"
   }
  },
  "tags": [

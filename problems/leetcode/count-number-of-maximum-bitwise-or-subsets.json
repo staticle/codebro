@@ -1484,6 +1484,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountMaxOrSubsets(int[] nums) {\n        int mx = 0;\n        foreach (int x in nums) {\n            mx |= x;\n        }\n        int n = nums.Length;\n        int total = 1 << n;\n        int ans = 0;\n        for (int mask = 1; mask < total; ++mask) {\n            int cur = 0;\n            for (int i = 0; i < n; ++i) {\n                if ((mask & (1 << i)) != 0) {\n                    cur |= nums[i];\n                }\n            }\n            if (cur == mx) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-max-or-subsets)\n(define (count-max-or-subsets nums)\n  (define mx (foldl bitwise-ior 0 nums))\n  (define ans 0)\n  (define (dfs i t)\n    (if (= i (length nums))\n        (when (= t mx) (set! ans (+ ans 1)))\n        (begin (dfs (+ i 1) t) (dfs (+ i 1) (bitwise-ior t (list-ref nums i))))))\n  (dfs 0 0)\n  ans)\n"
   }
  },
  "tags": [

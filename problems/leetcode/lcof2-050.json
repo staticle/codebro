@@ -1652,6 +1652,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int PathSum(TreeNode root, int targetSum) {\n        if (root == null) {\n            return 0;\n        }\n        var prefixCount = new Dictionary<long, int> { { 0L, 1 } };\n        long target = targetSum;\n\n        int Dfs(TreeNode node, long curSum) {\n            if (node == null) {\n                return 0;\n            }\n            curSum += node.val;\n            long need = curSum - target;\n            int ans = prefixCount.TryGetValue(need, out int c) ? c : 0;\n\n            prefixCount[curSum] = prefixCount.TryGetValue(curSum, out int existing) ? existing + 1 : 1;\n            ans += Dfs(node.left, curSum);\n            ans += Dfs(node.right, curSum);\n            prefixCount[curSum] -= 1;\n\n            return ans;\n        }\n\n        return Dfs(root, 0L);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide path-sum)\n(define (path-sum root target-sum)\n  (define cnt (make-hash))\n  (hash-set! cnt 0 1)\n  (define (dfs nd s)\n    (if (not nd)\n        0\n        (let ([ns (+ s (TreeNode-val nd))])\n          (define a (hash-ref cnt (- ns target-sum) 0))\n          (hash-update! cnt ns add1 0)\n          (define r (+ a (dfs (TreeNode-left nd) ns) (dfs (TreeNode-right nd) ns)))\n          (hash-update! cnt ns sub1)\n          r)))\n  (dfs root 0))"
   }
  },
  "tags": [

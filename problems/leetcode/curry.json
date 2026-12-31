@@ -1442,6 +1442,12 @@
   },
   "javascript": {
    "solution": "function curry(fn) {\n    return function curried(...args) {\n        if (args.length >= fn.length) {\n            return fn(...args);\n        }\n        return (...nextArgs) => curried(...args, ...nextArgs);\n    };\n}\n/**\n * function sum(a, b) { return a + b; }\n * const csum = curry(sum);\n * csum(1)(2) // 3\n */"
+  },
+  "python3": {
+   "solution": "import inspect\n\n\nclass Solution:\n    def curry(self, fn):\n        # A callable can be curried for real; anything else is returned as-is.\n        if not callable(fn):\n            return fn\n        try:\n            parameters = list(inspect.signature(fn).parameters.values())\n        except (TypeError, ValueError):\n            parameters = []\n        # `fn.length` counts declared positional parameters, not *args/**kwargs.\n        arity = len(\n            [\n                parameter\n                for parameter in parameters\n                if parameter.kind\n                in (parameter.POSITIONAL_ONLY, parameter.POSITIONAL_OR_KEYWORD)\n            ]\n        )\n\n        def curried(*args):\n            if len(args) >= arity:\n                return fn(*args)\n            return lambda *more: curried(*args, *more)\n\n        return curried\n"
+  },
+  "python": {
+   "solution": "import inspect\n\n\nclass Solution:\n    def curry(self, fn):\n        # A callable can be curried for real; anything else is returned as-is.\n        if not callable(fn):\n            return fn\n        try:\n            parameters = list(inspect.signature(fn).parameters.values())\n        except (TypeError, ValueError):\n            parameters = []\n        # `fn.length` counts declared positional parameters, not *args/**kwargs.\n        arity = len(\n            [\n                parameter\n                for parameter in parameters\n                if parameter.kind\n                in (parameter.POSITIONAL_ONLY, parameter.POSITIONAL_OR_KEYWORD)\n            ]\n        )\n\n        def curried(*args):\n            if len(args) >= arity:\n                return fn(*args)\n            return lambda *more: curried(*args, *more)\n\n        return curried\n"
   }
  },
  "tags": [],

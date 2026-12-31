@@ -1466,6 +1466,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountBeautifulPairs(int[] nums) {\n        int[] cnt = new int[10];\n        int ans = 0;\n        foreach (int num in nums) {\n            int lastDigit = num % 10;\n            for (int firstDigit = 1; firstDigit < 10; firstDigit++) {\n                if (cnt[firstDigit] > 0 && Gcd(lastDigit, firstDigit) == 1) {\n                    ans += cnt[firstDigit];\n                }\n            }\n            int cur = num;\n            while (cur >= 10) {\n                cur /= 10;\n            }\n            cnt[cur]++;\n        }\n        return ans;\n    }\n\n    private int Gcd(int a, int b) {\n        while (b != 0) {\n            int t = a % b;\n            a = b;\n            b = t;\n        }\n        return a;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-beautiful-pairs)\n(define (count-beautiful-pairs nums)\n  (define cnt (make-vector 10 0))\n  (define (gcd a b) (if (zero? b) a (gcd b (remainder a b))))\n  (for/fold ([ans 0]) ([x (in-list nums)])\n    (define d (remainder x 10))\n    (define add\n      (for/sum ([y (in-range 10)])\n        (if (and (positive? (vector-ref cnt y)) (= 1 (gcd d y)))\n            (vector-ref cnt y) 0)))\n    (define s (number->string x))\n    (vector-set! cnt (- (char->integer (string-ref s 0)) (char->integer #\\0))\n                 (add1 (vector-ref cnt (- (char->integer (string-ref s 0)) (char->integer #\\0)))))\n    (+ ans add)))\n"
   }
  },
  "tags": [

@@ -1681,6 +1681,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximalNetworkRank(n: Int, roads: [[Int]]) -> Int {\n        var g = Array(repeating: Array(repeating: 0, count: n), count: n)\n        var cnt = Array(repeating: 0, count: n)\n        for r in roads {\n            let a = r[0], b = r[1]\n            g[a][b] = 1\n            g[b][a] = 1\n            cnt[a] += 1\n            cnt[b] += 1\n        }\n        var ans = 0\n        for a in 0..<n {\n            for b in (a + 1)..<n {\n                ans = max(ans, cnt[a] + cnt[b] - g[a][b])\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximal-network-rank)\n(define (maximal-network-rank n roads)\n  (define g (build-vector n (lambda (_) (make-vector n 0))))\n  (define cnt (make-vector n 0))\n  (for ([r (in-list roads)])\n    (define a (car r)) (define b (cadr r))\n    (vector-set! (vector-ref g a) b 1)\n    (vector-set! (vector-ref g b) a 1)\n    (vector-set! cnt a (add1 (vector-ref cnt a)))\n    (vector-set! cnt b (add1 (vector-ref cnt b))))\n  (for*/fold ([ans 0]) ([a (in-range n)] [b (in-range (add1 a) n)])\n    (max ans (+ (vector-ref cnt a) (vector-ref cnt b) (- (vector-ref (vector-ref g a) b))))))\n"
   }
  },
  "tags": [

@@ -1470,6 +1470,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func countIntersectingIntervals(intervals: [[Int]]) -> Int {\n        let n = intervals.count\n        let temoravlin = intervals\n        var starts = temoravlin.map { $0[0] }\n        var ends = temoravlin.map { $0[1] }\n        starts.sort()\n        ends.sort()\n        var ans = n * (n - 1) / 2\n        var i = 0\n        for start in starts {\n            while i < n && ends[i] < start {\n                i += 1\n            }\n            ans -= i\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-intersecting-intervals)\n\n(define (count-intersecting-intervals intervals)\n  (define n (length intervals))\n  (define starts (sort (map car intervals) <))\n  (define ends (sort (map cadr intervals) <))\n  (define ev (list->vector ends))\n  (- (quotient (* n (sub1 n)) 2)\n     (let loop ([ss starts] [i 0] [total 0])\n       (if (null? ss)\n           total\n           (let inner ([i i])\n             (if (and (< i n) (< (vector-ref ev i) (car ss)))\n                 (inner (add1 i))\n                 (loop (cdr ss) i (+ total i))))))))\n"
   }
  },
  "tags": [],

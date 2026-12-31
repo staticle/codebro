@@ -1877,6 +1877,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxFrequency(int[] nums, int k, int numOperations) {\n        var cnt = new Dictionary<int, int>();\n        var d = new SortedDictionary<long, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.GetValueOrDefault(x) + 1;\n            long lk = (long)x - k;\n            long rk = (long)x + k + 1;\n            if (!d.ContainsKey(x)) {\n                d[x] = 0;\n            }\n            d[lk] = d.GetValueOrDefault(lk) + 1;\n            d[rk] = d.GetValueOrDefault(rk) - 1;\n        }\n        int ans = 0;\n        long s = 0;\n        foreach (var kvp in d) {\n            s += kvp.Value;\n            int freqAtPoint = cnt.GetValueOrDefault((int)kvp.Key);\n            long cap = (long)freqAtPoint + numOperations;\n            long cur = s < cap ? s : cap;\n            if (cur > ans) {\n                ans = (int)cur;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-frequency)\n(define (max-frequency nums k num-operations)\n  (define cnt (make-hash)) (define d (make-hash))\n  (define (add! key x) (hash-update! d key (lambda (v) (+ v x)) 0))\n  (for ([x (in-list nums)])\n    (hash-update! cnt x add1 0)\n    (add! x 0) (add! (- x k) 1) (add! (+ x k 1) -1))\n  (let loop ([items (sort (hash->list d) < #:key car)] [s 0] [ans 0])\n    (if (null? items)\n        ans\n        (let* ([p (car items)] [ns (+ s (cdr p))]\n               [cand (min ns (+ (hash-ref cnt (car p) 0) num-operations))])\n          (loop (cdr items) ns (max ans cand))))))\n"
   }
  },
  "tags": [

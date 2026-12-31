@@ -1488,6 +1488,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def finalPrices(prices: Array[Int]): Array[Int] = {\n    val stk = scala.collection.mutable.ArrayBuffer[Int]()\n    for (i <- prices.indices.reverse) {\n      val x = prices(i)\n      while (stk.nonEmpty && stk.last > x) {\n        stk.remove(stk.length - 1)\n      }\n      if (stk.nonEmpty) {\n        prices(i) -= stk.last\n      }\n      stk.append(x)\n    }\n    prices\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide final-prices)\n(define (final-prices prices)\n  (define res (list->vector prices))\n  (define stk '())\n  (for ([i (in-range (sub1 (vector-length res)) -1 -1)])\n    (define x (vector-ref res i))\n    (set! stk (let loop ([s stk]) (if (and (not (null? s)) (> (car s) x)) (loop (cdr s)) s)))\n    (when (not (null? stk)) (vector-set! res i (- x (car stk))))\n    (set! stk (cons x stk)))\n  (vector->list res))\n"
   }
  },
  "tags": [

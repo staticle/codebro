@@ -1478,6 +1478,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinMirrorPairDistance(int[] nums) {\n        int n = nums.Length;\n        var pos = new Dictionary<int, int>(n);\n        int ans = n + 1;\n        for (int i = 0; i < n; ++i) {\n            if (pos.TryGetValue(nums[i], out int prevIdx)) {\n                int dist = i - prevIdx;\n                if (dist < ans) {\n                    ans = dist;\n                }\n            }\n            pos[Reverse(nums[i])] = i;\n        }\n        return ans > n ? -1 : ans;\n    }\n\n    private int Reverse(int x) {\n        int y = 0;\n        while (x > 0) {\n            y = y * 10 + (x % 10);\n            x /= 10;\n        }\n        return y;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-mirror-pair-distance)\n(define (min-mirror-pair-distance nums)\n  (define n (length nums))\n  (define pos (make-hash))\n  (define ans (+ n 1))\n  (define (rev x)\n    (let loop ((x x) (y 0))\n      (if (= x 0) y (loop (quotient x 10) (+ (* y 10) (remainder x 10))))))\n  (for ((i (in-naturals)) (x nums))\n    (when (hash-has-key? pos x)\n      (set! ans (min ans (- i (hash-ref pos x)))))\n    (hash-set! pos (rev x) i))\n  (if (> ans n) -1 ans))\n"
   }
  },
  "tags": [

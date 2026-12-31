@@ -876,6 +876,9 @@
   },
   "erlang": {
    "solution": "lucky_numbers([First | _] = Matrix) ->\n    N = length(First),\n    RowMins = [lists:min(Row) || Row <- Matrix],\n    ColMaxs = [lists:max([lists:nth(J, Row) || Row <- Matrix]) || J <- lists:seq(1, N)],\n    RowSet = maps:from_list([{X, true} || X <- RowMins]),\n    ColSet = maps:from_list([{X, true} || X <- ColMaxs]),\n    [X || X <- maps:keys(RowSet), maps:is_key(X, ColSet)].\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide lucky-numbers)\n(define (lucky-numbers matrix)\n  (define m (length matrix))\n  (define n (length (car matrix)))\n  (define row-mins (for/list ([row matrix]) (apply min row)))\n  (define col-maxs (for/list ([j (in-range n)]) (apply max (map (lambda (row) (list-ref row j)) matrix))))\n  (define res '())\n  (for ([x row-mins])\n    (when (and (member x col-maxs) (not (member x res)))\n      (set! res (append res (list x)))))\n  res)\n"
   }
  },
  "tags": [

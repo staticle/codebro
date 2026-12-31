@@ -1127,6 +1127,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  late List<int> _idx;\n  late int _x;\n  late List<List<int>> _memo;\n\n  int minOperations(String s1, String s2, int x) {\n    final n = s1.length;\n    _idx = <int>[];\n    for (var i = 0; i < n; i++) {\n      if (s1[i] != s2[i]) _idx.add(i);\n    }\n    final m = _idx.length;\n    if (m.isOdd) return -1;\n    _x = x;\n    _memo = List<List<int>>.generate(m + 2, (_) => List<int>.filled(m + 2, -1));\n    return _dfs(0, m - 1);\n  }\n\n  int _dfs(int i, int j) {\n    if (i > j) return 0;\n    if (_memo[i][j] >= 0) return _memo[i][j];\n    final a = _dfs(i + 1, j - 1) + _x;\n    final b = _dfs(i + 2, j) + _idx[i + 1] - _idx[i];\n    final c = _dfs(i, j - 2) + _idx[j] - _idx[j - 1];\n    var best = a;\n    if (b < best) best = b;\n    if (c < best) best = c;\n    _memo[i][j] = best;\n    return best;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations s1 s2 x)\n  (define idx (for/list ([i (in-range (string-length s1))] #:when (not (char=? (string-ref s1 i) (string-ref s2 i)))) i))\n  (define m (length idx))\n  (cond\n    [(odd? m) -1]\n    [(zero? m) 0]\n    [else\n     (define idxv (list->vector idx))\n     (define memo (make-hash))\n     (define (dfs i j)\n       (cond\n         [(> i j) 0]\n         [else\n          (hash-ref memo (cons i j)\n                    (lambda ()\n                      (define v (min (+ (dfs (+ i 1) (- j 1)) x)\n                                     (+ (dfs (+ i 2) j) (- (vector-ref idxv (+ i 1)) (vector-ref idxv i)))\n                                     (+ (dfs i (- j 2)) (- (vector-ref idxv j) (vector-ref idxv (- j 1))))))\n                      (hash-set! memo (cons i j) v)\n                      v))]))\n     (dfs 0 (- m 1))]))\n"
   }
  },
  "tags": [

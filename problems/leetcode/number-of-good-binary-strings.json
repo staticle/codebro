@@ -1388,6 +1388,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int GoodBinaryStrings(int minLength, int maxLength, int oneGroup, int zeroGroup) {\n        const int mod = 1_000_000_007;\n        long[] f = new long[maxLength + 1];\n        f[0] = 1;\n        for (int i = 1; i <= maxLength; ++i) {\n            if (i - oneGroup >= 0) {\n                f[i] = (f[i] + f[i - oneGroup]) % mod;\n            }\n            if (i - zeroGroup >= 0) {\n                f[i] = (f[i] + f[i - zeroGroup]) % mod;\n            }\n        }\n        long ans = 0;\n        for (int i = minLength; i <= maxLength; ++i) {\n            ans = (ans + f[i]) % mod;\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide good-binary-strings)\n(define (good-binary-strings minLength maxLength oneGroup zeroGroup)\n  (define mod 1000000007)\n  (let ([f (make-vector (add1 maxLength) 0)])\n    (vector-set! f 0 1)\n    (for ([i (in-range 1 (add1 maxLength))])\n      (let ([v (vector-ref f i)])\n        (when (>= (- i oneGroup) 0)\n          (set! v (+ v (vector-ref f (- i oneGroup)))))\n        (when (>= (- i zeroGroup) 0)\n          (set! v (+ v (vector-ref f (- i zeroGroup)))))\n        (vector-set! f i (modulo v mod))))\n    (let ([ans 0])\n      (for ([i (in-range minLength (add1 maxLength))])\n        (set! ans (modulo (+ ans (vector-ref f i)) mod)))\n      ans)))\n"
   }
  },
  "tags": [

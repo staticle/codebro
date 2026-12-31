@@ -1112,6 +1112,9 @@
   },
   "javascript": {
    "solution": "function sellingWood(m, n, prices) {\n    const f = Array.from({ length: m + 1 }, () => Array(n + 1).fill(-1));\n    const d = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));\n    for (const [h, w, p] of prices) {\n        d[h][w] = p;\n    }\n    const dfs = (h, w) => {\n        if (f[h][w] !== -1) {\n            return f[h][w];\n        }\n        let ans = d[h][w];\n        for (let i = 1; i <= Math.floor(h / 2); i++) {\n            ans = Math.max(ans, dfs(i, w) + dfs(h - i, w));\n        }\n        for (let i = 1; i <= Math.floor(w / 2); i++) {\n            ans = Math.max(ans, dfs(h, i) + dfs(h, w - i));\n        }\n        return (f[h][w] = ans);\n    };\n    return dfs(m, n);\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide selling-wood)\n\n(define (selling-wood m n prices)\n  (define d (make-hash))\n  (for ([p (in-list prices)])\n    (define h (car p)) (define w (cadr p))\n    (hash-set! d (cons h w) (caddr p)))\n  (define memo (make-hash))\n  (define (dfs h w)\n    (define key (cons h w))\n    (or (hash-ref memo key #f)\n        (let ([ans (hash-ref d key 0)])\n          (for ([i (in-range 1 (add1 (quotient h 2)))])\n            (set! ans (max ans (+ (dfs i w) (dfs (- h i) w)))))\n          (for ([i (in-range 1 (add1 (quotient w 2)))])\n            (set! ans (max ans (+ (dfs h i) (dfs h (- w i))))))\n          (hash-set! memo key ans)\n          ans)))\n  (dfs m n))\n"
   }
  },
  "tags": [

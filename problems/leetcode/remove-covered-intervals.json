@@ -1475,6 +1475,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func removeCoveredIntervals(intervals: [[Int]]) -> Int {\n        let sorted = intervals.sorted { a, b in\n            a[0] == b[0] ? a[1] > b[1] : a[0] < b[0]\n        }\n        var ans = 0\n        var pre = Int.min\n        for e in sorted {\n            let cur = e[1]\n            if cur > pre {\n                ans += 1\n                pre = cur\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide remove-covered-intervals)\n(define (remove-covered-intervals intervals)\n  (define sorted (sort intervals (lambda (a b)\n                                   (or (< (car a) (car b))\n                                       (and (= (car a) (car b)) (> (cadr a) (cadr b)))))))\n  (define-values (ans pre)\n    (for/fold ([ans 0] [pre -inf.0]) ([iv (in-list sorted)])\n      (if (> (cadr iv) pre)\n          (values (add1 ans) (cadr iv))\n          (values ans pre))))\n  ans)\n"
   }
  },
  "tags": [

@@ -710,6 +710,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] NumsSameConsecDiff(int n, int k) {\n        var ans = new List<int>();\n        int boundary = 1;\n        for (int i = 1; i < n; i++) {\n            boundary *= 10;\n        }\n\n        void Dfs(int x) {\n            if (x >= boundary) {\n                ans.Add(x);\n                return;\n            }\n            int last = x % 10;\n            if (last + k <= 9) {\n                Dfs(x * 10 + last + k);\n            }\n            if (k != 0 && last - k >= 0) {\n                Dfs(x * 10 + last - k);\n            }\n        }\n\n        for (int digit = 1; digit <= 9; digit++) {\n            Dfs(digit);\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide nums-same-consec-diff)\n(define (nums-same-consec-diff n k)\n  (let* ([boundary (expt 10 (- n 1))] [ans '()])\n    (define (dfs x)\n      (if (>= x boundary) (set! ans (cons x ans))\n          (let ([last (remainder x 10)])\n            (when (< (+ last k) 10) (dfs (+ (* x 10) last k)))\n            (when (and (> k 0) (>= (- last k) 0)) (dfs (+ (* x 10) last (- k)))))))\n    (for ([i (in-range 1 10)]) (dfs i))\n    (reverse ans)))\n"
   }
  },
  "tags": [

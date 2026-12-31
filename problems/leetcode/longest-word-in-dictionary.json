@@ -1479,6 +1479,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private class TrieNode {\n        public TrieNode[] Children = new TrieNode[26];\n        public bool IsEnd;\n    }\n\n    public string LongestWord(string[] words) {\n        TrieNode root = new TrieNode();\n        foreach (string w in words) {\n            TrieNode node = root;\n            foreach (char c in w) {\n                int idx = c - 'a';\n                if (node.Children[idx] == null) {\n                    node.Children[idx] = new TrieNode();\n                }\n                node = node.Children[idx];\n            }\n            node.IsEnd = true;\n        }\n\n        string ans = \"\";\n        foreach (string w in words) {\n            if (CanBuild(root, w)) {\n                if (w.Length > ans.Length || (w.Length == ans.Length && string.CompareOrdinal(w, ans) < 0)) {\n                    ans = w;\n                }\n            }\n        }\n        return ans;\n    }\n\n    private bool CanBuild(TrieNode root, string w) {\n        TrieNode node = root;\n        foreach (char c in w) {\n            int idx = c - 'a';\n            if (node.Children[idx] == null || !node.Children[idx].IsEnd) {\n                return false;\n            }\n            node = node.Children[idx];\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-word)\n(define (longest-word words)\n  (define wordset (make-hash))\n  (for ([w words]) (hash-set! wordset w #t))\n  (define (valid? w)\n    (let loop ([i 1])\n      (if (> i (string-length w)) #t\n          (if (hash-has-key? wordset (substring w 0 i)) (loop (add1 i)) #f))))\n  (define ans \"\")\n  (for ([w words])\n    (when (valid? w)\n      (when (or (< (string-length ans) (string-length w))\n                (and (= (string-length ans) (string-length w)) (string<? w ans)))\n        (set! ans w))))\n  ans)\n"
   }
  },
  "tags": [

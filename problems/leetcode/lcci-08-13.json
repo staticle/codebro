@@ -701,6 +701,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int PileBox(int[][] box) {\n        Array.Sort(box, (a, b) => a[0] == b[0] ? b[1].CompareTo(a[1]) : a[0].CompareTo(b[0]));\n        int n = box.Length;\n        long[] f = new long[n];\n        long ans = 0;\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                if (box[j][1] < box[i][1] && box[j][2] < box[i][2]) {\n                    if (f[j] > f[i]) {\n                        f[i] = f[j];\n                    }\n                }\n            }\n            f[i] += box[i][2];\n            if (f[i] > ans) {\n                ans = f[i];\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide pile-box)\n(define (pile-box box)\n  (define b (sort box (lambda (x y)\n                        (or (< (car x) (car y))\n                            (and (= (car x) (car y)) (> (cadr x) (cadr y)))))))\n  (define n (length b))\n  (define f (make-vector n 0))\n  (for ([i (in-range n)])\n    (for ([j (in-range i)])\n      (when (and (< (cadr (list-ref b j)) (cadr (list-ref b i)))\n                 (< (caddr (list-ref b j)) (caddr (list-ref b i))))\n        (vector-set! f i (max (vector-ref f i) (vector-ref f j)))))\n    (vector-set! f i (+ (vector-ref f i) (caddr (list-ref b i)))))\n  (apply max (vector->list f)))\n"
   }
  },
  "tags": [

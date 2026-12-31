@@ -1474,6 +1474,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinimumSum(int[] nums) {\n        int n = nums.Length;\n        int[] right = new int[n + 1];\n        const int inf = 1 << 30;\n        right[n] = inf;\n        for (int i = n - 1; i >= 0; --i) {\n            right[i] = Math.Min(right[i + 1], nums[i]);\n        }\n        int ans = inf, left = inf;\n        for (int i = 0; i < n; ++i) {\n            if (left < nums[i] && right[i + 1] < nums[i]) {\n                ans = Math.Min(ans, left + nums[i] + right[i + 1]);\n            }\n            left = Math.Min(left, nums[i]);\n        }\n        return ans == inf ? -1 : ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-sum)\n(define (minimum-sum nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define inf 1000000000000000000000)\n  (define right (make-vector (add1 n) inf))\n  (for ([i (in-range (sub1 n) -1 -1)])\n    (vector-set! right i (min (vector-ref right (add1 i)) (vector-ref v i))))\n  (let loop ([i 0] [left inf] [ans inf])\n    (if (= i n)\n        (if (= ans inf) -1 ans)\n        (let ([x (vector-ref v i)])\n          (define na (if (and (< left x) (< (vector-ref right (add1 i)) x))\n                         (min ans (+ left x (vector-ref right (add1 i))))\n                         ans))\n          (loop (add1 i) (min left x) na)))))"
   }
  },
  "tags": [

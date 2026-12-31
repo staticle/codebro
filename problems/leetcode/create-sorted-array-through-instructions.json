@@ -1480,6 +1480,9 @@
   },
   "erlang": {
    "solution": "create_sorted_array(Instructions) ->\n    M = lists:max(Instructions),\n    Indexed = lists:zip(Instructions, lists:seq(0, length(Instructions) - 1)),\n    {Ans, _Tree} =\n        lists:foldl(\n            fun({X, I}, {Ans0, Tree0}) ->\n                Less = query(Tree0, X - 1, 0),\n                NotGreater = query(Tree0, X, 0),\n                Cost = case Less < I - NotGreater of true -> Less; false -> I - NotGreater end,\n                {Ans0 + Cost, update(Tree0, X, M)}\n            end,\n            {0, #{}},\n            Indexed\n        ),\n    Ans rem 1000000007.\n\nquery(_Tree, 0, Acc) ->\n    Acc;\nquery(Tree, X, Acc) ->\n    query(Tree, X - band(X, -X), Acc + maps:get(X, Tree, 0)).\n\nupdate(Tree, X, M) when X > M ->\n    Tree;\nupdate(Tree, X, M) ->\n    Tree1 = maps:update_with(X, fun(V) -> V + 1 end, 1, Tree),\n    update(Tree1, X + band(X, -X), M).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide create-sorted-array)\n(define MOD 1000000007)\n(define (create-sorted-array instructions)\n  (define m (apply max instructions))\n  (define bit (make-vector (add1 m) 0))\n  (define (update x)\n    (let loop ([i x])\n      (when (<= i m)\n        (vector-set! bit i (add1 (vector-ref bit i)))\n        (loop (+ i (bitwise-and i (- i)))))))\n  (define (query x)\n    (let loop ([i x] [s 0])\n      (if (zero? i) s (loop (- i (bitwise-and i (- i))) (+ s (vector-ref bit i))))))\n  (for/fold ([ans 0] [i 0] #:result (modulo ans MOD)) ([x (in-list instructions)])\n    (define less (query (sub1 x)))\n    (define leq (query x))\n    (define cost (min less (- i leq)))\n    (update x)\n    (values (+ ans cost) (add1 i))))\n"
   }
  },
  "tags": [

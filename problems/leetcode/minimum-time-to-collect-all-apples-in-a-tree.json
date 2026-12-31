@@ -1888,6 +1888,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minTime(n: Int, edges: [[Int]], hasApple: [Bool]) -> Int {\n        var g = [[Int]](repeating: [], count: n)\n        for e in edges {\n            g[e[0]].append(e[1])\n            g[e[1]].append(e[0])\n        }\n        var vis = [Bool](repeating: false, count: n)\n        return dfs(0, 0, g, hasApple, &vis)\n    }\n\n    private func dfs(_ u: Int, _ cost: Int, _ g: [[Int]], _ hasApple: [Bool], _ vis: inout [Bool]) -> Int {\n        if vis[u] { return 0 }\n        vis[u] = true\n        var nxtCost = 0\n        for v in g[u] {\n            nxtCost += dfs(v, 2, g, hasApple, &vis)\n        }\n        if !hasApple[u] && nxtCost == 0 {\n            return 0\n        }\n        return cost + nxtCost\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-time)\n(define (min-time n edges hasApple)\n  (let ([g (make-vector n '())] [vis (make-vector n #f)])\n    (for ([e edges])\n      (let ([u (car e)] [v (cadr e)])\n        (vector-set! g u (cons v (vector-ref g u)))\n        (vector-set! g v (cons u (vector-ref g v)))))\n    (let rec ([u 0] [cost 0])\n      (if (vector-ref vis u) 0\n          (begin\n            (vector-set! vis u #t)\n            (let ([nxt (for/sum ([v (vector-ref g u)]) (rec v 2))])\n              (if (and (not (list-ref hasApple u)) (= nxt 0)) 0 (+ cost nxt))))))))\n"
   }
  },
  "tags": [

@@ -100,6 +100,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string MinimizeResult(string expression) {\n        int idx = expression.IndexOf('+');\n        string l = expression.Substring(0, idx);\n        string r = expression.Substring(idx + 1);\n        int m = l.Length, n = r.Length;\n        long mi = long.MaxValue;\n        string ans = \"\";\n        for (int i = 0; i < m; ++i) {\n            for (int j = 0; j < n; ++j) {\n                long c = long.Parse(l.Substring(i)) + long.Parse(r.Substring(0, j + 1));\n                long a = i == 0 ? 1 : long.Parse(l.Substring(0, i));\n                long b = j == n - 1 ? 1 : long.Parse(r.Substring(j + 1));\n                long t = a * b * c;\n                if (t < mi) {\n                    mi = t;\n                    ans = $\"{l.Substring(0, i)}({l.Substring(i)}+{r.Substring(0, j + 1)}){r.Substring(j + 1)}\";\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimize-result)\n(define (minimize-result expression)\n  (define parts (string-split expression \"+\"))\n  (define l (car parts)) (define r (cadr parts))\n  (define m (string-length l)) (define n (string-length r))\n  (define best #f) (define best-str #f)\n  (for* ([i (in-range m)] [j (in-range n)])\n    (define c (+ (string->number (substring l i)) (string->number (substring r 0 (add1 j)))))\n    (define a (if (zero? i) 1 (string->number (substring l 0 i))))\n    (define b (if (= j (sub1 n)) 1 (string->number (substring r (add1 j)))))\n    (define t (* a b c))\n    (when (or (not best) (< t best))\n      (set! best t)\n      (set! best-str (string-append (substring l 0 i) \"(\" (substring l i) \"+\"\n                                    (substring r 0 (add1 j)) \")\" (substring r (add1 j))))))\n  best-str)\n"
   }
  },
  "tags": [

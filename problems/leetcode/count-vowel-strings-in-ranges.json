@@ -887,6 +887,9 @@
   },
   "erlang": {
    "solution": "vowel_strings(Words, Queries) ->\n    Prefix = list_to_tuple(build(Words, 0, [0])),\n    [element(R + 2, Prefix) - element(L + 1, Prefix) || [L, R] <- Queries].\n\nbuild([], _Count, Acc) ->\n    lists:reverse(Acc);\nbuild([Word | Rest], Count, Acc) ->\n    Count2 = case vowel_word(Word) of\n        true -> Count + 1;\n        false -> Count\n    end,\n    build(Rest, Count2, [Count2 | Acc]).\n\nvowel_word([First | _] = Word) ->\n    is_vowel(First) andalso is_vowel(lists:last(Word)).\n\nis_vowel(C) ->\n    lists:member(C, \"aeiou\").\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide vowel-strings)\n(define (vowel-strings words queries)\n  (define (vowel-str? w)\n    (define vowels '(#\\a #\\e #\\i #\\o #\\u))\n    (and (member (string-ref w 0) vowels)\n         (member (string-ref w (- (string-length w) 1)) vowels)))\n  (define pref (make-vector (+ (length words) 1) 0))\n  (for ([w words] [i (in-naturals)])\n    (vector-set! pref (+ i 1)\n                 (+ (vector-ref pref i) (if (vowel-str? w) 1 0))))\n  (for/list ([q queries])\n    (- (vector-ref pref (+ (list-ref q 1) 1))\n       (vector-ref pref (list-ref q 0)))))\n"
   }
  },
  "tags": [

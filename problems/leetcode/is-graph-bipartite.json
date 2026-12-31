@@ -126,6 +126,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool IsBipartite(int[][] graph) {\n        int n = graph.Length;\n        int[] color = new int[n];\n        for (int i = 0; i < n; ++i) {\n            if (color[i] == 0) {\n                color[i] = 1;\n                var queue = new Queue<int>();\n                queue.Enqueue(i);\n                while (queue.Count > 0) {\n                    int a = queue.Dequeue();\n                    int nextColor = -color[a];\n                    foreach (int b in graph[a]) {\n                        if (color[b] == 0) {\n                            color[b] = nextColor;\n                            queue.Enqueue(b);\n                        } else if (color[b] == color[a]) {\n                            return false;\n                        }\n                    }\n                }\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket (provide is-bipartite) (define (is-bipartite graph) (define n (length graph)) (define color (make-vector n 0)) (define (dfs a c) (vector-set! color a c) (let loop ([bs (list-ref graph a)]) (cond [(null? bs) #t] [else (let ([b (car bs)]) (cond [(= (vector-ref color b) c) #f] [(and (= (vector-ref color b) 0) (not (dfs b (- c)))) #f] [else (loop (cdr bs))]))]))) (let loop ([i 0]) (if (>= i n) #t (if (and (= (vector-ref color i) 0) (not (dfs i 1))) #f (loop (add1 i))))))\n"
   }
  },
  "tags": [

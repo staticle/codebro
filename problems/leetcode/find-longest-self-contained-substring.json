@@ -1483,6 +1483,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxSubstringLength(string s) {\n        int[] first = new int[26];\n        int[] last = new int[26];\n        Array.Fill(first, -1);\n        int n = s.Length;\n        for (int i = 0; i < n; ++i) {\n            int c = s[i] - 'a';\n            if (first[c] == -1) {\n                first[c] = i;\n            }\n            last[c] = i;\n        }\n        int ans = -1;\n        for (int k = 0; k < 26; ++k) {\n            int i = first[k];\n            if (i == -1) {\n                continue;\n            }\n            int mx = last[k];\n            for (int j = i; j < n; ++j) {\n                int c = s[j] - 'a';\n                int a = first[c];\n                int b = last[c];\n                if (a < i) {\n                    break;\n                }\n                mx = Math.Max(mx, b);\n                if (mx == j && j - i + 1 < n) {\n                    ans = Math.Max(ans, j - i + 1);\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-substring-length)\n(define (max-substring-length s)\n  (define n (string-length s))\n  (define v (list->vector (string->list s)))\n  (define first (make-hash))\n  (define last (make-hash))\n  (for ([i (in-range n)])\n    (define c (vector-ref v i))\n    (unless (hash-has-key? first c) (hash-set! first c i))\n    (hash-set! last c i))\n  (define ans -1)\n  (for ([i (in-range n)])\n    (define mx (hash-ref last (vector-ref v i)))\n    (let loop ([j i])\n      (when (< j n)\n        (define c (vector-ref v j))\n        (define a (hash-ref first c))\n        (when (>= a i)\n          (define b (hash-ref last c))\n          (set! mx (max mx b))\n          (when (and (= mx j) (< (+ 1 (- j i)) n))\n            (set! ans (max ans (+ 1 (- j i)))))\n          (loop (add1 j))))))\n  ans)"
   }
  },
  "tags": [

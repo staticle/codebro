@@ -1476,6 +1476,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numberOfPairs(points: List<List<Int>>): Int {\n        val sorted = points.sortedWith(compareBy({ it[0] }, { -it[1] }))\n        var ans = 0\n        val n = sorted.size\n        for (i in 0 until n) {\n            val y1 = sorted[i][1]\n            var maxY = Int.MIN_VALUE\n            for (j in i + 1 until n) {\n                val y2 = sorted[j][1]\n                if (maxY < y2 && y2 <= y1) {\n                    maxY = y2\n                    ans++\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-pairs)\n\n(define (number-of-pairs points)\n  (define ps (sort points (lambda (a b)\n                            (or (< (car a) (car b))\n                                (and (= (car a) (car b)) (> (cadr a) (cadr b)))))))\n  (let loop ([xs ps] [ans 0])\n    (if (null? xs)\n        ans\n        (let ([y1 (cadar xs)])\n          (let inner ([rest (cdr xs)] [max-y -inf.0] [cnt 0])\n            (if (null? rest)\n                (loop (cdr xs) (+ ans cnt))\n                (let ([y2 (cadar rest)])\n                  (if (and (< max-y y2) (<= y2 y1))\n                      (inner (cdr rest) y2 (add1 cnt))\n                      (inner (cdr rest) max-y cnt)))))))))\n"
   }
  },
  "tags": [

@@ -1676,6 +1676,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private int[] nums;\n    private long[] cur;\n    private long target;\n    private int k;\n\n    public bool CanPartitionKSubsets(int[] nums, int k) {\n        long sum = 0;\n        foreach (int v in nums) {\n            sum += v;\n        }\n        if (sum % k != 0) {\n            return false;\n        }\n        this.target = sum / k;\n        this.k = k;\n        this.cur = new long[k];\n        Array.Sort(nums);\n        this.nums = nums;\n        return Dfs(nums.Length - 1);\n    }\n\n    private bool Dfs(int i) {\n        if (i < 0) {\n            return true;\n        }\n        for (int j = 0; j < k; ++j) {\n            if (j > 0 && cur[j] == cur[j - 1]) {\n                continue;\n            }\n            cur[j] += nums[i];\n            if (cur[j] <= target && Dfs(i - 1)) {\n                return true;\n            }\n            cur[j] -= nums[i];\n        }\n        return false;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-partition-k-subsets)\n(define (can-partition-k-subsets nums k)\n  (define total (apply + nums))\n  (if (not (zero? (modulo total k))) #f\n      (let ([target (quotient total k)]\n            [nums (sort nums >)]\n            [cur (make-vector k 0)])\n        (define (dfs i)\n          (if (= i (length nums)) #t\n              (let loop ([j 0])\n                (cond [(= j k) #f]\n                      [(and (> j 0) (= (vector-ref cur j) (vector-ref cur (sub1 j)))) (loop (add1 j))]\n                      [else (vector-set! cur j (+ (vector-ref cur j) (list-ref nums i)))\n                            (if (and (<= (vector-ref cur j) target) (dfs (add1 i)))\n                                #t\n                                (begin (vector-set! cur j (- (vector-ref cur j) (list-ref nums i))) (loop (add1 j))))]))))\n        (dfs 0))))\n"
   }
  },
  "tags": [

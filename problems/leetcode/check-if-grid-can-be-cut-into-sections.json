@@ -110,6 +110,9 @@
   },
   "erlang": {
    "solution": "check_valid_cuts(_N, Rectangles) ->\n    Xs = [{X1, X2} || [X1, _, X2, _] <- Rectangles],\n    Ys = [{Y1, Y2} || [_, Y1, _, Y2] <- Rectangles],\n    sections(Xs) >= 3 orelse sections(Ys) >= 3.\n\nsections(Intervals) ->\n    {Count, _End} =\n        lists:foldl(\n            fun({A, B}, {Count, End}) ->\n                case A >= End of\n                    true -> {Count + 1, B};\n                    false -> {Count, max(End, B)}\n                end\n            end,\n            {0, -1},\n            lists:sort(Intervals)\n        ),\n    Count.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide check-valid-cuts)\n(define (lines>=3? coords)\n  (let loop ([cs (sort coords (lambda (a b)\n                                (or (< (car a) (car b))\n                                    (and (= (car a) (car b)) (< (cdr a) (cdr b))))))]\n             [overlap 0] [lines 0])\n    (if (null? cs)\n        (>= lines 3)\n        (let ([no (+ overlap (if (= (cdar cs) 1) 1 -1))])\n          (loop (cdr cs) no (if (zero? no) (add1 lines) lines))))))\n(define (check-valid-cuts n rectangles)\n  (define xs '()) (define ys '())\n  (for ([r (in-list rectangles)])\n    (match-define (list x1 y1 x2 y2) r)\n    (set! ys (list* (cons y2 0) (cons y1 1) ys))\n    (set! xs (list* (cons x2 0) (cons x1 1) xs)))\n  (or (lines>=3? xs) (lines>=3? ys)))"
   }
  },
  "tags": [

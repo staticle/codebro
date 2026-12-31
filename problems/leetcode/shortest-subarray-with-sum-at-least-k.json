@@ -1686,6 +1686,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int ShortestSubarray(int[] nums, int k) {\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 0; i < n; i++) {\n            s[i + 1] = s[i] + nums[i];\n        }\n\n        LinkedList<int> q = new LinkedList<int>();\n        int ans = n + 1;\n\n        for (int i = 0; i <= n; i++) {\n            while (q.Count > 0 && s[i] - s[q.First.Value] >= k) {\n                int len = i - q.First.Value;\n                if (len < ans) {\n                    ans = len;\n                }\n                q.RemoveFirst();\n            }\n            while (q.Count > 0 && s[q.Last.Value] >= s[i]) {\n                q.RemoveLast();\n            }\n            q.AddLast(i);\n        }\n\n        return ans > n ? -1 : ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide shortest-subarray)\n\n(define (shortest-subarray nums k)\n  (define n (length nums))\n  (define s (make-vector (add1 n) 0))\n  (for ([x (in-list nums)] [i (in-naturals 1)])\n    (vector-set! s i (+ (vector-ref s (sub1 i)) x)))\n  (define q (make-vector (add1 n) 0))\n  (define head 0)\n  (define tail 0)\n  (define ans +inf.0)\n  (for ([i (in-range (add1 n))])\n    (define v (vector-ref s i))\n    (let loop1 ()\n      (when (and (< head tail) (>= (- v (vector-ref s (vector-ref q head))) k))\n        (set! ans (min ans (- i (vector-ref q head))))\n        (set! head (add1 head))\n        (loop1)))\n    (let loop2 ()\n      (when (and (< head tail) (>= (vector-ref s (vector-ref q (sub1 tail))) v))\n        (set! tail (sub1 tail))\n        (loop2)))\n    (vector-set! q tail i)\n    (set! tail (add1 tail)))\n  (if (= ans +inf.0) -1 ans))\n"
   }
  },
  "tags": [

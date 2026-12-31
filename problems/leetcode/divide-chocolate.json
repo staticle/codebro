@@ -1684,6 +1684,9 @@
   },
   "erlang": {
    "solution": "maximize_sweetness(Sweetness, K) ->\n    bsearch(Sweetness, K, 0, lists:sum(Sweetness)).\n\nbsearch(_Sweetness, _K, L, R) when L >= R ->\n    L;\nbsearch(Sweetness, K, L, R) ->\n    Mid = (L + R + 1) div 2,\n    case check(Sweetness, K, Mid) of\n        true -> bsearch(Sweetness, K, Mid, R);\n        false -> bsearch(Sweetness, K, L, Mid - 1)\n    end.\n\ncheck(Sweetness, K, X) ->\n    {Cnt, _} =\n        lists:foldl(\n            fun(V, {Cnt, S}) ->\n                S1 = S + V,\n                case S1 >= X of\n                    true -> {Cnt + 1, 0};\n                    false -> {Cnt, S1}\n                end\n            end,\n            {0, 0},\n            Sweetness\n        ),\n    Cnt > K.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximize-sweetness)\n(define (maximize-sweetness sweetness k)\n  (define (check x)\n    (let loop ([s 0] [cnt 0] [rest sweetness])\n      (if (null? rest)\n          (> cnt k)\n          (let ([s2 (+ s (car rest))])\n            (if (>= s2 x)\n                (loop 0 (+ cnt 1) (cdr rest))\n                (loop s2 cnt (cdr rest)))))))\n  (define total (apply + sweetness))\n  (let loop ([l 0] [r total])\n    (if (>= l r)\n        l\n        (let ([mid (quotient (+ l r 1) 2)])\n          (if (check mid)\n              (loop mid r)\n              (loop l (- mid 1)))))))\n"
   }
  },
  "tags": [

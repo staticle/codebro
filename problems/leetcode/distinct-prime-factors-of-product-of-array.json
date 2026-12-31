@@ -1478,6 +1478,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int DistinctPrimeFactors(int[] nums) {\n        var s = new HashSet<int>();\n        foreach (int raw in nums) {\n            int n = raw;\n            for (int i = 2; i <= n / i; ++i) {\n                if (n % i == 0) {\n                    s.Add(i);\n                    while (n % i == 0) {\n                        n /= i;\n                    }\n                }\n            }\n            if (n > 1) {\n                s.Add(n);\n            }\n        }\n        return s.Count;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(require racket/set)\n(provide distinct-prime-factors)\n(define (distinct-prime-factors nums)\n  (let ([s (mutable-set)])\n    (for ([orig nums])\n      (let outer ([n orig] [i 2])\n        (cond\n          [(> i (quotient n i)) (when (> n 1) (set-add! s n))]\n          [(= (modulo n i) 0)\n           (set-add! s i)\n           (let inner ([n n]) (if (= (modulo n i) 0) (inner (quotient n i)) (outer n (add1 i))))]\n          [else (outer n (add1 i))])))\n    (set-count s)))\n"
   }
  },
  "tags": [

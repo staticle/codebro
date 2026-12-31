@@ -389,6 +389,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func constructFromPrePost(_ preorder: [Int], _ postorder: [Int]) -> TreeNode? {\n        var pos = [Int: Int]()\n        for (i, x) in postorder.enumerated() {\n            pos[x] = i\n        }\n        return dfs(0, preorder.count - 1, 0, postorder.count - 1, preorder: preorder, pos: pos)\n    }\n\n    private func dfs(_ a: Int, _ b: Int, _ c: Int, _ d: Int, preorder: [Int], pos: [Int: Int]) -> TreeNode? {\n        if a > b {\n            return nil\n        }\n        let root = TreeNode(preorder[a])\n        if a == b {\n            return root\n        }\n        let i = pos[preorder[a + 1]]!\n        let m = i - c + 1\n        root.left = dfs(a + 1, a + m, c, i, preorder: preorder, pos: pos)\n        root.right = dfs(a + m + 1, b, i + 1, d - 1, preorder: preorder, pos: pos)\n        return root\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide construct-from-pre-post)\n(define (construct-from-pre-post preorder postorder)\n  (define pre (list->vector preorder))\n  (define pos (for/hash ([x (in-list postorder)] [i (in-naturals)]) (values x i)))\n  (define (dfs a b c d)\n    (if (> a b)\n        #f\n        (let ([root (TreeNode (vector-ref pre a) #f #f)])\n          (if (= a b)\n              root\n              (let* ([i (hash-ref pos (vector-ref pre (add1 a)))]\n                     [m (- i c -1)])\n                (set-TreeNode-left! root (dfs (add1 a) (+ a m) c i))\n                (set-TreeNode-right! root (dfs (+ a m 1) b (add1 i) (sub1 d)))\n                root)))))\n  (dfs 0 (sub1 (length preorder)) 0 (sub1 (length postorder))))\n"
   }
  },
  "tags": [

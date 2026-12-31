@@ -1472,6 +1472,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string[] FindRelativeRanks(int[] score) {\n        int n = score.Length;\n        int[] idx = new int[n];\n        for (int i = 0; i < n; ++i) {\n            idx[i] = i;\n        }\n        Array.Sort(idx, (a, b) => score[b].CompareTo(score[a]));\n        string[] top3 = { \"Gold Medal\", \"Silver Medal\", \"Bronze Medal\" };\n        string[] ans = new string[n];\n        for (int i = 0; i < n; ++i) {\n            ans[idx[i]] = i < 3 ? top3[i] : (i + 1).ToString();\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-relative-ranks)\n\n(define (find-relative-ranks score)\n  (define n (length score))\n  (define indexed\n    (sort (for/list ([s (in-list score)] [i (in-range n)]) (cons s i))\n          > #:key car))\n  (define ans (make-vector n \"\"))\n  (for ([item (in-list indexed)] [rank (in-range n)])\n    (define i (cdr item))\n    (vector-set! ans i\n                 (cond\n                   [(= rank 0) \"Gold Medal\"]\n                   [(= rank 1) \"Silver Medal\"]\n                   [(= rank 2) \"Bronze Medal\"]\n                   [else (number->string (+ rank 1))])))\n  (vector->list ans))\n"
   }
  },
  "tags": [

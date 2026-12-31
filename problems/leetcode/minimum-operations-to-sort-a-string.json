@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperations(string s) {\n        bool isSorted = true;\n        int n = s.Length;\n        char mn = s[0];\n        char mx = s[0];\n\n        for (int i = 1; i < n; i++) {\n            if (s[i] < mn) {\n                mn = s[i];\n            }\n            if (s[i] > mx) {\n                mx = s[i];\n            }\n            if (s[i] < s[i - 1]) {\n                isSorted = false;\n            }\n        }\n\n        if (isSorted) {\n            return 0;\n        }\n        if (n == 2) {\n            return -1;\n        }\n        if (s[0] == mn || s[n - 1] == mx) {\n            return 1;\n        }\n        for (int i = 1; i < n - 1; i++) {\n            if (s[i] == mn || s[i] == mx) {\n                return 2;\n            }\n        }\n        return 3;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations s)\n  (define n (string-length s))\n  (cond\n    [(for/and ([i (in-range 1 n)])\n       (char<=? (string-ref s (sub1 i)) (string-ref s i))) 0]\n    [(= n 2) -1]\n    [else\n     (define mn (for/fold ([m #\\z]) ([c (in-string s)]) (if (char<? c m) c m)))\n     (define mx (for/fold ([m #\\a]) ([c (in-string s)]) (if (char>? c m) c m)))\n     (cond\n       [(or (char=? (string-ref s 0) mn) (char=? (string-ref s (sub1 n)) mx)) 1]\n       [(for/or ([i (in-range 1 (sub1 n))])\n          (define c (string-ref s i))\n          (or (char=? c mn) (char=? c mx))) 2]\n       [else 3])]))\n"
   }
  },
  "tags": [

@@ -1680,6 +1680,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] DelayedCount(int[] nums, int k) {\n        int n = nums.Length;\n        var cnt = new Dictionary<int, int>();\n        int[] ans = new int[n];\n        for (int i = n - k - 2; i >= 0; i--) {\n            int val = nums[i + k + 1];\n            cnt[val] = cnt.TryGetValue(val, out int c) ? c + 1 : 1;\n            ans[i] = cnt.TryGetValue(nums[i], out int cur) ? cur : 0;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide delayed-count)\n(define (delayed-count nums k)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define cnt (make-hash))\n  (define ans (make-vector n 0))\n  (for ([i (in-range (- n k 2) -1 -1)])\n    (define x (vector-ref v (+ i k 1)))\n    (hash-update! cnt x add1 0)\n    (vector-set! ans i (hash-ref cnt (vector-ref v i) 0)))\n  (vector->list ans))"
   }
  },
  "tags": [

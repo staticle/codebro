@@ -225,6 +225,9 @@
   },
   "erlang": {
    "solution": "num_decodings(S) -> loop(S, none, 0, 1).\n\nloop([], _Prev, _A, B) -> B;\nloop([Ch | Rest], Prev, A, B) ->\n    C0 =\n        if\n            Ch =/= $0 -> B;\n            true -> 0\n        end,\n    C =\n        case Prev of\n            none ->\n                C0;\n            _ ->\n                if\n                    Prev =/= $0, (Prev - $0) * 10 + (Ch - $0) =< 26 -> C0 + A;\n                    true -> C0\n                end\n        end,\n    loop(Rest, Ch, B, C).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-decodings)\n(define (num-decodings s)\n  (define n (string-length s))\n  (define f (make-vector (add1 n) 0))\n  (vector-set! f 0 1)\n  (for ([i (in-range 1 (add1 n))])\n    (when (not (char=? (string-ref s (sub1 i)) #\\0))\n      (vector-set! f i (+ (vector-ref f i) (vector-ref f (sub1 i)))))\n    (when (and (> i 1)\n               (not (char=? (string-ref s (- i 2)) #\\0))\n               (let ([two (+ (* (- (char->integer (string-ref s (- i 2))) 48) 10)\n                            (- (char->integer (string-ref s (sub1 i))) 48))])\n                 (<= two 26)))\n      (vector-set! f i (+ (vector-ref f i) (vector-ref f (- i 2))))))\n  (vector-ref f n))\n"
   }
  },
  "tags": [

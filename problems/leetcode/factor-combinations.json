@@ -1477,6 +1477,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def getFactors(n: Int): Array[Array[Int]] = {\n    val ans = scala.collection.mutable.ArrayBuffer[Array[Int]]()\n    val t = scala.collection.mutable.ArrayBuffer[Int]()\n\n    def dfs(curr: Int, start: Int): Unit = {\n      if (t.nonEmpty) {\n        val cp = new Array[Int](t.length + 1)\n        var k = 0\n        while (k < t.length) {\n          cp(k) = t(k)\n          k += 1\n        }\n        cp(t.length) = curr\n        ans += cp\n      }\n      var j = start\n      while (j <= curr / j) {\n        if (curr % j == 0) {\n          t += j\n          dfs(curr / j, j)\n          t.remove(t.length - 1)\n        }\n        j += 1\n      }\n    }\n\n    dfs(n, 2)\n    ans.toArray\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide get-factors)\n\n(define (get-factors n)\n  (define res '())\n  (define (dfs start remain path)\n    (for ([i (in-range start (add1 (integer-sqrt remain)))])\n      (when (= (remainder remain i) 0)\n        (define q (quotient remain i))\n        (set! res (cons (append path (list i q)) res))\n        (dfs i q (append path (list i))))))\n  (dfs 2 n '())\n  (reverse res))\n"
   }
  },
  "tags": [

@@ -1462,6 +1462,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun splitArray(nums: List<Int>): Boolean {\n        val n = nums.size\n        val s = IntArray(n + 1)\n        for (i in 0 until n) {\n            s[i + 1] = s[i] + nums[i]\n        }\n        for (j in 3 until n - 3) {\n            val seen = HashSet<Int>()\n            for (i in 1 until j - 1) {\n                if (s[i] == s[j] - s[i + 1]) {\n                    seen.add(s[i])\n                }\n            }\n            for (k in j + 2 until n - 1) {\n                if (s[n] - s[k + 1] == s[k] - s[j + 1] && seen.contains(s[n] - s[k + 1])) {\n                    return true\n                }\n            }\n        }\n        return false\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide split-array)\n\n(define (split-array nums)\n  (define n (length nums))\n  (if (< n 7)\n      #f\n      (let* ([v (list->vector nums)]\n             [s (make-vector n 0)])\n        (vector-set! s 0 (vector-ref v 0))\n        (for ([i (in-range 1 n)])\n          (vector-set! s i (+ (vector-ref s (- i 1)) (vector-ref v i))))\n        (define (range-sum l r)\n          (if (= l 0)\n              (vector-ref s r)\n              (- (vector-ref s r) (vector-ref s (- l 1)))))\n        (define found #f)\n        (for ([j (in-range 3 (- n 3))] #:break found)\n          (define seen (make-hash))\n          (for ([i (in-range 1 (- j 1))])\n            (when (= (range-sum 0 (- i 1))\n                     (range-sum (+ i 1) (- j 1)))\n              (hash-set! seen (range-sum 0 (- i 1)) #t)))\n          (for ([k (in-range (+ j 2) (- n 1))] #:break found)\n            (when (and (= (range-sum (+ j 1) (- k 1))\n                          (range-sum (+ k 1) (- n 1)))\n                       (hash-has-key? seen (range-sum (+ j 1) (- k 1))))\n              (set! found #t))))\n        found)))\n"
   }
  },
  "tags": [

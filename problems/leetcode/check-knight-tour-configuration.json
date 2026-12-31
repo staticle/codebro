@@ -1418,6 +1418,9 @@
   },
   "erlang": {
    "solution": "check_valid_grid([[0 | _] | _] = Grid) ->\n    N = length(Grid),\n    Pos =\n        lists:foldl(\n            fun({Row, I}, Acc) ->\n                lists:foldl(\n                    fun({V, J}, Acc2) -> maps:put(V, {I, J}, Acc2) end,\n                    Acc,\n                    lists:zip(Row, lists:seq(0, length(Row) - 1))\n                )\n            end,\n            #{},\n            lists:zip(Grid, lists:seq(0, N - 1))\n        ),\n    adjacent_ok(Pos, 0, N);\ncheck_valid_grid(_Grid) ->\n    false.\n\nadjacent_ok(_Pos, K, N) when K >= N * N - 1 ->\n    true;\nadjacent_ok(Pos, K, N) ->\n    {X1, Y1} = maps:get(K, Pos),\n    {X2, Y2} = maps:get(K + 1, Pos),\n    DX = abs(X1 - X2),\n    DY = abs(Y1 - Y2),\n    case (DX =:= 1 andalso DY =:= 2) orelse (DX =:= 2 andalso DY =:= 1) of\n        true -> adjacent_ok(Pos, K + 1, N);\n        false -> false\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide check-valid-grid)\n(define (check-valid-grid grid)\n  (define n (length grid))\n  (if (not (= (car (car grid)) 0))\n      #f\n      (let ([pos (make-vector (* n n) #f)])\n        (for* ([i (in-range n)] [j (in-range n)])\n          (vector-set! pos (list-ref (list-ref grid i) j) (cons i j)))\n        (for/and ([i (in-range 1 (* n n))])\n          (define a (vector-ref pos (sub1 i)))\n          (define b (vector-ref pos i))\n          (define dx (abs (- (car a) (car b))))\n          (define dy (abs (- (cdr a) (cdr b))))\n          (or (and (= dx 1) (= dy 2)) (and (= dx 2) (= dy 1)))))))\n\n"
   }
  },
  "tags": [

@@ -928,6 +928,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] SortArrayByParityII(int[] nums) {\n        int n = nums.Length;\n        for (int i = 0, j = 1; i < n; i += 2) {\n            if (nums[i] % 2 == 1) {\n                while (nums[j] % 2 == 1) {\n                    j += 2;\n                }\n                int t = nums[i];\n                nums[i] = nums[j];\n                nums[j] = t;\n            }\n        }\n        return nums;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sort-array-by-parity-ii)\n(define (sort-array-by-parity-ii nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (let loop ([i 0] [j 1])\n    (cond [(>= i n) (vector->list v)]\n          [(odd? (vector-ref v i))\n           (let ([k (let skip ([k j]) (if (odd? (vector-ref v k)) (skip (+ k 2)) k))])\n             (define tmp (vector-ref v i))\n             (vector-set! v i (vector-ref v k))\n             (vector-set! v k tmp)\n             (loop (+ i 2) (+ k 2)))]\n          [else (loop (+ i 2) j)])))\n"
   }
  },
  "tags": [

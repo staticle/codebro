@@ -158,6 +158,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var n: Int = 0\n    private val f = HashMap<Int, Int>()\n\n    fun selfDivisiblePermutationCount(n: Int): Int {\n        this.n = n\n        return dfs(0)\n    }\n\n    private fun dfs(mask: Int): Int {\n        f[mask]?.let { return it }\n        var i = mask.countOneBits() + 1\n        if (i > n) {\n            return 1\n        }\n        var ans = 0\n        for (j in 1..n) {\n            if ((mask shr j and 1) == 0 && gcd(i, j) == 1) {\n                ans += dfs(mask or (1 shl j))\n            }\n        }\n        f[mask] = ans\n        return ans\n    }\n\n    private fun gcd(a: Int, b: Int): Int {\n        if (b == 0) return a else gcd(b, a % b)\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide self-divisible-permutation-count)\n(define (gcd a b) (if (zero? b) a (gcd b (remainder a b))))\n(define (self-divisible-permutation-count n)\n  (define memo (make-hash))\n  (define (popcount x) (if (zero? x) 0 (+ 1 (popcount (bitwise-and x (sub1 x))))))\n  (define (dfs mask)\n    (define i (add1 (popcount mask)))\n    (if (> i n) 1\n        (or (hash-ref memo mask #f)\n            (let ([res (for/sum ([j (in-range 1 (add1 n))]\n                                 #:when (and (zero? (bitwise-and mask (arithmetic-shift 1 j)))\n                                             (= 1 (gcd i j))))\n                         (dfs (bitwise-ior mask (arithmetic-shift 1 j))))])\n              (hash-set! memo mask res)\n              res))))\n  (dfs 0))\n"
   }
  },
  "tags": [

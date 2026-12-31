@@ -1466,6 +1466,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string ShortestPalindrome(string s) {\n        int baseValue = 131;\n        int mul = 1;\n        int mod = (int)1e9 + 7;\n        int prefix = 0, suffix = 0;\n        int idx = 0;\n        int n = s.Length;\n\n        for (int i = 0; i < n; ++i) {\n            int t = s[i] - 'a' + 1;\n            prefix = (int)(((long)prefix * baseValue + t) % mod);\n            suffix = (int)((suffix + (long)t * mul) % mod);\n            mul = (int)(((long)mul * baseValue) % mod);\n            if (prefix == suffix) {\n                idx = i + 1;\n            }\n        }\n\n        if (idx == n) {\n            return s;\n        }\n\n        return new string(s.Substring(idx).Reverse().ToArray()) + s;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide shortest-palindrome)\n\n(define (shortest-palindrome s)\n  (define n (string-length s))\n  (if (= n 0)\n      \"\"\n      (let ()\n        (define base 131542391)\n        (define mod 1000000007)\n        (define (mod+ a b) (modulo (+ a b) mod))\n        (define (mod- a b) (modulo (- a b) mod))\n        (define (mod* a b) (modulo (* a b) mod))\n        (define prefix 0)\n        (define suffix 0)\n        (define mul 1)\n        (define idx -1)\n        (for ([i (in-range n)])\n          (define v (+ 1 (- (char->integer (string-ref s i)) (char->integer #\\a))))\n          (set! prefix (mod+ (mod* prefix base) v))\n          (set! suffix (mod+ suffix (mod* mul v)))\n          (when (= prefix suffix)\n            (set! idx i))\n          (set! mul (mod* mul base)))\n        (define add (substring s (+ idx 1) n))\n        (string-append (list->string (reverse (string->list add))) s))))\n"
   }
  },
  "tags": [

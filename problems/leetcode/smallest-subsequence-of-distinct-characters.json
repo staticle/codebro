@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string SmallestSubsequence(string s) {\n        int[] cnt = new int[26];\n        foreach (char c in s) {\n            ++cnt[c - 'a'];\n        }\n        bool[] vis = new bool[26];\n        char[] cs = new char[s.Length];\n        int top = -1;\n        foreach (char c in s) {\n            int idx = c - 'a';\n            --cnt[idx];\n            if (!vis[idx]) {\n                while (top >= 0 && c < cs[top] && cnt[cs[top] - 'a'] > 0) {\n                    vis[cs[top--] - 'a'] = false;\n                }\n                cs[++top] = c;\n                vis[idx] = true;\n            }\n        }\n        return new string(cs, 0, top + 1);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide smallest-subsequence)\n(define (smallest-subsequence s)\n  (define n (string-length s))\n  (define last (make-hash))\n  (for ([i (in-range n)])\n    (hash-set! last (string-ref s i) i))\n  (define stk '())\n  (define vis (make-hash))\n  (for ([i (in-range n)])\n    (define c (string-ref s i))\n    (unless (hash-has-key? vis c)\n      (let loop ()\n        (when (and (pair? stk)\n                   (char>? (car stk) c)\n                   (> (hash-ref last (car stk)) i))\n          (hash-remove! vis (car stk))\n          (set! stk (cdr stk))\n          (loop)))\n      (set! stk (cons c stk))\n      (hash-set! vis c #t)))\n  (list->string (reverse stk)))\n"
   }
  },
  "tags": [

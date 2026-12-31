@@ -96,6 +96,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string MaximumXor(string s, string t) {\n        int[] cnt = new int[2];\n        foreach (char c in t) {\n            cnt[c - '0']++;\n        }\n\n        char[] ans = new char[s.Length];\n        for (int i = 0; i < s.Length; i++) {\n            int x = s[i] - '0';\n            if (cnt[x ^ 1] > 0) {\n                cnt[x ^ 1]--;\n                ans[i] = '1';\n            } else {\n                cnt[x]--;\n                ans[i] = '0';\n            }\n        }\n\n        return new string(ans);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-xor)\n(define (maximum-xor s t)\n  (define cnt (vector 0 0))\n  (for ([c (in-string t)])\n    (define x (if (char=? c #\\0) 0 1))\n    (vector-set! cnt x (add1 (vector-ref cnt x))))\n  (list->string\n   (for/list ([c (in-string s)])\n     (define x (if (char=? c #\\0) 0 1))\n     (if (positive? (vector-ref cnt (bitwise-xor x 1)))\n         (begin (vector-set! cnt (bitwise-xor x 1) (sub1 (vector-ref cnt (bitwise-xor x 1)))) #\\1)\n         (begin (vector-set! cnt x (sub1 (vector-ref cnt x))) #\\0)))))\n"
   }
  },
  "tags": [

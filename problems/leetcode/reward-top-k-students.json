@@ -2288,6 +2288,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func topStudents(positive_feedback: [String], negative_feedback: [String], report: [String], student_id: [Int], k: Int) -> [Int] {\n        let ps = Set(positive_feedback)\n        let ns = Set(negative_feedback)\n        var arr: [(Int, Int)] = []\n        for i in 0..<report.count {\n            let sid = student_id[i]\n            var t = 0\n            for w in report[i].split(separator: \" \") {\n                let word = String(w)\n                if ps.contains(word) {\n                    t += 3\n                } else if ns.contains(word) {\n                    t -= 1\n                }\n            }\n            arr.append((t, sid))\n        }\n        arr.sort { a, b in\n            if a.0 == b.0 {\n                return a.1 < b.1\n            }\n            return a.0 > b.0\n        }\n        return Array(arr.prefix(k).map { $0.1 })\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide top-students)\n\n(define (top-students positive_feedback negative_feedback report student_id k)\n  (define ps (for/hash ([w (in-list positive_feedback)]) (values w #t)))\n  (define ns (for/hash ([w (in-list negative_feedback)]) (values w #t)))\n  (define arr\n    (for/list ([r (in-list report)] [sid (in-list student_id)])\n      (define pts\n        (for/sum ([w (in-list (string-split r))])\n          (cond [(hash-has-key? ps w) 3]\n                [(hash-has-key? ns w) -1]\n                [else 0])))\n      (cons (- pts) sid)))\n  (map cdr (take (sort arr (lambda (a b)\n                             (or (< (car a) (car b))\n                                 (and (= (car a) (car b)) (< (cdr a) (cdr b))))))\n                 k)))\n"
   }
  },
  "tags": [

@@ -1481,6 +1481,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string SmallestString(string s) {\n        int n = s.Length;\n        int i = 0;\n        while (i < n && s[i] == 'a') {\n            i++;\n        }\n\n        char[] chars = s.ToCharArray();\n        if (i == n) {\n            chars[n - 1] = 'z';\n            return new string(chars);\n        }\n\n        int j = i;\n        while (j < n && chars[j] != 'a') {\n            chars[j] = (char)(chars[j] - 1);\n            j++;\n        }\n\n        return new string(chars);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide smallest-string)\n(define (smallest-string s)\n  (define n (string-length s))\n  (let find ([i 0])\n    (cond\n      [(= i n) (string-append (substring s 0 (sub1 n)) \"z\")]\n      [(char=? (string-ref s i) #\\a) (find (add1 i))]\n      [else\n       (let finish ([j i])\n         (if (or (= j n) (char=? (string-ref s j) #\\a))\n             (string-append (substring s 0 i)\n                            (list->string (for/list ([k (in-range i j)])\n                                            (integer->char (sub1 (char->integer (string-ref s k))))))\n                            (substring s j))\n             (finish (add1 j))))])))\n\n"
   }
  },
  "tags": [

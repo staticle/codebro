@@ -1455,6 +1455,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int SumEvenGrandparent(TreeNode root) {\n        if (root == null) {\n            return 0;\n        }\n\n        int ans = 0;\n        Queue<(TreeNode node, int parentVal, int grandVal)> queue = new Queue<(TreeNode, int, int)>();\n        queue.Enqueue((root, 1, 1));\n\n        while (queue.Count > 0) {\n            var (node, parentVal, grandVal) = queue.Dequeue();\n            if (grandVal % 2 == 0) {\n                ans += node.val;\n            }\n            if (node.left != null) {\n                queue.Enqueue((node.left, node.val, parentVal));\n            }\n            if (node.right != null) {\n                queue.Enqueue((node.right, node.val, parentVal));\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sum-even-grandparent)\n(define (sum-even-grandparent root)\n  (define (dfs node x)\n    (if (not node) 0\n        (let* ((val (TreeNode-val node))\n               (left (TreeNode-left node))\n               (right (TreeNode-right node))\n               (ans (+ (dfs left val) (dfs right val))))\n          (if (even? x)\n              (+ ans (if left (TreeNode-val left) 0) (if right (TreeNode-val right) 0))\n              ans))))\n  (dfs root 1))\n"
   }
  },
  "tags": [

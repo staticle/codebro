@@ -1469,6 +1469,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int TotalSteps(int[] nums) {\n        int n = nums.Length;\n        Stack<int> stk = new Stack<int>();\n        int[] dp = new int[n];\n        int ans = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            while (stk.Count > 0 && nums[i] > nums[stk.Peek()]) {\n                dp[i] = Math.Max(dp[i] + 1, dp[stk.Pop()]);\n                ans = Math.Max(ans, dp[i]);\n            }\n            stk.Push(i);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide total-steps)\n(define (total-steps nums)\n  (let* ([n (length nums)] [dp (make-vector n 0)] [stk '()] [ans 0])\n    (for ([i (in-range (- n 1) -1 -1)])\n      (let loop ()\n        (when (and (not (null? stk)) (> (list-ref nums i) (list-ref nums (car stk))))\n          (vector-set! dp i (max (+ (vector-ref dp i) 1) (vector-ref dp (car stk))))\n          (set! ans (max ans (vector-ref dp i)))\n          (set! stk (cdr stk))\n          (loop)))\n      (set! stk (cons i stk)))\n    ans))\n"
   }
  },
  "tags": [

@@ -1486,6 +1486,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string[] FindItinerary(string[][] tickets) {\n        Array.Sort(tickets, (a, b) => string.CompareOrdinal(b[1], a[1]));\n        var g = new Dictionary<string, List<string>>();\n        foreach (var ticket in tickets) {\n            if (!g.TryGetValue(ticket[0], out var list)) {\n                list = new List<string>();\n                g[ticket[0]] = list;\n            }\n            list.Add(ticket[1]);\n        }\n\n        var stk = new Stack<string>();\n        var ans = new List<string>();\n        stk.Push(\"JFK\");\n        while (stk.Count > 0) {\n            string f = stk.Peek();\n            if (g.TryGetValue(f, out var list) && list.Count > 0) {\n                string t = list[list.Count - 1];\n                list.RemoveAt(list.Count - 1);\n                stk.Push(t);\n            } else {\n                ans.Add(stk.Pop());\n            }\n        }\n\n        ans.Reverse();\n        return ans.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-itinerary)\n(define (find-itinerary tickets)\n  (define graph (make-hash))\n  (for ([t (in-list tickets)])\n    (define from (first t))\n    (define to (second t))\n    (hash-set! graph from (cons to (hash-ref graph from '()))))\n  (for ([k (in-hash-keys graph)])\n    (hash-set! graph k (sort (hash-ref graph k) string<?)))\n  (define route '())\n  (define (visit airport)\n    (let loop ()\n      (define lst (hash-ref graph airport '()))\n      (when (not (null? lst))\n        (define next (car lst))\n        (hash-set! graph airport (cdr lst))\n        (visit next)\n        (loop)))\n    (set! route (cons airport route)))\n  (visit \"JFK\")\n  route)\n"
   }
  },
  "tags": [

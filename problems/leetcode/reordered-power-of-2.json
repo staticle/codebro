@@ -1483,6 +1483,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool ReorderedPowerOf2(int n) {\n        string target = CountDigits(n);\n        for (int i = 1; i <= 1000000000; i <<= 1) {\n            if (target == CountDigits(i)) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    private string CountDigits(int x) {\n        char[] cnt = new char[10];\n        for (; x > 0; x /= 10) {\n            cnt[x % 10]++;\n        }\n        return new string(cnt);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide reordered-power-of2)\n(define (reordered-power-of2 n)\n  (define (f x)\n    (define v (make-vector 10 0))\n    (let loop ([x x])\n      (when (> x 0)\n        (vector-set! v (remainder x 10) (add1 (vector-ref v (remainder x 10))))\n        (loop (quotient x 10))))\n    v)\n  (define target (f n))\n  (let loop ([i 1])\n    (cond [(> i 1000000000) #f]\n          [(equal? (f i) target) #t]\n          [else (loop (arithmetic-shift i 1))])))"
   }
  },
  "tags": [

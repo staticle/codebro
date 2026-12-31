@@ -1131,6 +1131,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] CountBlackBlocks(int m, int n, int[][] coordinates) {\n        var cnt = new Dictionary<long, int>(coordinates.Length);\n        int[] dirs = { 0, 0, -1, -1, 0 };\n        foreach (var e in coordinates) {\n            int x = e[0], y = e[1];\n            for (int k = 0; k < 4; ++k) {\n                int i = x + dirs[k], j = y + dirs[k + 1];\n                if (i >= 0 && i < m - 1 && j >= 0 && j < n - 1) {\n                    long key = 1L * i * n + j;\n                    cnt[key] = cnt.GetValueOrDefault(key, 0) + 1;\n                }\n            }\n        }\n        long[] ans = new long[5];\n        ans[0] = (m - 1L) * (n - 1);\n        foreach (int count in cnt.Values) {\n            ++ans[count];\n            --ans[0];\n        }\n        return new int[] { (int)ans[0], (int)ans[1], (int)ans[2], (int)ans[3], (int)ans[4] };\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-black-blocks)\n(define (count-black-blocks m n coordinates)\n  (define cnt (make-hash))\n  (for ([c (in-list coordinates)])\n    (define x (car c)) (define y (cadr c))\n    (for* ([a (in-list '(0 -1))] [b (in-list '(0 -1))])\n      (define i (+ x a)) (define j (+ y b))\n      (when (and (<= 0 i) (< i (sub1 m)) (<= 0 j) (< j (sub1 n)))\n        (hash-update! cnt (cons i j) add1 0))))\n  (define ans (make-vector 5 0))\n  (vector-set! ans 0 (- (* (sub1 m) (sub1 n)) (hash-count cnt)))\n  (for ([v (in-hash-values cnt)])\n    (vector-set! ans v (add1 (vector-ref ans v))))\n  (vector->list ans))\n"
   }
  },
  "tags": [

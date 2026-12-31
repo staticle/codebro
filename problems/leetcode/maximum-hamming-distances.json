@@ -1150,6 +1150,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxHammingDistances(_ nums: [Int], _ m: Int) -> [Int] {\n        var dist = [Int](repeating: -1, count: 1 << m)\n        var q = nums\n        for x in nums {\n            dist[x] = 0\n        }\n        var k = 1\n        while !q.isEmpty {\n            var t = [Int]()\n            for x in q {\n                for i in 0..<m {\n                    let y = x ^ (1 << i)\n                    if dist[y] == -1 {\n                        t.append(y)\n                        dist[y] = k\n                    }\n                }\n            }\n            q = t\n            k += 1\n        }\n        let fullMask = (1 << m) - 1\n        return nums.map { m - dist[$0 ^ fullMask] }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-hamming-distances)\n\n(define (max-hamming-distances nums m)\n  (define size (arithmetic-shift 1 m))\n  (define dist (make-vector size -1))\n  (for ([x (in-list nums)]) (vector-set! dist x 0))\n  (let bfs ([q nums] [k 1])\n    (unless (null? q)\n      (define nxt '())\n      (for ([x (in-list q)])\n        (for ([i (in-range m)])\n          (define y (bitwise-xor x (arithmetic-shift 1 i)))\n          (when (= (vector-ref dist y) -1)\n            (vector-set! dist y k)\n            (set! nxt (cons y nxt)))))\n      (bfs nxt (add1 k))))\n  (define full (sub1 size))\n  (for/list ([x (in-list nums)])\n    (- m (vector-ref dist (bitwise-xor x full)))))\n"
   }
  },
  "tags": [

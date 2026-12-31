@@ -1879,6 +1879,9 @@
   },
   "erlang": {
    "solution": "triplet_count(A, B, C) ->\n    {E1, O1} = counts(A),\n    {E2, O2} = counts(B),\n    {E3, O3} = counts(C),\n    E1 * E2 * E3 + E1 * O2 * O3 + O1 * E2 * O3 + O1 * O2 * E3.\n\ncounts(List) ->\n    lists:foldl(\n        fun(X, {E, O}) ->\n            case parity(X) of\n                0 -> {E + 1, O};\n                _ -> {E, O + 1}\n            end\n        end,\n        {0, 0},\n        List).\n\nparity(0) ->\n    0;\nparity(X) ->\n    (X band 1) bxor parity(X bsr 1).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide triplet-count)\n\n(define (bit-parity x)\n  (let loop ([x x] [p 0])\n    (if (= x 0) p (loop (arithmetic-shift x -1) (bitwise-xor p (bitwise-and x 1))))))\n\n(define (triplet-count a b c)\n  (define ca (vector 0 0)) (define cb (vector 0 0)) (define cc (vector 0 0))\n  (for ([x (in-list a)]) (vector-set! ca (bit-parity x) (add1 (vector-ref ca (bit-parity x)))))\n  (for ([x (in-list b)]) (vector-set! cb (bit-parity x) (add1 (vector-ref cb (bit-parity x)))))\n  (for ([x (in-list c)]) (vector-set! cc (bit-parity x) (add1 (vector-ref cc (bit-parity x)))))\n  (for*/sum ([i (in-range 2)] [j (in-range 2)] [k (in-range 2)]\n             #:when (= (modulo (+ i j k) 2) 0))\n    (* (vector-ref ca i) (vector-ref cb j) (vector-ref cc k))))\n"
   }
  },
  "tags": [

@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private static readonly int MX = 1_000_001;\n    private static readonly int[] LPF = BuildLpf();\n\n    private static int[] BuildLpf() {\n        int[] lpf = new int[MX + 1];\n        for (int i = 2; i <= MX; ++i) {\n            if (lpf[i] == 0) {\n                for (int j = i; j <= MX; j += i) {\n                    if (lpf[j] == 0) {\n                        lpf[j] = i;\n                    }\n                }\n            }\n        }\n        return lpf;\n    }\n\n    public int MinOperations(int[] nums) {\n        int ans = 0;\n        for (int i = nums.Length - 2; i >= 0; i--) {\n            if (nums[i] > nums[i + 1]) {\n                nums[i] = LPF[nums[i]];\n                if (nums[i] > nums[i + 1]) {\n                    return -1;\n                }\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations nums)\n  (let/ec done\n  (define mx 1000000)\n  (define lpf (make-vector (add1 mx) 0))\n  (for ([i (in-range 2 (add1 mx))])\n    (when (= (vector-ref lpf i) 0)\n      (for ([j (in-range i (add1 mx) i)])\n        (when (= (vector-ref lpf j) 0) (vector-set! lpf j i)))))\n  (define v (list->vector nums))\n  (define ans 0)\n  (for ([i (in-range (- (vector-length v) 2) -1 -1)])\n    (when (> (vector-ref v i) (vector-ref v (add1 i)))\n      (vector-set! v i (vector-ref lpf (vector-ref v i)))\n      (when (> (vector-ref v i) (vector-ref v (add1 i))) (done -1))\n      (set! ans (add1 ans))))\n  ans))\n\n"
   }
  },
  "tags": [

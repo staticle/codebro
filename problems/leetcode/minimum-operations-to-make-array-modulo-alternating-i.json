@@ -1673,6 +1673,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperations(int[] nums, int k) {\n        int n = nums.Length;\n        for (int i = 0; i < n; i++) {\n            nums[i] %= k;\n        }\n\n        int ans = int.MaxValue;\n        for (int x = 0; x < k; x++) {\n            for (int y = 0; y < k; y++) {\n                if (x != y) {\n                    int cnt = 0;\n                    for (int i = 0; i < n; i++) {\n                        int target = (i & 1) == 0 ? x : y;\n                        int diff = Math.Abs(target - nums[i]);\n                        cnt += Math.Min(diff, k - diff);\n                    }\n                    ans = Math.Min(ans, cnt);\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations nums k)\n  (define v (list->vector (map (lambda (x) (remainder x k)) nums)))\n  (define n (vector-length v))\n  (define ans +inf.0)\n  (for* ([x (in-range k)] [y (in-range k)] #:when (not (= x y)))\n    (define cnt\n      (for/sum ([i (in-range n)])\n        (define target (if (even? i) x y))\n        (define d (abs (- target (vector-ref v i))))\n        (min d (- k d))))\n    (set! ans (min ans cnt)))\n  ans)"
   }
  },
  "tags": [

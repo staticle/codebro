@@ -167,6 +167,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinLights(int[] lights) {\n        int n = lights.Length;\n        int[] d = new int[n];\n\n        for (int i = 0; i < n; i++) {\n            int v = lights[i];\n            if (v > 0) {\n                int l = Math.Max(0, i - v);\n                int r = Math.Min(n - 1, i + v);\n                d[l]++;\n                if (r + 1 < n) {\n                    d[r + 1]--;\n                }\n            }\n        }\n\n        int s = 0;\n        int cnt = 0;\n        int ans = 0;\n        foreach (int x in d) {\n            s += x;\n            if (s == 0) {\n                cnt++;\n            } else {\n                ans += (cnt + 2) / 3;\n                cnt = 0;\n            }\n        }\n\n        ans += (cnt + 2) / 3;\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-lights)\n(define (min-lights lights)\n  (define n (length lights)) (define lv (list->vector lights))\n  (define d (make-vector n 0))\n  (for ([i (in-range n)])\n    (define v (vector-ref lv i))\n    (when (> v 0)\n      (define l (max 0 (- i v))) (define r (min (sub1 n) (+ i v)))\n      (vector-set! d l (add1 (vector-ref d l)))\n      (when (< (add1 r) n) (vector-set! d (add1 r) (sub1 (vector-ref d (add1 r)))))))\n  (let loop ([i 0] [s 0] [cnt 0] [ans 0])\n    (if (= i n) (+ ans (quotient (+ cnt 2) 3))\n        (let ([ns (+ s (vector-ref d i))])\n          (if (= ns 0) (loop (add1 i) ns (add1 cnt) ans)\n              (loop (add1 i) ns 0 (+ ans (quotient (+ cnt 2) 3))))))))"
   }
  },
  "tags": [

@@ -1691,6 +1691,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def divide(dividend: Int, divisor: Int): Int = {\n    var a = dividend\n    var b = divisor\n    if (b == 1) {\n      return a\n    }\n    if (a == Int.MinValue && b == -1) {\n      return Int.MaxValue\n    }\n    val sign = (a > 0 && b > 0) || (a < 0 && b < 0)\n    a = if (a > 0) -a else a\n    b = if (b > 0) -b else b\n    var ans = 0\n    while (a <= b) {\n      var x = b\n      var cnt = 1\n      while (x >= (Int.MinValue >> 1) && a <= (x << 1)) {\n        x <<= 1\n        cnt <<= 1\n      }\n      ans += cnt\n      a -= x\n    }\n    if (sign) ans else -ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide divide)\n\n(define (divide dividend divisor)\n  (define INT_MIN (- (expt 2 31)))\n  (define INT_MAX (- (expt 2 31) 1))\n  (cond\n    [(and (= dividend INT_MIN) (= divisor -1)) INT_MAX]\n    [else\n     (define negative (not (equal? (< dividend 0) (< divisor 0))))\n     (define dvd (abs dividend))\n     (define dvs (abs divisor))\n     (define ans\n       (let loop ([dvd dvd] [acc 0])\n         (if (< dvd dvs)\n             acc\n             (let inner ([t dvs] [multiple 1])\n               (if (<= (* t 2) dvd)\n                   (inner (* t 2) (* multiple 2))\n                   (loop (- dvd t) (+ acc multiple)))))))\n     (if negative (- ans) ans)]))\n"
   }
  },
  "tags": [

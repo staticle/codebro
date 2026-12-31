@@ -1480,6 +1480,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private int n;\n    private string s;\n\n    public int AlmostPalindromic(string s) {\n        this.n = s.Length;\n        this.s = s;\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            ans = Math.Max(ans, Expand(i, i));\n            ans = Math.Max(ans, Expand(i, i + 1));\n        }\n        return ans;\n    }\n\n    private int Expand(int l, int r) {\n        while (l >= 0 && r < n && s[l] == s[r]) {\n            l--;\n            r++;\n        }\n\n        int l1 = l - 1, r1 = r;\n        int l2 = l, r2 = r + 1;\n\n        while (l1 >= 0 && r1 < n && s[l1] == s[r1]) {\n            l1--;\n            r1++;\n        }\n        while (l2 >= 0 && r2 < n && s[l2] == s[r2]) {\n            l2--;\n            r2++;\n        }\n\n        return Math.Min(n, Math.Max(r1 - l1 - 1, r2 - l2 - 1));\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide almost-palindromic)\n(define (almost-palindromic s)\n  (define n (string-length s))\n  (define (f l r)\n    (let loop ([l l] [r r])\n      (if (and (>= l 0) (< r n) (char=? (string-ref s l) (string-ref s r)))\n          (loop (sub1 l) (add1 r))\n          (let* ([l1 (- l 1)] [r1 r]\n                 [l2 l] [r2 (add1 r)])\n            (define v1\n              (let expand ([a l1] [b r1])\n                (if (and (>= a 0) (< b n) (char=? (string-ref s a) (string-ref s b)))\n                    (expand (sub1 a) (add1 b))\n                    (min n (- b a 1)))))\n            (define v2\n              (let expand ([a l2] [b r2])\n                (if (and (>= a 0) (< b n) (char=? (string-ref s a) (string-ref s b)))\n                    (expand (sub1 a) (add1 b))\n                    (min n (- b a 1)))))\n            (max v1 v2)))))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (set! ans (max ans (f i i) (f i (add1 i)))))\n  ans)"
   }
  },
  "tags": [

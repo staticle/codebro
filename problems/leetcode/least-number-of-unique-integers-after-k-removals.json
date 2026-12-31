@@ -1687,6 +1687,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindLeastNumOfUniqueInts(int[] arr, int k) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int x in arr) {\n            cnt[x] = cnt.TryGetValue(x, out int c) ? c + 1 : 1;\n        }\n        var freqs = new List<int>(cnt.Values);\n        freqs.Sort();\n        int m = freqs.Count;\n        for (int i = 0; i < m; i++) {\n            k -= freqs[i];\n            if (k < 0) {\n                return m - i;\n            }\n        }\n        return 0;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-least-num-of-unique-ints)\n(define (find-least-num-of-unique-ints arr k)\n  (define cnt (make-hash))\n  (for ([x arr]) (hash-set! cnt x (add1 (hash-ref cnt x 0))))\n  (define nums (sort (hash-values cnt) <))\n  (define m (length nums))\n  (let loop ([i 0] [k k])\n    (cond [(>= i m) 0]\n          [(< (- k (list-ref nums i)) 0) (- m i)]\n          [else (loop (add1 i) (- k (list-ref nums i)))])))\n"
   }
  },
  "tags": [

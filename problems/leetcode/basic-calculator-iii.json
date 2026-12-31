@@ -1491,6 +1491,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int calculate(String s) {\n    int pos = 0;\n    int applySign(List<int> stk, int sign, int num) {\n      switch (sign) {\n        case 43: stk.add(num); break;\n        case 45: stk.add(-num); break;\n        case 42: stk.add(stk.removeLast() * num); break;\n        case 47: stk.add((stk.removeLast() / num).truncate()); break;\n      }\n      return 0;\n    }\n    int dfs() {\n      int num = 0;\n      int sign = 43;\n      List<int> stk = [];\n      bool cont = true;\n      while (cont) {\n        if (pos >= s.length) {\n          applySign(stk, sign, num);\n          cont = false;\n        } else {\n          int cu = s.codeUnitAt(pos);\n          pos++;\n          if (cu >= 48 && cu <= 57) num = num * 10 + (cu - 48);\n          else if (cu == 40) num = dfs();\n          if (cu == 43 || cu == 45 || cu == 42 || cu == 47 || cu == 41) {\n            num = applySign(stk, sign, num);\n            sign = cu;\n          }\n          if (cu == 41) cont = false;\n        }\n      }\n      return stk.fold(0, (a, b) => a + b);\n    }\n    return dfs();\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket (provide calculate) (define (calculate s) (define n (string-length s)) (define idx 0) (define (apply-sign sign num stk) (case sign [(#\\+) (cons num stk)] [(#\\-) (cons (- num) stk)] [(#\\*) (cons (* (car stk) num) (cdr stk))] [(#\\/) (cons (quotient (car stk) num) (cdr stk))] [else stk])) (define (dfs) (let loop ([num 0] [sign #\\+] [stk '()]) (if (>= idx n) (apply + (apply-sign sign num stk)) (let ([c (string-ref s idx)]) (set! idx (add1 idx)) (cond [(char-whitespace? c) (loop num sign stk)] [(char-numeric? c) (loop (+ (* num 10) (- (char->integer c) 48)) sign stk)] [(char=? c #\\() (loop (dfs) sign stk)] [else (let ([stk2 (apply-sign sign num stk)]) (if (char=? c #\\)) (apply + stk2) (loop 0 c stk2)))]))))) (dfs))\n"
   }
  },
  "tags": [

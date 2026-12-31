@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "find_original_array(Changed) ->\n    Sorted = lists:sort(Changed),\n    Cnt0 = counts(Sorted, #{}),\n    case step(Sorted, [], Cnt0) of\n        fail -> [];\n        Ans -> Ans\n    end.\n\ncounts([], Cnt) -> Cnt;\ncounts([X | T], Cnt) -> counts(T, maps:update_with(X, fun(V) -> V + 1 end, 1, Cnt)).\n\nstep([], Acc, _Cnt) -> lists:reverse(Acc);\nstep([X | T], Acc, Cnt) ->\n    case maps:get(X, Cnt, 0) of\n        0 -> step(T, Acc, Cnt);\n        _ ->\n            Cnt1 = maps:update(X, maps:get(X, Cnt) - 1, Cnt),\n            case maps:get(2 * X, Cnt1, 0) of\n                V when V =< 0 -> fail;\n                V -> step(T, [X | Acc], maps:update(2 * X, V - 1, Cnt1))\n            end\n    end."
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-original-array)\n(define (find-original-array changed)\n  (define sorted (sort changed <))\n  (if (null? sorted) '()\n      (let ()\n        (define maxv (last sorted))\n        (define cnt (make-vector (+ maxv 1) 0))\n        (for ([x sorted]) (vector-set! cnt x (+ (vector-ref cnt x) 1)))\n        (let/ec return\n          (define ans '())\n          (for ([x sorted])\n            (when (> (vector-ref cnt x) 0)\n              (vector-set! cnt x (- (vector-ref cnt x) 1))\n              (define y (* x 2))\n              (when (or (>= y (vector-length cnt)) (<= (vector-ref cnt y) 0)) (return '()))\n              (vector-set! cnt y (- (vector-ref cnt y) 1))\n              (set! ans (cons x ans))))\n          (reverse ans)))))\n"
   }
  },
  "tags": [

@@ -1674,6 +1674,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string KthCharacter(string s, int k) {\n        long rem = k;\n        string[] words = s.Split(' ');\n        foreach (string w in words) {\n            long len = w.Length;\n            long m = (1L + len) * len / 2L;\n            if (rem == m) {\n                return \" \";\n            }\n            if (rem > m) {\n                rem -= m + 1L;\n            } else {\n                long cur = 0;\n                for (int i = 0; i < w.Length; i++) {\n                    cur += i + 1;\n                    if (rem < cur) {\n                        return w[i].ToString();\n                    }\n                }\n            }\n        }\n        return \" \";\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide kth-character)\n(define (kth-character s k)\n  (define words (string-split s \" \"))\n  (let loop ((ws words) (k k))\n    (if (null? ws) \" \"\n        (let* ((w (car ws)) (len (string-length w)) (m (quotient (* (add1 len) len) 2)))\n          (cond\n            [(= k m) \" \"]\n            [(> k m) (loop (cdr ws) (- k m 1))]\n            [else\n             (let inner ((i 0) (cur 0))\n               (define ncur (+ cur (add1 i)))\n               (if (< k ncur) (string (string-ref w i)) (inner (add1 i) ncur)))])))))\n"
   }
  },
  "tags": [

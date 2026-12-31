@@ -99,6 +99,9 @@
   },
   "erlang": {
    "solution": "min_swaps_couples(Row) ->\n    N = length(Row) div 2,\n    P0 = list_to_tuple(lists:seq(0, N - 1)),\n    P = pairs(Row, P0),\n    Components = length([I || I <- lists:seq(0, N - 1), find(P, I) =:= I]),\n    N - Components.\n\npairs([], P) ->\n    P;\npairs([A, B | Rest], P) ->\n    RA = find(P, A div 2),\n    RB = find(P, B div 2),\n    P2 =\n        case RA =:= RB of\n            true -> P;\n            false -> setelement(RA + 1, P, RB)\n        end,\n    pairs(Rest, P2).\n\nfind(P, X) ->\n    Y = element(X + 1, P),\n    case Y =:= X of\n        true -> X;\n        false -> find(P, Y)\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-swaps-couples)\n(define (min-swaps-couples row)\n  (define n (quotient (length row) 2))\n  (define p (make-vector n 0))\n  (for ([i (in-range n)]) (vector-set! p i i))\n  (define (find x)\n    (if (= (vector-ref p x) x)\n        x\n        (let ([r (find (vector-ref p x))])\n          (vector-set! p x r)\n          r)))\n  (define (uni a b)\n    (vector-set! p (find a) (find b)))\n  (for ([i (in-range 0 (length row) 2)])\n    (define a (quotient (list-ref row i) 2))\n    (define b (quotient (list-ref row (+ i 1)) 2))\n    (uni a b))\n  (define ans n)\n  (for ([i (in-range n)])\n    (when (= i (find i))\n      (set! ans (- ans 1))))\n  ans)\n"
   }
  },
  "tags": [

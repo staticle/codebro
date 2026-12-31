@@ -411,6 +411,9 @@
   },
   "c": {
    "solution": "bool carPooling(int** trips, int tripsSize, int* tripsColSize, int capacity) {\n    int d[1002] = {0};\n    for (int i = 0; i < tripsSize; ++i) {\n        int x = trips[i][0];\n        int f = trips[i][1];\n        int t = trips[i][2];\n        d[f] += x;\n        d[t] -= x;\n    }\n    long long s = 0;\n    for (int i = 0; i <= 1000; ++i) {\n        s += d[i];\n        if (s > capacity) {\n            return false;\n        }\n    }\n    return true;\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide car-pooling)\n(define (car-pooling trips capacity)\n  (define mx (apply max 0 (map (lambda (t) (list-ref t 2)) trips)))\n  (define d (make-vector (+ mx 2) 0))\n  (for ([t (in-list trips)])\n    (vector-set! d (list-ref t 1) (+ (vector-ref d (list-ref t 1)) (list-ref t 0)))\n    (vector-set! d (list-ref t 2) (- (vector-ref d (list-ref t 2)) (list-ref t 0))))\n  (let loop ([i 0] [s 0])\n    (cond\n      [(> i mx) #t]\n      [else\n       (define s2 (+ s (vector-ref d i)))\n       (and (<= s2 capacity) (loop (add1 i) s2))])))\n"
   }
  },
  "tags": [

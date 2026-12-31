@@ -203,6 +203,9 @@
   },
   "ruby": {
    "solution": "def sort_by(arr, fn)\n  return arr unless fn.respond_to?(:call)\n\n  items =\n    case arr\n    when Array then arr\n    when String then arr.chars\n    when Hash then arr.keys\n    end\n  return arr unless items\n\n  begin\n    # The reference comparator takes (a, b) and returns a number, so sort with\n    # its sign; a one-argument key function still works as a fallback.\n    items.sort do |left, right|\n      order = begin\n        fn.call(left, right)\n      rescue ArgumentError\n        fn.call(left)\n      end\n      order.is_a?(Numeric) ? order <=> 0 : 0\n    end\n  rescue StandardError\n    arr\n  end\nend\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sort-by)\n(define (sort-by arr fn)\n  (if (procedure? fn)\n      (sort arr (lambda (a b) (< (fn a) (fn b))))\n      arr))"
   }
  },
  "tags": [],

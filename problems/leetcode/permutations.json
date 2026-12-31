@@ -1494,6 +1494,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def permute(nums: Array[Int]): Array[Array[Int]] = {\n    val n = nums.length\n    val ans = scala.collection.mutable.ArrayBuffer[Array[Int]]()\n    val t = Array.ofDim[Int](n)\n    val vis = Array.fill(n)(false)\n\n    def dfs(i: Int): Unit = {\n      if (i >= n) {\n        ans += t.clone()\n        return\n      }\n      var j = 0\n      while (j < n) {\n        if (!vis(j)) {\n          vis(j) = true\n          t(i) = nums(j)\n          dfs(i + 1)\n          vis(j) = false\n        }\n        j += 1\n      }\n    }\n\n    dfs(0)\n    ans.toArray\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permute)\n\n(define (permute nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define used (make-vector n #f))\n  (define ans '())\n  (define t (make-vector n 0))\n  (define (dfs i)\n    (if (= i n)\n        (set! ans (cons (vector->list t) ans))\n        (for ([j (in-range n)])\n          (when (not (vector-ref used j))\n            (vector-set! used j #t)\n            (vector-set! t i (vector-ref v j))\n            (dfs (+ i 1))\n            (vector-set! used j #f)))))\n  (dfs 0)\n  (reverse ans))\n"
   }
  },
  "tags": [

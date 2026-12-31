@@ -1676,6 +1676,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isArraySpecial(nums: [Int], queries: [[Int]]) -> [Bool] {\n        let n = nums.count\n        var d = [Int](repeating: 0, count: n)\n        for i in 1..<n {\n            if nums[i] % 2 != nums[i - 1] % 2 {\n                d[i] = d[i - 1]\n            } else {\n                d[i] = i\n            }\n        }\n        return queries.map { d[$0[1]] <= $0[0] }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-array-special)\n\n(define (is-array-special nums queries)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define d (build-vector n values))\n  (for ([i (in-range 1 n)])\n    (if (not (= (modulo (vector-ref v i) 2) (modulo (vector-ref v (sub1 i)) 2)))\n        (vector-set! d i (vector-ref d (sub1 i)))\n        (vector-set! d i i)))\n  (for/list ([q (in-list queries)])\n    (<= (vector-ref d (cadr q)) (car q))))\n"
   }
  },
  "tags": [

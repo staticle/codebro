@@ -1681,6 +1681,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private Dictionary<int, int> f = new Dictionary<int, int>();\n    private int y;\n\n    public int MinimumOperationsToMakeEqual(int x, int y) {\n        this.y = y;\n        f.Clear();\n        return Dfs(x);\n    }\n\n    private int Dfs(int x) {\n        if (y >= x) {\n            return y - x;\n        }\n        if (f.TryGetValue(x, out int cached)) {\n            return cached;\n        }\n        int ans = x - y;\n        int a = x % 5 + 1 + Dfs(x / 5);\n        int b = 5 - x % 5 + 1 + Dfs(x / 5 + 1);\n        int c = x % 11 + 1 + Dfs(x / 11);\n        int d = 11 - x % 11 + 1 + Dfs(x / 11 + 1);\n        ans = Math.Min(ans, Math.Min(a, Math.Min(b, Math.Min(c, d))));\n        f[x] = ans;\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-operations-to-make-equal)\n(define (minimum-operations-to-make-equal x y)\n  (define memo (make-hash))\n  (define (dfs a)\n    (cond [(>= y a) (- y a)]\n          [else\n           (define v (hash-ref memo a #f))\n           (if v v\n               (let ([r (min (- a y)\n                             (+ (remainder a 5) 1 (dfs (quotient a 5)))\n                             (+ (- 5 (remainder a 5)) 1 (dfs (add1 (quotient a 5))))\n                             (+ (remainder a 11) 1 (dfs (quotient a 11)))\n                             (+ (- 11 (remainder a 11)) 1 (dfs (add1 (quotient a 11)))))])\n                 (hash-set! memo a r) r))]))\n  (dfs x))"
   }
  },
  "tags": [

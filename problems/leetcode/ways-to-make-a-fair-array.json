@@ -1483,6 +1483,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int WaysToMakeFair(int[] nums) {\n        long s = 0, r0 = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            s += nums[i];\n            if (i % 2 == 0) {\n                r0 += nums[i];\n            }\n        }\n        long[] r = { r0, s - r0 };\n        long[] l = { 0, 0 };\n        int ans = 0;\n        for (int i = 0; i < nums.Length; ++i) {\n            long x = nums[i];\n            r[i % 2] -= x;\n            if (l[0] + r[1] == l[1] + r[0]) {\n                ++ans;\n            }\n            l[i % 2] += x;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide ways-to-make-fair)\n(define (ways-to-make-fair nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define l0 0) (define l1 0)\n  (define r0 (for/sum ([i (in-range n)] #:when (even? i)) (vector-ref v i)))\n  (define r1 (- (for/sum ([x (in-vector v)]) x) r0))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (define x (vector-ref v i))\n    (if (even? i) (set! r0 (- r0 x)) (set! r1 (- r1 x)))\n    (when (= (+ l0 r1) (+ l1 r0)) (set! ans (add1 ans)))\n    (if (even? i) (set! l0 (+ l0 x)) (set! l1 (+ l1 x))))\n  ans)"
   }
  },
  "tags": [

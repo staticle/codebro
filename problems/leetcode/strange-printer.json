@@ -1479,6 +1479,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int StrangePrinter(string s) {\n        int n = s.Length;\n        if (n == 0) {\n            return 0;\n        }\n        int inf = 1 << 30;\n        int[][] f = new int[n][];\n        for (int i = 0; i < n; i++) {\n            f[i] = new int[n];\n            Array.Fill(f[i], inf);\n        }\n        for (int i = n - 1; i >= 0; i--) {\n            f[i][i] = 1;\n            for (int j = i + 1; j < n; j++) {\n                if (s[i] == s[j]) {\n                    f[i][j] = f[i][j - 1];\n                } else {\n                    for (int k = i; k < j; k++) {\n                        int cur = f[i][k] + f[k + 1][j];\n                        if (cur < f[i][j]) {\n                            f[i][j] = cur;\n                        }\n                    }\n                }\n            }\n        }\n        return f[0][n - 1];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide strange-printer)\n\n(define (strange-printer s)\n  (define n (string-length s))\n  (define f (build-vector n (lambda (_) (make-vector n +inf.0))))\n  (for ([i (in-range (sub1 n) -1 -1)])\n    (vector-set! (vector-ref f i) i 1)\n    (for ([j (in-range (add1 i) n)])\n      (if (char=? (string-ref s i) (string-ref s j))\n          (vector-set! (vector-ref f i) j (vector-ref (vector-ref f i) (sub1 j)))\n          (let ([best +inf.0])\n            (for ([k (in-range i j)])\n              (set! best (min best (+ (vector-ref (vector-ref f i) k)\n                                      (vector-ref (vector-ref f (add1 k)) j)))))\n            (vector-set! (vector-ref f i) j best)))))\n  (exact-floor (vector-ref (vector-ref f 0) (sub1 n))))\n"
   }
  },
  "tags": [

@@ -1485,6 +1485,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindLHS(int[] nums) {\n        var cnt = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.TryGetValue(x, out int c) ? c + 1 : 1;\n        }\n        int ans = 0;\n        foreach (var kvp in cnt) {\n            int x = kvp.Key;\n            int c = kvp.Value;\n            if (x < int.MaxValue && cnt.TryGetValue(x + 1, out int nextCount)) {\n                int len = c + nextCount;\n                if (len > ans) {\n                    ans = len;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-lhs)\n\n(define (find-lhs nums)\n  (define freq (make-hash))\n  (for ([x (in-list nums)])\n    (hash-set! freq x (add1 (hash-ref freq x 0))))\n  (define ans 0)\n  (for ([(k v) (in-hash freq)])\n    (define k2 (add1 k))\n    (when (hash-has-key? freq k2)\n      (set! ans (max ans (+ v (hash-ref freq k2))))))\n  ans)\n"
   }
  },
  "tags": [

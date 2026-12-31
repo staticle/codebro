@@ -805,6 +805,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string[][] GroupAnagrams(string[] strs) {\n        var d = new Dictionary<string, List<string>>();\n        foreach (string s in strs) {\n            char[] t = s.ToCharArray();\n            Array.Sort(t);\n            string k = new string(t);\n            if (!d.TryGetValue(k, out List<string> group)) {\n                group = new List<string>();\n                d[k] = group;\n            }\n            group.Add(s);\n        }\n        return d.Values.Select(group => group.ToArray()).ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide group-anagrams)\n(define (group-anagrams strs)\n  (define d (make-hash))\n  (define order '())\n  (for ([s strs])\n    (let ([k (list->string (sort (string->list s) char<?))])\n      (unless (hash-has-key? d k) (set! order (append order (list k))))\n      (hash-set! d k (append (hash-ref d k '()) (list s)))))\n  (map (lambda (k) (hash-ref d k)) order))\n"
   }
  },
  "tags": [

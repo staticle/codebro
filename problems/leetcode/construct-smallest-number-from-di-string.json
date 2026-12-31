@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string SmallestNumber(string pattern) {\n        int n = pattern.Length;\n        var sb = new StringBuilder(n + 1);\n        var stack = new Stack<int>();\n\n        for (int i = 0; i <= n; i++) {\n            stack.Push(i + 1);\n            if (i == n || pattern[i] == 'I') {\n                while (stack.Count > 0) {\n                    sb.Append(stack.Pop());\n                }\n            }\n        }\n\n        return sb.ToString();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide smallest-number)\n(define (smallest-number pattern)\n  (let* ([n (string-length pattern)]\n         [vis (make-vector 10 #f)]\n         [t '()]\n         [ans (box #f)])\n    (letrec ([dfs (lambda (u)\n                    (unless (unbox ans)\n                      (if (= u (add1 n))\n                          (set-box! ans (list->string (map (lambda (d) (integer->char (+ d 48))) (reverse t))))\n                          (for ([i (in-range 1 10)])\n                            (unless (or (vector-ref vis i)\n                                        (and (> u 0)\n                                             (char=? (string-ref pattern (sub1 u)) #\\I)\n                                             (>= (car t) i))\n                                        (and (> u 0)\n                                             (char=? (string-ref pattern (sub1 u)) #\\D)\n                                             (<= (car t) i)))\n                              (vector-set! vis i #t)\n                              (set! t (cons i t))\n                              (dfs (add1 u))\n                              (set! t (cdr t))\n                              (vector-set! vis i #f))))))])\n      (dfs 0)\n      (unbox ans))))\n"
   }
  },
  "tags": [

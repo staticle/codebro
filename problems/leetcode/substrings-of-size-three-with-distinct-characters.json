@@ -1478,6 +1478,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountGoodSubstrings(string s) {\n        int ans = 0;\n        int n = s.Length;\n        int mask = 0;\n        int l = 0;\n\n        for (int r = 0; r < n; r++) {\n            int x = s[r] - 'a';\n            while (((mask >> x) & 1) == 1) {\n                int y = s[l++] - 'a';\n                mask ^= 1 << y;\n            }\n            mask |= 1 << x;\n            if (r - l + 1 >= 3) {\n                ans++;\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-good-substrings)\n(define (count-good-substrings s)\n  (define n (string-length s))\n  (define ans 0)\n  (for ([i (in-range 0 (max 0 (- n 2)))])\n    (define a (string-ref s i))\n    (define b (string-ref s (+ i 1)))\n    (define c (string-ref s (+ i 2)))\n    (when (and (not (char=? a b)) (not (char=? a c)) (not (char=? b c)))\n      (set! ans (+ ans 1))))\n  ans)\n"
   }
  },
  "tags": [

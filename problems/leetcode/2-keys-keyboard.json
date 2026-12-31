@@ -1485,6 +1485,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int minSteps(int n) {\n    int steps = 0;\n    int factors = 2;\n    int remaining = n;\n    while (remaining > 1) {\n      while (remaining % factors == 0) {\n        steps += factors;\n        remaining ~/= factors;\n      }\n      factors++;\n    }\n    return steps;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-steps)\n(define (min-steps n)\n  (define memo (make-hash))\n  (define (dfs n)\n    (cond\n      [(= n 1) 0]\n      [else\n       (hash-ref memo n\n         (lambda ()\n           (define ans\n             (let loop ([i 2] [ans n])\n               (if (> (* i i) n)\n                   ans\n                   (loop (add1 i)\n                         (if (zero? (remainder n i))\n                             (min ans (+ (dfs (quotient n i)) i))\n                             ans)))))\n           (hash-set! memo n ans)\n           ans))]))\n  (dfs n))"
   }
  },
  "tags": [

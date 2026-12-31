@@ -1217,6 +1217,9 @@
   },
   "scala": {
    "solution": "import scala.collection.mutable\n\nobject Solution {\n  def canMeasureWater(x: Int, y: Int, target: Int): Boolean = {\n    val vis = mutable.HashSet.empty[Long]\n    val queue = mutable.Queue.empty[(Int, Int)]\n\n    vis.add(0L)\n    queue.enqueue((0, 0))\n\n    while (queue.nonEmpty) {\n      val (i, j) = queue.dequeue()\n      val sum = i.toLong + j.toLong\n      if (i == target || j == target || sum == target.toLong) {\n        return true\n      }\n\n      val pour1To2 = math.min(i, y - j)\n      val pour2To1 = math.min(j, x - i)\n\n      val nextStates = Array(\n        (x, j),\n        (i, y),\n        (0, j),\n        (i, 0),\n        (i - pour1To2, j + pour1To2),\n        (i + pour2To1, j - pour2To1)\n      )\n\n      for ((ni, nj) <- nextStates) {\n        val key = ni.toLong * 1000000L + nj.toLong\n        if (vis.add(key)) {\n          queue.enqueue((ni, nj))\n        }\n      }\n    }\n\n    false\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-measure-water)\n(define (can-measure-water x y target)\n  (define (gcd a b) (if (= b 0) a (gcd b (modulo a b))))\n  (cond\n    [(> target (+ x y)) #f]\n    [(or (= target 0) (= target (+ x y))) #t]\n    [(= x 0) (= target y)]\n    [(= y 0) (= target x)]\n    [else (= (modulo target (gcd x y)) 0)]))\n"
   }
  },
  "tags": [

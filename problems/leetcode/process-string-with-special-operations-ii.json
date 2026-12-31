@@ -1681,6 +1681,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string ProcessStr(string s, int k) {\n        long m = 0;\n        long idx = k;\n        foreach (char c in s) {\n            if (c == '*') {\n                m = Math.Max(0, m - 1);\n            } else if (c == '#') {\n                m <<= 1;\n            } else if (c != '%') {\n                m += 1;\n            }\n        }\n        if (idx >= m) {\n            return \".\";\n        }\n        for (int i = s.Length - 1; ; i--) {\n            char c = s[i];\n            if (c == '*') {\n                m += 1;\n            } else if (c == '#') {\n                m /= 2;\n                if (idx >= m) {\n                    idx -= m;\n                }\n            } else if (c == '%') {\n                idx = m - 1 - idx;\n            } else {\n                m -= 1;\n                if (idx == m) {\n                    return c.ToString();\n                }\n            }\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide process-str)\n(define (process-str s k)\n  (define m 0)\n  (for ([c (in-string s)])\n    (case c\n      [(#\\*) (set! m (max 0 (sub1 m)))]\n      [(#\\#) (set! m (* 2 m))]\n      [(#\\%) (void)]\n      [else (set! m (add1 m))]))\n  (if (>= k m) \".\"\n      (let loop ([cs (reverse (string->list s))] [m m] [k k])\n        (if (null? cs) \".\"\n            (case (car cs)\n              [(#\\*) (loop (cdr cs) (add1 m) k)]\n              [(#\\#)\n               (define h (quotient m 2))\n               (if (>= k h) (loop (cdr cs) h (- k h)) (loop (cdr cs) h k))]\n              [(#\\%) (loop (cdr cs) m (- (sub1 m) k))]\n              [else\n               (define nm (sub1 m))\n               (if (= k nm) (string (car cs)) (loop (cdr cs) nm k))])))))\n"
   }
  },
  "tags": [

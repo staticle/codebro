@@ -1678,6 +1678,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperationsToMakeMedianK(int[] nums, int k) {\n        Array.Sort(nums);\n        int n = nums.Length;\n        int m = n >> 1;\n        long ans = Math.Abs((long)nums[m] - k);\n        if (nums[m] > k) {\n            for (int i = m - 1; i >= 0 && nums[i] > k; --i) {\n                ans += (long)nums[i] - k;\n            }\n        } else {\n            for (int i = m + 1; i < n && nums[i] < k; ++i) {\n                ans += (long)k - nums[i];\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations-to-make-median-k)\n(define (min-operations-to-make-median-k nums k)\n  (define v (list->vector (sort nums <)))\n  (define n (vector-length v))\n  (define m (quotient n 2))\n  (define ans (abs (- (vector-ref v m) k)))\n  (if (> (vector-ref v m) k)\n      (let loop ([i (sub1 m)])\n        (when (and (>= i 0) (> (vector-ref v i) k))\n          (set! ans (+ ans (- (vector-ref v i) k)))\n          (loop (sub1 i))))\n      (let loop ([i (add1 m)])\n        (when (and (< i n) (< (vector-ref v i) k))\n          (set! ans (+ ans (- k (vector-ref v i))))\n          (loop (add1 i)))))\n  ans)"
   }
  },
  "tags": [

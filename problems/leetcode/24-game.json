@@ -1483,6 +1483,9 @@
   },
   "dart": {
    "solution": "import 'dart:math' as math;\nclass Solution {\n  bool judgePoint24(List<int> cards) {\n    List<double> nums = cards.map((x) => x.toDouble()).toList();\n    bool solve(List<double> list) {\n      if (list.length == 1) return (list[0] - 24).abs() < 1e-6;\n      for (int i = 0; i < list.length; i++) {\n        for (int j = 0; j < list.length; j++) {\n          if (i == j) continue;\n          double a = list[i], b = list[j];\n          List<double> rest = [for (int k = 0; k < list.length; k++) if (k != i && k != j) list[k]];\n          List<double> ops = [a + b, a - b, a * b];\n          if (b != 0) ops.add(a / b);\n          ops.add(b - a);\n          if (a != 0) ops.add(b / a);\n          for (double op in ops) {\n            if (solve([op, ...rest])) return true;\n          }\n        }\n      }\n      return false;\n    }\n    return solve(nums);\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide judge-point24)\n(define (judge-point24 cards)\n  (define (dfs nums)\n    (cond\n      [(null? nums) #f]\n      [(and (null? (cdr nums)) (< (abs (- (car nums) 24.0)) 1e-6)) #t]\n      [else\n       (define n (length nums))\n       (let/ec return\n         (for* ([i (in-range n)] [j (in-range n)] #:unless (= i j))\n           (define a (list-ref nums i))\n           (define b (list-ref nums j))\n           (define rest (for/list ([k (in-range n)] #:unless (or (= k i) (= k j)))\n                          (list-ref nums k)))\n           (for ([v (in-list (list (+ a b) (- a b) (* a b) (if (zero? b) #f (/ a b))))])\n             (when (and v (dfs (cons v rest)))\n               (return #t))))\n         #f)]))\n  (dfs (map exact->inexact cards)))"
   }
  },
  "tags": [

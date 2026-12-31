@@ -412,6 +412,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumMusicPlaylists(int n, int goal, int k) {\n        const long mod = 1_000_000_007L;\n        long[,] f = new long[goal + 1, n + 1];\n        f[0, 0] = 1;\n\n        for (int i = 1; i <= goal; i++) {\n            for (int j = 1; j <= n; j++) {\n                f[i, j] = f[i - 1, j - 1] * (n - j + 1) % mod;\n                if (j > k) {\n                    f[i, j] = (f[i, j] + f[i - 1, j] * (j - k)) % mod;\n                }\n            }\n        }\n\n        return (int)f[goal, n];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-music-playlists)\n\n(define (num-music-playlists n goal k)\n  (define mod 1000000007)\n  (define prev (make-vector (add1 n) 0))\n  (vector-set! prev 0 1)\n  (for ([i (in-range 1 (add1 goal))])\n    (define cur (make-vector (add1 n) 0))\n    (for ([j (in-range 1 (add1 n))])\n      (define a (* (vector-ref prev (sub1 j)) (- n j -1)))\n      (define b (if (> j k) (* (vector-ref prev j) (- j k)) 0))\n      (vector-set! cur j (modulo (+ a b) mod)))\n    (set! prev cur))\n  (vector-ref prev n))\n"
   }
  },
  "tags": [

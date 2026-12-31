@@ -1639,6 +1639,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] RelativeSortArray(int[] arr1, int[] arr2) {\n        var pos = new Dictionary<int, int>(arr2.Length);\n        for (int i = 0; i < arr2.Length; i++) {\n            pos[arr2[i]] = i;\n        }\n\n        int baseOffset = arr2.Length;\n        Array.Sort(arr1, (a, b) => {\n            int rankA = pos.TryGetValue(a, out int idxA) ? idxA : baseOffset + a;\n            int rankB = pos.TryGetValue(b, out int idxB) ? idxB : baseOffset + b;\n            return rankA.CompareTo(rankB);\n        });\n\n        return arr1;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide relative-sort-array)\n\n(define (relative-sort-array arr1 arr2)\n  (define pos\n    (for/hash ([x (in-list arr2)] [i (in-naturals)]) (values x i)))\n  (sort arr1 (lambda (a b)\n               (< (hash-ref pos a (+ 1000 a)) (hash-ref pos b (+ 1000 b))))))\n"
   }
  },
  "tags": [

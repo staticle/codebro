@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountCornerRectangles(int[][] grid) {\n        int n = grid[0].Length;\n        int ans = 0;\n        var cnt = new Dictionary<(int, int), int>();\n        foreach (int[] row in grid) {\n            for (int i = 0; i < n; ++i) {\n                if (row[i] == 1) {\n                    for (int j = i + 1; j < n; ++j) {\n                        if (row[j] == 1) {\n                            var key = (i, j);\n                            cnt.TryGetValue(key, out int prev);\n                            ans += prev;\n                            cnt[key] = prev + 1;\n                        }\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-corner-rectangles)\n(define (count-corner-rectangles grid)\n  (define m (length grid))\n  (if (= m 0)\n      0\n      (let ()\n        (define n (length (first grid)))\n        (define g (list->vector (map list->vector grid)))\n        (define ans 0)\n        (for ([r1 (in-range m)])\n          (for ([r2 (in-range (+ r1 1) m)])\n            (define cnt 0)\n            (for ([c (in-range n)])\n              (when (and (= 1 (vector-ref (vector-ref g r1) c))\n                         (= 1 (vector-ref (vector-ref g r2) c)))\n                (set! cnt (+ cnt 1))))\n            (set! ans (+ ans (/ (* cnt (- cnt 1)) 2)))))\n        ans)))\n"
   }
  },
  "tags": [

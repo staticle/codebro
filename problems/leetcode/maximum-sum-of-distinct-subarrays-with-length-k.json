@@ -1681,6 +1681,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maximumSubarraySum(_ nums: [Int], _ k: Int) -> Int {\n        var cnt = [Int: Int]()\n        var s = 0\n        for i in 0..<k {\n            cnt[nums[i], default: 0] += 1\n            s += nums[i]\n        }\n        var ans = cnt.count == k ? s : 0\n        for i in k..<nums.count {\n            cnt[nums[i], default: 0] += 1\n            cnt[nums[i - k]]! -= 1\n            if cnt[nums[i - k]] == 0 {\n                cnt.removeValue(forKey: nums[i - k])\n            }\n            s += nums[i] - nums[i - k]\n            if cnt.count == k {\n                ans = max(ans, s)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-subarray-sum)\n(define (maximum-subarray-sum nums k)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define cnt (make-hash))\n  (define s 0)\n  (for ([i (in-range k)])\n    (hash-update! cnt (vector-ref v i) add1 0)\n    (set! s (+ s (vector-ref v i))))\n  (define ans (if (= (hash-count cnt) k) s 0))\n  (for ([i (in-range k n)])\n    (hash-update! cnt (vector-ref v i) add1 0)\n    (define out (vector-ref v (- i k)))\n    (hash-update! cnt out sub1)\n    (when (zero? (hash-ref cnt out)) (hash-remove! cnt out))\n    (set! s (+ s (vector-ref v i) (- out)))\n    (when (and (= (hash-count cnt) k) (> s ans)) (set! ans s)))\n  ans)\n"
   }
  },
  "tags": [

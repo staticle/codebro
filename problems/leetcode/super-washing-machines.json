@@ -1478,6 +1478,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindMinMoves(int[] machines) {\n        int n = machines.Length;\n        long total = 0;\n        foreach (int x in machines) {\n            total += x;\n        }\n        if (total % n != 0) {\n            return -1;\n        }\n        long k = total / n;\n        long s = 0;\n        long ans = 0;\n        foreach (int x in machines) {\n            long diff = x - k;\n            s += diff;\n            long maxCandidate = Math.Max(Math.Abs(s), diff);\n            if (maxCandidate > ans) {\n                ans = maxCandidate;\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-min-moves)\n\n(define (find-min-moves machines)\n  (define n (length machines))\n  (define s (apply + machines))\n  (if (not (= (modulo s n) 0))\n      -1\n      (let* ([avg (quotient s n)]\n             [v (list->vector machines)])\n        (let loop ([i 0] [ans 0] [balance 0])\n          (if (= i n)\n              ans\n              (let* ([diff (- (vector-ref v i) avg)]\n                     [balance2 (+ balance diff)]\n                     [ans2 (max ans (abs balance2) diff)])\n                (loop (+ i 1) ans2 balance2)))))))\n"
   }
  },
  "tags": [

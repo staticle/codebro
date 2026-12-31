@@ -772,6 +772,9 @@
   },
   "erlang": {
    "solution": "-define(MOD, 1000000007).\n\nnumber_of_ways(NumPeople) ->\n    K = NumPeople div 2,\n    Denom = fact(K) * fact(K + 1) rem ?MOD,\n    fact(2 * K) * modpow(Denom, ?MOD - 2) rem ?MOD.\n\nfact(0) ->\n    1;\nfact(N) ->\n    fact(N, 1).\n\nfact(0, Acc) ->\n    Acc;\nfact(N, Acc) ->\n    fact(N - 1, Acc * N rem ?MOD).\n\nmodpow(_Base, 0) ->\n    1;\nmodpow(Base, Exp) ->\n    Half = modpow(Base, Exp div 2),\n    Squared = Half * Half rem ?MOD,\n    case Exp rem 2 of\n        0 -> Squared;\n        _ -> Squared * Base rem ?MOD\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-ways)\n(define (number-of-ways numPeople)\n  (define mod 1000000007)\n  (define f (make-vector (+ numPeople 1) 0))\n  (define (dfs i)\n    (if (< i 2) 1\n        (let ([cached (vector-ref f i)])\n          (if (not (zero? cached)) cached\n              (let loop ([l 0] [acc 0])\n                (if (>= l i)\n                    (begin (vector-set! f i acc) acc)\n                    (let* ([r (- i l 2)]\n                           [val (modulo (* (dfs l) (dfs r)) mod)])\n                      (loop (+ l 2) (modulo (+ acc val) mod)))))))))\n  (dfs numPeople))\n"
   }
  },
  "tags": [

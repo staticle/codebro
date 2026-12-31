@@ -1485,6 +1485,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private string s;\n    private int n;\n\n    public int MaximumLength(string s) {\n        this.s = s;\n        n = s.Length;\n        int l = 0, r = n;\n        while (l < r) {\n            int mid = (l + r + 1) >> 1;\n            if (Check(mid)) {\n                l = mid;\n            } else {\n                r = mid - 1;\n            }\n        }\n        return l == 0 ? -1 : l;\n    }\n\n    private bool Check(int x) {\n        int[] cnt = new int[26];\n        for (int i = 0; i < n;) {\n            int j = i + 1;\n            while (j < n && s[j] == s[i]) {\n                j++;\n            }\n            int k = s[i] - 'a';\n            cnt[k] += Math.Max(0, j - i - x + 1);\n            if (cnt[k] >= 3) {\n                return true;\n            }\n            i = j;\n        }\n        return false;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-length)\n(define (maximum-length s)\n  (define n (string-length s))\n  (define (check x)\n    (define cnt (make-hash))\n    (let loop ([i 0])\n      (if (>= i n)\n          (for/or ([c (in-hash-values cnt)]) (>= c 3))\n          (let ([j (let run ([j (add1 i)])\n                     (if (and (< j n) (char=? (string-ref s j) (string-ref s i)))\n                         (run (add1 j)) j))])\n            (hash-update! cnt (string-ref s i) (lambda (v) (+ v (max 0 (- j i x -1)))) 0)\n            (loop j)))))\n  (let loop ([l 0] [r n])\n    (if (>= l r)\n        (if (= l 0) -1 l)\n        (let ([mid (quotient (+ l r 1) 2)])\n          (if (check mid) (loop mid r) (loop l (sub1 mid)))))))\n\n"
   }
  },
  "tags": [

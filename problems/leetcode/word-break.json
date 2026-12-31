@@ -1708,6 +1708,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def wordBreak(s: String, wordDict: Array[String]): Boolean = {\n    val words = wordDict.toSet\n    val n = s.length\n    val f = Array.fill(n + 1)(false)\n    f(0) = true\n    for (i <- 1 to n) {\n      var j = 0\n      while (j < i && !f(i)) {\n        if (f(j) && words.contains(s.substring(j, i))) {\n          f(i) = true\n        }\n        j += 1\n      }\n    }\n    f(n)\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide word-break)\n\n(define (word-break s wordDict)\n  (define dict (make-hash))\n  (for ([w (in-list wordDict)])\n    (hash-set! dict w #t))\n  (define n (string-length s))\n  (define dp (make-vector (+ n 1) #f))\n  (vector-set! dp 0 #t)\n  (for ([i (in-range 1 (+ n 1))])\n    (for ([j (in-range 0 i)]\n          #:when (and (not (vector-ref dp i))\n                      (vector-ref dp j)\n                      (hash-has-key? dict (substring s j i))))\n      (vector-set! dp i #t)))\n  (vector-ref dp n))\n"
   }
  },
  "tags": [

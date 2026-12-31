@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string ConvertNumber(string s) {\n        string[] words = {\n            \"zero\", \"one\", \"two\", \"three\", \"four\",\n            \"five\", \"six\", \"seven\", \"eight\", \"nine\"\n        };\n        int n = s.Length;\n        StringBuilder ans = new StringBuilder();\n        int i = 0;\n        while (i < n) {\n            bool matched = false;\n            for (int j = 0; j < words.Length; j++) {\n                string w = words[j];\n                int m = w.Length;\n                if (i + m <= n && string.CompareOrdinal(s, i, w, 0, m) == 0) {\n                    ans.Append(j);\n                    i += m;\n                    matched = true;\n                    break;\n                }\n            }\n            if (!matched) {\n                i++;\n            }\n        }\n        return ans.ToString();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide convert-number)\n(define (convert-number s)\n  (define d (list \"zero\" \"one\" \"two\" \"three\" \"four\" \"five\" \"six\" \"seven\" \"eight\" \"nine\"))\n  (define n (string-length s))\n  (define res '())\n  (define i 0)\n  (let loop ()\n    (when (< i n)\n      (let inner ((js d) (j 0))\n        (if (null? js)\n            (set! i (add1 i))\n            (let* ((t (car js)) (m (string-length t)))\n              (if (and (<= (+ i m) n) (string=? (substring s i (+ i m)) t))\n                  (begin\n                    (set! res (cons (number->string j) res))\n                    (set! i (+ i m)))\n                  (inner (cdr js) (add1 j))))))\n      (loop)))\n  (apply string-append (reverse res)))\n"
   }
  },
  "tags": [

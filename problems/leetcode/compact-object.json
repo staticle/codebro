@@ -1455,6 +1455,9 @@
   },
   "go": {
    "solution": "func compactObject(obj any) any {\n\tswitch value := obj.(type) {\n\tcase []any:\n\t\titems := make([]any, 0, len(value))\n\t\tfor _, item := range value {\n\t\t\tif compactTruthy(item) {\n\t\t\t\titems = append(items, compactObject(item))\n\t\t\t}\n\t\t}\n\t\treturn items\n\tcase map[string]any:\n\t\tresult := make(map[string]any, len(value))\n\t\tfor key, item := range value {\n\t\t\tif compactTruthy(item) {\n\t\t\t\tresult[key] = compactObject(item)\n\t\t\t}\n\t\t}\n\t\treturn result\n\t}\n\treturn obj\n}\n\nfunc compactTruthy(value any) bool {\n\tswitch typed := value.(type) {\n\tcase nil:\n\t\treturn false\n\tcase bool:\n\t\treturn typed\n\tcase float64:\n\t\treturn typed != 0 && !math.IsNaN(typed)\n\tcase string:\n\t\treturn typed != \"\"\n\t}\n\treturn true\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide compact-object)\n(define (truthy? v)\n  (cond [(or (not v) (eq? v 'null)) #f]\n        [(number? v) (not (zero? v))]\n        [(string? v) (not (string=? v \"\"))]\n        [else #t]))\n(define (compact-object obj)\n  (cond [(list? obj)\n         (for/list ([x (in-list obj)] #:when (truthy? x)) (compact-object x))]\n        [(vector? obj)\n         (list->vector (for/list ([x (in-vector obj)] #:when (truthy? x)) (compact-object x)))]\n        [(hash? obj)\n         (for/hash ([(k v) (in-hash obj)] #:when (truthy? v)) (values k (compact-object v)))]\n        [else obj]))"
   }
  },
  "tags": [],

@@ -1444,6 +1444,9 @@
   },
   "erlang": {
    "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> do_levels([Root], [])\n    end.\n\ndo_levels([], Acc) -> lists:reverse(Acc);\ndo_levels(Level, Acc) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    do_levels(lists:reverse(Next), [lists:reverse(Vals) | Acc]).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide level-order)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (level-order root)\n  (if (not root) '()\n      (let loop ([level (list root)] [ans '()])\n        (if (null? level) (reverse ans)\n            (let* ([vals (for/list ([n (in-list level)]) (TreeNode-val n))]\n                   [kids (filter values\n                           (for*/list ([n (in-list level)]\n                                       [c (in-list (list (TreeNode-left n) (TreeNode-right n)))]) c))])\n              (loop kids (cons vals ans)))))))\n\n"
   }
  },
  "tags": [

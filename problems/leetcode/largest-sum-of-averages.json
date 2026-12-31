@@ -1676,6 +1676,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public double LargestSumOfAverages(int[] nums, int k) {\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 0; i < n; ++i) {\n            s[i + 1] = s[i] + nums[i];\n        }\n        double[,] dp = new double[n + 1, k + 1];\n        for (int i = 0; i < n; ++i) {\n            dp[i, 1] = (double)(s[n] - s[i]) / (n - i);\n        }\n        for (int p = 2; p <= k; ++p) {\n            for (int i = 0; i < n; ++i) {\n                double best = 0;\n                for (int j = i + 1; j < n; ++j) {\n                    double cur = (double)(s[j] - s[i]) / (j - i) + dp[j, p - 1];\n                    if (cur > best) {\n                        best = cur;\n                    }\n                }\n                dp[i, p] = best;\n            }\n        }\n        return dp[0, k];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide largest-sum-of-averages)\n\n(define (largest-sum-of-averages nums k)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define s (make-vector (+ n 1) 0))\n  (for ([i (in-range n)])\n    (vector-set! s (+ i 1) (+ (vector-ref s i) (vector-ref v i))))\n  (define memo (make-hash))\n  (define (dfs i kk)\n    (define key (+ (* i 200) kk))\n    (cond\n      [(hash-has-key? memo key) (hash-ref memo key)]\n      [(= i n)\n       (hash-set! memo key 0.0)\n       0.0]\n      [(= kk 1)\n       (define val (/ (- (vector-ref s n) (vector-ref s i)) (* 1.0 (- n i))))\n       (hash-set! memo key val)\n       val]\n      [else\n       (define ans 0.0)\n       (for ([j (in-range (+ i 1) n)])\n         (define avg (/ (- (vector-ref s j) (vector-ref s i)) (* 1.0 (- j i))))\n         (define cand (+ avg (dfs j (- kk 1))))\n         (when (> cand ans) (set! ans cand)))\n       (hash-set! memo key ans)\n       ans]))\n  (dfs 0 k))\n"
   }
  },
  "tags": [

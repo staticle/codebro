@@ -1527,6 +1527,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int WaysToDistribute(int n, int k) {\n        const long mod = 1000000007L;\n        long[,] f = new long[n + 1, k + 1];\n        f[0, 0] = 1;\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 1; j <= k; ++j) {\n                f[i, j] = (f[i - 1, j] * j % mod + f[i - 1, j - 1]) % mod;\n            }\n        }\n        return (int)f[n, k];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide ways-to-distribute)\n(define (ways-to-distribute n k)\n  (define mod 1000000007)\n  (define prev (make-vector (add1 k) 0))\n  (vector-set! prev 0 1)\n  (for ([i (in-range 1 (add1 n))])\n    (define cur (make-vector (add1 k) 0))\n    (for ([j (in-range 1 (add1 k))])\n      (vector-set! cur j (modulo (+ (* (vector-ref prev j) j)\n                                    (vector-ref prev (sub1 j)))\n                                 mod)))\n    (set! prev cur))\n  (vector-ref prev k))"
   }
  },
  "tags": [

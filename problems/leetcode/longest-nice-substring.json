@@ -1486,6 +1486,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string LongestNiceSubstring(string s) {\n        int n = s.Length;\n        int bestStart = -1;\n        int bestLen = 0;\n        for (int i = 0; i < n; i++) {\n            int lowerMask = 0;\n            int upperMask = 0;\n            for (int j = i; j < n; j++) {\n                char c = s[j];\n                if (c >= 'a' && c <= 'z') {\n                    lowerMask |= 1 << (c - 'a');\n                } else {\n                    upperMask |= 1 << (c - 'A');\n                }\n                if (lowerMask == upperMask) {\n                    int length = j - i + 1;\n                    if (length > bestLen) {\n                        bestLen = length;\n                        bestStart = i;\n                    }\n                }\n            }\n        }\n        return bestStart == -1 ? string.Empty : s.Substring(bestStart, bestLen);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-nice-substring)\n\n(define (longest-nice-substring s)\n  (let ([n (string-length s)])\n    (let loopi ([i 0] [best-start 0] [best-len 0])\n      (if (= i n) (substring s best-start (+ best-start best-len))\n          (let loopj ([j i] [lower 0] [upper 0] [bs best-start] [bl best-len])\n            (if (= j n)\n                (loopi (add1 i) bs bl)\n                (let* ([c (char->integer (string-ref s j))]\n                       [lower2 (if (> c 96) (bitwise-ior lower (arithmetic-shift 1 (- c 97))) lower)]\n                       [upper2 (if (> c 96) upper (bitwise-ior upper (arithmetic-shift 1 (- c 65))))]\n                       [len (add1 (- j i))])\n                  (if (and (= lower2 upper2) (> len bl))\n                      (loopj (add1 j) lower2 upper2 i len)\n                      (loopj (add1 j) lower2 upper2 bs bl)))))))))\n"
   }
  },
  "tags": [

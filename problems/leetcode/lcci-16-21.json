@@ -1672,6 +1672,9 @@
   },
   "erlang": {
    "solution": "find_swap_values(Array1, Array2) ->\n    Diff = lists:sum(Array1) - lists:sum(Array2),\n    case Diff rem 2 of\n        0 ->\n            Seen = maps:from_list([{X, true} || X <- Array2]),\n            find(Array1, Diff div 2, Seen);\n        _ ->\n            []\n    end.\n\nfind([A | Rest], Half, Seen) ->\n    B = A - Half,\n    case maps:is_key(B, Seen) of\n        true -> [A, B];\n        false -> find(Rest, Half, Seen)\n    end;\nfind([], _Half, _Seen) ->\n    [].\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-swap-values)\n(define (find-swap-values array1 array2)\n  (let* ([s1 (apply + array1)]\n         [s2 (apply + array2)]\n         [diff (- s1 s2)])\n    (if (odd? diff)\n        '()\n        (let* ([diff (quotient diff 2)]\n               [s (make-hash)])\n          (for ([x array2]) (hash-set! s x #t))\n          (let loop ([lst array1])\n            (cond\n              [(null? lst) '()]\n              [else\n               (let* ([a (car lst)] [b (- a diff)])\n                 (if (hash-has-key? s b)\n                     (list a b)\n                     (loop (cdr lst))))]))))))\n"
   }
  },
  "tags": [

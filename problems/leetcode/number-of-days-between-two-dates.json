@@ -93,6 +93,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int DaysBetweenDates(string date1, string date2) {\n        return Math.Abs(CalcDays(date1) - CalcDays(date2));\n    }\n\n    private bool IsLeapYear(int year) {\n        return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);\n    }\n\n    private int DaysInMonth(int year, int month) {\n        int[] days = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };\n        if (IsLeapYear(year)) {\n            days[1] += 1;\n        }\n        return days[month - 1];\n    }\n\n    private int CalcDays(string date) {\n        int year = int.Parse(date.Substring(0, 4));\n        int month = int.Parse(date.Substring(5, 2));\n        int day = int.Parse(date.Substring(8));\n        int days = 0;\n        for (int y = 1971; y < year; y++) {\n            days += IsLeapYear(y) ? 366 : 365;\n        }\n        for (int m = 1; m < month; m++) {\n            days += DaysInMonth(year, m);\n        }\n        days += day;\n        return days;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide days-between-dates)\n(define (days-between-dates date1 date2)\n  (define (leap? y)\n    (and (zero? (remainder y 4))\n         (or (not (zero? (remainder y 100)))\n             (zero? (remainder y 400)))))\n  (define (dim y m)\n    (case m\n      [(2) (if (leap? y) 29 28)]\n      [(4 6 9 11) 30]\n      [else 31]))\n  (define (calc s)\n    (let* ([y (string->number (substring s 0 4))]\n           [mo (string->number (substring s 5 7))]\n           [d (string->number (substring s 8 10))])\n      (+ (for/sum ([yr (in-range 1971 y)]) (if (leap? yr) 366 365))\n         (for/sum ([m (in-range 1 mo)]) (dim y m))\n         d)))\n  (abs (- (calc date1) (calc date2))))\n"
   }
  },
  "tags": [

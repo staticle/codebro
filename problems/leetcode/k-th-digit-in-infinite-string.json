@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int KthDigit(int k) {\n        long kl = k;\n        if (kl <= 9) {\n            return (int)kl;\n        }\n\n        kl -= 9;\n        long d = 2;\n        long start = 1;\n        long size = 0;\n\n        while (true) {\n            long cnt = 9;\n            for (long p = 0; p < d - 2; p++) {\n                cnt *= 10;\n            }\n            size = 10 * d;\n\n            if (kl <= cnt * size) {\n                break;\n            }\n\n            kl -= cnt * size;\n            d++;\n            start *= 10;\n        }\n\n        long b = start + (kl - 1) / size;\n        long pos = (kl - 1) % size;\n        long i = pos / d;\n\n        long num = (b % 2 == 0) ? 10 * b + i : 10 * b + 9 - i;\n        string s = num.ToString();\n        return s[(int)(pos % d)] - '0';\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide kth-digit)\n(define (kth-digit k)\n  (if (<= k 9) k\n      (let loop ([k (- k 9)] [d 2] [start 1])\n        (let* ([cnt (* 9 (expt 10 (- d 2)))]\n               [size (* 10 d)])\n          (if (<= k (* cnt size))\n              (let* ([b (+ start (quotient (- k 1) size))]\n                     [pos (remainder (- k 1) size)]\n                     [i (quotient pos d)]\n                     [num (if (even? b) (+ (* 10 b) i) (+ (* 10 b) 9 (- i)))]\n                     [s (number->string num)])\n                (- (char->integer (string-ref s (remainder pos d))) 48))\n              (loop (- k (* cnt size)) (+ d 1) (* start 10)))))))\n"
   }
  },
  "tags": [

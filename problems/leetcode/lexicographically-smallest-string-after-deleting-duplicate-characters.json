@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string LexSmallestAfterDeletion(string s) {\n        int[] cnt = new int[26];\n        foreach (char c in s) {\n            cnt[c - 'a']++;\n        }\n\n        StringBuilder stk = new StringBuilder();\n        foreach (char c in s) {\n            while (stk.Length > 0 && stk[stk.Length - 1] > c && cnt[stk[stk.Length - 1] - 'a'] > 1) {\n                cnt[stk[stk.Length - 1] - 'a']--;\n                stk.Length--;\n            }\n            stk.Append(c);\n        }\n\n        while (stk.Length > 0 && cnt[stk[stk.Length - 1] - 'a'] > 1) {\n            cnt[stk[stk.Length - 1] - 'a']--;\n            stk.Length--;\n        }\n\n        return stk.ToString();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide lex-smallest-after-deletion)\n(define (lex-smallest-after-deletion s)\n  (define cnt (make-hash))\n  (for ([c (in-string s)]) (hash-update! cnt c add1 0))\n  (define stk '())\n  (for ([c (in-string s)])\n    (let loop ()\n      (when (and (pair? stk) (char>? (car stk) c) (> (hash-ref cnt (car stk)) 1))\n        (hash-update! cnt (car stk) sub1) (set! stk (cdr stk)) (loop)))\n    (set! stk (cons c stk)))\n  (let loop ()\n    (when (and (pair? stk) (> (hash-ref cnt (car stk)) 1))\n      (hash-update! cnt (car stk) sub1) (set! stk (cdr stk)) (loop)))\n  (list->string (reverse stk)))"
   }
  },
  "tags": [

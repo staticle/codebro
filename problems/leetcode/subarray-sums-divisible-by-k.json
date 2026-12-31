@@ -1683,6 +1683,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int SubarraysDivByK(int[] nums, int k) {\n        var cnt = new Dictionary<int, int> { [0] = 1 };\n        int ans = 0;\n        long prefix = 0;\n        foreach (int x in nums) {\n            prefix += x;\n            int rem = (int)((prefix % k + k) % k);\n            if (cnt.TryGetValue(rem, out int c)) {\n                ans += c;\n                cnt[rem] = c + 1;\n            } else {\n                cnt[rem] = 1;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide subarrays-div-by-k)\n(define (subarrays-div-by-k nums k)\n  (define cnt (make-hash))\n  (hash-set! cnt 0 1)\n  (let loop ([xs nums] [s 0] [ans 0])\n    (if (null? xs) ans\n        (let ([r (modulo (+ s (car xs)) k)])\n          (define c (hash-ref cnt r 0))\n          (hash-set! cnt r (add1 c))\n          (loop (cdr xs) r (+ ans c))))))"
   }
  },
  "tags": [

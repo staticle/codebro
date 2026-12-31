@@ -1469,6 +1469,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxSum(int[][] grid) {\n        int m = grid.Length, n = grid[0].Length;\n        int ans = 0;\n        for (int i = 1; i < m - 1; ++i) {\n            for (int j = 1; j < n - 1; ++j) {\n                int s = -grid[i][j - 1] - grid[i][j + 1];\n                for (int x = i - 1; x <= i + 1; ++x) {\n                    for (int y = j - 1; y <= j + 1; ++y) {\n                        s += grid[x][y];\n                    }\n                }\n                ans = Math.Max(ans, s);\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum)\n(define (max-sum grid)\n  (define g (list->vector (map list->vector grid)))\n  (define m (vector-length g)) (define n (vector-length (vector-ref g 0)))\n  (define ans 0)\n  (for* ([i (in-range 1 (sub1 m))] [j (in-range 1 (sub1 n))])\n    (define s\n      (- (for*/sum ([x (in-range (sub1 i) (+ i 2))]\n                    [y (in-range (sub1 j) (+ j 2))])\n           (vector-ref (vector-ref g x) y))\n         (vector-ref (vector-ref g i) (sub1 j))\n         (vector-ref (vector-ref g i) (add1 j))))\n    (set! ans (max ans s)))\n  ans)"
   }
  },
  "tags": [

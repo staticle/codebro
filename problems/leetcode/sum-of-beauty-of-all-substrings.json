@@ -1472,6 +1472,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func beautySum(_ s: String) -> Int {\n        let chars = Array(s)\n        let n = chars.count\n        var ans = 0\n        for i in 0..<n {\n            var cnt = [Int](repeating: 0, count: 26)\n            for j in i..<n {\n                cnt[Int(chars[j].asciiValue! - 97)] += 1\n                var mi = 1000, mx = 0\n                for v in cnt {\n                    if v > 0 {\n                        mi = min(mi, v)\n                        mx = max(mx, v)\n                    }\n                }\n                ans += mx - mi\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide beauty-sum)\n\n(define (beauty-sum s)\n  (let ([n (string-length s)])\n    (let loopi ([i 0] [ans 0])\n      (if (= i n) ans\n          (let loopj ([j i] [cnt (make-vector 26 0)] [ans2 ans])\n            (if (= j n)\n                (loopi (add1 i) ans2)\n                (let* ([idx (- (char->integer (string-ref s j)) 97)]\n                       [_ (vector-set! cnt idx (add1 (vector-ref cnt idx)))]\n                       [mi 1000] [mx 0])\n                  (for ([v (in-vector cnt)])\n                    (when (> v 0)\n                      (set! mi (min mi v))\n                      (set! mx (max mx v))))\n                  (loopj (add1 j) cnt (+ ans2 (- mx mi))))))))))\n"
   }
  },
  "tags": [

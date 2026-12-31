@@ -1676,6 +1676,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumJumps(int[] nums, int target) {\n        int n = nums.Length;\n        int[] dp = new int[n];\n        Array.Fill(dp, -1);\n        dp[0] = 0;\n        long t = target;\n        for (int j = 1; j < n; ++j) {\n            for (int i = 0; i < j; ++i) {\n                if (dp[i] != -1 && Math.Abs((long)nums[i] - nums[j]) <= t) {\n                    int cand = dp[i] + 1;\n                    if (cand > dp[j]) {\n                        dp[j] = cand;\n                    }\n                }\n            }\n        }\n        return dp[n - 1];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-jumps)\n(define (maximum-jumps nums target)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define memo (make-hash))\n  (define (dfs i)\n    (if (= i (sub1 n))\n        0\n        (hash-ref memo i\n          (lambda ()\n            (define best\n              (for/fold ([b -inf.0]) ([j (in-range (add1 i) n)])\n                (if (<= (abs (- (vector-ref v i) (vector-ref v j))) target)\n                    (max b (add1 (dfs j)))\n                    b)))\n            (hash-set! memo i best)\n            best))))\n  (define ans (dfs 0))\n  (if (negative? ans) -1 ans))"
   }
  },
  "tags": [

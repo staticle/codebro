@@ -1455,6 +1455,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: Int = 0\n\n    func countUnivalSubtrees(root: TreeNode?) -> Int {\n        ans = 0\n        dfs(root)\n        return ans\n    }\n\n    private func dfs(_ root: TreeNode?) -> Bool {\n        guard let root = root else {\n            return true\n        }\n        let l = dfs(root.left)\n        let r = dfs(root.right)\n        if !l || !r {\n            return false\n        }\n        let a = root.left == nil ? root.val : root.left!.val\n        let b = root.right == nil ? root.val : root.right!.val\n        if a == b && b == root.val {\n            ans += 1\n            return true\n        }\n        return false\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-unival-subtrees)\n\n(define (count-unival-subtrees root)\n  (define ans 0)\n  (define (dfs node)\n    (cond\n      [(not node) #t]\n      [else\n       (define l (dfs (TreeNode-left node)))\n       (define r (dfs (TreeNode-right node)))\n       (define ok #t)\n       (when (not l) (set! ok #f))\n       (when (not r) (set! ok #f))\n       (when (and (TreeNode-left node)\n                  (not (= (TreeNode-val (TreeNode-left node)) (TreeNode-val node))))\n         (set! ok #f))\n       (when (and (TreeNode-right node)\n                  (not (= (TreeNode-val (TreeNode-right node)) (TreeNode-val node))))\n         (set! ok #f))\n       (when ok (set! ans (add1 ans)))\n       ok]))\n  (dfs root)\n  ans)\n"
   }
  },
  "tags": [

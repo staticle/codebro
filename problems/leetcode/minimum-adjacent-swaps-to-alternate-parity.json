@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinSwaps(int[] nums) {\n        List<int>[] pos = { new List<int>(), new List<int>() };\n        for (int i = 0; i < nums.Length; i++) {\n            pos[nums[i] & 1].Add(i);\n        }\n        int c0 = pos[0].Count;\n        int c1 = pos[1].Count;\n        if (Math.Abs(c0 - c1) > 1) {\n            return -1;\n        }\n        if (c0 > c1) {\n            return Calc(pos[0], nums.Length);\n        }\n        if (c1 > c0) {\n            return Calc(pos[1], nums.Length);\n        }\n        return Math.Min(Calc(pos[0], nums.Length), Calc(pos[1], nums.Length));\n    }\n\n    private int Calc(List<int> p, int n) {\n        long res = 0;\n        for (int i = 0, k = 0; i < n; i += 2, k++) {\n            res += Math.Abs((long)p[k] - i);\n        }\n        return (int)res;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-swaps)\n(define (min-swaps nums)\n  (define pos (vector '() '()))\n  (for ([x (in-list nums)] [i (in-naturals)])\n    (vector-set! pos (bitwise-and x 1) (append (vector-ref pos (bitwise-and x 1)) (list i))))\n  (define n (length nums))\n  (define c0 (length (vector-ref pos 0))) (define c1 (length (vector-ref pos 1)))\n  (if (> (abs (- c0 c1)) 1)\n      -1\n      (let ([calc (lambda (p)\n                    (for/sum ([i (in-range 0 n 2)] [j (in-list p)]) (abs (- i j))))])\n        (cond\n          [(> c0 c1) (calc (vector-ref pos 0))]\n          [(> c1 c0) (calc (vector-ref pos 1))]\n          [else (min (calc (vector-ref pos 0)) (calc (vector-ref pos 1)))]))))\n"
   }
  },
  "tags": [

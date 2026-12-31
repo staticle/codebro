@@ -1687,6 +1687,9 @@
   },
   "erlang": {
    "solution": "interval_intersection(First, Second) ->\n    merge(First, Second, []).\n\nmerge([], _Second, Acc) ->\n    lists:reverse(Acc);\nmerge(_First, [], Acc) ->\n    lists:reverse(Acc);\nmerge([[S1, E1] | Rest1] = First, [[S2, E2] | Rest2] = Second, Acc) ->\n    Lo = max(S1, S2),\n    Hi = min(E1, E2),\n    Acc1 =\n        case Lo =< Hi of\n            true -> [[Lo, Hi] | Acc];\n            false -> Acc\n        end,\n    case E1 < E2 of\n        true -> merge(Rest1, Second, Acc1);\n        false -> merge(First, Rest2, Acc1)\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide interval-intersection)\n(define (interval-intersection firstList secondList)\n  (define a (list->vector firstList)) (define b (list->vector secondList))\n  (define m (vector-length a)) (define n (vector-length b))\n  (let loop ([i 0] [j 0] [ans '()])\n    (if (or (= i m) (= j n))\n        (reverse ans)\n        (let* ([p (vector-ref a i)] [q (vector-ref b j)]\n               [l (max (car p) (car q))] [r (min (cadr p) (cadr q))]\n               [ans2 (if (<= l r) (cons (list l r) ans) ans)])\n          (if (< (cadr p) (cadr q))\n              (loop (add1 i) j ans2)\n              (loop i (add1 j) ans2))))))"
   }
  },
  "tags": [

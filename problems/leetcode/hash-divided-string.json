@@ -238,6 +238,9 @@
   },
   "erlang": {
    "solution": "string_hash(S, K) ->\n    [ $a + (lists:sum([C - $a || C <- Chunk]) rem 26) || Chunk <- chunks(S, K) ].\n\nchunks(L, K) -> chunks(L, K, []).\n\nchunks([], _K, Acc) ->\n    lists:reverse(Acc);\nchunks(L, K, Acc) ->\n    {H, T} = lists:split(K, L),\n    chunks(T, K, [H | Acc]).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide string-hash)\n(define (string-hash s k)\n  (define n (string-length s))\n  (list->string\n   (for/list ([i (in-range 0 n k)])\n     (define t (for/sum ([j (in-range i (min n (+ i k)))])\n                 (- (char->integer (string-ref s j)) (char->integer #\\a))))\n     (integer->char (+ (char->integer #\\a) (modulo t 26))))))\n"
   }
  },
  "tags": [

@@ -990,6 +990,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int bestTeamScore(List<int> scores, List<int> ages) {\n    final n = scores.length < ages.length ? scores.length : ages.length;\n    final arr = List.generate(n, (i) => <int>[scores[i], ages[i]])\n      ..sort((a, b) => a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);\n    final f = List<int>.filled(n, 0);\n    var best = 0;\n    for (var i = 0; i < n; i++) {\n      final age = arr[i][1];\n      for (var j = 0; j < i; j++) {\n        if (age >= arr[j][1] && f[j] > f[i]) f[i] = f[j];\n      }\n      f[i] += arr[i][0];\n      if (f[i] > best) best = f[i];\n    }\n    return best;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide best-team-score)\n(define (best-team-score scores ages)\n  (define arr (sort (map cons scores ages)\n                    (lambda (a b)\n                      (or (< (car a) (car b))\n                          (and (= (car a) (car b))\n                               (<= (cdr a) (cdr b)))))))\n  (define n (length arr))\n  (define f (make-vector n 0))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (for ([j (in-range i)])\n      (when (>= (cdr (list-ref arr i)) (cdr (list-ref arr j)))\n        (vector-set! f i (max (vector-ref f i) (vector-ref f j)))))\n    (vector-set! f i (+ (vector-ref f i) (car (list-ref arr i))))\n    (set! ans (max ans (vector-ref f i))))\n  ans)\n"
   }
  },
  "tags": [

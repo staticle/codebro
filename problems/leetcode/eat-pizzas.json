@@ -1135,6 +1135,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxWeight(int[] pizzas) {\n        int n = pizzas.Length;\n        int days = n / 4;\n        Array.Sort(pizzas);\n        int odd = (days + 1) / 2;\n        int even = days / 2;\n        long ans = 0;\n        for (int i = n - odd; i < n; ++i) {\n            ans += pizzas[i];\n        }\n        int idx = n - odd - 2;\n        for (int e = 0; e < even; ++e) {\n            ans += pizzas[idx];\n            idx -= 2;\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-weight)\n(define (max-weight pizzas)\n  (define sorted (sort pizzas <))\n  (define n (length sorted))\n  (define v (list->vector sorted))\n  (define days (quotient n 4))\n  (define odd (quotient (add1 days) 2))\n  (define even (- days odd))\n  (define ans (for/sum ([i (in-range (- n odd) n)]) (vector-ref v i)))\n  (let loop ([i (- n odd 2)] [k even] [ans ans])\n    (if (zero? k) ans (loop (- i 2) (sub1 k) (+ ans (vector-ref v i))))))"
   }
  },
  "tags": [

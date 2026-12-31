@@ -1475,6 +1475,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxRepOpt1(text: String) -> Int {\n        let chars = Array(text)\n        let n = chars.count\n        var cnt = [Character: Int]()\n        for c in chars {\n            cnt[c, default: 0] += 1\n        }\n        var ans = 0\n        var i = 0\n        while i < n {\n            var j = i\n            while j < n && chars[j] == chars[i] {\n                j += 1\n            }\n            let l = j - i\n            var k = j + 1\n            while k < n && chars[k] == chars[i] {\n                k += 1\n            }\n            let r = k - j - 1\n            ans = max(ans, min(l + r + 1, cnt[chars[i]]!))\n            i = j\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-rep-opt1)\n(define (max-rep-opt1 text)\n  (define n (string-length text))\n  (define cnt (make-vector 26 0))\n  (for ([c (in-string text)]) (vector-set! cnt (- (char->integer c) 97) (+ (vector-ref cnt (- (char->integer c) 97)) 1)))\n  (define ans 0)\n  (define i 0)\n  (let loop ()\n    (when (< i n)\n      (define j i)\n      (let jloop () (when (and (< j n) (char=? (string-ref text j) (string-ref text i))) (set! j (+ j 1)) (jloop)))\n      (define l (- j i))\n      (define k (+ j 1))\n      (let kloop () (when (and (< k n) (char=? (string-ref text k) (string-ref text i))) (set! k (+ k 1)) (kloop)))\n      (define r (- k j 1))\n      (set! ans (max ans (min (+ l r 1) (vector-ref cnt (- (char->integer (string-ref text i)) 97)))))\n      (set! i j)\n      (loop)))\n  ans)\n"
   }
  },
  "tags": [

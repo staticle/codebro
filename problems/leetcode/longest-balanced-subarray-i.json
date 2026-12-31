@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "longest_balanced(Nums) ->\n    outer(Nums, 0).\n\nouter([], Ans) ->\n    Ans;\nouter([_ | T] = L, Ans) ->\n    outer(T, scan(L, #{}, 0, 0, 0, Ans)).\n\nscan([], _Vis, _Even, _Odd, _Len, Ans) ->\n    Ans;\nscan([X | Rest], Vis, Even, Odd, Len, Ans) ->\n    {Vis1, Even1, Odd1} =\n        case maps:is_key(X, Vis) of\n            true ->\n                {Vis, Even, Odd};\n            false ->\n                Vis2 = maps:put(X, true, Vis),\n                case X rem 2 of\n                    0 -> {Vis2, Even + 1, Odd};\n                    _ -> {Vis2, Even, Odd + 1}\n                end\n        end,\n    Len1 = Len + 1,\n    Ans1 = case Even1 =:= Odd1 of\n               true -> max(Ans, Len1);\n               false -> Ans\n           end,\n    scan(Rest, Vis1, Even1, Odd1, Len1, Ans1).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-balanced)\n(define (longest-balanced nums)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (define cnt0 0) (define cnt1 0)\n    (define vis (make-hash))\n    (for ([j (in-range i n)])\n      (define x (vector-ref v j))\n      (unless (hash-has-key? vis x)\n        (hash-set! vis x #t)\n        (if (even? x) (set! cnt0 (add1 cnt0)) (set! cnt1 (add1 cnt1))))\n      (when (= cnt0 cnt1) (set! ans (max ans (+ (- j i) 1))))))\n  ans)"
   }
  },
  "tags": [

@@ -348,6 +348,9 @@
   },
   "erlang": {
    "solution": "can_visit_all_rooms(Rooms) ->\n    T = list_to_tuple(Rooms),\n    maps:size(visit([0], T, #{})) =:= tuple_size(T).\n\nvisit([], _Rooms, Seen) ->\n    Seen;\nvisit([Room | Rest], Rooms, Seen) ->\n    case maps:is_key(Room, Seen) of\n        true ->\n            visit(Rest, Rooms, Seen);\n        false ->\n            visit(tuple_to_list(element(Room + 1, Rooms)) ++ Rest, Rooms, maps:put(Room, true, Seen))\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-visit-all-rooms)\n\n(define (can-visit-all-rooms rooms)\n  (define n (length rooms))\n  (define rv (list->vector rooms))\n  (define seen (make-vector n #f))\n  (define (dfs i)\n    (unless (vector-ref seen i)\n      (vector-set! seen i #t)\n      (for ([k (in-list (vector-ref rv i))])\n        (dfs k))))\n  (dfs 0)\n  (for/and ([i (in-range n)]) (vector-ref seen i)))\n"
   }
  },
  "tags": [

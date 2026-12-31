@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int ConnectSticks(int[] sticks) {\n        if (sticks.Length <= 1) {\n            return 0;\n        }\n        PriorityQueue<int, int> pq = new PriorityQueue<int, int>();\n        foreach (int stick in sticks) {\n            pq.Enqueue(stick, stick);\n        }\n        long ans = 0;\n        while (pq.Count > 1) {\n            int a = pq.Dequeue();\n            int b = pq.Dequeue();\n            int merged = a + b;\n            ans += merged;\n            pq.Enqueue(merged, merged);\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide connect-sticks)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (connect-sticks sticks)\n  (define h (make-heap <))\n  (for ([x (in-list sticks)]) (heap-add! h x))\n  (define ans 0)\n  (while (> (heap-count h) 1)\n    (define a (heap-min h)) (heap-remove-min! h)\n    (define b (heap-min h)) (heap-remove-min! h)\n    (define z (+ a b))\n    (set! ans (+ ans z))\n    (heap-add! h z))\n  ans)\n"
   }
  },
  "tags": [

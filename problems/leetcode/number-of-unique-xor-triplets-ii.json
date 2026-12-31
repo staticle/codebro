@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int UniqueXorTriplets(int[] nums) {\n        int maxVal = 0;\n        foreach (int x in nums) {\n            if (x > maxVal) {\n                maxVal = x;\n            }\n        }\n        int mx = maxVal << 1;\n        if (mx == 0) {\n            mx = 2;\n        }\n\n        bool[] st = new bool[mx];\n        foreach (int a in nums) {\n            foreach (int b in nums) {\n                st[a ^ b] = true;\n            }\n        }\n\n        int[] s = new int[mx];\n        for (int ab = 0; ab < mx; ab++) {\n            if (st[ab]) {\n                foreach (int c in nums) {\n                    s[ab ^ c] = 1;\n                }\n            }\n        }\n\n        int ans = 0;\n        foreach (int v in s) {\n            ans += v;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide unique-xor-triplets)\n(define (unique-xor-triplets nums)\n  (define mx (arithmetic-shift (apply max nums) 1))\n  (define st (make-vector mx #f))\n  (for* ([a (in-list nums)] [b (in-list nums)])\n    (vector-set! st (bitwise-xor a b) #t))\n  (define out (make-vector mx #f))\n  (for ([ab (in-range mx)])\n    (when (vector-ref st ab)\n      (for ([c (in-list nums)])\n        (vector-set! out (bitwise-xor ab c) #t))))\n  (for/sum ([v (in-vector out)]) (if v 1 0)))"
   }
  },
  "tags": [

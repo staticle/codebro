@@ -1042,6 +1042,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxIntersectionCount(int[] y) {\n        int n = y.Length;\n        SortedDictionary<long, int> line = new SortedDictionary<long, int>();\n\n        for (int i = 1; i < n; i++) {\n            long start = 2L * y[i - 1];\n            long end = 2L * y[i] + (i == n - 1 ? 0 : (y[i] > y[i - 1] ? -1 : 1));\n            long lo = Math.Min(start, end);\n            long hi = Math.Max(start, end);\n\n            if (!line.ContainsKey(lo)) {\n                line[lo] = 0;\n            }\n            line[lo] += 1;\n\n            if (!line.ContainsKey(hi + 1)) {\n                line[hi + 1] = 0;\n            }\n            line[hi + 1] -= 1;\n        }\n\n        int ans = 0;\n        int intersection = 0;\n        foreach (int delta in line.Values) {\n            intersection += delta;\n            if (intersection > ans) {\n                ans = intersection;\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-intersection-count)\n(define (max-intersection-count y)\n  (define v (list->vector y))\n  (define n (vector-length v))\n  (define delta (make-hash))\n  (define (add! k x) (hash-update! delta k (lambda (v) (+ v x)) 0))\n  (for ([i (in-range 1 n)])\n    (define a (* 2 (vector-ref v (sub1 i))))\n    (define b (+ (* 2 (vector-ref v i))\n                 (if (= i (sub1 n)) 0 (if (> (vector-ref v i) (vector-ref v (sub1 i))) -1 1))))\n    (add! (min a b) 1)\n    (add! (add1 (max a b)) -1))\n  (let loop ([keys (sort (hash-keys delta) <)] [cur 0] [ans 0])\n    (if (null? keys)\n        ans\n        (let ([nc (+ cur (hash-ref delta (car keys)))])\n          (loop (cdr keys) nc (max ans nc))))))\n"
   }
  },
  "tags": [

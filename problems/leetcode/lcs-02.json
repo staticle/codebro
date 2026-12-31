@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int HalfQuestions(int[] questions) {\n        int[] cnt = new int[1010];\n        foreach (int x in questions) {\n            ++cnt[x];\n        }\n        Array.Sort(cnt);\n        int ans = 0;\n        int n = questions.Length >> 1;\n        for (int i = cnt.Length - 1; i >= 0 && n > 0; --i) {\n            ++ans;\n            n -= cnt[i];\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide half-questions)\n(define (half-questions questions)\n  (define h (make-hash))\n  (for ([q (in-list questions)]) (hash-update! h q add1 0))\n  (define need (quotient (length questions) 2))\n  (define-values (ans _)\n    (for/fold ([ans 0] [need need]) ([v (in-list (sort (hash-values h) >))]\n                                    #:break (<= need 0))\n      (values (add1 ans) (- need v))))\n  ans)\n"
   }
  },
  "tags": [

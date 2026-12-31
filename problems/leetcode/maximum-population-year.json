@@ -91,6 +91,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumPopulation(int[][] logs) {\n        int[] d = new int[101];\n        const int offset = 1950;\n        foreach (var log in logs) {\n            int a = log[0] - offset;\n            int b = log[1] - offset;\n            ++d[a];\n            --d[b];\n        }\n        int s = 0, mx = 0;\n        int j = 0;\n        for (int i = 0; i < d.Length; ++i) {\n            s += d[i];\n            if (mx < s) {\n                mx = s;\n                j = i;\n            }\n        }\n        return j + offset;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n\n(provide maximum-population)\n(define (maximum-population logs)\n  (define d (make-vector 101 0))\n  (define offset 1950)\n  (for ([log logs])\n    (define a (- (car log) offset))\n    (define b (- (cadr log) offset))\n    (vector-set! d a (+ (vector-ref d a) 1))\n    (vector-set! d b (- (vector-ref d b) 1)))\n  (let loop ([i 0] [s 0] [mx 0] [j 0])\n    (if (= i 101)\n        (+ j offset)\n        (let ([s2 (+ s (vector-ref d i))])\n          (if (> s2 mx)\n              (loop (+ i 1) s2 s2 i)\n              (loop (+ i 1) s2 mx j))))))\n"
   }
  },
  "tags": [

@@ -1481,6 +1481,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int maxIncreasingSubarrays(List<int> nums) {\n    var ans = 0;\n    var pre = 0;\n    var cur = 0;\n    final n = nums.length;\n    for (var i = 0; i < n; i++) {\n      cur++;\n      if (i == n - 1 || nums[i] >= nums[i + 1]) {\n        final candidates = <int>[ans, cur ~/ 2, pre < cur ? pre : cur];\n        ans = candidates.reduce((a, b) => a > b ? a : b);\n        pre = cur;\n        cur = 0;\n      }\n    }\n    return ans;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-increasing-subarrays)\n(define (max-increasing-subarrays nums)\n  (define n (length nums))\n  (let loop ([i 0] [ans 0] [pre 0] [cur 0])\n    (if (= i n)\n        ans\n        (let* ([cur (+ cur 1)]\n               [break (or (= i (- n 1)) (>= (list-ref nums i) (list-ref nums (+ i 1))))]\n               [ans (if break (max ans (max (quotient cur 2) (min pre cur))) ans)]\n               [pre (if break cur pre)]\n               [cur (if break 0 cur)])\n          (loop (+ i 1) ans pre cur)))))\n"
   }
  },
  "tags": [

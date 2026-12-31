@@ -1667,6 +1667,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private List<int[]> ans = new List<int[]>();\n    private List<int> t = new List<int>();\n\n    public int[][] PathSum(TreeNode root, int targetSum) {\n        Dfs(root, targetSum);\n        return ans.ToArray();\n    }\n\n    private void Dfs(TreeNode root, long s) {\n        if (root == null) {\n            return;\n        }\n        s -= root.val;\n        t.Add(root.val);\n        if (root.left == null && root.right == null && s == 0) {\n            ans.Add(t.ToArray());\n        }\n        Dfs(root.left, s);\n        Dfs(root.right, s);\n        t.RemoveAt(t.Count - 1);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide path-sum)\n(define (present? x) (and x (not (null? x))))\n(define (path-sum root targetSum)\n  (define ans '())\n  (define t '())\n  (define (dfs node s)\n    (when (present? node)\n      (define s2 (- s (TreeNode-val node)))\n      (set! t (append t (list (TreeNode-val node))))\n      (when (and (not (present? (TreeNode-left node))) (not (present? (TreeNode-right node))) (= s2 0))\n        (set! ans (cons (append t '()) ans)))\n      (dfs (TreeNode-left node) s2)\n      (dfs (TreeNode-right node) s2)\n      (set! t (take t (sub1 (length t))))))\n  (dfs root targetSum)\n  (reverse ans))\n"
   }
  },
  "tags": [

@@ -1643,6 +1643,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private const int Mx = 1000000;\n    private static readonly List<int> primes = BuildPrimes();\n\n    private static List<int> BuildPrimes() {\n        var list = new List<int>();\n        bool[] isPrime = new bool[Mx + 1];\n        Array.Fill(isPrime, true);\n        isPrime[0] = false;\n        isPrime[1] = false;\n        for (int i = 2; i <= Mx; i++) {\n            if (isPrime[i]) {\n                list.Add(i);\n                if ((long) i * i <= Mx) {\n                    for (int j = i * i; j <= Mx; j += i) {\n                        isPrime[j] = false;\n                    }\n                }\n            }\n        }\n        return list;\n    }\n\n    public int[] MaxPrimes(int n, int s) {\n        var ans = new List<int>();\n        long rem = s;\n        foreach (int p in primes) {\n            if (p > n || p > rem) {\n                break;\n            }\n            ans.Add(p);\n            rem -= p;\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-primes)\n(define MX 1000000)\n(define primes\n  (let ([comp (make-vector (add1 MX) #f)])\n    (for/list ([i (in-range 2 (add1 MX))] #:unless (vector-ref comp i))\n      (when (<= (* i i) MX)\n        (for ([j (in-range (* i i) (add1 MX) i)])\n          (vector-set! comp j #t)))\n      i)))\n(define (max-primes n s)\n  (let loop ([ps primes] [s s] [ans '()])\n    (if (or (null? ps) (> (car ps) n) (> (car ps) s))\n        (reverse ans)\n        (loop (cdr ps) (- s (car ps)) (cons (car ps) ans)))))\n"
   }
  },
  "tags": [],

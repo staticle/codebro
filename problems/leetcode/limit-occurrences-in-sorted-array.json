@@ -1681,6 +1681,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] LimitOccurrences(int[] nums, int k) {\n        int n = nums.Length;\n        int cnt = 1, l = 1;\n\n        for (int r = 1; r < n; r++) {\n            if (nums[r] != nums[r - 1]) {\n                cnt = 1;\n            } else {\n                cnt++;\n            }\n\n            if (cnt <= k) {\n                nums[l] = nums[r];\n                l++;\n            }\n        }\n\n        return nums.Take(l).ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide limit-occurrences limit-occurrences)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (limit-occurrences nums k)\n  (let loop ([xs nums] [cnt 1] [acc '()])\n    (cond [(null? xs) (reverse acc)]\n          [else\n           (define c (if (and (pair? acc) (= (car xs) (car acc)))\n                         (add1 cnt) 1))\n           (if (<= c k)\n               (loop (cdr xs) c (cons (car xs) acc))\n               (loop (cdr xs) c acc))])))\n\n"
   }
  },
  "tags": [

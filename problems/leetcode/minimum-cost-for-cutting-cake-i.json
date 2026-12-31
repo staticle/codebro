@@ -2081,6 +2081,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minimumCost(m: Int, n: Int, horizontalCut: [Int], verticalCut: [Int]) -> Int {\n        var hCuts = horizontalCut.sorted(by: >)\n        var vCuts = verticalCut.sorted(by: >)\n        var ans = 0\n        var i = 0, j = 0\n        var h = 1, v = 1\n        while i < m - 1 || j < n - 1 {\n            if j == n - 1 || (i < m - 1 && hCuts[i] > vCuts[j]) {\n                ans += hCuts[i] * v\n                h += 1\n                i += 1\n            } else {\n                ans += vCuts[j] * h\n                v += 1\n                j += 1\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-cost)\n(define (minimum-cost m n horizontal-cut vertical-cut)\n  (define h (sort horizontal-cut >))\n  (define v (sort vertical-cut >))\n  (let loop ([i 0] [j 0] [hc 1] [vc 1] [ans 0])\n    (cond [(and (= i (sub1 m)) (= j (sub1 n))) ans]\n          [(or (= j (sub1 n))\n               (and (< i (sub1 m)) (> (list-ref h i) (list-ref v j))))\n           (loop (add1 i) j (add1 hc) vc (+ ans (* (list-ref h i) vc)))]\n          [else (loop i (add1 j) hc (add1 vc) (+ ans (* (list-ref v j) hc)))])))\n"
   }
  },
  "tags": [

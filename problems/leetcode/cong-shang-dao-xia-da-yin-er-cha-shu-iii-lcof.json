@@ -1444,6 +1444,9 @@
   },
   "erlang": {
    "solution": "level_order(Root) ->\n    case Root of\n        nil -> [];\n        _ -> do_levels([Root], [], 0)\n    end.\n\ndo_levels([], Acc, _I) -> lists:reverse(Acc);\ndo_levels(Level, Acc, I) ->\n    {Vals, Next} =\n        lists:foldl(fun(Node, {Vs, Ns}) ->\n            Ns1 = case maps:get(left, Node) of nil -> Ns; L -> [L | Ns] end,\n            Ns2 = case maps:get(right, Node) of nil -> Ns1; R -> [R | Ns1] end,\n            {[maps:get(val, Node) | Vs], Ns2}\n        end, {[], []}, Level),\n    Ordered = lists:reverse(Vals),\n    Vals2 = case I rem 2 of\n               1 -> lists:reverse(Ordered);\n               0 -> Ordered\n           end,\n    do_levels(lists:reverse(Next), [Vals2 | Acc], I + 1).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide level-order)\n(define (level-order root)\n  (if (not root)\n      '()\n      (let loop ([q (list root)] [idx 0] [ans '()])\n        (if (null? q)\n            (reverse ans)\n            (let* ([vals (for/list ([node (in-list q)]) (TreeNode-val node))]\n                   [nq (reverse\n                        (for/fold ([acc '()]) ([node (in-list q)])\n                          (let ([acc (if (TreeNode-left node) (cons (TreeNode-left node) acc) acc)])\n                            (if (TreeNode-right node) (cons (TreeNode-right node) acc) acc))))]\n                   [out (if (odd? idx) (reverse vals) vals)])\n              (loop nq (add1 idx) (cons out ans)))))))"
   }
  },
  "tags": [

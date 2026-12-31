@@ -1486,6 +1486,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LongestMonotonicSubarray(int[] nums) {\n        int ans = 1;\n        for (int i = 1, t = 1; i < nums.Length; ++i) {\n            if (nums[i - 1] < nums[i]) {\n                ans = Math.Max(ans, ++t);\n            } else {\n                t = 1;\n            }\n        }\n        for (int i = 1, t = 1; i < nums.Length; ++i) {\n            if (nums[i - 1] > nums[i]) {\n                ans = Math.Max(ans, ++t);\n            } else {\n                t = 1;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-monotonic-subarray)\n(define (longest-monotonic-subarray nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define ans 1)\n  (for ([inc '(#t #f)])\n    (let loop ([i 1] [t 1])\n      (when (< i n)\n        (define ok (if inc (< (vector-ref v (sub1 i)) (vector-ref v i))\n                          (> (vector-ref v (sub1 i)) (vector-ref v i))))\n        (define nt (if ok (add1 t) 1))\n        (set! ans (max ans nt))\n        (loop (add1 i) nt))))\n  ans)\n\n"
   }
  },
  "tags": [

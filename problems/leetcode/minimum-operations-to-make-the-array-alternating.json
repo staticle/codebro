@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinimumOperations(int[] nums) {\n        int[] a = TopTwo(nums, 0);\n        int[] b = TopTwo(nums, 1);\n        int n = nums.Length;\n        if (a[0] != b[0]) {\n            return n - (a[1] + b[1]);\n        }\n        return n - Math.Max(a[1] + b[3], a[3] + b[1]);\n    }\n\n    private int[] TopTwo(int[] nums, int start) {\n        int k1 = 0, k2 = 0;\n        var cnt = new Dictionary<int, int>();\n        for (int i = start; i < nums.Length; i += 2) {\n            cnt[nums[i]] = cnt.GetValueOrDefault(nums[i], 0) + 1;\n        }\n        foreach (var e in cnt) {\n            int k = e.Key, v = e.Value;\n            if (cnt.GetValueOrDefault(k1, 0) < v) {\n                k2 = k1;\n                k1 = k;\n            } else if (cnt.GetValueOrDefault(k2, 0) < v) {\n                k2 = k;\n            }\n        }\n        return new int[] { k1, cnt.GetValueOrDefault(k1, 0), k2, cnt.GetValueOrDefault(k2, 0) };\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-operations)\n(define (minimum-operations nums)\n  (define (f start)\n    (define cnt (make-hash))\n    (let loop ([i start])\n      (when (< i (length nums))\n        (hash-update! cnt (list-ref nums i) (lambda (v) (+ v 1)) 0)\n        (loop (+ i 2))))\n    (define k1 0) (define k2 0)\n    (for ([(k v) (in-hash cnt)])\n      (define c1 (hash-ref cnt k1 0))\n      (define c2 (hash-ref cnt k2 0))\n      (cond [(> v c1) (set! k2 k1) (set! k1 k)]\n            [(> v c2) (set! k2 k)]))\n    (list k1 (hash-ref cnt k1 0) k2 (hash-ref cnt k2 0)))\n  (define a (f 0))\n  (define b (f 1))\n  (define n (length nums))\n  (if (not (= (car a) (car b)))\n      (- n (+ (cadr a) (cadr b)))\n      (- n (max (+ (cadr a) (cadddr b)) (+ (cadddr a) (cadr b))))))\n"
   }
  },
  "tags": [

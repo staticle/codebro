@@ -1473,6 +1473,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func matrixScore(grid: [[Int]]) -> Int {\n        var grid = grid\n        let m = grid.count, n = grid[0].count\n        for i in 0..<m {\n            if grid[i][0] == 0 {\n                for j in 0..<n {\n                    grid[i][j] ^= 1\n                }\n            }\n        }\n        var ans = 0\n        for j in 0..<n {\n            let cnt = (0..<m).reduce(0) { $0 + grid[$1][j] }\n            ans += max(cnt, m - cnt) * (1 << (n - j - 1))\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide matrix-score)\n(define (matrix-score grid)\n  (define g (map (lambda (r) (list->vector r)) grid))\n  (define m (length g))\n  (define n (vector-length (car g)))\n  (for ([i (in-range m)])\n    (when (= (vector-ref (list-ref g i) 0) 0)\n      (for ([j (in-range n)])\n        (vector-set! (list-ref g i) j (- 1 (vector-ref (list-ref g i) j))))))\n  (for/sum ([j (in-range n)])\n    (define cnt (for/sum ([i (in-range m)]) (vector-ref (list-ref g i) j)))\n    (* (max cnt (- m cnt)) (expt 2 (- n j 1)))))\n"
   }
  },
  "tags": [

@@ -1894,6 +1894,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindTheDistanceValue(int[] arr1, int[] arr2, int d) {\n        Array.Sort(arr2);\n        int ans = 0;\n        foreach (int x in arr1) {\n            int i = Array.BinarySearch(arr2, x - d);\n            i = i < 0 ? ~i : i;\n            if (i == arr2.Length || arr2[i] > x + d) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-the-distance-value)\n(define (find-the-distance-value arr1 arr2 d)\n  (define a2 (sort arr2 <))\n  (define (lower-bound x)\n    (let loop ([lo 0] [hi (length a2)])\n      (if (= lo hi)\n          lo\n          (let ([mid (quotient (+ lo hi) 2)])\n            (if (< (list-ref a2 mid) x)\n                (loop (add1 mid) hi)\n                (loop lo mid))))))\n  (define ans 0)\n  (for ([x arr1])\n    (let ([i (lower-bound (- x d))])\n      (when (or (= i (length a2)) (> (list-ref a2 i) (+ x d)))\n        (set! ans (add1 ans)))))\n  ans)\n"
   }
  },
  "tags": [

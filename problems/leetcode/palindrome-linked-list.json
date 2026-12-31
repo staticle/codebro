@@ -1463,6 +1463,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun isPalindrome(head: ListNode?): Boolean {\n        var slow = head\n        var fast = head?.next\n        while (fast != null && fast.next != null) {\n            slow = slow!!.next\n            fast = fast.next!!.next\n        }\n        var cur = slow!!.next\n        slow.next = null\n        var pre: ListNode? = null\n        while (cur != null) {\n            val t = cur.next\n            cur.next = pre\n            pre = cur\n            cur = t\n        }\n        var h = head\n        while (pre != null) {\n            if (pre.`val` != h!!.`val`) {\n                return false\n            }\n            pre = pre.next\n            h = h.next\n        }\n        return true\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-palindrome)\n\n(define (is-palindrome head)\n  (define (reverse-list node)\n    (let loop ([prev #f] [cur node])\n      (if (not cur)\n          prev\n          (let ([nxt (ListNode-next cur)])\n            (set-ListNode-next! cur prev)\n            (loop cur nxt)))))\n  (define (len node)\n    (let loop ([cur node] [n 0])\n      (if (not cur) n (loop (ListNode-next cur) (add1 n)))))\n  (define n (len head))\n  (if (<= n 1)\n      #t\n      (let ()\n        (define half (quotient n 2))\n        (define mid head)\n        (for ([_ (in-range half)])\n          (set! mid (ListNode-next mid)))\n        (when (odd? n)\n          (set! mid (ListNode-next mid)))\n        (define rev (reverse-list mid))\n        (define ok #t)\n        (define p1 head)\n        (define p2 rev)\n        (for ([_ (in-range half)] #:break (not ok))\n          (when (not (= (ListNode-val p1) (ListNode-val p2)))\n            (set! ok #f))\n          (set! p1 (ListNode-next p1))\n          (set! p2 (ListNode-next p2)))\n        ok)))\n"
   }
  },
  "tags": [

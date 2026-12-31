@@ -1452,6 +1452,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isCompleteTree(root: TreeNode?) -> Bool {\n        guard let root = root else {\n            return true\n        }\n        var queue: [TreeNode?] = [root]\n        var idx = 0\n        while idx < queue.count {\n            let current = queue[idx]\n            idx += 1\n            guard let node = current else {\n                break\n            }\n            queue.append(node.left)\n            queue.append(node.right)\n        }\n        while idx < queue.count {\n            if queue[idx] != nil {\n                return false\n            }\n            idx += 1\n        }\n        return true\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-complete-tree)\n(define (is-complete-tree root)\n  (let ([q (list root)])\n    (let loop ([q q] [idx 0])\n      (if (>= idx (length q)) #t\n          (let ([node (list-ref q idx)])\n            (if (not node)\n                (let check ([i (+ idx 1)])\n                  (if (>= i (length q)) #t\n                      (if (list-ref q i) #f (check (+ i 1)))))\n                (begin\n                  (set! q (append q (list (TreeNode-left node) (TreeNode-right node))))\n                  (loop q (+ idx 1)))))))))\n"
   }
  },
  "tags": [

@@ -1685,6 +1685,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int KInversePairs(int n, int k) {\n        const int mod = 1_000_000_007;\n        long[] f = new long[k + 1];\n        long[] s = new long[k + 2];\n        f[0] = 1;\n        for (int j = 1; j <= k + 1; ++j) {\n            s[j] = 1;\n        }\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 1; j <= k; ++j) {\n                int lo = Math.Max(0, j - (i - 1));\n                f[j] = (s[j + 1] - s[lo] + mod) % mod;\n            }\n            for (int j = 1; j <= k + 1; ++j) {\n                s[j] = (s[j - 1] + f[j - 1]) % mod;\n            }\n        }\n        return (int)f[k];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide k-inverse-pairs)\n\n(define (k-inverse-pairs n k)\n  (define mod 1000000007)\n  (define dp (make-vector (add1 k) 0))\n  (vector-set! dp 0 1)\n  (for ([i (in-range 2 (add1 n))])\n    (define nxt (make-vector (add1 k) 0))\n    (define window 0)\n    (for ([j (in-range 0 (add1 k))])\n      (set! window (modulo (+ window (vector-ref dp j)) mod))\n      (when (>= j i)\n        (set! window (modulo (- window (vector-ref dp (- j i))) mod))\n        (when (< window 0) (set! window (+ window mod))))\n      (vector-set! nxt j window))\n    (set! dp nxt))\n  (vector-ref dp k))\n"
   }
  },
  "tags": [

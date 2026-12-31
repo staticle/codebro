@@ -1675,6 +1675,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def search(nums: Array[Int], target: Int): Int = {\n    val l = lowerBound(nums, target)\n    val r = lowerBound(nums, target + 1)\n    r - l\n  }\n\n  private def lowerBound(nums: Array[Int], x: Int): Int = {\n    var l = 0\n    var r = nums.length\n    while (l < r) {\n      val mid = (l + r) >>> 1\n      if (nums(mid) >= x) {\n        r = mid\n      } else {\n        l = mid + 1\n      }\n    }\n    l\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide search)\n(define (search nums target)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (define (bound strict?)\n    (let loop ([l 0] [hi n])\n      (if (>= l hi) l\n          (let ([mid (quotient (+ l hi) 2)])\n            (if (or (< (vector-ref v mid) target)\n                    (and (not strict?) (= (vector-ref v mid) target)))\n                (loop (add1 mid) hi)\n                (loop l mid))))))\n  (- (bound #f) (bound #t)))"
   }
  },
  "tags": [

@@ -1559,6 +1559,9 @@
   },
   "erlang": {
    "solution": "min_eating_speed(Piles, H) ->\n    bin(Piles, H, 1, lists:max(Piles)).\n\nbin(_Piles, _H, Left, Right) when Left >= Right ->\n    Left;\nbin(Piles, H, Left, Right) ->\n    Mid = (Left + Right) div 2,\n    Total = lists:foldl(fun(Pile, Acc) -> Acc + (Pile + Mid - 1) div Mid end, 0, Piles),\n    case Total =< H of\n        true -> bin(Piles, H, Left, Mid);\n        false -> bin(Piles, H, Mid + 1, Right)\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-eating-speed)\n(define (min-eating-speed piles h)\n  (let loop ([l 1] [r (apply max piles)])\n    (if (= l r)\n        l\n        (let ([m (quotient (+ l r) 2)])\n          (if (<= (for/sum ([p (in-list piles)]) (quotient (+ p (sub1 m)) m)) h)\n              (loop l m)\n              (loop (add1 m) r))))))"
   }
  },
  "tags": [

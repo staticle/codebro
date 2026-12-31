@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private sealed class TrieNode {\n        public readonly TrieNode[] Children = new TrieNode[26];\n    }\n\n    public int MinimumLengthEncoding(string[] words) {\n        TrieNode root = new TrieNode();\n        foreach (string w in words) {\n            TrieNode cur = root;\n            for (int i = w.Length - 1; i >= 0; i--) {\n                int idx = w[i] - 'a';\n                if (cur.Children[idx] == null) {\n                    cur.Children[idx] = new TrieNode();\n                }\n                cur = cur.Children[idx];\n            }\n        }\n\n        int total = 0;\n        Stack<(TrieNode node, int depth)> stack = new Stack<(TrieNode, int)>();\n        stack.Push((root, 1));\n\n        while (stack.Count > 0) {\n            var (node, depth) = stack.Pop();\n            bool hasChild = false;\n            for (int i = 0; i < 26; i++) {\n                if (node.Children[i] != null) {\n                    hasChild = true;\n                    stack.Push((node.Children[i], depth + 1));\n                }\n            }\n            if (!hasChild && node != root) {\n                total += depth;\n            }\n        }\n\n        return total;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-length-encoding)\n(define (minimum-length-encoding words)\n  (define root (make-hash))\n  (for ([w (in-list words)])\n    (let loop ([cur root] [cs (reverse (string->list w))])\n      (if (null? cs)\n          (void)\n          (let* ([c (car cs)]\n                 [nxt (hash-ref cur c (lambda () (make-hash)))])\n            (hash-set! cur c nxt)\n            (loop nxt (cdr cs))))))\n  (define (dfs node l)\n    (if (zero? (hash-count node))\n        l\n        (for/sum ([child (in-hash-values node)]) (dfs child (add1 l)))))\n  (dfs root 1))"
   }
  },
  "tags": [

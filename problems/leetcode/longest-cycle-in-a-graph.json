@@ -1484,6 +1484,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LongestCycle(int[] edges) {\n        int n = edges.Length;\n        bool[] vis = new bool[n];\n        int ans = -1;\n        for (int i = 0; i < n; ++i) {\n            if (vis[i]) {\n                continue;\n            }\n            int j = i;\n            var cycle = new List<int>();\n            for (; j != -1 && !vis[j]; j = edges[j]) {\n                vis[j] = true;\n                cycle.Add(j);\n            }\n            if (j == -1) {\n                continue;\n            }\n            for (int k = 0; k < cycle.Count; ++k) {\n                if (cycle[k] == j) {\n                    ans = Math.Max(ans, cycle.Count - k);\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-cycle)\n(define (longest-cycle edges)\n  (let* ([n (length edges)]\n         [vis (make-vector n #f)]\n         [ans (box -1)])\n    (for ([i (in-range n)])\n      (unless (vector-ref vis i)\n        (let loop ([j i] [cycle '()])\n          (cond\n            [(= j -1) (void)]\n            [(vector-ref vis j)\n             (let ([k (let find ([lst cycle] [idx 0])\n                        (cond [(null? lst) #f]\n                              [(= (car lst) j) idx]\n                              [else (find (cdr lst) (add1 idx))]))])\n               (when k\n                 (set-box! ans (max (unbox ans) (- (length cycle) k)))))]\n            [else\n             (vector-set! vis j #t)\n             (loop (list-ref edges j) (append cycle (list j)))]))))\n    (unbox ans)))\n"
   }
  },
  "tags": [

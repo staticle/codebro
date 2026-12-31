@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumUniqueSubarray(int[] nums) {\n        int[] d = new int[10001];\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 0; i < n; ++i) {\n            s[i + 1] = s[i] + nums[i];\n        }\n        long ans = 0;\n        int j = 0;\n        for (int i = 1; i <= n; ++i) {\n            int v = nums[i - 1];\n            j = Math.Max(j, d[v]);\n            long cur = s[i] - s[j];\n            if (cur > ans) {\n                ans = cur;\n            }\n            d[v] = i;\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-unique-subarray)\n(define (maximum-unique-subarray nums)\n  (define a (list->vector nums))\n  (define n (vector-length a))\n  (define d (make-hash))\n  (define prefix (make-vector (add1 n) 0))\n  (for ([x (in-vector a)] [i (in-naturals)])\n    (vector-set! prefix (add1 i) (+ (vector-ref prefix i) x)))\n  (let loop ([i 1] [j 0] [ans 0])\n    (if (> i n)\n        ans\n        (let* ([v (vector-ref a (sub1 i))]\n               [nj (max j (hash-ref d v 0))]\n               [na (max ans (- (vector-ref prefix i) (vector-ref prefix nj)))])\n          (hash-set! d v i)\n          (loop (add1 i) nj na)))))\n"
   }
  },
  "tags": [

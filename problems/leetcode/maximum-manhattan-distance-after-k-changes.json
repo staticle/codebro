@@ -1674,6 +1674,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private char[] s;\n    private int k;\n\n    public int MaxDistance(string s, int k) {\n        this.s = s.ToCharArray();\n        this.k = k;\n        int a = Calc('S', 'E');\n        int b = Calc('S', 'W');\n        int c = Calc('N', 'E');\n        int d = Calc('N', 'W');\n        return Math.Max(Math.Max(a, b), Math.Max(c, d));\n    }\n\n    private int Calc(char a, char b) {\n        int ans = 0, mx = 0, cnt = 0;\n        foreach (char c in s) {\n            if (c == a || c == b) {\n                ++mx;\n            } else if (cnt < k) {\n                ++mx;\n                ++cnt;\n            } else {\n                --mx;\n            }\n            ans = Math.Max(ans, mx);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-distance)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (max-distance s k)\n  (define (calc a b)\n    (let loop ([cs (string->list s)] [mx 0] [cnt 0] [ans 0])\n      (if (null? cs) ans\n          (let ([c (car cs)])\n            (define nmx\n              (if (or (char=? c a) (char=? c b)) (add1 mx)\n                  (if (< cnt k) (begin (set! cnt (add1 cnt)) (add1 mx)) (sub1 mx))))\n            (loop (cdr cs) nmx cnt (max ans nmx))))))\n  (max (calc #\\S #\\E) (calc #\\S #\\W) (calc #\\N #\\E) (calc #\\N #\\W)))\n\n"
   }
  },
  "tags": [

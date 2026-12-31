@@ -87,6 +87,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[][] FloodFill(int[][] image, int sr, int sc, int newColor) {\n        int oc = image[sr][sc];\n        if (oc == newColor) {\n            return image;\n        }\n        int m = image.Length;\n        int n = image[0].Length;\n        var queue = new Queue<(int r, int c)>();\n        image[sr][sc] = newColor;\n        queue.Enqueue((sr, sc));\n\n        int[] dirs = { -1, 0, 1, 0, -1 };\n        while (queue.Count > 0) {\n            var (r, c) = queue.Dequeue();\n            for (int k = 0; k < 4; k++) {\n                int nr = r + dirs[k];\n                int nc = c + dirs[k + 1];\n                if (nr >= 0 && nr < m && nc >= 0 && nc < n && image[nr][nc] == oc) {\n                    image[nr][nc] = newColor;\n                    queue.Enqueue((nr, nc));\n                }\n            }\n        }\n        return image;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide flood-fill)\n(define (flood-fill image sr sc new-color)\n  (define g (list->vector (map list->vector image)))\n  (define m (vector-length g)) (define n (vector-length (vector-ref g 0)))\n  (define oc (vector-ref (vector-ref g sr) sc))\n  (when (not (= oc new-color))\n    (let dfs ([i sr] [j sc])\n      (when (and (<= 0 i) (< i m) (<= 0 j) (< j n)\n                 (= (vector-ref (vector-ref g i) j) oc))\n        (vector-set! (vector-ref g i) j new-color)\n        (for ([d (in-list '((-1 . 0) (0 . 1) (1 . 0) (0 . -1)))])\n          (dfs (+ i (car d)) (+ j (cdr d)))))))\n  (for/list ([row (in-vector g)]) (vector->list row)))\n"
   }
  },
  "tags": [

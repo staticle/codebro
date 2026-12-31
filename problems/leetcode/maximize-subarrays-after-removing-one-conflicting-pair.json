@@ -1680,6 +1680,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun maxSubarrays(n: Int, conflictingPairs: List<List<Int>>): Int {\n        val g = Array(n + 1) { mutableListOf<Int>() }\n        for (pair in conflictingPairs) {\n            var a = pair[0]\n            var b = pair[1]\n            if (a > b) { val c = a; a = b; b = c }\n            g[a].add(b)\n        }\n        val cnt = LongArray(n + 2)\n        var ans = 0L\n        var add = 0L\n        var b1 = n + 1\n        var b2 = n + 1\n        for (a in n downTo 1) {\n            for (b in g[a]) {\n                if (b < b1) {\n                    b2 = b1\n                    b1 = b\n                } else if (b < b2) {\n                    b2 = b\n                }\n            }\n            ans += b1 - a\n            cnt[b1] = cnt[b1] + b2 - b1\n            add = maxOf(add, cnt[b1])\n        }\n        ans += add\n        return ans.toInt()\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-subarrays)\n(define (max-subarrays n conflicting-pairs)\n  (define g (build-vector (add1 n) (lambda (_) '())))\n  (for ([p (in-list conflicting-pairs)])\n    (define a (min (car p) (cadr p)))\n    (define b (max (car p) (cadr p)))\n    (vector-set! g a (cons b (vector-ref g a))))\n  (define cnt (make-vector (+ n 2) 0))\n  (define b1 (+ n 1)) (define b2 (+ n 1))\n  (let loop ([a n] [ans 0] [add 0])\n    (if (= a 0) (+ ans add)\n        (begin\n          (for ([b (in-list (vector-ref g a))])\n            (cond [(< b b1) (set! b2 b1) (set! b1 b)]\n                  [(< b b2) (set! b2 b)]))\n          (vector-set! cnt b1 (+ (vector-ref cnt b1) (- b2 b1)))\n          (loop (sub1 a) (+ ans (- b1 a)) (max add (vector-ref cnt b1)))))))\n"
   }
  },
  "tags": [

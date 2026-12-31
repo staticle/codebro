@@ -298,6 +298,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool SequenceReconstruction(int[] nums, int[][] sequences) {\n        int n = nums.Length;\n        int[] indeg = new int[n];\n        List<int>[] g = new List<int>[n];\n        for (int i = 0; i < n; i++) {\n            g[i] = new List<int>();\n        }\n        foreach (var seq in sequences) {\n            for (int i = 1; i < seq.Length; i++) {\n                int a = seq[i - 1] - 1;\n                int b = seq[i] - 1;\n                g[a].Add(b);\n                indeg[b]++;\n            }\n        }\n        var q = new Queue<int>();\n        for (int i = 0; i < n; i++) {\n            if (indeg[i] == 0) {\n                q.Enqueue(i);\n            }\n        }\n        while (q.Count == 1) {\n            int i = q.Dequeue();\n            foreach (int j in g[i]) {\n                if (--indeg[j] == 0) {\n                    q.Enqueue(j);\n                }\n            }\n        }\n        return q.Count == 0;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sequence-reconstruction)\n(define (sequence-reconstruction nums sequences)\n  (define n (length nums))\n  (define g (build-vector n (lambda (_) '())))\n  (define indeg (make-vector n 0))\n  (for ([seq (in-list sequences)])\n    (for ([a (in-list seq)] [b (in-list (cdr seq))])\n      (define ia (sub1 a)) (define ib (sub1 b))\n      (vector-set! g ia (cons ib (vector-ref g ia)))\n      (vector-set! indeg ib (add1 (vector-ref indeg ib)))))\n  (define q (for/list ([i (in-range n)] #:when (= (vector-ref indeg i) 0)) i))\n  (let loop ([q q])\n    (if (not (= (length q) 1)) (null? q)\n        (let ([i (car q)])\n          (for ([j (in-list (vector-ref g i))])\n            (vector-set! indeg j (sub1 (vector-ref indeg j)))\n            (when (= (vector-ref indeg j) 0) (set! q (append q (list j)))))\n          (loop (cdr q))))))\n"
   }
  },
  "tags": [

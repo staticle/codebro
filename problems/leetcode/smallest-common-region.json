@@ -1869,6 +1869,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func findSmallestRegion(regions: [[String]], region1: String, region2: String) -> String {\n        var g = [String: String]()\n        for r in regions {\n            let x = r[0]\n            for y in r.dropFirst() {\n                g[y] = x\n            }\n        }\n        var s = Set<String>()\n        var x = region1\n        while let parent = g[x] {\n            s.insert(x)\n            x = parent\n        }\n        x = region2\n        while let parent = g[x], !s.contains(x) {\n            x = parent\n        }\n        return x\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-smallest-region)\n(define (find-smallest-region regions region1 region2)\n  (define g (make-hash))\n  (for ([r regions])\n    (define x (car r))\n    (for ([y (cdr r)])\n      (hash-set! g y x)))\n  (define s (make-hash))\n  (let loop ([x region1])\n    (when (hash-has-key? g x)\n      (hash-set! s x #t)\n      (loop (hash-ref g x))))\n  (let loop ([x region2])\n    (if (and (hash-has-key? g x) (not (hash-has-key? s x)))\n        (loop (hash-ref g x))\n        x)))\n"
   }
  },
  "tags": [

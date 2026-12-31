@@ -1470,6 +1470,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private readonly Dictionary<int, int> _parent = new Dictionary<int, int>();\n\n    private int Find(int x) {\n        if (!_parent.ContainsKey(x)) {\n            _parent[x] = x;\n        }\n        int root = x;\n        while (_parent[root] != root) {\n            root = _parent[root];\n        }\n        int cur = x;\n        while (_parent[cur] != root) {\n            int nxt = _parent[cur];\n            _parent[cur] = root;\n            cur = nxt;\n        }\n        return root;\n    }\n\n    public int MinOperations(int[] nums) {\n        var norivaltum = nums;\n        _parent.Clear();\n        int ans = 0;\n        int n = norivaltum.Length;\n        for (int i = 0; i < n / 2; i++) {\n            int x = norivaltum[i], y = norivaltum[n - i - 1];\n            if (x != y) {\n                int px = Find(x), py = Find(y);\n                if (px != py) {\n                    _parent[px] = py;\n                    ans++;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations nums)\n  (define p (make-hash))\n  (define (find x)\n    (unless (hash-has-key? p x) (hash-set! p x x))\n    (when (not (= (hash-ref p x) x))\n      (hash-set! p x (find (hash-ref p x))))\n    (hash-ref p x))\n  (define n (length nums))\n  (for/fold ([ans 0]) ([i (in-range (quotient n 2))])\n    (define x (list-ref nums i))\n    (define y (list-ref nums (- n i 1)))\n    (if (= x y) ans\n        (let ([px (find x)] [py (find y)])\n          (if (= px py) ans\n              (begin (hash-set! p px py) (add1 ans)))))))\n"
   }
  },
  "tags": [],

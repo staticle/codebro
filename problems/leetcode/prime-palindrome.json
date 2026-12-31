@@ -1482,6 +1482,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  dynamic primePalindrome(int n) {\n    if (n <= 2) return 2;\n    var x = n;\n    while (true) {\n      if (x >= 10000000 && x < 100000000) {\n        x = 100000000;\n      }\n      if (_isPalindrome(x) && _isPrime(x)) return x;\n      x++;\n    }\n  }\n\n  bool _isPalindrome(int x) {\n    var rev = 0;\n    var v = x;\n    while (v > 0) {\n      rev = rev * 10 + v % 10;\n      v ~/= 10;\n    }\n    return rev == x;\n  }\n\n  bool _isPrime(int x) {\n    if (x < 2) return false;\n    if (x % 2 == 0) return x == 2;\n    if (x % 3 == 0) return x == 3;\n    for (var v = 5; v * v <= x; v += 6) {\n      if (x % v == 0 || x % (v + 2) == 0) return false;\n    }\n    return true;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide prime-palindrome)\n(define (prime-palindrome n)\n  (define (prime? x)\n    (and (>= x 2)\n         (let loop ([v 2])\n           (cond [(> (* v v) x) #t]\n                 [(= (remainder x v) 0) #f]\n                 [else (loop (add1 v))]))))\n  (define (rev x)\n    (let loop ([x x] [r 0])\n      (if (= x 0) r (loop (quotient x 10) (+ (* r 10) (remainder x 10))))))\n  (let loop ([x n])\n    (cond\n      [(and (= (rev x) x) (prime? x)) x]\n      [(and (> x 10000000) (< x 100000000)) (loop 100000000)]\n      [else (loop (add1 x))])))\n"
   }
  },
  "tags": [

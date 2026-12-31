@@ -123,6 +123,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] EventualSafeNodes(int[][] graph) {\n        int n = graph.Length;\n        int[] indeg = new int[n];\n        List<int>[] rg = new List<int>[n];\n        for (int i = 0; i < n; ++i) {\n            rg[i] = new List<int>();\n        }\n        Queue<int> q = new Queue<int>();\n        for (int i = 0; i < n; ++i) {\n            foreach (int j in graph[i]) {\n                rg[j].Add(i);\n            }\n            indeg[i] = graph[i].Length;\n            if (indeg[i] == 0) {\n                q.Enqueue(i);\n            }\n        }\n        while (q.Count > 0) {\n            int i = q.Dequeue();\n            foreach (int j in rg[i]) {\n                if (--indeg[j] == 0) {\n                    q.Enqueue(j);\n                }\n            }\n        }\n        List<int> ans = new List<int>();\n        for (int i = 0; i < n; ++i) {\n            if (indeg[i] == 0) {\n                ans.Add(i);\n            }\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket (provide eventual-safe-nodes) (define (eventual-safe-nodes graph) (define n (length graph)) (define indeg (make-vector n 0)) (define rg (build-vector n (lambda (i) '()))) (for ([i (in-range n)]) (for ([j (list-ref graph i)]) (vector-set! rg j (cons i (vector-ref rg j)))) (vector-set! indeg i (length (list-ref graph i)))) (define q '()) (for ([i (in-range n)]) (when (= (vector-ref indeg i) 0) (set! q (append q (list i))))) (let loop ([q q]) (unless (null? q) (let ([i (car q)]) (set! q (cdr q)) (for ([j (vector-ref rg i)]) (vector-set! indeg j (sub1 (vector-ref indeg j))) (when (= (vector-ref indeg j) 0) (set! q (append q (list j))))) (loop q)))) (for/list ([i (in-range n)] #:when (= (vector-ref indeg i) 0)) i))\n"
   }
  },
  "tags": [

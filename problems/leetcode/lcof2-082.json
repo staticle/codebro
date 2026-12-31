@@ -1669,6 +1669,9 @@
   },
   "go": {
    "solution": "func combinationSum2(candidates []int, target int) [][]int {\n\tvar ans [][]int\n\tvar t []int\n\tsort.Ints(candidates)\n\tvar dfs func(u, s int, t []int)\n\tdfs = func(u, s int, t []int) {\n\t\tif s > target {\n\t\t\treturn\n\t\t}\n\t\tif s == target {\n\t\t\tans = append(ans, slices.Clone(t))\n\t\t\treturn\n\t\t}\n\t\tfor i := u; i < len(candidates); i++ {\n\t\t\tif i > u && candidates[i] == candidates[i-1] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tt = append(t, candidates[i])\n\t\t\tdfs(i+1, s+candidates[i], t)\n\t\t\tt = t[:len(t)-1]\n\t\t}\n\t}\n\n\tdfs(0, 0, t)\n\treturn ans\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide combination-sum2)\n(define (combination-sum2 candidates target)\n  (define v (list->vector (sort candidates <)))\n  (define n (vector-length v))\n  (define res '())\n  (define (dfs u s t)\n    (cond\n      [(> s target) (void)]\n      [(= s target) (set! res (cons (reverse t) res))]\n      [else\n       (let loop ([i u])\n         (when (< i n)\n           (when (or (= i u) (not (= (vector-ref v i) (vector-ref v (sub1 i)))))\n             (let ([c (vector-ref v i)])\n               (when (<= (+ s c) target)\n                 (dfs (add1 i) (+ s c) (cons c t)))))\n           (loop (add1 i))))]))\n  (dfs 0 0 '())\n  (reverse res))\n"
   }
  },
  "tags": [

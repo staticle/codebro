@@ -1453,6 +1453,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxLevelSum(TreeNode root) {\n        var q = new Queue<TreeNode>();\n        q.Enqueue(root);\n        long mx = long.MinValue;\n        int level = 0;\n        int ans = 0;\n        while (q.Count > 0) {\n            ++level;\n            long s = 0;\n            int sz = q.Count;\n            for (int k = 0; k < sz; ++k) {\n                var node = q.Dequeue();\n                s += node.val;\n                if (node.left != null) {\n                    q.Enqueue(node.left);\n                }\n                if (node.right != null) {\n                    q.Enqueue(node.right);\n                }\n            }\n            if (s > mx) {\n                mx = s;\n                ans = level;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-level-sum)\n(define (max-level-sum root)\n  (define mx -inf.0)\n  (define ans 0)\n  (define level 0)\n  (let loop ([q (list root)])\n    (unless (null? q)\n      (set! level (+ level 1))\n      (define nq '())\n      (define s 0)\n      (for ([node q])\n        (set! s (+ s (TreeNode-val node)))\n        (when (TreeNode-left node) (set! nq (append nq (list (TreeNode-left node)))))\n        (when (TreeNode-right node) (set! nq (append nq (list (TreeNode-right node))))))\n      (when (> s mx) (set! mx s) (set! ans level))\n      (loop nq)))\n  ans)\n"
   }
  },
  "tags": [

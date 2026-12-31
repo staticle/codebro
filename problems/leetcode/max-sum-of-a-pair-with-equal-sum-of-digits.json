@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumSum(int[] nums) {\n        int[] d = new int[100];\n        int ans = -1;\n        foreach (int v in nums) {\n            int x = 0;\n            for (int y = v; y > 0; y /= 10) {\n                x += y % 10;\n            }\n            if (d[x] > 0) {\n                ans = Math.Max(ans, d[x] + v);\n            }\n            d[x] = Math.Max(d[x], v);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-sum)\n(define (digit-sum v)\n  (let loop ([n v] [s 0]) (if (zero? n) s (loop (quotient n 10) (+ s (remainder n 10))))))\n(define (maximum-sum nums)\n  (define d (make-hash))\n  (for/fold ([ans -1]) ([v (in-list nums)])\n    (define s (digit-sum v))\n    (define prev (hash-ref d s #f))\n    (define na (if prev (max ans (+ prev v)) ans))\n    (hash-set! d s (if prev (max prev v) v))\n    na))\n"
   }
  },
  "tags": [

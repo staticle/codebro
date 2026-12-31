@@ -1683,6 +1683,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  List<int> gardenNoAdj(int n, List<List<int>> paths) {\n    final adj = List<List<int>>.generate(n + 1, (_) => <int>[]);\n    for (final p in paths) {\n      adj[p[0]].add(p[1]);\n      adj[p[1]].add(p[0]);\n    }\n    final colors = List<int>.filled(n + 1, 0);\n    for (int i = 1; i <= n; i++) {\n      final used = <int>{};\n      for (final nb in adj[i]) {\n        if (colors[nb] != 0) used.add(colors[nb]);\n      }\n      for (int c = 1; c <= 4; c++) {\n        if (!used.contains(c)) { colors[i] = c; break; }\n      }\n    }\n    return colors.sublist(1);\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide garden-no-adj)\n(define (garden-no-adj n paths)\n  (define g (build-vector n (lambda (_) '())))\n  (for ([p (in-list paths)])\n    (define x (sub1 (car p))) (define y (sub1 (cadr p)))\n    (vector-set! g x (cons y (vector-ref g x)))\n    (vector-set! g y (cons x (vector-ref g y))))\n  (define ans (make-vector n 0))\n  (for ([x (in-range n)])\n    (define used (for/set ([y (in-list (vector-ref g x))]) (vector-ref ans y)))\n    (let loop ([c 1])\n      (if (set-member? used c) (loop (add1 c)) (vector-set! ans x c))))\n  (vector->list ans))\n"
   }
  },
  "tags": [

@@ -831,6 +831,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxVacationDays(flights: [[Int]], days: [[Int]]) -> Int {\n        let n = flights.count\n        let K = days[0].count\n        let negInf = Int.min / 2\n        var f = Array(repeating: Array(repeating: negInf, count: n), count: K + 1)\n        f[0][0] = 0\n        for k in 1...K {\n            for j in 0..<n {\n                f[k][j] = f[k - 1][j]\n                for i in 0..<n {\n                    if flights[i][j] == 1 {\n                        f[k][j] = max(f[k][j], f[k - 1][i])\n                    }\n                }\n                f[k][j] += days[j][k - 1]\n            }\n        }\n        var ans = 0\n        for j in 0..<n {\n            ans = max(ans, f[K][j])\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-vacation-days)\n\n(define (max-vacation-days flights days)\n  (define n (length flights))\n  (define K (if (null? days) 0 (length (car days))))\n  (define neg-inf -1000000000)\n  (define f (make-vector (add1 K) #f))\n  (for ([k (in-range (add1 K))])\n    (vector-set! f k (make-vector n neg-inf)))\n  (vector-set! (vector-ref f 0) 0 0)\n  (define (mat-ref m i j) (list-ref (list-ref m i) j))\n  (for ([k (in-range 1 (add1 K))])\n    (define prev (vector-ref f (sub1 k)))\n    (define cur (vector-ref f k))\n    (for ([j (in-range n)])\n      (define best (vector-ref prev j))\n      (for ([i (in-range n)])\n        (when (= 1 (mat-ref flights i j))\n          (when (> (vector-ref prev i) best)\n            (set! best (vector-ref prev i)))))\n      (vector-set! cur j (+ best (mat-ref days j (sub1 k))))))\n  (define ans neg-inf)\n  (define last (vector-ref f K))\n  (for ([j (in-range n)])\n    (when (> (vector-ref last j) ans)\n      (set! ans (vector-ref last j))))\n  ans)\n"
   }
  },
  "tags": [

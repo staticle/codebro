@@ -1482,6 +1482,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxActiveSectionsAfterTrade(string s) {\n        int n = s.Length;\n        int ans = 0;\n        int i = 0;\n        int pre = int.MinValue / 2;\n        int mx = 0;\n\n        while (i < n) {\n            int j = i + 1;\n            while (j < n && s[j] == s[i]) {\n                j++;\n            }\n            int cur = j - i;\n            if (s[i] == '1') {\n                ans += cur;\n            } else {\n                if (pre + cur > mx) {\n                    mx = pre + cur;\n                }\n                pre = cur;\n            }\n            i = j;\n        }\n\n        return ans + mx;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-active-sections-after-trade)\n(define (max-active-sections-after-trade s)\n  (define n (string-length s))\n  (let loop ([i 0] [ans 0] [pre -inf.0] [mx 0])\n    (if (= i n) (+ ans mx)\n        (let ([j (let lp ([j (add1 i)]) (if (and (< j n) (char=? (string-ref s j) (string-ref s i))) (lp (add1 j)) j))])\n          (define cur (- j i))\n          (if (char=? (string-ref s i) #\\1)\n              (loop j (+ ans cur) pre mx)\n              (loop j ans cur (max mx (+ pre cur))))))))"
   }
  },
  "tags": [

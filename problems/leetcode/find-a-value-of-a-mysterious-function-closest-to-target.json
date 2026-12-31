@@ -1686,6 +1686,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int ClosestToTarget(int[] arr, int target) {\n        int ans = Math.Abs(arr[0] - target);\n        var pre = new HashSet<int> { arr[0] };\n        foreach (int x in arr) {\n            var cur = new HashSet<int>();\n            foreach (int y in pre) {\n                cur.Add(x & y);\n            }\n            cur.Add(x);\n            foreach (int y in cur) {\n                ans = Math.Min(ans, Math.Abs(y - target));\n            }\n            pre = cur;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide closest-to-target)\n(define (closest-to-target arr target)\n  (let loop ([xs (cdr arr)] [s (set (car arr))] [ans (abs (- (car arr) target))])\n    (if (null? xs)\n        ans\n        (let* ([x (car xs)]\n               [ns (for/set ([y (in-set s)]) (bitwise-and x y))]\n               [ns2 (set-add ns x)])\n          (loop (cdr xs) ns2\n                (for/fold ([a ans]) ([y (in-set ns2)]) (min a (abs (- y target)))))))))"
   }
  },
  "tags": [

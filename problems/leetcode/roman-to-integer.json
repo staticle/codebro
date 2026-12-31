@@ -1513,6 +1513,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def romanToInt(s: String): Int = {\n    val cs = \"IVXLCDM\"\n    val vs = Array(1, 5, 10, 50, 100, 500, 1000)\n    val d = cs.zip(vs).toMap\n    val n = s.length\n    var ans = d(s.charAt(n - 1))\n    var i = 0\n    while (i < n - 1) {\n      val sign = if (d(s.charAt(i)) < d(s.charAt(i + 1))) -1 else 1\n      ans += sign * d(s.charAt(i))\n      i += 1\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide roman-to-int)\n\n(define (roman-to-int s)\n  (define (val c)\n    (cond\n      [(char=? c #\\I) 1]\n      [(char=? c #\\V) 5]\n      [(char=? c #\\X) 10]\n      [(char=? c #\\L) 50]\n      [(char=? c #\\C) 100]\n      [(char=? c #\\D) 500]\n      [(char=? c #\\M) 1000]\n      [else 0]))\n  (define n (string-length s))\n  (let loop ([i 0] [ans 0])\n    (if (= i n)\n        ans\n        (let ([v (val (string-ref s i))])\n          (if (and (< (+ i 1) n) (< v (val (string-ref s (+ i 1)))))\n              (loop (+ i 1) (- ans v))\n              (loop (+ i 1) (+ ans v)))))))\n"
   }
  },
  "tags": [

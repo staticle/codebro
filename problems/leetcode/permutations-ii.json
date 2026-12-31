@@ -1240,6 +1240,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n    private var t: [Int] = []\n    private var nums: [Int] = []\n    private var vis: [Bool] = []\n\n    func permuteUnique(_ nums: [Int]) -> [[Int]] {\n        self.nums = nums.sorted()\n        vis = [Bool](repeating: false, count: self.nums.count)\n        dfs(0)\n        return ans\n    }\n\n    private func dfs(_ i: Int) {\n        if i == nums.count {\n            ans.append(t)\n            return\n        }\n        for j in 0..<nums.count {\n            if vis[j] || (j > 0 && nums[j] == nums[j - 1] && !vis[j - 1]) {\n                continue\n            }\n            t.append(nums[j])\n            vis[j] = true\n            dfs(i + 1)\n            vis[j] = false\n            t.removeLast()\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permute-unique)\n\n(define (permute-unique nums)\n  (define v (list->vector (sort nums <)))\n  (define n (vector-length v))\n  (define used (make-vector n #f))\n  (define ans '())\n  (define t '())\n  (define (dfs)\n    (if (= (length t) n)\n        (set! ans (cons (reverse t) ans))\n        (for ([j (in-range n)])\n          (unless (or (vector-ref used j)\n                      (and (> j 0)\n                           (= (vector-ref v j) (vector-ref v (- j 1)))\n                           (not (vector-ref used (- j 1)))))\n            (vector-set! used j #t)\n            (set! t (cons (vector-ref v j) t))\n            (dfs)\n            (set! t (cdr t))\n            (vector-set! used j #f)))))\n  (dfs)\n  (reverse ans))\n"
   }
  },
  "tags": [

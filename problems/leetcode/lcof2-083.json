@@ -1475,6 +1475,9 @@
   },
   "typescript": {
    "solution": "/**\n * @param {number[]} nums\n * @return {number[][]}\n */\nvar permute = function (nums) {\n    const n = nums.length;\n    let res = [];\n    let path = [];\n    let used = new Array(n).fill(false);\n    dfs(0, n, nums, used, path, res);\n    return res;\n};\n\nfunction dfs(u, n, nums, used, path, res) {\n    if (u == n) {\n        res.push(path.slice());\n        return;\n    }\n    for (let i = 0; i < n; ++i) {\n        if (!used[i]) {\n            path.push(nums[i]);\n            used[i] = true;\n            dfs(u + 1, n, nums, used, path, res);\n            used[i] = false;\n            path.pop();\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permute)\n(define (permute nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define used (make-vector n #f))\n  (define path (make-vector n 0))\n  (define res '())\n  (define (dfs u)\n    (if (= u n)\n        (set! res (cons (vector->list path) res))\n        (for ([i (in-range n)])\n          (unless (vector-ref used i)\n            (vector-set! path u (vector-ref v i))\n            (vector-set! used i #t)\n            (dfs (add1 u))\n            (vector-set! used i #f)))))\n  (dfs 0)\n  (reverse res))\n"
   }
  },
  "tags": [

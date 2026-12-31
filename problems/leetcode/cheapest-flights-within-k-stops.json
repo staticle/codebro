@@ -427,6 +427,9 @@
   },
   "php": {
    "solution": "<?php\nfunction findCheapestPrice($n, $flights, $src, $dst, $k) {\n    $INF = 0x3f3f3f3f;\n    $dist = array_fill(0, $n, $INF);\n    $dist[$src] = 0;\n\n    for ($i = 0; $i < $k + 1; ++$i) {\n        $backup = $dist;\n        foreach ($flights as $e) {\n            $f = $e[0];\n            $t = $e[1];\n            $p = $e[2];\n            $dist[$t] = min($dist[$t], $backup[$f] + $p);\n        }\n    }\n\n    return $dist[$dst] == $INF ? -1 : $dist[$dst];\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-cheapest-price)\n(define (find-cheapest-price n flights src dst k)\n  (define fv (list->vector (map list->vector flights)))\n  (define inf 1073741824)\n  (define dist (make-vector n inf))\n  (vector-set! dist src 0)\n  (for ([_ (in-range (+ k 1))])\n    (define backup (vector-copy dist))\n    (for ([f (in-vector fv)])\n      (define u (vector-ref f 0))\n      (define v (vector-ref f 1))\n      (define p (vector-ref f 2))\n      (define nd (+ (vector-ref backup u) p))\n      (when (< nd (vector-ref dist v)) (vector-set! dist v nd))))\n  (define d (vector-ref dist dst))\n  (if (>= d inf) -1 d))\n"
   }
  },
  "tags": [

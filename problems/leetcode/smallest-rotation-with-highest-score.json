@@ -181,6 +181,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func bestRotation(nums: [Int]) -> Int {\n        let n = nums.count\n        var d = [Int](repeating: 0, count: n)\n        for i in 0..<n {\n            let l = (i + 1) % n\n            let r = (n + i + 1 - nums[i]) % n\n            d[l] += 1\n            d[r] -= 1\n        }\n        var mx = -1\n        var s = 0\n        var ans = n\n        for k in 0..<n {\n            s += d[k]\n            if s > mx {\n                mx = s\n                ans = k\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket (provide best-rotation) (define (best-rotation nums) (define n (length nums)) (define d (make-vector n 0)) (for ([i (in-range n)]) (let* ([v (list-ref nums i)] [l (remainder (add1 i) n)] [r (remainder (+ n i 1 (- v)) n)]) (vector-set! d l (add1 (vector-ref d l))) (vector-set! d r (sub1 (vector-ref d r))))) (let loop ([k 0] [s 0] [mx -1] [ans n]) (if (>= k n) ans (let ([s (+ s (vector-ref d k))]) (if (> s mx) (loop (add1 k) s s k) (loop (add1 k) s mx ans))))))\n"
   }
  },
  "tags": [

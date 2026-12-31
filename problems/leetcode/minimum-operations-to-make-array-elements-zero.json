@@ -1474,6 +1474,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperations(int[][] queries) {\n        long ans = 0;\n        foreach (var q in queries) {\n            long l = q[0];\n            long r = q[1];\n            long s = F(r) - F(l - 1);\n            long mx = F(r) - F(r - 1);\n            long ops = (s + 1) / 2;\n            ans += ops > mx ? ops : mx;\n        }\n        return (int)ans;\n    }\n\n    private long F(long x) {\n        long res = 0;\n        long p = 1;\n        int i = 1;\n        while (p <= x) {\n            long hi = p * 4 - 1;\n            long cnt = (hi < x ? hi : x) - p + 1;\n            res += cnt * i;\n            i++;\n            p *= 4;\n        }\n        return res;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations queries)\n  (define (f x)\n    (let loop ([p 1] [i 1] [res 0])\n      (if (> p x) res\n          (let* ([hi (min (+ (* 4 p) -1) x)]\n                 [cnt (+ 1 (- hi p))])\n            (loop (* 4 p) (add1 i) (+ res (* cnt i)))))))\n  (for/sum ([q (in-list queries)])\n    (define l (car q)) (define r (cadr q))\n    (define s (- (f r) (f (sub1 l))))\n    (define mx (- (f r) (f (sub1 r))))\n    (max (quotient (+ s 1) 2) mx)))\n"
   }
  },
  "tags": [

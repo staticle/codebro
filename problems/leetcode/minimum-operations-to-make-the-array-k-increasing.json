@@ -224,6 +224,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int KIncreasing(int[] arr, int k) {\n        int n = arr.Length;\n        int ans = 0;\n        for (int i = 0; i < k; ++i) {\n            List<int> t = new List<int>();\n            for (int j = i; j < n; j += k) {\n                t.Add(arr[j]);\n            }\n            ans += Lis(t);\n        }\n        return ans;\n    }\n\n    private int Lis(List<int> arr) {\n        List<int> t = new List<int>();\n        foreach (int x in arr) {\n            int idx = SearchRight(t, x);\n            if (idx == t.Count) {\n                t.Add(x);\n            } else {\n                t[idx] = x;\n            }\n        }\n        return arr.Count - t.Count;\n    }\n\n    private int SearchRight(List<int> arr, int x) {\n        int left = 0, right = arr.Count;\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] > x) {\n                right = mid;\n            } else {\n                left = mid + 1;\n            }\n        }\n        return left;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide k-increasing)\n(define (k-increasing arr k)\n  (define n (length arr))\n  (define (search-right tails x)\n    (let loop ([lo 0] [hi (length tails)])\n      (if (= lo hi) lo\n          (let ([mid (quotient (+ lo hi) 2)])\n            (if (> (list-ref tails mid) x)\n                (loop lo mid)\n                (loop (add1 mid) hi))))))\n  (define (lis sub)\n    (define tails '())\n    (for ([x sub])\n      (define idx (search-right tails x))\n      (if (= idx (length tails))\n          (set! tails (append tails (list x)))\n          (set! tails (list-set tails idx x))))\n    (- (length sub) (length tails)))\n  (for/sum ([i (in-range k)])\n    (lis (for/list ([j (in-range i n k)]) (list-ref arr j)))))\n"
   }
  },
  "tags": [

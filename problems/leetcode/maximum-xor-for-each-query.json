@@ -1682,6 +1682,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func getMaximumXor(nums: [Int], maximumBit: Int) -> [Int] {\n        let n = nums.count\n        var xs = 0\n        for x in nums {\n            xs ^= x\n        }\n        var ans = [Int]()\n        ans.reserveCapacity(n)\n        for i in 0..<n {\n            let x = nums[n - i - 1]\n            var k = 0\n            for j in stride(from: maximumBit - 1, through: 0, by: -1) {\n                if ((xs >> j) & 1) == 0 {\n                    k |= 1 << j\n                }\n            }\n            ans.append(k)\n            xs ^= x\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide get-maximum-xor)\n(define (get-maximum-xor nums maximumBit)\n  (define xs (foldl bitwise-xor 0 nums))\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define ans '())\n  (for ([i (in-range n)])\n    (let* ([x (vector-ref v (- n i 1))]\n           [k (for/fold ([k 0]) ([j (in-range (- maximumBit 1) -1 -1)])\n                (if (zero? (bitwise-and (arithmetic-shift xs (- j)) 1))\n                    (bitwise-ior k (arithmetic-shift 1 j))\n                    k))])\n      (set! xs (bitwise-xor xs x))\n      (set! ans (cons k ans))))\n  (reverse ans))\n"
   }
  },
  "tags": [

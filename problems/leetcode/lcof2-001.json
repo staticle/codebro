@@ -1691,6 +1691,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def divide(a: Int, b: Int): Int = {\n    if (b == 1) {\n      return a\n    }\n    if (a == Int.MinValue && b == -1) {\n      return Int.MaxValue\n    }\n\n    val sign = (a > 0 && b > 0) || (a < 0 && b < 0)\n    var dividend = if (a > 0) -a else a\n    val divisor = if (b > 0) -b else b\n    var ans = 0\n\n    while (dividend <= divisor) {\n      var x = divisor\n      var cnt = 1\n      while (x >= (Int.MinValue >> 1) && dividend <= (x << 1)) {\n        x <<= 1\n        cnt <<= 1\n      }\n      dividend -= x\n      ans += cnt\n    }\n\n    if (sign) ans else -ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide divide)\n(define (divide a b)\n  (cond [(= b 1) a]\n        [(and (= a (- (expt 2 31))) (= b -1)) (- (expt 2 31) 1)]\n        [else\n         (let* ([sign (or (and (> a 0) (> b 0)) (and (< a 0) (< b 0)))]\n                [a (if (> a 0) (- a) a)]\n                [b (if (> b 0) (- b) b)])\n           (let loop ([a a] [ans 0])\n             (if (<= a b)\n                 (let-values ([(x cnt)\n                               (let inner ([x b] [cnt 1])\n                                 (if (and (>= x (-(expt 2 30))) (<= a (arithmetic-shift x 1)))\n                                     (inner (arithmetic-shift x 1) (arithmetic-shift cnt 1))\n                                     (values x cnt)))])\n                   (loop (- a x) (+ ans cnt)))\n                 (if sign ans (- ans)))))]))\n"
   }
  },
  "tags": [

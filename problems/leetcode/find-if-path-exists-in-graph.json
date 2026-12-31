@@ -2094,6 +2094,9 @@
   },
   "erlang": {
    "solution": "valid_path(_N, Edges, Source, Destination) ->\n    Adj =\n        lists:foldl(\n            fun([U, V], Acc) ->\n                Acc1 = maps:update_with(U, fun(L) -> [V | L] end, [V], Acc),\n                maps:update_with(V, fun(L) -> [U | L] end, [U], Acc1)\n            end,\n            #{},\n            Edges\n        ),\n    dfs(Adj, Destination, [Source], #{}).\n\ndfs(_Adj, _Dest, [], _Seen) ->\n    false;\ndfs(Adj, Dest, [X | Stack], Seen) ->\n    case X =:= Dest of\n        true ->\n            true;\n        false ->\n            case maps:is_key(X, Seen) of\n                true ->\n                    dfs(Adj, Dest, Stack, Seen);\n                false ->\n                    dfs(Adj, Dest, maps:get(X, Adj, []) ++ Stack, maps:put(X, true, Seen))\n            end\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide valid-path)\n(define (valid-path n edges source destination)\n  (define parent (build-vector n (lambda (i) i)))\n  (define rank (make-vector n 0))\n  (define (find x)\n    (let loop ([x x] [path '()])\n      (if (= (vector-ref parent x) x)\n          (begin (for ([y path]) (vector-set! parent y x)) x)\n          (loop (vector-ref parent x) (cons x path)))))\n  (define (union a b)\n    (define ra (find a)) (define rb (find b))\n    (unless (= ra rb)\n      (cond [(< (vector-ref rank ra) (vector-ref rank rb)) (vector-set! parent ra rb)]\n            [(> (vector-ref rank ra) (vector-ref rank rb)) (vector-set! parent rb ra)]\n            [else (vector-set! parent rb ra) (vector-set! rank ra (add1 (vector-ref rank ra)))])))\n  (for ([e edges]) (union (car e) (cadr e)))\n  (= (find source) (find destination)))\n"
   }
  },
  "tags": [

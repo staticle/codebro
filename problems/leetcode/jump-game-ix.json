@@ -1481,6 +1481,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] MaxValue(int[] nums) {\n        int n = nums.Length;\n        int[] ans = new int[n];\n        int[] preMax = new int[n];\n        preMax[0] = nums[0];\n        for (int i = 1; i < n; i++) {\n            preMax[i] = Math.Max(preMax[i - 1], nums[i]);\n        }\n        int sufMin = int.MaxValue;\n        for (int i = n - 1; i >= 0; i--) {\n            ans[i] = preMax[i] > sufMin ? ans[i + 1] : preMax[i];\n            sufMin = Math.Min(sufMin, nums[i]);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-value)\n(define (max-value nums)\n  (define n (length nums))\n  (define pre-max (make-vector n))\n  (vector-set! pre-max 0 (list-ref nums 0))\n  (for ([i (in-range 1 n)])\n    (vector-set! pre-max i (max (vector-ref pre-max (- i 1)) (list-ref nums i))))\n  (define ans (make-vector n 0))\n  (define suf-min (box (arithmetic-shift 1 30)))\n  (for ([i (in-range (- n 1) -1 -1)])\n    (vector-set! ans i (if (> (vector-ref pre-max i) (unbox suf-min))\n                           (vector-ref ans (+ i 1))\n                           (vector-ref pre-max i)))\n    (set-box! suf-min (min (unbox suf-min) (list-ref nums i))))\n  (vector->list ans))\n"
   }
  },
  "tags": [

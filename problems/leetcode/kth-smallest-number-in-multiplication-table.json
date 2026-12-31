@@ -1890,6 +1890,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  dynamic findKthNumber(int m, int n, int k) {\n    int lo = 1;\n    int hi = m * n;\n    while (lo < hi) {\n      int mid = lo + (hi - lo) ~/ 2;\n      if (_count(m, n, mid) >= k) {\n        hi = mid;\n      } else {\n        lo = mid + 1;\n      }\n    }\n    return lo;\n  }\n\n  int _count(int m, int n, int x) {\n    int total = 0;\n    for (int i = 1; i <= m; i++) {\n      total += x ~/ i < n ? x ~/ i : n;\n    }\n    return total;\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-kth-number)\n(define (find-kth-number m n k)\n  (let loop ([l 1] [r (* m n)])\n    (if (< l r)\n        (let* ([mid (quotient (+ l r) 2)]\n               [cnt (for/sum ([i (in-range 1 (add1 m))])\n                      (min (quotient mid i) n))])\n          (if (>= cnt k) (loop l mid) (loop (add1 mid) r)))\n        l)))\n"
   }
  },
  "tags": [

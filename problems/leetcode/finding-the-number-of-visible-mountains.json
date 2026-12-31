@@ -1103,6 +1103,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int VisibleMountains(int[][] peaks) {\n        int n = peaks.Length;\n        int[][] arr = new int[n][];\n        for (int i = 0; i < n; ++i) {\n            int x = peaks[i][0];\n            int y = peaks[i][1];\n            arr[i] = new int[] { x - y, x + y };\n        }\n        Array.Sort(arr, (a, b) => a[0] != b[0] ? a[0].CompareTo(b[0]) : b[1].CompareTo(a[1]));\n        int ans = 0;\n        int cur = int.MinValue;\n        for (int i = 0; i < n; ++i) {\n            int l = arr[i][0];\n            int r = arr[i][1];\n            if (r <= cur) {\n                continue;\n            }\n            cur = r;\n            if (!(i + 1 < n && arr[i + 1][0] == l && arr[i + 1][1] == r)) {\n                ++ans;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide visible-mountains)\n(define (visible-mountains peaks)\n  (define arr (for/list ([p (in-list peaks)]) (cons (- (car p) (cadr p)) (+ (car p) (cadr p)))))\n  (define cnt (make-hash))\n  (for ([a (in-list arr)]) (hash-update! cnt a add1 0))\n  (define sorted (sort arr (lambda (a b) (or (< (car a) (car b)) (and (= (car a) (car b)) (> (cdr a) (cdr b)))))))\n  (let loop ([xs sorted] [cur -inf.0] [ans 0])\n    (if (null? xs) ans\n        (let ([a (car xs)])\n          (if (<= (cdr a) cur)\n              (loop (cdr xs) cur ans)\n              (loop (cdr xs) (cdr a)\n                    (+ ans (if (= (hash-ref cnt a) 1) 1 0))))))))\n\n"
   }
  },
  "tags": [

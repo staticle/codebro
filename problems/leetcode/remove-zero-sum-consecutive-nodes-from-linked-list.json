@@ -1458,6 +1458,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func removeZeroSumSublists(head: ListNode?) -> ListNode? {\n        let dummy = ListNode(0, head)\n        var last = [Int: ListNode]()\n        var s = 0\n        var cur: ListNode? = dummy\n        while let node = cur {\n            s += node.val\n            last[s] = node\n            cur = node.next\n        }\n        s = 0\n        cur = dummy\n        while let node = cur {\n            s += node.val\n            node.next = last[s]?.next\n            cur = node.next\n        }\n        return dummy.next\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide remove-zero-sum-sublists)\n(define (remove-zero-sum-sublists head)\n  (define dummy (ListNode 0 head))\n  (define last (make-hash))\n  (let loop ([s 0] [cur dummy])\n    (when cur\n      (define ns (+ s (ListNode-val cur)))\n      (hash-set! last ns cur)\n      (loop ns (ListNode-next cur))))\n  (let loop ([s 0] [cur dummy])\n    (when cur\n      (define ns (+ s (ListNode-val cur)))\n      (set-ListNode-next! cur (ListNode-next (hash-ref last ns)))\n      (loop ns (ListNode-next cur))))\n  (ListNode-next dummy))\n"
   }
  },
  "tags": [

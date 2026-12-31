@@ -806,6 +806,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumOfUnplacedFruits(int[] fruits, int[] baskets) {\n        int n = fruits.Length;\n        bool[] vis = new bool[n];\n        int ans = n;\n        for (int idx = 0; idx < n; idx++) {\n            int x = fruits[idx];\n            for (int i = 0; i < n; i++) {\n                if (baskets[i] >= x && !vis[i]) {\n                    vis[i] = true;\n                    ans--;\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-of-unplaced-fruits)\n\n(define (num-of-unplaced-fruits fruits baskets)\n  (define used (make-vector (length baskets) #f))\n  (for/fold ([ans 0]) ([x (in-list fruits)])\n    (let/ec found\n      (for ([y (in-list baskets)] [i (in-naturals)])\n        (when (and (not (vector-ref used i)) (>= y x))\n          (vector-set! used i #t)\n          (found ans)))\n      (add1 ans))))\n"
   }
  },
  "tags": [

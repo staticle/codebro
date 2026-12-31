@@ -431,6 +431,9 @@
   },
   "erlang": {
    "solution": "distance_between_bus_stops(Distance, Start, Destination) ->\n    Total = lists:sum(Distance),\n    N = length(Distance),\n    T = walk(list_to_tuple(Distance), Start, Destination, 0, N),\n    min(T, Total - T).\n\nwalk(_D, Dest, Dest, Acc, _N) ->\n    Acc;\nwalk(D, I, Dest, Acc, N) ->\n    walk(D, (I + 1) rem N, Dest, Acc + element(I + 1, D), N).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide distance-between-bus-stops)\n\n(define (distance-between-bus-stops distance start destination)\n  (define v (list->vector distance))\n  (define n (vector-length v))\n  (define total (for/sum ([x (in-vector v)]) x))\n  (let loop ([i start] [t 0])\n    (if (= i destination)\n        (min t (- total t))\n        (loop (modulo (add1 i) n) (+ t (vector-ref v i))))))\n"
   }
  },
  "tags": [

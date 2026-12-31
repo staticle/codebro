@@ -1688,6 +1688,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool IsLongPressedName(string name, string typed) {\n        int m = name.Length, n = typed.Length;\n        int i = 0, j = 0;\n        while (i < m && j < n) {\n            if (name[i] != typed[j]) {\n                return false;\n            }\n            int x = i + 1;\n            while (x < m && name[x] == name[i]) {\n                ++x;\n            }\n            int y = j + 1;\n            while (y < n && typed[y] == typed[j]) {\n                ++y;\n            }\n            if (x - i > y - j) {\n                return false;\n            }\n            i = x;\n            j = y;\n        }\n        return i == m && j == n;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-long-pressed-name)\n(define (is-long-pressed-name name typed)\n  (define m (string-length name)) (define n (string-length typed))\n  (let loop ([i 0] [j 0])\n    (cond [(and (= i m) (= j n)) #t]\n          [(or (= i m) (= j n)) #f]\n          [(not (char=? (string-ref name i) (string-ref typed j))) #f]\n          [else\n           (define x (let lx ([x (add1 i)]) (if (and (< x m) (char=? (string-ref name x) (string-ref name i))) (lx (add1 x)) x)))\n           (define y (let ly ([y (add1 j)]) (if (and (< y n) (char=? (string-ref typed y) (string-ref typed j))) (ly (add1 y)) y)))\n           (if (> (- x i) (- y j)) #f (loop x y))])))"
   }
  },
  "tags": [

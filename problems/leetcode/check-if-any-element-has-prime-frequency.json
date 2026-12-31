@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool CheckPrimeFrequency(int[] nums) {\n        Dictionary<int, int> cnt = new Dictionary<int, int>();\n        foreach (int x in nums) {\n            cnt[x] = cnt.GetValueOrDefault(x, 0) + 1;\n        }\n        foreach (int freq in cnt.Values) {\n            if (IsPrime(freq)) {\n                return true;\n            }\n        }\n        return false;\n    }\n\n    private bool IsPrime(int x) {\n        if (x < 2) {\n            return false;\n        }\n        for (int i = 2; i <= x / i; i++) {\n            if (x % i == 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide check-prime-frequency)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (check-prime-frequency nums)\n  (define (prime? x)\n    (and (>= x 2)\n         (let loop ([i 2])\n           (cond [(> (* i i) x) #t]\n                 [(= (modulo x i) 0) #f]\n                 [else (loop (add1 i))]))))\n  (define cnt (make-hash))\n  (for ([x (in-list nums)]) (hash-update! cnt x add1 0))\n  (for/or ([v (in-hash-values cnt)]) (prime? v)))\n\n"
   }
  },
  "tags": [

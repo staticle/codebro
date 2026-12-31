@@ -1679,6 +1679,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func isOneEditDistance(s: String, t: String) -> Bool {\n        let sArr = Array(s)\n        let tArr = Array(t)\n        let m = sArr.count\n        let n = tArr.count\n        if m < n {\n            return isOneEditDistance(s: t, t: s)\n        }\n        if m - n > 1 {\n            return false\n        }\n        for i in 0..<n {\n            if sArr[i] != tArr[i] {\n                if m == n {\n                    return Array(sArr[(i + 1)...]) == Array(tArr[(i + 1)...])\n                }\n                return Array(sArr[(i + 1)...]) == Array(tArr[i...])\n            }\n        }\n        return m == n + 1\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-one-edit-distance)\n\n(define (is-one-edit-distance s t)\n  (define m (string-length s))\n  (define n (string-length t))\n  (cond\n    [(> m n) (is-one-edit-distance t s)]\n    [(> (- n m) 1) #f]\n    [else\n     (let loop ([i 0])\n       (cond\n         [(= i m)\n          (= (+ m 1) n)]\n         [(char=? (string-ref s i) (string-ref t i))\n          (loop (+ i 1))]\n         [else\n          (if (= m n)\n              (string=? (substring s (+ i 1) m) (substring t (+ i 1) n))\n              (string=? (substring s i m) (substring t (+ i 1) n)))]))]))\n"
   }
  },
  "tags": [

@@ -1683,6 +1683,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int SumOfPower(int[] nums, int k) {\n        const long mod = 1_000_000_007L;\n        int n = nums.Length;\n        long[,] f = new long[n + 1, k + 1];\n        f[0, 0] = 1;\n        for (int i = 1; i <= n; ++i) {\n            int x = nums[i - 1];\n            for (int j = 0; j <= k; ++j) {\n                f[i, j] = (f[i - 1, j] * 2) % mod;\n                if (j >= x) {\n                    f[i, j] = (f[i, j] + f[i - 1, j - x]) % mod;\n                }\n            }\n        }\n        return (int)f[n, k];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sum-of-power)\n\n(define (sum-of-power nums k)\n  (define mod 1000000007)\n  (define prev (make-vector (add1 k) 0))\n  (vector-set! prev 0 1)\n  (for ([x (in-list nums)])\n    (define cur (for/vector ([j (in-range (add1 k))])\n                  (modulo (* 2 (vector-ref prev j)) mod)))\n    (when (<= x k)\n      (for ([j (in-range x (add1 k))])\n        (vector-set! cur j (modulo (+ (vector-ref cur j) (vector-ref prev (- j x))) mod))))\n    (set! prev cur))\n  (vector-ref prev k))\n"
   }
  },
  "tags": [

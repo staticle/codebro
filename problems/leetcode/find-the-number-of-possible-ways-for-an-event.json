@@ -1884,6 +1884,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumberOfWays(int n, int x, int y) {\n        const long mod = 1_000_000_007L;\n        var f = new long[n + 1][];\n        for (int i = 0; i <= n; ++i) {\n            f[i] = new long[x + 1];\n        }\n        f[0][0] = 1L;\n\n        for (int i = 1; i <= n; ++i) {\n            for (int j = 1; j <= x; ++j) {\n                long stay = f[i - 1][j] * j % mod;\n                long openStage = f[i - 1][j - 1] * (x - (j - 1)) % mod;\n                f[i][j] = (stay + openStage) % mod;\n            }\n        }\n\n        long ans = 0, p = 1;\n        for (int j = 1; j <= x; ++j) {\n            p = p * y % mod;\n            ans = (ans + f[n][j] * p) % mod;\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-ways)\n(define (number-of-ways n x y)\n  (define mod 1000000007)\n  (define prev (make-vector (add1 x) 0))\n  (vector-set! prev 0 1)\n  (for ([i (in-range 1 (add1 n))])\n    (define cur (make-vector (add1 x) 0))\n    (for ([j (in-range 1 (add1 x))])\n      (vector-set! cur j\n                   (modulo (+ (* (vector-ref prev j) j)\n                              (* (vector-ref prev (sub1 j)) (- x (sub1 j))))\n                           mod)))\n    (set! prev cur))\n  (for/fold ([ans 0] [p 1] #:result ans) ([j (in-range 1 (add1 x))])\n    (define np (modulo (* p y) mod))\n    (values (modulo (+ ans (* (vector-ref prev j) np)) mod) np)))"
   }
  },
  "tags": [

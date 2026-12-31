@@ -1482,6 +1482,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string LastSubstring(string s) {\n        int n = s.Length;\n        int i = 0;\n        for (int j = 1, k = 0; j + k < n;) {\n            int d = s[i + k] - s[j + k];\n            if (d == 0) {\n                ++k;\n            } else if (d < 0) {\n                i += k + 1;\n                k = 0;\n                if (i >= j) {\n                    j = i + 1;\n                }\n            } else {\n                j += k + 1;\n                k = 0;\n            }\n        }\n        return s.Substring(i);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide last-substring)\n(define (last-substring s)\n  (define n (string-length s))\n  (define i 0)\n  (let loop ([j 1] [k 0])\n    (when (< (+ j k) n)\n      (cond\n        [(char=? (string-ref s (+ i k)) (string-ref s (+ j k))) (loop j (+ k 1))]\n        [(char<? (string-ref s (+ i k)) (string-ref s (+ j k)))\n         (let ([ni (+ i k 1)])\n           (set! i ni)\n           (loop (if (>= ni j) (+ ni 1) j) 0))]\n        [else (loop (+ j k 1) 0)])))\n  (substring s i))\n"
   }
  },
  "tags": [

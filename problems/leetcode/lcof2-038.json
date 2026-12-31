@@ -1481,6 +1481,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] DailyTemperatures(int[] temperatures) {\n        int n = temperatures.Length;\n        int[] ans = new int[n];\n        Stack<int> stk = new Stack<int>();\n        for (int i = 0; i < n; ++i) {\n            while (stk.Count > 0 && temperatures[stk.Peek()] < temperatures[i]) {\n                int j = stk.Pop();\n                ans[j] = i - j;\n            }\n            stk.Push(i);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide daily-temperatures)\n(define (daily-temperatures temperatures)\n  (define v (list->vector temperatures))\n  (define n (vector-length v))\n  (define ans (make-vector n 0))\n  (define stk '())\n  (for ([i (in-range n)])\n    (let loop ()\n      (when (and (pair? stk) (< (vector-ref v (car stk)) (vector-ref v i)))\n        (define j (car stk))\n        (set! stk (cdr stk))\n        (vector-set! ans j (- i j))\n        (loop)))\n    (set! stk (cons i stk)))\n  (vector->list ans))\n"
   }
  },
  "tags": [

@@ -1439,6 +1439,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string MakeAntiPalindrome(string s) {\n        char[] cs = s.ToCharArray();\n        Array.Sort(cs);\n        int n = cs.Length;\n        int m = n / 2;\n        if (cs[m] == cs[m - 1]) {\n            int i = m;\n            while (i < n && cs[i] == cs[i - 1]) {\n                ++i;\n            }\n            for (int j = m; j < n && cs[j] == cs[n - j - 1]; ++i, ++j) {\n                if (i >= n) {\n                    return \"-1\";\n                }\n                char t = cs[i];\n                cs[i] = cs[j];\n                cs[j] = t;\n            }\n        }\n        return new string(cs);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide make-anti-palindrome)\n(define (make-anti-palindrome s)\n  (define cs (list->vector (sort (string->list s) char<?)))\n  (define n (vector-length cs)) (define m (quotient n 2))\n  (if (char=? (vector-ref cs m) (vector-ref cs (sub1 m)))\n      (let ([i m])\n        (let lp ()\n          (when (and (< i n) (char=? (vector-ref cs i) (vector-ref cs (sub1 i))))\n            (set! i (add1 i)) (lp)))\n        (let jloop ([j m] [i i])\n          (if (= j n) (list->string (vector->list cs))\n              (if (char=? (vector-ref cs j) (vector-ref cs (- n j 1)))\n                  (if (>= i n) \"-1\"\n                      (let ([tmp (vector-ref cs i)])\n                        (vector-set! cs i (vector-ref cs j))\n                        (vector-set! cs j tmp)\n                        (jloop (add1 j) (add1 i))))\n                  (jloop (add1 j) i)))))\n      (list->string (vector->list cs))))"
   }
  },
  "tags": [

@@ -94,6 +94,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def sumEvenAfterQueries(nums: Array[Int], queries: Array[Array[Int]]): Array[Int] = {\n    var s = 0\n    for (x <- nums) {\n      if (x % 2 == 0) {\n        s += x\n      }\n    }\n    val ans = new Array[Int](queries.length)\n    var k = 0\n    for (q <- queries) {\n      val v = q(0)\n      val i = q(1)\n      if (nums(i) % 2 == 0) {\n        s -= nums(i)\n      }\n      nums(i) += v\n      if (nums(i) % 2 == 0) {\n        s += nums(i)\n      }\n      ans(k) = s\n      k += 1\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sum-even-after-queries)\n(define (sum-even-after-queries nums queries)\n  (define v (list->vector nums))\n  (define s (for/sum ([x (in-vector v)] #:when (even? x)) x))\n  (for/list ([q (in-list queries)])\n    (define val (car q)) (define i (cadr q))\n    (define old (vector-ref v i))\n    (define s1 (if (even? old) (- s old) s))\n    (define new (+ old val))\n    (vector-set! v i new)\n    (set! s (if (even? new) (+ s1 new) s1))\n    s))"
   }
  },
  "tags": [

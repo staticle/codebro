@@ -1675,6 +1675,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minOperations(nums1: [Int], nums2: [Int]) -> Int {\n        var ans = 1\n        let n = nums1.count\n        var ok = false\n        var d = Int.max\n        for i in 0..<n {\n            let x = max(nums1[i], nums2[i])\n            let y = min(nums1[i], nums2[i])\n            ans += x - y\n            d = min(d, min(abs(x - nums2[n]), abs(y - nums2[n])))\n            ok = ok || (nums2[n] >= y && nums2[n] <= x)\n        }\n        if !ok {\n            ans += d\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n\n(define (min-operations nums1 nums2)\n  (define last (car (reverse nums2)))\n  (let loop ([xs nums1] [ys nums2] [ans 1] [ok #f] [d +inf.0])\n    (if (null? xs)\n        (if ok ans (+ ans d))\n        (let ([x (car xs)] [y (car ys)])\n          (define hi (max x y)) (define lo (min x y))\n          (loop (cdr xs) (cdr ys)\n                (+ ans (- hi lo))\n                (or ok (and (<= lo last) (<= last hi)))\n                (min d (abs (- hi last)) (abs (- lo last))))))))\n"
   }
  },
  "tags": [

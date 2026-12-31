@@ -868,6 +868,9 @@
   },
   "erlang": {
    "solution": "kth_largest_level_sum(Root, K) ->\n    Sums = levels([Root]),\n    case length(Sums) < K of\n        true -> -1;\n        false -> lists:nth(K, lists:sort(fun(A, B) -> A >= B end, Sums))\n    end.\n\nlevels([]) -> [];\nlevels(Queue) ->\n    {Sum, Next} = lists:foldl(fun(Node, {S, Acc}) ->\n        Acc1 = case maps:get(left, Node) of\n            nil -> Acc;\n            L -> [L | Acc]\n        end,\n        Acc2 = case maps:get(right, Node) of\n            nil -> Acc1;\n            R -> [R | Acc1]\n        end,\n        {S + maps:get(val, Node), Acc2}\n    end, {0, []}, Queue),\n    [Sum | levels(lists:reverse(Next))].\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide kth-largest-level-sum)\n(define (kth-largest-level-sum root k)\n  (define levels '())\n  (define (bfs q)\n    (when (not (null? q))\n      (define-values (sum next)\n        (for/fold ([s 0] [acc '()]) ([node q])\n          (define s2 (+ s (TreeNode-val node)))\n          (define acc2 (if (TreeNode-left node) (cons (TreeNode-left node) acc) acc))\n          (define acc3 (if (TreeNode-right node) (cons (TreeNode-right node) acc2) acc2))\n          (values s2 acc3)))\n      (set! levels (cons sum levels))\n      (bfs (reverse next))))\n  (bfs (list root))\n  (define arr (reverse levels))\n  (if (< (length arr) k)\n      -1\n      (list-ref (sort arr >) (- k 1))))\n"
   }
  },
  "tags": [

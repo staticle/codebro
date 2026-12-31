@@ -1681,6 +1681,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MissingElement(int[] nums, int k) {\n        int n = nums.Length;\n        if (k > Missing(nums, n - 1)) {\n            return nums[n - 1] + k - Missing(nums, n - 1);\n        }\n        int l = 0, r = n - 1;\n        while (l < r) {\n            int mid = l + ((r - l) >> 1);\n            if (Missing(nums, mid) >= k) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return nums[l - 1] + k - Missing(nums, l - 1);\n    }\n\n    private int Missing(int[] nums, int i) {\n        return nums[i] - nums[0] - i;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide missing-element)\n(define (missing-element nums k)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define (miss i) (- (vector-ref v i) (vector-ref v 0) i))\n  (define total (miss (sub1 n)))\n  (if (> k total)\n      (+ (vector-ref v (sub1 n)) (- k total))\n      (let loop ([l 0] [r (sub1 n)])\n        (if (>= l r)\n            (+ (vector-ref v (sub1 l)) (- k (miss (sub1 l))))\n            (let ([mid (quotient (+ l r) 2)])\n              (if (>= (miss mid) k) (loop l mid) (loop (add1 mid) r)))))))\n"
   }
  },
  "tags": [

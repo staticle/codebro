@@ -1681,6 +1681,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int _x = 0;\n  final Map<int, int> _memo = {};\n\n  dynamic leastOpsExpressTarget(int x, int target) {\n    if (target <= 0) return 0;\n    if (x <= 1) return target - 1;\n    _x = x;\n    _memo.clear();\n    return _dfs(target);\n  }\n\n  int _dfs(int v) {\n    if (v <= 0) return 0;\n    if (_x >= v) {\n      final a = v * 2 - 1;\n      final b = 2 * (_x - v);\n      return a < b ? a : b;\n    }\n    final cached = _memo[v];\n    if (cached != null) return cached;\n    var k = 2;\n    var y = _x * _x;\n    while (y < v) {\n      y *= _x;\n      k++;\n    }\n    if (y == v) return k - 1;\n    var ans = k - 1 + _dfs(v - y ~/ _x);\n    if (y - v < v) {\n      final cand = k + _dfs(y - v);\n      if (cand < ans) ans = cand;\n    }\n    _memo[v] = ans;\n    return ans;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide least-ops-express-target)\n(define (least-ops-express-target x target)\n  (let ([memo (make-hash)])\n    (define (pow>= v)\n      (let loop ([k 2] [y (* x x)])\n        (if (< y v) (loop (+ k 1) (* y x)) (values k y))))\n    (define (dfs v)\n      (cond\n        [(>= x v) (min (- (* v 2) 1) (* 2 (- x v)))]\n        [(hash-has-key? memo v) (hash-ref memo v)]\n        [else\n         (let-values ([(k y) (pow>= v)])\n           (let* ([ans (+ (- k 1) (dfs (- v (quotient y x))))]\n                  [ans (if (< (- y v) v) (min ans (+ k (dfs (- y v)))) ans)])\n             (hash-set! memo v ans)\n             ans))]))\n    (dfs target)))\n"
   }
  },
  "tags": [

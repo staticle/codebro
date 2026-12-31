@@ -1509,6 +1509,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minMeetingRooms(intervals: [[Int]]) -> Int {\n        let m = intervals.map { $0[1] }.max()!\n        var d = [Int](repeating: 0, count: m + 1)\n        for e in intervals {\n            d[e[0]] += 1\n            d[e[1]] -= 1\n        }\n        var ans = 0, s = 0\n        for v in d {\n            s += v\n            ans = max(ans, s)\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-meeting-rooms)\n\n(define (min-meeting-rooms intervals)\n  (if (null? intervals)\n      0\n      (let ()\n        (define starts (sort (map first intervals) <))\n        (define ends (sort (map second intervals) <))\n        (define n (length starts))\n        (define svec (list->vector starts))\n        (define evec (list->vector ends))\n        (define rooms 0)\n        (define end-ptr 0)\n        (for ([i (in-range n)])\n          (if (>= (vector-ref svec i) (vector-ref evec end-ptr))\n              (set! end-ptr (add1 end-ptr))\n              (set! rooms (add1 rooms))))\n        rooms)))\n"
   }
  },
  "tags": [

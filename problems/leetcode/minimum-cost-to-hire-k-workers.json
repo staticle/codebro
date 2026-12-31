@@ -1876,6 +1876,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun mincostToHireWorkers(quality: List<Int>, wage: List<Int>, k: Int): Double {\n        val n = quality.size\n        val t = (0 until n).map { i -> Pair(wage[i].toDouble() / quality[i], quality[i]) }.toMutableList()\n        t.sortBy { it.first }\n\n        val pq = mutableListOf<Int>()\n        var ans = Double.MAX_VALUE\n        var tot = 0\n\n        for ((x, q) in t) {\n            tot += q\n            pq.add(q)\n            pq.sortDescending()\n            if (pq.size == k) {\n                ans = minOf(ans, tot * x)\n                tot -= pq.removeAt(0)\n            }\n        }\n\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide mincost-to-hire-workers)\n(require data/heap)\n(define (mincost-to-hire-workers quality wage k)\n  (define n (length quality))\n  (define qv (list->vector quality))\n  (define wv (list->vector wage))\n  (define t (sort (for/list ([i (in-range n)])\n                    (cons (/ (exact->inexact (vector-ref wv i)) (vector-ref qv i))\n                          (vector-ref qv i)))\n                  < #:key car))\n  (define pq (make-heap >))\n  (define tot 0)\n  (define ans +inf.0)\n  (for ([p (in-list t)])\n    (define q (cdr p))\n    (set! tot (+ tot q))\n    (heap-add! pq q)\n    (when (= (heap-count pq) k)\n      (set! ans (min ans (* tot (car p))))\n      (set! tot (- tot (heap-min pq)))\n      (heap-remove-min! pq)))\n  ans)\n"
   }
  },
  "tags": [

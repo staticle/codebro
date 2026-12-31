@@ -119,6 +119,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def countUnguarded(m: Int, n: Int, guards: Array[Array[Int]], walls: Array[Array[Int]]): Int = {\n    val g = Array.ofDim[Int](m, n)\n\n    for (e <- guards) {\n      g(e(0))(e(1)) = 2\n    }\n    for (e <- walls) {\n      g(e(0))(e(1)) = 2\n    }\n\n    val dirs = Array(-1, 0, 1, 0, -1)\n    for (e <- guards) {\n      var k = 0\n      while (k < 4) {\n        var x = e(0)\n        var y = e(1)\n        val a = dirs(k)\n        val b = dirs(k + 1)\n        while (\n          x + a >= 0 && x + a < m &&\n          y + b >= 0 && y + b < n &&\n          g(x + a)(y + b) < 2\n        ) {\n          x += a\n          y += b\n          g(x)(y) = 1\n        }\n        k += 1\n      }\n    }\n\n    var ans = 0\n    var i = 0\n    while (i < m) {\n      var j = 0\n      while (j < n) {\n        if (g(i)(j) == 0) ans += 1\n        j += 1\n      }\n      i += 1\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-unguarded)\n\n(define (count-unguarded m n guards walls)\n  (define g (build-vector m (lambda (_) (make-vector n 0))))\n  (for ([p (in-list guards)])\n    (vector-set! (vector-ref g (car p)) (cadr p) 2))\n  (for ([p (in-list walls)])\n    (vector-set! (vector-ref g (car p)) (cadr p) 2))\n  (for ([p (in-list guards)])\n    (define i (car p)) (define j (cadr p))\n    (for ([d '((-1 . 0) (1 . 0) (0 . -1) (0 . 1))])\n      (let loop ([x i] [y j])\n        (define nx (+ x (car d))) (define ny (+ y (cdr d)))\n        (when (and (<= 0 nx) (< nx m) (<= 0 ny) (< ny n)\n                   (< (vector-ref (vector-ref g nx) ny) 2))\n          (vector-set! (vector-ref g nx) ny 1)\n          (loop nx ny)))))\n  (for*/sum ([i (in-range m)] [j (in-range n)])\n    (if (= (vector-ref (vector-ref g i) j) 0) 1 0)))\n"
   }
  },
  "tags": [

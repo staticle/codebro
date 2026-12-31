@@ -1678,6 +1678,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func longestPalindrome(word1: String, word2: String) -> Int {\n        let s = Array(word1 + word2)\n        let n = s.count\n        let m = word1.count\n        var f = [[Int]](repeating: [Int](repeating: 0, count: n), count: n)\n        for i in 0..<n {\n            f[i][i] = 1\n        }\n        var ans = 0\n        for i in stride(from: n - 2, through: 0, by: -1) {\n            for j in (i + 1)..<n {\n                if s[i] == s[j] {\n                    f[i][j] = f[i + 1][j - 1] + 2\n                    if i < m && j >= m {\n                        ans = max(ans, f[i][j])\n                    }\n                } else {\n                    f[i][j] = max(f[i + 1][j], f[i][j - 1])\n                }\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-palindrome)\n\n(define (longest-palindrome word1 word2)\n  (let* ([s (string-append word1 word2)]\n         [n (string-length s)]\n         [w1len (string-length word1)]\n         [f (for/vector ([i (in-range n)]) (make-vector n 0))])\n    (for ([i (in-range n)])\n      (vector-set! (vector-ref f i) i 1))\n    (let ([ans 0])\n      (for ([i (in-range (- n 2) -1 -1)])\n        (for ([j (in-range (add1 i) n)])\n          (if (char=? (string-ref s i) (string-ref s j))\n              (begin\n                (vector-set! (vector-ref f i) j (+ (vector-ref (vector-ref f (add1 i)) (sub1 j)) 2))\n                (when (and (< i w1len) (>= j w1len))\n                  (set! ans (max ans (vector-ref (vector-ref f i) j)))))\n              (vector-set! (vector-ref f i) j (max (vector-ref (vector-ref f (add1 i)) j)\n                                                   (vector-ref (vector-ref f i) (sub1 j)))))))\n      ans)))\n"
   }
  },
  "tags": [

@@ -1688,6 +1688,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int DivisibleTripletCount(int[] nums, int d) {\n        Dictionary<int, int> cnt = new Dictionary<int, int>();\n        long ans = 0;\n        int n = nums.Length;\n        for (int j = 0; j < n; ++j) {\n            for (int k = j + 1; k < n; ++k) {\n                int rem = (int) (((long) nums[j] + nums[k]) % d);\n                int x = (d - rem) % d;\n                if (cnt.TryGetValue(x, out int c)) {\n                    ans += c;\n                }\n            }\n            int cur = nums[j] % d;\n            cnt[cur] = cnt.TryGetValue(cur, out int prev) ? prev + 1 : 1;\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide divisible-triplet-count)\n(define (divisible-triplet-count nums d)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (define cnt (make-vector d 0)) (define ans 0)\n  (for ([j (in-range n)])\n    (for ([k (in-range (add1 j) n)])\n      (define need (modulo (- d (modulo (+ (vector-ref v j) (vector-ref v k)) d)) d))\n      (set! ans (+ ans (vector-ref cnt need))))\n    (define r (modulo (vector-ref v j) d))\n    (vector-set! cnt r (add1 (vector-ref cnt r))))\n  ans)"
   }
  },
  "tags": [

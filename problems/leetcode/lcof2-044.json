@@ -1455,6 +1455,9 @@
   },
   "elixir": {
    "solution": "def largest_values(nil), do: []\ndef largest_values(root), do: levels([root])\n\ndefp levels([]), do: []\n\ndefp levels([first | _] = queue) do\n  {mx, next} =\n    Enum.reduce(queue, {first[:val], []}, fn node, {m, acc} ->\n      acc = if is_map(node[:left]), do: [node[:left] | acc], else: acc\n      acc = if is_map(node[:right]), do: [node[:right] | acc], else: acc\n      {max(m, node[:val]), acc}\n    end)\n\n  [mx | levels(Enum.reverse(next))]\nend\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide largest-values)\n(define (largest-values root)\n  (if (not root) '()\n      (let level ([cur (list root)] [ans '()])\n        (if (null? cur) (reverse ans)\n            (let ([mx (for/fold ([m (- (expt 2 62))]) ([nd (in-list cur)])\n                        (max m (TreeNode-val nd)))])\n              (level (for/fold ([nxt '()]) ([nd (in-list cur)])\n                       (let ([nxt (if (TreeNode-left nd) (cons (TreeNode-left nd) nxt) nxt)])\n                         (if (TreeNode-right nd) (cons (TreeNode-right nd) nxt) nxt)))\n                     (cons mx ans)))))))\n"
   }
  },
  "tags": [

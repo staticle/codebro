@@ -1682,6 +1682,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  List<List<int>> getAncestors(int n, List<List<int>> edges) {\n    final g = <int, List<int>>{};\n    for (final e in edges) {\n      g.putIfAbsent(e[0], () => <int>[]).add(e[1]);\n    }\n    final ans = List<List<int>>.generate(n, (_) => <int>[]);\n    for (var s = 0; s < n; s++) {\n      final queue = <int>[s];\n      final visited = <int>{s};\n      var head = 0;\n      while (head < queue.length) {\n        final u = queue[head];\n        head++;\n        final outs = g[u];\n        if (outs == null) continue;\n        for (final v in outs) {\n          if (!visited.contains(v)) {\n            visited.add(v);\n            queue.add(v);\n            ans[v].add(s);\n          }\n        }\n      }\n    }\n    return ans;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide get-ancestors)\n(define (get-ancestors n edges)\n  (let ([g (make-vector n '())])\n    (for ([e edges])\n      (let ([u (car e)] [v (cadr e)])\n        (vector-set! g u (cons v (vector-ref g u)))))\n    (let ([ans (make-vector n '())])\n      (for ([s (in-range n)])\n        (let ([q (list s)] [vis (make-vector n #f)])\n          (vector-set! vis s #t)\n          (let loop ([q q])\n            (unless (null? q)\n              (let ([i (car q)] [rest (cdr q)])\n                (let inner ([js (vector-ref g i)] [q rest])\n                  (if (null? js) (loop q)\n                      (let ([j (car js)])\n                        (if (vector-ref vis j)\n                            (inner (cdr js) q)\n                            (begin\n                              (vector-set! vis j #t)\n                              (vector-set! ans j (cons s (vector-ref ans j)))\n                              (inner (cdr js) (append q (list j)))))))))))))\n      (for/list ([i (in-range n)]) (reverse (vector-ref ans i))))))\n"
   }
  },
  "tags": [

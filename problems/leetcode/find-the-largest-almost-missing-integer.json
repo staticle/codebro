@@ -1690,6 +1690,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private int[] nums;\n\n    public int LargestInteger(int[] nums, int k) {\n        this.nums = nums;\n        if (k == 1) {\n            var cnt = new Dictionary<int, int>();\n            foreach (int x in nums) {\n                cnt[x] = cnt.GetValueOrDefault(x, 0) + 1;\n            }\n            int ans = -1;\n            foreach (var kvp in cnt) {\n                if (kvp.Value == 1) {\n                    ans = Math.Max(ans, kvp.Key);\n                }\n            }\n            return ans;\n        }\n        if (k == nums.Length) {\n            int mx = int.MinValue;\n            foreach (int x in nums) {\n                mx = Math.Max(mx, x);\n            }\n            return mx;\n        }\n        return Math.Max(CheckIndex(0), CheckIndex(nums.Length - 1));\n    }\n\n    private int CheckIndex(int idx) {\n        for (int i = 0; i < nums.Length; ++i) {\n            if (i != idx && nums[i] == nums[idx]) {\n                return -1;\n            }\n        }\n        return nums[idx];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide largest-integer)\n(define (largest-integer nums k)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define (unique-at idx)\n    (for/and ([i (in-range n)] #:unless (= i idx))\n      (not (= (vector-ref v i) (vector-ref v idx)))))\n  (cond\n    [(= k 1)\n     (define h (make-hash))\n     (for ([x (in-list nums)]) (hash-update! h x add1 0))\n     (for/fold ([ans -1]) ([(x c) (in-hash h)] #:when (= c 1)) (max ans x))]\n    [(= k n) (apply max nums)]\n    [else (max (if (unique-at 0) (vector-ref v 0) -1)\n               (if (unique-at (sub1 n)) (vector-ref v (sub1 n)) -1))]))\n"
   }
  },
  "tags": [

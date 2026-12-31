@@ -75,6 +75,9 @@
   },
   "typescript": {
    "solution": "/**\n * @param {number} primeFactors\n * @return {number}\n */\nvar maxNiceDivisors = function (primeFactors) {\n    if (primeFactors < 4) {\n        return primeFactors;\n    }\n    const mod = 1e9 + 7;\n    const qpow = (a, n) => {\n        let ans = 1;\n        for (; n; n >>= 1) {\n            if (n & 1) {\n                ans = Number((BigInt(ans) * BigInt(a)) % BigInt(mod));\n            }\n            a = Number((BigInt(a) * BigInt(a)) % BigInt(mod));\n        }\n        return ans;\n    };\n    const k = Math.floor(primeFactors / 3);\n    if (primeFactors % 3 === 0) {\n        return qpow(3, k);\n    }\n    if (primeFactors % 3 === 1) {\n        return (4 * qpow(3, k - 1)) % mod;\n    }\n    return (2 * qpow(3, k)) % mod;\n};"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-nice-divisors)\n(define (max-nice-divisors primeFactors)\n  (define MOD 1000000007)\n  (define (qpow a n)\n    (let loop ([a a] [n n] [ans 1])\n      (if (= n 0)\n          ans\n          (loop (modulo (* a a) MOD)\n                (arithmetic-shift n -1)\n                (if (odd? n) (modulo (* ans a) MOD) ans)))))\n  (cond\n    [(< primeFactors 4) primeFactors]\n    [(= (modulo primeFactors 3) 0) (qpow 3 (quotient primeFactors 3))]\n    [(= (modulo primeFactors 3) 1) (modulo (* 4 (qpow 3 (- (quotient primeFactors 3) 1))) MOD)]\n    [else (modulo (* 2 (qpow 3 (quotient primeFactors 3))) MOD)]))\n"
   }
  },
  "tags": [

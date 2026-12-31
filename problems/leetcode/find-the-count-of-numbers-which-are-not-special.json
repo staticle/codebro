@@ -1652,6 +1652,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private static readonly int M = 31623;\n    private static readonly bool[] Primes = BuildPrimes();\n\n    private static bool[] BuildPrimes() {\n        bool[] primes = new bool[M + 1];\n        Array.Fill(primes, true);\n        primes[0] = false;\n        primes[1] = false;\n        for (int i = 2; i <= M; ++i) {\n            if (primes[i]) {\n                for (int j = i + i; j <= M; j += i) {\n                    primes[j] = false;\n                }\n            }\n        }\n        return primes;\n    }\n\n    public int NonSpecialCount(int l, int r) {\n        int lo = (int) Math.Ceiling(Math.Sqrt(l));\n        int hi = (int) Math.Floor(Math.Sqrt(r));\n        int cnt = 0;\n        for (int i = lo; i <= hi; ++i) {\n            if (Primes[i]) {\n                ++cnt;\n            }\n        }\n        return (r - l + 1) - cnt;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide non-special-count)\n(define (isqrt n)\n  (let loop ([x n])\n    (if (<= (* x x) n) x (loop (quotient (+ x (quotient n x)) 2)))))\n(define (non-special-count l r)\n  (define lo (let ([s (isqrt l)]) (if (< (* s s) l) (add1 s) s)))\n  (define hi (isqrt r))\n  (define pcnt\n    (for/sum ([i (in-range lo (add1 hi))])\n      (if (and (>= i 2)\n               (let prime-loop ([d 2])\n                 (or (> (* d d) i)\n                     (and (not (zero? (remainder i d))) (prime-loop (add1 d))))))\n          1 0)))\n  (- (add1 (- r l)) pcnt))\n"
   }
  },
  "tags": [

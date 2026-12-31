@@ -1484,6 +1484,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindMaximumXOR(int[] nums) {\n        int max = 0;\n        int mask = 0;\n\n        for (int i = 30; i >= 0; i--) {\n            int current = 1 << i;\n            mask ^= current;\n            HashSet<int> prefixes = new HashSet<int>();\n            foreach (int num in nums) {\n                prefixes.Add(num & mask);\n            }\n\n            int candidate = max | current;\n            foreach (int prefix in prefixes) {\n                if (prefixes.Contains(prefix ^ candidate)) {\n                    max = candidate;\n                    break;\n                }\n            }\n        }\n\n        return max;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-maximum-xor)\n(define (find-maximum-xor nums)\n  (define best 0) (define mask 0)\n  (for ([i (in-range 30 -1 -1)])\n    (set! mask (bitwise-ior mask (arithmetic-shift 1 i)))\n    (define pref (for/set ([x (in-list nums)]) (bitwise-and x mask)))\n    (define cand (bitwise-ior best (arithmetic-shift 1 i)))\n    (when (for/or ([p (in-set pref)]) (set-member? pref (bitwise-xor p cand)))\n      (set! best cand)))\n  best)\n"
   }
  },
  "tags": [

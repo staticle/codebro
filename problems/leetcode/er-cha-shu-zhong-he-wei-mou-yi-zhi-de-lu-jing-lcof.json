@@ -1642,6 +1642,9 @@
   },
   "go": {
    "solution": "\nfunc pathSum(root *TreeNode, target int) (ans [][]int) {\n\tt := []int{}\n\tvar dfs func(*TreeNode, int)\n\tdfs = func(root *TreeNode, s int) {\n\t\tif root == nil {\n\t\t\treturn\n\t\t}\n\t\tt = append(t, root.Val)\n\t\ts -= root.Val\n\t\tif root.Left == nil && root.Right == nil && s == 0 {\n\t\t\tans = append(ans, slices.Clone(t))\n\t\t}\n\t\tdfs(root.Left, s)\n\t\tdfs(root.Right, s)\n\t\tt = t[:len(t)-1]\n\t}\n\tdfs(root, target)\n\treturn\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide path-sum)\n(define (path-sum root target)\n  (define ans '()) (define t '())\n  (define (dfs r s)\n    (when r\n      (set! t (cons (TreeNode-val r) t))\n      (define ns (- s (TreeNode-val r)))\n      (when (and (not (TreeNode-left r)) (not (TreeNode-right r)) (= ns 0))\n        (set! ans (cons (reverse t) ans)))\n      (dfs (TreeNode-left r) ns)\n      (dfs (TreeNode-right r) ns)\n      (set! t (cdr t))))\n  (dfs root target) (reverse ans))"
   }
  },
  "tags": [

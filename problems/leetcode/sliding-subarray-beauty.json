@@ -1887,6 +1887,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] GetSubarrayBeauty(int[] nums, int k, int x) {\n        int n = nums.Length;\n        int[] cnt = new int[101];\n        for (int i = 0; i < k; ++i) {\n            ++cnt[nums[i] + 50];\n        }\n        int[] ans = new int[n - k + 1];\n        ans[0] = F(cnt, x);\n        for (int i = k, j = 1; i < n; ++i) {\n            ++cnt[nums[i] + 50];\n            --cnt[nums[i - k] + 50];\n            ans[j++] = F(cnt, x);\n        }\n        return ans;\n    }\n\n    private int F(int[] cnt, int x) {\n        int s = 0;\n        for (int i = 0; i < 50; ++i) {\n            s += cnt[i];\n            if (s >= x) {\n                return i - 50;\n            }\n        }\n        return 0;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide get-subarray-beauty)\n(define (get-subarray-beauty nums k x)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (define cnt (make-vector 101 0))\n  (define (beauty)\n    (let loop ([i 0] [s 0])\n      (if (= i 50) 0\n          (let ([ns (+ s (vector-ref cnt i))])\n            (if (>= ns x) (- i 50) (loop (add1 i) ns))))))\n  (for ([i (in-range k)]) (vector-set! cnt (+ (vector-ref v i) 50) (add1 (vector-ref cnt (+ (vector-ref v i) 50)))))\n  (define ans (list (beauty)))\n  (let loop ([i k] [ans ans])\n    (if (= i n) (reverse ans)\n        (let ([add (+ (vector-ref v i) 50)] [rem (+ (vector-ref v (- i k)) 50)])\n          (vector-set! cnt add (add1 (vector-ref cnt add)))\n          (vector-set! cnt rem (sub1 (vector-ref cnt rem)))\n          (loop (add1 i) (cons (beauty) ans))))))"
   }
  },
  "tags": [

@@ -859,6 +859,9 @@
   },
   "erlang": {
    "solution": "lemonade_change(Bills) ->\n    lemonade(Bills, 0, 0).\n\nlemonade([], _Five, _Ten) ->\n    true;\nlemonade([V | Rest], Five, Ten) ->\n    {F, T} =\n        if\n            V =:= 5 -> {Five + 1, Ten};\n            V =:= 10 -> {Five - 1, Ten + 1};\n            Ten > 0 -> {Five - 1, Ten - 1};\n            true -> {Five - 3, Ten}\n        end,\n    if\n        F < 0 -> false;\n        true -> lemonade(Rest, F, T)\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide lemonade-change)\n(define (lemonade-change bills)\n  (let loop ([bs bills] [five 0] [ten 0])\n    (cond\n      [(null? bs) #t]\n      [else\n       (define v (car bs))\n       (define-values (f t)\n         (cond\n           [(= v 5) (values (add1 five) ten)]\n           [(= v 10) (values (sub1 five) (add1 ten))]\n           [else (if (> ten 0)\n                     (values (sub1 five) (sub1 ten))\n                     (values (- five 3) ten))]))\n       (and (>= f 0) (loop (cdr bs) f t))])))"
   }
  },
  "tags": [

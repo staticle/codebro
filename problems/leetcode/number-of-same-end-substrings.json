@@ -1670,6 +1670,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun sameEndSubstringCount(s: String, queries: List<List<Int>>): List<Int> {\n        val n = s.length\n        val cnt = Array(26) { IntArray(n + 1) }\n        for (j in 1..n) {\n            for (i in 0 until 26) {\n                cnt[i][j] = cnt[i][j - 1]\n            }\n            cnt[s[j - 1] - 'a'][j]++\n        }\n        val ans = ArrayList<Int>(queries.size)\n        for (q in queries) {\n            val l = q[0]\n            val r = q[1]\n            var t = r - l + 1\n            for (i in 0 until 26) {\n                val x = cnt[i][r + 1] - cnt[i][l]\n                t += x * (x - 1) / 2\n            }\n            ans.add(t)\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide same-end-substring-count)\n(define (same-end-substring-count s queries)\n  (define n (string-length s))\n  (define cs (remove-duplicates (string->list s)))\n  (define cnt (make-hash))\n  (for ([c (in-list cs)])\n    (define row (make-vector (add1 n) 0))\n    (for ([i (in-range 1 (add1 n))])\n      (vector-set! row i (+ (vector-ref row (sub1 i))\n                           (if (char=? (string-ref s (sub1 i)) c) 1 0))))\n    (hash-set! cnt c row))\n  (for/list ([q (in-list queries)])\n    (define l (car q)) (define r (cadr q))\n    (for/fold ([t (+ (- r l) 1)]) ([c (in-list cs)])\n      (define row (hash-ref cnt c))\n      (define x (- (vector-ref row (add1 r)) (vector-ref row l)))\n      (+ t (quotient (* x (sub1 x)) 2)))))"
   }
  },
  "tags": [

@@ -1483,6 +1483,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindTheLongestBalancedSubstring(string s) {\n        int n = s.Length;\n        int ans = 0;\n        for (int i = 0; i < n; ++i) {\n            for (int j = i + 1; j < n; ++j) {\n                if (Check(s, i, j)) {\n                    int len = j - i + 1;\n                    if (len > ans) {\n                        ans = len;\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n\n    private bool Check(string s, int i, int j) {\n        int cnt = 0;\n        for (int k = i; k <= j; ++k) {\n            if (s[k] == '1') {\n                ++cnt;\n            } else if (cnt > 0) {\n                return false;\n            }\n        }\n        return cnt * 2 == j - i + 1;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-the-longest-balanced-substring)\n(define (find-the-longest-balanced-substring s)\n  ;; Form 0^a 1^a: track runs of zeros followed by ones\n  (define n (string-length s))\n  (let loop ([i 0] [ans 0])\n    (if (>= i n) ans\n        (if (char=? (string-ref s i) #\\0)\n            (let zrun ([j i])\n              (if (and (< j n) (char=? (string-ref s j) #\\0)) (zrun (add1 j))\n                  (let orun ([k j] [cnt 0])\n                    (if (and (< k n) (char=? (string-ref s k) #\\1))\n                        (orun (add1 k) (add1 cnt))\n                        (loop k (max ans (* 2 (min (- j i) cnt))))))))\n            (loop (add1 i) ans)))))\n"
   }
  },
  "tags": [

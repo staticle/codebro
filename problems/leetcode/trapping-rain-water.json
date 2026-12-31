@@ -1543,6 +1543,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def trap(height: Array[Int]): Int = {\n    val n = height.length\n    val left = new Array[Int](n)\n    val right = new Array[Int](n)\n    left(0) = height(0)\n    right(n - 1) = height(n - 1)\n    for (i <- 1 until n) {\n      left(i) = math.max(left(i - 1), height(i))\n      right(n - i - 1) = math.max(right(n - i), height(n - i - 1))\n    }\n    var ans = 0\n    for (i <- 0 until n) {\n      ans += math.min(left(i), right(i)) - height(i)\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide trap)\n\n(define (trap height)\n  (define h (list->vector height))\n  (define n (vector-length h))\n  (if (= n 0)\n      0\n      (let ()\n        (define left (make-vector n 0))\n        (define right (make-vector n 0))\n        (vector-set! left 0 (vector-ref h 0))\n        (vector-set! right (- n 1) (vector-ref h (- n 1)))\n        (for ([i (in-range 1 n)])\n          (vector-set! left i (max (vector-ref left (- i 1)) (vector-ref h i)))\n          (define ri (- n i 1))\n          (vector-set! right ri (max (vector-ref right (+ ri 1)) (vector-ref h ri))))\n        (for/sum ([i (in-range n)])\n          (- (min (vector-ref left i) (vector-ref right i)) (vector-ref h i))))))\n"
   }
  },
  "tags": [

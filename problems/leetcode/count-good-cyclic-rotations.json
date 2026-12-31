@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountGoodRotations(int[] nums) {\n        int n = nums.Length;\n        int m = n / 2;\n\n        long l = 0, r = 0;\n        for (int i = 0; i < m; i++) {\n            l += nums[i];\n        }\n        for (int i = m; i < n; i++) {\n            r += nums[i];\n        }\n\n        int ans = l > r ? 1 : 0;\n\n        for (int i = 0; i < n - 1; i++) {\n            l -= nums[i];\n            r += nums[i];\n            l += nums[(i + m) % n];\n            r -= nums[(i + m) % n];\n            ans += l > r ? 1 : 0;\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(require racket/list)\n(provide count-good-rotations)\n(define (count-good-rotations nums)\n  (define n (length nums))\n  (define m (quotient n 2))\n  (define l (for/sum ([x (in-list (take nums m))]) x))\n  (define r (for/sum ([x (in-list (drop nums m))]) x))\n  (define v (list->vector nums))\n  (define ans (if (> l r) 1 0))\n  (for ([i (in-range (sub1 n))])\n    (define a (vector-ref v i))\n    (define b (vector-ref v (modulo (+ i m) n)))\n    (set! l (+ (- l a) b))\n    (set! r (+ (- r b) a))\n    (when (> l r) (set! ans (add1 ans))))\n  ans)\n"
   }
  },
  "tags": [

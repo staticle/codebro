@@ -1668,6 +1668,9 @@
   },
   "erlang": {
    "solution": "flip_equiv(nil, nil) -> true;\nflip_equiv(nil, _B) -> false;\nflip_equiv(_A, nil) -> false;\nflip_equiv(A, B) ->\n    VA = maps:get(val, A),\n    VB = maps:get(val, B),\n    case VA =:= VB of\n        true ->\n            (flip_equiv(maps:get(left, A), maps:get(left, B)) andalso\n                 flip_equiv(maps:get(right, A), maps:get(right, B))) orelse\n                (flip_equiv(maps:get(left, A), maps:get(right, B)) andalso\n                     flip_equiv(maps:get(right, A), maps:get(left, B)));\n        false -> false\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide flip-equiv)\n(define (flip-equiv root1 root2)\n  (define (dfs a b)\n    (cond\n      [(eq? a b) #t]\n      [(or (not a) (not b)) #f]\n      [(not (= (TreeNode-val a) (TreeNode-val b))) #f]\n      [else (or (and (dfs (TreeNode-left a) (TreeNode-left b)) (dfs (TreeNode-right a) (TreeNode-right b)))\n                (and (dfs (TreeNode-left a) (TreeNode-right b)) (dfs (TreeNode-right a) (TreeNode-left b))))]))\n  (dfs root1 root2))\n"
   }
  },
  "tags": [

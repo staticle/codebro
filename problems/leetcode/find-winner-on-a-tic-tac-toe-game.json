@@ -104,6 +104,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string Tictactoe(int[][] moves) {\n        int n = moves.Length;\n        int[] cnt = new int[8];\n        for (int k = n - 1; k >= 0; k -= 2) {\n            int i = moves[k][0];\n            int j = moves[k][1];\n            cnt[i]++;\n            cnt[j + 3]++;\n            if (i == j) {\n                cnt[6]++;\n            }\n            if (i + j == 2) {\n                cnt[7]++;\n            }\n            if (cnt[i] == 3 || cnt[j + 3] == 3 || cnt[6] == 3 || cnt[7] == 3) {\n                return (k & 1) == 0 ? \"A\" : \"B\";\n            }\n        }\n        return n == 9 ? \"Draw\" : \"Pending\";\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide tictactoe)\n(define (tictactoe moves)\n  (define cnt (make-vector 8 0))\n  (define n (length moves))\n  (define mv (list->vector moves))\n  (let loop ([k (sub1 n)])\n    (if (negative? k) (if (= n 9) \"Draw\" \"Pending\")\n        (let* ([p (vector-ref mv k)] [i (car p)] [j (cadr p)])\n          (vector-set! cnt i (add1 (vector-ref cnt i)))\n          (vector-set! cnt (+ j 3) (add1 (vector-ref cnt (+ j 3))))\n          (when (= i j) (vector-set! cnt 6 (add1 (vector-ref cnt 6))))\n          (when (= (+ i j) 2) (vector-set! cnt 7 (add1 (vector-ref cnt 7))))\n          (if (for/or ([v (in-vector cnt)]) (= v 3))\n              (if (odd? k) \"B\" \"A\")\n              (loop (- k 2)))))))\n"
   }
  },
  "tags": [

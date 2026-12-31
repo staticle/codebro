@@ -1170,6 +1170,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def permutation(s: String): Array[String] = {\n    val ans = scala.collection.mutable.ArrayBuffer[String]()\n    val cs = s.toCharArray\n\n    def swap(i: Int, j: Int): Unit = {\n      val t = cs(i)\n      cs(i) = cs(j)\n      cs(j) = t\n    }\n\n    def dfs(i: Int): Unit = {\n      if (i == cs.length - 1) {\n        ans += new String(cs)\n        return\n      }\n      val vis = scala.collection.mutable.HashSet[Char]()\n      var j = i\n      while (j < cs.length) {\n        if (vis.add(cs(j))) {\n          swap(i, j)\n          dfs(i + 1)\n          swap(i, j)\n        }\n        j += 1\n      }\n    }\n\n    dfs(0)\n    ans.toArray\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permutation)\n(define (permutation s)\n  (define cs (string->list s))\n  (define n (length cs))\n  (define ans '())\n  (define (dfs i)\n    (if (= i (sub1 n))\n        (set! ans (cons (list->string cs) ans))\n        (let ([vis (make-hash)])\n          (for ([j (in-range i n)])\n            (unless (hash-has-key? vis (list-ref cs j))\n              (hash-set! vis (list-ref cs j) #t)\n              (define tmp (list-ref cs i))\n              (set! cs (list-set cs i (list-ref cs j)))\n              (set! cs (list-set cs j tmp))\n              (dfs (add1 i))\n              (set! cs (list-set cs j (list-ref cs i)))\n              (set! cs (list-set cs i tmp)))))))\n  (dfs 0)\n  (reverse ans))"
   }
  },
  "tags": [

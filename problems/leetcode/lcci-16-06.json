@@ -1674,6 +1674,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int SmallestDifference(int[] a, int[] b) {\n        Array.Sort(b);\n        long ans = long.MaxValue;\n        foreach (int x in a) {\n            int j = Search(b, x);\n            if (j < b.Length) {\n                ans = Math.Min(ans, (long)b[j] - x);\n            }\n            if (j > 0) {\n                ans = Math.Min(ans, (long)x - b[j - 1]);\n            }\n        }\n        return (int)ans;\n    }\n\n    private int Search(int[] nums, int x) {\n        int l = 0, r = nums.Length;\n        while (l < r) {\n            int mid = (l + r) >> 1;\n            if (nums[mid] >= x) {\n                r = mid;\n            } else {\n                l = mid + 1;\n            }\n        }\n        return l;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide smallest-difference)\n(define (smallest-difference a b)\n  (define bv (list->vector (sort b <)))\n  (define n (vector-length bv))\n  (define ans (arithmetic-shift 1 60))\n  (for ([x (in-list a)])\n    (define j (let loop ([lo 0] [hi n])\n                (if (>= lo hi) lo\n                    (let ([mid (quotient (+ lo hi) 2)])\n                      (if (< (vector-ref bv mid) x) (loop (add1 mid) hi) (loop lo mid))))))\n    (when (< j n) (set! ans (min ans (- (vector-ref bv j) x))))\n    (when (> j 0) (set! ans (min ans (- x (vector-ref bv (sub1 j)))))))\n  ans)"
   }
  },
  "tags": [

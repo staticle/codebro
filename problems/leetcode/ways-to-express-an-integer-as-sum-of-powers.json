@@ -1679,6 +1679,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def numberOfWays(n: Int, x: Int): Int = {\n    val mod = 1000000007\n    val f = Array.fill(n + 1, n + 1)(0)\n    f(0)(0) = 1\n    for (i <- 1 to n) {\n      var k = 1L\n      for (_ <- 1 to x) {\n        k *= i\n      }\n      for (j <- 0 to n) {\n        f(i)(j) = f(i - 1)(j)\n        if (k <= j) {\n          f(i)(j) = (f(i)(j).toLong + f(i - 1)(j - k.toInt)).toInt % mod\n        }\n      }\n    }\n    f(n)(n)\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-ways)\n\n(define (number-of-ways n x)\n  (define mod 1000000007)\n  (define prev (make-vector (add1 n) 0))\n  (vector-set! prev 0 1)\n  (for ([i (in-range 1 (add1 n))])\n    (define k (expt i x))\n    (define cur (vector-copy prev))\n    (when (<= k n)\n      (for ([j (in-range k (add1 n))])\n        (vector-set! cur j (modulo (+ (vector-ref cur j) (vector-ref prev (- j k))) mod))))\n    (set! prev cur))\n  (vector-ref prev n))\n"
   }
  },
  "tags": [

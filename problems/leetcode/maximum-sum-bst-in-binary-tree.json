@@ -1457,6 +1457,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private var ans = 0\n    private val inf = 1 shl 30\n\n    fun maxSumBST(root: TreeNode?): Int {\n        dfs(root)\n        return ans\n    }\n\n    private fun dfs(root: TreeNode?): IntArray {\n        if (root == null) {\n            return intArrayOf(1, inf, -inf, 0)\n        }\n        val l = dfs(root.left)\n        val r = dfs(root.right)\n        val v = root.`val`\n        if (l[0] == 1 && r[0] == 1 && l[2] < v && r[1] > v) {\n            val s = v + l[3] + r[3]\n            ans = maxOf(ans, s)\n            return intArrayOf(1, minOf(l[1], v), maxOf(r[2], v), s)\n        }\n        return intArrayOf(0, 0, 0, 0)\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum-bst)\n(define (max-sum-bst root)\n  (define inf (arithmetic-shift 1 30))\n  (define ans 0)\n  (define (dfs node)\n    (if (not node)\n        (list #t inf (- inf) 0)\n        (let* ([l (dfs (TreeNode-left node))]\n               [r (dfs (TreeNode-right node))]\n               [v (TreeNode-val node)])\n          (if (and (car l) (car r) (< (caddr l) v) (< v (cadr r)))\n              (let ([s (+ (cadddr l) (cadddr r) v)])\n                (set! ans (max ans s))\n                (list #t (min (cadr l) v) (max (caddr r) v) s))\n              (list #f 0 0 0)))))\n  (dfs root)\n  ans)\n"
   }
  },
  "tags": [

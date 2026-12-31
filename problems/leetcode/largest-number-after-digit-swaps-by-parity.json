@@ -1481,6 +1481,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LargestInteger(int num) {\n        char[] s = num.ToString().ToCharArray();\n        int[] cnt = new int[10];\n        foreach (char c in s) {\n            cnt[c - '0']++;\n        }\n        int[] idx = { 8, 9 };\n        int ans = 0;\n        foreach (char c in s) {\n            int x = c - '0';\n            while (cnt[idx[x & 1]] == 0) {\n                idx[x & 1] -= 2;\n            }\n            ans = ans * 10 + idx[x & 1];\n            cnt[idx[x & 1]]--;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide largest-integer)\n(define (largest-integer num)\n  (define ds (map (lambda (c) (- (char->integer c) 48)) (string->list (number->string num))))\n  (define cnt (make-vector 10 0))\n  (for ([d (in-list ds)]) (vector-set! cnt d (add1 (vector-ref cnt d))))\n  (define idx (make-vector 2 0))\n  (vector-set! idx 0 8) (vector-set! idx 1 9)\n  (for/fold ([ans 0]) ([x (in-list ds)])\n    (define p (bitwise-and x 1))\n    (let loop ()\n      (when (zero? (vector-ref cnt (vector-ref idx p)))\n        (vector-set! idx p (- (vector-ref idx p) 2))\n        (loop)))\n    (define d (vector-ref idx p))\n    (vector-set! cnt d (sub1 (vector-ref cnt d)))\n    (+ (* ans 10) d)))"
   }
  },
  "tags": [

@@ -1130,6 +1130,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxProfitAssignment(int[] difficulty, int[] profit, int[] worker) {\n        Array.Sort(worker);\n        int n = profit.Length;\n        var jobs = new (int diff, int prof)[n];\n        for (int i = 0; i < n; ++i) {\n            jobs[i] = (difficulty[i], profit[i]);\n        }\n        Array.Sort(jobs, (a, b) => a.diff.CompareTo(b.diff));\n        long ans = 0;\n        int mx = 0;\n        int idx = 0;\n        foreach (int w in worker) {\n            while (idx < n && jobs[idx].diff <= w) {\n                if (jobs[idx].prof > mx) {\n                    mx = jobs[idx].prof;\n                }\n                ++idx;\n            }\n            ans += mx;\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-profit-assignment)\n\n(define (max-profit-assignment difficulty profit worker)\n  (define jobs (sort (for/list ([d (in-list difficulty)] [p (in-list profit)]) (cons d p))\n                     < #:key car))\n  (define workers (sort worker <))\n  (define best 0)\n  (define i 0)\n  (define n (length jobs))\n  (define ans 0)\n  (for ([w (in-list workers)])\n    (let loop ()\n      (when (and (< i n) (<= (car (list-ref jobs i)) w))\n        (set! best (max best (cdr (list-ref jobs i))))\n        (set! i (+ i 1))\n        (loop)))\n    (set! ans (+ ans best)))\n  ans)\n"
   }
  },
  "tags": [

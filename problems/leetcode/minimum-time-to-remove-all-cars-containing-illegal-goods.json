@@ -1469,6 +1469,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinimumTime(string s) {\n        int n = s.Length;\n        var pre = new int[n + 1];\n        var suf = new int[n + 1];\n        for (int i = 0; i < n; ++i) {\n            pre[i + 1] = s[i] == '0' ? pre[i] : Math.Min(pre[i] + 2, i + 1);\n        }\n        for (int i = n - 1; i >= 0; --i) {\n            suf[i] = s[i] == '0' ? suf[i + 1] : Math.Min(suf[i + 1] + 2, n - i);\n        }\n        int ans = int.MaxValue;\n        for (int i = 1; i <= n; ++i) {\n            ans = Math.Min(ans, pre[i] + suf[i]);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-time)\n(define (minimum-time s)\n  (define n (string-length s))\n  (define pre (make-vector (+ n 1) 0))\n  (define suf (make-vector (+ n 1) 0))\n  (for ([i (in-range n)])\n    (define c (string-ref s i))\n    (vector-set! pre (+ i 1) (if (char=? c #\\0) (vector-ref pre i) (min (+ (vector-ref pre i) 2) (+ i 1)))))\n  (for ([i (in-range (- n 1) -1 -1)])\n    (define c (string-ref s i))\n    (vector-set! suf i (if (char=? c #\\0) (vector-ref suf (+ i 1)) (min (+ (vector-ref suf (+ i 1)) 2) (- n i)))))\n  (apply min (for/list ([i (in-range 1 (+ n 1))]) (+ (vector-ref pre i) (vector-ref suf i)))))\n"
   }
  },
  "tags": [

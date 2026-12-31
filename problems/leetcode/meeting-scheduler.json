@@ -1065,6 +1065,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minAvailableDuration(slots1: [[Int]], slots2: [[Int]], duration: Int) -> [Int] {\n        var s1 = slots1\n        var s2 = slots2\n        s1.sort { $0[0] < $1[0] }\n        s2.sort { $0[0] < $1[0] }\n        let m = s1.count, n = s2.count\n        var i = 0, j = 0\n        while i < m && j < n {\n            let start = max(s1[i][0], s2[j][0])\n            let end = min(s1[i][1], s2[j][1])\n            if end - start >= duration {\n                return [start, start + duration]\n            }\n            if s1[i][1] < s2[j][1] {\n                i += 1\n            } else {\n                j += 1\n            }\n        }\n        return []\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-available-duration)\n(define (min-available-duration slots1 slots2 duration)\n  (define s1 (sort slots1 (lambda (a b) (< (car a) (car b)))))\n  (define s2 (sort slots2 (lambda (a b) (< (car a) (car b)))))\n  (let loop ([i 0] [j 0])\n    (if (or (>= i (length s1)) (>= j (length s2)))\n        '()\n        (let* ([a (list-ref s1 i)] [b (list-ref s2 j)]\n               [start (max (car a) (car b))]\n               [end (min (cadr a) (cadr b))])\n          (if (>= (- end start) duration)\n              (list start (+ start duration))\n              (if (< (cadr a) (cadr b))\n                  (loop (+ i 1) j)\n                  (loop i (+ j 1))))))))\n"
   }
  },
  "tags": [

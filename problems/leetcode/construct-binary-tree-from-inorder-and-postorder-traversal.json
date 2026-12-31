@@ -78,6 +78,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public TreeNode BuildTree(int[] inorder, int[] postorder) {\n        if (postorder == null || postorder.Length == 0) {\n            return null;\n        }\n\n        var inorderIndex = new Dictionary<int, int>(inorder.Length);\n        for (int i = 0; i < inorder.Length; i++) {\n            inorderIndex[inorder[i]] = i;\n        }\n\n        int n = postorder.Length;\n        TreeNode root = new TreeNode(postorder[n - 1]);\n        var stack = new Stack<TreeNode>();\n        stack.Push(root);\n\n        for (int i = n - 2; i >= 0; i--) {\n            int val = postorder[i];\n            TreeNode top = stack.Peek();\n\n            if (inorderIndex[val] > inorderIndex[top.val]) {\n                top.right = new TreeNode(val);\n                stack.Push(top.right);\n            } else {\n                TreeNode parent = null;\n                while (stack.Count > 0 && inorderIndex[val] < inorderIndex[stack.Peek().val]) {\n                    parent = stack.Pop();\n                }\n                parent.left = new TreeNode(val);\n                stack.Push(parent.left);\n            }\n        }\n\n        return root;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide build-tree)\n(define (build-tree inorder postorder)\n  (define n (length inorder))\n  (define post (list->vector postorder))\n  (define d (make-hash))\n  (for ([i (in-range n)]) (hash-set! d (list-ref inorder i) i))\n  (define (dfs i j size)\n    (if (<= size 0) #f\n        (let* ([v (vector-ref post (+ j size -1))]\n               [k (hash-ref d v)]\n               [left (dfs i j (- k i))]\n               [right (dfs (add1 k) (+ j (- k i)) (- size 1 (- k i)))])\n          (TreeNode v left right))))\n  (dfs 0 0 n))\n"
   }
  },
  "tags": [

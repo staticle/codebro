@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperations(int[] nums) {\n        int n = nums.Length;\n        int zero = 0;\n        for (int i = 0; i < n; i++) {\n            if (nums[i] == 0) {\n                zero = i;\n                break;\n            }\n        }\n\n        bool Check(int step) {\n            for (int i = 1; i < n; i++) {\n                int prev = (zero + (i - 1) * step + n) % n;\n                int curr = (zero + i * step + n) % n;\n                if (nums[prev] > nums[curr]) {\n                    return false;\n                }\n            }\n            return true;\n        }\n\n        int ans = int.MaxValue;\n\n        if (Check(1)) {\n            ans = Math.Min(ans, zero);\n            ans = Math.Min(ans, n - zero + 2);\n        }\n\n        if (Check(-1)) {\n            ans = Math.Min(ans, zero + 2);\n            ans = Math.Min(ans, n - zero);\n        }\n\n        return ans == int.MaxValue ? -1 : ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define zero 0)\n  (for ([i (in-range n)]) (when (= (vector-ref v i) 0) (set! zero i)))\n  (define inf 1000000000)\n  (define (check step)\n    (for/and ([i (in-range 1 n)])\n      (<= (vector-ref v (modulo (+ zero (* (sub1 i) step)) n))\n          (vector-ref v (modulo (+ zero (* i step)) n)))))\n  (define ans inf)\n  (when (check 1)\n    (set! ans (min ans zero))\n    (set! ans (min ans (+ (- n zero) 2))))\n  (when (check -1)\n    (set! ans (min ans (+ zero 2)))\n    (set! ans (min ans (- n zero))))\n  (if (= ans inf) -1 ans))"
   }
  },
  "tags": [

@@ -192,6 +192,9 @@
   },
   "typescript": {
    "solution": "function maxNumberOfFamilies(n: number, reservedSeats: number[][]): number {\n    const d: Map<number, number> = new Map();\n    for (const [i, j] of reservedSeats) {\n        d.set(i, (d.get(i) ?? 0) | (1 << (10 - j)));\n    }\n    let ans = (n - d.size) << 1;\n    const masks = [0b0111100000, 0b0000011110, 0b0001111000];\n    for (let [_, x] of d) {\n        for (const mask of masks) {\n            if ((x & mask) === 0) {\n                x |= mask;\n                ++ans;\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-number-of-families)\n(define (max-number-of-families n reservedSeats)\n  (define d (make-hash))\n  (for ([e reservedSeats])\n    (let* ([i (car e)] [j (cadr e)] [mask (arithmetic-shift 1 (- 10 j))])\n      (hash-update! d i (lambda (x) (bitwise-ior x mask)) mask)))\n  (define masks (list #b0111100000 #b0000011110 #b0001111000))\n  (define ans (* 2 (- n (hash-count d))))\n  (for ([x (hash-values d)])\n    (let loop ([x x] [ms masks])\n      (if (null? ms)\n          (void)\n          (let ([mask (car ms)])\n            (if (zero? (bitwise-and x mask))\n                (begin\n                  (set! x (bitwise-ior x mask))\n                  (set! ans (add1 ans))\n                  (loop x (cdr ms)))\n                (loop x (cdr ms)))))))\n  ans)\n"
   }
  },
  "tags": [

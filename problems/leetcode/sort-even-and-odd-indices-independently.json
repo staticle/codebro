@@ -1474,6 +1474,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] SortEvenOdd(int[] nums) {\n        int n = nums.Length;\n        int[] a = new int[(n + 1) >> 1];\n        int[] b = new int[n >> 1];\n        for (int i = 0, j = 0; j < (n >> 1); i += 2, ++j) {\n            a[j] = nums[i];\n            b[j] = nums[i + 1];\n        }\n        if (n % 2 == 1) {\n            a[a.Length - 1] = nums[n - 1];\n        }\n        Array.Sort(a);\n        Array.Sort(b);\n        int[] ans = new int[n];\n        for (int i = 0, j = 0; j < a.Length; i += 2, ++j) {\n            ans[i] = a[j];\n        }\n        for (int i = 1, j = b.Length - 1; j >= 0; i += 2, --j) {\n            ans[i] = b[j];\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide sort-even-odd)\n(define (sort-even-odd nums)\n  (define evens '())\n  (define odds '())\n  (for ([i (in-range (length nums))])\n    (if (even? i)\n        (set! evens (cons (list-ref nums i) evens))\n        (set! odds (cons (list-ref nums i) odds))))\n  (set! evens (sort evens <))\n  (set! odds (sort odds >))\n  (define ans (make-vector (length nums) 0))\n  (for ([i (in-range (length evens))]) (vector-set! ans (* 2 i) (list-ref evens i)))\n  (for ([i (in-range (length odds))]) (vector-set! ans (+ (* 2 i) 1) (list-ref odds i)))\n  (vector->list ans))\n"
   }
  },
  "tags": [

@@ -1671,6 +1671,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumLength(int[] nums, int k) {\n        int n = nums.Length;\n        int[,] f = new int[n, k + 1];\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            for (int h = 0; h <= k; h++) {\n                for (int j = 0; j < i; j++) {\n                    if (nums[i] == nums[j]) {\n                        if (f[j, h] > f[i, h]) {\n                            f[i, h] = f[j, h];\n                        }\n                    } else if (h > 0 && f[j, h - 1] > f[i, h]) {\n                        f[i, h] = f[j, h - 1];\n                    }\n                }\n                f[i, h]++;\n            }\n            if (f[i, k] > ans) {\n                ans = f[i, k];\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-length)\n(define (maximum-length nums k)\n  (define n (length nums))\n  (define v (list->vector nums))\n  (define f (for/vector ([_ (in-range n)]) (make-vector (add1 k) 1)))\n  (define ans 0)\n  (for ([i (in-range n)])\n    (for ([h (in-range (add1 k))])\n      (for ([j (in-range i)])\n        (define x (vector-ref v i))\n        (define y (vector-ref v j))\n        (cond\n          [(= x y)\n           (vector-set! (vector-ref f i) h\n                        (max (vector-ref (vector-ref f i) h)\n                             (add1 (vector-ref (vector-ref f j) h))))]\n          [(> h 0)\n           (vector-set! (vector-ref f i) h\n                        (max (vector-ref (vector-ref f i) h)\n                             (add1 (vector-ref (vector-ref f j) (sub1 h)))))])))\n    (set! ans (max ans (vector-ref (vector-ref f i) k))))\n  ans)"
   }
  },
  "tags": [

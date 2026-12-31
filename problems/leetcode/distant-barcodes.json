@@ -1477,6 +1477,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] RearrangeBarcodes(int[] barcodes) {\n        int n = barcodes.Length;\n        int[] t = new int[n];\n        int mx = 0;\n        for (int i = 0; i < n; ++i) {\n            t[i] = barcodes[i];\n            mx = Math.Max(mx, barcodes[i]);\n        }\n        int[] cnt = new int[mx + 1];\n        foreach (int x in barcodes) {\n            ++cnt[x];\n        }\n        Array.Sort(t, (a, b) => cnt[a] == cnt[b] ? a - b : cnt[b] - cnt[a]);\n        int[] ans = new int[n];\n        for (int k = 0, j = 0; k < 2; ++k) {\n            for (int i = k; i < n; i += 2) {\n                ans[i] = t[j++];\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide rearrange-barcodes)\n(define (rearrange-barcodes barcodes)\n  (define cnt (make-hash))\n  (for ([x (in-list barcodes)]) (hash-update! cnt x add1 0))\n  (define sorted (sort barcodes (lambda (a b)\n                                  (or (> (hash-ref cnt a) (hash-ref cnt b))\n                                      (and (= (hash-ref cnt a) (hash-ref cnt b)) (< a b))))))\n  (define n (length sorted))\n  (define v (list->vector sorted))\n  (define ans (make-vector n 0))\n  (define half (quotient (add1 n) 2))\n  (for ([i (in-range half)]) (vector-set! ans (* 2 i) (vector-ref v i)))\n  (for ([i (in-range (- n half))]) (vector-set! ans (+ (* 2 i) 1) (vector-ref v (+ half i))))\n  (vector->list ans))\n"
   }
  },
  "tags": [

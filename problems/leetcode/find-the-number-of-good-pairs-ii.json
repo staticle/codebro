@@ -1876,6 +1876,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun numberOfPairs(nums1: List<Int>, nums2: List<Int>, k: Int): Int {\n        val cnt1 = HashMap<Int, Int>()\n        for (x in nums1) {\n            if (x % k == 0) {\n                val key = x / k\n                cnt1[key] = (cnt1[key] ?: 0) + 1\n            }\n        }\n        if (cnt1.isEmpty()) return 0\n        val cnt2 = HashMap<Int, Int>()\n        for (x in nums2) {\n            cnt2[x] = (cnt2[x] ?: 0) + 1\n        }\n        var ans = 0\n        val mx = cnt1.keys.maxOf { it }\n        for ((x, v) in cnt2) {\n            var s = 0\n            var y = x\n            while (y <= mx) {\n                s += cnt1.getOrElse(y) { 0 }\n                y += x\n            }\n            ans += s * v\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-pairs)\n\n(define (number-of-pairs nums1 nums2 k)\n  (define h1 (make-hash))\n  (for ([x (in-list nums1)] #:when (= (modulo x k) 0))\n    (hash-update! h1 (quotient x k) add1 0))\n  (if (= (hash-count h1) 0)\n      0\n      (let ([mx (for/fold ([m 0]) ([key (in-hash-keys h1)]) (max m key))]\n            [h2 (make-hash)])\n        (for ([x (in-list nums2)]) (hash-update! h2 x add1 0))\n        (for/fold ([ans 0]) ([(x v) (in-hash h2)])\n          (define s\n            (for/sum ([y (in-range x (add1 mx) x)])\n              (hash-ref h1 y 0)))\n          (+ ans (* s v))))))\n"
   }
  },
  "tags": [

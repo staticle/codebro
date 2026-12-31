@@ -422,6 +422,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinFallingPathSum(int[][] matrix) {\n        int n = matrix.Length;\n        int[] f = new int[n];\n        foreach (int[] row in matrix) {\n            int[] g = (int[])f.Clone();\n            for (int j = 0; j < n; ++j) {\n                if (j > 0) {\n                    g[j] = Math.Min(g[j], f[j - 1]);\n                }\n                if (j + 1 < n) {\n                    g[j] = Math.Min(g[j], f[j + 1]);\n                }\n                g[j] += row[j];\n            }\n            f = g;\n        }\n        int ans = int.MaxValue;\n        foreach (int x in f) {\n            ans = Math.Min(ans, x);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-falling-path-sum)\n\n(define (min-falling-path-sum matrix)\n  (define rows (map list->vector matrix))\n  (define n (length rows))\n  (let loop ([r 1] [f (car rows)])\n    (if (= r n)\n        (for/fold ([m +inf.0]) ([x (in-vector f)]) (min m x))\n        (let* ([row (list-ref rows r)]\n               [g (for/vector ([j (in-range n)])\n                    (+ (vector-ref row j)\n                       (for/fold ([m +inf.0]) ([k (in-range (max 0 (sub1 j)) (min n (+ j 2)))])\n                         (min m (vector-ref f k)))))])\n          (loop (add1 r) g)))))\n"
   }
  },
  "tags": [

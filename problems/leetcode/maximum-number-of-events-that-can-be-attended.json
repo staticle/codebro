@@ -238,6 +238,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxEvents(int[][] events) {\n        var g = new Dictionary<int, List<int>>();\n        int l = int.MaxValue, r = 0;\n        foreach (var ev in events) {\n            int s = ev[0], e = ev[1];\n            if (!g.TryGetValue(s, out var list)) {\n                list = new List<int>();\n                g[s] = list;\n            }\n            list.Add(e);\n            if (s < l) l = s;\n            if (e > r) r = e;\n        }\n        var pq = new PriorityQueue<int, int>();\n        int ans = 0;\n        for (int s = l; s <= r; s++) {\n            while (pq.Count > 0 && pq.Peek() < s) {\n                pq.Dequeue();\n            }\n            if (g.TryGetValue(s, out var list)) {\n                foreach (int e in list) {\n                    pq.Enqueue(e, e);\n                }\n            }\n            if (pq.Count > 0) {\n                pq.Dequeue();\n                ans++;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-events)\n(define (max-events events)\n  (define g (make-hash))\n  (define l (apply min (map car events)))\n  (define r (apply max (map cadr events)))\n  (for ([e events])\n    (hash-update! g (car e) (lambda (v) (cons (cadr e) v)) '()))\n  (define pq '())\n  (define ans 0)\n  (for ([s (in-range l (+ r 1))])\n    (set! pq (filter (lambda (e) (>= e s)) pq))\n    (set! pq (sort (append pq (hash-ref g s '())) <))\n    (when (not (null? pq))\n      (set! pq (cdr pq))\n      (set! ans (add1 ans))))\n  ans)\n"
   }
  },
  "tags": [

@@ -1325,6 +1325,9 @@
   },
   "erlang": {
    "solution": "perfect_menu(Materials, Cookbooks, Attribute, Limit) ->\n    best(lists:zip(Cookbooks, Attribute), Materials, Limit, 0, 0, [0, 0, 0, 0, 0], -1).\n\nbest([], Materials, Limit, A, B, Cnt, Ans) ->\n    case B >= Limit andalso A > Ans andalso fits(Cnt, Materials) of\n        true -> A;\n        false -> Ans\n    end;\nbest([{Book, [X, Y]} | Rest], Materials, Limit, A, B, Cnt, Ans) ->\n    Ans1 = best(Rest, Materials, Limit, A, B, Cnt, Ans),\n    best(Rest, Materials, Limit, A + X, B + Y, add(Cnt, Book), Ans1).\n\nadd([], _) ->\n    [];\nadd([C | Cs], [X | Xs]) ->\n    [C + X | add(Cs, Xs)].\n\nfits([], []) ->\n    true;\nfits([C | Cs], [M | Ms]) ->\n    C =< M andalso fits(Cs, Ms).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide perfect-menu)\n(define (perfect-menu materials cookbooks attribute limit)\n  (define n (length cookbooks))\n  (let loop ([mask 0] [ans -1])\n    (if (= mask (arithmetic-shift 1 n)) ans\n        (let ([cnt (make-vector (length materials) 0)] [aa 0] [bb 0])\n          (for ([i (in-range n)])\n            (when (bitwise-bit-set? mask i)\n              (set! aa (+ aa (car (list-ref attribute i))))\n              (set! bb (+ bb (cadr (list-ref attribute i))))\n              (for ([v (in-list (list-ref cookbooks i))] [j (in-naturals)])\n                (vector-set! cnt j (+ (vector-ref cnt j) v)))))\n          (loop (add1 mask)\n                (if (and (>= bb limit) (> aa ans)\n                         (for/and ([c (in-vector cnt)] [d (in-list materials)]) (<= c d)))\n                    aa ans))))))\n"
   }
  },
  "tags": [

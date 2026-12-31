@@ -1481,6 +1481,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func intersectionSizeTwo(intervals: [[Int]]) -> Int {\n        let sorted = intervals.sorted { a, b in\n            a[1] == b[1] ? a[0] > b[0] : a[1] < b[1]\n        }\n        var s = -1, e = -1\n        var ans = 0\n        for v in sorted {\n            let a = v[0], b = v[1]\n            if a <= s {\n                continue\n            }\n            if a > e {\n                ans += 2\n                s = b - 1\n                e = b\n            } else {\n                ans += 1\n                s = e\n                e = b\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide intersection-size-two)\n(define (intersection-size-two intervals)\n  (define sorted (sort intervals (lambda (a b)\n                                   (if (= (second a) (second b))\n                                       (> (first a) (first b))\n                                       (< (second a) (second b))))))\n  (define a -1)\n  (define b -1)\n  (define ans 0)\n  (for ([iv (in-list sorted)])\n    (define s (first iv))\n    (define e (second iv))\n    (cond\n      [(>= a s) (void)]\n      [(>= b s)\n       (set! ans (+ ans 1))\n       (set! a b)\n       (set! b e)]\n      [else\n       (set! ans (+ ans 2))\n       (set! a (- e 1))\n       (set! b e)]))\n  ans)\n"
   }
  },
  "tags": [

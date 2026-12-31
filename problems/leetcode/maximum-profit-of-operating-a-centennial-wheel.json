@@ -1882,6 +1882,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinOperationsMaxProfit(int[] customers, int boardingCost, int runningCost) {\n        int ans = -1;\n        long mx = 0, t = 0;\n        long wait = 0;\n        int i = 0;\n\n        while (wait > 0 || i < customers.Length) {\n            wait += i < customers.Length ? customers[i] : 0;\n            long up = Math.Min(4L, wait);\n            wait -= up;\n            ++i;\n            t += up * boardingCost - runningCost;\n            if (t > mx) {\n                mx = t;\n                ans = i;\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations-max-profit)\n(define (min-operations-max-profit customers boarding-cost running-cost)\n  (define cv (list->vector customers))\n  (define m (vector-length cv))\n  (let loop ([i 0] [wait 0] [t 0] [mx 0] [ans -1])\n    (if (and (zero? wait) (>= i m)) ans\n        (let* ([w (+ wait (if (< i m) (vector-ref cv i) 0))]\n               [up (min w 4)]\n               [nt (+ t (- (* up boarding-cost) running-cost))])\n          (if (> nt mx)\n              (loop (add1 i) (- w up) nt nt (add1 i))\n              (loop (add1 i) (- w up) nt mx ans))))))\n"
   }
  },
  "tags": [

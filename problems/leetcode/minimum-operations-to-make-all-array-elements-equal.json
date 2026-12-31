@@ -1675,6 +1675,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func minOperations(nums: [Int], queries: [Int]) -> [Int] {\n        var sorted = nums.sorted()\n        let n = sorted.count\n        var s = [Int](repeating: 0, count: n + 1)\n        for i in 0..<n {\n            s[i + 1] = s[i] + sorted[i]\n        }\n        var ans = [Int]()\n        for x in queries {\n            let i = search(sorted, x + 1)\n            var t = s[n] - s[i] - (n - i) * x\n            let j = search(sorted, x)\n            t += x * j - s[j]\n            ans.append(t)\n        }\n        return ans\n    }\n\n    private func search(_ nums: [Int], _ x: Int) -> Int {\n        var l = 0, r = nums.count\n        while l < r {\n            let mid = (l + r) >> 1\n            if nums[mid] >= x {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-operations)\n(define (min-operations nums queries)\n  (define v (list->vector (sort nums <)))\n  (define n (vector-length v))\n  (define s (make-vector (add1 n) 0))\n  (for ([i (in-range n)]) (vector-set! s (add1 i) (+ (vector-ref s i) (vector-ref v i))))\n  (define (lower-bound x) ;; first index with v[i] >= x\n    (let loop ([l 0] [r n])\n      (if (>= l r) l\n          (let ([mid (quotient (+ l r) 2)])\n            (if (< (vector-ref v mid) x) (loop (add1 mid) r) (loop l mid))))))\n  (for/list ([x (in-list queries)])\n    (define i1 (lower-bound (add1 x)))\n    (define t1 (- (- (vector-ref s n) (vector-ref s i1)) (* (- n i1) x)))\n    (define i2 (lower-bound x))\n    (define t2 (- (* x i2) (vector-ref s i2)))\n    (+ t1 t2)))"
   }
  },
  "tags": [

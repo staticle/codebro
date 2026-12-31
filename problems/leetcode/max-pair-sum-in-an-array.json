@@ -1476,6 +1476,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxSum(int[] nums) {\n        int[] best = new int[10];\n        for (int i = 0; i < 10; ++i) {\n            best[i] = -1;\n        }\n\n        int ans = -1;\n        foreach (int x in nums) {\n            int d = MaxDigit(x);\n            if (best[d] != -1) {\n                int sum = best[d] + x;\n                if (sum > ans) {\n                    ans = sum;\n                }\n            }\n            if (x > best[d]) {\n                best[d] = x;\n            }\n        }\n\n        return ans;\n    }\n\n    private int MaxDigit(int x) {\n        int m = 0;\n        while (x > 0) {\n            int rem = x % 10;\n            if (rem > m) {\n                m = rem;\n            }\n            x /= 10;\n        }\n        return m;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum max-sum)\n(define (max-sum nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define md (for/vector ([x (in-vector v)])\n               (apply max (map (lambda (c) (- (char->integer c) 48))\n                               (string->list (number->string x))))))\n  (for*/fold ([ans -1]) ([i (in-range n)] [j (in-range (add1 i) n)])\n    (if (and (= (vector-ref md i) (vector-ref md j)))\n        (max ans (+ (vector-ref v i) (vector-ref v j)))\n        ans)))\n"
   }
  },
  "tags": [

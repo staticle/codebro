@@ -199,6 +199,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public double KnightProbability(int n, int k, int row, int column) {\n        double[,,] f = new double[k + 1, n, n];\n        for (int i = 0; i < n; ++i) {\n            for (int j = 0; j < n; ++j) {\n                f[0, i, j] = 1.0;\n            }\n        }\n        int[] dirs = { -2, -1, 2, 1, -2, 1, 2, -1, -2 };\n        for (int h = 1; h <= k; ++h) {\n            for (int i = 0; i < n; ++i) {\n                for (int j = 0; j < n; ++j) {\n                    for (int p = 0; p < 8; ++p) {\n                        int x = i + dirs[p], y = j + dirs[p + 1];\n                        if (x >= 0 && x < n && y >= 0 && y < n) {\n                            f[h, i, j] += f[h - 1, x, y] / 8.0;\n                        }\n                    }\n                }\n            }\n        }\n        return f[k, row, column];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide knight-probability)\n(define (knight-probability n k row column)\n  (if (= n 0) 0.0\n      (let ([f (build-vector (add1 k) (lambda (h) (build-vector n (lambda (i) (make-vector n 0.0)))))])\n        (for ([i (in-range n)]) (for ([j (in-range n)]) (vector-set! (vector-ref (vector-ref f 0) i) j 1.0)))\n        (define dirs '(-2 -1 2 1 -2 1 2 -1 -2))\n        (for ([h (in-range 1 (add1 k))])\n          (for ([i (in-range n)])\n            (for ([j (in-range n)])\n              (let ([acc 0.0])\n                (for ([p (in-range 8)])\n                  (define x (+ i (list-ref dirs p)))\n                  (define y (+ j (list-ref dirs (add1 p))))\n                  (when (and (>= x 0) (< x n) (>= y 0) (< y n))\n                    (set! acc (+ acc (/ (vector-ref (vector-ref (vector-ref f (sub1 h)) x) y) 8.0)))))\n                (vector-set! (vector-ref (vector-ref f h) i) j acc)))))\n        (vector-ref (vector-ref (vector-ref f k) row) column))))\n"
   }
  },
  "tags": [

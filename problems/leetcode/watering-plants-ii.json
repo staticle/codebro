@@ -1885,6 +1885,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinimumRefill(int[] plants, int capacityA, int capacityB) {\n        int a = capacityA, b = capacityB;\n        int ans = 0;\n        int i = 0, j = plants.Length - 1;\n\n        while (i < j) {\n            if (a < plants[i]) {\n                ++ans;\n                a = capacityA;\n            }\n            a -= plants[i];\n\n            if (b < plants[j]) {\n                ++ans;\n                b = capacityB;\n            }\n            b -= plants[j];\n\n            ++i;\n            --j;\n        }\n\n        if (i == j && Math.Max(a, b) < plants[i]) {\n            ++ans;\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-refill)\n(define (minimum-refill plants capacityA capacityB)\n  (define n (length plants))\n  (let loop ([i 0] [j (sub1 n)] [a capacityA] [b capacityB] [ans 0])\n    (cond\n      [(> i j) ans]\n      [(= i j) (if (< (max a b) (list-ref plants i)) (add1 ans) ans)]\n      [else\n       (define a2 (if (< a (list-ref plants i)) capacityA a))\n       (define ans2 (if (< a (list-ref plants i)) (add1 ans) ans))\n       (define a3 (- a2 (list-ref plants i)))\n       (define b2 (if (< b (list-ref plants j)) capacityB b))\n       (define ans3 (if (< b (list-ref plants j)) (add1 ans2) ans2))\n       (define b3 (- b2 (list-ref plants j)))\n       (loop (add1 i) (sub1 j) a3 b3 ans3)])))\n"
   }
  },
  "tags": [

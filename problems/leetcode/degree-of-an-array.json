@@ -1431,6 +1431,9 @@
   },
   "erlang": {
    "solution": "find_shortest_sub_array(Nums) ->\n    {Cnt, Left, Right} = collect(Nums, 0, #{}, #{}, #{}),\n    Degree = lists:max(maps:values(Cnt)),\n    lists:min([\n        maps:get(V, Right) - maps:get(V, Left) + 1\n     || V <- maps:keys(Cnt), maps:get(V, Cnt) =:= Degree\n    ]).\n\ncollect([], _I, Cnt, Left, Right) ->\n    {Cnt, Left, Right};\ncollect([V | Rest], I, Cnt, Left, Right) ->\n    collect(\n        Rest,\n        I + 1,\n        maps:put(V, maps:get(V, Cnt, 0) + 1, Cnt),\n        maps:merge(#{V => I}, Left),\n        maps:put(V, I, Right)\n    ).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-shortest-sub-array)\n(define (find-shortest-sub-array nums)\n  (define cnt (make-hash)) (define left (make-hash)) (define right (make-hash))\n  (define degree 0)\n  (for ([v nums] [i (in-naturals)])\n    (hash-update! cnt v add1 0)\n    (set! degree (max degree (hash-ref cnt v)))\n    (unless (hash-has-key? left v) (hash-set! left v i))\n    (hash-set! right v i))\n  (define ans (add1 (length nums)))\n  (for ([v nums])\n    (when (= (hash-ref cnt v) degree)\n      (set! ans (min ans (+ 1 (- (hash-ref right v) (hash-ref left v)))))))\n  ans)\n"
   }
  },
  "tags": [

@@ -1321,6 +1321,9 @@
   },
   "erlang": {
    "solution": "result_array([First, Second | Rest]) ->\n    {Arr1, Arr2} =\n        lists:foldl(\n            fun(X, {A1, A2}) ->\n                case hd(A1) > hd(A2) of\n                    true -> {[X | A1], A2};\n                    false -> {A1, [X | A2]}\n                end\n            end,\n            {[First], [Second]},\n            Rest\n        ),\n    lists:reverse(Arr1) ++ lists:reverse(Arr2).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide result-array)\n(define (result-array nums)\n  (let loop ([xs (cddr nums)] [a1 (list (car nums))] [a2 (list (cadr nums))])\n    (cond\n      [(null? xs) (append (reverse a1) (reverse a2))]\n      [else\n       (define x (car xs))\n       (if (> (car a1) (car a2))\n           (loop (cdr xs) (cons x a1) a2)\n           (loop (cdr xs) a1 (cons x a2)))])))"
   }
  },
  "tags": [

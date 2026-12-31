@@ -1680,6 +1680,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  List<int> advantageCount(List<int> nums1, List<int> nums2) {\n    nums1.sort();\n    final order = List<int>.generate(nums2.length, (i) => i)\n      ..sort((a, b) => nums2[a] != nums2[b] ? nums2[a] - nums2[b] : a - b);\n    final n = nums2.length;\n    final ans = List<int>.filled(n, 0);\n    var i = 0;\n    var j = n - 1;\n    for (final v in nums1) {\n      if (v <= nums2[order[i]]) {\n        ans[order[j]] = v;\n        j--;\n      } else {\n        ans[order[i]] = v;\n        i++;\n      }\n    }\n    return ans;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide advantage-count)\n(define (advantage-count nums1 nums2)\n  (define n (length nums1))\n  (define idx (sort (range n) (lambda (i j) (< (list-ref nums2 i) (list-ref nums2 j)))))\n  (define sorted1 (sort nums1 <))\n  (define ans (make-vector n 0))\n  (let loop ([i 0] [left 0] [right (sub1 n)])\n    (when (< i n)\n      (if (> (list-ref sorted1 i) (list-ref nums2 (list-ref idx left)))\n          (begin\n            (vector-set! ans (list-ref idx left) (list-ref sorted1 i))\n            (loop (add1 i) (add1 left) right))\n          (begin\n            (vector-set! ans (list-ref idx right) (list-ref sorted1 i))\n            (loop (add1 i) left (sub1 right))))))\n  (vector->list ans))\n"
   }
  },
  "tags": [

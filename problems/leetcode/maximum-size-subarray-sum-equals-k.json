@@ -1685,6 +1685,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def maxSubArrayLen(nums: Array[Int], k: Int): Int = {\n    val d = scala.collection.mutable.HashMap[Long, Int](0L -> -1)\n    var ans = 0\n    var s = 0L\n    var i = 0\n    while (i < nums.length) {\n      s += nums(i)\n      val target = s - k\n      ans = math.max(ans, i - d.getOrElse(target, i))\n      if (!d.contains(s)) {\n        d(s) = i\n      }\n      i += 1\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sub-array-len)\n(define (max-sub-array-len nums k)\n  (define first-index (make-hash))\n  (hash-set! first-index 0 -1)\n  (define sum 0)\n  (define ans 0)\n  (for ([i (in-range (length nums))]\n        [x (in-list nums)])\n    (set! sum (+ sum x))\n    (define need (- sum k))\n    (when (hash-has-key? first-index need)\n      (set! ans (max ans (- i (hash-ref first-index need)))))\n    (unless (hash-has-key? first-index sum)\n      (hash-set! first-index sum i)))\n  ans)\n"
   }
  },
  "tags": [

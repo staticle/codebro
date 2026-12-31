@@ -1429,6 +1429,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[] FindEvenNumbers(int[] digits) {\n        int[] cnt = new int[10];\n        foreach (int x in digits) {\n            cnt[x]++;\n        }\n        List<int> ans = new List<int>();\n        for (int x = 100; x < 1000; x += 2) {\n            int[] cnt1 = new int[10];\n            for (int y = x; y > 0; y /= 10) {\n                cnt1[y % 10]++;\n            }\n            bool ok = true;\n            for (int i = 0; i < 10 && ok; i++) {\n                if (cnt[i] < cnt1[i]) {\n                    ok = false;\n                }\n            }\n            if (ok) {\n                ans.Add(x);\n            }\n        }\n        return ans.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-even-numbers)\n(define (find-even-numbers digits)\n  (define cnt (make-vector 10 0))\n  (for ([d (in-list digits)]) (vector-set! cnt d (add1 (vector-ref cnt d))))\n  (for/list ([x (in-range 100 1000 2)]\n             #:when (let ([c (make-vector 10 0)]\n                          [y x])\n                      (let loop ()\n                        (when (> y 0)\n                          (vector-set! c (remainder y 10) (add1 (vector-ref c (remainder y 10))))\n                          (set! y (quotient y 10))\n                          (loop)))\n                      (for/and ([d (in-range 10)]) (<= (vector-ref c d) (vector-ref cnt d)))))\n    x))"
   }
  },
  "tags": [

@@ -1675,6 +1675,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func hasMatch(s: String, p: String) -> Bool {\n        let sArr = Array(s)\n        let pArr = Array(p)\n        var parts: [String] = []\n        var current = \"\"\n        for c in pArr {\n            if c == \"*\" {\n                parts.append(current)\n                current = \"\"\n            } else {\n                current.append(c)\n            }\n        }\n        parts.append(current)\n        \n        var i = 0\n        for t in parts {\n            let tArr = Array(t)\n            var found = false\n            while i <= sArr.count - tArr.count {\n                var match = true\n                for k in 0..<tArr.count {\n                    if sArr[i + k] != tArr[k] {\n                        match = false\n                        break\n                    }\n                }\n                if match {\n                    i += tArr.count\n                    found = true\n                    break\n                }\n                i += 1\n            }\n            if !found {\n                return false\n            }\n        }\n        return true\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide has-match)\n(require data/heap)\n(define-syntax-rule (while test body ...)\n  (let loop () (when test body ... (loop))))\n(define (has-match s p)\n  (define parts (string-split p \"*\"))\n  (let loop ([ps parts] [i 0])\n    (if (null? ps) #t\n        (let ([j (let find ([j i])\n                   (cond [(> (+ j (string-length (car ps))) (string-length s)) #f]\n                         [(string=? (substring s j (+ j (string-length (car ps)))) (car ps)) j]\n                         [else (find (add1 j))]))])\n          (if j (loop (cdr ps) (+ j (string-length (car ps)))) #f)))))\n\n"
   }
  },
  "tags": [

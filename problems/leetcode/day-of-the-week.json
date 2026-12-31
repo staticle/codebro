@@ -635,6 +635,9 @@
   },
   "ruby": {
    "solution": "def day_of_the_week(day, month, year)\n  week = [\n    \"Sunday\",\n    \"Monday\",\n    \"Tuesday\",\n    \"Wednesday\",\n    \"Thursday\",\n    \"Friday\",\n    \"Saturday\",\n  ]\n\n  days = 0\n  y = 1971\n  while y < year\n    days += is_leap_year(y) ? 366 : 365\n    y += 1\n  end\n\n  month_days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n  (1...month).each do |m|\n    days += month_days[m - 1]\n    days += 1 if m == 2 && is_leap_year(year)\n  end\n\n  days += day - 1\n\n  week[(days + 5) % 7]\nend\n\ndef is_leap_year(year)\n  (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\nend"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide day-of-the-week)\n(define (day-of-the-week day month year)\n  (define week '#(\"Sunday\" \"Monday\" \"Tuesday\" \"Wednesday\" \"Thursday\" \"Friday\" \"Saturday\"))\n  (define md '#(31 28 31 30 31 30 31 31 30 31 30 31))\n  (define (leap? y) (or (and (zero? (remainder y 4)) (not (zero? (remainder y 100))))\n                        (zero? (remainder y 400))))\n  (define days\n    (+ (for/sum ([y (in-range 1971 year)]) (if (leap? y) 366 365))\n       (for/sum ([m (in-range 1 month)])\n         (+ (vector-ref md (sub1 m)) (if (and (= m 2) (leap? year)) 1 0)))\n       (sub1 day)))\n  (vector-ref week (modulo (+ days 5) 7)))"
   }
  },
  "tags": [

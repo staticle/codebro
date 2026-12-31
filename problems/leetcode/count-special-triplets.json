@@ -1479,6 +1479,9 @@
   },
   "erlang": {
    "solution": "special_triplets(Nums) ->\n    Mod = 1000000007,\n    Right = lists:foldl(fun(X, M) -> maps:update_with(X, fun(C) -> C + 1 end, 1, M) end, #{}, Nums),\n    {Ans, _, _} =\n        lists:foldl(\n            fun(X, {A, L, R}) ->\n                R1 = maps:update_with(X, fun(C) -> C - 1 end, R),\n                Count = maps:get(X * 2, L, 0) * maps:get(X * 2, R1, 0),\n                L1 = maps:update_with(X, fun(V) -> V + 1 end, 1, L),\n                {(A + Count) rem Mod, L1, R1}\n            end,\n            {0, #{}, Right},\n            Nums),\n    Ans.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide special-triplets)\n(define MOD 1000000007)\n(define (special-triplets nums)\n  (define left (make-hash))\n  (define right (make-hash))\n  (for ([x (in-list nums)]) (hash-update! right x add1 0))\n  (let loop ([xs nums] [ans 0])\n    (if (null? xs) (modulo ans MOD)\n        (let ([x (car xs)])\n          (hash-update! right x sub1)\n          (define t (* 2 x))\n          (define na (modulo (+ ans (* (hash-ref left t 0) (hash-ref right t 0))) MOD))\n          (hash-update! left x add1 0)\n          (loop (cdr xs) na)))))\n"
   }
  },
  "tags": [

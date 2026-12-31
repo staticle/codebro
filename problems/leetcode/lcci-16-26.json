@@ -1472,6 +1472,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int Calculate(string s) {\n        int n = s.Length;\n        long x = 0;\n        char sign = '+';\n        var stk = new Stack<long>();\n        for (int i = 0; i < n; i++) {\n            char c = s[i];\n            if (char.IsDigit(c)) {\n                x = x * 10 + (c - '0');\n            }\n            if (i == n - 1 || (!char.IsDigit(c) && c != ' ')) {\n                switch (sign) {\n                    case '+':\n                        stk.Push(x);\n                        break;\n                    case '-':\n                        stk.Push(-x);\n                        break;\n                    case '*':\n                        stk.Push(stk.Pop() * x);\n                        break;\n                    case '/':\n                        stk.Push(stk.Pop() / x);\n                        break;\n                }\n                x = 0;\n                sign = c;\n            }\n        }\n        long ans = 0;\n        while (stk.Count > 0) {\n            ans += stk.Pop();\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide calculate)\n(define (calculate s)\n  (define n (string-length s))\n  (define x 0) (define sign #\\+) (define stk '())\n  (for ([i (in-range n)])\n    (define c (string-ref s i))\n    (when (char-numeric? c)\n      (set! x (+ (* x 10) (- (char->integer c) (char->integer #\\0)))))\n    (when (or (= i (sub1 n)) (member c '(#\\+ #\\- #\\* #\\/)))\n      (case sign\n        [(#\\+) (set! stk (cons x stk))]\n        [(#\\-) (set! stk (cons (- x) stk))]\n        [(#\\*) (set! stk (cons (* (car stk) x) (cdr stk)))]\n        [(#\\/) (set! stk (cons (exact-truncate (/ (car stk) x)) (cdr stk)))])\n      (set! x 0)\n      (set! sign c)))\n  (apply + stk))\n"
   }
  },
  "tags": [

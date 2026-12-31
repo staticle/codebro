@@ -1707,6 +1707,9 @@
   },
   "go": {
    "solution": "func combinationSum(candidates []int, target int) (ans [][]int) {\n\tsort.Ints(candidates)\n\tt := []int{}\n\tvar dfs func(i, s int)\n\tdfs = func(i, s int) {\n\t\tif s == 0 {\n\t\t\tans = append(ans, slices.Clone(t))\n\t\t\treturn\n\t\t}\n\t\tif s < candidates[i] {\n\t\t\treturn\n\t\t}\n\t\tfor j := i; j < len(candidates); j++ {\n\t\t\tt = append(t, candidates[j])\n\t\t\tdfs(j, s-candidates[j])\n\t\t\tt = t[:len(t)-1]\n\t\t}\n\t}\n\tdfs(0, target)\n\treturn\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide combination-sum)\n\n(define (combination-sum candidates target)\n  (define cand (sort candidates <))\n  (define res '())\n  (define (dfs start remain path)\n    (cond\n      [(= remain 0) (set! res (cons (reverse path) res))]\n      [(< remain 0) (void)]\n      [else\n       (for ([i (in-range start (length cand))])\n         (define v (list-ref cand i))\n         (when (<= v remain)\n           (dfs i (- remain v) (cons v path))))]))\n  (dfs 0 target '())\n  (reverse res))\n"
   }
  },
  "tags": [

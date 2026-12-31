@@ -1468,6 +1468,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LongestSemiRepetitiveSubstring(string s) {\n        int n = s.Length;\n        int ans = 1;\n        int pairs = 0;\n        int left = 0;\n\n        for (int right = 1; right < n; right++) {\n            if (s[right] == s[right - 1]) {\n                pairs++;\n            }\n            while (pairs > 1) {\n                if (s[left + 1] == s[left]) {\n                    pairs--;\n                }\n                left++;\n            }\n            int len = right - left + 1;\n            if (len > ans) {\n                ans = len;\n            }\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-semi-repetitive-substring)\n(define (longest-semi-repetitive-substring s)\n  (define n (string-length s))\n  (let loop ([i 1] [cnt 0] [j 0] [ans 1])\n    (if (= i n) ans\n        (let* ([ncnt (if (char=? (string-ref s i) (string-ref s (sub1 i))) (add1 cnt) cnt)])\n          (let wloop ([cnt ncnt] [j j])\n            (if (> cnt 1)\n                (wloop (- cnt (if (char=? (string-ref s j) (string-ref s (add1 j))) 1 0)) (add1 j))\n                (loop (add1 i) cnt j (max ans (+ (- i j) 1)))))))))"
   }
  },
  "tags": [

@@ -92,6 +92,9 @@
   },
   "typescript": {
    "solution": "function maximumScore(scores: number[], edges: number[][]): number {\n    const n = scores.length;\n    const g: number[][] = Array.from({ length: n }, () => []);\n    for (const e of edges) {\n        g[e[0]].push(e[1]);\n        g[e[1]].push(e[0]);\n    }\n    for (let i = 0; i < n; i++) {\n        g[i].sort((x, y) => scores[y] - scores[x]);\n        if (g[i].length > 3) {\n            g[i] = g[i].slice(0, 3);\n        }\n    }\n    let ans = -1;\n    for (const e of edges) {\n        const a = e[0];\n        const b = e[1];\n        for (const c of g[a]) {\n            for (const d of g[b]) {\n                if (c !== b && c !== d && a !== d) {\n                    const t = scores[a] + scores[b] + scores[c] + scores[d];\n                    if (t > ans) {\n                        ans = t;\n                    }\n                }\n            }\n        }\n    }\n    return ans;\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-score)\n(define (maximum-score scores edges)\n  (define sc (list->vector scores))\n  (define n (vector-length sc))\n  (define g (make-vector n '()))\n  (for ([e (in-list edges)])\n    (define a (car e)) (define b (cadr e))\n    (vector-set! g a (cons b (vector-ref g a)))\n    (vector-set! g b (cons a (vector-ref g b))))\n  (for ([i (in-range n)])\n    (vector-set! g i (take (sort (vector-ref g i) > #:key (lambda (x) (vector-ref sc x))) (min 3 (length (vector-ref g i))))))\n  (define ans -1)\n  (for ([e (in-list edges)])\n    (define a (car e)) (define b (cadr e))\n    (for ([c (in-list (vector-ref g a))])\n      (for ([d (in-list (vector-ref g b))])\n        (when (and (not (= b c)) (not (= c d)) (not (= d a)))\n          (set! ans (max ans (+ (vector-ref sc a) (vector-ref sc b) (vector-ref sc c) (vector-ref sc d))))))))\n  ans)\n\n"
   }
  },
  "tags": [

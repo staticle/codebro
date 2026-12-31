@@ -1481,6 +1481,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def minSwaps(nums: Array[Int]): Int = {\n    def f(x0: Int): Int = {\n      var x = x0\n      var s = 0\n      while (x != 0) {\n        s += x % 10\n        x /= 10\n      }\n      s\n    }\n\n    val n = nums.length\n    val arr = nums.map(x => (f(x), x)).sortWith { (a, b) =>\n      if (a._1 != b._1) a._1 < b._1 else a._2 < b._2\n    }\n\n    val d = scala.collection.mutable.HashMap.empty[Int, Int]\n    var i = 0\n    while (i < n) {\n      d(arr(i)._2) = i\n      i += 1\n    }\n\n    val vis = Array.fill(n)(false)\n    var ans = n\n    i = 0\n    while (i < n) {\n      if (!vis(i)) {\n        ans -= 1\n        var j = i\n        while (!vis(j)) {\n          vis(j) = true\n          j = d(nums(j))\n        }\n      }\n      i += 1\n    }\n\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-swaps)\n(define (min-swaps nums)\n  (define (digit-sum x)\n    (let loop ([v x] [s 0])\n      (if (zero? v) s (loop (quotient v 10) (+ s (modulo v 10))))))\n  (define n (length nums))\n  (define arr (sort (map (lambda (x) (cons (digit-sum x) x)) nums)\n                    (lambda (a b) (or (< (car a) (car b))\n                                      (and (= (car a) (car b)) (< (cdr a) (cdr b)))))))\n  (define pos (make-hash))\n  (for ([p (in-list arr)] [i (in-naturals)]) (hash-set! pos (cdr p) i))\n  (define vis (make-vector n #f))\n  (define v (list->vector nums))\n  (define ans n)\n  (for ([i (in-range n)])\n    (when (not (vector-ref vis i))\n      (set! ans (sub1 ans))\n      (let loop ([j i])\n        (when (not (vector-ref vis j))\n          (vector-set! vis j #t)\n          (loop (hash-ref pos (vector-ref v j)))))))\n  ans)"
   }
  },
  "tags": [

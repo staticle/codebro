@@ -1900,6 +1900,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def isInterleave(s1: String, s2: String, s3: String): Boolean = {\n    val m = s1.length\n    val n = s2.length\n    if (m + n != s3.length) return false\n\n    val dp = Array.fill(n + 1)(false)\n    dp(0) = true\n\n    for (i <- 0 to m) {\n      if (i > 0) {\n        dp(0) = dp(0) && s1.charAt(i - 1) == s3.charAt(i - 1)\n      }\n\n      for (j <- 1 to n) {\n        val fromS1 = i > 0 && dp(j) && s1.charAt(i - 1) == s3.charAt(i + j - 1)\n        val fromS2 = j > 0 && dp(j - 1) && s2.charAt(j - 1) == s3.charAt(i + j - 1)\n        dp(j) = fromS1 || fromS2\n      }\n    }\n\n    dp(n)\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-interleave)\n(define (is-interleave s1 s2 s3)\n  (define m (string-length s1)) (define n (string-length s2))\n  (if (not (= (+ m n) (string-length s3))) #f\n      (let ([memo (make-hash)])\n        (define (dfs i j)\n          (cond\n            [(and (>= i m) (>= j n)) #t]\n            [(hash-has-key? memo (cons i j)) (hash-ref memo (cons i j))]\n            [else\n             (let* ([k (+ i j)] [res #f])\n               (when (and (< i m) (char=? (string-ref s1 i) (string-ref s3 k)) (dfs (add1 i) j))\n                 (set! res #t))\n               (when (and (not res) (< j n) (char=? (string-ref s2 j) (string-ref s3 k)) (dfs i (add1 j)))\n                 (set! res #t))\n               (hash-set! memo (cons i j) res)\n               res)]))\n        (dfs 0 0))))\n"
   }
  },
  "tags": [

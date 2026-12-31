@@ -1687,6 +1687,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func subarraysWithKDistinct(nums: [Int], k: Int) -> Int {\n        let left = f(nums, k)\n        let right = f(nums, k - 1)\n        var ans = 0\n        for i in 0..<nums.count {\n            ans += right[i] - left[i]\n        }\n        return ans\n    }\n\n    private func f(_ nums: [Int], _ k: Int) -> [Int] {\n        let n = nums.count\n        var cnt = [Int](repeating: 0, count: n + 1)\n        var pos = [Int](repeating: 0, count: n)\n        var s = 0\n        var j = 0\n        for i in 0..<n {\n            cnt[nums[i]] += 1\n            if cnt[nums[i]] == 1 {\n                s += 1\n            }\n            while s > k {\n                cnt[nums[j]] -= 1\n                if cnt[nums[j]] == 0 {\n                    s -= 1\n                }\n                j += 1\n            }\n            pos[i] = j\n        }\n        return pos\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide subarrays-with-k-distinct)\n(define (subarrays-with-k-distinct nums k)\n  (define (f kk)\n    (define n (length nums))\n    (define pos (make-vector n 0))\n    (define cnt (make-hash))\n    (let loop ([i 0] [j 0])\n      (when (< i n)\n        (define x (list-ref nums i))\n        (hash-update! cnt x add1 0)\n        (define j2\n          (let shr ([j j])\n            (if (> (hash-count cnt) kk)\n                (let ([y (list-ref nums j)])\n                  (define c (sub1 (hash-ref cnt y)))\n                  (if (= c 0) (hash-remove! cnt y) (hash-set! cnt y c))\n                  (shr (add1 j)))\n                j)))\n        (vector-set! pos i j2)\n        (loop (add1 i) j2)))\n    pos)\n  (define a (f (sub1 k)))\n  (define b (f k))\n  (for/sum ([i (in-range (length nums))]) (- (vector-ref a i) (vector-ref b i))))\n"
   }
  },
  "tags": [

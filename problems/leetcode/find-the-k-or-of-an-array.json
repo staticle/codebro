@@ -1686,6 +1686,9 @@
   },
   "erlang": {
    "solution": "find_k_or(Nums, K) ->\n    FindKOr(Nums, K, 0, 0).\n\nFindKOr(_Nums, _K, Bit, Acc) when Bit >= 32 ->\n    Acc;\nFindKOr(Nums, K, Bit, Acc) ->\n    Cnt = CountBit(Nums, Bit, 0),\n    Acc2 =\n        case Cnt >= K of\n            true -> bor(Acc, bsl(1, Bit));\n            false -> Acc\n        end,\n    FindKOr(Nums, K, Bit + 1, Acc2).\n\nCountBit([], _Bit, Acc) ->\n    Acc;\nCountBit([X | T], Bit, Acc) ->\n    CountBit(T, Bit, Acc + band(bsr(X, Bit), 1)).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-k-or)\n(define (find-k-or nums k)\n  (for/fold ([ans 0]) ([i (in-range 32)])\n    (define c (for/sum ([x (in-list nums)]) (bitwise-and (arithmetic-shift x (- i)) 1)))\n    (if (>= c k) (bitwise-ior ans (arithmetic-shift 1 i)) ans)))\n\n"
   }
  },
  "tags": [

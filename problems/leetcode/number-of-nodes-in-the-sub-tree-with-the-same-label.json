@@ -1723,6 +1723,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var g: [[Int]] = []\n    private var labels: [Character] = []\n    private var ans: [Int] = []\n    private var cnt: [Int] = Array(repeating: 0, count: 26)\n\n    func countSubTrees(_ n: Int, _ edges: [[Int]], _ labelsStr: String) -> [Int] {\n        g = Array(repeating: [], count: n)\n        for e in edges {\n            g[e[0]].append(e[1])\n            g[e[1]].append(e[0])\n        }\n        labels = Array(labelsStr)\n        ans = Array(repeating: 0, count: n)\n        dfs(0, -1)\n        return ans\n    }\n\n    private func dfs(_ i: Int, _ fa: Int) {\n        let k = Int(labels[i].asciiValue!) - Int(Character(\"a\").asciiValue!)\n        ans[i] -= cnt[k]\n        cnt[k] += 1\n        for j in g[i] {\n            if j != fa {\n                dfs(j, i)\n            }\n        }\n        ans[i] += cnt[k]\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-sub-trees)\n(define (count-sub-trees n edges labels)\n  (define g (make-vector n '()))\n  (for ([e (in-list edges)])\n    (define a (car e)) (define b (cadr e))\n    (vector-set! g a (cons b (vector-ref g a)))\n    (vector-set! g b (cons a (vector-ref g b))))\n  (define cnt (make-hash))\n  (define ans (make-vector n 0))\n  (define lab (list->vector (string->list labels)))\n  (define (dfs i fa)\n    (define c (vector-ref lab i))\n    (vector-set! ans i (- (vector-ref ans i) (hash-ref cnt c 0)))\n    (hash-update! cnt c add1 0)\n    (for ([j (in-list (vector-ref g i))])\n      (unless (= j fa) (dfs j i)))\n    (vector-set! ans i (+ (vector-ref ans i) (hash-ref cnt c 0))))\n  (dfs 0 -1)\n  (vector->list ans))\n"
   }
  },
  "tags": [

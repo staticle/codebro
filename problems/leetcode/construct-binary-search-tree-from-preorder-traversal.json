@@ -1452,6 +1452,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var preorder: [Int] = []\n\n    func bstFromPreorder(_ preorder: [Int]) -> TreeNode? {\n        self.preorder = preorder\n        return dfs(0, preorder.count - 1)\n    }\n\n    private func dfs(_ i: Int, _ j: Int) -> TreeNode? {\n        if i > j {\n            return nil\n        }\n        let root = TreeNode(preorder[i])\n        var l = i + 1, r = j + 1\n        while l < r {\n            let mid = (l + r) >> 1\n            if preorder[mid] > preorder[i] {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        root.left = dfs(i + 1, l - 1)\n        root.right = dfs(l, j)\n        return root\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide bst-from-preorder)\n(define (bst-from-preorder preorder)\n  (define v (list->vector preorder))\n  (define (dfs i j)\n    (if (> i j) #f\n        (let loop ([l (add1 i)] [r (add1 j)])\n          (if (< l r)\n              (let ([mid (quotient (+ l r) 2)])\n                (if (> (vector-ref v mid) (vector-ref v i)) (loop l mid) (loop (add1 mid) r)))\n              (TreeNode (vector-ref v i) (dfs (add1 i) (sub1 l)) (dfs l j))))))\n  (dfs 0 (sub1 (vector-length v))))"
   }
  },
  "tags": [

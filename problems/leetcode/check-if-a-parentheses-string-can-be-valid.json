@@ -1482,6 +1482,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool CanBeValid(string s, string locked) {\n        int n = s.Length;\n        if ((n & 1) == 1) {\n            return false;\n        }\n        int balance = 0;\n        for (int i = 0; i < n; i++) {\n            if (s[i] == '(' || locked[i] == '0') {\n                balance++;\n            } else if (balance > 0) {\n                balance--;\n            } else {\n                return false;\n            }\n        }\n        balance = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            if (s[i] == ')' || locked[i] == '0') {\n                balance++;\n            } else if (balance > 0) {\n                balance--;\n            } else {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-be-valid)\n(define (can-be-valid s locked)\n  (define n (string-length s))\n  (if (odd? n) #f\n      (let ([ok #t] [x 0])\n        (for ([i (in-range n)] #:break (not ok))\n          (cond\n            [(or (char=? (string-ref s i) #\\() (char=? (string-ref locked i) #\\0))\n             (set! x (add1 x))]\n            [(> x 0) (set! x (sub1 x))]\n            [else (set! ok #f)]))\n        (if (not ok) #f\n            (let ([ok2 #t] [x 0])\n              (for ([i (in-range (sub1 n) -1 -1)] #:break (not ok2))\n                (cond\n                  [(or (char=? (string-ref s i) #\\)) (char=? (string-ref locked i) #\\0))\n                   (set! x (add1 x))]\n                  [(> x 0) (set! x (sub1 x))]\n                  [else (set! ok2 #f)]))\n              ok2)))))\n"
   }
  },
  "tags": [

@@ -1469,6 +1469,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LargestVariance(string s) {\n        int n = s.Length;\n        int ans = 0;\n        for (char a = 'a'; a <= 'z'; ++a) {\n            for (char b = 'a'; b <= 'z'; ++b) {\n                if (a == b) {\n                    continue;\n                }\n                int f0 = 0;\n                int f1 = -n;\n                for (int i = 0; i < n; ++i) {\n                    char c = s[i];\n                    if (c == a) {\n                        ++f0;\n                        ++f1;\n                    } else if (c == b) {\n                        f1 = Math.Max(f0 - 1, f1 - 1);\n                        f0 = 0;\n                    }\n                    if (f1 > ans) {\n                        ans = f1;\n                    }\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide largest-variance)\n(define (largest-variance s)\n  (let ([n (string-length s)] [best 0])\n    (for* ([a (in-range 97 123)] [b (in-range 97 123)])\n      (unless (= a b)\n        (let loop ([i 0] [f0 0] [f1 (- n)] [ans 0])\n          (if (>= i n)\n              (set! best (max best ans))\n              (let* ([c (char->integer (string-ref s i))]\n                     [f0 (cond [(= c a) (+ f0 1)] [else f0])]\n                     [f1 (cond [(= c a) (+ f1 1)]\n                               [(= c b) (max (- f1 1) (- f0 1))]\n                               [else f1])]\n                     [f0 (if (= c b) 0 f0)]\n                     [ans (max ans f1)])\n                (loop (+ i 1) f0 f1 ans))))))\n    best))\n"
   }
  },
  "tags": [

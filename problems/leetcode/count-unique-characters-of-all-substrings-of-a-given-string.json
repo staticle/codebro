@@ -1476,6 +1476,9 @@
   },
   "erlang": {
    "solution": "unique_letter_string(S) ->\n    Len = length(S),\n    PosMap = build_positions(S, 0, #{}),\n    maps:fold(\n        fun(_C, Positions, Acc) ->\n            Ps = lists:reverse(Positions) ++ [Len],\n            Acc + sum_contributions(Ps, -1, 0)\n        end,\n        0,\n        PosMap\n    ).\n\nbuild_positions([], _I, Map) ->\n    Map;\nbuild_positions([C | Rest], I, Map) ->\n    build_positions(Rest, I + 1, maps:update_with(C, fun(L) -> [I | L] end, [I], Map)).\n\nsum_contributions([A, B | Rest], Prev, Acc) ->\n    sum_contributions([B | Rest], A, Acc + (A - Prev) * (B - A));\nsum_contributions(_List, _Prev, Acc) ->\n    Acc.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide unique-letter-string)\n\n(define (unique-letter-string s)\n  (define n (string-length s))\n  (define idx (make-hash))\n  (for ([i (in-range n)])\n    (define ch (string-ref s i))\n    (hash-set! idx ch (cons i (hash-ref idx ch '()))))\n  (define ans 0)\n  (for ([(ch lst) (in-hash idx)])\n    (define arr (list->vector (reverse lst)))\n    (define m (vector-length arr))\n    (for ([k (in-range m)])\n      (define i (vector-ref arr k))\n      (define left (if (= k 0) (+ i 1) (- i (vector-ref arr (- k 1)))))\n      (define right (if (= k (- m 1)) (- n i) (- (vector-ref arr (+ k 1)) i)))\n      (set! ans (+ ans (* left right)))))\n  ans)\n"
   }
  },
  "tags": [

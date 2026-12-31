@@ -1455,6 +1455,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var ans: [[Int]] = []\n\n    func findLeaves(root: TreeNode?) -> [[Int]] {\n        ans = []\n        dfs(root)\n        return ans\n    }\n\n    private func dfs(_ node: TreeNode?) -> Int {\n        guard let node = node else {\n            return 0\n        }\n        let l = dfs(node.left)\n        let r = dfs(node.right)\n        let h = max(l, r)\n        if ans.count == h {\n            ans.append([])\n        }\n        ans[h].append(node.val)\n        return h + 1\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-leaves)\n(define (find-leaves root)\n  (define (node-val n)\n    (cond [(not n) #f]\n          [(hash? n) (hash-ref n 'val)]\n          [else (vector-ref (struct->vector n) 1)]))\n  (define (node-left n)\n    (cond [(not n) #f]\n          [(hash? n) (hash-ref n 'left #f)]\n          [else (vector-ref (struct->vector n) 2)]))\n  (define (node-right n)\n    (cond [(not n) #f]\n          [(hash? n) (hash-ref n 'right #f)]\n          [else (vector-ref (struct->vector n) 3)]))\n  (define res '())\n  (define (height2 node)\n    (if (not node)\n        -1\n        (let* ([lh (height2 (node-left node))]\n               [rh (height2 (node-right node))]\n               [h (add1 (max lh rh))])\n          (when (>= h (length res))\n            (set! res (append res (list (list)))))\n          (set! res (list-set res h (append (list-ref res h) (list (node-val node)))))\n          h)))\n  (when root (height2 root))\n  res)\n"
   }
  },
  "tags": [

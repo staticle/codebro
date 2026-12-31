@@ -1472,6 +1472,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int LongestPalindromeSubseq(string s) {\n        int n = s.Length;\n        var f = new int[n, n, 27];\n        for (int len = 2; len <= n; len++) {\n            for (int i = 0; i + len - 1 < n; i++) {\n                int j = i + len - 1;\n                for (int x = 0; x < 27; x++) {\n                    int best = 0;\n                    if (i + 1 < n) {\n                        best = Math.Max(best, f[i + 1, j, x]);\n                    }\n                    if (j - 1 >= 0) {\n                        best = Math.Max(best, f[i, j - 1, x]);\n                    }\n                    int ci = s[i] - 'a';\n                    if (s[i] == s[j] && ci != x) {\n                        int inner = (i + 1 <= j - 1) ? f[i + 1, j - 1, ci] : 0;\n                        best = Math.Max(best, inner + 2);\n                    }\n                    f[i, j, x] = best;\n                }\n            }\n        }\n        return f[0, n - 1, 26];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(require racket/list)\n(provide longest-palindrome-subseq)\n(define (longest-palindrome-subseq s)\n  (define n (string-length s))\n  (define ch (list->vector (string->list s)))\n  (define memo (make-hash))\n  ;; dp over (i,j,last-char): last char is char or #f\n  (define (dfs i j last)\n    (if (>= i j) 0\n        (let ([key (list i j last)])\n          (or (hash-ref memo key #f)\n              (let ([res\n                     (if (and (char=? (vector-ref ch i) (vector-ref ch j))\n                              (not (equal? last (vector-ref ch i))))\n                         (+ 2 (dfs (add1 i) (sub1 j) (vector-ref ch i)))\n                         (max (dfs (add1 i) j last) (dfs i (sub1 j) last)))])\n                (hash-set! memo key res)\n                res)))))\n  (dfs 0 (sub1 n) #f))\n"
   }
  },
  "tags": [

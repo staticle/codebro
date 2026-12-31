@@ -1494,6 +1494,9 @@
   },
   "erlang": {
    "solution": "rob([X]) ->\n    X;\nrob(Nums) ->\n    [_ | Rest] = Nums,\n    WithoutLast = lists:droplast(Nums),\n    max(linear(Rest), linear(WithoutLast)).\n\nlinear(List) ->\n    {F, G} = lists:foldl(fun(X, {A, B}) -> {max(A, B), A + X} end, {0, 0}, List),\n    max(F, G).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide rob)\n\n(define (rob nums)\n  (define (rob-range lst)\n    (let loop ([xs lst] [p2 0] [p1 0])\n      (if (null? xs)\n          p1\n          (let ([cur (max p1 (+ p2 (car xs)))])\n            (loop (cdr xs) p1 cur)))))\n  (define n (length nums))\n  (cond\n    [(= n 0) 0]\n    [(= n 1) (car nums)]\n    [else\n     (max (rob-range (take nums (- n 1)))\n          (rob-range (cdr nums)))]))\n"
   }
  },
  "tags": [

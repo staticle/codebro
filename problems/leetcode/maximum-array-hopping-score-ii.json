@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxScore(int[] nums) {\n        List<int> stk = new List<int>();\n        for (int i = 0; i < nums.Length; ++i) {\n            while (stk.Count > 0 && nums[stk[stk.Count - 1]] <= nums[i]) {\n                stk.RemoveAt(stk.Count - 1);\n            }\n            stk.Add(i);\n        }\n        long ans = 0;\n        int prev = 0;\n        foreach (int j in stk) {\n            ans += 1L * (j - prev) * nums[j];\n            prev = j;\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-score)\n(define (max-score nums)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (define stk '())\n  (for ([i (in-range n)])\n    (let lp ()\n      (when (and (pair? stk) (<= (vector-ref v (car stk)) (vector-ref v i)))\n        (set! stk (cdr stk)) (lp)))\n    (set! stk (cons i stk)))\n  (define seq (reverse stk))\n  (let loop ([rest seq] [i 0] [ans 0])\n    (if (null? rest) ans\n        (let ([j (car rest)])\n          (loop (cdr rest) j (+ ans (* (vector-ref v j) (- j i))))))))"
   }
  },
  "tags": [

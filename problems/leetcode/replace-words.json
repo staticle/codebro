@@ -1677,6 +1677,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private class Trie {\n        public Trie[] Children = new Trie[26];\n        public bool IsEnd = false;\n\n        public void Insert(string w) {\n            Trie node = this;\n            foreach (char c in w) {\n                int idx = c - 'a';\n                if (node.Children[idx] == null) {\n                    node.Children[idx] = new Trie();\n                }\n                node = node.Children[idx];\n            }\n            node.IsEnd = true;\n        }\n\n        public string Search(string w) {\n            Trie node = this;\n            for (int i = 0; i < w.Length; i++) {\n                int idx = w[i] - 'a';\n                if (node.Children[idx] == null) {\n                    return w;\n                }\n                node = node.Children[idx];\n                if (node.IsEnd) {\n                    return w.Substring(0, i + 1);\n                }\n            }\n            return w;\n        }\n    }\n\n    public string ReplaceWords(string[] dictionary, string sentence) {\n        Trie trie = new Trie();\n        foreach (string w in dictionary) {\n            trie.Insert(w);\n        }\n        string[] words = sentence.Split(' ');\n        for (int i = 0; i < words.Length; i++) {\n            words[i] = trie.Search(words[i]);\n        }\n        return string.Join(\" \", words);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide replace-words)\n(define (replace-words dictionary sentence)\n  (define roots (list->set dictionary))\n  (define (shortest w)\n    (let loop ([i 1])\n      (cond\n        [(> i (string-length w)) w]\n        [(set-member? roots (substring w 0 i)) (substring w 0 i)]\n        [else (loop (add1 i))])))\n  (string-join (map shortest (string-split sentence)) \" \"))\n"
   }
  },
  "tags": [

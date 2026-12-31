@@ -1673,6 +1673,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun minimumXORSum(nums1: List<Int>, nums2: List<Int>): Int {\n        val n = nums2.size\n        val f = Array(n + 1) { IntArray(1 shl n) { 1 shl 30 } }\n        f[0][0] = 0\n        for (i in 1..n) {\n            val x = nums1[i - 1]\n            for (j in 0 until (1 shl n)) {\n                for (k in 0 until n) {\n                    if (j shr k and 1 == 1) {\n                        f[i][j] = minOf(f[i][j], f[i - 1][j xor (1 shl k)] + (x xor nums2[k]))\n                    }\n                }\n            }\n        }\n        return f[n][(1 shl n) - 1]\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-xor-sum)\n(define (minimum-xor-sum nums1 nums2)\n  (define n (length nums1))\n  (define size (expt 2 n))\n  (define inf (expt 2 30))\n  (define f (for/vector ([_ (in-range (+ n 1))]) (make-vector size inf)))\n  (vector-set! (vector-ref f 0) 0 0)\n  (for ([i (in-range 1 (+ n 1))])\n    (for ([j (in-range size)])\n      (for ([k (in-range n)])\n        (when (bitwise-bit-set? j k)\n          (define prev (vector-ref (vector-ref f (- i 1)) (bitwise-xor j (expt 2 k))))\n          (define cost (bitwise-xor (list-ref nums1 (- i 1)) (list-ref nums2 k)))\n          (define cur (vector-ref (vector-ref f i) j))\n          (when (< (+ prev cost) cur)\n            (vector-set! (vector-ref f i) j (+ prev cost)))))))\n  (vector-ref (vector-ref f n) (- size 1)))\n"
   }
  },
  "tags": [

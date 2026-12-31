@@ -1841,6 +1841,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumberOfWays(int startPos, int endPos, int k) {\n        const int mod = 1_000_000_007;\n        int dist = Math.Abs(startPos - endPos);\n        if (dist > k || ((k - dist) & 1) != 0) {\n            return 0;\n        }\n        int rightSteps = dist + (k - dist) / 2;\n        long[] c = new long[rightSteps + 1];\n        c[0] = 1;\n        for (int i = 1; i <= k; ++i) {\n            int maxJ = Math.Min(i, rightSteps);\n            for (int j = maxJ; j >= 1; --j) {\n                c[j] += c[j - 1];\n                if (c[j] >= mod) {\n                    c[j] -= mod;\n                }\n            }\n        }\n        return (int)c[rightSteps];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-ways)\n(define (number-of-ways startPos endPos k)\n  (let* ([mod 1000000007]\n         [f (make-vector (add1 k) #f)])\n    (for ([i (in-range (add1 k))]) (vector-set! f i (make-vector (add1 k) -1)))\n    (letrec ([dfs (lambda (i j)\n                    (cond\n                      [(or (> i j) (< j 0)) 0]\n                      [(= j 0) (if (= i 0) 1 0)]\n                      [(>= (vector-ref (vector-ref f i) j) 0) (vector-ref (vector-ref f i) j)]\n                      [else\n                       (let ([ans (modulo (+ (dfs (add1 i) (sub1 j)) (dfs (abs (sub1 i)) (sub1 j))) mod)])\n                         (vector-set! (vector-ref f i) j ans)\n                         ans)]))])\n      (dfs (abs (- startPos endPos)) k))))\n"
   }
  },
  "tags": [

@@ -1700,6 +1700,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinDistance(string word1, string word2) {\n        int m = word1.Length, n = word2.Length;\n        int[][] f = new int[m + 1][];\n        for (int i = 0; i <= m; ++i) {\n            f[i] = new int[n + 1];\n            f[i][0] = i;\n        }\n        for (int j = 1; j <= n; ++j) {\n            f[0][j] = j;\n        }\n        for (int i = 1; i <= m; ++i) {\n            for (int j = 1; j <= n; ++j) {\n                if (word1[i - 1] == word2[j - 1]) {\n                    f[i][j] = f[i - 1][j - 1];\n                } else {\n                    int minPrev = Math.Min(f[i - 1][j], Math.Min(f[i][j - 1], f[i - 1][j - 1]));\n                    f[i][j] = minPrev + 1;\n                }\n            }\n        }\n        return f[m][n];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-distance)\n\n(define (min-distance word1 word2)\n  (define m (string-length word1))\n  (define n (string-length word2))\n  (define dp (make-vector (+ n 1) 0))\n  (for ([j (in-range 0 (+ n 1))])\n    (vector-set! dp j j))\n  (for ([i (in-range 1 (+ m 1))])\n    (define prev (vector-ref dp 0))\n    (vector-set! dp 0 i)\n    (for ([j (in-range 1 (+ n 1))])\n      (define temp (vector-ref dp j))\n      (if (char=? (string-ref word1 (- i 1)) (string-ref word2 (- j 1)))\n          (vector-set! dp j prev)\n          (vector-set! dp j (+ 1 (min prev (vector-ref dp j) (vector-ref dp (- j 1))))))\n      (set! prev temp)))\n  (vector-ref dp n))\n"
   }
  },
  "tags": [

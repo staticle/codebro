@@ -1670,6 +1670,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool CheckEqualPartitions(int[] nums, int target) {\n        int n = nums.Length;\n        long tgt = target;\n        int limit = 1 << n;\n        for (int i = 0; i < limit; i++) {\n            long x = 1, y = 1;\n            for (int j = 0; j < n; j++) {\n                if (((i >> j) & 1) == 1) {\n                    x *= nums[j];\n                } else {\n                    y *= nums[j];\n                }\n            }\n            if (x == tgt && y == tgt) {\n                return true;\n            }\n        }\n        return false;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide check-equal-partitions)\n(define (check-equal-partitions nums target)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (let/ec return\n    (for ([mask (in-range (arithmetic-shift 1 n))])\n      (define x 1) (define y 1)\n      (for ([j (in-range n)])\n        (if (bitwise-bit-set? mask j)\n            (set! x (* x (vector-ref v j)))\n            (set! y (* y (vector-ref v j)))))\n      (when (and (= x target) (= y target)) (return #t)))\n    #f))"
   }
  },
  "tags": [

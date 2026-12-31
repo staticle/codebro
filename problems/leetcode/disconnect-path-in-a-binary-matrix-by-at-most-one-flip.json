@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool IsPossibleToCutPath(int[][] grid) {\n        int m = grid.Length;\n        int n = grid[0].Length;\n        bool a = CanReachAndBlock(grid, m, n);\n        grid[0][0] = 1;\n        grid[m - 1][n - 1] = 1;\n        bool b = CanReachAndBlock(grid, m, n);\n        return !(a && b);\n    }\n\n    private bool CanReachAndBlock(int[][] grid, int m, int n) {\n        var stack = new Stack<(int r, int c)>();\n        stack.Push((0, 0));\n        while (stack.Count > 0) {\n            var (r, c) = stack.Pop();\n            if (r >= m || c >= n || grid[r][c] == 0) {\n                continue;\n            }\n            grid[r][c] = 0;\n            if (r == m - 1 && c == n - 1) {\n                return true;\n            }\n            stack.Push((r + 1, c));\n            stack.Push((r, c + 1));\n        }\n        return false;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-possible-to-cut-path)\n(define (is-possible-to-cut-path grid)\n  (define m (length grid))\n  (define n (length (car grid)))\n  (define g (for/vector ([row grid]) (list->vector row)))\n  (define (dfs i j)\n    (cond\n      [(or (>= i m) (>= j n) (zero? (vector-ref (vector-ref g i) j))) #f]\n      [(and (= i (- m 1)) (= j (- n 1))) #t]\n      [else\n       (begin\n         (vector-set! (vector-ref g i) j 0)\n         (or (dfs (+ i 1) j) (dfs i (+ j 1))))]))\n  (define a (dfs 0 0))\n  (vector-set! (vector-ref g 0) 0 1)\n  (vector-set! (vector-ref g (- m 1)) (- n 1) 1)\n  (define b (dfs 0 0))\n  (not (and a b)))\n"
   }
  },
  "tags": [

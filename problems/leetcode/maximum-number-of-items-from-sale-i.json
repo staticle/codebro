@@ -260,6 +260,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumSaleItems(int[][] items, int budget) {\n        int[] f = new int[budget + 1];\n        int mn = int.MaxValue;\n\n        foreach (int[] item in items) {\n            int factor = item[0];\n            int price = item[1];\n\n            mn = Math.Min(mn, price);\n\n            int cnt = 0;\n            foreach (int[] jItem in items) {\n                if (jItem[0] % factor == 0) {\n                    cnt++;\n                }\n            }\n\n            for (int j = budget; j >= price; j--) {\n                f[j] = Math.Max(f[j], f[j - price] + cnt);\n            }\n        }\n\n        int ans = 0;\n        for (int i = 0; i <= budget; i++) {\n            ans = Math.Max(ans, f[i] + (budget - i) / mn);\n        }\n\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-sale-items)\n(define (maximum-sale-items items budget)\n  (define f (make-vector (add1 budget) 0))\n  (define mn +inf.0)\n  (for ([it (in-list items)])\n    (define factor (car it)) (define price (cadr it))\n    (set! mn (min mn price))\n    (define cnt (for/sum ([it2 (in-list items)])\n                  (if (zero? (modulo (car it2) factor)) 1 0)))\n    (for ([j (in-range budget (sub1 price) -1)])\n      (vector-set! f j (max (vector-ref f j) (+ (vector-ref f (- j price)) cnt)))))\n  (for/fold ([ans 0]) ([i (in-range (add1 budget))])\n    (max ans (+ (vector-ref f i) (quotient (- budget i) mn)))))\n"
   }
  },
  "tags": [

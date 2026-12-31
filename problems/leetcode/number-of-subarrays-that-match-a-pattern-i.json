@@ -1519,6 +1519,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun countMatchingSubarrays(nums: List<Int>, pattern: List<Int>): Int {\n        fun f(a: Int, b: Int): Int = if (a == b) 0 else if (a < b) 1 else -1\n\n        val n = nums.size\n        val m = pattern.size\n        var ans = 0\n        for (i in 0 until n - m) {\n            var ok = true\n            for (k in 0 until m) {\n                if (f(nums[i + k], nums[i + k + 1]) != pattern[k]) {\n                    ok = false\n                    break\n                }\n            }\n            if (ok) ans++\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-matching-subarrays)\n(define (count-matching-subarrays nums pattern)\n  (define n (length nums))\n  (define p (length pattern))\n  (define v (list->vector nums))\n  (define pv (list->vector pattern))\n  (define (f a b) (cond [(= a b) 0] [(< a b) 1] [else -1]))\n  (for/sum ([i (in-range 0 (- n p))])\n    (if (for/and ([k (in-range p)])\n          (= (f (vector-ref v (+ i k)) (vector-ref v (+ i k 1)))\n             (vector-ref pv k)))\n        1 0)))"
   }
  },
  "tags": [

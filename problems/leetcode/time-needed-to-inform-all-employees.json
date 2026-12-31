@@ -1378,6 +1378,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var g: [[Int]] = []\n    private var informTime: [Int] = []\n\n    func numOfMinutes(n: Int, headID: Int, manager: [Int], informTime: [Int]) -> Int {\n        g = Array(repeating: [], count: n)\n        self.informTime = informTime\n        for i in 0..<n {\n            if manager[i] >= 0 {\n                g[manager[i]].append(i)\n            }\n        }\n        return dfs(headID)\n    }\n\n    private func dfs(_ i: Int) -> Int {\n        var ans = 0\n        for j in g[i] {\n            ans = max(ans, dfs(j) + informTime[i])\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-of-minutes)\n(define (num-of-minutes n headID manager informTime)\n  (define g (for/vector ([_ (in-range n)]) '()))\n  (for ([i (in-range n)])\n    (let ([m (list-ref manager i)])\n      (when (>= m 0)\n        (vector-set! g m (cons i (vector-ref g m))))))\n  (define (dfs i)\n    (let loop ([children (vector-ref g i)] [best 0])\n      (if (null? children)\n          best\n          (loop (cdr children)\n                (max best (+ (dfs (car children)) (list-ref informTime i)))))))\n  (dfs headID))\n"
   }
  },
  "tags": [

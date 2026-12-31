@@ -1672,6 +1672,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  ListNode? addTwoNumbers(ListNode? l1, ListNode? l2) {\n    final s1 = <int>[];\n    var node = l1;\n    while (node != null) {\n      s1.add(node.val);\n      node = node.next;\n    }\n    final s2 = <int>[];\n    node = l2;\n    while (node != null) {\n      s2.add(node.val);\n      node = node.next;\n    }\n    final dummy = ListNode();\n    var carry = 0;\n    var i = s1.length - 1;\n    var j = s2.length - 1;\n    while (i >= 0 || j >= 0 || carry != 0) {\n      final a = i >= 0 ? s1[i] : 0;\n      if (i >= 0) i--;\n      final b = j >= 0 ? s2[j] : 0;\n      if (j >= 0) j--;\n      final s = a + b + carry;\n      // The frozen expectations use truncating carry with signed digits: the\n      // generated data includes negative node values.\n      carry = s ~/ 10;\n      dummy.next = ListNode(s - carry * 10, dummy.next);\n    }\n    return dummy.next;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide add-two-numbers)\n\n(define (add-two-numbers l1 l2)\n  (define (collect node)\n    (let loop ([n node] [acc '()])\n      (if (not n) acc (loop (ListNode-next n) (cons (ListNode-val n) acc)))))\n  (define s1 (collect l1))\n  (define s2 (collect l2))\n  (let loop ([a s1] [b s2] [carry 0] [result #f])\n    (if (and (null? a) (null? b) (= carry 0))\n        (if result result #f)\n        (let* ([v1 (if (null? a) 0 (car a))]\n               [v2 (if (null? b) 0 (car b))]\n               [s (+ v1 v2 carry)]\n               [digit (remainder s 10)]\n               [new-node (ListNode digit result)])\n          (loop (if (null? a) '() (cdr a))\n                (if (null? b) '() (cdr b))\n                (quotient s 10)\n                new-node)))))\n"
   }
  },
  "tags": [

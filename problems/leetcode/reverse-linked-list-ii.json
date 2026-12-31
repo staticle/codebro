@@ -1871,6 +1871,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def reverseBetween(head: ListNode, left: Int, right: Int): ListNode = {\n    if (head.next == null || left == right) {\n      return head\n    }\n\n    val dummy = new ListNode(0, head)\n    var pre = dummy\n    for (_ <- 0 until left - 1) {\n      pre = pre.next\n    }\n\n    val p = pre\n    val q = pre.next\n    var cur = q\n    for (_ <- 0 until right - left + 1) {\n      val t = cur.next\n      cur.next = pre\n      pre = cur\n      cur = t\n    }\n\n    p.next = pre\n    q.next = cur\n    dummy.next\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide reverse-between)\n(define (present? x) (and x (not (null? x))))\n(define (reverse-between head left right)\n  (if (or (not (present? head)) (= left right)) head\n      (let* ([dummy (ListNode 0 head)]\n             [pre dummy])\n        (for ([_ (in-range (sub1 left))]) (set! pre (ListNode-next pre)))\n        (define p pre)\n        (define q (ListNode-next pre))\n        (define cur q)\n        (for ([_ (in-range (add1 (- right left)))])\n          (let ([t (ListNode-next cur)])\n            (set-ListNode-next! cur pre)\n            (set! pre cur)\n            (set! cur t)))\n        (set-ListNode-next! p pre)\n        (set-ListNode-next! q cur)\n        (ListNode-next dummy))))\n"
   }
  },
  "tags": [

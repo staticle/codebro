@@ -1707,6 +1707,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def isMatch(s: String, p: String): Boolean = {\n    val m = s.length\n    val n = p.length\n    val dp = Array.fill(m + 1, n + 1)(false)\n\n    dp(0)(0) = true\n    for (j <- 2 to n by 2) {\n      if (p.charAt(j - 1) == '*') {\n        dp(0)(j) = dp(0)(j - 2)\n      }\n    }\n\n    for (i <- 1 to m) {\n      for (j <- 1 to n) {\n        if (p.charAt(j - 1) == '*') {\n          dp(i)(j) = dp(i)(j - 2) ||\n            ((s.charAt(i - 1) == p.charAt(j - 2) || p.charAt(j - 2) == '.') && dp(i - 1)(j))\n        } else if (s.charAt(i - 1) == p.charAt(j - 1) || p.charAt(j - 1) == '.') {\n          dp(i)(j) = dp(i - 1)(j - 1)\n        }\n      }\n    }\n\n    dp(m)(n)\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide is-match)\n\n(define (is-match s p)\n  (define m (string-length s))\n  (define n (string-length p))\n  (define memo (make-hash))\n  (define (dp i j)\n    (let ([key (+ (* i (+ n 1)) j)])\n      (cond\n        [(hash-has-key? memo key) (hash-ref memo key)]\n        [else\n         (define ans\n           (cond\n             [(= j n) (= i m)]\n             [else\n              (define first-match\n                (and (< i m)\n                     (or (char=? (string-ref p j) #\\.)\n                         (char=? (string-ref p j) (string-ref s i)))))\n              (if (and (< (+ j 1) n) (char=? (string-ref p (+ j 1)) #\\*))\n                  (or (dp i (+ j 2))\n                      (and first-match (dp (+ i 1) j)))\n                  (and first-match (dp (+ i 1) (+ j 1))))]))\n         (hash-set! memo key ans)\n         ans])))\n  (dp 0 0))\n"
   }
  },
  "tags": [

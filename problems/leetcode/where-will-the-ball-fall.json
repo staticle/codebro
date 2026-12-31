@@ -1473,6 +1473,9 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func findBall(grid: [[Int]]) -> [Int] {\n        let m = grid.count\n        let n = grid[0].count\n\n        func dfs(_ i: Int, _ j: Int) -> Int {\n            if i == m {\n                return j\n            }\n            if j == 0 && grid[i][j] == -1 {\n                return -1\n            }\n            if j == n - 1 && grid[i][j] == 1 {\n                return -1\n            }\n            if grid[i][j] == 1 && grid[i][j + 1] == -1 {\n                return -1\n            }\n            if grid[i][j] == -1 && grid[i][j - 1] == 1 {\n                return -1\n            }\n            return grid[i][j] == 1 ? dfs(i + 1, j + 1) : dfs(i + 1, j - 1)\n        }\n\n        var ans = [Int]()\n        for j in 0..<n {\n            ans.append(dfs(0, j))\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-ball)\n(define (find-ball grid)\n  (define g (list->vector (map list->vector grid)))\n  (define m (vector-length g)) (define n (vector-length (vector-ref g 0)))\n  (for/list ([j (in-range n)])\n    (let loop ([i 0] [j j])\n      (if (= i m) j\n          (let ([d (vector-ref (vector-ref g i) j)])\n            (cond [(or (and (= j 0) (= d -1))\n                       (and (= j (sub1 n)) (= d 1))\n                       (and (= d 1) (= -1 (vector-ref (vector-ref g i) (add1 j))))\n                       (and (= d -1) (= 1 (vector-ref (vector-ref g i) (sub1 j)))))\n                   -1]\n                  [else (loop (add1 i) (+ j d))]))))))\n"
   }
  },
  "tags": [

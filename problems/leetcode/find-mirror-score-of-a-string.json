@@ -1470,6 +1470,9 @@
   },
   "erlang": {
    "solution": "calculate_score(S) ->\n    {Score, _Stacks} =\n        lists:foldl(\n            fun({I, C}, {Score0, Stacks}) ->\n                Mirror = $a + $z - C,\n                case maps:find(Mirror, Stacks) of\n                    {ok, [J | Rest]} ->\n                        {Score0 + I - J, Stacks#{Mirror => Rest}};\n                    _ ->\n                        New = case maps:find(C, Stacks) of\n                            {ok, L} -> [I | L];\n                            error -> [I]\n                        end,\n                        {Score0, Stacks#{C => New}}\n                end\n            end,\n            {0, #{}},\n            lists:zip(lists:seq(0, length(S) - 1), S)\n        ),\n    Score."
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide calculate-score)\n(define (calculate-score s)\n  (define d (build-vector 26 (lambda (_) '())))\n  (let loop ([i 0] [ans 0])\n    (if (= i (string-length s))\n        ans\n        (let* ([x (- (char->integer (string-ref s i)) 97)]\n               [y (- 25 x)]\n               [lst (vector-ref d y)])\n          (if (pair? lst)\n              (begin (vector-set! d y (cdr lst))\n                     (loop (add1 i) (+ ans (- i (car lst)))))\n              (begin (vector-set! d x (cons i (vector-ref d x)))\n                     (loop (add1 i) ans)))))))"
   }
  },
  "tags": [

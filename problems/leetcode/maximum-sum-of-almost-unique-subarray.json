@@ -328,6 +328,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func maxSum(_ nums: [Int], _ m: Int, _ k: Int) -> Int {\n        var cnt = [Int: Int]()\n        var s = 0\n        let n = nums.count\n        for i in 0..<k {\n            cnt[nums[i], default: 0] += 1\n            s += nums[i]\n        }\n        var ans = cnt.count >= m ? s : 0\n        for i in k..<n {\n            cnt[nums[i], default: 0] += 1\n            let outVal = nums[i - k]\n            cnt[outVal]! -= 1\n            if cnt[outVal] == 0 {\n                cnt.removeValue(forKey: outVal)\n            }\n            s += nums[i] - nums[i - k]\n            if cnt.count >= m {\n                ans = max(ans, s)\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum)\n(define (max-sum nums m k)\n  (define v (list->vector nums))\n  (define cnt (make-hash))\n  (for ([i (in-range k)]) (hash-update! cnt (vector-ref v i) add1 0))\n  (define s (for/sum ([i (in-range k)]) (vector-ref v i)))\n  (define ans (if (>= (hash-count cnt) m) s 0))\n  (for ([i (in-range k (vector-length v))])\n    (define add (vector-ref v i)) (define rem (vector-ref v (- i k)))\n    (hash-update! cnt add add1 0)\n    (define c (sub1 (hash-ref cnt rem)))\n    (if (= c 0) (hash-remove! cnt rem) (hash-set! cnt rem c))\n    (set! s (+ s add (- rem)))\n    (when (>= (hash-count cnt) m) (set! ans (max ans s))))\n  ans)"
   }
  },
  "tags": [

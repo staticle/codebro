@@ -1481,6 +1481,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  dynamic monotoneIncreasingDigits(int n) {\n    List<int> digits = n.toString().codeUnits.map((c) => c - 48).toList();\n    int i = 1;\n    while (i < digits.length && digits[i - 1] <= digits[i]) {\n      i++;\n    }\n    if (i < digits.length) {\n      while (i > 0 && digits[i - 1] > digits[i]) {\n        digits[i - 1] = digits[i - 1] - 1;\n        i--;\n      }\n      i++;\n      while (i < digits.length) {\n        digits[i] = 9;\n        i++;\n      }\n    }\n    int result = 0;\n    for (int d in digits) {\n      result = result * 10 + d;\n    }\n    return result;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide monotone-increasing-digits)\n(define (monotone-increasing-digits n)\n  (define chars (string->list (number->string n)))\n  (define v (list->vector chars))\n  (define len (vector-length v))\n  (define i 1)\n  (let loop ()\n    (when (and (< i len) (char<=? (vector-ref v (- i 1)) (vector-ref v i)))\n      (set! i (+ i 1))\n      (loop)))\n  (when (< i len)\n    (let dec-loop ()\n      (when (and (> i 0) (char>? (vector-ref v (- i 1)) (vector-ref v i)))\n        (define c (vector-ref v (- i 1)))\n        (vector-set! v (- i 1) (integer->char (- (char->integer c) 1)))\n        (set! i (- i 1))\n        (dec-loop)))\n    (for ([j (in-range (+ i 1) len)])\n      (vector-set! v j #\\9)))\n  (string->number (list->string (vector->list v))))\n"
   }
  },
  "tags": [

@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int FindSubstringInWraproundString(string s) {\n        int[] f = new int[26];\n        int k = 0;\n        for (int i = 0; i < s.Length; i++) {\n            if (i > 0 && ((s[i] - s[i - 1] + 26) % 26) == 1) {\n                k++;\n            } else {\n                k = 1;\n            }\n            int idx = s[i] - 'a';\n            if (k > f[idx]) {\n                f[idx] = k;\n            }\n        }\n        int ans = 0;\n        for (int i = 0; i < 26; i++) {\n            ans += f[i];\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-substring-in-wrapround-string)\n(define (find-substring-in-wrapround-string s)\n  (define n (string-length s))\n  (define f (make-vector 26 0))\n  (let loop ([i 0] [k 0])\n    (when (< i n)\n      (define c (string-ref s i))\n      (define idx (- (char->integer c) (char->integer #\\a)))\n      (define kk (if (and (> i 0)\n                          (= (modulo (- (char->integer c)\n                                        (char->integer (string-ref s (sub1 i)))) 26) 1))\n                     (add1 k)\n                     1))\n      (when (> kk (vector-ref f idx)) (vector-set! f idx kk))\n      (loop (add1 i) kk)))\n  (for/sum ([x (in-vector f)]) x))\n"
   }
  },
  "tags": [

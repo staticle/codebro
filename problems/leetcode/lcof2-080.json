@@ -1232,6 +1232,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int[][] Combine(int n, int k) {\n        List<int[]> result = new List<int[]>();\n        int[] current = new int[k];\n        int[] nextVal = new int[k];\n        int depth = 0;\n\n        nextVal[0] = 1;\n        while (depth >= 0) {\n            if (depth == k) {\n                int[] combo = new int[k];\n                Array.Copy(current, combo, k);\n                result.Add(combo);\n                depth--;\n                continue;\n            }\n\n            int remaining = k - depth;\n            int maxStart = n - remaining + 1;\n            if (nextVal[depth] <= maxStart) {\n                int val = nextVal[depth];\n                nextVal[depth] = val + 1;\n                current[depth] = val;\n                depth++;\n                if (depth < k) {\n                    nextVal[depth] = val + 1;\n                }\n            } else {\n                depth--;\n            }\n        }\n\n        return result.ToArray();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide combine)\n(define (combine n k)\n  (define res '())\n  (define (dfs i t)\n    (if (= (length t) k)\n        (set! res (cons (reverse t) res))\n        (for ([j (in-range i (add1 n))])\n          (dfs (add1 j) (cons j t)))))\n  (dfs 1 '())\n  (reverse res))\n"
   }
  },
  "tags": [

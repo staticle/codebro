@@ -1473,6 +1473,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int BeautifulSplits(int[] nums) {\n        int n = nums.Length;\n        int[,] lcp = new int[n + 1, n + 1];\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = n - 1; j >= i; --j) {\n                if (nums[i] == nums[j]) {\n                    lcp[i, j] = lcp[i + 1, j + 1] + 1;\n                }\n            }\n        }\n\n        int ans = 0;\n        for (int i = 1; i < n - 1; ++i) {\n            for (int j = i + 1; j < n; ++j) {\n                bool a = (i <= j - i) && (lcp[0, i] >= i);\n                bool b = (j - i <= n - j) && (lcp[i, j] >= j - i);\n                if (a || b) {\n                    ans++;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide beautiful-splits)\n(define (beautiful-splits nums)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define lcp (for/vector ([i (in-range (add1 n))]) (make-vector (add1 n) 0)))\n  (for ([i (in-range (sub1 n) -1 -1)])\n    (define row (vector-ref lcp i))\n    (define nrow (vector-ref lcp (add1 i)))\n    (for ([j (in-range (sub1 n) (sub1 i) -1)])\n      (when (= (vector-ref v i) (vector-ref v j))\n        (vector-set! row j (add1 (vector-ref nrow (add1 j)))))))\n  (for*/sum ([i (in-range 1 (sub1 n))] [j (in-range (add1 i) n)])\n    (define a (and (<= i (- j i)) (>= (vector-ref (vector-ref lcp 0) i) i)))\n    (define b (and (<= (- j i) (- n j))\n                   (>= (vector-ref (vector-ref lcp i) j) (- j i))))\n    (if (or a b) 1 0)))\n"
   }
  },
  "tags": [

@@ -1471,6 +1471,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int numRookCaptures(List<List<String>> board) {\n    const dirs = <int>[-1, 0, 0, 1, 1, 0, 0, -1];\n    final n = board.length;\n    for (var i = 0; i < n; i++) {\n      for (var j = 0; j < n; j++) {\n        if (board[i][j] == 'R') {\n          var ans = 0;\n          for (var d = 0; d < 4; d++) {\n            final a = dirs[2 * d];\n            final b = dirs[2 * d + 1];\n            var x = i + a;\n            var y = j + b;\n            while (x >= 0 && x < n && y >= 0 && y < n && board[x][y] != 'B') {\n              if (board[x][y] == 'p') {\n                ans++;\n                break;\n              }\n              x += a;\n              y += b;\n            }\n          }\n          return ans;\n        }\n      }\n    }\n    return 0;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-rook-captures)\n(define (num-rook-captures board)\n  (define n (length board))\n  (define dirs '(-1 0 1 0 -1))\n  (let outer ([i 0] [j 0])\n    (cond\n      [(>= i n) 0]\n      [(>= j n) (outer (add1 i) 0)]\n      [(string=? (list-ref (list-ref board i) j) \"R\")\n       (let dirloop ([d 0] [ans 0])\n         (if (>= d 4)\n             ans\n             (let* ([di (list-ref dirs d)]\n                    [dj (list-ref dirs (add1 d))]\n                    [x (+ i di)]\n                    [y (+ j dj)])\n               (let scan ([x x] [y y] [ans ans])\n                 (if (or (< x 0) (>= x n) (< y 0) (>= y n))\n                     (dirloop (add1 d) ans)\n                     (let ([cell (list-ref (list-ref board x) y)])\n                       (cond\n                         [(string=? cell \"B\") (dirloop (add1 d) ans)]\n                         [(string=? cell \"p\") (dirloop (add1 d) (add1 ans))]\n                         [else (scan (+ x di) (+ y dj) ans)])))))))]\n      [else (outer i (add1 j))])))\n"
   }
  },
  "tags": [

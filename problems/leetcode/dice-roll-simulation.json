@@ -485,6 +485,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int DieSimulator(int n, int[] rollMax) {\n        const long Mod = 1000000007;\n        long[,,] dp = new long[n + 1, 7, 16];\n        for (int j = 0; j <= 6; ++j) {\n            for (int x = 0; x <= 15; ++x) {\n                dp[n, j, x] = 1;\n            }\n        }\n        for (int i = n - 1; i >= 0; --i) {\n            for (int j = 0; j <= 6; ++j) {\n                for (int x = 0; x <= 15; ++x) {\n                    long ans = 0;\n                    for (int k = 1; k <= 6; ++k) {\n                        if (k != j) {\n                            ans += dp[i + 1, k, 1];\n                        } else if (j > 0 && x < rollMax[j - 1]) {\n                            ans += dp[i + 1, j, x + 1];\n                        }\n                    }\n                    dp[i, j, x] = ans % Mod;\n                }\n            }\n        }\n        return (int) dp[0, 0, 0];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide die-simulator)\n(define (die-simulator n rollMax)\n  (define MOD 1000000007)\n  (define rm (list->vector rollMax))\n  (define dp (for/vector ([_ 7]) (make-vector 16 1)))\n  (for ([i (in-range (- n 1) -1 -1)])\n    (define nxt (for/vector ([_ 7]) (make-vector 16 0)))\n    (for ([j (in-range 7)])\n      (for ([x (in-range 16)])\n        (define ans 0)\n        (for ([k (in-range 1 7)])\n          (cond\n            [(not (= k j))\n             (set! ans (modulo (+ ans (vector-ref (vector-ref dp k) 1)) MOD))]\n            [(< x (vector-ref rm (- j 1)))\n             (set! ans (modulo (+ ans (vector-ref (vector-ref dp j) (+ x 1))) MOD))]))\n        (vector-set! (vector-ref nxt j) x (modulo ans MOD))))\n    (set! dp nxt))\n  (vector-ref (vector-ref dp 0) 0))\n"
   }
  },
  "tags": [

@@ -660,6 +660,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumBags(int[] capacity, int[] rocks, int additionalRocks) {\n        int n = rocks.Length;\n        int[] needed = new int[n];\n        for (int i = 0; i < n; i++) {\n            needed[i] = capacity[i] - rocks[i];\n        }\n        Array.Sort(needed);\n        long remaining = additionalRocks;\n        int ans = 0;\n        for (int i = 0; i < n; i++) {\n            if (remaining >= needed[i]) {\n                remaining -= needed[i];\n                ans++;\n            } else {\n                break;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-bags)\n(define (maximum-bags capacity rocks additionalRocks)\n  (let* ([diff (for/list ([c capacity] [r rocks]) (- c r))]\n         [ds (sort diff <)])\n    (let loop ([i 0] [rem additionalRocks] [ans 0])\n      (if (>= i (length ds)) (length ds)\n          (let ([rem2 (- rem (list-ref ds i))])\n            (if (< rem2 0) i\n                (loop (+ i 1) rem2 (+ ans 1))))))))\n"
   }
  },
  "tags": [

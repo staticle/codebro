@@ -1476,6 +1476,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int TupleSameProduct(int[] nums) {\n        var cnt = new Dictionary<int, long>();\n        int n = nums.Length;\n        for (int i = 1; i < n; ++i) {\n            for (int j = 0; j < i; ++j) {\n                int prod = nums[i] * nums[j];\n                cnt[prod] = cnt.TryGetValue(prod, out long c) ? c + 1 : 1;\n            }\n        }\n        long pairs = 0;\n        foreach (long v in cnt.Values) {\n            pairs += v * (v - 1) / 2;\n        }\n        return (int)(pairs * 8);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide tuple-same-product)\n(define (tuple-same-product nums)\n  (define cnt (make-hash))\n  (for* ([i (in-range 1 (length nums))] [j (in-range i)])\n    (define p (* (list-ref nums i) (list-ref nums j)))\n    (hash-update! cnt p add1 0))\n  (* 8 (for/sum ([c (in-hash-values cnt)]) (quotient (* c (sub1 c)) 2))))\n\n"
   }
  },
  "tags": [

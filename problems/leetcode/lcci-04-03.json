@@ -1437,6 +1437,9 @@
   },
   "elixir": {
    "solution": "def list_of_depth(tree) do\n  levels([tree])\nend\n\ndefp levels([]), do: []\n\ndefp levels(queue) do\n  {row, next} =\n    Enum.reduce(queue, {[], []}, fn node, {r, acc} ->\n      acc = if is_map(node[:left]), do: [node[:left] | acc], else: acc\n      acc = if is_map(node[:right]), do: [node[:right] | acc], else: acc\n      {[node[:val] | r], acc}\n    end)\n\n  [Enum.reverse(row) | levels(Enum.reverse(next))]\nend\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide list-of-depth)\n(define (list-of-depth tree)\n  (let loop ([level (if tree (list tree) '())] [ans '()])\n    (if (null? level) (reverse ans)\n        (let ([nxt '()] [dummy (ListNode 0 #f)])\n          (define cur dummy)\n          (for ([node (in-list level)])\n            (set-ListNode-next! cur (ListNode (TreeNode-val node) #f))\n            (set! cur (ListNode-next cur))\n            (when (TreeNode-left node) (set! nxt (cons (TreeNode-left node) nxt)))\n            (when (TreeNode-right node) (set! nxt (cons (TreeNode-right node) nxt))))\n          (loop (reverse nxt) (cons (ListNode-next dummy) ans))))))"
   }
  },
  "tags": [

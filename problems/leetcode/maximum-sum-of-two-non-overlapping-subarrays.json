@@ -1881,6 +1881,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxSumTwoNoOverlap(int[] nums, int firstLen, int secondLen) {\n        int n = nums.Length;\n        long[] s = new long[n + 1];\n        for (int i = 0; i < n; ++i) {\n            s[i + 1] = s[i] + nums[i];\n        }\n        long ans = 0;\n        long t = 0;\n        for (int i = firstLen; i + secondLen - 1 < n; ++i) {\n            long firstSum = s[i] - s[i - firstLen];\n            if (firstSum > t) {\n                t = firstSum;\n            }\n            long total = t + (s[i + secondLen] - s[i]);\n            if (total > ans) {\n                ans = total;\n            }\n        }\n        t = 0;\n        for (int i = secondLen; i + firstLen - 1 < n; ++i) {\n            long secondSum = s[i] - s[i - secondLen];\n            if (secondSum > t) {\n                t = secondSum;\n            }\n            long total = t + (s[i + firstLen] - s[i]);\n            if (total > ans) {\n                ans = total;\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum-two-no-overlap)\n(define (max-sum-two-no-overlap nums first-len second-len)\n  (define n (length nums))\n  (define s (make-vector (add1 n) 0))\n  (for ([x (in-list nums)] [i (in-naturals 1)])\n    (vector-set! s i (+ (vector-ref s (sub1 i)) x)))\n  (define (part a b)\n    (let loop ([i a] [t 0] [ans 0])\n      (if (>= (+ i b) (add1 n)) ans\n          (let ([nt (max t (- (vector-ref s i) (vector-ref s (- i a))))])\n            (loop (add1 i) nt (max ans (+ nt (- (vector-ref s (+ i b)) (vector-ref s i)))))))))\n  (max (part first-len second-len) (part second-len first-len)))\n"
   }
  },
  "tags": [

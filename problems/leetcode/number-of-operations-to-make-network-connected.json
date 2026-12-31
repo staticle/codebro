@@ -1689,6 +1689,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var p: IntArray\n\n    fun makeConnected(n: Int, connections: List<List<Int>>): Int {\n        p = IntArray(n) { it }\n        var cnt = 0\n        var numComponents = n\n        for (e in connections) {\n            val pa = find(e[0])\n            val pb = find(e[1])\n            if (pa == pb) {\n                cnt++\n            } else {\n                p[pa] = pb\n                numComponents--\n            }\n        }\n        if (numComponents - 1 > cnt) return -1 else numComponents - 1\n    }\n\n    private fun find(x: Int): Int {\n        if (p[x] != x) {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide make-connected)\n(define (make-connected n connections)\n  (define parent (for/vector ([i (in-range n)]) i))\n  (define (find x)\n    (if (= (vector-ref parent x) x) x\n        (let ((r (find (vector-ref parent x))))\n          (vector-set! parent x r) r)))\n  (define cnt 0)\n  (for ([e connections])\n    (let* ((a (car e)) (b (cadr e))\n           (pa (find a)) (pb (find b)))\n      (if (= pa pb) (set! cnt (+ cnt 1))\n          (begin (vector-set! parent pa pb) (set! n (- n 1))))))\n  (if (> (- n 1) cnt) -1 (- n 1)))\n"
   }
  },
  "tags": [

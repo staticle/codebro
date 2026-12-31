@@ -1077,6 +1077,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumPrimeDifference(int[] nums) {\n        int first = -1, last = -1;\n        for (int i = 0; i < nums.Length; i++) {\n            if (IsPrime(nums[i])) {\n                if (first == -1) {\n                    first = i;\n                }\n                last = i;\n            }\n        }\n        return last - first;\n    }\n\n    private bool IsPrime(int x) {\n        if (x < 2) {\n            return false;\n        }\n        for (int d = 2; d * d <= x; d++) {\n            if (x % d == 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-prime-difference)\n(define (maximum-prime-difference nums)\n  (define prime (make-vector 101 #t))\n  (vector-set! prime 0 #f) (vector-set! prime 1 #f)\n  (for ([i (in-range 2 11)])\n    (when (vector-ref prime i)\n      (for ([j (in-range (* 2 i) 101 i)]) (vector-set! prime j #f))))\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (let loop ([i 0] [j (sub1 n)])\n    (if (and (vector-ref prime (vector-ref v i)) (vector-ref prime (vector-ref v j)))\n        (- j i)\n        (cond [(and (not (vector-ref prime (vector-ref v i))) (not (vector-ref prime (vector-ref v j))))\n               (loop (add1 i) (sub1 j))]\n              [(not (vector-ref prime (vector-ref v i))) (loop (add1 i) j)]\n              [else (loop i (sub1 j))]))))\n\n"
   }
  },
  "tags": [

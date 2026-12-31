@@ -1874,6 +1874,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxCount(int[] banned, int n, int maxSum) {\n        var black = new HashSet<int> { 0, n + 1 };\n        foreach (int x in banned) {\n            black.Add(x);\n        }\n        var ban = new List<int>(black);\n        ban.Sort();\n        long rem = maxSum;\n        int ans = 0;\n        for (int k = 1; k < ban.Count; ++k) {\n            int i = ban[k - 1], j = ban[k];\n            int left = 0, right = j - i - 1;\n            while (left < right) {\n                int mid = left + ((right - left + 1) >> 1);\n                if ((i + 1 + (long)i + mid) * mid / 2 <= rem) {\n                    left = mid;\n                } else {\n                    right = mid - 1;\n                }\n            }\n            ans += left;\n            rem -= (i + 1 + (long)i + left) * left / 2;\n            if (rem <= 0) {\n                break;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-count)\n(define (max-count banned n max-sum)\n  (define ban (sort (remove-duplicates (append banned (list 0 (+ n 1)))) <))\n  (define ans 0)\n  (define ms max-sum)\n  (for ([idx (in-range 1 (length ban))] #:break (<= ms 0))\n    (define i (list-ref ban (- idx 1)))\n    (define j (list-ref ban idx))\n    (define right (- j i 1))\n    (define left\n      (let loop ([l 0] [r right])\n        (if (< l r)\n            (let ([mid (quotient (+ l r 1) 2)])\n              (if (<= (quotient (* (+ (* 2 i) 1 mid) mid) 2) ms)\n                  (loop mid r)\n                  (loop l (- mid 1))))\n            l)))\n    (set! ans (+ ans left))\n    (set! ms (- ms (quotient (* (+ (* 2 i) 1 left) left) 2))))\n  ans)\n"
   }
  },
  "tags": [

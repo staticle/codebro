@@ -1689,6 +1689,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func nextGreaterElement(nums1: [Int], nums2: [Int]) -> [Int] {\n        var stk: [Int] = []\n        var d: [Int: Int] = [:]\n        for x in nums2.reversed() {\n            while let top = stk.last, top < x {\n                stk.popLast()\n            }\n            if let top = stk.last {\n                d[x] = top\n            }\n            stk.append(x)\n        }\n        return nums1.map { d[$0] ?? -1 }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide next-greater-element)\n\n(define (next-greater-element nums1 nums2)\n  (define nge (make-hash))\n  (define stk '())\n  (for ([x (in-list nums2)])\n    (let loop ()\n      (when (and (not (null? stk)) (> x (car stk)))\n        (hash-set! nge (car stk) x)\n        (set! stk (cdr stk))\n        (loop)))\n    (set! stk (cons x stk)))\n  (for/list ([x (in-list nums1)])\n    (hash-ref nge x -1)))\n"
   }
  },
  "tags": [

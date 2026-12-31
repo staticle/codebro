@@ -1486,6 +1486,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  def asteroidCollision(asteroids: Array[Int]): Array[Int] = {\n    val stk = scala.collection.mutable.ArrayBuffer[Int]()\n    for (x <- asteroids) {\n      if (x > 0) {\n        stk.append(x)\n      } else {\n        while (stk.nonEmpty && stk.last > 0 && stk.last < -x) {\n          stk.remove(stk.length - 1)\n        }\n        if (stk.nonEmpty && stk.last == -x) {\n          stk.remove(stk.length - 1)\n        } else if (stk.isEmpty || stk.last < 0) {\n          stk.append(x)\n        }\n      }\n    }\n    stk.toArray\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide asteroid-collision)\n(define (asteroid-collision asteroids)\n  (let loop ([xs asteroids] [stk '()])\n    (if (null? xs) (reverse stk)\n        (let ([x (car xs)])\n          (if (> x 0) (loop (cdr xs) (cons x stk))\n              (let wloop ([stk stk] [x x])\n                (cond [(and (pair? stk) (> (car stk) 0) (< (car stk) (- x)))\n                       (wloop (cdr stk) x)]\n                      [(and (pair? stk) (= (car stk) (- x)))\n                       (loop (cdr xs) (cdr stk))]\n                      [(or (null? stk) (< (car stk) 0))\n                       (loop (cdr xs) (cons x stk))]\n                      [else (loop (cdr xs) stk)])))))))"
   }
  },
  "tags": [

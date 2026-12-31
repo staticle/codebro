@@ -1673,6 +1673,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func shortestCompletingWord(_ licensePlate: String, _ words: [String]) -> String {\n        var cnt = [Int](repeating: 0, count: 26)\n        for c in licensePlate {\n            if c.isLetter {\n                cnt[Int(c.lowercased().unicodeScalars.first!.value - 97)] += 1\n            }\n        }\n        var ans = \"\"\n        for w in words {\n            if !ans.isEmpty && w.count >= ans.count {\n                continue\n            }\n            var t = [Int](repeating: 0, count: 26)\n            for c in w {\n                t[Int(c.asciiValue! - 97)] += 1\n            }\n            var ok = true\n            for i in 0..<26 {\n                if t[i] < cnt[i] {\n                    ok = false\n                    break\n                }\n            }\n            if ok {\n                ans = w\n            }\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide shortest-completing-word)\n(define (shortest-completing-word license-plate words)\n  (define (count-letters s)\n    (define h (make-hash))\n    (for ([c (in-string s)])\n      (define lc (char-downcase c))\n      (when (char-alphabetic? lc)\n        (hash-set! h lc (+ 1 (hash-ref h lc 0)))))\n    h)\n  (define need (count-letters license-plate))\n  (define (covers? word)\n    (define have (count-letters word))\n    (for/and ([(k v) (in-hash need)])\n      (>= (hash-ref have k 0) v)))\n  (define ans #f)\n  (for ([w (in-list words)])\n    (when (covers? w)\n      (when (or (not ans) (< (string-length w) (string-length ans)))\n        (set! ans w))))\n  (or ans \"\"))\n"
   }
  },
  "tags": [

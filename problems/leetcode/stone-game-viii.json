@@ -1318,6 +1318,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int StoneGameVIII(int[] stones) {\n        int n = stones.Length;\n        long[] prefix = new long[n];\n        prefix[0] = stones[0];\n        for (int i = 1; i < n; i++) {\n            prefix[i] = prefix[i - 1] + stones[i];\n        }\n\n        long dp = prefix[n - 1];\n        for (int i = n - 2; i >= 1; i--) {\n            long take = prefix[i] - dp;\n            if (take > dp) {\n                dp = take;\n            }\n        }\n\n        return (int)dp;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n\n(provide stone-game-viii)\n(define (stone-game-viii stones)\n  (define n (length stones))\n  (define s (list->vector (append stones '())))\n  (for ([i (in-range 1 n)])\n    (vector-set! s i (+ (vector-ref s i) (vector-ref s (- i 1)))))\n  (define best (vector-ref s (- n 1)))\n  (for ([i (in-range (- n 2) 0 -1)])\n    (set! best (max best (- (vector-ref s i) best))))\n  best)\n"
   }
  },
  "tags": [

@@ -1474,6 +1474,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int StoneGameII(int[] piles) {\n        int n = piles.Length;\n        int[] suffix = new int[n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            suffix[i] = suffix[i + 1] + piles[i];\n        }\n\n        int[,] dp = new int[n + 1, n + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            for (int m = 1; m <= n; m++) {\n                if (2 * m >= n - i) {\n                    dp[i, m] = suffix[i];\n                } else {\n                    int best = 0;\n                    int maxTake = Math.Min(2 * m, n - i);\n                    for (int x = 1; x <= maxTake; x++) {\n                        int nextM = Math.Min(n, Math.Max(m, x));\n                        int cand = suffix[i] - dp[i + x, nextM];\n                        if (cand > best) {\n                            best = cand;\n                        }\n                    }\n                    dp[i, m] = best;\n                }\n            }\n        }\n        return dp[0, 1];\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide stone-game-ii)\n(define (stone-game-ii piles)\n  (define n (length piles))\n  (define s (make-vector (+ n 1) 0))\n  (for ([i (in-range n)]) (vector-set! s (+ i 1) (+ (vector-ref s i) (list-ref piles i))))\n  (define f (make-vector (* n (+ n 1)) 0))\n  (define (dfs i m)\n    (if (>= (* 2 m) (- n i)) (- (vector-ref s n) (vector-ref s i))\n        (let ([idx (+ (* i (+ n 1)) m)])\n          (if (> (vector-ref f idx) 0) (vector-ref f idx)\n              (let loop ([x 1] [best 0])\n                (if (> x (* 2 m)) (begin (vector-set! f idx best) best)\n                    (let ([val (- (- (vector-ref s n) (vector-ref s i)) (dfs (+ i x) (max m x)))])\n                      (loop (+ x 1) (max best val)))))))))\n  (dfs 0 1))\n"
   }
  },
  "tags": [

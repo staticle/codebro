@@ -1682,6 +1682,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountCharacters(string[] words, string chars) {\n        int[] cnt = new int[26];\n        for (int i = 0; i < chars.Length; ++i) {\n            ++cnt[chars[i] - 'a'];\n        }\n        int ans = 0;\n        foreach (string w in words) {\n            int[] wc = new int[26];\n            bool ok = true;\n            for (int i = 0; i < w.Length; ++i) {\n                int j = w[i] - 'a';\n                if (++wc[j] > cnt[j]) {\n                    ok = false;\n                    break;\n                }\n            }\n            if (ok) {\n                ans += w.Length;\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-characters)\n(define (count-characters words chars)\n  (define cnt (make-vector 26 0))\n  (for ([c (in-string chars)]) (vector-set! cnt (- (char->integer c) 97) (+ (vector-ref cnt (- (char->integer c) 97)) 1)))\n  (define ans 0)\n  (for ([w words])\n    (define wc (make-vector 26 0))\n    (define ok #t)\n    (for ([c (in-string w)])\n      (when ok\n        (define idx (- (char->integer c) 97))\n        (vector-set! wc idx (+ (vector-ref wc idx) 1))\n        (when (> (vector-ref wc idx) (vector-ref cnt idx)) (set! ok #f))))\n    (when ok (set! ans (+ ans (string-length w)))))\n  ans)\n"
   }
  },
  "tags": [

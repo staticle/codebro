@@ -1687,6 +1687,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountSubarrays(int[] nums, int k) {\n        int mx = 0;\n        foreach (int x in nums) {\n            if (x > mx) {\n                mx = x;\n            }\n        }\n        int n = nums.Length;\n        long ans = 0;\n        int cnt = 0, j = 0;\n        foreach (int x in nums) {\n            while (j < n && cnt < k) {\n                cnt += nums[j++] == mx ? 1 : 0;\n            }\n            if (cnt < k) {\n                break;\n            }\n            ans += n - j + 1;\n            cnt -= x == mx ? 1 : 0;\n        }\n        return (int) ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-subarrays)\n(define (count-subarrays nums k)\n  (define v (list->vector nums))\n  (define n (vector-length v))\n  (define mx (for/fold ([m (vector-ref v 0)]) ([x (in-vector v)]) (max m x)))\n  (define ans 0) (define cnt 0) (define j 0)\n  (for ([x (in-vector v)])\n    (let advance ()\n      (when (and (< j n) (< cnt k))\n        (when (= mx (vector-ref v j)) (set! cnt (add1 cnt)))\n        (set! j (add1 j))\n        (advance)))\n    (when (>= cnt k)\n      (set! ans (+ ans (- n j -1)))\n      (when (= mx x) (set! cnt (sub1 cnt)))))\n  ans)\n"
   }
  },
  "tags": [

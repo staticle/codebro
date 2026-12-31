@@ -1480,6 +1480,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MakeArrayPositive(int[] nums) {\n        int ans = 0;\n        long preMx = 0;\n        long s = 0;\n        for (int l = -1, r = 0; r < nums.Length; r++) {\n            long x = nums[r];\n            s += x;\n            if (r - l > 2 && s <= preMx) {\n                ans++;\n                l = r;\n                preMx = 0;\n                s = 0;\n            } else if (r - l >= 2) {\n                long prevTwo = s - x - nums[r - 1];\n                if (prevTwo > preMx) {\n                    preMx = prevTwo;\n                }\n            }\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide make-array-positive)\n(define (make-array-positive nums)\n  (define v (list->vector nums)) (define n (vector-length v))\n  (let loop ([l -1] [r 0] [ans 0] [pre-mx 0] [s 0])\n    (if (= r n) ans\n        (let ([x (vector-ref v r)] [ns (+ s (vector-ref v r))])\n          (if (and (> (- r l) 2) (<= ns pre-mx))\n              (loop r (add1 r) (add1 ans) 0 0)\n              (loop l (add1 r) ans\n                    (if (>= (- r l) 2)\n                        (max pre-mx (- ns x (vector-ref v (sub1 r))))\n                        pre-mx)\n                    ns))))))"
   }
  },
  "tags": [

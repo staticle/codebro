@@ -2086,6 +2086,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximizeSquareHoleArea(int n, int m, int[] hBars, int[] vBars) {\n        int side = Math.Min(MaxGap(hBars), MaxGap(vBars));\n        return side * side;\n    }\n\n    private int MaxGap(int[] nums) {\n        Array.Sort(nums);\n        int ans = 1, cnt = 1;\n        for (int i = 1; i < nums.Length; ++i) {\n            if (nums[i] == nums[i - 1] + 1) {\n                ++cnt;\n                if (cnt > ans) {\n                    ans = cnt;\n                }\n            } else {\n                cnt = 1;\n            }\n        }\n        return ans + 1;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximize-square-hole-area)\n(define (maximize-square-hole-area n m h-bars v-bars)\n  (define (streak nums)\n    (define s (sort (remove-duplicates nums) <))\n    (let loop ([xs s] [prev #f] [cnt 0] [ans 1])\n      (cond [(null? xs) (add1 ans)]\n            [(and prev (= (car xs) (add1 prev)))\n             (loop (cdr xs) (car xs) (add1 cnt) (max ans (add1 cnt)))]\n            [else (loop (cdr xs) (car xs) 1 ans)])))\n  (expt (min (streak h-bars) (streak v-bars)) 2))\n"
   }
  },
  "tags": [

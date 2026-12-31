@@ -108,6 +108,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string MaximumNumber(string num, int[] change) {\n        char[] s = num.ToCharArray();\n        bool changed = false;\n        for (int i = 0; i < s.Length; ++i) {\n            char d = (char)(change[s[i] - '0'] + '0');\n            if (changed && d < s[i]) {\n                break;\n            }\n            if (d > s[i]) {\n                changed = true;\n                s[i] = d;\n            }\n        }\n        return new string(s);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-number)\n(define (maximum-number num change)\n  (define v (list->vector (string->list num)))\n  (define changed #f)\n  (define len (vector-length v))\n  (let loop ([i 0])\n    (when (< i len)\n      (define c (vector-ref v i))\n      (define d (integer->char (+ (char->integer #\\0) (list-ref change (- (char->integer c) (char->integer #\\0))))))\n      (if (and changed (char<? d c))\n          (void)\n          (begin\n            (when (char>? d c)\n              (vector-set! v i d)\n              (set! changed #t))\n            (loop (+ i 1))))))\n  (list->string (vector->list v)))\n"
   }
  },
  "tags": [

@@ -1880,6 +1880,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    private var p: [Int] = []\n\n    private func find(_ x: Int) -> Int {\n        if p[x] != x {\n            p[x] = find(p[x])\n        }\n        return p[x]\n    }\n\n    func minCost(n: Int, edges: [[Int]], k: Int) -> Int {\n        if k == n {\n            return 0\n        }\n        p = Array(0..<n)\n        let sorted = edges.sorted { $0[2] < $1[2] }\n        var cnt = n\n        for e in sorted {\n            let u = e[0], v = e[1], w = e[2]\n            let pu = find(u), pv = find(v)\n            if pu != pv {\n                p[pu] = pv\n                cnt -= 1\n                if cnt <= k {\n                    return w\n                }\n            }\n        }\n        return 0\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-cost)\n(define (min-cost n edges k)\n  (if (= k n)\n      0\n      (let ([es (sort edges < #:key caddr)]\n            [p (build-vector n (lambda (i) i))]\n            [cnt n])\n        (define (find x)\n          (let loop ([x x])\n            (if (= (vector-ref p x) x)\n                x\n                (begin (vector-set! p x (vector-ref p (vector-ref p x)))\n                       (loop (vector-ref p x))))))\n        (let/ec return\n          (for ([e (in-list es)])\n            (define pu (find (car e))) (define pv (find (cadr e)))\n            (when (not (= pu pv))\n              (vector-set! p pu pv)\n              (set! cnt (sub1 cnt))\n              (when (<= cnt k) (return (caddr e)))))\n          0))))"
   }
  },
  "tags": [

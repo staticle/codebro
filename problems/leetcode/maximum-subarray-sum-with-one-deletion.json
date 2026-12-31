@@ -1478,6 +1478,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumSum(int[] arr) {\n        int n = arr.Length;\n        int[] left = new int[n];\n        int[] right = new int[n];\n        int ans = -(1 << 30);\n        int s = 0;\n        for (int i = 0; i < n; ++i) {\n            s = Math.Max(s, 0) + arr[i];\n            left[i] = s;\n            ans = Math.Max(ans, left[i]);\n        }\n        s = 0;\n        for (int i = n - 1; i >= 0; --i) {\n            s = Math.Max(s, 0) + arr[i];\n            right[i] = s;\n        }\n        for (int i = 1; i < n - 1; ++i) {\n            ans = Math.Max(ans, left[i - 1] + right[i + 1]);\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-sum)\n(define (maximum-sum arr)\n  (define v (list->vector arr))\n  (define n (vector-length v))\n  (define left (make-vector n 0))\n  (define right (make-vector n 0))\n  (let loop ([i 0] [s 0])\n    (when (< i n)\n      (define ns (+ (max s 0) (vector-ref v i)))\n      (vector-set! left i ns)\n      (loop (add1 i) ns)))\n  (let loop ([i (sub1 n)] [s 0])\n    (when (>= i 0)\n      (define ns (+ (max s 0) (vector-ref v i)))\n      (vector-set! right i ns)\n      (loop (sub1 i) ns)))\n  (define ans (for/fold ([m (vector-ref left 0)]) ([x (in-vector left)]) (max m x)))\n  (for/fold ([ans ans]) ([i (in-range 1 (sub1 n))])\n    (max ans (+ (vector-ref left (sub1 i)) (vector-ref right (add1 i))))))\n"
   }
  },
  "tags": [

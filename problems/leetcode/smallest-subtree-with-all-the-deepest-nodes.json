@@ -1456,6 +1456,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public TreeNode SubtreeWithAllDeepest(TreeNode root) {\n        return Dfs(root).node;\n    }\n\n    private (TreeNode node, int depth) Dfs(TreeNode root) {\n        if (root == null) {\n            return (null, 0);\n        }\n        var left = Dfs(root.left);\n        var right = Dfs(root.right);\n        if (left.depth > right.depth) {\n            return (left.node, left.depth + 1);\n        }\n        if (left.depth < right.depth) {\n            return (right.node, right.depth + 1);\n        }\n        return (root, left.depth + 1);\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide subtree-with-all-deepest)\n(define (subtree-with-all-deepest root)\n  (define (dfs nd)\n    (if (not nd) (values #f 0)\n        (let-values ([(l ld) (dfs (TreeNode-left nd))]\n                     [(r rd) (dfs (TreeNode-right nd))])\n          (cond [(> ld rd) (values l (add1 ld))]\n                [(< ld rd) (values r (add1 rd))]\n                [else (values nd (add1 ld))]))))\n  (let-values ([(res _) (dfs root)]) res))\n"
   }
  },
  "tags": [

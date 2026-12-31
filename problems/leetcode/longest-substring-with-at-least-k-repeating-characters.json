@@ -1687,6 +1687,9 @@
   },
   "erlang": {
    "solution": "longest_substring(S, K) ->\n    dfs(list_to_tuple(S), 0, length(S) - 1, K).\n\ndfs(_Chars, L, R, _K) when L > R ->\n    0;\ndfs(Chars, L, R, K) ->\n    Counts = count(Chars, L, R, #{}),\n    case find_split(maps:to_list(Counts), K) of\n        none ->\n            R - L + 1;\n        C ->\n            segments(Chars, L, R, C, K, 0)\n    end.\n\ncount(_Chars, L, R, Counts) when L > R ->\n    Counts;\ncount(Chars, L, R, Counts) ->\n    C = element(L + 1, Chars),\n    count(Chars, L + 1, R, maps:update_with(C, fun(V) -> V + 1 end, 1, Counts)).\n\nfind_split([], _K) ->\n    none;\nfind_split([{C, V} | Rest], K) ->\n    case V < K of\n        true -> C;\n        false -> find_split(Rest, K)\n    end.\n\nsegments(_Chars, I, R, _C, _K, Best) when I > R ->\n    Best;\nsegments(Chars, I, R, C, K, Best) ->\n    case element(I + 1, Chars) of\n        C ->\n            segments(Chars, I + 1, R, C, K, Best);\n        _ ->\n            J = skip(Chars, I, R, C),\n            segments(Chars, J, R, C, K, max(Best, dfs(Chars, I, J - 1, K)))\n    end.\n\nskip(Chars, J, R, C) when J =< R ->\n    case element(J + 1, Chars) of\n        C -> skip(Chars, J + 1, R, C);\n        _ -> J\n    end;\nskip(_Chars, J, _R, _C) ->\n    J.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide longest-substring)\n(define (longest-substring s k)\n  (define (solve l r)\n    (if (< (- r l) k)\n        0\n        (let ([counts (make-hash)])\n          (for ([i (in-range l r)])\n            (define c (string-ref s i))\n            (hash-set! counts c (add1 (hash-ref counts c 0))))\n          (define split-pos\n            (for/first ([i (in-range l r)]\n                        #:when (< (hash-ref counts (string-ref s i)) k))\n              i))\n          (if (not split-pos)\n              (- r l)\n              (max (solve l split-pos) (solve (add1 split-pos) r))))))\n  (solve 0 (string-length s)))\n"
   }
  },
  "tags": [

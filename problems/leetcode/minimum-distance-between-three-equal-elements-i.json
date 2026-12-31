@@ -1472,6 +1472,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinimumDistance(int[] nums) {\n        int n = nums.Length;\n        Dictionary<int, List<int>> g = new Dictionary<int, List<int>>();\n        for (int i = 0; i < n; i++) {\n            if (!g.TryGetValue(nums[i], out List<int> list)) {\n                list = new List<int>();\n                g[nums[i]] = list;\n            }\n            list.Add(i);\n        }\n        const int inf = 1 << 30;\n        int ans = inf;\n        foreach (List<int> ls in g.Values) {\n            int m = ls.Count;\n            for (int h = 0; h < m - 2; h++) {\n                int i = ls[h];\n                int k = ls[h + 2];\n                int t = (k - i) * 2;\n                if (t < ans) {\n                    ans = t;\n                }\n            }\n        }\n        return ans == inf ? -1 : ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide minimum-distance)\n(define (minimum-distance nums)\n  (define groups (make-hash))\n  (for ((i (in-naturals)) (x nums))\n    (hash-update! groups x (lambda (ls) (append ls (list i))) '()))\n  (define best #f)\n  (for ((ls (hash-values groups)))\n    (define m (length ls))\n    (for ((h (in-range (max 0 (- m 2)))))\n      (define i (list-ref ls h))\n      (define k (list-ref ls (+ h 2)))\n      (define t (* (- k i) 2))\n      (when (or (not best) (< t best))\n        (set! best t))))\n  (if best best -1))\n"
   }
  },
  "tags": [

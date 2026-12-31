@@ -1197,6 +1197,9 @@
   },
   "erlang": {
    "solution": "generate_possible_next_moves(CurrentState) ->\n    Arr = list_to_tuple(CurrentState),\n    N = tuple_size(Arr),\n    [flip_pair(Arr, I) || I <- lists:seq(0, N - 2), element(I + 1, Arr) == $+, element(I + 2, Arr) == $+].\n\nflip_pair(Arr, I) -> setelement(I + 1, setelement(I + 2, Arr, $-), $-).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide generate-possible-next-moves)\n\n(define (generate-possible-next-moves currentState)\n  (define n (string-length currentState))\n  (define ans '())\n  (for ([i (in-range (- n 1))])\n    (when (and (char=? (string-ref currentState i) #\\+)\n               (char=? (string-ref currentState (+ i 1)) #\\+))\n      (define chars (string->list currentState))\n      (define lst (list->vector chars))\n      (vector-set! lst i #\\-)\n      (vector-set! lst (+ i 1) #\\-)\n      (set! ans (cons (list->string (vector->list lst)) ans))))\n  (reverse ans))\n"
   }
  },
  "tags": [

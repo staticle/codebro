@@ -1485,6 +1485,9 @@
   },
   "scala": {
    "solution": "object Solution {\n  private class Trie {\n    val children = Array.fill[Trie](26)(null)\n    var isEnd: Boolean = false\n\n    def insert(w: String): Unit = {\n      var node: Trie = this\n      var i = 0\n      while (i < w.length) {\n        val idx = w.charAt(i) - 'a'\n        if (node.children(idx) == null) {\n          node.children(idx) = new Trie()\n        }\n        node = node.children(idx)\n        i += 1\n      }\n      node.isEnd = true\n    }\n\n    def search(w: String): Boolean = {\n      var node: Trie = this\n      var i = 0\n      while (i < w.length) {\n        val idx = w.charAt(i) - 'a'\n        node = node.children(idx)\n        if (!node.isEnd) return false\n        i += 1\n      }\n      true\n    }\n  }\n\n  def longestWord(words: Array[String]): String = {\n    val trie = new Trie()\n    for (w <- words) {\n      trie.insert(w)\n    }\n\n    var ans = \"\"\n    for (w <- words) {\n      if ((w.length > ans.length || (w.length == ans.length && w.compareTo(ans) < 0)) && trie.search(w)) {\n        ans = w\n      }\n    }\n    ans\n  }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(require racket/set racket/string)\n\n(provide longest-word)\n(define (longest-word words)\n  (define s (list->set words))\n  (define (has-all? w)\n    (let loop ([i 1])\n      (cond\n        [(> i (string-length w)) #t]\n        [(set-member? s (substring w 0 i)) (loop (+ i 1))]\n        [else #f])))\n  (define ans \"\")\n  (for ([w words])\n    (when (and (has-all? w)\n               (or (> (string-length w) (string-length ans))\n                   (and (= (string-length w) (string-length ans))\n                        (string<? w ans))))\n      (set! ans w)))\n  ans)\n"
   }
  },
  "tags": [

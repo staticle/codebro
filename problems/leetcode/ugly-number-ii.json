@@ -1485,6 +1485,9 @@
   },
   "typescript": {
    "solution": "/**\n * @param {number} n\n * @return {number}\n */\nvar nthUglyNumber = function (n) {\n    let dp = [1];\n    let p2 = 0,\n        p3 = 0,\n        p5 = 0;\n    for (let i = 1; i < n; ++i) {\n        const next2 = dp[p2] * 2,\n            next3 = dp[p3] * 3,\n            next5 = dp[p5] * 5;\n        dp[i] = Math.min(next2, Math.min(next3, next5));\n        if (dp[i] == next2) ++p2;\n        if (dp[i] == next3) ++p3;\n        if (dp[i] == next5) ++p5;\n        dp.push(dp[i]);\n    }\n    return dp[n - 1];\n};"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide nth-ugly-number)\n\n(define (nth-ugly-number n)\n  (define dp (make-vector n 1))\n  (define i2 0)\n  (define i3 0)\n  (define i5 0)\n  (for ([i (in-range 1 n)])\n    (define n2 (* 2 (vector-ref dp i2)))\n    (define n3 (* 3 (vector-ref dp i3)))\n    (define n5 (* 5 (vector-ref dp i5)))\n    (define nxt (min n2 n3 n5))\n    (vector-set! dp i nxt)\n    (when (= nxt n2) (set! i2 (add1 i2)))\n    (when (= nxt n3) (set! i3 (add1 i3)))\n    (when (= nxt n5) (set! i5 (add1 i5))))\n  (vector-ref dp (sub1 n)))\n"
   }
  },
  "tags": [

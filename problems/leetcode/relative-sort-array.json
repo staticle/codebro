@@ -1676,6 +1676,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    fun relativeSortArray(arr1: List<Int>, arr2: List<Int>): List<Int> {\n        val pos = HashMap<Int, Int>()\n        for (i in arr2.indices) {\n            pos[arr2[i]] = i\n        }\n        return arr1.sortedWith { a, b ->\n            val pa = pos.getOrElse(a) { 1000 + a }\n            val pb = pos.getOrElse(b) { 1000 + b }\n            pa - pb\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide relative-sort-array)\n(define (relative-sort-array arr1 arr2)\n  (define pos (make-hash))\n  (for ([x arr2] [i (in-naturals)]) (hash-set! pos x i))\n  (define n2 (length arr2))\n  (define paired (for/list ([x arr1])\n                   (list (hash-ref pos x n2) x)))\n  (define sorted (sort paired (lambda (a b)\n                               (or (< (first a) (first b))\n                                   (and (= (first a) (first b)) (< (second a) (second b)))))))\n  (map second sorted))\n"
   }
  },
  "tags": [

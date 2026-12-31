@@ -1037,6 +1037,9 @@
   },
   "swift": {
    "solution": "class Solution {\n    func xorAfterQueries(nums: [Int], queries: [[Int]]) -> Int {\n        let mod = 1_000_000_007\n        var nums = nums\n        for q in queries {\n            let l = q[0], r = q[1], k = q[2], v = q[3]\n            var idx = l\n            while idx <= r {\n                nums[idx] = (nums[idx] * v) % mod\n                idx += k\n            }\n        }\n        var ans = 0\n        for x in nums {\n            ans ^= x\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide xor-after-queries)\n(define (xor-after-queries nums queries)\n  (define mod 1000000007)\n  (define arr (list->vector nums))\n  (for ([q queries])\n    (define l (list-ref q 0))\n    (define r (list-ref q 1))\n    (define k (list-ref q 2))\n    (define v (list-ref q 3))\n    (let loop ([idx l])\n      (when (<= idx r)\n        (vector-set! arr idx (modulo (* (vector-ref arr idx) v) mod))\n        (loop (+ idx k)))))\n  (for/fold ([xr 0]) ([x (in-vector arr)]) (bitwise-xor xr x)))\n"
   }
  },
  "tags": [

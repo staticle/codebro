@@ -1477,6 +1477,9 @@
   },
   "erlang": {
    "solution": "max_balanced_subarray(Nums) ->\n    {_, _, _, Ans} =\n        lists:foldl(\n            fun({X, I}, {Seen, A, B, Ans0}) ->\n                A1 = A bxor X,\n                B1 =\n                    case X rem 2 of\n                        0 -> B + 1;\n                        _ -> B - 1\n                    end,\n                case maps:find({A1, B1}, Seen) of\n                    {ok, J} -> {Seen, A1, B1, max(Ans0, I - J)};\n                    error -> {maps:put({A1, B1}, I, Seen), A1, B1, Ans0}\n                end\n            end,\n            {#{{0, 0} => -1}, 0, 0, 0},\n            lists:zip(Nums, lists:seq(0, length(Nums) - 1))\n        ),\n    Ans.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-balanced-subarray)\n(define (max-balanced-subarray nums)\n  (define d (make-hash))\n  (hash-set! d (cons 0 (length nums)) -1)\n  (define a 0)\n  (define b (length nums))\n  (define ans 0)\n  (for ((i (in-naturals)) (x nums))\n    (set! a (bitwise-xor a x))\n    (set! b (+ b (if (even? x) 1 -1)))\n    (define key (cons a b))\n    (if (hash-has-key? d key)\n        (set! ans (max ans (- i (hash-ref d key))))\n        (hash-set! d key i)))\n  ans)\n"
   }
  },
  "tags": [

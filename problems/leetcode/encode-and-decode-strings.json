@@ -1473,6 +1473,9 @@
   },
   "erlang": {
    "solution": "encode(Strs) ->\n    lists:append([encode_one(S) || S <- Strs]).\n\nencode_one(S) ->\n    Digits = integer_to_list(length(S)),\n    Pad = lists:duplicate(max(0, 4 - length(Digits)), $\\s),\n    Pad ++ Digits ++ S.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide encode decode)\n\n(define (encode strs)\n  (define out (open-output-string))\n  (for ([s (in-list strs)])\n    (define n (string-length s))\n    (fprintf out \"~a\" (~a n #:width 4 #:pad-string \" \" #:align 'right))\n    (display s out))\n  (get-output-string out))\n\n(define (decode s)\n  (define n (string-length s))\n  (let loop ([i 0] [ans '()])\n    (if (>= i n)\n        (reverse ans)\n        (let* ([size (string->number (string-trim (substring s i (+ i 4))))]\n               [start (+ i 4)]\n               [end (+ start size)])\n          (loop end (cons (substring s start end) ans))))))\n"
   }
  },
  "tags": [

@@ -1016,6 +1016,9 @@
   },
   "typescript": {
    "solution": "function largestWordCount(messages: string[], senders: string[]): string {\n    const cnt: { [key: string]: number } = {};\n\n    for (let i = 0; i < messages.length; ++i) {\n        const v = messages[i].split(' ').length;\n        cnt[senders[i]] = (cnt[senders[i]] || 0) + v;\n    }\n\n    let ans = senders[0];\n    for (const k in cnt) {\n        if (cnt[ans] < cnt[k] || (cnt[ans] === cnt[k] && ans < k)) {\n            ans = k;\n        }\n    }\n\n    return ans;\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(require racket/string)\n(provide largest-word-count)\n(define (largest-word-count messages senders)\n  (let ([cnt (make-hash)])\n    (for ([m messages] [s senders])\n      (let ([v (length (string-split m))])\n        (hash-update! cnt s (lambda (x) (+ x v)) 0)))\n    (let ([ans (car senders)])\n      (for ([(k v) (in-hash cnt)])\n        (when (or (> v (hash-ref cnt ans))\n                  (and (= v (hash-ref cnt ans)) (string>? k ans)))\n          (set! ans k)))\n      ans)))\n"
   }
  },
  "tags": [

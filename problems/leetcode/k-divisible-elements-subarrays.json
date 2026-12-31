@@ -1885,6 +1885,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int CountDistinct(int[] nums, int k, int p) {\n        var seen = new HashSet<long>();\n        int n = nums.Length;\n        long base1 = 131, base2 = 13331;\n        long mod1 = 1000000007L, mod2 = 1000000009L;\n        for (int i = 0; i < n; ++i) {\n            long h1 = 0, h2 = 0;\n            int cnt = 0;\n            for (int j = i; j < n; ++j) {\n                if (nums[j] % p == 0) {\n                    ++cnt;\n                }\n                if (cnt > k) {\n                    break;\n                }\n                h1 = (h1 * base1 + nums[j]) % mod1;\n                h2 = (h2 * base2 + nums[j]) % mod2;\n                seen.Add((h1 << 32) | (h2 & 0xFFFFFFFFL));\n            }\n        }\n        return seen.Count;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide count-distinct)\n(define MOD1 1000000007) (define MOD2 1000000009)\n(define (count-distinct nums k p)\n  (define v (list->vector nums)) (define n (vector-length v)) (define seen (make-hash))\n  (for ([i (in-range n)])\n    (let loop ([j i] [h1 0] [h2 0] [cnt 0])\n      (when (< j n)\n        (define x (vector-ref v j))\n        (define c (if (= (modulo x p) 0) (add1 cnt) cnt))\n        (when (<= c k)\n          (define nh1 (modulo (+ (* h1 131) x) MOD1))\n          (define nh2 (modulo (+ (* h2 13331) x) MOD2))\n          (hash-set! seen (cons nh1 nh2) #t)\n          (loop (add1 j) nh1 nh2 c)))))\n  (hash-count seen))"
   }
  },
  "tags": [

@@ -1696,6 +1696,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int ThreeSumMulti(int[] arr, int target) {\n        const int mod = 1_000_000_007;\n        int[] cnt = new int[101];\n        foreach (int x in arr) {\n            ++cnt[x];\n        }\n        int n = arr.Length;\n        long ans = 0;\n        for (int j = 0; j < n; ++j) {\n            --cnt[arr[j]];\n            for (int i = 0; i < j; ++i) {\n                int c = target - arr[i] - arr[j];\n                if (c >= 0 && c < cnt.Length) {\n                    ans = (ans + cnt[c]) % mod;\n                }\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide three-sum-multi)\n(define MOD 1000000007)\n(define (three-sum-multi arr target)\n  (define cnt (make-hash))\n  (for ([x (in-list arr)]) (hash-update! cnt x add1 0))\n  (define ans 0)\n  (define a (list->vector arr))\n  (define n (vector-length a))\n  (for ([j (in-range n)])\n    (define b (vector-ref a j))\n    (hash-update! cnt b sub1)\n    (for ([i (in-range j)])\n      (define c (- target (vector-ref a i) b))\n      (set! ans (modulo (+ ans (hash-ref cnt c 0)) MOD))))\n  ans)\n"
   }
  },
  "tags": [

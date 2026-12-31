@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int NumFriendRequests(int[] ages) {\n        const int m = 121;\n        int[] cnt = new int[m];\n        foreach (int x in ages) {\n            ++cnt[x];\n        }\n        long ans = 0;\n        for (int ax = 1; ax < m; ++ax) {\n            for (int ay = 1; ay < m; ++ay) {\n                if (!(ay <= 0.5 * ax + 7 || ay > ax || (ay > 100 && ax < 100))) {\n                    ans += (long)cnt[ax] * (cnt[ay] - (ax == ay ? 1 : 0));\n                }\n            }\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide num-friend-requests)\n\n(define (num-friend-requests ages)\n  (define cnt (make-vector 121 0))\n  (for ([a (in-list ages)])\n    (vector-set! cnt a (+ 1 (vector-ref cnt a))))\n  (define ans 0)\n  (for ([a (in-range 1 121)])\n    (define ca (vector-ref cnt a))\n    (when (> ca 0)\n      (for ([b (in-range 1 121)])\n        (define cb (vector-ref cnt b))\n        (when (> cb 0)\n          (unless (or (<= b (+ (* 0.5 a) 7))\n                      (> b a)\n                      (and (> b 100) (< a 100)))\n            (set! ans (+ ans (* ca cb)))\n            (when (= a b)\n              (set! ans (- ans ca))))))))\n  ans)\n"
   }
  },
  "tags": [

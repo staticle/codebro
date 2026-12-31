@@ -1483,6 +1483,9 @@
   },
   "erlang": {
    "solution": "length_longest_path(Input) ->\n    {_Dirs, Best} = lists:foldl(fun visit/2, {#{}, 0}, lines(Input, [], [])),\n    Best.\n\nvisit(Line, {Dirs, Best}) ->\n    {Depth, Name} = indent(Line, 0),\n    Base = case Depth of\n        0 -> 0;\n        _ -> maps:get(Depth - 1, Dirs, 0) + 1\n    end,\n    Cur = Base + length(Name),\n    case lists:member($., Name) of\n        true ->\n            {Dirs, max(Best, Cur)};\n        false ->\n            {maps:put(Depth, Cur, Dirs), Best}\n    end.\n\nindent([$\\t | Rest], Depth) ->\n    indent(Rest, Depth + 1);\nindent(Line, Depth) ->\n    {Depth, Line}.\n\nlines([], Cur, Acc) ->\n    lists:reverse([lists:reverse(Cur) | Acc]);\nlines([$\\n | Rest], Cur, Acc) ->\n    lines(Rest, [], [lists:reverse(Cur) | Acc]);\nlines([C | Rest], Cur, Acc) ->\n    lines(Rest, [C | Cur], Acc).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide length-longest-path)\n(define (length-longest-path input)\n  (define lines (regexp-split #rx\"\\n\" input))\n  (define depth-len (make-hash))\n  (hash-set! depth-len 0 0)\n  (define best 0)\n  (for ([line lines])\n    (define depth 0)\n    (define i 0)\n    (define len (string-length line))\n    (let loop ()\n      (when (and (< i len) (char=? (string-ref line i) #\\tab))\n        (set! depth (add1 depth))\n        (set! i (add1 i))\n        (loop)))\n    (define name (substring line i))\n    (define name-len (string-length name))\n    (if (regexp-match? #rx\"\\\\.\" name)\n        (set! best (max best (+ (hash-ref depth-len depth 0) name-len)))\n        (hash-set! depth-len (add1 depth) (+ (hash-ref depth-len depth 0) name-len 1))))\n  best)\n"
   }
  },
  "tags": [

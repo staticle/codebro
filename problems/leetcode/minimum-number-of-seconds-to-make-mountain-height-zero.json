@@ -1685,6 +1685,9 @@
   },
   "kotlin": {
    "solution": "\nclass Solution {\n    fun minNumberOfSeconds(mountainHeight: Int, workerTimes: List<Int>): Int {\n        fun check(t: Long): Boolean {\n            var h = 0L\n            for (wt in workerTimes) {\n                h += (kotlin.math.sqrt(t * 2.0 / wt + 0.25) - 0.5).toLong()\n            }\n            return h >= mountainHeight\n        }\n\n        var l = 1L\n        var r = 10_000_000_000_000_000L\n        while (l < r) {\n            val mid = (l + r) / 2\n            if (check(mid)) {\n                r = mid\n            } else {\n                l = mid + 1\n            }\n        }\n        return l.toInt()\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-number-of-seconds)\n(define (min-number-of-seconds mountain-height worker-times)\n  (define (check t)\n    (>= (for/sum ([wt (in-list worker-times)])\n          (exact-floor (- (sqrt (+ (/ (* 2.0 t) wt) 0.25)) 0.5)))\n        mountain-height))\n  (let bsearch ([lo 0] [hi (expt 10 16)])\n    (if (>= lo hi) lo\n        (let ([mid (quotient (+ lo hi) 2)])\n          (if (check mid) (bsearch lo mid) (bsearch (add1 mid) hi))))))\n"
   }
  },
  "tags": [

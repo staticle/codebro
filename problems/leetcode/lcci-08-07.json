@@ -1129,6 +1129,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private char[] s;\n    private char[] t;\n    private bool[] vis;\n    private List<string> ans;\n\n    public string[] Permutation(string S) {\n        s = S.ToCharArray();\n        int n = s.Length;\n        t = new char[n];\n        vis = new bool[n];\n        ans = new List<string>();\n        Dfs(0, n);\n        return ans.ToArray();\n    }\n\n    private void Dfs(int i, int n) {\n        if (i >= n) {\n            ans.Add(new string(t));\n            return;\n        }\n        for (int j = 0; j < n; ++j) {\n            if (!vis[j]) {\n                vis[j] = true;\n                t[i] = s[j];\n                Dfs(i + 1, n);\n                vis[j] = false;\n            }\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permutation)\n\n(define (permutation S)\n  (define n (string-length S))\n  (define vis (make-vector n #f))\n  (define buf (make-vector n #\\a))\n  (define ans '())\n  (let dfs ([pos 0])\n    (if (= pos n)\n        (set! ans (cons (list->string (vector->list buf)) ans))\n        (for ([j (in-range n)])\n          (unless (vector-ref vis j)\n            (vector-set! vis j #t)\n            (vector-set! buf pos (string-ref S j))\n            (dfs (add1 pos))\n            (vector-set! vis j #f)))))\n  (reverse ans))\n"
   }
  },
  "tags": [

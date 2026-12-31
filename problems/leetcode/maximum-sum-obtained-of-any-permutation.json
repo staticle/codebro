@@ -94,6 +94,9 @@
   },
   "swift": {
    "solution": "\nclass Solution {\n    func maxSumRangeQuery(nums: [Int], requests: [[Int]]) -> Int {\n        let n = nums.count\n        var d = [Int](repeating: 0, count: n)\n        for req in requests {\n            let l = req[0], r = req[1]\n            d[l] += 1\n            if r + 1 < n {\n                d[r + 1] -= 1\n            }\n        }\n        for i in 1..<n {\n            d[i] += d[i - 1]\n        }\n        let sortedNums = nums.sorted()\n        let sortedD = d.sorted()\n        let mod = 1_000_000_007\n        var ans = 0\n        for i in 0..<n {\n            ans = (ans + sortedNums[i] * sortedD[i]) % mod\n        }\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-sum-range-query)\n(define (max-sum-range-query nums requests)\n  (define n (length nums))\n  (define d (make-vector n 0))\n  (for ([req requests])\n    (define l (car req)) (define r (cadr req))\n    (vector-set! d l (add1 (vector-ref d l)))\n    (when (< (add1 r) n)\n      (vector-set! d (add1 r) (sub1 (vector-ref d (add1 r))))))\n  (for ([i (in-range 1 n)])\n    (vector-set! d i (+ (vector-ref d i) (vector-ref d (sub1 i)))))\n  (define ns (sort nums <))\n  (define ds (sort (vector->list d) <))\n  (define mod 1000000007)\n  (modulo (for/sum ([a ns] [b ds]) (* a b)) mod))\n"
   }
  },
  "tags": [

@@ -1470,6 +1470,9 @@
   },
   "erlang": {
    "solution": "can_partition(Nums) ->\n    Total = lists:sum(Nums),\n    case Total rem 2 of\n        1 ->\n            false;\n        0 ->\n            Target = Total div 2,\n            Bits = lists:foldl(fun(X, B) -> B bor (B bsl X) end, 1, Nums),\n            (Bits band (1 bsl Target)) =/= 0\n    end.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide can-partition)\n(define (can-partition nums)\n  (define s (apply + nums))\n  (if (not (even? s)) #f\n      (let* ([target (quotient s 2)]\n             [n (add1 target)]\n             [dp (make-vector n #f)])\n        (vector-set! dp 0 #t)\n        (when (and (not (null? nums)) (< (car nums) n))\n          (vector-set! dp (car nums) #t))\n        (define v (list->vector nums))\n        (for ([i (in-range 1 (vector-length v))])\n          (for ([j (in-range (sub1 n) (sub1 (vector-ref v i)) -1)])\n            (when (vector-ref dp (- j (vector-ref v i)))\n              (vector-set! dp j #t))))\n        (vector-ref dp target))))\n"
   }
  },
  "tags": [

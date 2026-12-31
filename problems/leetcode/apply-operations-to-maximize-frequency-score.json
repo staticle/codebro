@@ -1687,6 +1687,9 @@
   },
   "dart": {
    "solution": "class Solution {\n  int maxFrequencyScore(List<int> nums, int k) {\n    nums.sort();\n    final n = nums.length;\n    final s = List<int>.filled(n + 1, 0);\n    for (var i = 0; i < n; i++) {\n      s[i + 1] = s[i] + nums[i];\n    }\n    var l = 0;\n    var r = n;\n    while (l < r) {\n      final mid = (l + r + 1) >> 1;\n      var ok = false;\n      for (var i = 0; i <= n - mid; i++) {\n        final j = i + mid;\n        final m = (i + j) >> 1;\n        final x = nums[m];\n        final left = (m - i) * x - (s[m] - s[i]);\n        final right = (s[j] - s[m]) - ((j - m) * x);\n        if (left + right <= k) {\n          ok = true;\n          break;\n        }\n      }\n      if (ok) {\n        l = mid;\n      } else {\n        r = mid - 1;\n      }\n    }\n    return l;\n  }\n}\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-frequency-score)\n(define (max-frequency-score nums k)\n  (define arr (sort nums <))\n  (define n (length arr))\n  (define av (list->vector arr))\n  (define s (make-vector (+ n 1) 0))\n  (for ([i (in-range 1 (+ n 1))])\n    (vector-set! s i (+ (vector-ref s (- i 1)) (vector-ref av (- i 1)))))\n  (let loop ([l 0] [r n])\n    (if (>= l r)\n        l\n        (let ([mid (arithmetic-shift (+ l r 1) -1)])\n          (define ok\n            (for/or ([i (in-range 0 (+ (- n mid) 1))])\n              (let* ([j (+ i mid)]\n                     [m (quotient (+ i j) 2)]\n                     [x (vector-ref av m)]\n                     [left (- (* (- m i) x) (- (vector-ref s m) (vector-ref s i)))]\n                     [right (- (- (vector-ref s j) (vector-ref s m)) (* (- j m) x))])\n                (<= (+ left right) k))))\n          (if ok (loop mid r) (loop l (- mid 1)))))))\n"
   }
  },
  "tags": [

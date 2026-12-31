@@ -1471,6 +1471,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public string SmallestNumber(int n) {\n        long val = n;\n        int[] cnt = new int[10];\n        for (int i = 9; i > 1; --i) {\n            while (val % i == 0) {\n                cnt[i]++;\n                val /= i;\n            }\n        }\n        if (val > 1) {\n            return \"-1\";\n        }\n        var sb = new StringBuilder();\n        for (int i = 2; i < 10; ++i) {\n            for (int c = 0; c < cnt[i]; ++c) {\n                sb.Append(i);\n            }\n        }\n        return sb.Length == 0 ? \"1\" : sb.ToString();\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide smallest-number)\n(define (smallest-number n)\n  (define cnt (make-vector 10 0))\n  (define rem\n    (let loop-d ([d 9] [v n])\n      (if (< d 2)\n          v\n          (let loop-q ([vv v])\n            (if (and (> vv 0) (zero? (remainder vv d)))\n                (begin (vector-set! cnt d (add1 (vector-ref cnt d)))\n                       (loop-q (quotient vv d)))\n                (loop-d (sub1 d) vv))))))\n  (if (> rem 1)\n      \"-1\"\n      (let ([s (apply string-append\n                      (for/list ([d (in-range 2 10)])\n                        (make-string (vector-ref cnt d) (integer->char (+ 48 d)))))])\n        (if (string=? s \"\") \"1\" s))))"
   }
  },
  "tags": [

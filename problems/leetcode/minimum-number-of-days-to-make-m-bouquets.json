@@ -1893,6 +1893,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MinDays(int[] bloomDay, int m, int k) {\n        if ((long)m * k > bloomDay.Length) {\n            return -1;\n        }\n        int left = 1;\n        int right = 0;\n        foreach (int d in bloomDay) {\n            if (d > right) right = d;\n        }\n        while (left < right) {\n            int mid = left + ((right - left) >> 1);\n            if (CanMake(bloomDay, m, k, mid)) {\n                right = mid;\n            } else {\n                left = mid + 1;\n            }\n        }\n        return left;\n    }\n\n    private bool CanMake(int[] bloomDay, int m, int k, int days) {\n        int bouquets = 0;\n        int adjacent = 0;\n        foreach (int d in bloomDay) {\n            if (d <= days) {\n                adjacent++;\n                if (adjacent == k) {\n                    bouquets++;\n                    if (bouquets >= m) return true;\n                    adjacent = 0;\n                }\n            } else {\n                adjacent = 0;\n            }\n        }\n        return bouquets >= m;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide min-days)\n(define (min-days bloomDay m k)\n  (define mx (apply max bloomDay))\n  (define (check days)\n    (let loop ([bs bloomDay] [cnt 0] [cur 0])\n      (cond [(null? bs) (>= cnt m)]\n            [else (define x (car bs))\n                  (define newcur (if (<= x days) (add1 cur) 0))\n                  (if (= newcur k) (loop (cdr bs) (add1 cnt) 0)\n                      (loop (cdr bs) cnt newcur))])))\n  (let loop ([l 1] [r (add1 mx)])\n    (if (>= l r) (if (> l mx) -1 l)\n        (let ([mid (quotient (+ l r) 2)])\n          (if (check mid) (loop l mid) (loop (add1 mid) r))))))\n"
   }
  },
  "tags": [

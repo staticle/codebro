@@ -737,6 +737,9 @@
   },
   "ruby": {
    "solution": "def dices_probability(n)\n  f = Array.new(n + 1) { Array.new(6 * n + 1, 0) }\n\n  (1..6).each do |j|\n    f[1][j] = 1\n  end\n\n  (2..n).each do |i|\n    (i..(6 * i)).each do |j|\n      (1..6).each do |k|\n        if j >= k\n          f[i][j] += f[i - 1][j - k]\n        end\n      end\n    end\n  end\n\n  m = 6 ** n\n  ans = []\n  (n..(6 * n)).each do |j|\n    ans << f[n][j].to_f / m\n  end\n  ans\nend"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide dices-probability)\n(define (dices-probability n)\n  (define f (for/vector ([_ (in-range (add1 n))]) (make-vector (+ (* 6 n) 1) 0)))\n  (for ([j (in-range 1 7)]) (vector-set! (vector-ref f 1) j 1))\n  (for ([i (in-range 2 (add1 n))])\n    (define row (vector-ref f i)) (define prow (vector-ref f (sub1 i)))\n    (for ([j (in-range i (add1 (* 6 i)))])\n      (for ([k (in-range 1 7)])\n        (when (>= (- j k) 0)\n          (vector-set! row j (+ (vector-ref row j) (vector-ref prow (- j k))))))))\n  (define m (expt 6 n))\n  (for/list ([j (in-range n (add1 (* 6 n)))])\n    (/ (exact->inexact (vector-ref (vector-ref f n) j)) m)))"
   }
  },
  "tags": [],

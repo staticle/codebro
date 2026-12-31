@@ -1691,6 +1691,9 @@
   },
   "erlang": {
    "solution": "number_of_subarrays(Nums, K) ->\n    {Ans, _, _} =\n        lists:foldl(\n            fun(V, {A, T, Cnt}) ->\n                T2 = T + (V band 1),\n                A2 = A + maps:get(T2 - K, Cnt, 0),\n                {A2, T2, maps:update_with(T2, fun(X) -> X + 1 end, 1, Cnt)}\n            end,\n            {0, 0, #{0 => 1}},\n            Nums\n        ),\n    Ans.\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide number-of-subarrays)\n(define (number-of-subarrays nums k)\n  (define n (length nums))\n  (define cnt (make-vector (+ n 1) 0))\n  (vector-set! cnt 0 1)\n  (define t 0) (define ans 0)\n  (for ([v nums])\n    (set! t (+ t (bitwise-and v 1)))\n    (when (>= t k)\n      (set! ans (+ ans (vector-ref cnt (- t k)))))\n    (vector-set! cnt t (+ (vector-ref cnt t) 1)))\n  ans)\n"
   }
  },
  "tags": [

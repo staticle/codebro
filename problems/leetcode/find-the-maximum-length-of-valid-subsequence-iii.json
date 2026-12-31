@@ -1678,6 +1678,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaximumLength(int[] nums, int k) {\n        int n = nums.Length;\n        int[] f = new int[n];\n        Array.Fill(f, 1);\n        Dictionary<int, int> last = new Dictionary<int, int>();\n        int ans = 1;\n        for (int i = 0; i < n; i++) {\n            int x = nums[i] % k;\n            int y = (k - x) % k;\n            if (last.TryGetValue(y, out int j)) {\n                f[i] = Math.Max(f[i], f[j] + 1);\n                ans = Math.Max(ans, f[i]);\n            }\n            last[x] = i;\n        }\n        return ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide maximum-length)\n(define (maximum-length nums k)\n  (define f (make-vector (length nums) 1))\n  (define last (make-hash)) (define ans 1)\n  (for ([i (in-naturals)] [x0 (in-list nums)])\n    (define x (modulo x0 k))\n    (define y (modulo (- k x) k))\n    (when (hash-has-key? last y)\n      (vector-set! f i (max (vector-ref f i) (add1 (vector-ref f (hash-ref last y)))))\n      (set! ans (max ans (vector-ref f i))))\n    (hash-set! last x i))\n  ans)"
   }
  },
  "tags": [

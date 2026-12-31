@@ -1475,6 +1475,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool ValidUtf8(int[] data) {\n        int cnt = 0;\n        foreach (int v in data) {\n            if (cnt > 0) {\n                if ((v >> 6) != 0b10) {\n                    return false;\n                }\n                --cnt;\n            } else if ((v >> 7) == 0) {\n                cnt = 0;\n            } else if ((v >> 5) == 0b110) {\n                cnt = 1;\n            } else if ((v >> 4) == 0b1110) {\n                cnt = 2;\n            } else if ((v >> 3) == 0b11110) {\n                cnt = 3;\n            } else {\n                return false;\n            }\n        }\n        return cnt == 0;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide valid-utf8)\n(define (valid-utf8 data)\n  (define remaining 0)\n  (let loop ([lst data])\n    (cond\n      [(null? lst) (= remaining 0)]\n      [else\n       (define byte (bitwise-and (car lst) #xFF))\n       (cond\n         [(> remaining 0)\n          (if (= (bitwise-and byte #xC0) #x80)\n              (begin (set! remaining (sub1 remaining)) (loop (cdr lst)))\n              #f)]\n         [(= (bitwise-and byte #x80) 0)\n          (loop (cdr lst))]\n         [(= (bitwise-and byte #xE0) #xC0)\n          (set! remaining 1) (loop (cdr lst))]\n         [(= (bitwise-and byte #xF0) #xE0)\n          (set! remaining 2) (loop (cdr lst))]\n         [(= (bitwise-and byte #xF8) #xF0)\n          (set! remaining 3) (loop (cdr lst))]\n         [else #f])])))\n"
   }
  },
  "tags": [

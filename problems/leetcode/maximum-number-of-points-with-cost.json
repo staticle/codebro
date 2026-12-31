@@ -1472,6 +1472,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public int MaxPoints(int[][] points) {\n        int n = points[0].Length;\n        long[] f = new long[n];\n        const long inf = 1L << 60;\n        foreach (int[] p in points) {\n            long[] g = new long[n];\n            long lmx = -inf, rmx = -inf;\n            for (int j = 0; j < n; ++j) {\n                lmx = Math.Max(lmx, f[j] + j);\n                g[j] = Math.Max(g[j], p[j] + lmx - j);\n            }\n            for (int j = n - 1; j >= 0; --j) {\n                rmx = Math.Max(rmx, f[j] - j);\n                g[j] = Math.Max(g[j], p[j] + rmx + j);\n            }\n            f = g;\n        }\n        long ans = 0;\n        foreach (long x in f) {\n            ans = Math.Max(ans, x);\n        }\n        return (int)ans;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide max-points)\n(define (max-points points)\n  (define n (length (car points)))\n  (define INF (expt 10 18))\n  (define f (make-vector n 0))\n  (for ([p points])\n    (define g (make-vector n 0))\n    (define lmx (- INF))\n    (for ([j (in-range n)])\n      (set! lmx (max lmx (+ (vector-ref f j) j)))\n      (vector-set! g j (max (vector-ref g j) (+ (list-ref p j) lmx (- j)))))\n    (define rmx (- INF))\n    (for ([j (in-range (- n 1) -1 -1)])\n      (set! rmx (max rmx (- (vector-ref f j) j)))\n      (vector-set! g j (max (vector-ref g j) (+ (list-ref p j) rmx j))))\n    (for ([j (in-range n)])\n      (vector-set! f j (vector-ref g j))))\n  (apply max (vector->list f)))\n"
   }
  },
  "tags": [

@@ -1468,6 +1468,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private val f = Array(200) { DoubleArray(200) }\n\n    fun soupServings(n: Int): Double {\n        if (n > 4800) return 1.0\n        return dfs((n + 24) / 25, (n + 24) / 25)\n    }\n\n    private fun dfs(i: Int, j: Int): Double {\n        if (i <= 0 && j <= 0) return 0.5\n        if (i <= 0) return 1.0\n        if (j <= 0) return 0.0\n        if (f[i][j] > 0) return f[i][j]\n        val ans = 0.25 * (dfs(i - 4, j) + dfs(i - 3, j - 1) + dfs(i - 2, j - 2) + dfs(i - 1, j - 3))\n        f[i][j] = ans\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket (provide soup-servings) (define (soup-servings n) (if (>= n 4800) 1.0 (let ([memo (make-hash)]) (define (dfs i j) (cond [(and (<= i 0) (<= j 0)) 0.5] [(<= i 0) 1.0] [(<= j 0) 0.0] [else (let ([key (cons i j)]) (if (hash-has-key? memo key) (hash-ref memo key) (let ([ans (* 0.25 (+ (dfs (- i 4) j) (dfs (- i 3) (- j 1)) (dfs (- i 2) (- j 2)) (dfs (- i 1) (- j 3))))]) (hash-set! memo key ans) ans)))])) (dfs (quotient (+ n 24) 25) (quotient (+ n 24) 25)))))\n"
   }
  },
  "tags": [

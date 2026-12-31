@@ -1645,6 +1645,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    public bool FindTarget(TreeNode root, int k) {\n        if (root == null) {\n            return false;\n        }\n        var seen = new HashSet<int>();\n        var stk = new Stack<TreeNode>();\n        stk.Push(root);\n\n        while (stk.Count > 0) {\n            TreeNode node = stk.Pop();\n            if (node == null) {\n                continue;\n            }\n            if (seen.Contains(k - node.val)) {\n                return true;\n            }\n            seen.Add(node.val);\n            if (node.right != null) {\n                stk.Push(node.right);\n            }\n            if (node.left != null) {\n                stk.Push(node.left);\n            }\n        }\n\n        return false;\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide find-target)\n(define (find-target root k)\n  (define nodes (mutable-set))\n  (let loop ([r root])\n    (and r\n         (or (set-member? nodes (- k (TreeNode-val r)))\n             (begin (set-add! nodes (TreeNode-val r))\n                    (or (loop (TreeNode-left r)) (loop (TreeNode-right r))))))))"
   }
  },
  "tags": [

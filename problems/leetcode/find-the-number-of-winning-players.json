@@ -116,6 +116,9 @@
   },
   "erlang": {
    "solution": "winning_player_count(_N, Pick) ->\n    Pairs = [list_to_tuple(P) || P <- Pick],\n    Counts =\n        lists:foldl(\n            fun(P, Acc) -> maps:update_with(P, fun(C) -> C + 1 end, 1, Acc) end,\n            #{},\n            Pairs\n        ),\n    Winners = [X || {{X, _Y}, C} <- maps:to_list(Counts), C > X],\n    length(lists:usort(Winners)).\n"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide winning-player-count)\n(define (winning-player-count n pick)\n  (define cnt (build-vector n (lambda (_) (make-vector 11 0))))\n  (define won (make-vector n #f))\n  (for ([p (in-list pick)])\n    (define x (car p)) (define y (cadr p))\n    (define row (vector-ref cnt x))\n    (vector-set! row y (add1 (vector-ref row y)))\n    (when (> (vector-ref row y) x) (vector-set! won x #t)))\n  (for/sum ([w (in-vector won)]) (if w 1 0)))\n\n"
   }
  },
  "tags": [

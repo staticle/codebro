@@ -117,6 +117,9 @@
   },
   "c": {
    "solution": "char* addBinary(char* a, char* b) {\n    int i = (int) strlen(a) - 1;\n    int j = (int) strlen(b) - 1;\n    int cap = (i > j ? i : j) + 3;\n    char* buf = (char*) malloc((size_t) cap * sizeof(char));\n    int pos = 0;\n    int carry = 0;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        if (i >= 0) {\n            carry += a[i] - '0';\n            --i;\n        }\n        if (j >= 0) {\n            carry += b[j] - '0';\n            --j;\n        }\n        buf[pos++] = (char) ('0' + (carry % 2));\n        carry /= 2;\n    }\n    char* ans = (char*) malloc((size_t) (pos + 1) * sizeof(char));\n    for (int k = 0; k < pos; ++k) {\n        ans[k] = buf[pos - 1 - k];\n    }\n    ans[pos] = '\\0';\n    free(buf);\n    return ans;\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide add-binary)\n\n(define (add-binary a b)\n  (define i (- (string-length a) 1))\n  (define j (- (string-length b) 1))\n  (define carry 0)\n  (define out '())\n  (let loop ([i i] [j j] [carry carry] [out out])\n    (if (and (< i 0) (< j 0) (= carry 0))\n        (list->string out)\n        (let* ([da (if (>= i 0) (- (char->integer (string-ref a i)) (char->integer #\\0)) 0)]\n               [db (if (>= j 0) (- (char->integer (string-ref b j)) (char->integer #\\0)) 0)]\n               [sum (+ da db carry)]\n               [bit (remainder sum 2)]\n               [carry2 (quotient sum 2)])\n          (loop (- i 1) (- j 1) carry2 (cons (integer->char (+ (char->integer #\\0) bit)) out))))))\n"
   }
  },
  "tags": [

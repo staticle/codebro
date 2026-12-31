@@ -1136,6 +1136,9 @@
   },
   "csharp": {
    "solution": "public class Solution {\n    private char[] _s;\n    private char[] _t;\n    private bool[] _vis;\n    private List<string> _ans;\n\n    public string[] Permutation(string S) {\n        int n = S.Length;\n        _s = S.ToCharArray();\n        Array.Sort(_s);\n        _t = new char[n];\n        _vis = new bool[n];\n        _ans = new List<string>();\n        Dfs(0);\n        return _ans.ToArray();\n    }\n\n    private void Dfs(int i) {\n        if (i >= _s.Length) {\n            _ans.Add(new string(_t));\n            return;\n        }\n        for (int j = 0; j < _s.Length; ++j) {\n            if (!_vis[j] && (j == 0 || _s[j] != _s[j - 1] || _vis[j - 1])) {\n                _vis[j] = true;\n                _t[i] = _s[j];\n                Dfs(i + 1);\n                _vis[j] = false;\n            }\n        }\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide permutation)\n(define (permutation s)\n  (define v (list->vector (sort (string->list s) char<?)))\n  (define n (vector-length v))\n  (define vis (make-vector n #f))\n  (define t (make-vector n #\\space))\n  (define ans '())\n  (define (dfs i)\n    (if (= i n)\n        (set! ans (cons (list->string (vector->list t)) ans))\n        (for ([j (in-range n)])\n          (when (and (not (vector-ref vis j))\n                     (or (zero? j)\n                         (not (char=? (vector-ref v j) (vector-ref v (sub1 j))))\n                         (vector-ref vis (sub1 j))))\n            (vector-set! vis j #t)\n            (vector-set! t i (vector-ref v j))\n            (dfs (add1 i))\n            (vector-set! vis j #f)))))\n  (dfs 0)\n  (reverse ans))"
   }
  },
  "tags": [

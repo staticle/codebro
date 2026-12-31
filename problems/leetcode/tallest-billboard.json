@@ -1478,6 +1478,9 @@
   },
   "kotlin": {
    "solution": "class Solution {\n    private lateinit var f: Array<Array<Int?>>\n    private lateinit var rods: IntArray\n    private var n: Int = 0\n\n    fun tallestBillboard(rods: List<Int>): Int {\n        var s = 0\n        for (x in rods) {\n            s += x\n        }\n        n = rods.size\n        this.rods = IntArray(n) { rods[it] }\n        f = Array(n) { arrayOfNulls<Int>(s + 1) }\n        return dfs(0, 0)\n    }\n\n    private fun dfs(i: Int, j: Int): Int {\n        if (i >= n) {\n            if (j == 0) return 0 else -(1 shl 30)\n        }\n        if (f[i][j] != null) {\n            return f[i][j]!!\n        }\n        var ans = maxOf(dfs(i + 1, j), dfs(i + 1, j + rods[i]))\n        ans = maxOf(ans, dfs(i + 1, kotlin.math.abs(rods[i] - j)) + minOf(j, rods[i]))\n        f[i][j] = ans\n        return ans\n    }\n}"
+  },
+  "racket": {
+   "solution": "#lang racket\n(provide tallest-billboard)\n(define (tallest-billboard rods)\n  (let* ([n (length rods)] [rv (list->vector rods)] [s (apply + rods)] [memo (for/vector ([i n]) (make-vector (+ s 1) #f))])\n    (define (dfs i j)\n      (cond\n        [(>= i n) (if (= j 0) 0 (- (expt 2 30)))]\n        [else\n         (let ([cached (vector-ref (vector-ref memo i) j)])\n           (if cached cached\n               (let* ([rod (vector-ref rv i)]\n                      [ans (max (dfs (+ i 1) j) (dfs (+ i 1) (+ j rod)))]\n                      [ans (max ans (+ (dfs (+ i 1) (abs (- rod j))) (min j rod)))])\n                 (vector-set! (vector-ref memo i) j ans)\n                 ans)))]))\n    (dfs 0 0)))\n"
   }
  },
  "tags": [
