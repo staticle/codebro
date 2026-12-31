@@ -60,7 +60,11 @@ function definesEntry(language: LanguageId, name: string): RegExp {
 
 /** Paren balance ignoring string literals and `;` line comments. */
 function parenBalance(code: string): number {
-  const stripped = code.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/;[^\n]*/g, '');
+  // Character literals like #\( and #\) carry parens that are not forms.
+  const stripped = code
+    .replace(/"(?:[^"\\]|\\.)*"/g, '""')
+    .replace(/#\\./g, '')
+    .replace(/;[^\n]*/g, '');
   let balance = 0;
   for (const char of stripped) {
     if (char === '(') balance += 1;
@@ -76,7 +80,9 @@ function racketFindings(code: string, entry: string, slug: string): Finding[] {
   // so `provide` is never at module level and must not appear.
   if (/^\(provide\b/m.test(code)) at('uses `(provide ...)`, which the eval harness rejects');
   if (!definesEntry('racket', entry).test(code)) at(`no \`(define (${entry} ...)\``);
-  if (/^\(struct\s/m.test(code)) at('redeclares a harness-provided struct');
+  if (/^\(struct\s+(?:ListNode|TreeNode)\b/m.test(code)) {
+    at('redeclares a harness-provided struct');
+  }
   const balance = parenBalance(code);
   if (balance !== 0) at(`unbalanced parentheses (${balance > 0 ? '+' : ''}${balance})`);
   return findings;

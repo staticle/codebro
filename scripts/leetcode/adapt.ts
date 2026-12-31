@@ -34,6 +34,13 @@ function stripDefinitionComments(code: string): string {
   );
 }
 
+/** Drops the module declarations the Racket harness synthesizes itself. */
+function stripRacketModule(code: string): string {
+  return code
+    .replace(/^\s*#lang\s+[A-Za-z0-9_/-]+[ \t]*\r?\n?/, '')
+    .replace(/\(\s*provide\b[^)]*\)/g, '');
+}
+
 /** Drops the imports the Rust harness already provides. */
 /**
  * Drops the `Rc`/`RefCell` imports a solution repeats from LeetCode's node
@@ -102,7 +109,9 @@ export function adaptSolutions(problem: RawProblem): Partial<Record<LanguageId, 
     const prepared =
       language === 'rust'
         ? stripRustImports(stripDefinitionComments(source))
-        : stripDefinitionComments(source);
+        : language === 'racket'
+          ? stripRacketModule(stripDefinitionComments(source))
+          : stripDefinitionComments(source);
     const code = renameEntry(language, prepared, problem.signature.functionName);
     if (!code) {
       adapted[language] = { code: '', skip: 'entry point not found' };
